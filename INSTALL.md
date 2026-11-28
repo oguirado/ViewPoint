@@ -231,7 +231,7 @@ branch, not on `main`.
 | Feature | Needs |
 |---|---|
 | `hackathon/gateway` planner (Cloud Run) | `GEMINI_API_KEY` (from Secret Manager in Cloud Run). Without it the gateway answers `GEMINI_KEY_MISSING`. |
-| Real Gemini agents (`hackathon/swarm/agents`) | an Antigravity CLI (`agy`) login on the machine; no key is read by this repository |
+| Real swarm agents (`hackathon/swarm/agents`) | Any supported harness installed and signed in on the machine, such as OpenAI Codex (`codex`), Claude Code (`claude`), or Antigravity for Gemini (`agy`). No key is read by this repository. |
 | Everything else (core, UI, engines, vision CLI, `viewpoint-agent` MCP server, swarm viewer replays) | nothing |
 
 Never put a key in the repository. Pre-push checks: `gitleaks` (config in `.gitleaks.toml`)
