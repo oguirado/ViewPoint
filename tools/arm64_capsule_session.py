@@ -555,7 +555,11 @@ def provision(value, root, run_id, command=setup.run, kind='vm', guard=None, inv
     record(root, 'identity_create_pending', profile=profile)
     argv = [admin, 'create', '--store-root', env['SRF_IDENTITY_STORE_ROOT'], '--id', profile,
             '--label', 'ARM64 ' + kind]
-    argv += ['--domains', ','.join(recipe['domains'])] if kind == 'browser' else ['--browser', 'program']
+    if kind == 'browser':
+        argv += ['--domains', ','.join(recipe['domains'])]
+    else:
+        # Release identity-admin requires a domain even for non-browser identities.
+        argv += ['--browser', 'program', '--domains', 'capsule.invalid']
     checked(argv, env=env)
     identity = setup.decode(checked([admin, 'show', '--store-root', env['SRF_IDENTITY_STORE_ROOT'],
                                      '--id', profile], env=env))
@@ -741,13 +745,19 @@ def child_environment(value, root, agent, profile, transport, normal=None, hoste
         env['XAUTHORITY'] = transport['xauthority']
     if hosted:
         env['MV_HOSTED'] = '1'
-    profiles = {profile: {'Kind': 'vm', 'NativeKind': 'vm',
-                   'Program': 'notepad-vm', 'RAMRoot': str(root / 'frames'), 'Display': ':100',
-                   'Width': 1280, 'Height': 900, 'NestedDepth': 0, 'default_mode': 'agent', 'text_input': 'type'}}
-    if normal and 'browser' in normal:
-        profiles[normal['browser']] = {'Kind': 'browser', 'NativeKind': 'browser',
-            'RAMRoot': str(root / 'frames'), 'Display': ':101', 'Width': 1280,
-            'Height': 900, 'default_mode': 'agent', 'text_input': 'paste'}
+    profiles = {}
+    vm_status = {'available': False, 'reason': 'Rewind mode is exclusive to the MicroVM.'}
+    if not rewind:
+        profiles[profile] = {
+            'Kind': 'vm', 'NativeKind': 'vm', 'Program': 'notepad-vm',
+            'RAMRoot': str(root / 'frames'), 'Display': ':100', 'Width': 1280,
+            'Height': 900, 'NestedDepth': 0, 'default_mode': 'agent', 'text_input': 'type'}
+        vm_status = {'available': True, 'reason': ''}
+        if normal and 'browser' in normal:
+            profiles[normal['browser']] = {
+                'Kind': 'browser', 'NativeKind': 'browser',
+                'RAMRoot': str(root / 'frames'), 'Display': ':101', 'Width': 1280,
+                'Height': 900, 'default_mode': 'agent', 'text_input': 'paste'}
     env.update(MV_ARM64_CAPSULES='1', MV_GUEST_COMMAND_PROFILE=str(root / 'guest-profile.json'),
                MV_GUEST_COMMAND_AGENT_INSTANCE=agent,
                MV_SRF_BIN_DIR=str(Path(value['native']['srf-identity-admin']['path']).parent),
@@ -755,12 +765,13 @@ def child_environment(value, root, agent, profile, transport, normal=None, hoste
     # The sole production caller runs only after real host admission and all
     # configured fresh profile provisioning. This is host metadata, not IPC.
     env['MV_ARM64_CAPSULE_STATUS'] = json.dumps({
-        'vm': {'available': True, 'reason': ''},
+        'vm': vm_status,
         'microvm': {'available': True, 'reason': ''}}, separators=(',', ':'))
     env['MV_ARM64_INVENTORY_CONFIG'] = str(root / 'inventory-config.json')
     if rewind:
         setup.need(type(rewind) is bool and type(guardian) is str and guardian, 'rewind guardian required')
-        env.update(MV_REWIND_ENABLED='1', MV_REWIND_PROFILE=str(root / 'guest-profile.json'),
+        env.update(MV_REWIND_ENABLED='1', MV_REWIND_ONLY='1',
+                   MV_REWIND_PROFILE=str(root / 'guest-profile.json'),
                    MV_REWIND_AGENT_INSTANCE=agent, MV_REWIND_GUARDIAN_UNIT=guardian)
     # Normal browser/program profiles supplied by a future registry version must
     # be admitted explicitly, never merged from untrusted stale environment.
@@ -1044,7 +1055,7 @@ def main():
     p.add_argument('--multi-grant', help=argparse.SUPPRESS)
     p.add_argument('--multi-run-id', help=argparse.SUPPRESS)
     p.add_argument('--multi-display', help=argparse.SUPPRESS)
-    p.add_argument('--rewind', action='store_true', help='Enable the sealed ARM64 rewind backend in the normal capsule session')
+    p.add_argument('--rewind', action='store_true', help='Run the wall in exclusive ARM64 MicroVM Rewind mode')
     args = p.parse_args()
     try:
         if args.internal_root:

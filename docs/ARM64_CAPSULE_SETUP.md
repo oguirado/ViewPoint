@@ -83,11 +83,11 @@ python3 tools/arm64_capsule_session.py --app /absolute/package/metaviewer --sour
 
 ### Rewind in the normal wall
 
-Pass `--rewind` to `arm64_capsule_session.py` to enable Rewind for MicroVMs in the normal wall. VM and MicroVM stay selectable in Add capsule; nothing is created automatically.
+Pass `--rewind` to `arm64_capsule_session.py` to open the wall in exclusive MicroVM Rewind mode. Select MicroVM in Add capsule to start the guest. Launch a session without `--rewind` to create a graphical capsule.
 
-Answers: how to turn on Rewind in a normal session; what it still requires; how it differs from the developer mode.
+Answers: how to open the wall in Rewind mode, which capsules it supports, and what setup it requires.
 
-- It still needs the full protected ARM64 registry, the exact package commit and the UI transport above. It is not the exclusive developer `MV_REWIND_ONLY` mode.
+- Rewind needs the full protected ARM64 registry, the exact package commit and the UI transport above. The launcher sets both `MV_REWIND_ENABLED=1` and `MV_REWIND_ONLY=1` for the core and adapter.
 - The helper takes the Rewind runner and module hashes from the verified package manifest, reuses the admitted artifact pins and records the mode in the private session plan. The resource inventory and held-session fence stay active.
 - A shorter, exclusively created runtime path avoids Unix socket path limits; a colliding directory is refused.
 - What Rewind restores and what it cannot undo: [ARM64_MICROVM_REWIND.md](ARM64_MICROVM_REWIND.md).

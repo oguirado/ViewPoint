@@ -75,6 +75,8 @@ class SessionTests(Fixture):
             env = s.child_environment(self.value, self.root, 'agent-test', 'fresh-vm', {
                 'display': ':9', 'xauthority': '/explicit/auth', 'dbus_session_bus_address': 'unix:path=/explicit/bus'}, hosted=True)
         self.assertEqual(env['MV_ARM64_CAPSULES'], '1')
+        self.assertNotIn('MV_REWIND_ONLY', env)
+        self.assertNotIn('MV_REWIND_ENABLED', env)
         self.assertNotIn('MV_HEADLESS_ONLY', env)
         self.assertNotIn('MV_GUEST_COMMAND_ONLY', env)
         self.assertNotIn('MV_SESSION_ID', env)
@@ -144,16 +146,21 @@ class SessionTests(Fixture):
         with self.assertRaises((s.setup.Refused, OSError)):
             s.rewind_sources(self.value)
 
-    def test_rewind_environment_keeps_normal_mode_and_binds_explicit_guardian(self):
+    def test_rewind_environment_selects_exclusive_mode_and_binds_explicit_guardian(self):
         env = s.child_environment(self.value, self.root, 'agent-test', 'fresh-vm', {
             'display': ':9', 'xauthority': None, 'dbus_session_bus_address': 'unix:path=/explicit/bus'},
-            rewind=True, guardian='owned.scope')
+            normal={'browser': 'fresh-browser'}, rewind=True, guardian='owned.scope')
         self.assertEqual(env['MV_ARM64_CAPSULES'], '1')
         self.assertEqual(env['MV_REWIND_ENABLED'], '1')
         self.assertEqual(env['MV_REWIND_GUARDIAN_UNIT'], 'owned.scope')
         self.assertEqual(env['MV_REWIND_AGENT_INSTANCE'], 'agent-test')
         self.assertEqual(env['MV_REWIND_PROFILE'], str(self.root / 'guest-profile.json'))
-        for key in ('MV_REWIND_ONLY', 'MV_HEADLESS_ONLY', 'MV_GUEST_COMMAND_ONLY'):
+        self.assertEqual(env.get('MV_REWIND_ONLY'), '1')
+        self.assertEqual(json.loads(env['MV_SRF_PROFILES']), {})
+        status = json.loads(env['MV_ARM64_CAPSULE_STATUS'])
+        self.assertFalse(status['vm']['available'])
+        self.assertTrue(status['microvm']['available'])
+        for key in ('MV_HEADLESS_ONLY', 'MV_GUEST_COMMAND_ONLY'):
             self.assertNotIn(key, env)
 
     def test_rewind_root_preserves_legacy_prefix_and_unix_socket_budget(self):
@@ -187,7 +194,7 @@ class SessionTests(Fixture):
                 s.provision(self.value, self.root, 'synthetic', command=fake, guard=lambda: None)
         self.assertEqual(len(calls), 2)
         self.assertTrue(all('/usr/bin/docker' not in x for x in calls))
-        self.assertNotIn('--domains', calls[0])
+        self.assertEqual(calls[0][-4:], ['--browser', 'program', '--domains', 'capsule.invalid'])
         self.assertIn('identity_create_pending', (self.root / 'event-0000.json').read_text())
 
     def test_browser_uses_established_chromium_metadata(self):
@@ -229,8 +236,7 @@ class SessionTests(Fixture):
             if argv[0] == '/usr/bin/docker':
                 raise HelperReached()
             if 'create' in argv:
-                self.assertEqual(argv[-2:], ['--browser', 'program'])
-                self.assertNotIn('--domains', argv)
+                self.assertEqual(argv[-4:], ['--browser', 'program', '--domains', 'capsule.invalid'])
                 (self.root / 'store/profiles' / profile).mkdir(mode=0o700, parents=True)
                 return b''
             return json.dumps({'profile_id': profile, 'browser': 'program'}).encode()

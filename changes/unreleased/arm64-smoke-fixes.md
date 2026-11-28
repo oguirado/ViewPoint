@@ -1,0 +1,2 @@
+- Open the ARM64 wall in exclusive MicroVM Rewind mode when the launcher receives --rewind.
+- Provision ARM64 VM and Program identities with the release native admin tool. Use the reserved container name for graphical VM starts.

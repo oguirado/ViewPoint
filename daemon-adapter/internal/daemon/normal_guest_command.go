@@ -12,26 +12,37 @@ import (
 	"metaviewer/daemon-adapter/internal/resourceinventory"
 )
 
-func normalGuestCommandFromEnv() (guestCommandOwner, error) {
-	if os.Getenv("MV_REWIND_ENABLED") == "1" {
-		owner, err := guestcommand.NewRewindFromEnv()
-		if err != nil {
-			return nil, err
-		}
-		inventory, err := resourceinventory.OpenFromEnv("guestcommand")
-		if err != nil {
-			_ = owner.Close()
-			return nil, err
-		}
-		if err = owner.SetInventory(inventory); err != nil {
-			if inventory != nil {
-				_ = inventory.Seal()
-			}
-			_ = owner.Close()
-			return nil, err
-		}
-		return owner, nil
+func rewindGuestCommandFromEnv() (guestCommandOwner, error) {
+	owner, err := guestcommand.NewRewindFromEnv()
+	if err != nil {
+		return nil, err
 	}
+	inventory, err := resourceinventory.OpenFromEnv("guestcommand")
+	if err != nil {
+		_ = owner.Close()
+		return nil, err
+	}
+	if inventory != nil {
+		if err = owner.SetInventory(inventory); err != nil {
+			_ = inventory.Seal()
+			_ = owner.Close()
+			return nil, err
+		}
+	}
+	// Exclusive Rewind cannot allocate graphical surfaces. Seal that producer
+	// before serving requests so the packaged session can prove closure.
+	graphical, err := resourceinventory.OpenFromEnv("graphical")
+	if err == nil && graphical != nil {
+		err = graphical.Seal()
+	}
+	if err != nil {
+		_ = owner.Close()
+		return nil, err
+	}
+	return owner, nil
+}
+
+func normalGuestCommandFromEnv() (guestCommandOwner, error) {
 	mode := os.Getenv("MV_ARM64_CAPSULES")
 	if mode == "" {
 		return nil, nil
