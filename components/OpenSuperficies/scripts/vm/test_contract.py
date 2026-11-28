@@ -94,12 +94,16 @@ class Contract(unittest.TestCase):
                         self.assertEqual(m.main(), 0)
                     self.assertEqual(stdout.getvalue(), 'VM_BUILD_INPUTS_OK\n')
                     approval_gate.assert_not_called()
-                    put('docker/vm/guest/assemble.sh', b'tampered')
+                    repair = 'scripts/vm/repair_guest_profile.sh'
+                    put(repair, b'tampered')
                     with redirect_stdout(io.StringIO()) as stdout, redirect_stderr(io.StringIO()) as stderr:
                         self.assertEqual(m.main(), 3)
                     self.assertEqual(stdout.getvalue(), '')
-                    self.assertIn('recipe_file_hash_mismatch', stderr.getvalue())
-                    put('docker/vm/guest/assemble.sh', b'fake input')
+                    refusal = json.loads(stderr.getvalue())
+                    self.assertIn('recipe_file_hash_mismatch', refusal['reason'])
+                    self.assertIsNone(refusal['retry_after'])
+                    self.assertEqual(refusal['next_command'], 'python3 -I scripts/vm/print_build.py --check-inputs')
+                    put(repair, b'fake input')
                 with (patch.object(sys, 'argv', ['print_build.py']),
                       redirect_stdout(io.StringIO()) as stdout, redirect_stderr(io.StringIO())):
                     self.assertEqual(m.main(), 3)

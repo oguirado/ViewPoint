@@ -664,6 +664,7 @@ def runtime_directory(root):
 
 def rewind_sources(value):
     """Use only the exact rewind closure sealed by this package's manifest."""
+    setup.need('rewind_broker' in value['artifacts'], 'Rewind broker pin required')
     source = setup.canonical(value['source_root'])
     package = setup.canonical(str(Path(value['package']['app']['path']).parent))
     try:
@@ -709,7 +710,9 @@ def build_profile(value, root, agent, unit, group, rewind=False):
     runner, files = rewind_sources(value) if rewind else (value['runner'], value['files'])
     owner = 'actor-' + setup.digest(('agent:' + agent).encode())
     assets = {}
-    for name, asset in value['artifacts'].items():
+    for name in ('engine', 'kernel', 'broker', 'busybox'):
+        key = 'rewind_broker' if rewind and name == 'broker' else name
+        asset = value['artifacts'][key]
         raw = setup.pin(asset)
         target = root / 'assets' / name
         fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o500 if name != 'kernel' else 0o400)
@@ -1093,7 +1096,7 @@ def main():
                 stop_guardian(guardian)
             except (ValueError, OSError, subprocess.SubprocessError):
                 pass  # custody remains held; never infer clean close
-        print(f'ARM64_SESSION_REFUSED: {error}; retained state requires inspection')
+        print('ARM64_SESSION_REFUSED: ' + json.dumps(setup.refusal(error)))
         return 2
 
 

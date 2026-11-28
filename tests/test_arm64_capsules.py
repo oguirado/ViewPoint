@@ -55,10 +55,37 @@ class Fixture(unittest.TestCase):
         p.chmod(0o700)
         return {'path': str(p), 'sha256': c.digest(data)}
 
+    def add_rewind_broker(self):
+        self.value['artifacts']['rewind_broker'] = self.file('rewind-command-broker', self.elf + b'rewind')
+        self.value['legal']['assets']['rewind_broker'] = self.value['legal']['assets']['broker'].copy()
+
 
 class SetupTests(Fixture):
     def test_complete_local_descriptor(self):
         self.assertEqual(c.validate(self.value), self.value)
+
+    def test_rewind_broker_requires_distinct_protected_pin_and_legal_facts(self):
+        self.add_rewind_broker()
+        self.assertEqual(c.validate(self.value), self.value)
+        for kind in ('same-path', 'same-bytes', 'nonexecutable', 'wrong-hash', 'missing-legal', 'orphan-legal'):
+            with self.subTest(kind=kind):
+                v = copy.deepcopy(self.value)
+                if kind == 'same-path':
+                    v['artifacts']['rewind_broker'] = v['artifacts']['broker']
+                elif kind == 'same-bytes':
+                    v['artifacts']['rewind_broker'] = self.file('rewind-copy', self.elf)
+                elif kind == 'nonexecutable':
+                    asset = self.file('rewind-data', self.elf + b'rewind')
+                    Path(asset['path']).chmod(0o600)
+                    v['artifacts']['rewind_broker'] = asset
+                elif kind == 'wrong-hash':
+                    v['artifacts']['rewind_broker']['sha256'] = '0' * 64
+                elif kind == 'missing-legal':
+                    del v['legal']['assets']['rewind_broker']
+                else:
+                    del v['artifacts']['rewind_broker']
+                with self.assertRaises(c.Refused):
+                    c.validate(v)
 
     def test_wrong_isa_changed_hash_and_missing_module(self):
         for kind in ('isa', 'hash', 'missing'):

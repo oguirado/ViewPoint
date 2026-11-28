@@ -7,8 +7,10 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import stat
 import subprocess
+import sys
 import tempfile
 
 SCHEMA = 'metaviewer-arm64-setup/v1'
@@ -131,6 +133,13 @@ def registry_path(env=None):
     need(Path(base).is_absolute(), 'absolute XDG_DATA_HOME required')
     return Path(base) / 'metaviewer/capsules/arm64/setup.json'
 
+def refusal(error):
+    return {
+        'reason': str(error) if isinstance(error, Refused) else type(error).__name__,
+        'retry_after': None,
+        'next_command': shlex.join([sys.executable, '-I', str(Path(__file__).resolve()), 'status']),
+    }
+
 
 def validate(value):
     keys = ('schema', 'source_commit', 'source_root', 'package', 'python',
@@ -164,14 +173,21 @@ def validate(value):
          'packaged reconciler binding')
     executable(value['python'])
     need(canonical(value['python_prefix']).is_dir(), 'Python prefix directory')
-    closed(value['artifacts'], ('engine', 'kernel', 'broker', 'busybox'))
-    for name, asset in value['artifacts'].items():
-        raw = pin(asset)
+    artifacts = value['artifacts']
+    rewind_keys = ('rewind_broker',) if type(artifacts) is dict and 'rewind_broker' in artifacts else ()
+    closed(artifacts, ('engine', 'kernel', 'broker', 'busybox') + rewind_keys)
+    for name in ('engine', 'kernel', 'broker', 'busybox'):
+        raw = pin(artifacts[name])
         if name != 'kernel':
             need(len(raw) >= 20 and raw[:6] == b'\x7fELF\x02\x01'
                  and int.from_bytes(raw[18:20], 'little') == 183, 'ARM64 artifact ELF required')
         else:
             need(len(raw) >= 64 and raw[56:60] == b'ARM\x64', 'ARM64 raw kernel required')
+    if rewind_keys:
+        executable(artifacts['rewind_broker'])
+        need(artifacts['rewind_broker']['sha256'] != artifacts['broker']['sha256']
+             and artifacts['rewind_broker']['path'] != artifacts['broker']['path'],
+             'Rewind broker must differ from the guest-command broker')
     closed(value['native'], NATIVE)
     for native in value['native'].values():
         executable(native)
@@ -196,7 +212,7 @@ def validate(value):
     closed(legal, ('scope', 'operator_local_use_confirmed', 'redistribute', 'assets'))
     need(legal['scope'] == 'operator-provided-local-only' and legal['operator_local_use_confirmed'] is True
          and legal['redistribute'] is False, 'explicit local-use scope required')
-    closed(legal['assets'], ('engine', 'kernel', 'broker', 'busybox', 'vm_image', 'native'))
+    closed(legal['assets'], ('engine', 'kernel', 'broker', 'busybox', 'vm_image', 'native') + rewind_keys)
     for facts in legal['assets'].values():
         closed(facts, ('license', 'source', 'evidence'))
         need(all(type(x) is str and 0 < len(x.encode()) <= 4096 for x in facts.values()),
@@ -336,9 +352,9 @@ def main():
             configure(value)
         print(json.dumps({'schema': 'metaviewer-arm64-setup-result/v1', 'operation': args.operation,
                           'configured': True, 'capabilities': ['vm', 'microvm'], 'host': observation}))
-    except (Refused, OSError, ValueError, subprocess.SubprocessError):
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
         print(json.dumps({'schema': 'metaviewer-arm64-setup-result/v1', 'operation': args.operation,
-                          'configured': False, 'error': 'ARM64_SETUP_REFUSED'}))
+                          'configured': False, 'error': 'ARM64_SETUP_REFUSED', **refusal(error)}))
         return 2
     return 0
 

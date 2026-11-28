@@ -710,7 +710,9 @@ def descriptor_context(root, plan, config):
         {'srf-identity-admin', 'srf-identity-surface'},
         {'srf-identity-admin', 'srf-identity-surface', 'srf-holdings-capsule'}),
         'native binary closure incomplete')
-    closed(descriptor['artifacts'], ('engine','kernel','broker','busybox'))
+    artifacts = descriptor['artifacts']
+    rewind_keys = ('rewind_broker',) if type(artifacts) is dict and 'rewind_broker' in artifacts else ()
+    closed(artifacts, ('engine','kernel','broker','busybox') + rewind_keys)
     closed(descriptor['producer_pins'], PRODUCERS)
     modules = {'guest_command_runtime/' + n + '.py' for n in ('__init__','_schemas','wire','schema','config','image','native_checks','native','protocol','storage','controller')}
     need(type(descriptor['files']) is list and len(descriptor['files']) == len(modules) and {f['relative'] for f in descriptor['files']} == modules, 'descriptor module closure incomplete')

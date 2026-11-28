@@ -46,24 +46,23 @@ allows a bounded shutdown, and kills/reaps QEMU if needed.
 
 ## Operator build preparation
 
-No build, download, Docker invocation or VM runs as part of offline unit tests.
-AUSENTE — Ubuntu digest, vendor packages and guest artifacts are not fabricated.
-The checked-in Dockerfile contains `OPERATOR_DIGEST` until an explicit operator
-fetch, and the recipe is deliberately unsealed until all artifacts exist.
+Use an isolated build worktree so generated inputs stay outside any checkout
+used for vendored dependency verification. Offline unit tests never build or
+launch an image.
 
-1. Run `sh scripts/vm/vendor_fetch.sh --operator-run`. This network action prints
-   its effect, pulls arm64 Ubuntu, resolves absent dependencies against that base,
-   downloads QEMU/e2fsprogs packages, records `vendor/DIGEST` and `SHA256SUMS`, and
-   pins the Dockerfile. Existing artifacts are verified or refused, never replaced.
-2. Stage the verified ARM64 kernel as `guest/Image` and use
-   `sh scripts/vm/build_guest_rootfs.sh` to assemble the guest inputs under
-   `build/vm_guest/`. The image recipe requires `Image`, `root.raw`,
-   `MANIFEST.sha256` and `PROVENANCE.json` there. Use regular files in the
-   build worktree. A bundle in a separate checkout must be independently
-   verified and staged here before sealing. The sealed recipe must match the
-   staged bytes.
-3. Build the relay with `CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath
-   -o build/room_CAPSULE/srf-vm-entry ./cmd/srf-vm-entry`.
+1. Stage the local vendor packages verified by `docker/vm/vendor/SHA256SUMS`
+   and the ARM64 Ubuntu base pinned by `docker/vm/vendor/DIGEST`.
+2. Build the relay with `CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath
+   -buildvcs=false -ldflags="-s -w -buildid=" -o build/room_CAPSULE/srf-vm-entry
+   ./cmd/srf-vm-entry`. Use the toolchain recorded in the reviewed relay's build
+   information.
+3. Run `bash scripts/vm/repair_guest_profile.sh "$legacy_bundle"` with the
+   verified LegacyVision guest directory, containing `Image`, `root.raw`,
+   `MANIFEST.sha256` and `PROVENANCE.json`. The repair verifies all four pins
+   and the GPT layout, adds the root-owned `/profile` directory to the copied
+   ext4 filesystem, runs read-only `e2fsck`, then publishes the repaired guest
+   bundle and its provenance under `build/vm_guest/`. It uses local files and
+   tools with no Docker invocation or network access.
 4. Run `python3 -I scripts/vm/print_build.py --seal`. This binds every source,
    vendor file, guest artifact and static relay hash into `docker/vm/recipe.json`.
    Run `python3 -I scripts/vm/print_build.py --check-inputs` to verify the sealed

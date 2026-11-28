@@ -2,6 +2,8 @@
 from hashlib import sha256
 import os
 from pathlib import Path
+import re
+import stat
 import struct
 import subprocess
 import sys
@@ -14,6 +16,7 @@ MAX_BROKER_BYTES = 12 << 20
 sys.path.insert(0, str(BROKER.parent))
 from guest_command_runtime.image import ImageError, static_arm64
 from guest_command_runtime.native_checks import pinned_asset
+from rewind_runtime.config import BROKER_SHA
 
 
 def build_pie(target_dir):
@@ -28,6 +31,25 @@ def build_pie(target_dir):
 
 
 class BrokerELFTests(unittest.TestCase):
+    def test_rewind_release_matches_both_reviewed_pins(self):
+        with tempfile.TemporaryDirectory(prefix='mv-rewind-broker-elf-') as target:
+            build = [str(BROKER / 'build-arm64.sh')]
+            subprocess.run([*build, '--rewind', target], cwd=BROKER, check=True)
+            for args in (['--unknown'], ['--unknown', target], ['--rewind', '--unknown']):
+                with self.subTest(args=args):
+                    result = subprocess.run([*build, *args], cwd=BROKER, capture_output=True)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn(b'Usage:', result.stderr)
+            broker = Path(target) / TARGET / 'release' / 'rewind-command-broker'
+            info = broker.stat()
+            self.assertEqual(info.st_nlink, 1)
+            self.assertEqual(stat.S_IMODE(info.st_mode), 0o755)
+            data = pinned_asset(broker, BROKER_SHA, static=True, max_bytes=MAX_BROKER_BYTES)
+            static_arm64(data, MAX_BROKER_BYTES)
+            self.assertEqual(struct.unpack_from('<H', data, 16)[0], 2)  # ET_EXEC
+            go_profile = (BROKER.parent / 'internal/guestcommand/rewind_profile.go').read_text()
+            self.assertEqual(re.findall(r'"broker":\s*"([0-9a-f]{64})"', go_profile), [BROKER_SHA])
+
     def test_executable_rejects_each_forbidden_program_header(self):
         def executable(segment_type):
             header = struct.pack(

@@ -23,8 +23,7 @@ ARTIFACTS = ('build/room_CAPSULE/srf-vm-entry', 'build/vm_guest/Image',
 SOURCES = ('docker/vm/Dockerfile', 'scripts/vm/print_build.py',
            'scripts/vm/build_vm_image.sh', 'scripts/vm/vendor_fetch.sh',
            'scripts/vm/test_contract.py', 'docs/spec/vm_image.md',
-           'docker/vm/guest/assemble.sh', 'docker/vm/guest/root_disk.sh',
-           'scripts/vm/build_guest_rootfs.sh')
+           'scripts/vm/repair_guest_profile.sh', 'scripts/vm/test_guest.py')
 
 class Refused(Exception):
     pass
@@ -218,14 +217,22 @@ def seal(root):
             os.unlink(name)
 
 
+def print_refusal(reason):
+    print(json.dumps({'reason': 'AUSENTE — ' + reason, 'retry_after': None,
+                      'next_command': 'python3 -I scripts/vm/print_build.py --check-inputs'}),
+          file=sys.stderr)
+
+
 def main():
-    check_inputs = sys.argv[1:] == ['--check-inputs']
+    args = sys.argv[1:]
+    check_inputs = args == ['--check-inputs']
     try:
         root = Path(__file__).resolve().parents[2]
-        if sys.argv[1:] == ['--seal']:
+        if args == ['--seal']:
             seal(root)
             return 0
-        if sys.argv[1:] and not check_inputs:
+        if args and not check_inputs:
+            print_refusal('unsupported VM build option')
             return 2
         raw = (root / 'docker/vm/recipe.json').read_bytes()
         if not check_inputs:
@@ -235,12 +242,9 @@ def main():
         print('VM_BUILD_INPUTS_OK' if check_inputs else shlex.join(argv))
         return 0
     except Refused as error:
-        if check_inputs:
-            print(f'AUSENTE — VM build input check refused ({error})', file=sys.stderr)
-            return 3
+        print_refusal(str(error))
     except (OSError, ValueError, TypeError, AttributeError, KeyError):
-        pass
-    print('AUSENTE — VM build inputs or matching operator approval unavailable', file=sys.stderr)
+        print_refusal('VM build inputs or matching operator approval unavailable')
     return 3
 
 if __name__ == '__main__':
