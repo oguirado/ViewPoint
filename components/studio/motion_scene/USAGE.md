@@ -87,7 +87,13 @@ The runner locks the run directory, verifies stored parent receipts, evidence an
 
 Heavy commands enter a systemd user scope with 6 GiB memory high, 8 GiB memory max, zero swap and CPU affinity 0–15 [TARGET]. Admission accounts for active 8 GiB scopes before reserving memory. The program preserves the caller's niceness. A successful bundle carries a SHA-256 receipt. A policy refusal returns rc 1 with `reason`, `retry_when` and `next_command`. CLI and harness errors return rc 2 or higher.
 
-The offline fixtures use `unittest` and the same Linux scope. Set `MOTION_SCENE_SCOPED_NICE` to the inherited niceness inside that scope and run from this directory.
+Run the offline fixtures from this directory. The integration fixtures supply declared scope and memory readings to the CLI and Blender worker. The production refusal test invokes the regular CLI directly.
+
+```sh
+python3 -B -m unittest discover -s tests
+```
+
+To record the real host scope in the test receipt, set `MOTION_SCENE_SCOPED_NICE` to the inherited niceness inside that scope and run:
 
 ```sh
 PYTHONPATH=. python3 -B tests/test_motion_scene.py positive

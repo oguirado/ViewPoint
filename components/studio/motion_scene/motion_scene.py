@@ -17,6 +17,7 @@ import runner
 import scope
 
 HERE = Path(__file__).resolve().parent
+BLENDER_WORKER = HERE / "blender_worker.py"
 CAMERAS = ("wide", "CAM_M", "CAM_A1", "CAM_A2")
 MODES = ("keyed", "mocap")
 ARTIFACT_SCHEMA = "viewpoint.motion-scene.artifacts/v1"
@@ -203,7 +204,7 @@ def blender(args, path):
                                      "BLENDER_USER_SCRIPTS": str(runtime / "scripts"),
                                      "BLENDER_USER_DATAFILES": str(runtime / "datafiles")}
         argv = [exe, "-b", "--factory-startup", "--disable-autoexec", "-noaudio", "-t", "4",
-                "--python-exit-code", "2", "--python", str(HERE / "blender_worker.py"), "--", str(job_file)]
+                "--python-exit-code", "2", "--python", str(BLENDER_WORKER), "--", str(job_file)]
         log = runtime / "blender.log"
         with log.open("wb") as output:
             done = subprocess.run(argv, env=env, cwd=path, stdin=subprocess.DEVNULL, stdout=output,

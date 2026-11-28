@@ -2,6 +2,7 @@
 """Offline motion and scene controls, including CPU-only Blender readback."""
 import copy
 import json
+import os
 from pathlib import Path
 import shutil
 import struct
@@ -24,6 +25,7 @@ from evidence import Rejected, digest, encode, file_sha
 
 HERE = Path(__file__).resolve().parent
 CLI = HERE.parent / "motion_scene.py"
+SCOPED_CLI = HERE / "fixture_scope.py"
 PROGRAM = [sys.executable, str(HERE / "fixture_stage.py")]
 PARENTS = [None, 0, 1, 2, 3, 4, 3, 6, 7, 8, 3, 10, 11, 12, 0, 14, 15, 16, 0, 18, 19, 20]
 
@@ -79,7 +81,8 @@ class MotionSceneTests(unittest.TestCase):
         self.root = Path(temp.name)
 
     def cli(self, *argv, rc=0):
-        result = subprocess.run([sys.executable, "-B", str(CLI), *map(str, argv)],
+        env = scope.environment() | {"MOTION_SCENE_SCOPED_NICE": str(os.nice(0))}
+        result = subprocess.run([sys.executable, "-B", str(SCOPED_CLI), "--fixture-cli", *map(str, argv)], env=env,
                                 text=True, capture_output=True, check=False, timeout=180)
         self.assertEqual(result.returncode, rc, (result.stdout[-3000:], result.stderr[-5000:]))
         return json.loads(result.stdout)
@@ -104,8 +107,6 @@ class MotionSceneTests(unittest.TestCase):
             self.assertEqual(row["sha256"], file_sha(dest / row["path"]))
 
     def test_clay_movie_encoder_preserves_small_fixture_clock(self):
-        import os
-
         if not all(shutil.which(exe) for exe in ("ffmpeg", "ffprobe")):
             self.fail("FFmpeg fixture dependencies are missing")
         expression = (
@@ -204,6 +205,21 @@ class MotionSceneTests(unittest.TestCase):
 
 
 class NegativeControls(unittest.TestCase):
+    def test_production_cli_rejects_mismatched_scope(self):
+        env = scope.environment() | {"MOTION_SCENE_SCOPED_NICE": str(os.nice(0) + 1)}
+        with TemporaryDirectory() as temp:
+            dest = Path(temp) / "refused"
+            argv = ["layout", "--output", str(dest)]
+            result = subprocess.run([sys.executable, "-B", str(CLI), *argv], env=env,
+                                    text=True, capture_output=True, check=False, timeout=30)
+            self.assertEqual(result.returncode, 1, (result.stdout, result.stderr))
+            self.assertEqual(json.loads(result.stdout), {
+                "reason": "effective_scope_mismatch",
+                "retry_when": "the inputs have been corrected",
+                "next_command": [CLI.name, *argv],
+            })
+            self.assertFalse(dest.exists())
+
     def test_feet_and_press_gates_have_specific_negatives(self):
         original = interaction_fixture()
         registration, motion, samples, sights, glyph = copy.deepcopy(original)
@@ -234,8 +250,6 @@ class NegativeControls(unittest.TestCase):
 
 
 def main():
-    import os
-
     scope_record = scope.effective(int(os.environ["MOTION_SCENE_SCOPED_NICE"]))
     if sys.argv[1] == "negative":
         classes = (NegativeControls,)

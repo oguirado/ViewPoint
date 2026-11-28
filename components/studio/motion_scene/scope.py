@@ -73,16 +73,25 @@ def admission(quiet_hours=None):
             "projected_headroom_bytes": remaining}
 
 
-def effective(parent_nice):
+def _readback():
     row, = (line for line in Path("/proc/self/cgroup").read_text().splitlines()
             if line.startswith("0::"))
     group = CGROUP / row.removeprefix("0::").lstrip("/")
-    limits = {key: int((group / key).read_text()) for key in LIMITS}
-    cpus, nice = tuple(sorted(os.sched_getaffinity(0))), os.nice(0)
-    demand(group.suffix == ".scope" and cpus == CPUS and limits == LIMITS and nice == parent_nice
-           and not ({"DISPLAY", "WAYLAND_DISPLAY"} & os.environ.keys())
+    limits = ({key: (group / key).read_text().strip() for key in LIMITS}
+              if group.suffix == ".scope" else {})
+    return group, limits, tuple(sorted(os.sched_getaffinity(0)))
+
+
+def effective(parent_nice):
+    nice = os.nice(0)
+    demand(nice == parent_nice and not ({"DISPLAY", "WAYLAND_DISPLAY"} & os.environ.keys())
            and os.environ.get("CUDA_VISIBLE_DEVICES") == "", "effective_scope_mismatch")
-    return {"limits_bytes": limits, "cpus": list(cpus), "nice": nice}
+    group, limits, cpus = _readback()
+    demand(group.suffix == ".scope" and cpus == CPUS
+           and limits == {key: str(value) for key, value in LIMITS.items()},
+           "effective_scope_mismatch")
+    return {"limits_bytes": {key: int(value) for key, value in limits.items()},
+            "cpus": list(cpus), "nice": nice}
 
 
 def command(argv):
