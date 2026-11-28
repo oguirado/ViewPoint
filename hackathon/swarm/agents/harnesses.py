@@ -26,10 +26,7 @@ class HarnessAdapter:
     executable: str
     model: str | None
     template_args: tuple[str, ...] = ()
-
-    @property
-    def prompt_on_stdin(self) -> bool:
-        return self.name in ("codex", "claude")
+    prompt_on_stdin: bool = False
 
     def build_argv(
         self, *, brief: str, brief_path: Path, cli_log_path: Path, print_timeout: str, workdir: Path
@@ -76,6 +73,7 @@ def _generic_adapter(
         )
 
     formatter = Formatter()
+    uses_prompt_file = False
     try:
         for index, arg in enumerate(command_template):
             for _, field, format_spec, conversion in formatter.parse(arg):
@@ -85,8 +83,10 @@ def _generic_adapter(
                     raise ValueError(f"Unsupported placeholder {{{field}}}.")
                 if field == "model" and model is None:
                     raise ValueError("A template containing {model} requires --model.")
-                if index == 0 and field == "prompt_file":
-                    raise ValueError("{prompt_file} cannot be the executable.")
+                if field == "prompt_file":
+                    if index == 0:
+                        raise ValueError("{prompt_file} cannot be the executable.")
+                    uses_prompt_file = True
     except ValueError as exc:
         raise HarnessRefusal("invalid_command_template", str(exc)) from exc
 
@@ -98,7 +98,9 @@ def _generic_adapter(
         raise HarnessRefusal(
             "harness_not_installed", f"Generic executable {candidate!r} could not be found or executed."
         )
-    return HarnessAdapter("generic", executable, model, tuple(command_template[1:]))
+    return HarnessAdapter(
+        "generic", executable, model, tuple(command_template[1:]), prompt_on_stdin=not uses_prompt_file
+    )
 
 
 def resolve_harness(
@@ -106,19 +108,17 @@ def resolve_harness(
 ) -> HarnessAdapter:
     if name == "generic":
         return _generic_adapter(command_template, model, workdir)
-    if command_template is not None:
-        raise HarnessRefusal("invalid_command_template", "--command-template requires --harness generic.")
     if name != "auto" and name not in BUILTIN_HARNESSES:
         raise HarnessRefusal("unknown_harness", f"Unknown harness {name!r}.")
+    if command_template is not None:
+        raise HarnessRefusal("invalid_command_template", "--command-template requires --harness generic.")
 
     for harness in BUILTIN_HARNESSES if name == "auto" else (name,):
-        executable = None
-        if harness == "agy":
-            executable = _find_executable(os.path.expanduser(AGY_LEGACY_BIN))
-        executable = executable or _find_executable(harness)
+        candidate = os.path.expanduser(AGY_LEGACY_BIN) if harness == "agy" else harness
+        executable = _find_executable(candidate)
         if executable:
             selected_model = AGY_DEFAULT_MODEL if harness == "agy" and model is None else model
-            return HarnessAdapter(harness, executable, selected_model)
+            return HarnessAdapter(harness, executable, selected_model, prompt_on_stdin=harness != "agy")
 
     if name == "auto":
         raise HarnessRefusal(

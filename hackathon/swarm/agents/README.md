@@ -26,24 +26,28 @@ task needs.
 
 | `--harness` | Command | If `--model` is omitted |
 |---|---|---|
-| `agy` | Antigravity with the existing headless flags and `--print-timeout`. Checks `~/.local/bin/agy` first, then `PATH`. | `gemini-4-hydrogen-high` |
+| `agy` | Antigravity at `~/.local/bin/agy` with the existing headless flags and `--print-timeout`. | `gemini-4-hydrogen-high` |
 | `codex` | `codex exec --json`, with the brief on stdin | Codex's configured model |
 | `claude` | `claude -p --output-format stream-json --verbose`, with the brief on stdin | Claude Code's configured model |
 | `generic` | An executable and arguments from `--command-template` | The command's default, unless the template uses `{model}` |
 
 `--harness auto` is the default. It selects the first executable in the order
-`agy`, `codex`, `claude`. Executable discovery leaves login to the harness.
-If no supported executable is found, the runner exits with a JSON refusal
-containing `reason: "no_harness_installed"`, `retry_after: null`, and
-`next_command`.
+`agy`, `codex`, `claude`. Codex and Claude Code are discovered on `PATH`.
+Executable discovery leaves login to the harness. If no supported executable is
+found, the runner exits with a JSON refusal with `reason` set to
+`no_harness_installed`. An unrecognized `--harness` returns `unknown_harness`.
+Both refusals include `retry_after` set to `null` and a `next_command`.
 
-For a custom harness, supply a JSON argv array. Arguments are passed directly
-without a shell. `{prompt_file}` expands to the absolute path to the
-role's Markdown brief, `{model}` to the required `--model` value when used,
-and `{workdir}` to the absolute launch directory (`hackathon/` by default,
-or `VP_HACKATHON_ROOT`). Double braces for literals. The example assumes
-`my-agent-wrapper` takes the prompt file, model, and working directory in
-that order.
+For a custom harness, supply a JSON argv array. The runner passes arguments
+directly and disables environment expansion with `systemd-run --expand-environment=no`.
+If `systemd-run` cannot accept that option, the runner returns
+`scope_literal_argv_unavailable` before writing briefs or proofs. `{prompt_file}`
+expands to the absolute path to the role's Markdown brief. Omit `{prompt_file}`
+to receive the brief on stdin. `{model}` expands to the required `--model` value
+when used, and `{workdir}` expands to the absolute launch directory (`hackathon/`
+by default, or `VP_HACKATHON_ROOT`). Double braces for literals. The example
+assumes `my-agent-wrapper` takes the prompt file, model, and working directory
+in that order.
 
 ```bash
 python3 -m swarm.agents.runner --harness generic --model my-model \

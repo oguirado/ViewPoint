@@ -27,6 +27,7 @@ from swarm.agents.prompts import build_brief
 
 DEFAULT_GOMEMLIMIT = "6GiB"
 DEFAULT_PRINT_TIMEOUT = "1800s"
+LITERAL_SCOPE_ARGV_FLAG = "--expand-environment=no"
 
 
 def utc_now_iso() -> str:
@@ -86,8 +87,11 @@ def build_agent_argv(
     run_tag: str = "manual",
 ) -> list[str]:
     """Wrap the selected harness in the role's systemd-run scope."""
+    scope_prefix = build_scope_prefix(scope_unit_name(run_tag, role))
+    if adapter.name == "generic":
+        scope_prefix.extend([LITERAL_SCOPE_ARGV_FLAG, "--"])
     return [
-        *build_scope_prefix(scope_unit_name(run_tag, role)),
+        *scope_prefix,
         *adapter.build_argv(
             brief=brief,
             brief_path=brief_path,
@@ -129,13 +133,19 @@ def read_proc_starttime_ticks(pid: int) -> int | None:
         return None
 
 
+def _signal_recorded_pid(pid: int, sig: int) -> None:
+    if type(pid) is not int or pid <= 1 or pid in (os.getpid(), os.getpgid(0)):
+        raise PermissionError(f"Unsafe recorded PID {pid!r}")
+    os.kill(pid, sig)
+
+
 def _is_pid_alive(pid: int) -> bool:
     try:
         os.waitpid(pid, os.WNOHANG)
     except ChildProcessError:
         pass
     try:
-        os.kill(pid, 0)
+        _signal_recorded_pid(pid, 0)
     except ProcessLookupError:
         return False
     except PermissionError:
@@ -214,7 +224,7 @@ def kill_recorded_pids(proof_dir: Path, run_tag: str | None = None, grace_s: flo
             outcomes.append({"proc_file": str(proc_file), "status": "invalid_proc_metadata"})
             continue
 
-        if pid <= 1 or pid == os.getpid():
+        if pid <= 1 or pid in (os.getpid(), os.getpgid(0)):
             outcomes.append({"proc_file": str(proc_file), "pid": pid, "status": "skipped_unsafe_pid"})
             continue
 
@@ -253,7 +263,7 @@ def kill_recorded_pids(proof_dir: Path, run_tag: str | None = None, grace_s: flo
             )
             continue
         try:
-            os.kill(pid, signal.SIGTERM)
+            _signal_recorded_pid(pid, signal.SIGTERM)
             outcomes.append(
                 {"proc_file": str(proc_file), "pid": pid, "unit": unit_name, "signal": "SIGTERM", "status": "signaled"}
             )
@@ -266,28 +276,42 @@ def kill_recorded_pids(proof_dir: Path, run_tag: str | None = None, grace_s: flo
         deadline = time.monotonic() + grace_s
         while time.monotonic() < deadline:
             if not any(
-                _is_pid_alive(pid) and read_proc_starttime_ticks(pid) == expected_ticks
+                read_proc_starttime_ticks(pid) == expected_ticks and _is_pid_alive(pid)
                 for _, _, pid, expected_ticks, _ in targets
             ):
                 break
             time.sleep(0.1)
 
         for proc_file, pid_file, pid, expected_ticks, _ in targets:
-            if _is_pid_alive(pid) and read_proc_starttime_ticks(pid) == expected_ticks:
+            if read_proc_starttime_ticks(pid) == expected_ticks and _is_pid_alive(pid):
                 try:
-                    os.kill(pid, signal.SIGKILL)
+                    _signal_recorded_pid(pid, signal.SIGKILL)
                     outcomes.append(
                         {"proc_file": str(proc_file), "pid": pid, "signal": "SIGKILL", "status": "force_killed"}
                     )
                 except ProcessLookupError:
                     pass
-            if not _is_pid_alive(pid):
+            if read_proc_starttime_ticks(pid) != expected_ticks or not _is_pid_alive(pid):
                 if pid_file is not None:
                     pid_file.unlink(missing_ok=True)
                 if proc_file is not None:
                     proc_file.unlink(missing_ok=True)
 
     return outcomes
+
+
+def _require_literal_scope_argv() -> None:
+    try:
+        subprocess.run(
+            ["systemd-run", LITERAL_SCOPE_ARGV_FLAG, "--version"],
+            capture_output=True,
+            check=True,
+        )
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise HarnessRefusal(
+            "scope_literal_argv_unavailable",
+            f"Generic harnesses require a systemd-run that accepts {LITERAL_SCOPE_ARGV_FLAG}.",
+        ) from exc
 
 
 def run_agents(
@@ -303,6 +327,8 @@ def run_agents(
     dry_run: bool = False,
 ) -> dict[str, Any]:
     adapter = resolve_harness(harness, model, command_template, REPO_ROOT)
+    if adapter.name == "generic":
+        _require_literal_scope_argv()
     tag = run_tag or datetime.now().strftime("%H%M%S")
     briefs_dir.mkdir(parents=True, exist_ok=True)
     proof_dir.mkdir(parents=True, exist_ok=True)
@@ -468,7 +494,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--harness",
         default="auto",
-        choices=("auto", *BUILTIN_HARNESSES, "generic"),
+        metavar="{" + ",".join(("auto", *BUILTIN_HARNESSES, "generic")) + "}",
         help="Select an installed harness (auto tries agy, codex, then claude)",
     )
     parser.add_argument("--model", help="Model identifier for the selected harness")

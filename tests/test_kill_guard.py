@@ -75,9 +75,6 @@ CODE_SUFFIXES = ('.py', '.js', '.mjs', '.cjs', '.go', '.rs', '.sh')
 # Ownership filtering for components/ remains in tools.ownership.
 PINNED_UNGUARDED_KILL_SITES = {
     'hackathon/mcp/vp_mcp/vp_mcp.py:510': 'Legacy MCP timeout cleanup signals the spawned subprocess group.',
-    'hackathon/swarm/agents/runner.py:143': 'Legacy runner liveness probe uses signal zero on a recorded PID.',
-    'hackathon/swarm/agents/runner.py:261': 'Legacy runner sends TERM after checking the recorded process start time.',
-    'hackathon/swarm/agents/runner.py:283': 'Legacy runner escalates to KILL after rechecking process start time.',
     'hackathon/swarm/overlay/test_overlay.py:963': 'Legacy recorder fixture stops its returned recorder PID with INT.',
     'hackathon/swarm/overlay/test_overlay.py:966': 'Legacy recorder fixture polls exit with signal zero.',
     'hackathon/swarm/overlay/test_overlay.py:1008': 'Legacy recorder fixture finally block retries INT cleanup.',
@@ -281,7 +278,7 @@ class KillGuardTests(unittest.TestCase):
     def test_pinned_kill_debt_cannot_grow_or_go_stale(self):
         coordinates = '\n'.join(sorted(PINNED_UNGUARDED_KILL_SITES)) + '\n'
         self.assertEqual(hashlib.sha256(coordinates.encode()).hexdigest(),
-                         '7f0aee21e94d447aa3586df5d67791ff212ba7785eb98a8de278763767dc7b92')
+                         'b7b71ea1668b499aa5751178c05082dd4d80757e0578fa1836ab71f230af8af8')
         self.assertTrue(all(reason.strip() and '\n' not in reason
                             for reason in PINNED_UNGUARDED_KILL_SITES.values()))
         self.assertEqual(python_kill_hits(ROOT), sorted(PINNED_UNGUARDED_KILL_SITES))
@@ -378,18 +375,18 @@ class KillGuardTests(unittest.TestCase):
                 self.assertEqual(kill_by_name_hits(root), [relative + ':3'])
 
     def test_pinned_path_does_not_exempt_new_lines_or_kill_by_name(self):
-        relative = 'hackathon/swarm/agents/runner.py'
+        relative = 'hackathon/mcp/vp_mcp/vp_mcp.py'
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             # Retain a pinned hit, then add a fresh hit in that same file.
-            source = 'import os\n' + '\n' * 141 + 'os.kill(pid, 0)\nos.kill(pid, 9)\n'
+            source = 'import os\n' + '\n' * 508 + 'os.kill(pid, 0)\nos.kill(pid, 9)\n'
             _fixture_git_index(root, {relative: source})
-            self.assertEqual(python_kill_hits(root), [relative + ':143', relative + ':144'])
-            self.assertEqual(unexpected_python_kill_hits(root), [relative + ':144'])
+            self.assertEqual(python_kill_hits(root), [relative + ':510', relative + ':511'])
+            self.assertEqual(unexpected_python_kill_hits(root), [relative + ':511'])
             # Even a pinned Python coordinate cannot exempt kill-by-name.
             (root / relative).write_text(source.replace('os.kill(pid, 0)', '# pkill worker'),
                                          encoding='utf-8')
-            self.assertEqual(kill_by_name_hits(root), [relative + ':143'])
+            self.assertEqual(kill_by_name_hits(root), [relative + ':510'])
 
 
 if __name__ == '__main__':
