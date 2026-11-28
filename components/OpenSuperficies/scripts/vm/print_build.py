@@ -3,6 +3,7 @@
 
 --seal is an explicit operator preparation action: hashes all available inputs,
 including the static relay and guest disks; it never grants build approval.
+--check-inputs validates the sealed local inputs without printing a build command.
 """
 import hashlib
 import json
@@ -21,7 +22,9 @@ ARTIFACTS = ('build/room_CAPSULE/srf-vm-entry', 'build/vm_guest/Image',
              'build/vm_guest/root.raw', 'build/vm_guest/MANIFEST.sha256', 'build/vm_guest/PROVENANCE.json')
 SOURCES = ('docker/vm/Dockerfile', 'scripts/vm/print_build.py',
            'scripts/vm/build_vm_image.sh', 'scripts/vm/vendor_fetch.sh',
-           'scripts/vm/test_contract.py', 'docs/spec/vm_image.md')
+           'scripts/vm/test_contract.py', 'docs/spec/vm_image.md',
+           'docker/vm/guest/assemble.sh', 'docker/vm/guest/root_disk.sh',
+           'scripts/vm/build_guest_rootfs.sh')
 
 class Refused(Exception):
     pass
@@ -216,23 +219,29 @@ def seal(root):
 
 
 def main():
+    check_inputs = sys.argv[1:] == ['--check-inputs']
     try:
         root = Path(__file__).resolve().parents[2]
         if sys.argv[1:] == ['--seal']:
             seal(root)
             return 0
-        if sys.argv[1:]:
+        if sys.argv[1:] and not check_inputs:
             return 2
         raw = (root / 'docker/vm/recipe.json').read_bytes()
-        recipe_sha = hashlib.sha256(raw).hexdigest()
-        approved(read_approval(APPROVAL), recipe_sha)
+        if not check_inputs:
+            approved(read_approval(APPROVAL), hashlib.sha256(raw).hexdigest())
         argv = command(root, parse(raw))
         verify_base(root)
-        print(shlex.join(argv))
+        print('VM_BUILD_INPUTS_OK' if check_inputs else shlex.join(argv))
         return 0
-    except (Refused, OSError, ValueError, TypeError, AttributeError, KeyError):
-        print('AUSENTE — VM build inputs or matching operator approval unavailable', file=sys.stderr)
-        return 3
+    except Refused as error:
+        if check_inputs:
+            print(f'AUSENTE — VM build input check refused ({error})', file=sys.stderr)
+            return 3
+    except (OSError, ValueError, TypeError, AttributeError, KeyError):
+        pass
+    print('AUSENTE — VM build inputs or matching operator approval unavailable', file=sys.stderr)
+    return 3
 
 if __name__ == '__main__':
     raise SystemExit(main())

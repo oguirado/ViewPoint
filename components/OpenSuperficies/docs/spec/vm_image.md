@@ -55,11 +55,20 @@ fetch, and the recipe is deliberately unsealed until all artifacts exist.
    its effect, pulls arm64 Ubuntu, resolves absent dependencies against that base,
    downloads QEMU/e2fsprogs packages, records `vendor/DIGEST` and `SHA256SUMS`, and
    pins the Dockerfile. Existing artifacts are verified or refused, never replaced.
-2. Produce the guest artifacts with the GUEST lane build script.
+2. Stage the verified ARM64 kernel as `guest/Image` and use
+   `sh scripts/vm/build_guest_rootfs.sh` to assemble the guest inputs under
+   `build/vm_guest/`. The image recipe requires `Image`, `root.raw`,
+   `MANIFEST.sha256` and `PROVENANCE.json` there. Use regular files in the
+   build worktree. A bundle in a separate checkout must be independently
+   verified and staged here before sealing. The sealed recipe must match the
+   staged bytes.
 3. Build the relay with `CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath
    -o build/room_CAPSULE/srf-vm-entry ./cmd/srf-vm-entry`.
 4. Run `python3 -I scripts/vm/print_build.py --seal`. This binds every source,
    vendor file, guest artifact and static relay hash into `docker/vm/recipe.json`.
+   Run `python3 -I scripts/vm/print_build.py --check-inputs` to verify the sealed
+   files and local base before requesting approval. Success prints only
+   `VM_BUILD_INPUTS_OK`.
 5. Install a root:root, regular, non-symlink approval file with mode 0644 [TARGET]
    at `/etc/opensuperficies/builder_approval.json`. Its schema is
    `os.cu.builder-approval/v1`, mode `per_build`, image the VM tag, arch `aarch64`,

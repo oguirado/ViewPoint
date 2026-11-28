@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Offline negative and nominal image approval tests; never invokes Docker."""
 import importlib.util
+import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
 import sys
+from contextlib import redirect_stderr, redirect_stdout
+from unittest.mock import patch
 
 sys.dont_write_bytecode = True
 
@@ -82,6 +85,26 @@ class Contract(unittest.TestCase):
                           approval_path=m.APPROVAL, base_image='ubuntu:24.04@' + base,
                           files={n: m.digest(root, n) for n in m.inputs(root)})
             self.assertEqual(m.command(root, recipe)[0:3], ['docker', 'build', '--pull=false'])
+            put('docker/vm/recipe.json', json.dumps(recipe).encode())
+            with (patch.object(m, '__file__', str(root / 'scripts/vm/print_build.py')),
+                  patch.object(m, 'verify_base'),
+                  patch.object(m, 'read_approval', side_effect=m.Refused('wrong approval')) as approval_gate):
+                with patch.object(sys, 'argv', ['print_build.py', '--check-inputs']):
+                    with redirect_stdout(io.StringIO()) as stdout:
+                        self.assertEqual(m.main(), 0)
+                    self.assertEqual(stdout.getvalue(), 'VM_BUILD_INPUTS_OK\n')
+                    approval_gate.assert_not_called()
+                    put('docker/vm/guest/assemble.sh', b'tampered')
+                    with redirect_stdout(io.StringIO()) as stdout, redirect_stderr(io.StringIO()) as stderr:
+                        self.assertEqual(m.main(), 3)
+                    self.assertEqual(stdout.getvalue(), '')
+                    self.assertIn('recipe_file_hash_mismatch', stderr.getvalue())
+                    put('docker/vm/guest/assemble.sh', b'fake input')
+                with (patch.object(sys, 'argv', ['print_build.py']),
+                      redirect_stdout(io.StringIO()) as stdout, redirect_stderr(io.StringIO())):
+                    self.assertEqual(m.main(), 3)
+                self.assertEqual(stdout.getvalue(), '')
+                approval_gate.assert_called_once_with(m.APPROVAL)
             from types import SimpleNamespace
             m.verify_base(root, runner=lambda *a, **kw: SimpleNamespace(returncode=0, stdout='arm64 linux'))
             with self.assertRaises(m.Refused):
