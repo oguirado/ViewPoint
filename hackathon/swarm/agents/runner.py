@@ -1,4 +1,4 @@
-"""Parallel headless agy agent launcher and PID lifecycle manager (H2)."""
+"""Parallel headless agent launcher and PID lifecycle manager (H2)."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ import subprocess
 import sys
 import time
 from collections.abc import Mapping
+from contextlib import nullcontext
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -21,12 +22,12 @@ from swarm.agents import (
     DEFAULT_PROOF_DIR,
     REPO_ROOT,
 )
+from swarm.agents.harnesses import BUILTIN_HARNESSES, HarnessAdapter, HarnessRefusal, resolve_harness
 from swarm.agents.prompts import build_brief
 
-AGY_BIN = "~/.local/bin/agy"
 DEFAULT_GOMEMLIMIT = "6GiB"
-DEFAULT_MODEL = "gemini-4-hydrogen-high"
 DEFAULT_PRINT_TIMEOUT = "1800s"
+LITERAL_SCOPE_ARGV_FLAG = "--expand-environment=no"
 
 
 def utc_now_iso() -> str:
@@ -78,28 +79,26 @@ def build_agent_env(
 def build_agent_argv(
     *,
     role: str,
-    model: str,
+    adapter: HarnessAdapter,
     cli_log_path: Path,
     print_timeout: str,
     brief: str,
+    brief_path: Path,
     run_tag: str = "manual",
 ) -> list[str]:
-    """Build exact systemd-run + real agy binary argv with -p as the very last flag."""
-    unit_name = scope_unit_name(run_tag, role)
+    """Wrap the selected harness in the role's systemd-run scope."""
+    scope_prefix = build_scope_prefix(scope_unit_name(run_tag, role))
+    if adapter.name == "generic":
+        scope_prefix.extend([LITERAL_SCOPE_ARGV_FLAG, "--"])
     return [
-        *build_scope_prefix(unit_name),
-        AGY_BIN,
-        "--model",
-        model,
-        "--dangerously-skip-permissions",
-        "--output-format",
-        "stream-json",
-        "--log-file",
-        str(cli_log_path),
-        "--print-timeout",
-        print_timeout,
-        "-p",
-        brief,
+        *scope_prefix,
+        *adapter.build_argv(
+            brief=brief,
+            brief_path=brief_path,
+            cli_log_path=cli_log_path,
+            print_timeout=print_timeout,
+            workdir=REPO_ROOT,
+        ),
     ]
 
 
@@ -134,13 +133,19 @@ def read_proc_starttime_ticks(pid: int) -> int | None:
         return None
 
 
+def _signal_recorded_pid(pid: int, sig: int) -> None:
+    if type(pid) is not int or pid <= 1 or pid in (os.getpid(), os.getpgid(0)):
+        raise PermissionError(f"Unsafe recorded PID {pid!r}")
+    os.kill(pid, sig)
+
+
 def _is_pid_alive(pid: int) -> bool:
     try:
         os.waitpid(pid, os.WNOHANG)
     except ChildProcessError:
         pass
     try:
-        os.kill(pid, 0)
+        _signal_recorded_pid(pid, 0)
     except ProcessLookupError:
         return False
     except PermissionError:
@@ -219,7 +224,7 @@ def kill_recorded_pids(proof_dir: Path, run_tag: str | None = None, grace_s: flo
             outcomes.append({"proc_file": str(proc_file), "status": "invalid_proc_metadata"})
             continue
 
-        if pid <= 1 or pid == os.getpid():
+        if pid <= 1 or pid in (os.getpid(), os.getpgid(0)):
             outcomes.append({"proc_file": str(proc_file), "pid": pid, "status": "skipped_unsafe_pid"})
             continue
 
@@ -258,7 +263,7 @@ def kill_recorded_pids(proof_dir: Path, run_tag: str | None = None, grace_s: flo
             )
             continue
         try:
-            os.kill(pid, signal.SIGTERM)
+            _signal_recorded_pid(pid, signal.SIGTERM)
             outcomes.append(
                 {"proc_file": str(proc_file), "pid": pid, "unit": unit_name, "signal": "SIGTERM", "status": "signaled"}
             )
@@ -271,22 +276,22 @@ def kill_recorded_pids(proof_dir: Path, run_tag: str | None = None, grace_s: flo
         deadline = time.monotonic() + grace_s
         while time.monotonic() < deadline:
             if not any(
-                _is_pid_alive(pid) and read_proc_starttime_ticks(pid) == expected_ticks
+                read_proc_starttime_ticks(pid) == expected_ticks and _is_pid_alive(pid)
                 for _, _, pid, expected_ticks, _ in targets
             ):
                 break
             time.sleep(0.1)
 
         for proc_file, pid_file, pid, expected_ticks, _ in targets:
-            if _is_pid_alive(pid) and read_proc_starttime_ticks(pid) == expected_ticks:
+            if read_proc_starttime_ticks(pid) == expected_ticks and _is_pid_alive(pid):
                 try:
-                    os.kill(pid, signal.SIGKILL)
+                    _signal_recorded_pid(pid, signal.SIGKILL)
                     outcomes.append(
                         {"proc_file": str(proc_file), "pid": pid, "signal": "SIGKILL", "status": "force_killed"}
                     )
                 except ProcessLookupError:
                     pass
-            if not _is_pid_alive(pid):
+            if read_proc_starttime_ticks(pid) != expected_ticks or not _is_pid_alive(pid):
                 if pid_file is not None:
                     pid_file.unlink(missing_ok=True)
                 if proc_file is not None:
@@ -295,16 +300,35 @@ def kill_recorded_pids(proof_dir: Path, run_tag: str | None = None, grace_s: flo
     return outcomes
 
 
+def _require_literal_scope_argv() -> None:
+    try:
+        subprocess.run(
+            ["systemd-run", LITERAL_SCOPE_ARGV_FLAG, "--version"],
+            capture_output=True,
+            check=True,
+        )
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise HarnessRefusal(
+            "scope_literal_argv_unavailable",
+            f"Generic harnesses require a systemd-run that accepts {LITERAL_SCOPE_ARGV_FLAG}.",
+        ) from exc
+
+
 def run_agents(
     *,
     roles: list[str],
-    model: str = DEFAULT_MODEL,
+    harness: str = "auto",
+    model: str | None = None,
+    command_template: list[str] | None = None,
     print_timeout: str = DEFAULT_PRINT_TIMEOUT,
     run_tag: str | None = None,
     proof_dir: Path = DEFAULT_PROOF_DIR,
     briefs_dir: Path = DEFAULT_BRIEFS_DIR,
     dry_run: bool = False,
 ) -> dict[str, Any]:
+    adapter = resolve_harness(harness, model, command_template, REPO_ROOT)
+    if adapter.name == "generic":
+        _require_literal_scope_argv()
     tag = run_tag or datetime.now().strftime("%H%M%S")
     briefs_dir.mkdir(parents=True, exist_ok=True)
     proof_dir.mkdir(parents=True, exist_ok=True)
@@ -312,10 +336,10 @@ def run_agents(
     planned: list[dict[str, Any]] = []
     for role in roles:
         brief = build_brief(role, run_id=f"run_{tag}")
-        brief_path = briefs_dir / f"{role}.md"
+        prefix = f"run_{tag}_{role}"
+        brief_path = briefs_dir / (f"{role}.md" if adapter.name == "agy" else f"{prefix}.md")
         brief_path.write_text(brief, encoding="utf-8")
 
-        prefix = f"run_{tag}_{role}"
         unit_name = scope_unit_name(tag, role)
         cli_log = proof_dir / f"{prefix}.cli.log"
         jsonl_log = proof_dir / f"{prefix}.jsonl"
@@ -327,17 +351,18 @@ def run_agents(
 
         argv = build_agent_argv(
             role=role,
-            model=model,
+            adapter=adapter,
             cli_log_path=cli_log,
             print_timeout=print_timeout,
             brief=brief,
+            brief_path=brief_path,
             run_tag=tag,
         )
         planned.append(
             {
                 "role": role,
                 "unit_name": unit_name,
-                "brief_path": str(brief_path),
+                "brief_path": brief_path,
                 "brief_sha256": hashlib.sha256(brief.encode("utf-8")).hexdigest(),
                 "cli_log": cli_log,
                 "jsonl_log": jsonl_log,
@@ -355,35 +380,44 @@ def run_agents(
         return {
             "mode": "dry_run",
             "run_tag": tag,
-            "model": model,
+            "harness": adapter.name,
+            "model": adapter.model,
             "agents": [
                 {
                     "role": item["role"],
                     "unit": item["unit_name"],
-                    "brief_path": item["brief_path"],
+                    "brief_path": str(item["brief_path"]),
                     "brief_sha256": item["brief_sha256"],
-                    "argv_display": item["argv"][:-1] + [f"<brief:{len(item['argv'][-1])}chars>"],
+                    "argv_display": (
+                        item["argv"][:-1] + [f"<brief:{len(item['argv'][-1])}chars>"]
+                        if adapter.name == "agy"
+                        else item["argv"]
+                    ),
                     "argv": item["argv"],
                 }
                 for item in planned
             ],
         }
 
-    procs: list[tuple[dict[str, Any], subprocess.Popen[bytes], Any, Any]] = []
+    procs: list[tuple[dict[str, Any], subprocess.Popen[bytes]]] = []
     for item in planned:
         started_ts = utc_now_iso()
         item["started_file"].write_text(started_ts + "\n", encoding="utf-8")
         item["started_at"] = started_ts
 
-        out_fh = item["jsonl_log"].open("wb")
-        err_fh = item["stderr_log"].open("wb")
-        proc = subprocess.Popen(
-            item["argv"],
-            cwd=str(REPO_ROOT),
-            env=item["env"],
-            stdout=out_fh,
-            stderr=err_fh,
-        )
+        with (
+            item["jsonl_log"].open("wb") as out_fh,
+            item["stderr_log"].open("wb") as err_fh,
+            (item["brief_path"].open("rb") if adapter.prompt_on_stdin else nullcontext()) as prompt_fh,
+        ):
+            proc = subprocess.Popen(
+                item["argv"],
+                cwd=REPO_ROOT,
+                env=item["env"],
+                stdin=prompt_fh,
+                stdout=out_fh,
+                stderr=err_fh,
+            )
         starttime_ticks = read_proc_starttime_ticks(proc.pid)
         item["pid_file"].write_text(f"{proc.pid}\n", encoding="utf-8")
         item["proc_file"].write_text(
@@ -401,14 +435,12 @@ def run_agents(
             encoding="utf-8",
         )
         item["pid"] = proc.pid
-        procs.append((item, proc, out_fh, err_fh))
+        procs.append((item, proc))
 
     summary_agents: list[dict[str, Any]] = []
     overall_rc = 0
-    for item, proc, out_fh, err_fh in procs:
+    for item, proc in procs:
         rc = proc.wait()
-        out_fh.close()
-        err_fh.close()
         item["pid_file"].unlink(missing_ok=True)
         item["proc_file"].unlink(missing_ok=True)
         finished_ts = utc_now_iso()
@@ -424,7 +456,7 @@ def run_agents(
                 "returncode": rc,
                 "started_at": item["started_at"],
                 "finished_at": finished_ts,
-                "brief_path": item["brief_path"],
+                "brief_path": str(item["brief_path"]),
                 "brief_sha256": item["brief_sha256"],
                 "jsonl_log": str(item["jsonl_log"]),
                 "jsonl_sha256": sha256_file(item["jsonl_log"]),
@@ -438,7 +470,8 @@ def run_agents(
     summary = {
         "mode": "live",
         "run_tag": tag,
-        "model": model,
+        "harness": adapter.name,
+        "model": adapter.model,
         "overall_returncode": overall_rc,
         "agents": summary_agents,
     }
@@ -451,15 +484,26 @@ def run_agents(
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python3 -m swarm.agents.runner",
-        description="Parallel headless agy agent runner inside systemd-run memory scopes.",
+        description="Parallel headless agent runner inside systemd-run memory scopes.",
     )
     parser.add_argument(
         "--roles",
         default=",".join(CANONICAL_ROLES),
         help="Comma-separated roles to launch",
     )
-    parser.add_argument("--model", default=DEFAULT_MODEL)
-    parser.add_argument("--print-timeout", default=DEFAULT_PRINT_TIMEOUT)
+    parser.add_argument(
+        "--harness",
+        default="auto",
+        metavar="{" + ",".join(("auto", *BUILTIN_HARNESSES, "generic")) + "}",
+        help="Select an installed harness (auto tries agy, codex, then claude)",
+    )
+    parser.add_argument("--model", help="Model identifier for the selected harness")
+    parser.add_argument(
+        "--command-template",
+        metavar="JSON_ARGV",
+        help="Generic harness argv array with {prompt_file}, {model}, and {workdir} placeholders",
+    )
+    parser.add_argument("--print-timeout", default=DEFAULT_PRINT_TIMEOUT, help="agy print timeout")
     parser.add_argument("--run-tag", default=None, help="Optional <HHMMSS> tag override")
     parser.add_argument("--proof-dir", default=str(DEFAULT_PROOF_DIR))
     parser.add_argument("--briefs-dir", default=str(DEFAULT_BRIEFS_DIR))
@@ -480,15 +524,35 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     roles = parse_roles(args.roles)
-    summary = run_agents(
-        roles=roles,
-        model=args.model,
-        print_timeout=args.print_timeout,
-        run_tag=args.run_tag,
-        proof_dir=proof_dir,
-        briefs_dir=briefs_dir,
-        dry_run=args.dry_run,
-    )
+    try:
+        command_template = None
+        if args.command_template is not None:
+            try:
+                command_template = json.loads(args.command_template)
+            except json.JSONDecodeError as exc:
+                raise HarnessRefusal("invalid_command_template", f"Invalid --command-template JSON: {exc}") from exc
+            if not isinstance(command_template, list):
+                raise HarnessRefusal("invalid_command_template", "--command-template must be a JSON argv array.")
+        summary = run_agents(
+            roles=roles,
+            harness=args.harness,
+            model=args.model,
+            command_template=command_template,
+            print_timeout=args.print_timeout,
+            run_tag=args.run_tag,
+            proof_dir=proof_dir,
+            briefs_dir=briefs_dir,
+            dry_run=args.dry_run,
+        )
+    except HarnessRefusal as exc:
+        print(json.dumps({
+            "status": "refused",
+            "reason": exc.reason,
+            "message": str(exc),
+            "retry_after": None,
+            "next_command": f"{parser.prog} --help",
+        }))
+        return 1
     if args.dry_run:
         for item in summary["agents"]:
             print(f"[{item['role']}] brief={item['brief_path']} sha256={item['brief_sha256']}")
