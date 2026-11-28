@@ -5,6 +5,9 @@ trap 'rc=$?; if [ "$rc" -ne 0 ]; then exit 3; fi' 0
 mkdir -p /stage
 tar -xf /input/rootfs.tar -C /stage
 mkdir -p /stage/sbin /stage/usr/local/bin /stage/run/srfview
+# Guest init mounts the writable ext4 disk here after booting the root read-only.
+[ ! -L /stage/profile ]
+install -d -m 0700 /stage/profile
 cp /input/srf-guest-init /stage/sbin/srf-guest-init
 cp /input/srf-guest-init /stage/init
 cp /input/srf-guest-agent /stage/usr/local/bin/srf-guest-agent

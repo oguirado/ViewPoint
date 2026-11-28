@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import subprocess
 import struct
+import tarfile
 import uuid
 import zlib
 import sys
@@ -97,6 +98,25 @@ def check_artifacts(directory):
 
 
 class GuestRecipe(unittest.TestCase):
+    def test_assembly_creates_profile_mountpoint_in_read_only_root(self):
+        assembly = (REPO / 'docker/vm/guest/assemble.sh').read_text()
+        prepare, separator, _ = assembly.partition('cp /input/srf-guest-init')
+        self.assertTrue(separator)
+        with tempfile.TemporaryDirectory(dir=SCRATCH) as tmp:
+            root = Path(tmp)
+            inputs = root / 'input'
+            inputs.mkdir()
+            with tarfile.open(inputs / 'rootfs.tar', 'w'):
+                pass
+            stage = root / 'stage'
+            script = prepare.replace('/stage', str(stage)).replace('/input', str(inputs))
+            subprocess.run(['sh', '-c', script], check=True, timeout=5)
+            mountpoint = stage / 'profile'
+            self.assertTrue(mountpoint.is_dir())
+            self.assertFalse(mountpoint.is_symlink())
+            self.assertEqual(mountpoint.stat().st_mode & 0o777, 0o700)
+            self.assertEqual(list(mountpoint.iterdir()), [])
+
     def test_root_gpt_same_assembly_function(self):
         with tempfile.TemporaryDirectory(dir=SCRATCH) as tmp:
             fs, disk = Path(tmp) / 'fs', Path(tmp) / 'root.raw'
