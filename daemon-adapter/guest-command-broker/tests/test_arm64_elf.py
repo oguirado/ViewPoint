@@ -32,21 +32,37 @@ def build_pie(target_dir):
 
 class BrokerELFTests(unittest.TestCase):
     def test_rewind_release_matches_both_reviewed_pins(self):
-        with tempfile.TemporaryDirectory(prefix='mv-rewind-broker-elf-') as target:
+        with tempfile.TemporaryDirectory(prefix='mv-rewind-broker-elf-') as scratch:
+            target = Path(scratch) / 'target'
+            home = Path(scratch) / 'home'
+            home.mkdir()
+            env = dict(os.environ, HOME=str(home))
+            for variable, name in (('CARGO_HOME', '.cargo'), ('RUSTUP_HOME', '.rustup')):
+                tool_home = Path(env.pop(variable, '') or Path.home() / name)
+                (home / name).symlink_to(tool_home.resolve(strict=True), target_is_directory=True)
+
             build = [str(BROKER / 'build-arm64.sh')]
-            subprocess.run([*build, '--rewind', target], cwd=BROKER, check=True)
-            for args in (['--unknown'], ['--unknown', target], ['--rewind', '--unknown']):
+            release = target / TARGET / 'release'
+            guest = release / 'guest-command-broker'
+            rewind = release / 'rewind-command-broker'
+            subprocess.run([*build, str(target)], cwd=BROKER, env=env, check=True)
+            guest_sha = sha256(guest.read_bytes()).hexdigest()
+            subprocess.run([*build, '--rewind', str(target)], cwd=BROKER, env=env, check=True)
+            self.assertNotEqual(guest_sha, BROKER_SHA)
+            for broker, expected in ((guest, guest_sha), (rewind, BROKER_SHA)):
+                with self.subTest(broker=broker.name):
+                    info = broker.stat()
+                    self.assertEqual(info.st_nlink, 1)
+                    self.assertEqual(stat.S_IMODE(info.st_mode), 0o755)
+                    data = pinned_asset(broker, expected, static=True, max_bytes=MAX_BROKER_BYTES)
+                    static_arm64(data, MAX_BROKER_BYTES)
+                    self.assertEqual(struct.unpack_from('<H', data, 16)[0], 2)  # ET_EXEC
+
+            for args in (['--unknown'], ['--unknown', str(target)], ['--rewind', '--unknown']):
                 with self.subTest(args=args):
                     result = subprocess.run([*build, *args], cwd=BROKER, capture_output=True)
                     self.assertEqual(result.returncode, 2)
                     self.assertIn(b'Usage:', result.stderr)
-            broker = Path(target) / TARGET / 'release' / 'rewind-command-broker'
-            info = broker.stat()
-            self.assertEqual(info.st_nlink, 1)
-            self.assertEqual(stat.S_IMODE(info.st_mode), 0o755)
-            data = pinned_asset(broker, BROKER_SHA, static=True, max_bytes=MAX_BROKER_BYTES)
-            static_arm64(data, MAX_BROKER_BYTES)
-            self.assertEqual(struct.unpack_from('<H', data, 16)[0], 2)  # ET_EXEC
             go_profile = (BROKER.parent / 'internal/guestcommand/rewind_profile.go').read_text()
             self.assertEqual(re.findall(r'"broker":\s*"([0-9a-f]{64})"', go_profile), [BROKER_SHA])
 

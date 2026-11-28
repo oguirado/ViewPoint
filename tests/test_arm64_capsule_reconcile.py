@@ -7,6 +7,8 @@ import io
 import json
 import os
 from pathlib import Path
+import shlex
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -294,33 +296,85 @@ class InventoryTests(ReconcileTests):
         def unit(self,unit):return {'LoadState':'not-found','ActiveState':'inactive','ControlGroup':'','InvocationID':'','MainPID':'0'}
         def cgroup(self,group):return None
 
+    def bind_descriptor(self):
+        path = self.root / 'setup.json'
+        self.write(path, self.descriptor)
+        raw = path.read_bytes()
+        registry_sha256 = hashlib.sha256(raw).hexdigest()
+        self.plan['registry_sha256'] = self.config['registry_sha256'] = registry_sha256
+        return raw
+
     def test_setup_native_pair_preserves_descriptor_custody(self):
         self.descriptor['native'].pop('srf-holdings-capsule')
 
-        def bind():
-            self.write(self.root / 'setup.json', self.descriptor)
-            digest = hashlib.sha256((self.root / 'setup.json').read_bytes()).hexdigest()
-            self.plan['registry_sha256'] = digest
-            self.config['registry_sha256'] = digest
-
-        bind()
+        raw = self.bind_descriptor()
         self.assertEqual(r.descriptor_context(self.root, self.plan, self.config),
-                         (self.root / 'setup.json').read_bytes())
+                         raw)
         self.plan['registry_sha256'] = '0' * 64
         with self.assertRaises(r.Refused):
             r.descriptor_context(self.root, self.plan, self.config)
         for keys in (('srf-identity-admin',),
                      ('srf-identity-admin', 'srf-identity-surface', 'foreign')):
             self.descriptor['native'] = {key: self.descriptor['artifacts']['engine'] for key in keys}
-            bind()
+            self.bind_descriptor()
             with self.assertRaises(r.Refused):
                 r.descriptor_context(self.root, self.plan, self.config)
         self.descriptor['native'] = {key: dict(self.descriptor['artifacts']['engine'])
                                      for key in ('srf-identity-admin', 'srf-identity-surface')}
         self.descriptor['native']['srf-identity-admin']['sha256'] = '0' * 64
-        bind()
+        self.bind_descriptor()
         with self.assertRaises(r.Refused):
             r.descriptor_context(self.root, self.plan, self.config)
+
+    def test_rewind_descriptor_requires_distinct_broker(self):
+        artifacts = self.descriptor['artifacts']
+        guest = artifacts['broker']
+        self.plan['rewind'] = True
+        with self.assertRaisesRegex(r.Refused, 'rewind session requires rewind_broker pin'):
+            r.descriptor_context(self.root, self.plan, self.config)
+
+        path = self.directory / 'rewind-broker'
+        path.write_bytes(b'distinct rewind fixture')
+        path.chmod(0o600)
+        rewind = {'path': str(path), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+        artifacts['rewind_broker'] = rewind
+        raw = self.bind_descriptor()
+        for mode in (True, False):
+            self.plan['rewind'] = mode
+            self.assertEqual(r.descriptor_context(self.root, self.plan, self.config), raw)
+
+        identical = self.directory / 'identical-rewind-broker'
+        identical.write_bytes(Path(guest['path']).read_bytes())
+        identical.chmod(0o600)
+        duplicates = {
+            'path': {**rewind, 'path': guest['path']},
+            'sha256': {'path': str(identical), 'sha256': guest['sha256']},
+        }
+        for field, duplicate in duplicates.items():
+            artifacts['rewind_broker'] = duplicate
+            self.bind_descriptor()
+            for mode in (True, False):
+                with self.subTest(duplicate=field, rewind=mode):
+                    self.plan['rewind'] = mode
+                    with self.assertRaisesRegex(r.Refused, 'Rewind broker must differ'):
+                        r.descriptor_context(self.root, self.plan, self.config)
+
+    def test_rewind_reconciliation_refusal_preserves_custody(self):
+        self.plan['rewind'] = True
+        self.write(self.root / 'PLAN.json', self.plan)
+        held = self.marker.read_bytes()
+        output = io.StringIO()
+        command = ['reconcile', '--held-session', str(self.marker), '--release']
+        with patch('sys.argv', command), contextlib.redirect_stdout(output):
+            self.assertEqual(r.main(), 2)
+        result = json.loads(output.getvalue())
+        self.assertEqual(result['status'], 'refused')
+        self.assertEqual(result['reason'], 'rewind session requires rewind_broker pin')
+        self.assertIsNone(result['retry_after'])
+        self.assertEqual(shlex.split(result['next_command']),
+                         [sys.executable, '-I', str(Path(r.__file__).resolve()),
+                          '--held-session=' + str(self.marker)])
+        self.assertEqual(self.marker.read_bytes(), held)
 
     def test_new_contract_clean_proof_releases_only_exact_marker(self):
         self.seal()

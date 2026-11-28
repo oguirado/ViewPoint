@@ -234,6 +234,18 @@ class RouterHygieneTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 1, proc.stdout[-2000:])
         self.assertIn("Stale or incomplete router", proc.stderr)
 
+    def test_mirror_passes_then_stale_digest_rejected(self):
+        mirror = _mirror(self)
+        clean = _router_check(mirror)
+        self.assertEqual(clean.returncode, 0, clean.stderr[-2000:])
+        notice = mirror / "docs" / "ARM64_CAPSULE_ASSET_NOTICES.md"
+        with notice.open("a", encoding="utf-8") as stream:
+            stream.write("\nSynthetic catalogue freshness probe.\n")
+        proc = _router_check(mirror)
+        self.assertEqual(proc.returncode, 1, proc.stdout[-2000:])
+        self.assertRegex(proc.stderr,
+                         r"coverage mismatch: (\d+) sources vs \1 committed nodes; [1-9]\d* digests differ")
+
 
 class CommitLawTests(unittest.TestCase):
     """G-LAWS: version, message, identity and range checks."""

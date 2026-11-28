@@ -15,16 +15,17 @@ Answers: which assets must have provenance before local setup?
 | Asset | Public admission requirement | What remains outside that check |
 | --- | --- | --- |
 | Engine, kernel, broker and BusyBox | Protected artifact paths and matching digests | Complete upstream provenance and rights for the exact binaries |
+| Rewind broker (optional) | Protected artifact path and matching digest, both distinct from the guest-command broker. `artifacts.rewind_broker` requires `legal.assets.rewind_broker` with `license`, `source` and `evidence`. | Complete upstream provenance and rights for the exact Rewind binary |
 | VM image | Exact locally available image identity | Image contents, component notices and distribution rights |
 | Native tools | Pinned protected executables | Private implementation and its separate licence |
 | Browser/Program image recipes | Exact local image identity and declared source/licence/evidence | Permission to redistribute the image and all included components |
 
-[CITED: `tools/arm64_capsules.py:139`, `tools/arm64_capsules.py:180`,
-`tools/arm64_capsules.py:196`]. Configuration requires
+[CITED: `tools/arm64_capsules.py:176-190`, `tools/arm64_capsules.py:210-219`].
+Configuration requires
 `scope: "operator-provided-local-only"`, `operator_local_use_confirmed: true`
 and `redistribute: false`. It checks that required evidence strings are present;
 it does not authenticate their legal meaning [CITED:
-`tools/arm64_capsules.py:196`].
+`tools/arm64_capsules.py:215-219`].
 
 Hashes previously reported for local builds are not a public artifact inventory.
 Reproducible binaries and their complete source/notice bundles are

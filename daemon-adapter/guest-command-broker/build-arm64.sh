@@ -17,7 +17,11 @@ fi
 
 broker_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 target=aarch64-unknown-linux-gnu
+# Rust embeds dependency and toolchain source paths in the release binary.
+cargo_home=$(realpath -e -- "${CARGO_HOME:-$HOME/.cargo}")
+rustup_home=$(realpath -e -- "${RUSTUP_HOME:-$HOME/.rustup}")
 env -u CARGO_ENCODED_RUSTFLAGS \
+    CARGO_HOME="$cargo_home" RUSTUP_HOME="$rustup_home" \
     RUSTFLAGS='-C target-feature=+crt-static -C relocation-model=static' \
     cargo build --offline --locked --release --manifest-path "$broker_dir/Cargo.toml" \
     --target-dir "$1" --target "$target" "${features[@]}" --bin "$binary"
