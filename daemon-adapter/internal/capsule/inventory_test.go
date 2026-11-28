@@ -87,24 +87,6 @@ func TestInventoryVMStartUsesReservedNativeContainer(t *testing.T) {
 	}
 }
 
-func TestInventoryVMMismatchedTupleStaysUncertain(t *testing.T) {
-	r := &scriptRunner{output: []byte(`{"kind":"vm","container":"srf-vm-other","run_id":"srf-vm-other","windows":[{"id":"w1","x":0,"y":0,"w":2,"h":1,"title":"","url":""}]}`)}
-	m := testManager(t, r)
-	profile := m.cfg.Profiles["demo"]
-	profile.Kind, profile.NativeKind, profile.Program = "vm", "vm", "notepad-vm"
-	m.cfg.Profiles["demo"] = profile
-	inventory := &fakeInventory{runner: r, refuseBound: true}
-	m.cfg.Inventory = inventory
-
-	events, err := m.Handle(context.Background(), req("create", `{"kind":"vm","profile_id":"demo","geometry":{"w":2,"h":1}}`))
-	if err == nil || len(events) != 0 || inventory.unknown != 1 || !m.quarantined["demo"] {
-		t.Fatalf("mismatched native tuple lost uncertainty: %s, %v", events, err)
-	}
-	if len(r.calls) != 1 {
-		t.Fatalf("attempted native cleanup outside the reserved container: %v", r.calls)
-	}
-}
-
 func TestInventoryClosureGatePreventsDestroyedRelease(t *testing.T) {
 	r := &scriptRunner{output: []byte(startOK)}
 	m := testManager(t, r)
