@@ -1,0 +1,1 @@
+- Give Run command and Cancel command distinct semantic targets so desktop smoke checks can select the intended MicroVM action.

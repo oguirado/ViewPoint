@@ -19,8 +19,13 @@ const rewindUnavailable={available:false,busy:false,code:null,revision:0,session
 test('ordinary MicroVM shows an enabled Run command without Rewind timing',async()=>{
  const html=await renderToString(createSSRApp(SSR,{snapshot,rewind:rewindUnavailable}));
  assert.doesNotMatch(html,/data-testid="restore-duration"/);
- assert.match(html,/<button type="submit" class="primary"[^>]*>Run command<\/button>/);
- assert.doesNotMatch(html,/<button[^>]*type="submit"[^>]*disabled/);
+ const run=html.match(/<button\b[^>]*data-semantic-anchor="capsule\/microvm\/commands\/run"[^>]*>Run command<\/button>/)?.[0];
+ const cancel=html.match(/<button\b[^>]*data-semantic-anchor="capsule\/microvm\/commands\/cancel"[^>]*>Cancel command<\/button>/)?.[0];
+ assert.ok(run,'Run command must have its own semantic target');
+ assert.match(run,/\btype="submit"/);
+ assert.doesNotMatch(run,/\bdisabled\b/);
+ assert.ok(cancel,'Cancel command must have its own semantic target');
+ assert.match(cancel,/\bdisabled\b/);
 });
 test('unmeasured restore is neutral and never reports a fabricated time',async()=>{const html=await renderToString(createSSRApp(SSR,{snapshot,rewind:{...rewindUnavailable,available:true}}));assert.match(html,/Not measured yet/);assert.doesNotMatch(html,/data-testid="restore-duration"[^>]*>Unavailable/);assert.doesNotMatch(html,/>0(?:\.0)? ms</);});
 test('live workload has capsule ID and host-only paired terminal projection',()=>{const calls=[],p=C.setup({snapshot,terminalComponent:{},terminalBroker:{open(){}}},{expose(){},emit:(...a)=>calls.push(a)});assert.equal(p.terminalTarget.value.kind,'microvm');assert.equal(p.terminalTarget.value.workloadId,'workload-test');assert.equal(p.terminalTarget.value.ownerId,'actor-test');assert.equal(p.terminalTarget.value.surfaceId,undefined);p.toggleTerminal();assert.equal(p.terminalOpen.value,true);assert.equal(p.terminalStarted.value,true);assert.deepEqual(calls,[]);assert.match(source,/Host paired terminal/);assert.match(source,/:paired-target="terminalTarget"/);});

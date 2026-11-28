@@ -63,8 +63,15 @@ function stop(){if(session.value?.ownership==='held'&&!session.value.controls?.s
   <p>Commands run inside the guest. This is a command log, not an interactive terminal.</p>
   <p role="status" aria-live="polite">{{ session?.ownership==='released'?'Stopped — native closure confirmed.':state.uncertain?'Ownership retained. Stop to reconcile the workload.':'Owned by this session.' }}</p>
   <component :is="rewindPanel" v-if="rewindPanel" :snapshot="rewind" :guest="state" @action="emit('rewind-action',$event)" />
-  <form @submit.prevent="run"><label for="guest-command">Command</label><textarea id="guest-command" v-model="command" rows="3" spellcheck="false" :disabled="!canRun && state.busy" /><label for="guest-cwd">Working directory (relative to guest workspace)</label><input id="guest-cwd" v-model="cwd" :disabled="state.busy" placeholder="Workspace root" /><button type="submit" class="primary" :disabled="!canRun">Run command</button></form>
-  <div class="controls"><button type="button" :disabled="!state.canCancel" @click="cancel">Cancel command</button><button type="button" class="danger" :disabled="session?.ownership!=='held'||session?.controls?.stop" @click="stop">Stop capsule</button></div>
+  <form @submit.prevent="run">
+   <label for="guest-command">Command</label><textarea id="guest-command" v-model="command" rows="3" spellcheck="false" :disabled="!canRun && state.busy" />
+   <label for="guest-cwd">Working directory (relative to guest workspace)</label><input id="guest-cwd" v-model="cwd" :disabled="state.busy" placeholder="Workspace root" />
+   <button type="submit" class="primary" data-semantic-anchor="capsule/microvm/commands/run" :disabled="!canRun">Run command</button>
+  </form>
+  <div class="controls">
+   <button type="button" data-semantic-anchor="capsule/microvm/commands/cancel" :disabled="!state.canCancel" @click="cancel">Cancel command</button>
+   <button type="button" class="danger" :disabled="session?.ownership!=='held'||session?.controls?.stop" @click="stop">Stop capsule</button>
+  </div>
   <section v-if="transcript" aria-label="Observed command"><h3>{{ transcript.requester.component==='agent'?'SDK':'UI' }} command · Generation {{ transcript.generation }}</h3><pre data-testid="observed-command">{{ transcript.command_utf8 }}</pre><p>{{ transcript.state }}</p></section>
   <h3>Standard output</h3><pre data-testid="guest-stdout">{{ state.stdout }}</pre><h3>Standard error</h3><pre data-testid="guest-stderr">{{ state.stderr }}</pre>
   <p v-if="session?.job">Job: {{ session.job.state }} · Exit: {{ session.job.exit_code??'—' }} · Signal: {{ session.job.signal??'—' }} · Output {{ session.job.output_complete?'complete':'not confirmed complete' }}</p>
