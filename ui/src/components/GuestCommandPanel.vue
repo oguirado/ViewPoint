@@ -58,7 +58,7 @@ function stop(){if(session.value?.ownership==='held'&&!session.value.controls?.s
    <strong>{{ state.uncertain?'Outcome unknown':rewind?.session?.phase??session?.phase??'Creating' }}</strong>
   </header>
  </slot>
-  <aside class="restore-response" :class="{'restore-response--pending':restoreMilliseconds===null}" aria-live="polite"><span>Restore response (observed)</span><strong data-testid="restore-duration">{{ restoreMilliseconds===null?'Not measured yet':`${restoreMilliseconds.toFixed(1)} ms` }}</strong><small>{{ restoreMilliseconds===null?'A measured time appears after using Back.':'Back click to confirmed Ready · includes pause and transport.' }}</small></aside>
+  <aside v-if="rewind?.available===true" class="restore-response" :class="{'restore-response--pending':restoreMilliseconds===null}" aria-live="polite"><span>Restore response (observed)</span><strong data-testid="restore-duration">{{ restoreMilliseconds===null?'Not measured yet':`${restoreMilliseconds.toFixed(1)} ms` }}</strong><small>{{ restoreMilliseconds===null?'A measured time appears after using Back.':'Back click to confirmed Ready · includes pause and transport.' }}</small></aside>
   </div>
   <p>Commands run inside the guest. This is a command log, not an interactive terminal.</p>
   <p role="status" aria-live="polite">{{ session?.ownership==='released'?'Stopped — native closure confirmed.':state.uncertain?'Ownership retained. Stop to reconcile the workload.':'Owned by this session.' }}</p>

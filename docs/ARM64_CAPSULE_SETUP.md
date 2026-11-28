@@ -31,6 +31,8 @@ daemon-adapter/guest-command-broker/build-arm64.sh --rewind /absolute/broker-tar
 
 Set `MV_ARM64_BROKER_TARGET_DIR` to that absolute directory when running `scripts/bootstrap.sh` to build both brokers and the package. The static executables are under `aarch64-unknown-linux-gnu/release/` in that directory. Pin `guest-command-broker` as `artifacts.broker` and `rewind-command-broker` as `artifacts.rewind_broker`. The Rewind executable must match the reviewed digest in `daemon-adapter/rewind_runtime/config.py` and `daemon-adapter/internal/guestcommand/rewind_profile.go`. Both runtime validators reject `PT_DYNAMIC` and `PT_INTERP` [CITED: `daemon-adapter/guest_command_runtime/native_checks.py`, `daemon-adapter/guest_command_runtime/image.py`].
 
+To generate a reproducible Rewind artifact for review, invoke `build-arm64.sh --rewind-remapped` with the same output directory. The review artifact is under `remapped/aarch64-unknown-linux-gnu/release/`. Its digest requires review before registration.
+
 ## What does the descriptor contain?
 
 A closed JSON object, format `metaviewer-arm64-setup/v1`. Paths are canonical absolute paths with no symlink components. A pin has exactly `path` and lowercase `sha256`.

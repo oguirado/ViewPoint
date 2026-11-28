@@ -3,6 +3,7 @@ from hashlib import sha256
 import os
 from pathlib import Path
 import re
+import shutil
 import stat
 import struct
 import subprocess
@@ -65,6 +66,27 @@ class BrokerELFTests(unittest.TestCase):
                     self.assertIn(b'Usage:', result.stderr)
             go_profile = (BROKER.parent / 'internal/guestcommand/rewind_profile.go').read_text()
             self.assertEqual(re.findall(r'"broker":\s*"([0-9a-f]{64})"', go_profile), [BROKER_SHA])
+
+    def test_remapped_rewind_release_is_reproducible_with_copied_cargo_home(self):
+        with tempfile.TemporaryDirectory(prefix='mv-rewind-remap-') as scratch:
+            scratch = Path(scratch)
+            cargo_home = Path(os.environ.get('CARGO_HOME') or Path.home() / '.cargo')
+            copied_home = scratch / 'cargo copied'
+            shutil.copytree(cargo_home / 'registry', copied_home / 'registry')
+            digests = {}
+            for name, home in (('original', cargo_home), ('copied', copied_home)):
+                target = scratch / name
+                result = target / 'remapped' / TARGET / 'release' / 'rewind-command-broker'
+                subprocess.run([str(BROKER / 'build-arm64.sh'), '--rewind-remapped', str(target)],
+                               cwd=BROKER, env=dict(os.environ, CARGO_HOME=str(home)), check=True)
+                data = result.read_bytes()
+                digest = sha256(data).hexdigest()
+                pinned_asset(result, digest, static=True, max_bytes=MAX_BROKER_BYTES)
+                static_arm64(data, MAX_BROKER_BYTES)
+                self.assertIn(b'/mv-build/cargo/registry/', data)
+                self.assertNotIn(os.fsencode(home.resolve() / 'registry') + b'/', data)
+                digests[name] = digest
+            self.assertEqual(digests['original'], digests['copied'])
 
     def test_executable_rejects_each_forbidden_program_header(self):
         def executable(segment_type):
