@@ -1,1 +1,1 @@
-- Give Run command and Cancel command distinct semantic targets so desktop smoke checks can select the intended MicroVM action.
+- Give Run command, Cancel command and Stop capsule distinct semantic targets. The packaged MicroVM smoke checks select the visible Run command button and require fresh guest output with a successful exit.

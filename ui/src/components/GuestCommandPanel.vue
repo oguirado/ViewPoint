@@ -66,11 +66,11 @@ function stop(){if(session.value?.ownership==='held'&&!session.value.controls?.s
   <form @submit.prevent="run">
    <label for="guest-command">Command</label><textarea id="guest-command" v-model="command" rows="3" spellcheck="false" :disabled="!canRun && state.busy" />
    <label for="guest-cwd">Working directory (relative to guest workspace)</label><input id="guest-cwd" v-model="cwd" :disabled="state.busy" placeholder="Workspace root" />
-   <button type="submit" class="primary" data-semantic-anchor="capsule/microvm/commands/run" :disabled="!canRun">Run command</button>
+   <button id="guest-command-run" type="submit" class="primary" data-semantic-anchor="capsule/microvm/commands/run" :disabled="!canRun">Run command</button>
   </form>
   <div class="controls">
-   <button type="button" data-semantic-anchor="capsule/microvm/commands/cancel" :disabled="!state.canCancel" @click="cancel">Cancel command</button>
-   <button type="button" class="danger" :disabled="session?.ownership!=='held'||session?.controls?.stop" @click="stop">Stop capsule</button>
+   <button id="guest-command-cancel" type="button" data-semantic-anchor="capsule/microvm/commands/cancel" :disabled="!state.canCancel" @click="cancel">Cancel command</button>
+   <button id="guest-command-stop" type="button" class="danger" data-semantic-anchor="capsule/microvm/commands/stop" :disabled="session?.ownership!=='held'||session?.controls?.stop" @click="stop">Stop capsule</button>
   </div>
   <section v-if="transcript" aria-label="Observed command"><h3>{{ transcript.requester.component==='agent'?'SDK':'UI' }} command · Generation {{ transcript.generation }}</h3><pre data-testid="observed-command">{{ transcript.command_utf8 }}</pre><p>{{ transcript.state }}</p></section>
   <h3>Standard output</h3><pre data-testid="guest-stdout">{{ state.stdout }}</pre><h3>Standard error</h3><pre data-testid="guest-stderr">{{ state.stderr }}</pre>
@@ -94,7 +94,7 @@ function stop(){if(session.value?.ownership==='held'&&!session.value.controls?.s
 header,.controls{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}h2{margin:.3rem 0}form{display:grid;gap:.6rem;margin-top:1rem}form .primary{justify-self:start}.controls{justify-content:flex-start;margin-top:.75rem;margin-bottom:1.25rem}.controls .danger{margin-left:auto}
 button,input,textarea,:deep(.rewind-timeline button),:deep(.rewind-timeline input){font:inherit;padding:.6rem .85rem;border:1px solid var(--mv-semantic-border-default);border-radius:var(--mv-semantic-radius-md);background:var(--mv-semantic-surface-interactive);color:var(--mv-semantic-text-primary)}
 input,textarea,:deep(.rewind-timeline input){background:var(--mv-semantic-surface-canvas);min-width:0}button,:deep(.rewind-timeline button){cursor:pointer;background:var(--mv-semantic-surface-elevated)}button:hover:not(:disabled),:deep(.rewind-timeline button:hover:not(:disabled)){border-color:var(--mv-semantic-accent-primary);background:var(--mv-semantic-surface-panel)}
-button.primary{background:var(--mv-semantic-accent-primary);color:var(--mv-semantic-accent-primary-contrast);font-weight:700}button.danger{color:var(--mv-semantic-status-error-text);border-color:var(--mv-semantic-status-error-border)}button.danger:hover:not(:disabled){background:var(--mv-semantic-status-error-surface);border-color:var(--mv-semantic-status-error-border)}
+button.primary{border-color:var(--mv-semantic-accent-primary);font-size:1rem;font-weight:700}button.danger{color:var(--mv-semantic-status-error-text);border-color:var(--mv-semantic-status-error-border)}button.danger:hover:not(:disabled){background:var(--mv-semantic-status-error-surface);border-color:var(--mv-semantic-status-error-border)}
 button:disabled,:deep(.rewind-timeline button:disabled){opacity:1;cursor:not-allowed;color:var(--mv-semantic-text-disabled);background:var(--mv-semantic-surface-panel);border-color:var(--mv-semantic-border-subtle)}input:disabled,textarea:disabled,:deep(.rewind-timeline input:disabled){color:var(--mv-semantic-text-muted);opacity:1}
 button:focus-visible,input:focus-visible,textarea:focus-visible,:deep(.rewind-timeline button:focus-visible),:deep(.rewind-timeline input:focus-visible){outline:3px solid var(--mv-semantic-focus-ring);outline-offset:3px}
 textarea,pre{font-family:monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere;min-height:2rem;max-height:14rem;overflow:auto;border:1px solid var(--mv-semantic-border-subtle);border-radius:var(--mv-semantic-radius-md);background:var(--mv-semantic-surface-panel);padding:.7rem}
@@ -105,7 +105,6 @@ textarea,pre{font-family:monospace}pre{white-space:pre-wrap;overflow-wrap:anywhe
 :root[data-theme-scheme="mv-dark"][data-theme-contrast="normal"] .guest-command-panel{
   color-scheme:dark;
   --mv-semantic-accent-primary: var(--mv-primitive-color-blue-300);
-  --mv-semantic-accent-primary-contrast: var(--mv-primitive-color-neutral-1050);
   --mv-semantic-border-default: var(--mv-primitive-color-neutral-500);
   --mv-semantic-border-subtle: var(--mv-primitive-color-neutral-500);
   --mv-semantic-focus-ring: var(--mv-primitive-color-blue-300);
@@ -123,7 +122,6 @@ textarea,pre{font-family:monospace}pre{white-space:pre-wrap;overflow-wrap:anywhe
 :root[data-theme-scheme="mv-dark"][data-theme-contrast="high"] .guest-command-panel{
   color-scheme:dark;
   --mv-semantic-accent-primary: var(--mv-primitive-color-blue-100);
-  --mv-semantic-accent-primary-contrast: var(--mv-primitive-color-neutral-1100);
   --mv-semantic-border-default: var(--mv-primitive-color-neutral-400);
   --mv-semantic-border-subtle: var(--mv-primitive-color-neutral-500);
   --mv-semantic-focus-ring: var(--mv-primitive-color-neutral-0);
