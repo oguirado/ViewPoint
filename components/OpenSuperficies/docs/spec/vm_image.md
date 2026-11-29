@@ -56,16 +56,15 @@ launch an image.
    -buildvcs=false -ldflags="-s -w -buildid=" -o build/room_CAPSULE/srf-vm-entry
    ./cmd/srf-vm-entry`. Use the toolchain recorded in the reviewed relay's build
    information.
-3. Run `bash scripts/vm/repair_guest_fbread.sh "$profile_repaired_bundle"` with the
-   pinned output of `scripts/vm/repair_guest_profile.sh` from the previous
-   build worktree. The script verifies the parent hashes and GPT layout, builds
-   the static ARM64 `cmd/srf-fbread` helper offline, and copies it into the
-   guest ext4 filesystem as root-owned `/usr/local/libexec/srf-fbread` with
-   mode `0555` [TARGET]. It reads back the installed bytes, checks ext4
-   with read-only `e2fsck`, and publishes the bundle with the helper hash in
-   `build/vm_guest/PROVENANCE.json`. The outer image's `srf-fbread` symlink
-   continues to relay calls to the guest. Fresh guest assembly compiles and
-   installs the same helper through `scripts/vm/build_guest_rootfs.sh`.
+3. Run `bash scripts/vm/repair_guest_readiness.sh "$fbread_repaired_bundle"`
+   with the pinned output of `scripts/vm/repair_guest_fbread.sh`. It verifies
+   the parent hashes and GPT layout, installs and reads back the guest-specific
+   entrypoint, and checks ext4 with read-only `e2fsck`. It publishes the new
+   disk and the entrypoint hash in `build/vm_guest/PROVENANCE.json`.
+   Both the repair and fresh guest assembly use `scripts/vm/stage_guest_program.py`
+   to translate `notepad-vm` to the GTK editor ID before argv selection so each
+   editor receives its required `--tile` argument. The outer launcher keeps
+   the `notepad-vm` ID and the `srf-fbread` relay.
 4. Run `python3 -I scripts/vm/print_build.py --seal`. This binds every source,
    vendor file, guest artifact and static relay hash into `docker/vm/recipe.json`.
    Run `python3 -I scripts/vm/print_build.py --check-inputs` to verify the sealed

@@ -47,27 +47,7 @@ cleanup() {
 trap cleanup 0
 trap 'exit 6' HUP INT TERM
 # Prepare guest-specific copies on the host; the builder image need not contain Python.
-python3 -I - "$repo" "$work" <<'ADAPT'
-from pathlib import Path
-import sys
-repo, work = map(Path, sys.argv[1:])
-entry = (repo / 'docker/program/entrypoint.sh').read_text()
-if entry.count("PROGRAMS = {'notepad':") != 1 or '/srfview' not in entry:
-    print('AUSENTE — program entrypoint does not match guest recipe', file=sys.stderr)
-    raise SystemExit(3)
-entry = entry.replace('/srfview', '/run/srfview')
-anchor = "\nclass Refused(Exception):"
-if entry.count(anchor) != 1:
-    print('AUSENTE — program entrypoint alias anchor missing', file=sys.stderr)
-    raise SystemExit(3)
-entry = entry.replace(anchor, "\nPROGRAMS['notepad-vm'] = PROGRAMS['notepad']\n" + anchor)
-(work / 'identity-entrypoint.sh').write_text(entry)
-xpra = (repo / 'docker/identity/xpra-layer.sh').read_text()
-if 'XPRA_SOCKET=/srfview/xpra.sock' not in xpra:
-    print('AUSENTE — xpra socket anchor missing', file=sys.stderr)
-    raise SystemExit(3)
-(work / 'identity-xpra-layer.sh').write_text(xpra.replace('/srfview', '/run/srfview'))
-ADAPT
+python3 -I scripts/vm/stage_guest_program.py "$repo" "$work"
 cid=$(docker create --network none "$base_id")
 docker export "$cid" > "$work/rootfs.tar"
 docker rm "$cid" >/dev/null
@@ -102,7 +82,8 @@ def digest(path):
     return h.hexdigest()
 sources = ['docker/program/entrypoint.sh', 'docker/identity/xpra-layer.sh',
            'docker/vm/guest/assemble.sh', 'docker/vm/guest/root_disk.sh',
-           'scripts/vm/build_guest_rootfs.sh', 'go.mod', 'go.sum']
+           'scripts/vm/build_guest_rootfs.sh', 'scripts/vm/stage_guest_program.py',
+           'go.mod', 'go.sum']
 # Include the guest binaries' local Go sources, including the generated allow-list.
 for directory in ('cmd/srf-guest-init', 'cmd/srf-guest-agent', 'cmd/srf-fbread',
                   'src/vmsurface/proto', 'src/vmsurface/helpers', 'src/ramcap',

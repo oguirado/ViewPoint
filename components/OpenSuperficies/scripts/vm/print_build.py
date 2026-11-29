@@ -24,7 +24,9 @@ SOURCES = ('docker/vm/Dockerfile', 'scripts/vm/print_build.py',
            'scripts/vm/build_vm_image.sh', 'scripts/vm/vendor_fetch.sh',
            'scripts/vm/test_contract.py', 'docs/spec/vm_image.md',
            'scripts/vm/repair_guest_profile.sh', 'scripts/vm/repair_guest_fbread.sh',
-           'scripts/vm/build_guest_rootfs.sh', 'docker/vm/guest/assemble.sh',
+           'scripts/vm/build_guest_rootfs.sh', 'scripts/vm/repair_guest_readiness.sh',
+           'scripts/vm/stage_guest_program.py', 'docker/program/entrypoint.sh',
+           'docker/identity/xpra-layer.sh', 'docker/vm/guest/assemble.sh',
            'docker/vm/guest/root_disk.sh', 'scripts/vm/test_guest.py')
 
 class Refused(Exception):

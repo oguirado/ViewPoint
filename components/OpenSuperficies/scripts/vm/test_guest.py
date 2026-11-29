@@ -193,18 +193,31 @@ class GuestRecipe(unittest.TestCase):
         self.assertIn('e2fsck', assembly)
 
     def test_adapted_entrypoint_retains_program_mapping(self):
-        script = (REPO / 'scripts/vm/build_guest_rootfs.sh').read_text()
-        adaptation = script.split("<<'ADAPT'\n", 1)[1].split('\nADAPT', 1)[0]
-        # Execute only the isolated host adaptation against disposable files.
         with tempfile.TemporaryDirectory(dir=SCRATCH) as tmp:
-            result = subprocess.run([sys.executable, '-I', '-', str(REPO), tmp],
-                                    input=adaptation, text=True, timeout=5,
-                                    capture_output=True)
-            self.assertEqual(result.returncode, 0, result.stderr)
-            entry = (Path(tmp) / 'identity-entrypoint.sh').read_text()
-            self.assertIn("PROGRAMS['notepad-vm'] = PROGRAMS['notepad']", entry)
+            stage = REPO / 'scripts/vm/stage_guest_program.py'
+            subprocess.run([sys.executable, '-I', stage, REPO, tmp], check=True, timeout=5)
+            path = Path(tmp) / 'identity-entrypoint.sh'
+            entry = path.read_text()
             python = entry.split("<<'PYTHON'\n", 1)[1].rsplit('\nPYTHON', 1)[0]
-            ast.parse(python)
+            body = ast.parse(python)
+            body.body.pop()  # Omit the final sys.exit(main()) so no desktop starts.
+            scope = {}
+            exec(compile(body, str(path), 'exec'), scope)
+            stub = Path(tmp) / 'python3'
+            stub.write_text('#!/bin/sh\nprintf "%s" "$SRF_PROGRAM"\n')
+            stub.chmod(0o700)
+            for source, expected_id in [('notepad-vm', 'notepad'), ('notepad', 'notepad'),
+                                        ('other', 'other')]:
+                with self.subTest(program=source):
+                    result = subprocess.run(['/bin/sh', path], check=True, capture_output=True,
+                                            timeout=5, text=True,
+                                            env={'PATH': tmp, 'SRF_PROGRAM': source})
+                    self.assertEqual(result.stdout, expected_id)
+                    if expected_id == 'notepad':
+                        program = scope['PROGRAMS'][result.stdout]
+                        self.assertEqual(scope['program_argv'](result.stdout, program, 'w2'),
+                                         ['python3', '-I', '/usr/local/libexec/srf-notepad.py',
+                                          '--tile', 'w2'])
             # The taken-XID rule is identical in the guest copy.
             original = (REPO / 'docker/program/entrypoint.sh').read_text()
             for line in original.splitlines():
