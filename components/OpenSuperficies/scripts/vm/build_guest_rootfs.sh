@@ -102,10 +102,12 @@ def digest(path):
     return h.hexdigest()
 sources = ['docker/program/entrypoint.sh', 'docker/identity/xpra-layer.sh',
            'docker/vm/guest/assemble.sh', 'docker/vm/guest/root_disk.sh',
-           'scripts/vm/build_guest_rootfs.sh']
-# Include all init/agent/proto/helper Go sources, including generated allow-list bytes.
+           'scripts/vm/build_guest_rootfs.sh', 'go.mod', 'go.sum']
+# Include the guest binaries' local Go sources, including the generated allow-list.
 for directory in ('cmd/srf-guest-init', 'cmd/srf-guest-agent', 'cmd/srf-fbread',
-                  'src/vmsurface/proto', 'src/vmsurface/helpers'):
+                  'src/vmsurface/proto', 'src/vmsurface/helpers', 'src/ramcap',
+                  'src/cubook/action', 'src/cubook/capture', 'src/cubook/exec',
+                  'src/cubook/rc', 'src/kernelbook/lanzador', 'src/quarantineoracle'):
     sources.extend(str(p.relative_to(repo)) for p in sorted((repo / directory).rglob('*.go')))
 provenance = {
     'schema': 'opensuperficies.vm-guest-provenance/v1',

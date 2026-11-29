@@ -81,7 +81,9 @@ def digest(root, name):
 def inputs(root):
     names = set(SOURCES) | set(ARTIFACTS)
     for directory in ('cmd/srf-vm-entry', 'cmd/srf-fbread', 'src/vmsurface/launch',
-                      'src/vmsurface/proto', 'src/vmsurface/helpers', 'src/ramcap'):
+                      'src/vmsurface/proto', 'src/vmsurface/helpers', 'src/ramcap',
+                      'src/cubook/action', 'src/cubook/capture', 'src/cubook/exec',
+                      'src/cubook/rc', 'src/kernelbook/lanzador', 'src/quarantineoracle'):
         names.update(str(p.relative_to(root)) for p in (root / directory).rglob('*.go'))
     # The generated helper table must remain bound to its surface sources.
     names.update('src/browserid/surface/' + name for name in
