@@ -1,0 +1,2 @@
+- Carry the pinned Wails MIT grant, declare Video REA and VP Direct licences locally, and align the supervisor and Blender package metadata with AGPL-3.0-only.
+- Reconcile the ARM64 asset notice and document the evidence required to redistribute final Linux archives and provide their corresponding source.
