@@ -344,6 +344,14 @@ func (t Tool) Frame(ctx context.Context, c, id string) (Frame, error) {
 	if e != nil {
 		return f, e
 	}
+	sink := t.Sink
+	if sink == nil {
+		root, err := t.frameRoot()
+		if err != nil {
+			return f, err
+		}
+		sink = ramSink{root: root}
+	}
 	w, x, e := selectWindow(s, id)
 	if e != nil {
 		return f, e
@@ -399,10 +407,6 @@ func (t Tool) Frame(ctx context.Context, c, id string) (Frame, error) {
 	if e = t.save(s); e != nil {
 		return f, e
 	}
-	sink := t.Sink
-	if sink == nil {
-		sink = ramSink{}
-	}
 	path, e := sink.Write(s.Capsule.RunID, id, seq, rgb, w.W, w.H)
 	if e != nil {
 		return f, e
@@ -418,25 +422,32 @@ func titleURL(title string) string {
 	return ""
 }
 
-type ramSink struct{}
+type ramSink struct{ root string }
 
-func (ramSink) Write(runID, window string, seq int, rgb []byte, w, h int) (string, error) {
+func (s ramSink) Write(runID, window string, seq int, rgb []byte, w, h int) (string, error) {
 	if !capsuleRE.MatchString(runID) || !windowRE.MatchString(window) || seq < 1 || seq > 999999 || len(rgb) != 3*w*h {
 		return "", fail(2, "invalid frame output")
 	}
-	dir := filepath.Join(RAMRoot, runID, "frames", window)
+	dir := filepath.Join(s.root, runID, "frames", window)
 	if e := privateDir(dir); e != nil {
 		return "", e
 	}
-	var fs unix.Statfs_t
-	if unix.Statfs(dir, &fs) != nil || fs.Type != unix.TMPFS_MAGIC {
-		return "", fail(4, "frame destination must be tmpfs")
+	if e := requireFrameTmpfs(dir); e != nil {
+		return "", e
 	}
 	path := filepath.Join(dir, fmt.Sprintf("f%06d.png", seq))
 	if e := writeRAMPNG(path, rgb, w, h); e != nil {
 		return "", e
 	}
 	return path, nil
+}
+
+func requireFrameTmpfs(dir string) error {
+	var fs unix.Statfs_t
+	if unix.Statfs(dir, &fs) != nil || fs.Type != unix.TMPFS_MAGIC {
+		return fail(4, "frame destination must be tmpfs")
+	}
+	return nil
 }
 
 // writeRAMPNG encodes RGB24 as PNG next to path and links it into place (0600; an existing

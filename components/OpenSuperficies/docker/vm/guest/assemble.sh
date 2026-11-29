@@ -8,6 +8,11 @@ mkdir -p /stage/sbin /stage/usr/local/bin /stage/run/srfview
 # Guest init mounts the writable ext4 disk here after booting the root read-only.
 [ ! -L /stage/profile ]
 install -d -m 0700 /stage/profile
+# The guest needs the capture binary even when the base image lacks it.
+[ ! -L /stage/usr/local/libexec ]
+install -d -m 0755 /stage/usr/local/libexec
+rm -f /stage/usr/local/libexec/srf-fbread
+install -m 0555 /input/srf-fbread /stage/usr/local/libexec/srf-fbread
 cp /input/srf-guest-init /stage/sbin/srf-guest-init
 cp /input/srf-guest-init /stage/init
 cp /input/srf-guest-agent /stage/usr/local/bin/srf-guest-agent

@@ -56,13 +56,15 @@ launch an image.
    -buildvcs=false -ldflags="-s -w -buildid=" -o build/room_CAPSULE/srf-vm-entry
    ./cmd/srf-vm-entry`. Use the toolchain recorded in the reviewed relay's build
    information.
-3. Run `bash scripts/vm/repair_guest_profile.sh "$legacy_bundle"` with the
-   verified LegacyVision guest directory, containing `Image`, `root.raw`,
-   `MANIFEST.sha256` and `PROVENANCE.json`. The repair verifies all four pins
-   and the GPT layout, adds the root-owned `/profile` directory to the copied
-   ext4 filesystem, runs read-only `e2fsck`, then publishes the repaired guest
-   bundle and its provenance under `build/vm_guest/`. It uses local files and
-   tools with no Docker invocation or network access.
+3. Run `bash scripts/vm/repair_guest_readiness.sh "$fbread_repaired_bundle"`
+   with the pinned output of `scripts/vm/repair_guest_fbread.sh`. It verifies
+   the parent hashes and GPT layout, installs and reads back the guest-specific
+   entrypoint, and checks ext4 with read-only `e2fsck`. It publishes the new
+   disk and the entrypoint hash in `build/vm_guest/PROVENANCE.json`.
+   Both the repair and fresh guest assembly use `scripts/vm/stage_guest_program.py`
+   to translate `notepad-vm` to the GTK editor ID before argv selection so each
+   editor receives its required `--tile` argument. The outer launcher keeps
+   the `notepad-vm` ID and the `srf-fbread` relay.
 4. Run `python3 -I scripts/vm/print_build.py --seal`. This binds every source,
    vendor file, guest artifact and static relay hash into `docker/vm/recipe.json`.
    Run `python3 -I scripts/vm/print_build.py --check-inputs` to verify the sealed

@@ -32,6 +32,8 @@ printf '%s\n' 'OFFLINE: export pinned local program image, install static init/a
 taskset -c 10-14 "$guest_go" test ./src/vmsurface/helpers
 taskset -c 10-14 "$guest_go" build -trimpath -buildvcs=false -o "$work/srf-guest-init" ./cmd/srf-guest-init
 taskset -c 10-14 "$guest_go" build -trimpath -buildvcs=false -o "$work/srf-guest-agent" ./cmd/srf-guest-agent
+taskset -c 10-14 "$guest_go" build -trimpath -buildvcs=false -ldflags='-s -w -buildid=' \
+    -o "$work/srf-fbread" ./cmd/srf-fbread
 cid=''
 cleanup() {
     rc=$?
@@ -45,27 +47,7 @@ cleanup() {
 trap cleanup 0
 trap 'exit 6' HUP INT TERM
 # Prepare guest-specific copies on the host; the builder image need not contain Python.
-python3 -I - "$repo" "$work" <<'ADAPT'
-from pathlib import Path
-import sys
-repo, work = map(Path, sys.argv[1:])
-entry = (repo / 'docker/program/entrypoint.sh').read_text()
-if entry.count("PROGRAMS = {'notepad':") != 1 or '/srfview' not in entry:
-    print('AUSENTE — program entrypoint does not match guest recipe', file=sys.stderr)
-    raise SystemExit(3)
-entry = entry.replace('/srfview', '/run/srfview')
-anchor = "\nclass Refused(Exception):"
-if entry.count(anchor) != 1:
-    print('AUSENTE — program entrypoint alias anchor missing', file=sys.stderr)
-    raise SystemExit(3)
-entry = entry.replace(anchor, "\nPROGRAMS['notepad-vm'] = PROGRAMS['notepad']\n" + anchor)
-(work / 'identity-entrypoint.sh').write_text(entry)
-xpra = (repo / 'docker/identity/xpra-layer.sh').read_text()
-if 'XPRA_SOCKET=/srfview/xpra.sock' not in xpra:
-    print('AUSENTE — xpra socket anchor missing', file=sys.stderr)
-    raise SystemExit(3)
-(work / 'identity-xpra-layer.sh').write_text(xpra.replace('/srfview', '/run/srfview'))
-ADAPT
+python3 -I scripts/vm/stage_guest_program.py "$repo" "$work"
 cid=$(docker create --network none "$base_id")
 docker export "$cid" > "$work/rootfs.tar"
 docker rm "$cid" >/dev/null
@@ -100,9 +82,13 @@ def digest(path):
     return h.hexdigest()
 sources = ['docker/program/entrypoint.sh', 'docker/identity/xpra-layer.sh',
            'docker/vm/guest/assemble.sh', 'docker/vm/guest/root_disk.sh',
-           'scripts/vm/build_guest_rootfs.sh']
-# Include all init/agent/proto/helper Go sources, including generated allow-list bytes.
-for directory in ('cmd/srf-guest-init', 'cmd/srf-guest-agent', 'src/vmsurface/proto', 'src/vmsurface/helpers'):
+           'scripts/vm/build_guest_rootfs.sh', 'scripts/vm/stage_guest_program.py',
+           'go.mod', 'go.sum']
+# Include the guest binaries' local Go sources, including the generated allow-list.
+for directory in ('cmd/srf-guest-init', 'cmd/srf-guest-agent', 'cmd/srf-fbread',
+                  'src/vmsurface/proto', 'src/vmsurface/helpers', 'src/ramcap',
+                  'src/cubook/action', 'src/cubook/capture', 'src/cubook/exec',
+                  'src/cubook/rc', 'src/kernelbook/lanzador', 'src/quarantineoracle'):
     sources.extend(str(p.relative_to(repo)) for p in sorted((repo / directory).rglob('*.go')))
 provenance = {
     'schema': 'opensuperficies.vm-guest-provenance/v1',
@@ -113,14 +99,16 @@ provenance = {
     'root_fs_bytes': 3 * 1024**3,
     'root_partuuid': 'c0ffee00-5a1e-4d0e-9e00-0e5f0a70c001',
     'kernel_sha256': digest(stage / 'Image'),
+    'root_raw_sha256': digest(stage / 'root.raw'),
     'init_sha256': digest(work / 'srf-guest-init'),
     'agent_sha256': digest(work / 'srf-guest-agent'),
+    'fbread_sha256': digest(work / 'srf-fbread'),
     'sources': {p: digest(repo / p) for p in sorted(set(sources))},
 }
 (stage / 'PROVENANCE.json').write_text(json.dumps(provenance, sort_keys=True, indent=2) + '\n')
 (stage / 'MANIFEST.sha256').write_text(''.join(
-    digest(stage / name) + '  ' + name + '\n'
-    for name in ('Image', 'root.raw')))
+    f'{provenance[key]}  {name}\n'
+    for key, name in (('kernel_sha256', 'Image'), ('root_raw_sha256', 'root.raw'))))
 PY
 chmod 0444 "$work/stage-out/Image" "$work/stage-out/root.raw" "$work/stage-out/PROVENANCE.json" "$work/stage-out/MANIFEST.sha256"
 # Publish only a complete artifact directory; never overwrite an existing approval input.

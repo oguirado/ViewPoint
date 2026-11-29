@@ -89,7 +89,8 @@ type Tool struct {
 	programRunArgs func(string, string, string, programsurface.Program, []programsurface.Tile, string) []string
 	R              Runner
 	Clock          Clock
-	Root           string // private control state; frames always use the fixed RAM sink
+	Root           string // private control state
+	FrameRoot      string // optional protected session frame directory
 	Store          *store.Store
 	StoreRoot      string
 	Registry       string
@@ -202,6 +203,28 @@ func (t Tool) root() string {
 	}
 	return filepath.Join(RAMRoot, "identity-state")
 }
+func (t Tool) frameRoot() (string, error) {
+	if t.FrameRoot == "" {
+		return RAMRoot, nil
+	}
+	root := t.FrameRoot
+	if !strings.HasPrefix(root, "/dev/shm/") || filepath.Clean(root) != root ||
+		filepath.Base(t.Root) != "native-state" || root != filepath.Join(filepath.Dir(t.Root), "frames") {
+		return "", fail(3, "frame root must belong to the private state session")
+	}
+	resolved, e := filepath.EvalSymlinks(root)
+	if e != nil || resolved != root {
+		return "", fail(4, "private frame root missing or unsafe")
+	}
+	if e := privateDir(root); e != nil {
+		return "", e
+	}
+	if e := requireFrameTmpfs(root); e != nil {
+		return "", e
+	}
+	return root, nil
+}
+
 func (t Tool) ports() error {
 	if t.R == nil || t.Clock == nil || t.Store == nil || t.StoreRoot == "" || t.Registry == "" || t.Launcher == nil {
 		return fail(3, "explicit runner, clock, store, registry and launcher required")
@@ -533,6 +556,10 @@ func (t Tool) Start(ctx context.Context, spec StartSpec) (Capsule, error) {
 	if e := ValidateStartSpec(spec); e != nil {
 		return out, e
 	}
+	frameRoot, e := t.frameRoot()
+	if e != nil {
+		return out, e
+	}
 	if e := t.ports(); e != nil {
 		return out, e
 	}
@@ -589,7 +616,6 @@ func (t Tool) Start(ctx context.Context, spec StartSpec) (Capsule, error) {
 	if e := t.netPreflight(spec); e != nil {
 		return out, e
 	}
-	var e error
 	if e = t.Launcher.Available(); e != nil {
 		return out, e
 	}
@@ -703,7 +729,18 @@ func (t Tool) Start(ctx context.Context, spec StartSpec) (Capsule, error) {
 		}
 	}
 	// Frames of a previous run of this capsule name would collide with the reset sequence.
-	if e = os.RemoveAll(filepath.Join(RAMRoot, out.Container, "frames")); e != nil {
+	frameRun := filepath.Join(frameRoot, out.Container)
+	if t.FrameRoot != "" {
+		// A stale run directory is private too. Never traverse a link to remove its frames.
+		if _, e = os.Lstat(frameRun); !os.IsNotExist(e) {
+			if e = privateDir(frameRun); e != nil {
+				cleanupRegistry()
+				_ = t.Store.Release(lease)
+				return out, e
+			}
+		}
+	}
+	if e = os.RemoveAll(filepath.Join(frameRun, "frames")); e != nil {
 		cleanupRegistry()
 		_ = t.Store.Release(lease)
 		return out, fail(4, "stale RAM frames could not be cleared")
