@@ -41,7 +41,7 @@ func NewProcessRunner(binDir string, environment []string, maxOutput int, timeou
 	if !filepath.IsAbs(binDir) || maxOutput < 1 || maxOutput > 1<<20 || timeout <= 0 || timeout > 3*time.Minute {
 		return nil, fault("configuration", "bounded process configuration required")
 	}
-	allowed := map[string]bool{"PATH": true, "HOME": true, "XDG_RUNTIME_DIR": true, "MV_SRF_STATE_DIR": true, "SRF_IDENTITY_STORE_ROOT": true, "SRF_PROXY_REGISTRY": true, "SRF_EGRESS_PROXY": true}
+	allowed := map[string]bool{"PATH": true, "HOME": true, "XDG_RUNTIME_DIR": true, "MV_SRF_STATE_DIR": true, "SRF_IDENTITY_STORE_ROOT": true, "SRF_IDENTITY_FRAME_ROOT": true, "SRF_PROXY_REGISTRY": true, "SRF_EGRESS_PROXY": true}
 	var stateDir string
 	var childEnv []string
 	seen := map[string]bool{}
@@ -393,6 +393,21 @@ func NewRuntime(cfg Config, clock cli.Clock) (*Manager, error) {
 		if value, ok := os.LookupEnv(key); ok {
 			environment = append(environment, key+"="+value)
 		}
+	}
+	// Normal graphical sessions already supply one private RAM root in their
+	// trusted profile map. Use that same root for the identity frame writer.
+	if cfg.Inventory != nil {
+		stateDir := os.Getenv("MV_SRF_STATE_DIR")
+		frameRoot := filepath.Join(filepath.Dir(stateDir), "frames")
+		for _, profile := range cfg.Profiles {
+			if profile.NativeKind == "holdings" || profile.NativeKind == "host-window" {
+				continue
+			}
+			if filepath.Base(stateDir) != "native-state" || !withinRAM(frameRoot) || profile.RAMRoot != frameRoot {
+				return nil, fault("configuration", "graphical profile frame root must belong to the private session")
+			}
+		}
+		environment = append(environment, "SRF_IDENTITY_FRAME_ROOT="+frameRoot)
 	}
 	runner, e := NewProcessRunner(cfg.BinDir, environment, cfg.MaxOutputBytes, cfg.Timeout)
 	if e != nil {

@@ -99,7 +99,7 @@ const (
 )
 
 func main() {
-	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr, surface.Tool{R: execRunner{}, S: execStreamer{}, Clock: mono, Launcher: surface.DockerLauncher{R: execRunner{}}}))
+	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr, surface.Tool{R: execRunner{}, FrameRoot: os.Getenv("SRF_IDENTITY_FRAME_ROOT"), S: execStreamer{}, Clock: mono, Launcher: surface.DockerLauncher{R: execRunner{}}}))
 }
 func run(args []string, out, errOut io.Writer, t surface.Tool) int {
 	_ = errOut // Errors are JSON, with no raw runner stderr or typed input.

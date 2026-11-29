@@ -68,7 +68,7 @@ func (e *DisplayTapRefusal) Is(target error) bool {
 var (
 	ErrDisplayMissing     = &DisplayTapRefusal{Code: "DISPLAY_MISSING", Detail: "invalid DISPLAY target: missing capsule display"}
 	ErrDisplayInvalid     = &DisplayTapRefusal{Code: "DISPLAY_INVALID", Detail: "invalid DISPLAY target"}
-	ErrDisplayUnsupported = &DisplayTapRefusal{Code: "DISPLAY_UNSUPPORTED", Detail: "DISPLAY requires browser or program window"}
+	ErrDisplayUnsupported = &DisplayTapRefusal{Code: "DISPLAY_UNSUPPORTED", Detail: "DISPLAY requires a supported capsule window"}
 )
 
 // DisplayBaseDir selects the spec-v1.1 tmpfs base independently of the
@@ -85,6 +85,7 @@ type DisplayTarget struct {
 	XID                             uint32
 	Width, Height                   int
 	HostWindow                      bool
+	vmRootPair                      bool
 	hostCapture                     capsule.HostDisplayCapture
 }
 type DisplayTapConfig struct {
@@ -387,9 +388,14 @@ func (d *DisplayTaps) session(parent context.Context, id, path string, target Di
 	defer ring.close()
 	cmd := (*exec.Cmd)(nil)
 	xwdMode := target.HostWindow
-	if d.cfg.Command != nil {
+	vmPairMode := false
+	switch {
+	case d.cfg.Command != nil:
 		cmd = d.cfg.Command(processCtx, target)
-	} else {
+	case target.vmRootPair:
+		cmd = displayVMPairCommand(processCtx, target)
+		vmPairMode = true
+	default:
 		// [TARGET, conductor decision 2026-10-31] The deployed identity image's
 		// srf-fbread has no `stream` verb (usage: read | getimage | pair), so the
 		// production DISPLAY sender is ONE resident docker exec looping the same
@@ -459,6 +465,10 @@ func (d *DisplayTaps) session(parent context.Context, id, path string, target Di
 		return ring.publish(rgb, mono, frameTarget)
 	}
 	go func() {
+		if vmPairMode {
+			decodeDone <- displayDecodeVMPairs(output, target, publishFrame)
+			return
+		}
 		if xwdMode {
 			decodeDone <- displayDecodeXWD(output, target, publishFrame)
 			return
@@ -539,6 +549,17 @@ func displayGetimageCommand(ctx context.Context, target DisplayTarget) *exec.Cmd
 	// Every capsule runs its own Xvfb on :100 and srf-fbread admits only that value; target.Display
 	// is the adapter's logical pool slot, which differs from :100 for every capsule but the first.
 	loop := "while :; do /usr/local/libexec/srf-fbread getimage " + capsuleXDisplay + " " + strconv.FormatUint(uint64(target.XID), 10) + " 2>/dev/null || exit 9; sleep 0.03; done"
+	return displayContainerCommand(ctx, target, loop)
+}
+
+func displayVMPairCommand(ctx context.Context, target DisplayTarget) *exec.Cmd {
+	// The VM relay admits only the root framebuffer pair. Its outer container
+	// runs this fixed loop, and the guest receives a closed argv on each sample.
+	const loop = "while :; do /usr/local/libexec/srf-fbread pair " + capsuleXDisplay + " 0 2>/dev/null || exit 9; sleep 0.2; done"
+	return displayContainerCommand(ctx, target, loop)
+}
+
+func displayContainerCommand(ctx context.Context, target DisplayTarget, loop string) *exec.Cmd {
 	return exec.CommandContext(ctx, "docker", "exec", "-i", "-u", "10001:10001", "-e", "DISPLAY="+capsuleXDisplay, target.Container, "sh", "-c", loop)
 }
 
@@ -592,8 +613,21 @@ func ResolveDisplayTarget(b capsule.Binding, stateDir string) (DisplayTarget, er
 		}
 		return t, validDisplayTarget(t)
 	}
-	if (b.NativeKind != "browser" && b.NativeKind != "program") || b.Window == "" {
-		return t, &DisplayTapRefusal{Code: "DISPLAY_UNSUPPORTED", Detail: "DISPLAY requires browser or program window"}
+	switch b.NativeKind {
+	case "browser", "program":
+	case "vm":
+		// VM display is always captured through the container-local X server.
+		if b.HostXID != 0 || b.HostWitness != "" || b.HostDisplay != "" {
+			return t, ErrDisplayUnsupported
+		}
+	default:
+		return t, ErrDisplayUnsupported
+	}
+	if b.Window == "" {
+		return t, ErrDisplayUnsupported
+	}
+	if !ringComponent.MatchString(b.Container) || !ringComponent.MatchString(b.RunID) {
+		return t, ErrDisplayInvalid
 	}
 	if strings.TrimSpace(b.Surface.Display) == "" {
 		return t, &DisplayTapRefusal{Code: "DISPLAY_MISSING", Detail: "invalid DISPLAY target: missing capsule display"}
@@ -622,7 +656,9 @@ func ResolveDisplayTarget(b capsule.Binding, stateDir string) (DisplayTarget, er
 	}
 	var s struct {
 		Ready   bool
+		Kind    string `json:"kind"`
 		Capsule struct {
+			Kind      string `json:"kind"`
 			Container string `json:"container"`
 			RunID     string `json:"run_id"`
 		}
@@ -634,6 +670,12 @@ func ResolveDisplayTarget(b capsule.Binding, stateDir string) (DisplayTarget, er
 	}
 	if json.Unmarshal(data, &s) != nil || !s.Ready || s.Capsule.Container != b.Container || s.Capsule.RunID != b.RunID {
 		return t, errors.New("DISPLAY state mismatch")
+	}
+	if b.NativeKind == "vm" && (s.Kind != "vm" || s.Capsule.Kind != "vm") {
+		return t, errors.New("DISPLAY VM state kind mismatch")
+	}
+	if b.NativeKind != "vm" && (s.Kind == "vm" || s.Capsule.Kind == "vm") {
+		return t, errors.New("DISPLAY VM state requires a VM binding")
 	}
 	xid, e := strconv.ParseUint(s.XIDs[b.Window], 10, 32)
 	if e != nil {
@@ -648,6 +690,7 @@ func ResolveDisplayTarget(b capsule.Binding, stateDir string) (DisplayTarget, er
 		Width:     b.Surface.Geometry.W,
 		Height:    b.Surface.Geometry.H,
 	}
+	t.vmRootPair = b.NativeKind == "vm"
 	return t, validDisplayTarget(t)
 }
 
@@ -786,6 +829,46 @@ func (t *tailBuffer) String() string {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	return strings.TrimSpace(string(t.b))
+}
+
+// displayDecodeVMPairs reads the relay's two length-prefixed XWD legs. The
+// DISPLAY ring uses one leg and has no authority to publish VERIFIED evidence.
+func displayDecodeVMPairs(r io.Reader, t DisplayTarget, publish func([]byte, uint64, DisplayTarget) error) error {
+	maxLeg := (4*t.Width+64)*t.Height + 4096 + 256*12
+	buffer := make([]byte, maxLeg)
+	var length [8]byte
+	readLeg := func() ([]byte, error) {
+		if _, err := io.ReadFull(r, length[:]); err != nil {
+			return nil, err
+		}
+		size := binary.BigEndian.Uint64(length[:])
+		if size < 100 || size > uint64(maxLeg) {
+			return nil, errors.New("DISPLAY VM pair leg length")
+		}
+		leg := buffer[:size]
+		_, err := io.ReadFull(r, leg)
+		return leg, err
+	}
+	for {
+		first, err := readLeg()
+		if err != nil {
+			return err
+		}
+		rgb, err := displayXWD(first, t)
+		if err != nil {
+			return err
+		}
+		second, err := readLeg()
+		if err != nil {
+			return err
+		}
+		if _, _, _, err = displayXWDLayout(second, t); err != nil {
+			return err
+		}
+		if err = publish(rgb, uint64(time.Now().UnixNano()), t); err != nil {
+			return err
+		}
+	}
 }
 
 // displayDecodeXWD reads concatenated XWD images (srf-fbread getimage output:

@@ -1,0 +1,3 @@
+- Fix ARM64 graphical VM capture so the native writer and adapter use the same private session frame directory.
+- Allow Docker to reorder mount metadata between allocation checks while still rejecting changed mounts.
+- Stream graphical VM pixels through the admitted framebuffer-pair relay after verifying the private VM binding.
