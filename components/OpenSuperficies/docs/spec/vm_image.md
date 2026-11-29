@@ -56,13 +56,16 @@ launch an image.
    -buildvcs=false -ldflags="-s -w -buildid=" -o build/room_CAPSULE/srf-vm-entry
    ./cmd/srf-vm-entry`. Use the toolchain recorded in the reviewed relay's build
    information.
-3. Run `bash scripts/vm/repair_guest_profile.sh "$legacy_bundle"` with the
-   verified LegacyVision guest directory, containing `Image`, `root.raw`,
-   `MANIFEST.sha256` and `PROVENANCE.json`. The repair verifies all four pins
-   and the GPT layout, adds the root-owned `/profile` directory to the copied
-   ext4 filesystem, runs read-only `e2fsck`, then publishes the repaired guest
-   bundle and its provenance under `build/vm_guest/`. It uses local files and
-   tools with no Docker invocation or network access.
+3. Run `bash scripts/vm/repair_guest_fbread.sh "$profile_repaired_bundle"` with the
+   pinned output of `scripts/vm/repair_guest_profile.sh` from the previous
+   build worktree. The script verifies the parent hashes and GPT layout, builds
+   the static ARM64 `cmd/srf-fbread` helper offline, and copies it into the
+   guest ext4 filesystem as root-owned `/usr/local/libexec/srf-fbread` with
+   mode `0555` [TARGET]. It reads back the installed bytes, checks ext4
+   with read-only `e2fsck`, and publishes the bundle with the helper hash in
+   `build/vm_guest/PROVENANCE.json`. The outer image's `srf-fbread` symlink
+   continues to relay calls to the guest. Fresh guest assembly compiles and
+   installs the same helper through `scripts/vm/build_guest_rootfs.sh`.
 4. Run `python3 -I scripts/vm/print_build.py --seal`. This binds every source,
    vendor file, guest artifact and static relay hash into `docker/vm/recipe.json`.
    Run `python3 -I scripts/vm/print_build.py --check-inputs` to verify the sealed

@@ -23,7 +23,9 @@ ARTIFACTS = ('build/room_CAPSULE/srf-vm-entry', 'build/vm_guest/Image',
 SOURCES = ('docker/vm/Dockerfile', 'scripts/vm/print_build.py',
            'scripts/vm/build_vm_image.sh', 'scripts/vm/vendor_fetch.sh',
            'scripts/vm/test_contract.py', 'docs/spec/vm_image.md',
-           'scripts/vm/repair_guest_profile.sh', 'scripts/vm/test_guest.py')
+           'scripts/vm/repair_guest_profile.sh', 'scripts/vm/repair_guest_fbread.sh',
+           'scripts/vm/build_guest_rootfs.sh', 'docker/vm/guest/assemble.sh',
+           'docker/vm/guest/root_disk.sh', 'scripts/vm/test_guest.py')
 
 class Refused(Exception):
     pass
@@ -78,8 +80,8 @@ def digest(root, name):
 
 def inputs(root):
     names = set(SOURCES) | set(ARTIFACTS)
-    for directory in ('cmd/srf-vm-entry', 'src/vmsurface/launch',
-                      'src/vmsurface/proto', 'src/vmsurface/helpers'):
+    for directory in ('cmd/srf-vm-entry', 'cmd/srf-fbread', 'src/vmsurface/launch',
+                      'src/vmsurface/proto', 'src/vmsurface/helpers', 'src/ramcap'):
         names.update(str(p.relative_to(root)) for p in (root / directory).rglob('*.go'))
     # The generated helper table must remain bound to its surface sources.
     names.update('src/browserid/surface/' + name for name in
@@ -122,6 +124,12 @@ def guest(root):
     for name, sha in entries.items():
         if digest(root, 'build/vm_guest/' + name) != sha:
             raise Refused('guest_digest_mismatch')
+    provenance = parse(regular(root, 'build/vm_guest/PROVENANCE.json').read_bytes())
+    if (not isinstance(provenance, dict)
+            or provenance.get('root_raw_sha256') != entries['root.raw']
+            or not isinstance(provenance.get('fbread_sha256'), str)
+            or not re.fullmatch(r'[0-9a-f]{64}', provenance['fbread_sha256'])):
+        raise Refused('guest_fbread_provenance_missing_or_mismatched')
     binary = regular(root, ARTIFACTS[0]).read_bytes()
     # ELF64 little-endian AArch64, statically linked (no PT_INTERP).
     import struct

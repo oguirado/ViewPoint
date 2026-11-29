@@ -98,7 +98,7 @@ def check_artifacts(directory):
 
 
 class GuestRecipe(unittest.TestCase):
-    def test_assembly_creates_profile_mountpoint_in_read_only_root(self):
+    def test_assembly_installs_fbread_and_profile_in_read_only_root(self):
         assembly = (REPO / 'docker/vm/guest/assemble.sh').read_text()
         prepare, separator, _ = assembly.partition('cp /input/srf-guest-init')
         self.assertTrue(separator)
@@ -106,16 +106,27 @@ class GuestRecipe(unittest.TestCase):
             root = Path(tmp)
             inputs = root / 'input'
             inputs.mkdir()
-            with tarfile.open(inputs / 'rootfs.tar', 'w'):
-                pass
+            helper = inputs / 'srf-fbread'
+            with tarfile.open(inputs / 'rootfs.tar', 'w') as archive:
+                stale_helper = tarfile.TarInfo('usr/local/libexec/srf-fbread')
+                stale_helper.type = tarfile.SYMTYPE
+                stale_helper.linkname = '/usr/local/bin/identity-entrypoint.sh'
+                archive.addfile(stale_helper)
             stage = root / 'stage'
             script = prepare.replace('/stage', str(stage)).replace('/input', str(inputs))
+            missing = subprocess.run(['sh', '-c', script], capture_output=True, timeout=5)
+            self.assertEqual(missing.returncode, 3, missing.stderr)
+            helper.write_bytes(b'fixture framebuffer helper')
             subprocess.run(['sh', '-c', script], check=True, timeout=5)
             mountpoint = stage / 'profile'
             self.assertTrue(mountpoint.is_dir())
             self.assertFalse(mountpoint.is_symlink())
             self.assertEqual(mountpoint.stat().st_mode & 0o777, 0o700)
             self.assertEqual(list(mountpoint.iterdir()), [])
+            installed = stage / 'usr/local/libexec/srf-fbread'
+            self.assertFalse(installed.is_symlink())
+            self.assertEqual(installed.stat().st_mode & 0o777, 0o555)
+            self.assertEqual(installed.read_bytes(), helper.read_bytes())
 
     def test_root_gpt_same_assembly_function(self):
         with tempfile.TemporaryDirectory(dir=SCRATCH) as tmp:

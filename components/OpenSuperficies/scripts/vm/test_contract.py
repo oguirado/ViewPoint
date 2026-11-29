@@ -74,6 +74,8 @@ class Contract(unittest.TestCase):
             put('build/vm_guest/root.raw', guest)
             sha = hashlib.sha256(guest).hexdigest()
             put('build/vm_guest/MANIFEST.sha256', (sha + '  Image\n' + sha + '  root.raw\n').encode())
+            provenance = 'build/vm_guest/PROVENANCE.json'
+            put(provenance, json.dumps({'root_raw_sha256': sha}).encode())
             elf = bytearray(120)
             elf[:6] = b'\x7fELF\x02\x01'
             struct.pack_into('<H', elf, 18, 183)
@@ -84,6 +86,14 @@ class Contract(unittest.TestCase):
             recipe = dict(schema=m.SCHEMA, image=m.IMAGE, platform='linux/arm64',
                           approval_path=m.APPROVAL, base_image='ubuntu:24.04@' + base,
                           files={n: m.digest(root, n) for n in m.inputs(root)})
+            with self.assertRaisesRegex(m.Refused, 'guest_fbread_provenance_missing_or_mismatched'):
+                m.command(root, recipe)
+            put(provenance, json.dumps({'root_raw_sha256': '0' * 64, 'fbread_sha256': sha}).encode())
+            recipe['files'][provenance] = m.digest(root, provenance)
+            with self.assertRaisesRegex(m.Refused, 'guest_fbread_provenance_missing_or_mismatched'):
+                m.command(root, recipe)
+            put(provenance, json.dumps({'root_raw_sha256': sha, 'fbread_sha256': sha}).encode())
+            recipe['files'][provenance] = m.digest(root, provenance)
             self.assertEqual(m.command(root, recipe)[0:3], ['docker', 'build', '--pull=false'])
             put('docker/vm/recipe.json', json.dumps(recipe).encode())
             with (patch.object(m, '__file__', str(root / 'scripts/vm/print_build.py')),
