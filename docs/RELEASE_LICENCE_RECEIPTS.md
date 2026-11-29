@@ -58,7 +58,7 @@ Answers: what blocks archive publication and who licenses models?
 The release owner holds publication for an archive when inventory, applicable
 rights, notices, required source correspondence, source access or verification
 evidence is missing. Receipts for the final ARM64 and x64 archives are
-**AUSENTE — no inventar** in this repository at the rehearsal candidate.
+**ABSENT — do not invent** in this repository at the rehearsal candidate.
 
 Models are user-supplied slots. Users are responsible for the licences of the
 models they obtain and use. Record the absence of model weights from release

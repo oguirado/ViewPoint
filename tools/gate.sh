@@ -1228,7 +1228,7 @@ COMPONENT_PINS = {
                        '3cb86d752f38457b6730eefd235d4da4c4039721',
                        'components/OpenSuperficies', 'vendored',
                        'components/OpenSuperficies',
-                       '4c0d50852b0e8b4f556aadab3e44c3eeebba5bf2127ca79ed58111b53a51dd02'),
+                       'd96f0fa348a5c1db9bf638f790b995bbd38ae2bac0cfac0a0db30db590bc9d96'),
 }
 
 

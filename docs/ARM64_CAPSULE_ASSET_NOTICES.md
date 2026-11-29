@@ -31,7 +31,7 @@ it does not authenticate their legal meaning [CITED:
 
 Hashes previously reported for local builds are not a public artifact inventory.
 Reproducible binaries and their complete source and notice bundles are
-**AUSENTE — no inventar** in the public evidence cited here.
+**ABSENT — do not invent** in the public evidence cited here.
 
 ## Recorded Rewind broker build
 
@@ -72,6 +72,6 @@ Answers: which permission does this repository actually provide?
 The repository notice records the current source grant and preserves the earlier
 evaluation terms as history. For any distribution, obtain the applicable licence
 texts, notices and corresponding source and verify the package with the release
-receipt checks. Unknown provenance or rights remain **AUSENTE — no inventar**.
+receipt checks. Unknown provenance or rights remain **ABSENT — do not invent**.
 See [NOTICE-EVALUATION.md](../NOTICE-EVALUATION.md) and the
 [release licence receipt requirements](RELEASE_LICENCE_RECEIPTS.md).
