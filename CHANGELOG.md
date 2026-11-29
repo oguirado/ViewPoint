@@ -6,6 +6,7 @@
 
 Pre-release candidate. Release assets contain source and checksums only.
 
+- Keep the judge doctor, install, run and stop scripts available from the source checkout. The judge quickstart describes the source build.
 - Register separate static ARM64 brokers for ordinary MicroVM and Rewind sessions.
 - Verify the vendored component and prepare graphical VM inputs in an isolated checkout.
 - Verify ordinary ARM64 capsule command output and closure through the authenticated application binding.
