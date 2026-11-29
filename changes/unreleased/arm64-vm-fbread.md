@@ -1,2 +1,0 @@
-- Install the static framebuffer helper inside the ARM64 graphical VM guest so it can pass preflight and serve frame capture requests.
-- Seal the framebuffer helper's local Go dependencies in the ARM64 VM image recipe and fresh guest provenance.

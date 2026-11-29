@@ -1,1 +1,0 @@
-- Add the profile mount point to the read-only ARM64 guest root.

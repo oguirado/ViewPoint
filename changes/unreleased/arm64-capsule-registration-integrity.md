@@ -1,2 +1,0 @@
-- Register separate static ARM64 brokers for ordinary MicroVM and Rewind sessions.
-- Verify the vendored component and prepare graphical VM inputs in an isolated checkout.

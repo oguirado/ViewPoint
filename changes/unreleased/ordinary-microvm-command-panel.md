@@ -1,1 +1,0 @@
-- Keep the guest command controls in view by showing restore timing only when Rewind is available.

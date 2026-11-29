@@ -1,1 +1,0 @@
-- Fix the ARM64 graphical VM guest so GTK Notepad receives its tile argument and can publish PROGRAM_READY.

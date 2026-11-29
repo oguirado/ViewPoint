@@ -1,1 +1,0 @@
-- Keep packaged ARM64 Rewind in its exclusive runtime mode.

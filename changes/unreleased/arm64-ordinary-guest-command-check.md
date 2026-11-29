@@ -1,1 +1,0 @@
-- Verify ordinary ARM64 capsule command output and closure through the authenticated application binding.

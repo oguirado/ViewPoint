@@ -2,6 +2,37 @@
 
 ## [Unreleased]
 
+## 0.3.4-rc.2 (2026-11-29) [CITED: `VERSION`]
+
+Pre-release candidate. Release assets contain source and checksums only.
+
+- Register separate static ARM64 brokers for ordinary MicroVM and Rewind sessions.
+- Verify the vendored component and prepare graphical VM inputs in an isolated checkout.
+- Verify ordinary ARM64 capsule command output and closure through the authenticated application binding.
+- Keep packaged ARM64 Rewind in its exclusive runtime mode.
+- Reproduce the reviewed ARM64 Rewind broker when the Rust tool directories are reached through symlinks.
+- Require a distinct Rewind broker when reconciling a Rewind capsule.
+- Build a Rewind broker review artifact with reproducible source paths across isolated Cargo caches.
+- Open the ARM64 wall in exclusive MicroVM Rewind mode when the launcher receives --rewind.
+- Provision ARM64 VM and Program identities with the release native admin tool. Use the reserved container name for graphical VM starts.
+- Test graphical VM allocation binding and exclusive Rewind inventory closure.
+- Install the static framebuffer helper inside the ARM64 graphical VM guest so it can pass preflight and serve frame capture requests.
+- Seal the framebuffer helper's local Go dependencies in the ARM64 VM image recipe and fresh guest provenance.
+- Fix ARM64 graphical VM capture so the native writer and adapter use the same private session frame directory.
+- Allow Docker to reorder mount metadata between allocation checks while still rejecting changed mounts.
+- Stream graphical VM pixels through the admitted framebuffer-pair relay after verifying the private VM binding.
+- Verify the sealed graphical VM inputs and local base before requesting image build approval.
+- Build the separate static ARM64 Rewind broker for local registration.
+- Add the profile mount point to the read-only ARM64 guest root.
+- Fix the ARM64 graphical VM guest so GTK Notepad receives its tile argument and can publish PROGRAM_READY.
+- Give Run command, Cancel command and Stop capsule distinct semantic targets. The packaged MicroVM smoke checks select the visible Run command button and require fresh guest output with a successful exit.
+- Keep the guest command controls in view by showing restore timing only when Rewind is available.
+- Run the hackathon swarm with any installed harness (agy, Codex, Claude or a generic command) selected by --harness and --model; agy is no longer required.
+- Pass swarm harness arguments verbatim and return typed refusals with reason, retry_after and next_command when a harness is unknown or not installed.
+- Carry the pinned Wails MIT grant, declare Video REA and VP Direct licences locally, and align the supervisor and Blender package metadata with AGPL-3.0-only.
+- Reconcile the ARM64 asset notice and document the evidence required to redistribute final Linux archives and provide their corresponding source.
+- Package the Wails grant with cockpit binaries and notices, and refresh the OpenSuperficies tree pin and Blender Visual QA route index.
+
 ## 0.3.4-rc.1 (2026-11-26) [CITED: `VERSION`]
 
 Pre-release candidate. Release assets contain source and checksums only.
