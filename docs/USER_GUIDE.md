@@ -1,8 +1,8 @@
 # MetaViewer User Guide
 
 MetaViewer shows running application capsules in a desktop wall. A capsule is the
-application view you select, observe and control. The source version is
-`0.3.4-rc.2` [CITED: [VERSION](../VERSION)]. Host programs and attached desktop
+application view you select, observe and control. The current release is
+`0.2.6` [CITED: [VERSION](../VERSION)]. Host programs and attached desktop
 windows run on your computer and are not isolated.
 
 Start with [installation](INSTALL.md), then use this guide for everyday operation.
@@ -338,7 +338,7 @@ Answers: known limits; unavailable features; guest setup; private components
 | Storyboard | No live navigation entry | Do not infer availability from retained source or fixtures |
 | Demo-authoring dialog | No live navigation entry | Use the scoped [developer procedure](AUTOMATE_FROM_DEMO.md) |
 | Terminal CLI profiles | Depend on installed executable and supported host setup | Check the terminal's error and [debug guide](DEBUG.md) |
-| External components | Vendored under `components/`, `AGPL-3.0-only` | Read [licence notice](../NOTICE-EVALUATION.md) |
+| Private external components | Source is not published here | Read [evaluation terms](../NOTICE-EVALUATION.md) |
 
 Sources: [App.vue](../ui/src/App.vue), [catalog model](../ui/src/catalog/catalogModel.js),
 [agent profile discovery](../ui/electron/agentProviders.js).

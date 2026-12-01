@@ -33,7 +33,6 @@ import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass
-from functools import lru_cache
 from pathlib import Path
 import sys as _ownership_sys
 _ownership_sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -73,19 +72,6 @@ HTML_RE = re.compile(
     r"<(a|img)\b[^<>]*?(href|src)\s*=\s*(\"([^\"]*)\"|'([^']*)'|([^\s<>]+))",
     re.IGNORECASE,
 )
-CONTACT_ADDRESS = re.compile(
-    r"[A-Za-z0-9.!#$%&'*+=?^_`{|}~/-]+(?:@|%40)"
-    r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+", re.IGNORECASE,
-)
-# Keep the public privacy gate's personal-term policy in hash form.
-PERSONAL_TERM_SHA256 = frozenset({
-    "4993307a750a8e1b8dd0422ffbadb44374f495cd7dcc5872c3a54e1291388968",
-    "7ce0f9407761ba96dc7c2858345c2899fd20077dce2c5806dd2669edf78e42e5",
-    "1b870d82f148593497625396af86c2be2c4947524960ee781fdc8ed76f2b30eb",
-    "8b87b8115fafea33762256a1f3e8ceec87e3a29da7574aa55a6a4a949cf00bc4",
-})
-IDENTIFIER_PART = re.compile(r"[A-Za-z0-9]+")
-CAMEL_BOUNDARY = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
 
 Validator = Callable[[object, object], list]
 
@@ -153,24 +139,6 @@ def tracked_paths(root):
     return tuple(paths)
 
 
-def _tracked_symlink_mode(root, rel):
-    """Git mode for rel if it is tracked as a symlink, else None. Best-effort."""
-    try:
-        proc = subprocess.run(
-            ["git", "-C", str(root), "ls-files", "-s", "--", rel],
-            capture_output=True, timeout=GIT_TIMEOUT_S, check=False)
-    except (OSError, subprocess.TimeoutExpired):
-        return None
-    if proc.returncode != 0:
-        return None
-    out = proc.stdout.decode("utf-8", "replace").strip()
-    if not out:
-        return None
-    # "120000 <sha> 0\t<path>"
-    mode = out.split()[0]
-    return mode
-
-
 def _safe_read(root, rel):
     """Read a manifest path after inspecting it and every ancestor."""
     _check_canonical(rel)
@@ -179,38 +147,14 @@ def _safe_read(root, rel):
         raise RouterError("Router error: prohibited path %s" % rel)
     node = root
     fstat = None
-    parts = rel.split("/")
-    for index, part in enumerate(parts):
+    for part in rel.split("/"):
         node = node / part
         try:
             fstat = os.lstat(node)
         except OSError as exc:
             raise RouterError("Stale or incomplete router: missing source %s" % rel) from exc
         if stat.S_ISLNK(fstat.st_mode):
-            # Allow only a tracked in-repo relative symlink (e.g.
-            # tools/vis-skill/vision -> vis). Absolute or escaping
-            # links stay refused; untracked or non-git symlinks stay
-            # refused so the default remains fail-closed.
-            mode = _tracked_symlink_mode(root, rel)
-            if mode != "120000":
-                raise RouterError("Router error: symlink refused %s" % rel)
-            try:
-                target = os.readlink(node)
-            except OSError as exc:
-                raise RouterError("Router error: symlink refused %s" % rel) from exc
-            if os.path.isabs(target) or Path(target).is_absolute():
-                raise RouterError("Router error: symlink refused %s" % rel)
-            try:
-                resolved_parent = node.parent.resolve()
-                candidate = (resolved_parent / target).resolve()
-                abs_root = Path(root).resolve()
-                candidate.relative_to(abs_root)
-            except (OSError, ValueError) as exc:
-                raise RouterError("Router error: symlink refused %s" % rel) from exc
-            try:
-                fstat = os.stat(node)
-            except OSError as exc:
-                raise RouterError("Stale or incomplete router: missing source %s" % rel) from exc
+            raise RouterError("Router error: symlink refused %s" % rel)
     if fstat is None or not stat.S_ISREG(fstat.st_mode):
         raise RouterError("Router error: not a regular file %s" % rel)
     try:
@@ -224,7 +168,7 @@ def _is_generated(rel):
 
 
 def _sanitize_id_part(part):
-    return re.sub(r"[^A-Za-z0-9._:-]", "-", _public_search_text(part)) or "-"
+    return re.sub(r"[^A-Za-z0-9._:-]", "-", part) or "-"
 
 
 def _ascii_alpha(char):
@@ -360,22 +304,6 @@ def _ident_tokens(text):
         if len(low) >= 2 and low not in _STOPWORDS and low not in out:
             out.append(low)
     return out
-
-
-@lru_cache(maxsize=4096)
-def _is_personal_term(token):
-    return any(
-        hashlib.sha256(part.lower().encode("ascii")).hexdigest() in PERSONAL_TERM_SHA256
-        for part in (token, *CAMEL_BOUNDARY.split(token))
-    )
-
-
-def _public_search_text(text):
-    """Discard contact addresses and personal identifiers before tokenization."""
-    text = CONTACT_ADDRESS.sub(" ", text)
-    return IDENTIFIER_PART.sub(
-        lambda match: " " if _is_personal_term(match[0]) else match[0], text
-    )
 
 
 def _is_test_token(tok):
@@ -601,17 +529,12 @@ def _extract_symbols_and_docs(rel, suffix, raw):
                         doc_lines.append(val)
         except ValueError:
             pass
-    doc_tokens = _ident_tokens(_public_search_text(" ".join(doc_lines)))
-    return [sym for sym in syms if _public_search_text(sym) == sym], doc_tokens
+    doc_tokens = _ident_tokens(" ".join(doc_lines))
+    return syms, doc_tokens
 
 
 def _build_search(rel, name, stem, trigger, suffix, raw):
     is_test = _is_test_path(rel)
-    rel = _public_search_text(rel)
-    name = _public_search_text(name)
-    stem = _public_search_text(stem)
-    trigger = _public_search_text(trigger).strip() or "file"
-    suffix = _public_search_text(suffix).strip()
     parts = [p for p in rel.split("/") if p]
     dir_parts = parts[:-1]
     if is_test:
@@ -828,12 +751,11 @@ def compile_material(root, paths, *, corpus, ids, schema, validate):
         name = rel.rsplit("/", 1)[-1]
         if not 1 <= len(name) <= 240:
             raise RouterError("Router error: bad title length for %s" % rel)
-        title = _public_search_text(name).strip() or "Repository file"
-        purpose = "Routed repository file %s" % _public_search_text(rel).strip()
+        purpose = "Routed repository file %s" % rel
         if len(purpose) > 600:
             raise RouterError("Router error: purpose overflow for %s" % rel)
         stem = name.rsplit(".", 1)[0] if "." in name else name
-        trigger = stem or name
+        trigger = (stem or name)[:64]
         if not trigger:
             raise RouterError("Router error: empty trigger for %s" % rel)
         suffix = name.rsplit(".", 1)[1] if "." in name else ""
@@ -843,7 +765,7 @@ def compile_material(root, paths, *, corpus, ids, schema, validate):
             "id": ident,
             "corpus": corpus,
             "kind": "asset",
-            "title": title,
+            "title": name,
             "purpose": purpose,
             "anchors": [{"a": "file", "role": "section"}],
             "search": search,
@@ -1015,21 +937,10 @@ def _check_dest(root, rel, lineno, dest):
         "Stale or incomplete router: broken doc link %s: missing %r" % (where, dest[:96]))
 
 
-# Immutable hackathon records (agent briefs and proof logs). Their relative links
-# point at the layout of the original hackathon repository, before it moved under
-# hackathon/; they are evidence and are not edited, so their links are not checked.
-HISTORICAL_LINK_EXEMPT_PREFIXES = (
-    "hackathon/swarm/briefs/", "hackathon/swarm/proof/",
-    "hackathon/product/briefs/", "hackathon/product/proof/",
-)
-
-
 def check_doc_links(root, paths):
     """Refuse when a routed document links to a missing local path."""
     for rel in sorted(paths, key=lambda item: item.encode("utf-8")):
         if not rel.lower().endswith(MD_SUFFIXES):
-            continue
-        if rel.startswith(HISTORICAL_LINK_EXEMPT_PREFIXES):
             continue
         try:
             text = _safe_read(root, rel).decode("utf-8")

@@ -19,12 +19,10 @@ Read the judge hub, choose your installation tier, then run the tour.
 | What does a refusal mean? | [Troubleshooting](JUDGE_TROUBLESHOOTING.md) |
 | What was actually verified? | [Evidence and limits](EVIDENCE.md) |
 | What may I use or redistribute? | [Evaluation notice](../NOTICE-EVALUATION.md) and [pre-existing work](PREEXISTING.md) |
-| Where is the MetaViewer core README? | [MetaViewer core (v0.2.6)](METAVIEWER_CORE.md) |
 
-The source targets ViewPoint `0.3.4-rc.2` [CITED: `../VERSION`]. Build this
-checkout with [the source guide](../INSTALL.md) and see the
-[changelog](../CHANGELOG.md). The packaged judge guides below
-target the separate upstream MetaViewer kit. The [earlier public release](https://github.com/oguirado/MetaViewer/releases/tag/v0.2.5)
+The source targets `0.2.6` [CITED: `../VERSION`]. Verify that its matching tag,
+release assets and manifest digest are published before following its download
+commands. The [earlier public release](https://github.com/oguirado/MetaViewer/releases/tag/v0.2.5)
 has its own instructions and x64 assets; it does not prove availability or behavior
 of a later package. A source clone supplies neither the packaged app nor private
 runtimes. ARM64 compiled assets are `ABSENT — do not invent` here.
@@ -43,7 +41,6 @@ Use the build guide for source prerequisites and the operator guides for runtime
 | Run checks and a demonstration | [Testing](TESTING.md) and [demo runbook](DEMO_RUNBOOK.md) |
 | Understand input limits | [Adapter input limits](ADAPTER_INPUT_LIMITS.md) |
 | Read the public design | [Architecture](ARCHITECTURE.md), [UI architecture](UI_ARCHITECTURE.md), [contracts](../contracts/v0.2/README.md) |
-| Visual QA for 3D environments (Blender component, router, adapter plan) | [Visual QA 3D](VISUAL_QA_3D.md) |
 | Prepare a contribution | [Commit laws](COMMIT_LAWS.md), [release history](../CHANGELOG.md), [change fragments](../changes/README.md) |
 
 ## Historical design and research
