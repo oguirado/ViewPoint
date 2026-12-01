@@ -940,8 +940,9 @@ jobs:
         run: |
           set -euo pipefail
           unset DISPLAY WAYLAND_DISPLAY
+          (cd motion_scene && /usr/bin/python3 -B -m unittest discover -s tests)
           # These cases require host RAM admission or an effective systemd scope.
-          for component in look rig motion_scene production; do
+          for component in look rig production; do
             (
               cd "$component"
               /usr/bin/python3 -B - "$component" <<'PYTHON'
@@ -955,9 +956,6 @@ jobs:
               "rig": {
                   "test_rig.RigTest.test_oracle_compares_explicit_native_scene_inputs",
                   "test_rig.RigTest.test_oracle_synth_reopens_fixture_and_measures_neutral_bind",
-              },
-              "motion_scene": {
-                  "test_motion_scene.MotionSceneTests.test_clay_movie_encoder_preserves_small_fixture_clock",
               },
               "production": {
                   "test_production.ProductionTests.test_episode_background_render_archive_restore_and_resume",

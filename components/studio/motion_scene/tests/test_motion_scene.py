@@ -116,14 +116,7 @@ class MotionSceneTests(unittest.TestCase):
             "scene = bpy.context.scene; scene.frame_end = 3; "
             "scene.render.resolution_x = 64; scene.render.resolution_y = 36; "
             "scene.cycles.samples = 1; "
-            f"output = Path({str(self.root)!r}); "
-            "movie(scene, output); "
-            "alternate = output / 'alternate'; alternate.mkdir(); "
-            "settings = scene.render.image_settings; "
-            "settings.file_format = 'BMP' if bpy.app.version < (4, 1, 0) else settings.file_format; "
-            "original_format = settings.file_format; "
-            "movie(scene, alternate); "
-            "assert settings.file_format == original_format"
+            f"movie(scene, Path({str(self.root)!r}))"
         )
         env = scope.environment() | {"TMPDIR": str(self.root),
                                      "BLENDER_USER_CONFIG": str(self.root / "config")}
@@ -131,15 +124,13 @@ class MotionSceneTests(unittest.TestCase):
                                  "-noaudio", "-t", "4", "--python-exit-code", "2",
                                  "--python-expr", expression], cwd=self.root, env=env,
                                 capture_output=True, text=True, timeout=120, check=False)
-        self.assertEqual(result.returncode, 0, result.stdout[-5000:] + "\n" + result.stderr[:5000])
-        for output in (self.root, self.root / "alternate"):
-            with self.subTest(output=output.name):
-                metadata = subprocess.check_output(
-                    ["ffprobe", "-v", "error", "-count_frames", "-show_streams", "-of", "json",
-                     str(output / "clay.mp4")], text=True, env=os.environ)
-                stream, = json.loads(metadata)["streams"]
-                self.assertEqual((stream["codec_name"], stream["r_frame_rate"], stream["nb_read_frames"]),
-                                 ("h264", "24/1", "3"))
+        self.assertEqual(result.returncode, 0, result.stdout[-5000:] + result.stderr[-1000:])
+        metadata = subprocess.check_output(
+            ["ffprobe", "-v", "error", "-count_frames", "-show_streams", "-of", "json", str(self.root / "clay.mp4")],
+            text=True, env=os.environ)
+        stream, = json.loads(metadata)["streams"]
+        self.assertEqual((stream["codec_name"], stream["r_frame_rate"], stream["nb_read_frames"]),
+                         ("h264", "24/1", "3"))
 
     def test_certified_rest_projection_and_named_glb_readback(self):
         raw = glb_fixture()

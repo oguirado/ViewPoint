@@ -344,23 +344,11 @@ def shadow(scene, frame, output):
 def movie(scene, output):
     with TemporaryDirectory(prefix=".frames-", dir=output) as temporary:
         frames = Path(temporary)
-        # Blender 4.0 derives the still suffix from ImageFormatSettings,
-        # even when the render path already ends in .png.
-        settings = scene.render.image_settings
-        previous = None
-        if bpy.app.version < (4, 1, 0) and settings.file_format != "PNG":
-            previous = (settings.file_format, settings.color_mode, settings.color_depth)
-            settings.file_format = "PNG"
-        try:
-            for frame in range(scene.frame_start, scene.frame_end + 1):
-                render(scene, frame, frames / f"{frame:04d}.png")
-        finally:
-            if previous is not None:
-                settings.file_format, settings.color_mode, settings.color_depth = previous
+        for frame in range(scene.frame_start, scene.frame_end + 1):
+            render(scene, frame, frames / f"{frame:04d}.png")
         video = output / "clay.mp4"
         rate = scene.render.fps / scene.render.fps_base
-        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-filter_threads", "1",
-                        "-framerate", str(rate),
+        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-framerate", str(rate),
                         "-start_number", str(scene.frame_start), "-i", str(frames / "%04d.png"),
                         "-an", "-c:v", "libx264", "-threads", "2", "-pix_fmt", "yuv420p",
                         "-crf", "18", "-movflags", "+faststart", str(video)],
