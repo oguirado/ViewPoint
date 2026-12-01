@@ -5,7 +5,7 @@ Host side, serial, one Blender at a time (taskset -c 15-19, <= 2 threads, 160x90
 absent and reported as such; kill status is computed on the sd|px part of expected_check_ids (see judgeless_entry).
 
 STORAGE LAW v1 (W10F L): every scratch file of a run (base/mutant .blend, PNG frames, truth .npy, vision evidence) lives in
-a vadapt.ramws RAM workspace (<RAMWS_ROOT>/blender-visual-qa/tests/<run_id>/, pinned wheel), never under build/;
+a vadapt.ramws RAM workspace /dev/shm/vqa-ramws/blender-visual-qa/tests/<run_id>/ (pinned wheel), never under build/;
 Bench.close() (also __exit__, and __init__ on failure) releases it, even after an exception. `hook(stage, bench)` runs
 after every Blender stage (tests check the disk mid-run with it).
 """
@@ -22,8 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from blender_visual_qa import vision_stage  # noqa: E402
 from blender_visual_qa.truth import pin as _pin  # noqa: E402
-from blender_visual_qa.drive import containment, png, worker  # noqa: E402
-from blender_visual_qa.drive.launch import declared_env  # noqa: E402
+from blender_visual_qa.drive import png  # noqa: E402
 from blender_visual_qa.oracles import harness, pixel, scene as scene_mod, vision  # noqa: E402
 
 AD = ROOT / "adapters" / "example_scene"
@@ -44,20 +43,21 @@ def blender(env_dir, args, blend=None, timeout=180):
     if blend:
         cmd.append(str(blend))
     cmd += [str(a) for a in args]
-    env_dir = Path(env_dir)
-    inputs = [args[args.index(name) + 1] for name in ("--manifest", "--journal", "--thresholds", "--baseline", "--scene-json")
-              if name in args]
-    if blend:
-        inputs.append(blend)
+    d = str(env_dir)
+    env = {"PATH": "/usr/bin:/bin", "HOME": d, "XDG_CONFIG_HOME": d + "/c", "XDG_CACHE_HOME": d + "/k", "XDG_DATA_HOME": d + "/d",
+           "TZ": "UTC", "LC_ALL": "C", "PYTHONNOUSERSITE": "1", "OMP_NUM_THREADS": "2"}
+    p = subprocess.Popen(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True)
     try:
-        rc, stdout, stderr, evidence = worker.run(cmd, env_dir, timeout, executable=BLENDER,
-                                                 inputs=inputs, runtime=(ROOT / "bpy_side", AD),
-                                                 env=declared_env(env_dir, 2))
-    except containment.ContainmentError as exc:
-        return 2, "containment:" + str(exc)
-    except subprocess.TimeoutExpired as exc:
-        raise RuntimeError("blender timeout") from exc
-    return rc, (stdout + stderr).decode(errors="replace")
+        out, _ = p.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        os.killpg(p.pid, 9)
+        p.communicate()
+        raise RuntimeError("blender timeout")
+    finally:
+        if p.poll() is None:
+            os.killpg(p.pid, 9)
+            p.wait()
+    return p.returncode, out
 
 
 def ramws():
