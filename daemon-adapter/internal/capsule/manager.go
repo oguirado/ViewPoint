@@ -1026,10 +1026,6 @@ func (m *Manager) create(ctx context.Context, r Request, version string) (events
 		}
 	}
 	if m.cfg.Inventory != nil {
-		if p.NativeKind == "vm" {
-			// Native defaults to a random name, which cannot bind to this reservation.
-			args = append(args, "--capsule", pending.Container)
-		}
 		defer func() {
 			if err != nil {
 				_ = m.cfg.Inventory.Unknown(id)
@@ -1082,9 +1078,6 @@ func (m *Manager) create(ctx context.Context, r Request, version string) (events
 		}
 		valid = valid && runID.MatchString(cleanup.RunID)
 		valid = valid && m.pendingCleanup(q.ProfileID, id, p.NativeKind, cleanup.Slot, cleanup.Container)
-		if m.cfg.Inventory != nil && p.NativeKind == "vm" {
-			valid = valid && cleanup.Container == pending.Container && cleanup.RunID == pending.Container
-		}
 		for _, old := range m.bindings {
 			if (old.Container == cleanup.Container || old.RunID == cleanup.RunID) && old.Surface.State != "destroyed" {
 				valid = false

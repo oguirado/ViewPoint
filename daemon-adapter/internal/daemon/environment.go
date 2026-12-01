@@ -83,7 +83,7 @@ func networkModesFromEnv() ([]string, error) {
 }
 
 func RuntimeFromEnv() (Runtime, error) {
-	return runtimeFromEnv(rewindGuestCommandFromEnv)
+	return runtimeFromEnv(func() (guestCommandOwner, error) { return guestcommand.NewRewindFromEnv() })
 }
 
 func runtimeFromEnv(loadRewind func() (guestCommandOwner, error)) (Runtime, error) {
