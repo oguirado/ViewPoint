@@ -17,7 +17,7 @@ import sys
 PKGS = ("blender_visual_qa", "bpy_side", "tools")
 ANCHOR_LINE = re.compile(r"# @anchor:((?:bv|bpy|tools)(?:\.[A-Za-z0-9_]+){2,})\s*$")
 H1 = re.compile(r"^# (HB-BVQA-[A-Za-z0-9-]+)")
-SEC = re.compile(r'^##\s+(?:<a id="(hb-s[0-9]+)"></a>)?(?:<a id="[^"]+"></a>)*\s*(.*\S)\s*$')
+SEC = re.compile(r'^##\s+(?:<a id="(hb-s[0-9]+)"></a>)?\s*(.*\S)\s*$')
 CITE = re.compile(r"(?:bv|bpy|tools)(?:\.[A-Za-z0-9_]+){2,}")
 OWNER_ANCHOR = {"BORACLES": "bv.oracles.scene.evaluate", "BDRIVE": "bv.journal.cycles_seed", "BTRUTH": "bpy.canon.cycles_seed",
                 "BINT": "tools.gates.main"}

@@ -48,3 +48,4 @@ class Catalog:
                                  "WHERE id=1 AND pending=?", (raw, digest, job))
             if changed.rowcount != 1:
                 raise ValueError("dispatch identity changed")
+

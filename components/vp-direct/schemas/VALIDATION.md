@@ -4,7 +4,7 @@
 
 ## Reproduction
 
-Run the suite from `.`.
+Run the suite from `/home/OPERATOR/Documentos/publish/vp-direct-comms`.
 
 ```sh
 components/vp-direct/schemas/tests/safe_run.sh
@@ -13,7 +13,7 @@ components/vp-direct/schemas/tests/safe_run.sh
 The wrapper ran the following capped command.
 
 ```sh
-systemd-run --user --scope -q -p MemoryHigh=6G -p MemoryMax=8G -- python3 -I -B -m unittest discover -s components/vp-direct/schemas/tests -p 'test_*.py' -v
+systemd-run --user --scope -q -p MemoryHigh=6G -p MemoryMax=8G -- python3 -I -B -m unittest discover -s /home/OPERATOR/Documentos/publish/vp-direct-comms/components/vp-direct/schemas/tests -p 'test_*.py' -v
 ```
 
 The exact combined-output digest is in `tests/validation_receipt.json`. The run covered 45 top-level schemas, both valid and invalid examples for each, and 105 named argument/result pairs across 14 adapters [MEASURED]. Each embedded resource has its own positive and negative payload. All 53 tools appear in the inventory [MEASURED]. The selected schema-gap list is empty. Carbon-verified bindings are AUSENTE, and 0 adapter rows authorize dispatch [MEASURED].
