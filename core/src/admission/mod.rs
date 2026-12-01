@@ -33,6 +33,9 @@ use crate::wire::payload::{
 use crate::wire::Optional;
 use crate::{decode_envelope, Command, Component, Endpoint, Envelope, Refusal};
 use serde::{Deserialize, Serialize};
+pub mod fc_grant;
+pub mod fc_leases;
+pub mod fc_trust;
 #[cfg(test)]
 mod role_switch_tests;
 use std::collections::{BTreeMap, BTreeSet};

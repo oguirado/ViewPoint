@@ -1,0 +1,44 @@
+{
+  "schema": "vp.capsule_profile/v1",
+  "profile_id": "example-arm64",
+  "class": "headless",
+  "backend": "firecracker",
+  "required_isolation": "vm",
+  "trust_class": "operator_owned",
+  "trust_domain": "example-domain",
+  "web_input": false,
+  "untrusted_input": false,
+  "resources": {
+    "vcpu": 1,
+    "guest_memory_mib": 256,
+    "memory_max_bytes": 536870912,
+    "swap_max_bytes": 0,
+    "pids_max": 64,
+    "disk_bytes": 0
+  },
+  "image": {
+    "name": "guest-command-arm64-v1",
+    "runtime_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "kernel_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "guest_init_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+    "image_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+    "config_sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+  },
+  "network_policy": {
+    "mode": "none"
+  },
+  "persistence": {
+    "mode": "ephemeral",
+    "snapshot": false,
+    "fork": false,
+    "export": false
+  },
+  "credential_free": true,
+  "credential_provenance": {
+    "id": "example-clean",
+    "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  },
+  "guardian_policy_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+  "priority_class": "operator_interactive",
+  "speculative": false
+}

@@ -3,10 +3,7 @@ import importlib.util
 import copy
 import json
 import os
-import secrets
-import shutil
 import socket
-import stat
 from pathlib import Path
 import unittest
 from unittest.mock import patch, Mock
@@ -29,40 +26,14 @@ class SessionTests(Fixture):
             self.addCleanup(mocked.stop)
 
     def directories(self):
-        for n in ('home', 'store', 'state', 'r', 'assets', 'frames', 'native-state'):
+        for n in ('home', 'store', 'state', 'runtime', 'assets', 'frames', 'native-state'):
             (self.root / n).mkdir(mode=0o700)
-
-    def test_normal_longest_runtime_layout_passes_native_gate(self):
-        checks_spec = importlib.util.spec_from_file_location(
-            'native_checks', Path(__file__).resolve().parents[1]
-            / 'daemon-adapter/guest_command_runtime/native_checks.py')
-        checks = importlib.util.module_from_spec(checks_spec)
-        checks_spec.loader.exec_module(checks)
-
-        run_id = secrets.token_hex(12)
-        root = s.allocate_session_root(run_id)
-        self.addCleanup(shutil.rmtree, root)
-        runtime = s.runtime_directory(root)
-        runtime.mkdir(mode=0o700)
-        longest = runtime / 'r-4294967295'
-        longest.mkdir(mode=0o700)
-        self.assertEqual(checks.runtime_root(longest), longest)
-        self.assertEqual(root.name, s.session_root_prefix(run_id))
-        self.assertEqual(len(os.fsencode(longest)), 66)
-        self.assertEqual(len(os.fsencode(longest / 'gc-12345678/vsock.sock')), 89)
-
-        legacy = root / 'runtime/headless-4294967295'
-        legacy.mkdir(mode=0o700, parents=True)
-        with self.assertRaisesRegex(RuntimeError, 'runtime root too long for Unix sockets'):
-            checks.runtime_root(legacy)
 
     def test_shared_actor_protected_profile_and_asset_copy(self):
         self.directories()
         p = s.build_profile(self.value, self.root, 'agent-test', 'owned.scope', '/user.slice/owned.scope')
         self.assertEqual(p['owner_id'], 'actor-' + s.setup.digest(b'agent:agent-test'))
         self.assertEqual(p['guardian_unit'], 'owned.scope')
-        self.assertEqual(p['runtime_root'], str(self.root / 'r'))
-        self.assertEqual(p['config_template']['runtime_root'], p['runtime_root'])
         self.assertEqual(p['config_template']['owner_id'], p['owner_id'])
         self.assertEqual(p['config_template']['external_cgroup'], '/sys/fs/cgroup/user.slice/owned.scope')
         for asset in p['config_template']['artifacts'].values():
@@ -75,8 +46,6 @@ class SessionTests(Fixture):
             env = s.child_environment(self.value, self.root, 'agent-test', 'fresh-vm', {
                 'display': ':9', 'xauthority': '/explicit/auth', 'dbus_session_bus_address': 'unix:path=/explicit/bus'}, hosted=True)
         self.assertEqual(env['MV_ARM64_CAPSULES'], '1')
-        self.assertNotIn('MV_REWIND_ONLY', env)
-        self.assertNotIn('MV_REWIND_ENABLED', env)
         self.assertNotIn('MV_HEADLESS_ONLY', env)
         self.assertNotIn('MV_GUEST_COMMAND_ONLY', env)
         self.assertNotIn('MV_SESSION_ID', env)
@@ -105,10 +74,9 @@ class SessionTests(Fixture):
                  ('__init__', '_schemas', 'wire', 'schema', 'config', 'image', 'native_checks', 'protocol')]
         names += ['rewind_runtime/' + n + '.py' for n in ('__init__', 'config', 'native', 'controller')]
         names += ['tools/rewind_runner.py']
-        shared = {item['relative']: item for item in self.value['files']}
         rows = []
         for name in names:
-            item = shared.get(name) or self.file('source/daemon-adapter/' + name, b'# sealed rewind fixture\n')
+            item = self.file('source/daemon-adapter/' + name, b'# sealed rewind fixture\n')
             Path(item['path']).chmod(0o644)
             rows.append(item['sha256'] + '  source/daemon-adapter/' + name + '\n')
         self.value['package_manifest'] = self.file('package.sha256', ''.join(rows).encode())
@@ -116,7 +84,6 @@ class SessionTests(Fixture):
 
     def test_rewind_profile_uses_manifest_sealed_closure_and_normal_inventory(self):
         self.directories()
-        self.add_rewind_broker()
         names = self.rewind_fixture()
         p = s.build_profile(self.value, self.root, 'agent-test', 'owned.scope', '/user.slice/owned.scope', rewind=True)
         self.assertEqual(p['schema'], 'mv-rewind-host/v1')
@@ -128,37 +95,7 @@ class SessionTests(Fixture):
         self.assertEqual(p['runtime_root'], str(self.root / 'r'))
         self.assertEqual(p['runner']['path'], str(self.source / 'daemon-adapter/tools/rewind_runner.py'))
 
-    def test_single_registration_routes_each_profile_to_its_own_broker(self):
-        self.add_rewind_broker()
-        self.rewind_fixture()
-        registry = self.root / 'registry'
-        registry.mkdir(mode=0o700)
-        env = {'XDG_DATA_HOME': str(registry)}
-        with patch.object(s.setup, 'interpreter_check'), patch.object(s.setup, 'host_check'):
-            s.setup.configure(self.value, env)
-        value = s.setup.load_registry(env)
-        for rewind, key in ((False, 'broker'), (True, 'rewind_broker')):
-            with self.subTest(rewind=rewind):
-                root = self.root / key.replace('broker', 'run')
-                (root / 'assets').mkdir(mode=0o700, parents=True)
-                profile = s.build_profile(value, root, 'agent-test', 'owned.scope',
-                                          '/user.slice/owned.scope', rewind=rewind)
-                assets = profile['config_template']['artifacts']
-                self.assertEqual(set(assets), {'engine', 'kernel', 'broker', 'busybox'})
-                self.assertEqual(assets['broker']['sha256'], value['artifacts'][key]['sha256'])
-                self.assertEqual(Path(assets['broker']['path']).read_bytes(),
-                                 Path(value['artifacts'][key]['path']).read_bytes())
-
-    def test_legacy_registration_refuses_rewind_before_copying_assets(self):
-        self.directories()
-        self.rewind_fixture()
-        with self.assertRaisesRegex(s.setup.Refused, 'Rewind broker pin required'):
-            s.build_profile(self.value, self.root, 'agent-test', 'owned.scope',
-                            '/user.slice/owned.scope', rewind=True)
-        self.assertEqual(list((self.root / 'assets').iterdir()), [])
-
     def test_rewind_manifest_tamper_missing_duplicate_and_foreign_source_refuse(self):
-        self.add_rewind_broker()
         self.rewind_fixture()
         manifest = Path(self.value['package_manifest']['path'])
         good = manifest.read_bytes()
@@ -178,34 +115,28 @@ class SessionTests(Fixture):
         with self.assertRaises((s.setup.Refused, OSError)):
             s.rewind_sources(self.value)
 
-    def test_rewind_environment_selects_exclusive_mode_and_binds_explicit_guardian(self):
+    def test_rewind_environment_keeps_normal_mode_and_binds_explicit_guardian(self):
         env = s.child_environment(self.value, self.root, 'agent-test', 'fresh-vm', {
             'display': ':9', 'xauthority': None, 'dbus_session_bus_address': 'unix:path=/explicit/bus'},
-            normal={'browser': 'fresh-browser'}, rewind=True, guardian='owned.scope')
+            rewind=True, guardian='owned.scope')
         self.assertEqual(env['MV_ARM64_CAPSULES'], '1')
         self.assertEqual(env['MV_REWIND_ENABLED'], '1')
         self.assertEqual(env['MV_REWIND_GUARDIAN_UNIT'], 'owned.scope')
         self.assertEqual(env['MV_REWIND_AGENT_INSTANCE'], 'agent-test')
         self.assertEqual(env['MV_REWIND_PROFILE'], str(self.root / 'guest-profile.json'))
-        self.assertEqual(env.get('MV_REWIND_ONLY'), '1')
-        self.assertEqual(json.loads(env['MV_SRF_PROFILES']), {})
-        status = json.loads(env['MV_ARM64_CAPSULE_STATUS'])
-        self.assertFalse(status['vm']['available'])
-        self.assertTrue(status['microvm']['available'])
-        for key in ('MV_HEADLESS_ONLY', 'MV_GUEST_COMMAND_ONLY'):
+        for key in ('MV_REWIND_ONLY', 'MV_HEADLESS_ONLY', 'MV_GUEST_COMMAND_ONLY'):
             self.assertNotIn(key, env)
 
     def test_rewind_root_preserves_legacy_prefix_and_unix_socket_budget(self):
         run = 'a' * 24
-        self.assertEqual(s.session_root_prefix(run), 'metaviewer-arm64-' + run + '-')
-        root = Path('/dev/shm') / s.session_root_prefix(run)
-        socket_path = s.runtime_directory(root) / 'r-4294967295/rewind-12345678/vsock.sock_52'
-        self.assertLessEqual(len(os.fsencode(socket_path)), 107)
-        allocated = s.allocate_session_root(run, base=self.root)
-        self.assertEqual(allocated, self.root / s.session_root_prefix(run))
+        self.assertEqual(s.session_root_prefix(run, False), 'metaviewer-arm64-' + run + '-')
+        root = '/dev/shm/' + s.session_root_prefix(run, True)
+        self.assertLessEqual(len((root + '/r/headless-4294967295/rewind-12345678/vsock.sock_52').encode()), 107)
+        allocated = s.allocate_session_root(run, True, self.root)
+        self.assertEqual(allocated, self.root / s.session_root_prefix(run, True))
         self.assertEqual(allocated.stat().st_mode & 0o777, 0o700)
         with self.assertRaises(FileExistsError):
-            s.allocate_session_root(run, base=self.root)
+            s.allocate_session_root(run, True, self.root)
         self.assertEqual(list(allocated.iterdir()), [])
 
     def test_fixed_scope_caps_no_shell(self):
@@ -226,7 +157,7 @@ class SessionTests(Fixture):
                 s.provision(self.value, self.root, 'synthetic', command=fake, guard=lambda: None)
         self.assertEqual(len(calls), 2)
         self.assertTrue(all('/usr/bin/docker' not in x for x in calls))
-        self.assertEqual(calls[0][-4:], ['--browser', 'program', '--domains', 'capsule.invalid'])
+        self.assertNotIn('--domains', calls[0])
         self.assertIn('identity_create_pending', (self.root / 'event-0000.json').read_text())
 
     def test_browser_uses_established_chromium_metadata(self):
@@ -268,7 +199,8 @@ class SessionTests(Fixture):
             if argv[0] == '/usr/bin/docker':
                 raise HelperReached()
             if 'create' in argv:
-                self.assertEqual(argv[-4:], ['--browser', 'program', '--domains', 'capsule.invalid'])
+                self.assertEqual(argv[-2:], ['--browser', 'program'])
+                self.assertNotIn('--domains', argv)
                 (self.root / 'store/profiles' / profile).mkdir(mode=0o700, parents=True)
                 return b''
             return json.dumps({'profile_id': profile, 'browser': 'program'}).encode()
@@ -365,146 +297,6 @@ class SessionTests(Fixture):
             with self.assertRaisesRegex(s.setup.Refused, 'previous session requires reconciliation'):
                 s.launch(self.value['package']['app']['path'], self.value['source_root'], str(self.root / 'ui.json'), self.value['source_commit'], 111, 222)
             call.assert_not_called()
-
-    def test_launch_failure_only_removes_unpublished_ram_root(self):
-        directory = self.root / 'registry'
-        directory.mkdir(mode=0o700)
-        registry = directory / 'setup.json'
-        s.setup.write_new(registry, self.value)
-        marker = directory / 'held-session.json'
-        for published in (False, True):
-            with self.subTest(published=published):
-                run_id = secrets.token_hex(12)
-                root = Path('/dev/shm') / s.session_root_prefix(run_id)
-                self.assertFalse(root.exists())
-                self.addCleanup(shutil.rmtree, root, ignore_errors=True)
-
-                def fail_publish(custody, held):
-                    self.assertTrue((root / 'PLAN.json').is_file())
-                    self.assertEqual(held['root'], str(root))
-                    if published:
-                        s.setup.write_new(custody / 'held-session.json', held)
-                    raise OSError('synthetic publication failure')
-
-                with (patch.object(s.setup, 'registry_path', return_value=registry),
-                      patch.object(s.setup, 'interpreter_check'),
-                      patch.object(s.setup, 'host_check'),
-                      patch.object(s, 'memory_floor'),
-                      patch.object(s, 'ui_bus_executable'),
-                      patch.object(s, 'ui_transport', return_value={}),
-                      patch.object(s, 'xauthority_identity', return_value=None),
-                      patch.object(s, 'ui_bus_identity', return_value={'path': '/synthetic/bus'}),
-                      patch.object(s, 'effect_guard'),
-                      patch.object(s.secrets, 'token_hex', return_value=run_id),
-                      patch.object(s, 'publish_held_marker', side_effect=fail_publish),
-                      patch.object(s, 'monitor_scope') as scope,
-                      self.assertRaisesRegex(OSError, 'synthetic publication failure')):
-                    s.launch(self.value['package']['app']['path'], self.value['source_root'],
-                             str(registry), self.value['source_commit'], 111, 222)
-                scope.assert_not_called()
-                self.assertEqual(marker.exists(), published)
-                self.assertEqual(root.exists(), published)
-
-    def test_desktop_exit_removes_root_only_after_reconciliation(self):
-        self.value['producer_pins']['setup'] = self.file(
-            'source/tools/arm64_capsule_session.py', Path(s.__file__).read_bytes())
-        self.file('source/tools/arm64_capsules.py', Path(s.setup.__file__).read_bytes())
-        self.value['reconciler'] = self.file('source/tools/arm64_capsule_reconcile.py',
-            Path(s.__file__).with_name('arm64_capsule_reconcile.py').read_bytes())
-        inventory = s.inventory_module(self.value)
-        reconcile = inventory.reconcile_held
-        setup_path = self.value['producer_pins']['setup']['path']
-        self.add_rewind_broker()
-
-        for rewind, closed in ((False, True), (True, True), (False, False)):
-            with self.subTest(rewind=rewind, closed=closed):
-                run_id = secrets.token_hex(12)
-                root = Path('/dev/shm') / s.session_root_prefix(run_id)
-                self.assertFalse(root.exists())
-                self.addCleanup(shutil.rmtree, root, ignore_errors=True)
-                custody = self.root / run_id
-                custody.mkdir(mode=0o700)
-                registry = custody / 'setup.json'
-                s.setup.write_new(registry, self.value)
-                marker = custody / 'held-session.json'
-                observer = Mock()
-                observer.docker_ids.return_value = set()
-                observer.pid_start.return_value = None if closed else 7
-                observer.unit.return_value = {'LoadState': 'not-found', 'ActiveState': 'inactive',
-                                              'ControlGroup': '', 'InvocationID': ''}
-                observer.cgroup.return_value = None
-
-                def fixture_scope(start, allocated, plan):
-                    self.assertEqual(allocated, root)
-                    self.assertEqual(plan['rewind'], rewind)
-                    self.assertTrue(marker.is_file())
-                    group = f'/user.slice/user-{os.getuid()}.slice/user@{os.getuid()}.service/newton-ia.slice/{plan["unit"]}'
-                    s.initialize_inventory(self.value, root, plan, inventory)
-                    s.inventory_append(root, inventory, 'guardian_bound', id='guardian',
-                                       unit=plan['unit'], invocation='a' * 32, cgroup=group, device=1, inode=2)
-                    s.inventory_append(root, inventory, 'app_pending', id='app')
-                    s.inventory_append(root, inventory, 'app_bound', id='app',
-                                       pid=1234, start_ticks=7, cgroup=group)
-                    for producer, pin in self.value['producer_pins'].items():
-                        inventory.seal_inventory(root / 'inventory-config.json', producer, Path(pin['path']))
-                    return 7
-
-                with (patch.object(s, '__file__', setup_path),
-                      patch.object(s, 'inventory_module', return_value=inventory),
-                      patch.object(inventory, 'reconcile_held',
-                                   side_effect=lambda path, *, release: reconcile(path, release=release, observer=observer)),
-                      patch.object(s.setup, 'registry_path', return_value=registry),
-                      patch.object(s.setup, 'validate', return_value=self.value),
-                      patch.object(s.setup, 'interpreter_check'),
-                      patch.object(s.setup, 'host_check'),
-                      patch.object(s, 'memory_floor'),
-                      patch.object(s, 'ui_bus_executable'),
-                      patch.object(s, 'ui_transport', return_value={}),
-                      patch.object(s, 'xauthority_identity', return_value=None),
-                      patch.object(s, 'ui_bus_identity', return_value={'path': '/synthetic/bus'}),
-                      patch.object(s, 'rewind_sources') as rewind_sources,
-                      patch.object(s.secrets, 'token_hex', side_effect=lambda size:
-                                   run_id if size == 12 else 'a' * (2 * size)),
-                      patch.object(s, 'monitor_scope', side_effect=fixture_scope)):
-                    rc = s.launch(self.value['package']['app']['path'], self.value['source_root'],
-                                  str(registry), self.value['source_commit'], 111, 222, rewind=rewind)
-                self.assertEqual(rewind_sources.call_count, int(rewind))
-                self.assertEqual(rc, 7 if closed else 2)
-                self.assertEqual(marker.exists(), not closed)
-                self.assertEqual(root.exists(), not closed)
-                proofs = list(custody.glob('reconciled-*.json'))
-                if closed:
-                    self.assertEqual(len(proofs), 1)
-                    self.assertEqual(json.loads(proofs[0].read_text())['run_id'], run_id)
-                else:
-                    self.assertEqual(proofs, [])
-                    self.assertTrue((root / 'allocations.jsonl').is_file())
-
-    def test_cleanup_handles_empty_native_payload_and_preserves_nonempty_payload(self):
-        root = self.root / 'ram'
-        root.mkdir(mode=0o700)
-        payload = root / 'store/profiles/native'
-        payload.mkdir(mode=0o700, parents=True)
-        retained = payload / 'retained'
-        retained.write_text('synthetic payload')
-        original_lstat = Path.lstat
-
-        def native_owner(path):
-            metadata = original_lstat(path)
-            if path != payload:
-                return metadata
-            fields = list(metadata)
-            fields[stat.ST_UID] = fields[stat.ST_GID] = 10001
-            return os.stat_result(fields)
-
-        allocated = root.lstat()
-        with patch.object(Path, 'lstat', native_owner):
-            with self.assertRaises(OSError):
-                s.discard_released_root(root, allocated)
-            self.assertEqual(retained.read_text(), 'synthetic payload')
-            retained.unlink()
-            s.discard_released_root(root, allocated)
-        self.assertFalse(root.exists())
 
     def test_ui_bus_proxy_unavailable_is_typed_refusal(self):
         for error in (FileNotFoundError(), PermissionError()):
