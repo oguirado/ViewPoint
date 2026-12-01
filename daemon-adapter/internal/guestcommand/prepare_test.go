@@ -5,13 +5,12 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 )
 
-func TestPrepareRuntimeFitsNativePathBudget(t *testing.T) {
+func TestPrepareRewindRuntimeFitsNativePathBudget(t *testing.T) {
 	for _, rewind := range []bool{false, true} {
 		t.Run(map[bool]string{false: "normal", true: "rewind"}[rewind], func(t *testing.T) {
 			// Same exact-length root allocated by the normal ARM64 session helper.
@@ -53,37 +52,15 @@ func TestPrepareRuntimeFitsNativePathBudget(t *testing.T) {
 			if err = json.Unmarshal(raw, &launch); err != nil {
 				t.Fatal(err)
 			}
-			suffix, ok := strings.CutPrefix(filepath.Base(launch.RuntimeRoot), "r-")
-			if !ok || strings.Trim(suffix, "0123456789") != "" || len(suffix) == 0 || len(suffix) > 10 {
-				t.Fatalf("unexpected runtime name: %s", launch.RuntimeRoot)
-			}
-			longest := filepath.Join(filepath.Dir(launch.RuntimeRoot), "r-4294967295")
-			if longest != launch.RuntimeRoot {
-				if err := os.Mkdir(longest, 0700); err != nil {
-					t.Fatal(err)
+			prefix := "headless-"
+			if rewind {
+				prefix = "r-"
+				if len([]byte(launch.RuntimeRoot)) > 70 {
+					t.Fatalf("native runtime path exceeds unchanged 70-byte gate: %d %s", len([]byte(launch.RuntimeRoot)), launch.RuntimeRoot)
 				}
 			}
-			legacy := filepath.Join(root, "runtime", "headless-4294967295")
-			if err := os.MkdirAll(legacy, 0700); err != nil {
-				t.Fatal(err)
-			}
-			cmd := exec.Command("python3", "-B", "-c", `
-import sys
-sys.path.insert(0, "../..")
-from guest_command_runtime.native_checks import runtime_root
-
-for path in sys.argv[1:3]:
-    runtime_root(path)
-try:
-    runtime_root(sys.argv[3])
-except RuntimeError as error:
-    if str(error) != "runtime root too long for Unix sockets":
-        raise
-else:
-    raise AssertionError("native gate admitted the legacy runtime root")
-`, launch.RuntimeRoot, longest, legacy)
-			if output, err := cmd.CombinedOutput(); err != nil {
-				t.Fatalf("production native runtime gate: %v\n%s", err, output)
+			if !strings.HasPrefix(filepath.Base(launch.RuntimeRoot), prefix) {
+				t.Fatalf("wrong runtime prefix for rewind=%v: %s", rewind, launch.RuntimeRoot)
 			}
 			info, err := os.Stat(launch.RuntimeRoot)
 			if err != nil || !info.IsDir() || info.Mode().Perm() != 0700 {

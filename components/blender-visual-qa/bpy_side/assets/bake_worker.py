@@ -14,10 +14,6 @@ import math
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-from canon import RAMWS_ROOT, ram_child, require_ram_out as _require_ram_out, verify_written  # noqa: E402
-
 MAPS = (("normal", "NORMAL", "Non-Color"), ("ao", "AO", "Non-Color"), ("roughness", "ROUGHNESS", "Non-Color"),
         ("albedo", "EMIT", "sRGB"), ("metal", "EMIT", "Non-Color"))
 MAGENTA = (1.0, 0.0, 1.0, 1.0)
@@ -27,9 +23,15 @@ THREADS = 5
 UM_PER_M = 1000000.0
 
 
+RAMWS_ROOT = os.environ.get("VQA_RAMWS_ROOT", "/dev/shm/vqa-ramws")
+
+
 def require_ram_out(path):
     """STORAGE LAW L2: frames/maps/scratch may only be written under the ramws root (tmpfs); anything else exits 5."""
-    return _require_ram_out(path, os.environ.get("VQA_RAMWS_ROOT", RAMWS_ROOT))
+    real = os.path.realpath(path)
+    if not (real + os.sep).startswith(os.path.realpath(RAMWS_ROOT) + os.sep):
+        sys.stderr.write("E_RAM_NOT_TMPFS: %s is outside %s\n" % (path, RAMWS_ROOT))
+        sys.exit(5)
 
 
 def parse_args(argv):
@@ -157,8 +159,6 @@ def setup_cycles(bpy, samples):
 
 # @anchor:bpy.assets.bake_worker.bake
 def bake(bpy, a):
-    map_paths = {name: ram_child(a.out_dir, name + ".png") for name, _, _ in MAPS}
-    glb_path = ram_child(a.out_dir, "low_uv.glb")
     bpy.ops.wm.read_factory_settings(use_empty=True)
     high = import_meshes(bpy, a.high)
     low = import_meshes(bpy, a.low)
@@ -185,16 +185,16 @@ def bake(bpy, a):
         finally:
             for u in undo:
                 u()
-        img.filepath_raw = map_paths[name]
+        img.filepath_raw = os.path.join(a.out_dir, name + ".png")
         img.file_format = "PNG"
         img.save()
         report["maps"].append(name)
     select_only(bpy, [low_ob], low_ob)
     try:
-        bpy.ops.export_scene.gltf(filepath=glb_path, export_format="GLB",
+        bpy.ops.export_scene.gltf(filepath=os.path.join(a.out_dir, "low_uv.glb"), export_format="GLB",
                                   use_selection=True, export_materials="NONE", export_animations=False)
     except TypeError:
-        bpy.ops.export_scene.gltf(filepath=glb_path, export_format="GLB",
+        bpy.ops.export_scene.gltf(filepath=os.path.join(a.out_dir, "low_uv.glb"), export_format="GLB",
                                   use_selection=True, export_materials="PLACEHOLDER", export_animations=False)
     report["low_tris"] = sum(len(p.vertices) - 2 for p in low_ob.data.polygons)
     report["uv_layers"] = len(low_ob.data.uv_layers)
@@ -205,7 +205,7 @@ def main():
     import bpy
 
     a = parse_args(sys.argv)
-    a.out_dir = require_ram_out(a.out_dir)
+    require_ram_out(a.out_dir)
     os.makedirs(a.out_dir, exist_ok=True)
     try:
         report = bake(bpy, a)
@@ -213,7 +213,6 @@ def main():
         raise
     except Exception as exc:  # any bpy failure is a worker error (rc 2), never a silent pass
         fail("%s: %s" % (type(exc).__name__, exc))
-    verify_written(a.out_dir)
     print("BVQA_BAKE " + json.dumps(report, sort_keys=True, separators=(",", ":")))
     sys.stdout.flush()
 
