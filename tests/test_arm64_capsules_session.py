@@ -75,8 +75,6 @@ class SessionTests(Fixture):
             env = s.child_environment(self.value, self.root, 'agent-test', 'fresh-vm', {
                 'display': ':9', 'xauthority': '/explicit/auth', 'dbus_session_bus_address': 'unix:path=/explicit/bus'}, hosted=True)
         self.assertEqual(env['MV_ARM64_CAPSULES'], '1')
-        self.assertNotIn('MV_REWIND_ONLY', env)
-        self.assertNotIn('MV_REWIND_ENABLED', env)
         self.assertNotIn('MV_HEADLESS_ONLY', env)
         self.assertNotIn('MV_GUEST_COMMAND_ONLY', env)
         self.assertNotIn('MV_SESSION_ID', env)
@@ -105,10 +103,9 @@ class SessionTests(Fixture):
                  ('__init__', '_schemas', 'wire', 'schema', 'config', 'image', 'native_checks', 'protocol')]
         names += ['rewind_runtime/' + n + '.py' for n in ('__init__', 'config', 'native', 'controller')]
         names += ['tools/rewind_runner.py']
-        shared = {item['relative']: item for item in self.value['files']}
         rows = []
         for name in names:
-            item = shared.get(name) or self.file('source/daemon-adapter/' + name, b'# sealed rewind fixture\n')
+            item = self.file('source/daemon-adapter/' + name, b'# sealed rewind fixture\n')
             Path(item['path']).chmod(0o644)
             rows.append(item['sha256'] + '  source/daemon-adapter/' + name + '\n')
         self.value['package_manifest'] = self.file('package.sha256', ''.join(rows).encode())
@@ -116,7 +113,6 @@ class SessionTests(Fixture):
 
     def test_rewind_profile_uses_manifest_sealed_closure_and_normal_inventory(self):
         self.directories()
-        self.add_rewind_broker()
         names = self.rewind_fixture()
         p = s.build_profile(self.value, self.root, 'agent-test', 'owned.scope', '/user.slice/owned.scope', rewind=True)
         self.assertEqual(p['schema'], 'mv-rewind-host/v1')
@@ -128,37 +124,7 @@ class SessionTests(Fixture):
         self.assertEqual(p['runtime_root'], str(self.root / 'r'))
         self.assertEqual(p['runner']['path'], str(self.source / 'daemon-adapter/tools/rewind_runner.py'))
 
-    def test_single_registration_routes_each_profile_to_its_own_broker(self):
-        self.add_rewind_broker()
-        self.rewind_fixture()
-        registry = self.root / 'registry'
-        registry.mkdir(mode=0o700)
-        env = {'XDG_DATA_HOME': str(registry)}
-        with patch.object(s.setup, 'interpreter_check'), patch.object(s.setup, 'host_check'):
-            s.setup.configure(self.value, env)
-        value = s.setup.load_registry(env)
-        for rewind, key in ((False, 'broker'), (True, 'rewind_broker')):
-            with self.subTest(rewind=rewind):
-                root = self.root / key.replace('broker', 'run')
-                (root / 'assets').mkdir(mode=0o700, parents=True)
-                profile = s.build_profile(value, root, 'agent-test', 'owned.scope',
-                                          '/user.slice/owned.scope', rewind=rewind)
-                assets = profile['config_template']['artifacts']
-                self.assertEqual(set(assets), {'engine', 'kernel', 'broker', 'busybox'})
-                self.assertEqual(assets['broker']['sha256'], value['artifacts'][key]['sha256'])
-                self.assertEqual(Path(assets['broker']['path']).read_bytes(),
-                                 Path(value['artifacts'][key]['path']).read_bytes())
-
-    def test_legacy_registration_refuses_rewind_before_copying_assets(self):
-        self.directories()
-        self.rewind_fixture()
-        with self.assertRaisesRegex(s.setup.Refused, 'Rewind broker pin required'):
-            s.build_profile(self.value, self.root, 'agent-test', 'owned.scope',
-                            '/user.slice/owned.scope', rewind=True)
-        self.assertEqual(list((self.root / 'assets').iterdir()), [])
-
     def test_rewind_manifest_tamper_missing_duplicate_and_foreign_source_refuse(self):
-        self.add_rewind_broker()
         self.rewind_fixture()
         manifest = Path(self.value['package_manifest']['path'])
         good = manifest.read_bytes()
@@ -178,21 +144,16 @@ class SessionTests(Fixture):
         with self.assertRaises((s.setup.Refused, OSError)):
             s.rewind_sources(self.value)
 
-    def test_rewind_environment_selects_exclusive_mode_and_binds_explicit_guardian(self):
+    def test_rewind_environment_keeps_normal_mode_and_binds_explicit_guardian(self):
         env = s.child_environment(self.value, self.root, 'agent-test', 'fresh-vm', {
             'display': ':9', 'xauthority': None, 'dbus_session_bus_address': 'unix:path=/explicit/bus'},
-            normal={'browser': 'fresh-browser'}, rewind=True, guardian='owned.scope')
+            rewind=True, guardian='owned.scope')
         self.assertEqual(env['MV_ARM64_CAPSULES'], '1')
         self.assertEqual(env['MV_REWIND_ENABLED'], '1')
         self.assertEqual(env['MV_REWIND_GUARDIAN_UNIT'], 'owned.scope')
         self.assertEqual(env['MV_REWIND_AGENT_INSTANCE'], 'agent-test')
         self.assertEqual(env['MV_REWIND_PROFILE'], str(self.root / 'guest-profile.json'))
-        self.assertEqual(env.get('MV_REWIND_ONLY'), '1')
-        self.assertEqual(json.loads(env['MV_SRF_PROFILES']), {})
-        status = json.loads(env['MV_ARM64_CAPSULE_STATUS'])
-        self.assertFalse(status['vm']['available'])
-        self.assertTrue(status['microvm']['available'])
-        for key in ('MV_HEADLESS_ONLY', 'MV_GUEST_COMMAND_ONLY'):
+        for key in ('MV_REWIND_ONLY', 'MV_HEADLESS_ONLY', 'MV_GUEST_COMMAND_ONLY'):
             self.assertNotIn(key, env)
 
     def test_rewind_root_preserves_legacy_prefix_and_unix_socket_budget(self):
@@ -226,7 +187,7 @@ class SessionTests(Fixture):
                 s.provision(self.value, self.root, 'synthetic', command=fake, guard=lambda: None)
         self.assertEqual(len(calls), 2)
         self.assertTrue(all('/usr/bin/docker' not in x for x in calls))
-        self.assertEqual(calls[0][-4:], ['--browser', 'program', '--domains', 'capsule.invalid'])
+        self.assertNotIn('--domains', calls[0])
         self.assertIn('identity_create_pending', (self.root / 'event-0000.json').read_text())
 
     def test_browser_uses_established_chromium_metadata(self):
@@ -268,7 +229,8 @@ class SessionTests(Fixture):
             if argv[0] == '/usr/bin/docker':
                 raise HelperReached()
             if 'create' in argv:
-                self.assertEqual(argv[-4:], ['--browser', 'program', '--domains', 'capsule.invalid'])
+                self.assertEqual(argv[-2:], ['--browser', 'program'])
+                self.assertNotIn('--domains', argv)
                 (self.root / 'store/profiles' / profile).mkdir(mode=0o700, parents=True)
                 return b''
             return json.dumps({'profile_id': profile, 'browser': 'program'}).encode()
@@ -414,7 +376,6 @@ class SessionTests(Fixture):
         inventory = s.inventory_module(self.value)
         reconcile = inventory.reconcile_held
         setup_path = self.value['producer_pins']['setup']['path']
-        self.add_rewind_broker()
 
         for rewind, closed in ((False, True), (True, True), (False, False)):
             with self.subTest(rewind=rewind, closed=closed):

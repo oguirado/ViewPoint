@@ -358,3 +358,131 @@ func TestCLIRuntimeKindMismatch(t *testing.T) {
 		}
 	}
 }
+
+func TestB10CLIRefusal(t *testing.T) {
+	var out, stderr bytes.Buffer
+	rc := run([]string{"stop", "--container", "srf-vm-test", "--timeout", "invalid"},
+		&out, &stderr, surface.Tool{})
+	var reply struct {
+		Error struct {
+			Reason      string   `json:"reason"`
+			RetryAfter  *int     `json:"retry_after"`
+			NextCommand []string `json:"next_command"`
+		} `json:"error"`
+	}
+	if rc != 2 || json.Unmarshal(out.Bytes(), &reply) != nil || stderr.Len() != 0 {
+		t.Fatalf("invalid refusal: rc=%d %s %s", rc, out.String(), stderr.String())
+	}
+	if reply.Error.Reason == "" || reply.Error.RetryAfter == nil ||
+		!slices.Equal(reply.Error.NextCommand, []string{"srf-identity-surface", "capabilities"}) {
+		t.Fatalf("missing executable recovery: %s", out.String())
+	}
+}
+
+func TestB10CLIRecoveryKeepsExplicitRoots(t *testing.T) {
+	testB10CLIStopRecovery(t, false)
+}
+
+func TestB10CLIUnsignedRetirementRefusal(t *testing.T) {
+	testB10CLIStopRecovery(t, true)
+}
+
+func testB10CLIStopRecovery(t *testing.T, awaitingRelease bool) {
+	t.Helper()
+	root := t.TempDir()
+	stateDir := filepath.Join(root, "alternate state")
+	storeRoot := filepath.Join(root, "alternate store")
+	registry := filepath.Join(root, "alternate registry.json")
+	st, err := store.New(storeRoot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const name = "srf-vm-test"
+	if err := st.Create(store.Identity{
+		ProfileID: "program-a", Browser: "program", AccountLabel: "test", AllowedDomains: []string{"example.org"},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	lease, err := st.Acquire("program-a", name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(stateDir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	custody := map[string]any{"incarnation": strings.Repeat("a", 32)}
+	wantReason := "VM view cleanup unverified; lease retained"
+	if awaitingRelease {
+		custody["start_issued"] = true
+		custody["start_confirmed"] = true
+		custody["container_id"] = strings.Repeat("b", 64)
+		custody["exit_verified"] = true
+		custody["reaped"] = true
+		wantReason = "VM retirement awaiting Tools signed release; capacity retained"
+	}
+	state, err := json.Marshal(map[string]any{
+		"kind": "vm", "program": "notepad-vm",
+		"vm_custody": custody,
+		"program_launch": map[string]any{
+			"networked": false, "exchange_dir": "/profile/exchange",
+			"seccomp_identity": false, "clear_singleton": false,
+		},
+		"Capsule": surface.Capsule{Kind: "vm", Container: name, RunID: name, Windows: []surface.Window{{ID: "w1"}}},
+		"Lease":   lease, "XIDs": map[string]string{}, "Seq": map[string]int{},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(stateDir, name+".json"), state, 0600); err != nil {
+		t.Fatal(err)
+	}
+	file := filepath.Join(stateDir, "view", name, "s", "pending")
+	if !awaitingRelease {
+		if err := os.MkdirAll(filepath.Dir(file), 0700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(file, nil, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	args := []string{"stop", "--container", name, "--state-dir", stateDir,
+		"--store-root", storeRoot, "--registry", registry, "--timeout", "42s"}
+	runner := &commandFake{}
+	tool := surface.Tool{R: runner, Clock: func() uint64 { return 42 }, Launcher: wireLaunch{}}
+	var out, stderr bytes.Buffer
+	rc := run(args, &out, &stderr, tool)
+	var reply struct {
+		Error struct {
+			Reason      string   `json:"reason"`
+			RetryAfter  *int     `json:"retry_after"`
+			NextCommand []string `json:"next_command"`
+		} `json:"error"`
+	}
+	if rc != 6 || json.Unmarshal(out.Bytes(), &reply) != nil || stderr.Len() != 0 {
+		t.Fatalf("unexpected stop refusal: rc=%d %s %s", rc, out.String(), stderr.String())
+	}
+	got := reply.Error
+	if got.Reason != wantReason ||
+		got.RetryAfter == nil || *got.RetryAfter != 1 ||
+		!slices.Equal(got.NextCommand, append([]string{"srf-identity-surface"}, args...)) {
+		t.Fatalf("refusal lost recovery context: %+v", got)
+	}
+	t.Logf("refusal emitted reason %q, a retry delay, and stop argv bound to the caller's roots", got.Reason)
+	if awaitingRelease {
+		first := out.String()
+		out.Reset()
+		if rc := run(got.NextCommand[1:], &out, &stderr, tool); rc != 6 ||
+			out.String() != first || stderr.Len() != 0 || len(runner.calls) != 0 {
+			t.Fatalf("pending recovery replay: rc=%d %s %s, runner calls %v", rc, out.String(), stderr.String(), runner.calls)
+		}
+		return
+	}
+	if err := os.Remove(file); err != nil {
+		t.Fatal(err)
+	}
+	out.Reset()
+	if rc := run(got.NextCommand[1:], &out, &stderr, tool); rc != 0 ||
+		!strings.Contains(out.String(), `"removed_verified":true`) || len(runner.calls) != 0 {
+		t.Fatalf("recovery replay: rc=%d %s %s, runner calls %v", rc, out.String(), stderr.String(), runner.calls)
+	}
+}

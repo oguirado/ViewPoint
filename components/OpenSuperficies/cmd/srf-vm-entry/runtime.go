@@ -7,10 +7,10 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net"
-	"opensuperficies.local/srf/src/vmsurface/launch"
 	"opensuperficies.local/srf/src/vmsurface/proto"
 	"os"
 	"os/exec"
@@ -33,6 +33,12 @@ func relayControl(r io.Reader, w io.Writer) error {
 		s := scan.Text()
 		if strings.HasPrefix(s, "SRF1 ERR ") {
 			reason := strings.TrimPrefix(s, "SRF1 ERR ")
+			switch reason {
+			case "agent exited", "program start failed", "program stack exited", "program exited",
+				"REFUSED: display unavailable":
+			default:
+				reason = "startup refused"
+			}
 			line := "REFUSED: guest " + reason + "\n"
 			n, err := w.Write([]byte(line))
 			if err != nil {
@@ -118,9 +124,10 @@ func verifyGuest(dir string) error {
 type commandRunner func(context.Context, string, ...string) error
 
 func direct(ctx context.Context, name string, args ...string) error {
-	cmd := exec.CommandContext(ctx, name, args...)
+	cmd := exec.CommandContext(ctx, filepath.Join("/usr/sbin", name), args...)
 	cmd.Env = []string{"PATH=/usr/sbin:/usr/bin:/sbin:/bin", "HOME=/home/worker"}
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true, Pdeathsig: syscall.SIGKILL}
+	cmd.Cancel = func() error { return signalOwnedHelper(cmd.Process) }
 	return cmd.Run()
 }
 
@@ -225,40 +232,69 @@ func prepareProfile(ctx context.Context, path string, mib int, run commandRunner
 	return verifyProfile(path)
 }
 
-func dialPort(ctx context.Context, path string) (net.Conn, error) {
+func dialPort(ctx context.Context, path string, p *vmProcess) (net.Conn, error) {
 	ticker := time.NewTicker(50 * time.Millisecond)
 	defer ticker.Stop()
 	for {
 		c, e := (&net.Dialer{Timeout: time.Second}).DialContext(ctx, "unix", path)
 		if e == nil {
+			if !p.ownsPeer(c.(*net.UnixConn)) {
+				c.Close()
+				return nil, refused(6, "wrong VM port incarnation")
+			}
 			return c, nil
 		}
 		select {
 		case <-ctx.Done():
 			return nil, refused(6, "VM port unavailable")
+		case <-p.exited:
+			return nil, refused(6, "QEMU exited before port was ready")
 		case <-ticker.C:
 		}
 	}
 }
+
+type ownedSocket struct {
+	*net.UnixListener
+	info os.FileInfo
+	once sync.Once
+	err  error
+}
+
+func (s *ownedSocket) Close() error {
+	s.once.Do(func() {
+		s.err = s.UnixListener.Close()
+		path := s.Addr().String()
+		info, err := os.Lstat(path)
+		switch {
+		case errors.Is(err, os.ErrNotExist):
+		case err != nil:
+			s.err = errors.Join(s.err, err)
+		case !os.SameFile(s.info, info):
+			s.err = errors.Join(s.err, refused(6, "VM relay socket replaced"))
+		default:
+			s.err = errors.Join(s.err, os.Remove(path))
+		}
+	})
+	return s.err
+}
+
 func listenSocket(path string) (net.Listener, error) {
-	if st, e := os.Lstat(path); e == nil {
-		if st.Mode()&os.ModeSocket == 0 {
-			return nil, refused(3, "socket path occupied")
-		}
-		if e = os.Remove(path); e != nil {
-			return nil, e
-		}
-	} else if !os.IsNotExist(e) {
-		return nil, e
+	l, err := net.ListenUnix("unix", &net.UnixAddr{Name: path, Net: "unix"})
+	if err != nil {
+		return nil, err
 	}
-	l, e := net.Listen("unix", path)
-	if e == nil {
-		e = os.Chmod(path, 0600)
-		if e != nil {
-			l.Close()
-		}
+	l.SetUnlinkOnClose(false)
+	info, err := os.Lstat(path)
+	if err != nil || info.Mode()&os.ModeSocket == 0 {
+		l.Close()
+		return nil, refused(3, "VM relay socket identity unavailable")
 	}
-	return l, e
+	s := &ownedSocket{UnixListener: l, info: info}
+	if err := os.Chmod(path, 0600); err != nil {
+		return nil, errors.Join(err, s.Close())
+	}
+	return s, nil
 }
 func serve(ctx context.Context, l net.Listener, h *hub, view bool, wg *sync.WaitGroup) {
 	defer wg.Done()
@@ -291,9 +327,12 @@ func serve(ctx context.Context, l net.Listener, h *hub, view bool, wg *sync.Wait
 		}
 	}
 }
-func boot(ctx context.Context, env map[string]string, out io.Writer) error {
+func boot(ctx context.Context, env map[string]string, out io.Writer) (result error) {
 	c, e := settings(env)
 	if e != nil {
+		return e
+	}
+	if e = checkVMMemory(c.MemoryMiB); e != nil {
 		return e
 	}
 	if e = verifyGuest("/usr/local/share/srf-vm"); e != nil {
@@ -314,54 +353,63 @@ func boot(ctx context.Context, env map[string]string, out io.Writer) error {
 	if e != nil {
 		return e
 	}
-	args, e := launch.Args(c.Config)
+	relayPath := filepath.Join(c.RuntimeDir, "vm-agent.sock")
+	cmd, runtimeDir, e := newVMCommand(c.Config)
 	if e != nil {
 		return e
 	}
-	q := exec.Command("qemu-system-aarch64", args...)
-	q.Env = []string{"PATH=/usr/sbin:/usr/bin:/sbin:/bin", "HOME=/home/worker"}
-	q.SysProcAttr = &syscall.SysProcAttr{Setpgid: true, Pdeathsig: syscall.SIGKILL}
-	if e = q.Start(); e != nil {
-		return refused(3, "QEMU launch unavailable")
-	}
-	exited := make(chan struct{})
-	go func() { _ = q.Wait(); close(exited) }()
+	removeRuntime := true
 	defer func() {
-		_ = syscall.Kill(-q.Process.Pid, syscall.SIGKILL)
-		select {
-		case <-exited:
-		case <-time.After(5 * time.Second):
+		if removeRuntime {
+			if err := os.RemoveAll(runtimeDir); err != nil {
+				result = errors.Join(refused(6, "VM runtime cleanup failed"), result)
+			}
+		}
+	}()
+	q, e := startVM(cmd)
+	if e != nil {
+		return e
+	}
+	defer func() {
+		if err := q.reap(); err != nil {
+			removeRuntime = false
+			result = errors.Join(err, result)
 		}
 	}()
 	startup, stopStartup := context.WithTimeout(ctx, 60*time.Second)
 	defer stopStartup()
-	control, e := dialPort(startup, filepath.Join(c.RuntimeDir, "control.sock"))
+	control, e := dialPort(startup, filepath.Join(runtimeDir, "control.sock"), q)
 	if e != nil {
 		return e
 	}
 	defer control.Close()
-	ac, e := dialPort(startup, filepath.Join(c.RuntimeDir, "agent.sock"))
+	ac, e := dialPort(startup, filepath.Join(runtimeDir, "agent.sock"), q)
 	if e != nil {
 		return e
 	}
 	ah := newHub(ac, 128)
 	defer ah.close()
-	vc, e := dialPort(startup, filepath.Join(c.RuntimeDir, "view.sock"))
+	vc, e := dialPort(startup, filepath.Join(runtimeDir, "view.sock"), q)
 	if e != nil {
 		return e
 	}
 	vh := newHub(vc, 32)
 	defer vh.close()
-	al, e := listenSocket(filepath.Join(c.RuntimeDir, "vm-agent.sock"))
+	closeRelay := func(l net.Listener) {
+		if err := l.Close(); err != nil {
+			result = errors.Join(refused(6, "VM relay cleanup failed"), err, result)
+		}
+	}
+	al, e := listenSocket(relayPath)
 	if e != nil {
 		return refused(3, "agent socket unavailable")
 	}
-	defer al.Close()
+	defer closeRelay(al)
 	vl, e := listenSocket("/srfview/xpra.sock")
 	if e != nil {
 		return refused(3, "view socket unavailable")
 	}
-	defer vl.Close()
+	defer closeRelay(vl)
 	service, stop := context.WithCancel(ctx)
 	var wg sync.WaitGroup
 	wg.Add(2)
@@ -379,7 +427,7 @@ func boot(ctx context.Context, env map[string]string, out io.Writer) error {
 	if e = json.NewEncoder(control).Encode(c.Boot); e != nil {
 		return refused(6, "boot environment relay failed")
 	}
-	return superviseGuest(ctx, control, out, exited, ah.done, vh.done)
+	return superviseGuest(ctx, control, out, q.exited, ah.done, vh.done)
 }
 
 // Returning from supervision runs boot's deferred QEMU kill/reap and relay

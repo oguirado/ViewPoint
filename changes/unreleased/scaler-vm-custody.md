@@ -1,0 +1,5 @@
+- Pin the VM root overlay and serial peers to each QEMU launch and reap the owned process through its retained handle.
+- Keep VM capacity reserved until owned retirement is verified, make stop retries idempotent, and give callers an executable refusal response.
+- Record the owned VM's verified exit before container removal and preserve the caller's state paths in stop recovery commands.
+- Require a local ARM64 VM image before reserving the lease and launch its immutable image ID with registry pulls disabled.
+- Hold QEMU capacity after local reap pending a Tools signed release, including sessions retired by older builds.

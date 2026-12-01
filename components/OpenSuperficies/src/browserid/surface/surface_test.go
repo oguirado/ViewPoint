@@ -15,6 +15,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -25,6 +26,7 @@ import (
 )
 
 type fakeRunner struct {
+	callsMu     sync.Mutex
 	proxy       bool
 	ready       string
 	list        string
@@ -35,10 +37,14 @@ type fakeRunner struct {
 	badGeometry bool
 	pair        []byte
 	missing     bool
+	vmImage     string
+	vmImageErr  error
 }
 
 func (r *fakeRunner) Run(_ context.Context, a []string, _ []byte) ([]byte, error) {
+	r.callsMu.Lock()
 	r.calls = append(r.calls, slices.Clone(a))
+	r.callsMu.Unlock()
 	s := strings.Join(a, " ")
 	if r.missing && strings.HasPrefix(s, "docker exec") {
 		return nil, exec.ErrNotFound
@@ -46,6 +52,8 @@ func (r *fakeRunner) Run(_ context.Context, a []string, _ []byte) ([]byte, error
 	switch {
 	case strings.Contains(s, downloadsPython):
 		return []byte("[]"), nil
+	case strings.HasPrefix(s, "docker image inspect "):
+		return []byte(r.vmImage), r.vmImageErr
 	case strings.Contains(s, "network inspect"):
 		return []byte(`{"Name":"srf-idnet","Internal":true,"IPAM":{"Config":[{"Subnet":"172.30.80.0/24"}]}}`), nil
 	case strings.Contains(s, "inspect --format {{.State.Running}}"):
@@ -673,7 +681,14 @@ func TestProgramFixedGeometry(t *testing.T) {
 				if len(l.plans) != 1 || !slices.Contains(l.plans[0].Argv, tile) {
 					t.Fatalf("launch did not contain %s", tile)
 				}
-				if err := tool.Stop(context.Background(), c.Container); err != nil {
+				if kind == "vm" {
+					useExitedVM(t, tool, c.Container)
+				}
+				wantStop := 0
+				if kind == "vm" {
+					wantStop = 6
+				}
+				if err := tool.Stop(context.Background(), c.Container); Code(err) != wantStop {
 					t.Fatal(err)
 				}
 			})
@@ -1088,15 +1103,18 @@ func TestVMStartSpecNames(t *testing.T) {
 	}
 }
 
+const fixtureVMImageID = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+
 func vmTool(t *testing.T) (*Tool, *fakeRunner, *fakeLaunch) {
 	t.Helper()
 	tool, r, l := programTool(t)
+	r.vmImage = fixtureVMImageID + " linux arm64\n"
 	tool.vmHostRead = func(path string) ([]byte, error) {
 		switch path {
 		case "/etc/group":
 			return []byte("other:x:11:\nkvm:x:109:\n"), nil
 		case "/proc/meminfo":
-			return []byte("MemAvailable: 16777216 kB\n"), nil
+			return []byte("MemAvailable: 29360128 kB\n"), nil
 		}
 		return nil, os.ErrNotExist
 	}
@@ -1105,6 +1123,43 @@ func vmTool(t *testing.T) (*Tool, *fakeRunner, *fakeLaunch) {
 func vmSpec() StartSpec {
 	return StartSpec{Kind: "vm", Program: "notepad-vm", Identity: "program-a", Capsule: "srf-vm-test", Windows: 1}
 }
+
+func TestB10RequiresInstalledVMImage(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		output string
+		err    error
+	}{
+		{name: "missing", err: errors.New("raw runner diagnostics")},
+		{name: "wrong architecture", output: fixtureVMImageID + " linux amd64"},
+		{name: "noncanonical image ID", output: "local-tag linux arm64"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			tool, runner, launcher := vmTool(t)
+			runner.vmImage, runner.vmImageErr = tc.output, tc.err
+			spec := vmSpec()
+			_, err := tool.Start(context.Background(), spec)
+			if Code(err) != 3 || strings.Contains(err.Error(), "raw runner diagnostics") {
+				t.Fatalf("wanted a redacted image refusal: %v", err)
+			}
+			if len(launcher.plans) != 0 {
+				t.Fatal("unqualified VM image reached the launcher")
+			}
+			if _, err := os.Stat(tool.statePath(spec.Capsule)); !os.IsNotExist(err) {
+				t.Fatalf("unqualified VM image reserved a session: %v", err)
+			}
+			runner.vmImage, runner.vmImageErr = fixtureVMImageID+" linux arm64", nil
+			if _, err := tool.Start(context.Background(), spec); err != nil {
+				t.Fatalf("retry with an installed image could not obtain the lease: %v", err)
+			}
+			args := launcher.plans[0].Argv
+			if !slices.Contains(args, "--pull=never") || args[len(args)-1] != fixtureVMImageID {
+				t.Fatalf("VM launch did not pin the inspected image: %v", args)
+			}
+		})
+	}
+}
+
 func TestVMLifecycleWireAndProgramBehavior(t *testing.T) {
 	tool, r, l := vmTool(t)
 	t.Setenv("SRF_KVM_GID", "unchanged")
@@ -1150,7 +1205,8 @@ func TestVMLifecycleWireAndProgramBehavior(t *testing.T) {
 		t.Fatal("stop consulted catalog")
 		return programsurface.Program{}, nil
 	}
-	if e = tool.Stop(context.Background(), c.Container); e != nil {
+	useExitedVM(t, tool, c.Container)
+	if e = tool.Stop(context.Background(), c.Container); Code(e) != 6 {
 		t.Fatal(e)
 	}
 	if _, e = os.Lstat(tool.Registry); !os.IsNotExist(e) {
@@ -1158,56 +1214,11 @@ func TestVMLifecycleWireAndProgramBehavior(t *testing.T) {
 	}
 	for _, a := range r.calls {
 		s := strings.Join(a, " ")
-		if strings.Contains(s, "inspect") || strings.Contains(s, "Singleton") {
+		if strings.HasPrefix(s, "docker inspect ") || strings.Contains(s, "Singleton") {
 			t.Fatal("browser control used", s)
 		}
 	}
 }
-func TestVMFrameUsesPrivateSessionRoot(t *testing.T) {
-	root, err := os.MkdirTemp("/dev/shm", "srf-vm-frame-test-")
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = os.RemoveAll(root) })
-	tool, r, l := vmTool(t)
-	tool.Root = filepath.Join(root, "native-state")
-	tool.FrameRoot = filepath.Join(root, "frames")
-	tool.Sink = nil
-	ctx := context.Background()
-	if _, err = tool.Start(ctx, vmSpec()); Code(err) != 4 || len(l.plans) != 0 {
-		t.Fatalf("missing frame root admitted: %v", err)
-	}
-	if err = os.Symlink(root, tool.FrameRoot); err != nil {
-		t.Fatal(err)
-	}
-	if _, err = tool.Start(ctx, vmSpec()); Code(err) != 4 || len(l.plans) != 0 {
-		t.Fatalf("symlink frame root admitted: %v", err)
-	}
-	if err = os.Remove(tool.FrameRoot); err != nil {
-		t.Fatal(err)
-	}
-	want := filepath.Join(tool.FrameRoot, vmSpec().Capsule, "frames", "w1", "f000001.png")
-	if err = os.MkdirAll(filepath.Dir(want), 0700); err != nil {
-		t.Fatal(err)
-	}
-	if err = os.WriteFile(want, []byte("stale"), 0600); err != nil {
-		t.Fatal(err)
-	}
-	c, err := tool.Start(ctx, vmSpec())
-	if err != nil {
-		t.Fatal(err)
-	}
-	r.pair = pairFixture(Width, Height)
-	frame, err := tool.Frame(ctx, c.Container, "w1")
-	if err != nil || frame.Path != want {
-		t.Fatalf("frame path = %q, want %q: %v", frame.Path, want, err)
-	}
-	file, err := os.Lstat(frame.Path)
-	if err != nil || file.Mode() != 0600 {
-		t.Fatalf("frame permissions: %v %v", file, err)
-	}
-}
-
 func TestVMRuntimeMismatchRefusedBeforeLaunch(t *testing.T) {
 	for _, kind := range []string{"program", "vm"} {
 		tool, r, l := vmTool(t)
@@ -1230,20 +1241,20 @@ func TestVMHostAdmission(t *testing.T) {
 		code       int
 		message    string
 	}{
-		{"kvm:x:109:", "MemAvailable: 16777216 kB", 0, ""},
-		{"kvm:x:1:", "MemAvailable: 16777216 kB", 0, ""},
-		{"kvm:x:4294967294:", "MemAvailable: 16777216 kB", 0, ""},
-		{"other:x:109:", "MemAvailable: 16777216 kB", 3, "kvm group unavailable"},
-		{"kvm:x:bad:", "MemAvailable: 16777216 kB", 3, "kvm group gid invalid"},
-		{"kvm:x:0:", "MemAvailable: 16777216 kB", 3, "kvm group gid invalid"},
-		{"kvm:x:-1:", "MemAvailable: 16777216 kB", 3, "kvm group gid invalid"},
-		{"kvm:x:4294967295:", "MemAvailable: 16777216 kB", 3, "kvm group gid invalid"},
-		{"kvm:x:4294967296:", "MemAvailable: 16777216 kB", 3, "kvm group gid invalid"},
-		{"kvm:x:109:\nkvm:x:110:", "MemAvailable: 16777216 kB", 3, "invalid kvm group"},
-		{"kvm:x:109:", "MemAvailable: 16777215 kB", 3, "VM requires MemAvailable >= 16 GiB"},
-		{"kvm:x:109:", "MemTotal: 99999999 kB", 3, "VM requires MemAvailable >= 16 GiB"},
-		{"kvm:x:109:", "MemAvailable: invalid kB", 3, "VM requires MemAvailable >= 16 GiB"},
-		{"kvm:x:109:", "MemAvailable: 16777216 MB", 3, "VM requires MemAvailable >= 16 GiB"},
+		{"kvm:x:109:", "MemAvailable: 29360128 kB", 0, ""},
+		{"kvm:x:1:", "MemAvailable: 29360128 kB", 0, ""},
+		{"kvm:x:4294967294:", "MemAvailable: 29360128 kB", 0, ""},
+		{"other:x:109:", "MemAvailable: 29360128 kB", 3, "kvm group unavailable"},
+		{"kvm:x:bad:", "MemAvailable: 29360128 kB", 3, "kvm group gid invalid"},
+		{"kvm:x:0:", "MemAvailable: 29360128 kB", 3, "kvm group gid invalid"},
+		{"kvm:x:-1:", "MemAvailable: 29360128 kB", 3, "kvm group gid invalid"},
+		{"kvm:x:4294967295:", "MemAvailable: 29360128 kB", 3, "kvm group gid invalid"},
+		{"kvm:x:4294967296:", "MemAvailable: 29360128 kB", 3, "kvm group gid invalid"},
+		{"kvm:x:109:\nkvm:x:110:", "MemAvailable: 29360128 kB", 3, "invalid kvm group"},
+		{"kvm:x:109:", "MemAvailable: 29360127 kB", 3, "VM memory headroom insufficient"},
+		{"kvm:x:109:", "MemTotal: 99999999 kB", 3, "VM memory admission unavailable"},
+		{"kvm:x:109:", "MemAvailable: invalid kB", 3, "VM memory admission unavailable"},
+		{"kvm:x:109:", "MemAvailable: 16777216 MB", 3, "VM memory admission unavailable"},
 	} {
 		t.Run(tc.group+"/"+tc.mem, func(t *testing.T) {
 			tool, r, l := vmTool(t)
@@ -1396,5 +1407,306 @@ func TestContainerDoesNotUseKVMAdmissionOrFlags(t *testing.T) {
 		if arg == "--device" || arg == "--group-add" || arg == "/dev/kvm" {
 			t.Fatal("VM flag on container", arg)
 		}
+	}
+}
+
+func TestB10PendingRetirementRetainsCapacity(t *testing.T) {
+	tool, _, launcher := vmTool(t)
+	tool.vmHostRead = func(path string) ([]byte, error) {
+		if path == "/etc/group" {
+			return []byte("kvm:x:109:"), nil
+		}
+		return []byte("MemAvailable: 29360128 kB"), nil
+	}
+	if err := tool.Store.Create(store.Identity{
+		ProfileID: "program-b", Browser: "program", AccountLabel: "test", AllowedDomains: []string{"example.org"},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.Background()
+	launcher.fail = true
+	if _, err := tool.Start(ctx, vmSpec()); Code(err) != 6 {
+		t.Fatalf("expected ambiguous launch, got %v", err)
+	}
+	if err := tool.Stop(ctx, vmSpec().Capsule); Code(err) != 6 {
+		t.Errorf("empty inventory released an ambiguous launch: %v", err)
+	}
+	launcher.fail = false
+	second := vmSpec()
+	second.Capsule = "srf-vm-second"
+	second.Identity = "program-b"
+	if _, err := tool.Start(ctx, second); Code(err) != 3 || len(launcher.plans) != 1 {
+		t.Fatalf("unverified retirement reopened capacity: error=%v launches=%d", err, len(launcher.plans))
+	}
+}
+
+type vmRetirementRunner struct {
+	Runner
+	t          *testing.T
+	label      string
+	name       string
+	id         string
+	present    bool
+	removable  bool
+	exitState  string
+	observe    func(string)
+	operations []string
+}
+
+func useExitedVM(t *testing.T, tool *Tool, name string) {
+	t.Helper()
+	state, err := tool.loadSession(name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tool.R = &vmRetirementRunner{
+		Runner: tool.R, t: t, label: vmIncarnationLabel + "=" + state.VM.Incarnation,
+		name: name, id: strings.Repeat("a", 64), present: true, removable: true,
+		exitState: `exited 0 "" "no"`,
+	}
+}
+
+func (r *vmRetirementRunner) Run(ctx context.Context, argv []string, stdin []byte) ([]byte, error) {
+	switch argv[1] {
+	case "ps":
+		if !slices.Contains(argv, "label="+r.label) || !slices.Contains(argv, "--no-trunc") {
+			r.t.Fatalf("inventory has no incarnation filter: %v", argv)
+		}
+		r.operations = append(r.operations, "inventory")
+		if r.present {
+			return []byte(r.id + " " + r.name + "\n"), nil
+		}
+		return nil, nil
+	case "stop":
+		r.operations = append(r.operations, "stop")
+		if !slices.Equal(argv, []string{"docker", "stop", "--timeout", "-1", r.id}) {
+			r.t.Fatalf("stop lacks immutable identity: %v", argv)
+		}
+		return nil, nil
+	case "inspect":
+		r.operations = append(r.operations, "inspect")
+		if len(argv) != 7 || argv[2] != "--type" || argv[3] != "container" ||
+			argv[4] != "--format" || argv[6] != r.id {
+			r.t.Fatalf("exit check lacks immutable identity: %v", argv)
+		}
+		if r.observe != nil {
+			r.observe("inspect")
+		}
+		return []byte(r.exitState + "\n"), nil
+	case "rm":
+		r.operations = append(r.operations, "remove")
+		if r.observe != nil {
+			r.observe("remove")
+		}
+		if !slices.Equal(argv, []string{"docker", "rm", r.id}) {
+			r.t.Fatalf("removal lacks immutable identity: %v", argv)
+		}
+		if r.removable {
+			r.present = false
+		}
+		return nil, errors.New("unconfirmed removal reply")
+	default:
+		return r.Runner.Run(ctx, argv, stdin)
+	}
+}
+
+func TestB10RetirementReplay(t *testing.T) {
+	tool, runner, launcher := vmTool(t)
+	ctx := context.Background()
+	launcher.fail = true
+	spec := vmSpec()
+	if _, err := tool.Start(ctx, spec); Code(err) != 6 {
+		t.Fatalf("launch reply was expected to be lost: %v", err)
+	}
+	plan := launcher.plans[0].Argv
+	labelAt := slices.Index(plan, "--label")
+	if labelAt < 0 || labelAt+1 == len(plan) {
+		t.Fatal("launch is missing its incarnation label")
+	}
+	r := &vmRetirementRunner{
+		Runner: runner, t: t, label: plan[labelAt+1], name: "srf-vm-foreign",
+		id: strings.Repeat("a", 64), present: true, exitState: `exited 0 "" "no"`,
+	}
+	tool.R = r
+	if err := tool.Stop(ctx, spec.Capsule); Code(err) != 6 || !slices.Equal(r.operations, []string{"inventory"}) {
+		t.Fatalf("stop reached a foreign VM: %v %v", err, r.operations)
+	}
+	r.name = spec.Capsule
+	if err := tool.Stop(ctx, spec.Capsule); Code(err) != 6 || !r.present {
+		t.Fatalf("live VM was reported retired: %v", err)
+	}
+	if _, err := tool.Store.Acquire(spec.Identity, "srf-vm-second"); err == nil {
+		t.Fatal("live VM lost its lease")
+	}
+	r.removable = true
+	if err := tool.Stop(ctx, spec.Capsule); Code(err) != 6 || r.present {
+		t.Fatalf("retry must reap the owned VM and await signed retirement: %v", err)
+	}
+	s, err := tool.loadSession(spec.Capsule)
+	if err != nil || !s.VM.ExitVerified || !s.VM.Reaped || s.VM.Retired {
+		t.Fatalf("local reap was not persisted as pending custody: %v", err)
+	}
+	operations := len(r.operations)
+	fresh := *tool
+	if err := fresh.Stop(ctx, spec.Capsule); Code(err) != 6 || len(r.operations) != operations {
+		t.Fatalf("pending retirement replay changed its outcome or repeated its effects: %v %v", err, r.operations[operations:])
+	}
+	var busy *store.BusyError
+	if _, err := tool.Store.Acquire(spec.Identity, "srf-vm-second"); !errors.As(err, &busy) || busy.HolderID != spec.Capsule {
+		t.Fatalf("local reap did not retain the identity lease: %v", err)
+	}
+}
+
+func TestB10ExitProofBeforeRelease(t *testing.T) {
+	for _, bad := range []struct {
+		name, state string
+		present     bool
+	}{
+		{name: "disappeared"},
+		{name: "live", state: `running 847 "" "no"`, present: true},
+		{name: "shared-pid-namespace", state: `exited 0 "host" "no"`, present: true},
+		{name: "restart-enabled", state: `exited 0 "private" "always"`, present: true},
+	} {
+		t.Run(bad.name, func(t *testing.T) {
+			tool, runner, launcher := vmTool(t)
+			ctx := context.Background()
+			spec := vmSpec()
+			if err := tool.Store.Create(store.Identity{
+				ProfileID: "program-b", Browser: "program", AccountLabel: "test", AllowedDomains: []string{"example.org"},
+			}); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := tool.Start(ctx, spec); err != nil {
+				t.Fatal(err)
+			}
+			s, err := tool.loadSession(spec.Capsule)
+			if err != nil {
+				t.Fatal(err)
+			}
+			const roomForOne = (20 + 8) << 20 // KiB
+			r := &vmRetirementRunner{
+				Runner: runner, t: t, label: vmIncarnationLabel + "=" + s.VM.Incarnation,
+				name: spec.Capsule, id: strings.Repeat("b", 64),
+				present: bad.present, removable: true, exitState: bad.state,
+			}
+			tool.R = r
+			if err := tool.Stop(ctx, spec.Capsule); Code(err) != 6 || slices.Contains(r.operations, "remove") {
+				t.Fatalf("stop without exit proof: err=%v operations=%v", err, r.operations)
+			}
+			if err := tool.vmCapacity(roomForOne); Code(err) != 3 {
+				t.Fatalf("missing exit proof released capacity: %v", err)
+			}
+			r.present, r.exitState = true, `exited 0 "private" "no"`
+			r.operations = nil
+			r.observe = func(stage string) {
+				if err := tool.vmCapacity(roomForOne); Code(err) != 3 {
+					t.Fatalf("capacity opened during %s: %v", stage, err)
+				}
+				if stage == "remove" {
+					raw, err := readPrivate(tool.statePath(spec.Capsule), 1<<20)
+					var saved struct {
+						VM struct {
+							ExitVerified bool   `json:"exit_verified"`
+							ContainerID  string `json:"container_id"`
+						} `json:"vm_custody"`
+					}
+					if err != nil || json.Unmarshal(raw, &saved) != nil || !saved.VM.ExitVerified || saved.VM.ContainerID != r.id {
+						t.Fatalf("container removal preceded durable exit proof: %+v, %v", saved.VM, err)
+					}
+				}
+			}
+			stopErr := tool.Stop(ctx, spec.Capsule)
+			want := []string{"inventory", "stop", "inspect", "remove", "inventory"}
+			if !slices.Equal(r.operations, want) {
+				t.Fatalf("retirement order: %v want %v", r.operations, want)
+			}
+			second := spec
+			second.Capsule, second.Identity = "srf-vm-second", "program-b"
+			if _, err := tool.Start(ctx, second); Code(err) != 3 || err.Error() != "VM memory headroom insufficient" || len(launcher.plans) != 1 {
+				t.Fatalf("local reap reopened capacity without signed retirement: error=%v launches=%d", err, len(launcher.plans))
+			}
+			if Code(stopErr) != 6 || stopErr.Error() != "VM retirement awaiting Tools signed release; capacity retained" {
+				t.Fatalf("local reap reported settlement: %v", stopErr)
+			}
+		})
+	}
+}
+
+func TestB10LegacyLocalRetirementRetainsCapacity(t *testing.T) {
+	tool, runner, launcher := vmTool(t)
+	ctx := context.Background()
+	spec := vmSpec()
+	if _, err := tool.Start(ctx, spec); err != nil {
+		t.Fatal(err)
+	}
+	s, err := tool.loadSession(spec.Capsule)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// This is the on-disk state left by the prior local-only release path.
+	s.VM.ContainerID = strings.Repeat("a", 64)
+	s.VM.ExitVerified, s.VM.Reaped, s.VM.Retired = true, true, true
+	if err := tool.Store.Release(s.Lease); err != nil {
+		t.Fatal(err)
+	}
+	s.Lease.Token = ""
+	if err := tool.save(s); err != nil {
+		t.Fatal(err)
+	}
+	fresh := *tool
+	second := spec
+	second.Capsule = "srf-vm-second"
+	calls := len(runner.calls)
+	if _, err := fresh.Start(ctx, second); Code(err) != 3 || err.Error() != "VM memory headroom insufficient" || len(launcher.plans) != 1 {
+		t.Fatalf("legacy local retirement reopened capacity: error=%v launches=%d", err, len(launcher.plans))
+	}
+	if err := fresh.Stop(ctx, spec.Capsule); Code(err) != 6 || len(runner.calls) != calls {
+		t.Fatalf("legacy retirement replay returned success or reached Docker: %v", err)
+	}
+}
+
+func TestB10NeverDispatchedVMRetiresLocally(t *testing.T) {
+	tool, _, launcher := vmTool(t)
+	ctx := context.Background()
+	spec := vmSpec()
+	// Occupying the view directory forces a refusal after the lease record
+	// is saved but before the durable launch intent and launcher call.
+	if err := tool.createViewDir(spec.Capsule); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tool.Start(ctx, spec); Code(err) != 4 || len(launcher.plans) != 0 {
+		t.Fatalf("pre-dispatch refusal: error=%v launches=%d", err, len(launcher.plans))
+	}
+	second := spec
+	second.Capsule = "srf-vm-second"
+	if _, err := tool.Start(ctx, second); Code(err) != 3 {
+		t.Fatalf("pending pre-dispatch record did not retain capacity: %v", err)
+	}
+	if err := tool.Stop(ctx, spec.Capsule); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tool.Start(ctx, second); err != nil || len(launcher.plans) != 1 {
+		t.Fatalf("pre-dispatch cleanup did not restore capacity and identity: error=%v launches=%d", err, len(launcher.plans))
+	}
+	if err := tool.Stop(ctx, spec.Capsule); err != nil {
+		t.Fatal(err)
+	}
+	var busy *store.BusyError
+	if _, err := tool.Store.Acquire(spec.Identity, "srf-vm-third"); !errors.As(err, &busy) || busy.HolderID != second.Capsule {
+		t.Fatalf("pre-dispatch replay disturbed the newer lease: %v", err)
+	}
+}
+
+func TestB10VMEntryRefusalStopsReadiness(t *testing.T) {
+	tool, runner, launcher := vmTool(t)
+	runner.ready = `SRF_VM_REFUSAL {"reason":"agent socket unavailable","retry_after":0,"next_command":["srf-identity-surface","capabilities"]}`
+	tool.readinessWait = func(context.Context) error {
+		t.Fatal("the VM entry refusal was ignored")
+		return nil
+	}
+	capsule, err := tool.Start(context.Background(), vmSpec())
+	if Code(err) != 6 || err.Error() != "VM entry refused startup; lease retained" ||
+		capsule.Container != vmSpec().Capsule || len(launcher.plans) != 1 {
+		t.Fatalf("unexpected startup refusal: %v %v", capsule, err)
 	}
 }

@@ -6,8 +6,13 @@ import (
 	"io"
 	"opensuperficies.local/srf/src/vmsurface/launch"
 	"opensuperficies.local/srf/src/vmsurface/proto"
+	"os"
+	"path/filepath"
 	"regexp"
 	"strconv"
+	"strings"
+
+	"opensuperficies.local/srf/src/kernelbook/cgroup"
 )
 
 type configuration struct {
@@ -123,4 +128,29 @@ func exactTile(raw []byte) bool {
 		return false
 	}
 	return d.Decode(new(any)) == io.EOF
+}
+
+// The VM image runs within the Docker memory cgroup. Verify the local limit
+// before touching guest files or spawning QEMU, whose child inherits this cgroup.
+func checkVMMemory(guestMiB int) error {
+	dir, err := cgroup.FindCurrentCgroup()
+	if err != nil {
+		return refused(3, "VM memory cgroup unavailable")
+	}
+	return verifyVMMemory(dir, guestMiB, os.ReadFile)
+}
+
+func verifyVMMemory(dir string, guestMiB int, read func(string) ([]byte, error)) error {
+	const maxBytes = 8 << 30
+	const minOverheadMiB = 1024
+	raw, err := read(filepath.Join(dir, "memory.max"))
+	limit, parseErr := strconv.ParseUint(strings.TrimSpace(string(raw)), 10, 64)
+	if err != nil || parseErr != nil || limit > maxBytes || limit < uint64(guestMiB+minOverheadMiB)<<20 {
+		return refused(3, "VM memory cap unavailable or outside profile")
+	}
+	swap, err := read(filepath.Join(dir, "memory.swap.max"))
+	if err != nil || strings.TrimSpace(string(swap)) != "0" {
+		return refused(3, "VM swap cap unavailable or outside profile")
+	}
+	return nil
 }
