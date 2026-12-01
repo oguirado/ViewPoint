@@ -1362,10 +1362,6 @@ class TestLiveEvidence(unittest.TestCase):
                 capture_output=True, text=True, check=True, cwd=Path(__file__).resolve().parents[1])
             self.assertLessEqual({row[3:] for row in result.stdout.splitlines()},
                 {'wender/learn/mw_live_evidence.py', 'tests/test_mw_live_evidence_unit.py'} | {
-                    'tests/test_atspi_tree.py',
-                    'tests/test_w8u_wa_desktop_unit.py',
-                    'tests/test_wa1_atspi_pins.py',
-                    'wender/perceive/atspi_tree.py',
                     'tests/test_cu_scripts_runtime_unit.py',
                     'tests/test_fx2_f3_harvest_production.py',
                     'tests/test_mw_live_evidence_unit.py',

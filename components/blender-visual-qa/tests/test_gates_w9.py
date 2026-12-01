@@ -70,17 +70,18 @@ class IntegrationGates(unittest.TestCase):
 
     def test_pin_inventory_and_wheel_bytes_remain_binding(self):
         cfg = json.loads((ROOT / 'config/vision.json').read_text())
-        wheel_path = cfg['engine_path']
-        wheel = self.root / wheel_path
-        wheel.parent.mkdir(parents=True, exist_ok=True)
-        wheel.write_bytes((ROOT / wheel_path).read_bytes())
+        wheel = Path(cfg['engine_path'])
+        wheel = wheel if wheel.is_absolute() else ROOT / wheel
         self.put('tools/VENDORED.json', (ROOT / 'tools/VENDORED.json').read_text())
+        cfg['engine_path'] = str(wheel)
         self.put('config/vision.json', json.dumps(cfg))
         self.assertEqual(gates.g_pin(self.root), [])
         cfg['tooling_commit'] = 'invalid'
         self.put('config/vision.json', json.dumps(cfg))
         self.assertIn('commit_mismatch', gates.g_pin(self.root))
         cfg['tooling_commit'] = json.loads((ROOT / 'config/vision.json').read_text())['tooling_commit']
-        wheel.write_bytes(wheel.read_bytes() + b'drift')
+        changed = self.root / 'changed.whl'
+        changed.write_bytes(wheel.read_bytes() + b'drift')
+        cfg['engine_path'] = str(changed)
         self.put('config/vision.json', json.dumps(cfg))
         self.assertIn('wheel_content_mismatch', gates.g_pin(self.root))

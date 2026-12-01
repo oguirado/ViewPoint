@@ -19,7 +19,7 @@ from .adapter import Refusal
 from .build.build import run_owned
 from tools.scheduler import scheduler
 
-MODEL_LEASE = Path('/var/lib/viewpoint/asset-factory/model-execution.lock')
+MODEL_LEASE = Path('/home/OPERATOR/Documentos/construct-rescate/build/f1run/model-execution.lock')
 FACTORY = Path(__file__).resolve().parents[2]
 
 
