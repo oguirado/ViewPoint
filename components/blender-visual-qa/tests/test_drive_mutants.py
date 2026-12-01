@@ -34,7 +34,7 @@ class DriveMutantTests(unittest.TestCase):
             ('dm.filter.06','blender_visual_qa/drive/png.py','b"\\0" + rgb','b"\\1" + rgb','pixels'),
             ('dm.frame_off1.07','bpy_side/drive_scene.py','scene.frame_set(ri)','scene.frame_set(ri+1)','pixels'),
             ('dm.seed_ri.08','bpy_side/drive_scene.py','0 if j["seed_mode"] == "fixed" else ri','0 if j["seed_mode"] == "fixed" else frames.index(ri)',(5,'E_GATE','seed_receipt')),
-            ('dm.orig_write.09','blender_visual_qa/drive/launch.py','shutil.copyfile(src, scratch)','shutil.copyfile(src, scratch)\n    scratch = src',(5,'E_GATE','argv_forbidden')),
+            ('dm.orig_write.09','blender_visual_qa/drive/launch.py','shutil.copyfile(src, scratch)','shutil.copyfile(src, scratch)\n        scratch = src',(5,'E_GATE','argv_forbidden')),
             ('dm.passidx.10','bpy_side/drive_common.py','key=lambda o: o.name)','key=lambda o: o.name, reverse=True)','indices'),
             ('dm.hidden_skip.11','bpy_side/drive_common.py','if o.type in GEOMETRY)','if o.type in GEOMETRY and not o.hide_render)','indices'),
             ('dm.rawname.12','bpy_side/drive_common.py','return slug + "_" + ("%08x" % obj.pass_index)','return obj.name','names'),
@@ -54,7 +54,7 @@ class DriveMutantTests(unittest.TestCase):
                     (sandbox/'blender_visual_qa'/'__init__.py').write_text('')
                     shutil.copytree(ROOT/'blender_visual_qa'/'drive',sandbox/'blender_visual_qa'/'drive',ignore=shutil.ignore_patterns('__pycache__'))
                     (sandbox/'bpy_side').mkdir()
-                    for name in ('canon.py','drive_common.py','drive_scene.py','drive_manifest.py'):
+                    for name in ('drive_common.py','drive_scene.py','drive_manifest.py'):
                         shutil.copyfile(ROOT/'bpy_side'/name,sandbox/'bpy_side'/name)
                     (sandbox/'tests').mkdir();(sandbox/'tests'/'__init__.py').write_text('')
                     shutil.copyfile(ROOT/'tests'/'test_drive.py',sandbox/'tests'/'test_drive.py')
