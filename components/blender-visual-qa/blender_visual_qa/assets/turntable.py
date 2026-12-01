@@ -10,24 +10,20 @@ Checks: sequence_complete, adjacent_differ, rerender_identical (one seeded frame
 """
 import argparse
 import hashlib
-from io import BytesIO, TextIOWrapper
 import json
 import os
 from pathlib import Path
+import re
 import shutil
+import subprocess
 import sys
 import types
 import zipfile
 import zlib
 
-from functools import partial
-from blender_visual_qa.assets.runtime_config import asset_config_path
-from blender_visual_qa.drive import worker
-from blender_visual_qa.vision_delivery import resolve_wheel
-
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = "bvqa.asset-turntable/v1"
-PROTOCOL = asset_config_path("render_protocol_v1.json")
+PROTOCOL = ROOT / "config/render_protocol_v1.json"
 WORKER = ROOT / "bpy_side/assets/orbit_worker.py"
 PASSES = ROOT / "bpy_side/passes.py"
 BLENDER = "/usr/bin/blender"
@@ -35,6 +31,7 @@ PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 RC_OK, RC_IO, RC_PREVIEW, RC_STALE, RC_GATE, RC_BUDGET = 0, 2, 3, 4, 5, 6
 HEX8 = 8
 HEX_BASE = 16
+HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
 
 class TurntableError(Exception):
@@ -56,15 +53,8 @@ def sha256_file(path):
 
 
 def load_protocol(path=None):
-    proto, _ = load_protocol_with_sha256(path)
-    return proto
-
-
-def load_protocol_with_sha256(path=None):
     try:
-        data = Path(path or PROTOCOL).read_bytes()
-        with TextIOWrapper(BytesIO(data)) as source:
-            proto = json.load(source)
+        proto = json.loads(Path(path or PROTOCOL).read_text())
         tt = proto["turntable"]
         for key in ("frames", "step_mdeg", "res", "spp", "pitch_mdeg", "fov_mdeg", "fit_num", "fit_den",
                     "full_turn_mdeg", "timeout_s", "first_frame", "fps"):
@@ -75,7 +65,7 @@ def load_protocol_with_sha256(path=None):
             raise ValueError("checks")
     except (OSError, ValueError, KeyError, TypeError) as exc:
         raise TurntableError(RC_IO, "E_IO", "protocol: %s" % exc)
-    return proto, sha256_bytes(data)
+    return proto
 
 
 def png_pixel_sha(path):
@@ -109,12 +99,18 @@ RAM_QUOTA = 4 << 30  # turntable/sheet/bake: 4 GiB (STORAGE_LAW section 3)
 EVIDENCE_CAP = 64 << 20  # L6: persistent output per run
 EVIDENCE_EXT = (".json", ".jsonl", ".tsv")
 RC_RAM = 5
+VISION_CONFIG = ROOT / "config/vision.json"
 
 
 def load_ramws(config=None):
     """Load vadapt/ramws.py from the hash-pinned wheel (fail closed: E_PIN rc 2). Stdlib-only module, exec'd in isolation."""
+    cfg = Path(config or VISION_CONFIG)
     try:
-        wheel, _ = resolve_wheel(config or None, relative_root=ROOT)
+        pin = json.loads(cfg.read_text())["pin"]["wheel_sha256"]
+        wheel = Path(json.loads(cfg.read_text())["engine_path"])
+        wheel = wheel if wheel.is_absolute() else ROOT / wheel
+        if not HEX64.match(pin) or sha256_file(wheel) != pin:
+            raise ValueError("wheel sha256 != pin")
         with zipfile.ZipFile(wheel) as zf:
             src = zf.read("vadapt/ramws.py")
     except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile) as exc:
@@ -175,10 +171,22 @@ def keep_frames(mod, work, out, cap_mb, reason, argv):
                            argv_sha=sha256_bytes(" ".join(argv).encode()))
 
 
-def default_runner(argv, timeout, *, work=None):
-    if "--run" in argv:
-        return worker.asset(argv, timeout, work=work, output_flag="--run")
-    return worker.asset(argv, timeout, input_flags=("--glb",), work=work, output_flag="--out")
+def default_runner(argv, timeout):
+    """Run one Blender subprocess -> (rc, stdout, stderr). Own process group, killed on timeout."""
+    import signal
+    proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+    try:
+        out, err = proc.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        os.killpg(proc.pid, signal.SIGKILL)
+        proc.communicate()
+        raise TurntableError(RC_BUDGET, "E_TIMEOUT", "blender worker")
+    except BaseException:
+        if proc.poll() is None:
+            os.killpg(proc.pid, signal.SIGKILL)
+        proc.communicate()
+        raise
+    return proc.returncode, out, err
 
 
 def worker_argv(blender, glb, out, p, first, last, extra=()):
@@ -227,9 +235,7 @@ def run(glb, out, *, ws=None, ram_root=None, ram_config=None, keep_mb=0, **kw):
 def _run(glb, out, work, ws, mod, *, protocol=None, frames=None, step_mdeg=None, res=None, spp=None, threads=4, with_truth=False,
          vision="shadow", prev=None, blender=BLENDER, timeout=None, selfchecks=True, runner=default_runner,
          vision_runner=None):
-    if runner is default_runner:
-        runner = partial(default_runner, work=work)
-    proto, protocol_sha = load_protocol_with_sha256(protocol)
+    proto = load_protocol(protocol)
     tt, chk = proto["turntable"], proto["checks"]
     glb = Path(glb)
     if not glb.is_file():
@@ -255,13 +261,16 @@ def _run(glb, out, work, ws, mod, *, protocol=None, frames=None, step_mdeg=None,
         if p[key] != tt[key]:
             reasons.append("%s %s != protocol %s" % (key, p[key], tt[key]))
     base = {"schema": SCHEMA, "input_sha256": input_sha, "prev_receipt_sha256": prev_sha, "params": p,
-            "protocol_sha256": protocol_sha, "preview_reasons": reasons}
+            "protocol_sha256": sha256_file(protocol or PROTOCOL), "preview_reasons": reasons}
+    out.mkdir(parents=True, exist_ok=True)
     rp = out / "turntable_receipt.json"
+    if rp.exists():
+        rp.unlink()
 
     def finish(rc, verdict, extra):
         rec = dict(base, **extra)
         rec.update({"checks": checks, "failed": [c["check"] for c in checks if not c["ok"]], "rc": rc, "verdict": verdict})
-        worker.publish(rp, canonical(rec).encode())
+        rp.write_text(canonical(rec))
         return rc, rec
 
     if p["frames"] < 1 or p["step_mdeg"] < 1 or p["frames"] * p["step_mdeg"] > tt["full_turn_mdeg"]:
@@ -271,6 +280,8 @@ def _run(glb, out, work, ws, mod, *, protocol=None, frames=None, step_mdeg=None,
             return finish(RC_PREVIEW, "PREVIEW", {"frames": []})
         return finish(RC_GATE, "FAIL", {"frames": []})
 
+    for old in (out / "render").glob("*.png"):  # stale frames from a pre-LAW run must not pass as this one
+        old.unlink()
     rdir = work / "render"
     rdir.mkdir(exist_ok=True)
     info = _orbit(runner, worker_argv(blender, glb, rdir, p, tt["first_frame"], p["frames"]), timeout)
