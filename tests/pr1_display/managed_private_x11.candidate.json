@@ -1,0 +1,1034 @@
+{
+  "authority": {
+    "batch": "Batch_C_second_failure_offline_rework",
+    "campaign": "VP-MAIN-1",
+    "live_physical_run_performed": false,
+    "operator_stage_1_edit_grant": "AUSENTE",
+    "operator_stage_2_physical_run_grant": "AUSENTE",
+    "planning_envelope_sha256": "9f9d4fbc33780d56bfb0651fb1789c6f23c91fe2c0924d78ead7d39c741214f1",
+    "review_family": [
+      "carbon-high-read",
+      "claude-api-high"
+    ],
+    "self_authorizing": false,
+    "stage_1_implementation_authorized": false,
+    "stage_2_physical_execution_authorized": false,
+    "toro_mode": "standby_disconnected",
+    "wave": "PR1-DISPLAY",
+    "writer_seat": "sol-6.2-high"
+  },
+  "canonical_write_set": {
+    "authored_files": [
+      "components/blender-visual-qa/blender_visual_qa/drive/managed_private_x11.py",
+      "components/blender-visual-qa/config/managed_private_x11.json",
+      "components/blender-visual-qa/tests/test_managed_private_x11.py"
+    ],
+    "coupled_generated_and_attribution_files_requiring_stage_1_scope": [
+      "components/blender-visual-qa/catalogue/router/catalogue/symbols.jsonl",
+      "components/blender-visual-qa/hyperbooks/nodes.jsonl",
+      "components/blender-visual-qa/route/index/docs.jsonl",
+      "components/blender-visual-qa/route/index/manifest.json",
+      "components/blender-visual-qa/route/index/symbols.jsonl",
+      "components/blender-visual-qa/catalogue/symbols.jsonl",
+      "components/blender-visual-qa/blender_visual_qa/drive/PROVENANCE.md"
+    ],
+    "envelope_sha256": "9f9d4fbc33780d56bfb0651fb1789c6f23c91fe2c0924d78ead7d39c741214f1",
+    "forbidden_edits": [
+      "components/blender-visual-qa/blender_visual_qa/drive/worker.py",
+      "components/blender-visual-qa/blender_visual_qa/drive/containment.py",
+      "components/blender-visual-qa/blender_visual_qa/drive/launch.py",
+      "components/blender-visual-qa/blender_visual_qa/drive/cuda_comm.py",
+      "components/blender-visual-qa/bpy_side/canon.py",
+      "components/blender-visual-qa/vqa3d/adapters/blender.py",
+      "components/blender-visual-qa/MANIFEST.in",
+      "components/blender-visual-qa/setup.py"
+    ],
+    "installed_wheel_behavior": "fail_closed_drive_error_e_profile_rc_5_unless_explicit_manifest_path_supplied",
+    "layout_scope": "source_checkout_or_explicit_manifest_path_only",
+    "stage_1_prerequisites": [
+      "X-A0 double-review closure",
+      "Single reconciled PR1 candidate tree on vp-main-1/pr1",
+      "Explicit operator Stage 1 authorization naming 3-file envelope 9f9d4fbc33780d56bfb0651fb1789c6f23c91fe2c0924d78ead7d39c741214f1 plus coupled index regeneration and PROVENANCE.md credit"
+    ]
+  },
+  "hardware_and_driver_binding": {
+    "adapter_glob_expected": [
+      "nvidia0"
+    ],
+    "driver_version": "580.178.04",
+    "drm_render_node": "/dev/dri/renderD128",
+    "drm_render_pci_bdf": "000f:01:00.0",
+    "gpu_minor": 0,
+    "gpu_model": "NVIDIA GB10",
+    "gpu_uuid_observed": "GPU-1fe6a840-2079-be72-e6e0-8f857b1b189d",
+    "loaded_state_sources": [
+      {
+        "expected_ascii": "live\n",
+        "expected_bytes_len": 5,
+        "expected_sha256": "7a0c3ac0d35f7d3b985ef0e678fab3f36ef28c158cc62d095183e9589d084ae5",
+        "host_path": "/sys/module/nvidia/initstate",
+        "target_path": "/sys/module/nvidia/initstate"
+      },
+      {
+        "expected_ascii": "live\n",
+        "expected_bytes_len": 5,
+        "expected_sha256": "7a0c3ac0d35f7d3b985ef0e678fab3f36ef28c158cc62d095183e9589d084ae5",
+        "host_path": "/sys/module/nvidia_modeset/initstate",
+        "target_path": "/sys/module/nvidia_modeset/initstate"
+      },
+      {
+        "expected_ascii": "live\n",
+        "expected_bytes_len": 5,
+        "expected_sha256": "7a0c3ac0d35f7d3b985ef0e678fab3f36ef28c158cc62d095183e9589d084ae5",
+        "host_path": "/sys/module/nvidia_drm/initstate",
+        "target_path": "/sys/module/nvidia_drm/initstate"
+      },
+      {
+        "expected_ascii": "live\n",
+        "expected_bytes_len": 5,
+        "expected_sha256": "7a0c3ac0d35f7d3b985ef0e678fab3f36ef28c158cc62d095183e9589d084ae5",
+        "host_path": "/sys/module/nvidia_uvm/initstate",
+        "target_path": "/sys/module/nvidia_uvm/initstate"
+      }
+    ],
+    "pci_device_hex": "0x2e12",
+    "pci_vendor_hex": "0x10de",
+    "proc_gpu_info_path": "/proc/driver/nvidia/gpus/000f:01:00.0/information",
+    "runtime_egl_device_id": "AUSENTE",
+    "runtime_egl_predicate": {
+      "egl_drm_render_node_expected": "/dev/dri/renderD128",
+      "forbid_ordinal_only_match": true,
+      "gl_renderer_expected": "NVIDIA GB10/PCIe",
+      "gl_vendor_expected": "NVIDIA Corporation",
+      "require_current_egl_display_context": true,
+      "requires_same_context_and_fbo_through_rgb_readback": true,
+      "software_gl_renderer_expected_prefix": "llvmpipe",
+      "software_gl_vendor_expected": "Mesa"
+    },
+    "snapshot_file_mode_octal": 256,
+    "snapshot_freshness_max_age_ms": 5000,
+    "snapshot_parent_mode_octal": 320,
+    "snapshot_require_nlink_one_and_zero_rw_aliases": true,
+    "sysfs_drm_realpath": "/sys/devices/pci000f:00/000f:00:00.0/000f:01:00.0"
+  },
+  "id": "pr1-gb10-managed-private-x11",
+  "pinned_artifacts": {
+    "adapted_xvfb": {
+      "readonly_xkb_input_sha256": "AUSENTE",
+      "runtime_sha256": "AUSENTE",
+      "source_patch_build_receipt": "AUSENTE",
+      "stock_binary_authorized": false
+    },
+    "blender_gb10_build": {
+      "build_config_provenance": "CITED_PR1_ADAPT_GB10",
+      "build_config_sha256": "87d42e194340acbd470a3631aa9092d4bac0c0e971b2248a4ebdf25c8e055711",
+      "cubin_provenance": "MEASURED_AND_CITED",
+      "cubin_relpath": "5.1/scripts/addons_core/cycles/lib/kernel_sm_121.cubin.zst",
+      "cubin_sha256": "bd3d2a6348e658e05cae4078b3f67652fd9dc4b20d72279c413e5d1fc0cf9334",
+      "deps_commit": "97fd08d1016212726b007090b292cc512e1ea356",
+      "executable_path": "blender-install/blender",
+      "executable_provenance": "MEASURED_AND_CITED",
+      "executable_sha256": "2bb83000232dc1d937c271742ebd54b9612e3aee87582e066cd0ce4a704a8c37",
+      "lib_tree_entries": 857,
+      "lib_tree_provenance": "CITED_RUNTIME_QUALIFICATION_RECEIPT",
+      "lib_tree_sha256": "eadc8fbac3c1573dddd7233b21bc1a621ce10d0599e98ea9c0b6d7ce15dee789",
+      "resource_5_1_entries": 4719,
+      "resource_5_1_provenance": "CITED_RUNTIME_QUALIFICATION_RECEIPT",
+      "resource_5_1_tree_sha256": "612af31bfa0040089e7b74c9fa8b8b0d8e2a06c610af55fa1960fbe7e50107cc",
+      "source_commit": "adfe2921d5f3c0fe699149bcd9bc347543bbd82e"
+    },
+    "historical_trial_fixture": {
+      "dimensions_px": [
+        32,
+        32
+      ],
+      "historical_physical_trial_png_sha256": "b51216bf41c273137beaba9440687ed99170a920c619d7ac50a03826f956e4f0",
+      "historical_software_trial_png_sha256": "a29e3622ed53f5e566a00d72d4f3ccd07f939d7569d2ae06e8cc08692760418a",
+      "path": "historical-trial/window_probe.py",
+      "rejection_reason": "writes_to_erofs_literal_tmp_quits_immediately_and_omits_xid_and_egl_device",
+      "sha256": "73f2c71c2881496516eadbc40506e259d1241a01c20ea107e956bbc610dbb3da",
+      "usable_for_managed_qualification": false
+    },
+    "host_substrate_and_graphics": [
+      {
+        "path": "/bin/sh",
+        "provenance": "MEASURED",
+        "resolved_path": "/usr/bin/dash",
+        "role_scope": [
+          "vglrun_wrapper_interpreter"
+        ],
+        "sha256": "c883d9c27228339580994a1d0ea960645368c7d1b960a712bd0c655860c2d0d7"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libEGL.so.1",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libEGL.so.1.1.0",
+        "role_scope": [
+          "xvfb_server",
+          "blender_client_physical",
+          "blender_client_software"
+        ],
+        "sha256": "5b3e0ae29e2eb90b6d1b246e48075c2ec80b428da2881b7002f5d07ee66bdd6f"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libEGL_mesa.so.0",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libEGL_mesa.so.0.0.0",
+        "role_scope": [
+          "xvfb_server",
+          "blender_client_software"
+        ],
+        "sha256": "b83c286317157a04ff759ef1be8c529d6727f15c9aa583e14fb84f0f91af7db8"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libEGL_nvidia.so.0",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libEGL_nvidia.so.580.178.04",
+        "role_scope": [
+          "blender_client_physical"
+        ],
+        "sha256": "80d82b4100cc7bddad81e04459964132838d5673c1a0c271ec17a0d7205fd942"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libGL.so.1",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libGL.so.1.7.0",
+        "role_scope": [
+          "xvfb_server",
+          "blender_client_physical",
+          "blender_client_software"
+        ],
+        "sha256": "0e1d74952d5edcfd023c214a19f280a5248a256cbc179fbee2285b50bc3ec918"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libGLX.so.0",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libGLX.so.0.0.0",
+        "role_scope": [
+          "blender_client_physical",
+          "blender_client_software"
+        ],
+        "sha256": "3c0628679c6db1dc2fd68597e7101256474b91bbc540e7d7155a7849cfe494d4"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libGLX_mesa.so.0",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libGLX_mesa.so.0.0.0",
+        "role_scope": [
+          "blender_client_physical",
+          "blender_client_software"
+        ],
+        "sha256": "4a70615a0d7795da3634234687bbac71300eff2591bddfcf6e8098fe15a069f3"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libGLX_nvidia.so.0",
+        "provenance": "MEASURED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libGLX_nvidia.so.580.178.04",
+        "role_scope": [
+          "blender_client_physical"
+        ],
+        "sha256": "b94749f2b971e4f0f05e20ef834d87705754baf8aa8ecb51722f801a5b8808ff"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libGLdispatch.so.0",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libGLdispatch.so.0.0.0",
+        "role_scope": [
+          "xvfb_server",
+          "blender_client"
+        ],
+        "sha256": "e36407bd007c5562f469d971b2ca728b52a5ba7bc8e31da4b504dae7331a95fc"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libX11.so.6",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libX11.so.6.4.0",
+        "role_scope": [
+          "blender_client_physical",
+          "blender_client_software",
+          "managed_probe"
+        ],
+        "sha256": "f26491f53363c4597d4e3928d780d2f16fd174c60e9fccb24f51b6b2e72acbe5"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libXau.so.6",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libXau.so.6.0.0",
+        "role_scope": [
+          "xvfb_server",
+          "blender_client"
+        ],
+        "sha256": "6fff1a9d4b5bc4d91df752b12600f8aedcd8ac33ea01a48295326675243d68c0"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libXdmcp.so.6",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libXdmcp.so.6.0.0",
+        "role_scope": [
+          "xvfb_server",
+          "blender_client"
+        ],
+        "sha256": "84b6623297efd8eb43f98af678acbb68ca31de7617dab042a1dcc7c6feb8a2ea"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libXext.so.6",
+        "provenance": "MEASURED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libXext.so.6.4.0",
+        "role_scope": [
+          "blender_client_physical",
+          "blender_client_software"
+        ],
+        "sha256": "9201e1e51d6dccd7934d4e74883e9c5fa8628c332ae79fbe163e40d73825bb6e"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libXfont2.so.2",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libXfont2.so.2.0.0",
+        "role_scope": [
+          "xvfb_server"
+        ],
+        "sha256": "28843dd4005a40c55e53aaf13d9dc77c48867575a665eea230c2125d54624cf8"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libXv.so.1",
+        "provenance": "MEASURED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libXv.so.1.0.0",
+        "role_scope": [
+          "blender_client_physical"
+        ],
+        "sha256": "e3ba1fe7d4c5f37aec9e2e7d698cd09326c20032bf13084421e32a5d92c290ac"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libaudit.so.1",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libaudit.so.1.0.0",
+        "role_scope": [
+          "xvfb_server"
+        ],
+        "sha256": "1b2f25df278672d99dd964a0b1af2353d5eae301430c11c0e545ca66e88b4b6f"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libc.so.6",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "role_scope": [
+          "supervisor",
+          "xvfb_server",
+          "blender_client"
+        ],
+        "sha256": "0f1905dc27dbc6715875c70527bc8da846a10084c9c483e9d8ff76dce8d69d0e"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libcrypto.so.3",
+        "provenance": "MEASURED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libcrypto.so.3",
+        "role_scope": [
+          "offline_grant_verifier"
+        ],
+        "sha256": "b27a2396652ee28629c94d59d667c417dbffdf2dee84e5bf140bd17d3eedb7d9"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libdl.so.2",
+        "provenance": "MEASURED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libdl.so.2",
+        "role_scope": [
+          "blender_client_physical"
+        ],
+        "sha256": "1c16b2692a155191c97d7fdc5ce937d37c242435f05745046a794a9832b16af4"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libdrm.so.2",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libdrm.so.2.125.0",
+        "role_scope": [
+          "blender_client"
+        ],
+        "sha256": "efa8992c21c657acb37e3fa63653161b53a9d73a0828851c9b725fa5e35cadf3"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libgbm.so.1",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libgbm.so.1.0.0",
+        "role_scope": [
+          "blender_client"
+        ],
+        "sha256": "be9ebce17a6790b1233356b8501e4f47412fc61e09e008db6b2c7d49c620bc8f"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libgcrypt.so.20",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libgcrypt.so.20.4.3",
+        "role_scope": [
+          "xvfb_server"
+        ],
+        "sha256": "0021b10f8cf217477b73eb3721ed5711c02f77d9251a346552f6099928329151"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libm.so.6",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libm.so.6",
+        "role_scope": [
+          "xvfb_server",
+          "blender_client"
+        ],
+        "sha256": "5e0391562de36de323fb9cb0f2c1b6bd6d034c840b1dac018499f5fe4ded1b4a"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libnvidia-allocator.so.1",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libnvidia-allocator.so.580.178.04",
+        "role_scope": [
+          "blender_client_physical"
+        ],
+        "sha256": "eeaacec0a5c9d1a507c78892789ae1d13ebc56e7127c94124d366e9cf53c7524"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libnvidia-egl-gbm.so.1",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libnvidia-egl-gbm.so.1.1.3",
+        "role_scope": [
+          "blender_client_physical"
+        ],
+        "sha256": "e2700c0fafd50a7afb3c6e22e29bc1c8b4190a0e3360e50b33b4e506206d0ab6"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libnvidia-egl-xcb.so.1",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libnvidia-egl-xcb.so.1.0.5",
+        "role_scope": [
+          "blender_client_physical"
+        ],
+        "sha256": "6909e47df1303fa660971a18939bc2297c0c16255f8babbf09d8e56a6aac738e"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libnvidia-egl-xlib.so.1",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libnvidia-egl-xlib.so.1.0.5",
+        "role_scope": [
+          "blender_client_physical"
+        ],
+        "sha256": "458d05ffefa5b289116ad9279178df094f0cbc67ef34682e52db2d9df1bc3029"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libnvidia-eglcore.so.580.178.04",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libnvidia-eglcore.so.580.178.04",
+        "role_scope": [
+          "blender_client_physical"
+        ],
+        "sha256": "9b76ee5237799feb749ab771f323213aff7e2ace2d4107bcd76f79df661ac25a"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libnvidia-glsi.so.580.178.04",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libnvidia-glsi.so.580.178.04",
+        "role_scope": [
+          "blender_client_physical"
+        ],
+        "sha256": "b93045d0966c34b3ccf9f226906e29a7656ebe7daf196861641a710aae616e88"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libnvidia-gpucomp.so.580.178.04",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libnvidia-gpucomp.so.580.178.04",
+        "role_scope": [
+          "blender_client_physical"
+        ],
+        "sha256": "e94379f53f80276c2baeede6ff91ba7f12495dc5664be76dfd1a30de072b0d03"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libpixman-1.so.0",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libpixman-1.so.0.42.2",
+        "role_scope": [
+          "xvfb_server"
+        ],
+        "sha256": "363ba9156d08a0064be9445c0576ca920cc7c2cb9325a106285a03e20e64ff5b"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libpthread.so.0",
+        "provenance": "MEASURED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libpthread.so.0",
+        "role_scope": [
+          "blender_client_physical"
+        ],
+        "sha256": "6f1ab9e7d7de142dc5e2feaf6d19faceff0a0f40d5e225c922899f5362b8c353"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libseccomp.so.2",
+        "provenance": "MEASURED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libseccomp.so.2.5.5",
+        "role_scope": [
+          "xvfb_gate",
+          "client_gate"
+        ],
+        "sha256": "3d128123b494ca9e88f3c237b0912397145af1754e86ea99f460af6857441f19"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libselinux.so.1",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libselinux.so.1",
+        "role_scope": [
+          "xvfb_server"
+        ],
+        "sha256": "bc36fbbc9f066f882948ba3429f272cc75840a096e0a3e3461c3badaed18c5ba"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libssl.so.3",
+        "provenance": "MEASURED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libssl.so.3",
+        "role_scope": [
+          "offline_grant_verifier"
+        ],
+        "sha256": "cd89f6e6eea72583e1f1f98f8ea6b0f5e9281d7a0e4262a2e36f648be789d565"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libsystemd.so.0",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libsystemd.so.0.38.0",
+        "role_scope": [
+          "xvfb_server"
+        ],
+        "sha256": "6c2255f2d61559d51ef711dae7172555930ad12557def699271549949edc1241"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libunwind.so.8",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libunwind.so.8.0.1",
+        "role_scope": [
+          "xvfb_server"
+        ],
+        "sha256": "0b507266c28b564c22334b089318888fe04fcdf8221085e7081374be1d704e09"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libxcb.so.1",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libxcb.so.1.1.0",
+        "role_scope": [
+          "xvfb_server",
+          "blender_client"
+        ],
+        "sha256": "cc570b1aff9e2ffe32c1add5aa23cb65b041a3615810566bb32efcc0c3f83f28"
+      },
+      {
+        "path": "/lib/aarch64-linux-gnu/libxkbfile.so.1",
+        "provenance": "MEASURED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/libxkbfile.so.1.0.2",
+        "role_scope": [
+          "historical_build_tool"
+        ],
+        "sha256": "78690be2b83c8253410fea37cba7b3ddf23a7af1f47d133746028d59f3df59ef"
+      },
+      {
+        "path": "/lib/ld-linux-aarch64.so.1",
+        "provenance": "MEASURED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1",
+        "role_scope": [
+          "supervisor",
+          "xvfb_server",
+          "blender_client"
+        ],
+        "sha256": "390027e5f45f236bd1838bc54bf464c5ff01d260ab9f8b415ea8276641bce505"
+      },
+      {
+        "path": "/lib/libdlfaker.so",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/lib/libdlfaker.so",
+        "role_scope": [
+          "blender_client_physical"
+        ],
+        "sha256": "4bb163f51421cf471cc10c8452ebeeac01d35a19f72c05391ed6719e4f950325"
+      },
+      {
+        "path": "/lib/libvglfaker.so",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/lib/libvglfaker.so",
+        "role_scope": [
+          "blender_client_physical"
+        ],
+        "sha256": "74240fafcd41f34fcccc64668a4fdd3647aacd41a8777e55605c2786fd524b9b"
+      },
+      {
+        "path": "/opt/VirtualGL/bin/vglrun",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/opt/VirtualGL/bin/vglrun",
+        "role_scope": [
+          "blender_client_physical"
+        ],
+        "sha256": "423385b3bd6cf3ae67d35eadf768e7cdac2c57ed20d3d0c4069bef82be5a997a"
+      },
+      {
+        "path": "/usr/bin/Xvfb",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/bin/Xvfb",
+        "role_scope": [
+          "xvfb_server"
+        ],
+        "sha256": "b41ff22341d3d9e9093261164295cfbddfe10225a94f9b6c45851f5f3de9c525"
+      },
+      {
+        "path": "/usr/bin/basename",
+        "provenance": "MEASURED",
+        "resolved_path": "/usr/bin/basename",
+        "role_scope": [
+          "vglrun_wrapper_utility"
+        ],
+        "sha256": "3121c5d58bd2b0d3bbed06b497aa2f528f6ac0ad5b3c61a440715ec147780adf"
+      },
+      {
+        "path": "/usr/bin/bwrap",
+        "provenance": "MEASURED",
+        "resolved_path": "/usr/bin/bwrap",
+        "role_scope": [
+          "supervisor"
+        ],
+        "sha256": "cd6b143283b464baf078ab09ca19dadc5bcc2423b833c4f9dd7e83f9ba1b640b"
+      },
+      {
+        "path": "/usr/bin/cut",
+        "provenance": "MEASURED",
+        "resolved_path": "/usr/bin/cut",
+        "role_scope": [
+          "vglrun_wrapper_utility"
+        ],
+        "sha256": "4037c5c24f5cc794653edb5ffb067014c72b706dd1ddf80f581ab51a25b21323"
+      },
+      {
+        "path": "/usr/bin/dirname",
+        "provenance": "MEASURED",
+        "resolved_path": "/usr/bin/dirname",
+        "role_scope": [
+          "vglrun_wrapper_utility"
+        ],
+        "sha256": "9cde0ccab6ad7bda20bb562fb83cccd378d68d4f7fd1bb83fefff56efcf3e3d7"
+      },
+      {
+        "path": "/usr/bin/hostname",
+        "provenance": "MEASURED",
+        "resolved_path": "/usr/bin/hostname",
+        "role_scope": [
+          "vglrun_wrapper_utility"
+        ],
+        "sha256": "529801b643662701c07a120d133850a3a1d407fd0edd8390b3f2db759715eb8f"
+      },
+      {
+        "path": "/usr/bin/nsenter",
+        "provenance": "MEASURED",
+        "resolved_path": "/usr/bin/nsenter",
+        "role_scope": [
+          "supervisor_sock_diag"
+        ],
+        "sha256": "4f3be8e6dc4a818b1946c4fe58a4e1a90fb08afd19284101b68fbe0a62b24499"
+      },
+      {
+        "path": "/usr/bin/openssl",
+        "provenance": "MEASURED",
+        "resolved_path": "/usr/bin/openssl",
+        "role_scope": [
+          "offline_grant_verifier"
+        ],
+        "sha256": "a2044013d30169104887d7823bf7a0a1d443eafc34d7501876e22da532f24f0e"
+      },
+      {
+        "path": "/usr/bin/python3",
+        "provenance": "MEASURED",
+        "resolved_path": "/usr/bin/python3.12",
+        "role_scope": [
+          "outer_reaper",
+          "supervisor",
+          "xvfb_gate",
+          "client_gate"
+        ],
+        "sha256": "c86f21d0da9290ece2d7d49a3f7ed52aed59cb029abdf0ea25c79634f6cbe960"
+      },
+      {
+        "path": "/usr/bin/sed",
+        "provenance": "MEASURED",
+        "resolved_path": "/usr/bin/sed",
+        "role_scope": [
+          "vglrun_wrapper_utility"
+        ],
+        "sha256": "39ca7d42a112f32abd4f2a016c8a0d1777a5fd75608f8e1a5d80ac161337a0fe"
+      },
+      {
+        "path": "/usr/bin/taskset",
+        "provenance": "MEASURED",
+        "resolved_path": "/usr/bin/taskset",
+        "role_scope": [
+          "supervisor"
+        ],
+        "sha256": "ffab2f903a0e41cca1326be121b8cd13bfae6478077e9e81dd5f35e0de263f3d"
+      },
+      {
+        "path": "/usr/bin/unshare",
+        "provenance": "MEASURED",
+        "resolved_path": "/usr/bin/unshare",
+        "role_scope": [
+          "outer_reaper",
+          "supervisor"
+        ],
+        "sha256": "e0c145c3d4c06686544b1362ed64da819539166a5e1e6fd96093aea4d2539b6a"
+      },
+      {
+        "path": "/usr/bin/xkbcomp",
+        "provenance": "MEASURED",
+        "resolved_path": "/usr/bin/xkbcomp",
+        "role_scope": [
+          "historical_build_tool"
+        ],
+        "sha256": "7c666b5dd7321507deae224a381078a7ea264fd98df9258ffca39571c93f207e"
+      },
+      {
+        "path": "/usr/lib/aarch64-linux-gnu/dri/swrast_dri.so",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/lib/aarch64-linux-gnu/dri/libdril_dri.so",
+        "role_scope": [
+          "xvfb_server",
+          "blender_client_software"
+        ],
+        "sha256": "e30b9ef11a4c0d6197ae0fb384069d8394b618f567616758346d477d28abdfad"
+      },
+      {
+        "path": "/usr/share/glvnd/egl_vendor.d/10_nvidia.json",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/share/glvnd/egl_vendor.d/10_nvidia.json",
+        "role_scope": [
+          "blender_client_physical"
+        ],
+        "sha256": "9e6f14afaa7523370ad96e6675d3357441ee3985e60405cb3e0ced30b2ddaf76"
+      },
+      {
+        "path": "/usr/share/glvnd/egl_vendor.d/50_mesa.json",
+        "provenance": "MEASURED_AND_CITED",
+        "resolved_path": "/usr/share/glvnd/egl_vendor.d/50_mesa.json",
+        "role_scope": [
+          "xvfb_server",
+          "blender_client_software"
+        ],
+        "sha256": "cd3881df4227c13ca7f9cfe6c78820f21d5f7a00a41b299214f6f827e63be369"
+      }
+    ],
+    "managed_probe": {
+      "bytes": 4854,
+      "dimensions_px": [
+        32,
+        32
+      ],
+      "future_embedded_constant": "MANAGED_WINDOW_PROBE_SOURCE",
+      "future_runtime_probe_sha256": "AUSENTE",
+      "offline_reference_only": true,
+      "sha256": "6b60395d27e1be98a3dc1be30aeb1438e6df9119afaedd22af65df51dd8305a5",
+      "wave_reference_path": "tests/pr1_display/managed_window_probe.py"
+    },
+    "offline_contracts": {
+      "bytes": 13424,
+      "offline_reference_only": true,
+      "sha256": "8da59e48e62961ce3f1978d65be080033a4af330cc620c182b15254f67b57731"
+    },
+    "pinned_repo_base_lineage": {
+      "canon_py_sha256": "d5017647b5c2618e9252ac25214303c9c0ca044006d19a2672ad933eaefab63f",
+      "containment_py_0629_and_live_sha256": "9630ff680d119bab34c574be3216b083379f118e257be9bd2148852e8fdfd411",
+      "containment_py_1e7e6030_historical_sha256": "558a5d0a66c54669c9de0661facd2c63b70224f344341c2a32b875e99c30def6",
+      "cuda_comm_py_sha256": "9ac12ddecbee2842cbb9cdb9d8c1e8762048f192fd3685fff0a3215ee49f410e",
+      "drive_provenance_md_live_sha256": "6ca8e2ab266604bd568a28f2280cb6404c87bcdda659b6eeb3650be8f55b8d02",
+      "exact_worker_50ae338c_sha256": "06b42595404d97d162b7ab2423bb00a4804c7833f843319974e09f64a43acfc3",
+      "launch_py_sha256": "6a3d34790d0ca6524f4c6aa2442ae84fa66e417fa1028f86bc133f6c09a7b21a",
+      "png_py_sha256": "6ed54534e998104ec12f95af2bc00ba2064eed99059e5528ae5542d589f77bdf",
+      "pr1_ancestor_head_commit": "8dec8e83768afef63445b03476c6ed673f04c5bc",
+      "pr1_head_commit": "3c26caae1648131662931fb769181734d1c63515",
+      "pr1_head_tree": "d39390b9212962ca428d379cc3bcb59bf9b38f34",
+      "test_drive_containment_py_sha256": "09fcd9fe738515430d5bf86305c67bfbf67f04baaaf98c19d91ac9d77908c740",
+      "worker_py_0629_historical_sha256": "819d52adec90f3c483d9b5967bb477bc0e56ec9e75a00f49e9fd67225e870705",
+      "worker_py_1e7e6030_historical_sha256": "f70ba2dec470ecffc51dde831d07350699db8c8d4c1183dcba3f6a08acf81e44",
+      "worker_py_live_reconciled_sha256": "310e2afe74093c786a618a49c7408fd12d97b4e9d78deaccfa7f7b2bbe35f483"
+    },
+    "safe_run_wrapper": {
+      "bytes": 546,
+      "offline_reference_only": true,
+      "path": "tests/pr1_display/safe_run.sh",
+      "sha256": "3a839edbb7e0e3872e13fcc090918d119c1f2efa3215bb762535d2d05ad44bd2"
+    }
+  },
+  "resource_and_deadline_caps": {
+    "admission_gate_pipe_max_bytes": 1048576,
+    "admission_gate_timeout_s": 10,
+    "ambient_display_must_be_unset": true,
+    "application_client_workspace_count": 2,
+    "client_probe_hold_timeout_s": 15,
+    "client_render_timeout_s": 24,
+    "core_dump_rlimit_bytes": 0,
+    "cpu_affinity_default": "15-19",
+    "ctrl_dir_ram_inodes": 64,
+    "ctrl_dir_ram_quota_bytes": 1048576,
+    "deadline_origin": "before_scope_mount_and_reservation",
+    "display_number_max": 199,
+    "display_number_min": 90,
+    "fsize_rlimit_bytes": 67108864,
+    "global_drive_artifact_cap_bytes": 536870912,
+    "managed_run_ram_inodes": 4096,
+    "managed_run_ram_quota_bytes": 67108864,
+    "max_inherited_app_fd": 2,
+    "outer_reaper_reserve_s": 8,
+    "outer_supervisor_deadline_s": 82,
+    "outer_systemd_scope": {
+      "command_prefix": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "-q",
+        "-p",
+        "MemoryHigh=6G",
+        "-p",
+        "MemoryMax=8G",
+        "-p",
+        "MemorySwapMax=0",
+        "-p",
+        "TasksMax=512",
+        "-p",
+        "Delegate=yes",
+        "-p",
+        "RuntimeMaxSec=90s",
+        "-p",
+        "TimeoutStopSec=5s",
+        "-p",
+        "KillMode=control-group",
+        "-p",
+        "SendSIGKILL=yes"
+      ],
+      "delegate": true,
+      "kill_mode": "control-group",
+      "memory_high_bytes": 6442450944,
+      "memory_max_bytes": 8589934592,
+      "memory_swap_max_bytes": 0,
+      "provenance": "CITED_MEMORY_BOUNDS_TARGET_SWAP_TASKS_AND_RUNTIMEMAXSEC",
+      "runtime_max_sec": 90,
+      "send_sigkill": true,
+      "tasks_max": 512,
+      "timeout_stop_sec": 5,
+      "scope_client_runtime_dir": "derive_from_trusted_uid_verify_directory_owner_and_mode_0700_scope_client_only"
+    },
+    "quota_audit_poll_ms": 250,
+    "quota_enforcement_primary": "kernel_tmpfs_size_mount_option_and_rlimit_fsize",
+    "ro_stage_ram_inodes": 64,
+    "ro_stage_ram_quota_bytes": 1048576,
+    "safe_run_wall_timeout_s": 90,
+    "sock_dir_ram_inodes": 16,
+    "sock_dir_ram_quota_bytes": 65536,
+    "supervisor_soft_deadline_s": 72,
+    "supervisor_teardown_reserve_s": 10,
+    "terminal_backstop_elapsed_s": 95,
+    "xvfb_screen_spec": "640x480x24",
+    "xvfb_startup_timeout_s": 10
+  },
+  "roles": {
+    "blender_client_physical": {
+      "allowed_character_devices": [
+        {
+          "major": 226,
+          "minor": 128,
+          "path": "/dev/dri/renderD128"
+        },
+        {
+          "major": 195,
+          "minor": 0,
+          "path": "/dev/nvidia0"
+        },
+        {
+          "major": 195,
+          "minor": 255,
+          "path": "/dev/nvidiactl"
+        },
+        {
+          "major": 195,
+          "minor": 254,
+          "path": "/dev/nvidia-modeset"
+        },
+        {
+          "major": 1,
+          "minor": 3,
+          "path": "/dev/null"
+        }
+      ],
+      "cuda_comm_narrow_write_authority": "seccomp_user_notif_addfd_o_wronly_own_thread_proc_self_task_tid_comm_only_proc_super_magic_0x9fa0",
+      "cuda_comm_seccomp_notify_broker": true,
+      "env_fixed": {
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "VGL_COMPRESS": "proxy",
+        "VGL_DISPLAY": "egl0",
+        "VGL_READBACK": "sync",
+        "__EGL_VENDOR_LIBRARY_FILENAMES": "/usr/share/glvnd/egl_vendor.d/10_nvidia.json"
+      },
+      "excluded_devices": [
+        "/dev/dri/card0",
+        "/dev/dri/card1",
+        "/dev/nvidia-uvm"
+      ],
+      "landlock_make_sock_denied": true,
+      "landlock_min_abi": 1,
+      "loaded_state_ro_snapshots": true,
+      "namespaces_unshared": [
+        "mnt",
+        "user",
+        "pid",
+        "ipc",
+        "net",
+        "uts"
+      ],
+      "save_version_forced": 0,
+      "single_writable_mount": "client_ram_workspace",
+      "vglrun_argv_prefix": [
+        "/opt/VirtualGL/bin/vglrun",
+        "-d",
+        "egl0",
+        "-c",
+        "proxy",
+        "--"
+      ],
+      "x11_socket_projection": "ro_bind_exact_owned_socket_directory"
+    },
+    "blender_client_software": {
+      "allowed_character_devices": [
+        {
+          "major": 1,
+          "minor": 3,
+          "path": "/dev/null"
+        }
+      ],
+      "cuda_comm_seccomp_notify_broker": false,
+      "env_fixed": {
+        "LIBGL_ALWAYS_SOFTWARE": "1",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "__EGL_VENDOR_LIBRARY_FILENAMES": "/usr/share/glvnd/egl_vendor.d/50_mesa.json",
+        "__GLX_VENDOR_LIBRARY_NAME": "mesa"
+      },
+      "landlock_make_sock_denied": true,
+      "landlock_min_abi": 1,
+      "loaded_state_ro_snapshots": false,
+      "namespaces_unshared": [
+        "mnt",
+        "user",
+        "pid",
+        "ipc",
+        "net",
+        "uts"
+      ],
+      "save_version_forced": 0,
+      "single_writable_mount": "client_ram_workspace",
+      "x11_socket_projection": "ro_bind_exact_owned_socket_directory"
+    },
+    "outer_cleanup_owner": {
+      "complete_ordinary_unmount_and_cgroup_empty_witness": true,
+      "host_observer_outside_workload_scope": true,
+      "ledger_verification": "kernel_cgroup_mandatory_userspace_ledger_diagnostic_only",
+      "offline_wrapper_path": "tests/pr1_display/safe_run.sh",
+      "scope_held_by_independent_sentinel": true,
+      "survives_supervisor_and_tier2_owner_loss": true
+    },
+    "supervisor": {
+      "agents_live_outside_capsules": true,
+      "captures_and_seals_fresh_loaded_state": true,
+      "decodes_png_independently_via_drive_png_decode": true,
+      "forbids_ambient_display_and_credentials": true,
+      "reap_order": [
+        "blender_client",
+        "xvfb_server"
+      ],
+      "supervisor_wait_owner": "outside_workload_observer_exclusive_waitid",
+      "teardown_source": "pinned_workload_cgroup_v2_and_mount_namespace",
+      "verifies_netlink_peer_socket_and_x11_window": true
+    },
+    "xvfb_server": {
+      "allowed_character_devices": [
+        {
+          "major": 1,
+          "minor": 3,
+          "path": "/dev/null"
+        }
+      ],
+      "dri3_disabled": true,
+      "gpu_devices_permitted": 0,
+      "keymap_source": "precompiled_pinned_readonly_input",
+      "landlock_min_abi": 1,
+      "mit_shm_disabled": true,
+      "namespaces_unshared": [
+        "mnt",
+        "user",
+        "pid",
+        "ipc",
+        "net",
+        "uts"
+      ],
+      "pathname_listener": "one_prebound_socket_on_fd_zero",
+      "require_adapted_server": true,
+      "tcp_listener_permitted": false,
+      "writable_filesystems": [],
+      "xkb_runtime_subprocesses_permitted": false
+    }
+  },
+  "schema": "bvqa.managed-private-x11/v1",
+  "socket_and_window_custody_contract": {
+    "allow_proc_fd_only_fallback": false,
+    "correlate_setup_base_and_independent_verifier_peer": true,
+    "early_pre_client_extension_gate": true,
+    "listener_vfs_binding": "netlink_sock_diag_unix_diag_vfs_in_server_netns",
+    "parse_tcp_listener_state_only": true,
+    "require_positive_disjoint_xresource_app_base_and_mask": true,
+    "peer_socket_binding": "netlink_sock_diag_bidirectional_unix_diag_peer_in_client_netns",
+    "require_both_pidfds_live_before_and_after_wire_check": true,
+    "require_pinned_namespaces_and_denial_refusal": true,
+    "require_single_established_client_after_verifier": true,
+    "require_single_established_client_before_verifier": true,
+    "verify_dri3_and_mit_shm_disabled_via_x11_query_extension": true,
+    "window_to_client_binding": "x11_xresource_client_id_base_and_bvqa_run_nonce_property",
+    "socket_superblock_freeze": "mount2_remount_ro_nosuid_nodev_noexec_with_pinned_tmpfs_options"
+  },
+  "stage_2_grant_contract": {
+    "checked_before_any_role_or_gpu_device_open": true,
+    "entrypoint_manifest_and_quote": "hash_independently_opened_trusted_exact_bytes",
+    "grant_id_pattern": "^d-pr1-managed-x11-stage2-[a-f0-9]{32}$",
+    "grant_schema": "bvqa.managed-private-x11-stage2-grant/v2",
+    "historical_schema_denied": "bvqa.managed-private-x11-stage2-grant/v1",
+    "issuer_trust": "external_operator_provisioned_pinned_ed25519_key",
+    "max_runs_authorized": 1,
+    "max_validity_seconds": 3600,
+    "rejected_historical_rulings": [
+      "U-RUL-0015",
+      "headless_cuda_carryover"
+    ],
+    "reservation": "sqlite_immediate_insert_unique_id_full_commit_before_dispatch",
+    "strict_raw_json_before_validation": true,
+    "signature_input": "BVQA PR1-DISPLAY Stage 2 grant v2 followed by NUL and canonical ASCII JSON",
+    "trust_transition": "operator_supplies_current_anchor_no_old_key_fallback_shared_unreset_ledger"
+  },
+  "storage_and_write_authority_contract": {
+    "canon_helper_limitation": "bpy_side.canon.ram_child and verify_written hardcode check_mountinfo=False; managed_private_x11 defines mount-aware managed_ram_child and verify_managed_ram_written calling canon.require_ram_out + containment.ram_mount (/proc/self/fdinfo mnt_id) + st_nlink==1",
+    "client_writable_filesystem": "dedicated_verified_tmpfs_only",
+    "non_mount_write_channels_accounted": [
+      "stdio_pipes_redirected_to_o_excl_o_nofollow_logs_inside_ws_before_exec",
+      "rlimit_core_zero_disables_core_dumps",
+      "rlimit_fsize_67108864_caps_individual_files",
+      "x11_unix_stream_socket_ro_bound_connects_only_to_gpu_free_ram_only_xvfb",
+      "physical_only_character_nodes_renderd128_nvidia0_nvidiactl_nvidia_modeset_null",
+      "physical_only_cuda_comm_seccomp_addfd_o_wronly_own_thread_proc_comm_buffer_zero_fs_storage"
+    ],
+    "reject_unaccounted_aliases_fds_and_mappings": true,
+    "server_single_pathname_socket_fd": 0,
+    "server_writable_filesystems": [],
+    "staging_superblock_ro_before_any_role_exec": true
+  },
+  "vision_pool_contract": {
+    "acquire_timeout_s": 60,
+    "agents_outside_capsules": true,
+    "contract_path": "shared/viewpoint/VISION_POOL_CONTRACT.md",
+    "contract_sha256": "d686a86eecff8715b4e4922436faa27319db555e85661dab3ad9ed7bc74253d1",
+    "external_vision_engine_requires_pool_lease": true,
+    "helper_path": "shared/viewpoint/vision_pool.py",
+    "internal_oracle_perception_level": "App state",
+    "internal_oracle_slots_used": 0,
+    "lease_ttl_s": 300,
+    "max_concurrency": 1,
+    "pool_state_dir_template": "/dev/shm/viewpoint-vision-pool-<UID>",
+    "ruling_path": "approvals/D-AI-OUTSIDE-CAPSULES-r5.json",
+    "ruling_sha256": "1171626ec32b58adf5249425399081ce809e1947034cf73efc80e5cb3fa54aae"
+  }
+}

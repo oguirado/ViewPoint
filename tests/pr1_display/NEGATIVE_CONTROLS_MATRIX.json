@@ -1,0 +1,245 @@
+{
+  "controls": [
+    {
+      "assertion": "Calling stock worker.command or Exact-Worker.command with both display!=None and non-empty devices raises ContainmentError('gpu_display_admission_unavailable') before spawning any process.",
+      "category": "baseline_non_interference",
+      "expected_code": "gpu_display_admission_unavailable",
+      "expected_rc": 5,
+      "id": "nc-01",
+      "source_finding": "F-PR1-X11-01",
+      "stage": "stage_1_offline_non_physical",
+      "verification_method": "unit_call_stock_worker_command_with_display_and_devices"
+    },
+    {
+      "assertion": "Reject forbidden ambient key presence, including empty DISPLAY, WAYLAND_DISPLAY, WAYLAND_SOCKET, XAUTHORITY, XDG_RUNTIME_DIR, SESSION_MANAGER, DBUS_* and LD_* before sanitizing the environment or dispatching any role. Clean input reaches preflight.",
+      "category": "ambient_display_and_env",
+      "expected_code": "external_display_environment",
+      "expected_rc": 5,
+      "id": "nc-02",
+      "source_finding": "F-PR1-X11-01,A0_r3",
+      "stage": "stage_1_offline_non_physical",
+      "verification_method": "inject keys individually before the wrapper admission gate and assert zero spawn calls; test a UID-owned mode-0700 real runtime directory for the scope client only and reject missing, symlink, wrong-owner or wrong-mode evidence"
+    },
+    {
+      "assertion": "Display selector outside integer range [90, 199] (including 0, 89, 200, negative, bool, or string socket name) refuses admission with zero fallback.",
+      "category": "display_numbering",
+      "expected_code": "invalid_private_display",
+      "expected_rc": 5,
+      "id": "nc-03",
+      "source_finding": "A0_r3,ASTRA_PLAN_1123",
+      "stage": "stage_1_offline_non_physical",
+      "verification_method": "unit_boundary_values_display_selector"
+    },
+    {
+      "assertion": "Add an alternate writable mount or namespace alias in a capsule snapshot; admission rejects it. Role 1 has no writable filesystem and each Role 2 and its descendants see only their own verified tmpfs workspace as writable.",
+      "category": "single_writable_ram_mount",
+      "expected_code": "writable_mounts",
+      "expected_rc": 5,
+      "id": "nc-04",
+      "source_finding": "D-PR1-PROCESS-ISOLATION,PR1_ARCHITECTURE_CHECKPOINT",
+      "stage": "stage_1_offline_non_physical",
+      "verification_method": "compare mount and superblock flags, namespace identity and mount IDs before exec"
+    },
+    {
+      "assertion": "Role 1 can accept on the single inherited socket at fd 0; it cannot create a sibling socket, lock, XKB output, or a file anywhere. Both Role 2 descendants can write only to their own approved RAM workspace; outside files and socket directories refuse writes. Inspect inherited and narrow broker descriptors.",
+      "category": "process_isolation_descendants_and_fds",
+      "expected_code": "EROFS_OUTSIDE_RAM",
+      "expected_rc": 0,
+      "id": "nc-05",
+      "source_finding": "D-PR1-PROCESS-ISOLATION,PR1-ISOL-0629,SOL_BLOCKING_3",
+      "stage": "stage_1_offline_non_physical",
+      "verification_method": "run server listener handshake plus per-role and descendant write, descriptor, and XKB-exec contrasts"
+    },
+    {
+      "assertion": "Pre-existing symlink or foreign-st_dev file at <save_blend>@ or <save_blend>1 is rejected pre-write and post-write with save_version=0 enforced, and calling managed_private_x11.managed_ram_child and managed_private_x11.verify_managed_ram_written (which wrap canon.require_ram_out + containment.ram_mount /proc/self/fdinfo mnt_id mountinfo verification + st_nlink==1) on ext4 or sibling unverified /dev/shm paths fails closed with E_RAM_NOT_TMPFS.",
+      "category": "mount_aware_ram_guard_and_symlinks",
+      "expected_code": "E_RAM_NOT_TMPFS",
+      "expected_rc": 5,
+      "id": "nc-06",
+      "source_finding": "REV9_BLOCKING_1_AND_2,SOL_BLOCKING_3",
+      "stage": "stage_1_offline_non_physical",
+      "verification_method": "direct_call_managed_ram_child_and_verify_managed_ram_written_on_ext4_and_symlinks"
+    },
+    {
+      "assertion": "Require NETLINK_SOCK_DIAG with UNIX_DIAG_VFS matching the measured listener; a refused setns, wrong namespace, denied/incomplete dump, substituted socket or MAKE_SOCK attempt fails closed.",
+      "category": "socket_custody_and_effective_ro_projection",
+      "expected_code": "managed_x11_unowned_endpoint",
+      "expected_rc": 5,
+      "id": "nc-07",
+      "source_finding": "F-PR1-X11-02,SOL_BLOCKING_2",
+      "stage": "stage_1_offline_non_physical",
+      "verification_method": "inject namespace, listener identity, dump completion, and socket projection contrasts before client launch"
+    },
+    {
+      "assertion": "After server readiness and before any client spawn, DRI3 and MIT-SHM QueryExtension replies must both be absent. Parse TCP/TCP6 listener state 0A; header-only and non-listen rows do not fail. Missing data, GPU fd, leftover verifier socket, or present extension rejects admission.",
+      "category": "server_role_effective_behavior",
+      "expected_code": "managed_x11_server_gpu_or_dri3_forbidden",
+      "expected_rc": 5,
+      "id": "nc-08",
+      "source_finding": "F-PR1-X11-02,SOL_BLOCKING_2",
+      "stage": "stage_1_offline_non_physical",
+      "verification_method": "test wire and TCP record fixtures, verify early-gate event order and zero client dispatch on negative cases"
+    },
+    {
+      "assertion": "Missing character node, regular file substituted for character node, /dev/dri/card1 (226:1) supplied instead of renderD128 (226:128), altered st_rdev minor, multi-GPU nvidia1 presence, or sysfs PCI BDF != 000f:01:00.0 (0x10de:0x2e12) refuses admission with zero software fallback.",
+      "category": "device_identity",
+      "expected_code": "managed_x11_device_identity",
+      "expected_rc": 5,
+      "id": "nc-09",
+      "source_finding": "F-PR1-X11-04,PR1-GB10-X11-Client-Graphics-Custody",
+      "stage": "stage_1_offline_non_physical",
+      "verification_method": "unit_stubbed_lstat_sysfs_and_proc_gpu_inventory_mutations"
+    },
+    {
+      "assertion": "Reject altered runtime hashes, stock Xvfb, attempted runtime xkbcomp execution, unpinned read-only XKB input, changed vglrun/env, changed staged canon import, or reuse of the historical window_probe.py.",
+      "category": "binary_wrapper_and_library_pins",
+      "expected_code": "managed_x11_pin_mismatch",
+      "expected_rc": 5,
+      "id": "nc-10",
+      "source_finding": "F-PR1-X11-04,SOL_BLOCKING_1,SOL_BLOCKING_5",
+      "stage": "stage_1_offline_non_physical",
+      "verification_method": "compare exact resolved artifact, interpreter, library, XKB, probe and staged canon bytes to trusted pins"
+    },
+    {
+      "assertion": "Freeze the staging superblock before dispatch. Reject stale snapshot_max_age_ms, st_nlink != 1, wrong mode or digest, source still writable, retained write fd/VMA, or any writable mount alias in source/projections.",
+      "category": "sealed_fresh_loaded_state_without_aliases",
+      "expected_code": "managed_x11_module_state_invalid",
+      "expected_rc": 5,
+      "id": "nc-11",
+      "source_finding": "F-PR1-X11-02,F-PR1-X11-04,SOL_BLOCKING_3",
+      "stage": "stage_1_offline_non_physical",
+      "verification_method": "inject staging mount and superblock views, holds, freshness and aliases; verify writes fail after freeze"
+    },
+    {
+      "additional_expected_outcomes": [
+        {
+          "code": "managed_x11_source_layout_or_explicit_manifest_required",
+          "rc": 5,
+          "variant": "installed_wheel_without_manifest"
+        }
+      ],
+      "assertion": "Reject missing namespace, Landlock or seccomp prerequisites, unsafe descriptor or misdirected cuda_comm. A wheel invocation with no explicit manifest fails as E_PROFILE, managed_x11_source_layout_or_explicit_manifest_required, rc 5, before substrate checks.",
+      "category": "sandbox_landlock_comm_and_wheel_parity",
+      "expected_code": "managed_x11_sandbox_prerequisite",
+      "expected_rc": 5,
+      "id": "nc-12",
+      "source_finding": "F-PR1-X11-03,SOL_BLOCKING_3,SONNET_NB_6",
+      "stage": "stage_1_offline_non_physical",
+      "verification_method": "run separate synthetic sandbox and wheel/layout cases and require exact verdict and zero launch calls"
+    },
+    {
+      "assertion": "Authenticate Stage 2 with the pinned issuer and a detached signature, hash actual entrypoint, manifest and raw quote independently, verify UTC and precise pins, and commit a one-shot durable reservation before role or GPU dispatch. Reject wrong trusted issuer, host receipt/U-RUL-0015, stale, forged or mismatched signed fields, missing ledger, replay and competing requests.",
+      "category": "verifiable_stage2_grant_binding",
+      "expected_code": "managed_physical_execution_unapproved",
+      "expected_rc": 5,
+      "id": "nc-13",
+      "source_finding": "F-PR1-X11-05,SOL_BLOCKING_5",
+      "stage": "stage_1_offline_non_physical",
+      "verification_method": "sign synthetic grants offline; test independently supplied bytes, one successful concurrent reservation, durable retry denial, and no dispatch on failures; reject duplicate-key, non-integer or already-parsed raw input and a malformed ledger before consumption"
+    },
+    {
+      "assertion": "Compare physical and Mesa software outputs from the same-context GPU draw/readback contract via drive.png.decode. Match EGL display, device, node and direct GL strings across the exact physical draw, require owned GUI window and distinct nonce-bound contrast pixels, and reject the Mesa context as physical.",
+      "category": "dual_arm_pixel_and_renderer_contrast",
+      "expected_code": "software_renderer_rejected_by_physical_oracle",
+      "expected_rc": 5,
+      "id": "nc-14",
+      "source_finding": "F-PR1-X11-02,SOL_BLOCKING_1",
+      "stage": "stage_2_physical_qualification",
+      "verification_method": "stage 2 dual-arm draw-adapter, context identity, and independently decoded RGB contrast"
+    },
+    {
+      "assertion": "Under live pidfds, establish reciprocal UNIX_DIAG_PEER and a unique app socket before and after opening the verifier. Prove the verifier's exact peer and take its Setup base out of the X-Resource result; require the mapped XID and _BVQA_RUN_NONCE to belong to the remaining unique peer. Require a positive application base, 0 < mask < 0x1fffffff and a zero bitwise intersection of base and mask.",
+      "category": "authoritative_peer_socket_and_window_custody",
+      "expected_code": "managed_x11_peer_custody_mismatch",
+      "expected_rc": 5,
+      "id": "nc-15",
+      "source_finding": "F-PR1-X11-02,SOL_BLOCKING_2",
+      "stage": "stage_2_physical_qualification",
+      "verification_method": "compare three reciprocal peer snapshots and the X-Resource window/base/mask/nonce result"
+    },
+    {
+      "assertion": "Require a fresh exclusive O_NOFOLLOW client output, verify mount ID and link count, decode independently, and match the nonce-bound emitted RGB digest; reject reused, malformed, reordered or identical contrast pixels.",
+      "category": "output_freshness_and_decoded_pixels",
+      "expected_code": "managed_x11_stale_or_identical_pixels",
+      "expected_rc": 5,
+      "id": "nc-16",
+      "source_finding": "F-PR1-X11-02,SOL_BLOCKING_1",
+      "stage": "stage_2_physical_qualification",
+      "verification_method": "inject stale image, wrong mount/link, PNG decode failure and RGB digest mismatch"
+    },
+    {
+      "additional_expected_outcomes": [
+        {
+          "code": "managed_x11_cleanup_unproven",
+          "rc": 5,
+          "variant": "terminal_evidence_incomplete"
+        }
+      ],
+      "assertion": "On client crash or hang, collect exact supervisor status with its dedicated wait owner. Before the same absolute deadline verify workload cgroup populated 0, ordinary unmount, absence of every recorded mount ID and superblock alias, socket and workspace removal and namespace release.",
+      "category": "owned_client_exit_and_timeout_teardown",
+      "expected_code": "managed_x11_fault_closed_cleanly",
+      "expected_rc": 5,
+      "id": "nc-17",
+      "source_finding": "F-PR1-X11-02,Disposable-X11-Fault-Closure-Receipt",
+      "stage": "stage_1_and_stage_2_fault_closure",
+      "verification_method": "drive normal, nonzero exit and fault paths through offline observer; Stage 1 checks real kernel witnesses"
+    },
+    {
+      "assertion": "With managed_private_x11 present, unchanged stock software X11 (test_stock_software_display_stays_on_private_unix_transport) and captive headless CUDA (CaptiveCudaAdmissionTests, CaptiveCudaGateTests) pass twice on unchanged bytes with zero cross-mode GPU or display leakage.",
+      "category": "regression_double_pass",
+      "expected_code": "OK",
+      "expected_rc": 0,
+      "id": "nc-18",
+      "source_finding": "F-PR1-X11-01,ctx_E-PR1-DISPLAY",
+      "stage": "stage_1_and_stage_2_regression",
+      "verification_method": "double_run_test_drive_containment_and_cuda_comm_suites"
+    },
+    {
+      "assertion": "Independently test aggregate ENOSPC with individually sublimit files, per-file EFBIG with workspace capacity remaining, and inode exhaustion. Every quota negative requires verified final teardown.",
+      "category": "synchronous_kernel_ram_quota_overrun",
+      "expected_code": "managed_x11_ram_quota_exceeded",
+      "expected_rc": 5,
+      "id": "nc-19",
+      "source_finding": "SOL_BLOCKING_4",
+      "stage": "stage_1_offline_non_physical",
+      "verification_method": "use multiple file, single file and inode fixtures and require scoped cgroup and mount evidence after faults"
+    },
+    {
+      "additional_expected_outcomes": [
+        {
+          "code": "managed_x11_cleanup_unproven",
+          "rc": 5,
+          "variant": "terminal_evidence_incomplete"
+        }
+      ],
+      "assertion": "On supervisor SIGKILL or supervisor grace expiry with both role sessions active, kill the dedicated workload cgroup, preserve the exact supervisor signal, verify empty cgroup and ordinary unmount within the shared cutoff. Also exercise Tier 2 owner loss while the independent observer survives.",
+      "category": "abrupt_supervisor_loss_outer_cleanup",
+      "expected_code": "managed_x11_supervisor_lost_cleaned_up",
+      "expected_rc": 5,
+      "id": "nc-20",
+      "source_finding": "SOL_BLOCKING_4",
+      "stage": "stage_1_offline_non_physical",
+      "verification_method": "inject simultaneous memberships, absent/invalid ledger, lost supervisor and outer owner, and terminal evidence/deadline contrasts"
+    },
+    {
+      "additional_expected_outcomes": [
+        {
+          "code": "managed_x11_cleanup_unproven",
+          "rc": 5,
+          "variant": "terminal_evidence_incomplete"
+        }
+      ],
+      "assertion": "An independently observed workload cgroup must empty even when detached descendants ignore SIGTERM and enrollment is late or corrupt. Verify socket/path removal, mount aliases and exact wait status. Suppress a clean verdict on any incomplete or late evidence.",
+      "category": "detached_descendant_survival_prevention",
+      "expected_code": "managed_x11_fault_closed_cleanly",
+      "expected_rc": 5,
+      "id": "nc-21",
+      "source_finding": "SOL_BLOCKING_4",
+      "stage": "stage_1_offline_non_physical",
+      "verification_method": "inject detached descendants and corrupt enrollment, and test missing witnesses, stale aliases and observer deadline"
+    }
+  ],
+  "id": "pr1-display-negative-controls-v3",
+  "schema": "bvqa.managed-private-x11-negatives/v1",
+  "total_controls": 21
+}
