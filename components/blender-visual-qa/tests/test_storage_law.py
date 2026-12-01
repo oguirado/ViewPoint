@@ -158,17 +158,12 @@ class StorageLawUnitTests(unittest.TestCase):
         self.assertEqual(gates.g_ramws_pin(ROOT), [])
         self.assertTrue({"g_disk_frames", "g_disk_size", "g_ramws_pin"} <= set(gates.GATES))
         with tempfile.TemporaryDirectory() as d:
-            root = Path(d)
-            shutil.copytree(ROOT / "config", root / "config")
-            config_path = root / "config" / "vision.json"
-            cfg = json.loads(config_path.read_text())
-            wheel = root / cfg["engine_path"]
-            wheel.parent.mkdir(parents=True)
-            shutil.copy2(ROOT / cfg["engine_path"], wheel)
-            self.assertEqual(gates.g_ramws_pin(root), [])
+            shutil.copytree(ROOT / "config", Path(d) / "config")
+            cfg = json.loads((Path(d) / "config" / "vision.json").read_text())
+            cfg["engine_path"] = str(ROOT / cfg["engine_path"])
             cfg["pin"]["wheel_sha256"] = "0" * 64
-            config_path.write_text(json.dumps(cfg))
-            self.assertEqual(gates.g_ramws_pin(root), ["wheel_sha_mismatch"])
+            (Path(d) / "config" / "vision.json").write_text(json.dumps(cfg))
+            self.assertEqual(gates.g_ramws_pin(Path(d)), ["wheel_sha_mismatch"])
 
     def test_disk_frames_gate_flags_frames_and_leftovers(self):
         sys.path.insert(0, str(ROOT / "tools"))
