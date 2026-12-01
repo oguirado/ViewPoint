@@ -19,7 +19,7 @@ from vqa3d.adapters.blender_live import BlenderLiveAdapter
 from vqa3d.canon import canonical_json
 
 COMPONENT = Path(__file__).resolve().parents[1]
-LOG_ROOT = Path(os.environ.get("VQA3D_CAMPAIGN_LIVE", str(COMPONENT / "build" / "live")))
+LOG_ROOT = Path("/home/OPERATOR/Documentos/publish/vqa3d-campaign/live")
 
 
 def run_live_acceptance():

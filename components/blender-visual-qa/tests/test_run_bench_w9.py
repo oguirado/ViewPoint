@@ -63,10 +63,10 @@ class SeedTests(unittest.TestCase):
 class ProcessTests(unittest.TestCase):
     def test_timeout_reaps_owned_process_group(self):
         rb._STOP.clear()
-        with tempfile.TemporaryFile() as stream:
+        with tempfile.TemporaryDirectory() as d:
             with self.assertRaises(rb.BenchError) as ctx:
-                rb._wait_for_host_stage([sys.executable, '-c', 'import time;time.sleep(10)'],
-                                        stream, timeout=.1)
+                rb.run_blender([sys.executable, '-c', 'import time;time.sleep(10)'], d,
+                               Path(d)/'process.log', timeout=.1)
         self.assertEqual(ctx.exception.code,'E_TIMEOUT')
         self.assertEqual(rb._ACTIVE,set())
 
