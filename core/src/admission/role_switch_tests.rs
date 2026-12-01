@@ -29,6 +29,7 @@ fn begin(id: &str, human: bool) -> Input {
         request_id: id.into(),
         surface_id: "browser".into(),
         human,
+        fenced: false,
     }
 }
 fn finish(id: &str, success: bool) -> Input {

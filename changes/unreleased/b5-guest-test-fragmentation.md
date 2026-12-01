@@ -1,0 +1,1 @@
+- Bound guest-agent test replies by bytes and a socket deadline so valid fragmented output can reach its exit frame. Refresh the OpenSuperficies vendored digest.

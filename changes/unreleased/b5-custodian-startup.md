@@ -1,0 +1,1 @@
+- Record B5 custodian startup failures with bounded stage, exit and cgroup evidence. Carry the qualified Python dependency directory into the isolated QEMU controls and bind Kill Point A to the native pre-spawn receipt.

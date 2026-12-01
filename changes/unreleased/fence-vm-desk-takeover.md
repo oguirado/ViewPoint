@@ -1,0 +1,2 @@
+- Close the previous agent input lease when a human takeover reaches Core for an active VM desk with a bound delivery fence.
+- Refresh the B5 desk profile pin because the profile includes the rebuilt Core binary digest.

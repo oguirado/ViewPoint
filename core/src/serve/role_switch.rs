@@ -1,5 +1,34 @@
 use super::*;
 use crate::wire::role_switch::{RoleSwitchRequest, RoleSwitchResult};
+use std::io::Write;
+
+pub(super) fn open_desk_delivery_fence(path: &Path, root: &Path, uid: u32) -> Result<fs::File> {
+    if !path.is_absolute() || path.canonicalize()? != path {
+        return Err(invalid("invalid desk delivery fence path"));
+    }
+    let lock = fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .custom_flags(frame_open_flags()?)
+        .open(path)?;
+    let metadata = lock.metadata()?;
+    if !metadata.is_file() || metadata.uid() != uid || metadata.mode() & 0o077 != 0 {
+        return Err(invalid("invalid desk delivery fence file"));
+    }
+    lock.lock()?;
+    let mut binding = fs::OpenOptions::new()
+        .write(true)
+        .create(true)
+        .truncate(true)
+        .mode(0o600)
+        .custom_flags(frame_open_flags()?)
+        .open(root.join("delivery-fence-bound"))?;
+    writeln!(binding, "{}:{}", metadata.dev(), metadata.ino())?;
+    binding.sync_all()?;
+    fs::File::open(root)?.sync_all()?;
+    lock.unlock()?;
+    Ok(lock)
+}
 
 impl Server {
     pub(super) fn role_switch_request(
@@ -26,8 +55,12 @@ impl Server {
                 boundary,
             );
         }
+        let fenced = self.authority.has_delivery_fence();
         let available = self.tool_state.surfaces.get(sid).is_some_and(|s| {
-            matches!(s["kind"].as_str(), Some("browser" | "desktop_capsule"))
+            let kind = s["kind"].as_str();
+            // A desk can revoke the current agent lease under its slot fence.
+            let desk_takeover = kind == Some("vm") && fenced && human;
+            (matches!(kind, Some("browser" | "desktop_capsule")) || desk_takeover)
                 && s["state"] == "active"
         }) && !self.human_inputs.values().any(|h| h.surface_id == sid);
         let daemon = self
@@ -46,12 +79,15 @@ impl Server {
                 boundary,
             );
         }
+        // B5's authority holds the delivery fence until this no-input state
+        // is durable. Guest input commits and replacement use that same flock.
         let out = self.authority.apply_with_witnesses(
             Input::BeginRoleSwitch {
                 sender: env.from.clone(),
                 request_id: request_id.into(),
                 surface_id: sid.into(),
                 human,
+                fenced,
             },
             vec![boundary],
         )?;
@@ -62,6 +98,9 @@ impl Server {
             return self.send_at(now, &env.from, Command::RoleSwitchResult(Box::new(result)));
         }
         self.tool_state.clear_surface_ground_truth(sid);
+        if !out.cancelled.is_empty() {
+            self.notify_cancellations_at(now, &out.cancelled, out.core_seq)?;
+        }
         // A failed send leaves the durable no-input fence intact.
         self.send_at(
             now,

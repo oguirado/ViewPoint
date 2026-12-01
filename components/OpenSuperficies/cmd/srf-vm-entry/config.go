@@ -6,14 +6,17 @@ import (
 	"io"
 	"opensuperficies.local/srf/src/vmsurface/launch"
 	"opensuperficies.local/srf/src/vmsurface/proto"
+	"opensuperficies.local/srf/src/vmsurface/resolvedplan"
 	"regexp"
 	"strconv"
 )
 
 type configuration struct {
 	launch.Config
-	DiskMiB int
-	Boot    map[string]string
+	DiskMiB    int
+	Boot       map[string]string
+	ViewSocket string
+	Plan       *resolvedplan.Plan
 }
 type tile struct {
 	ID string `json:"id"`
@@ -93,8 +96,28 @@ func settings(env map[string]string) (configuration, error) {
 	for _, k := range []string{"SRF_PROGRAM", "SRF_WINDOWS", "SRF_TILES", "NO_AT_BRIDGE"} {
 		c.Boot[k] = env[k]
 	}
+	if planPath, hasPlan := env["SRF_VM_RESOLVED_PLAN"]; hasPlan {
+		plan, err := resolvedplan.Load(planPath)
+		if err != nil {
+			return c, refused(2, "invalid resolved VM plan")
+		}
+		if plan.ProgramID != env["SRF_PROGRAM"] || plan.GuestCPUs != c.CPUs || plan.GuestMemMiB != c.MemoryMiB || plan.ProfileDiskMiB != c.DiskMiB {
+			return c, refused(2, "resolved VM plan mismatch")
+		}
+		c.RuntimeDir = plan.RuntimeDir
+		c.Profile = plan.WritableDisk.Path
+		c.ProfileFormat = plan.WritableDisk.Format
+		c.GuestDir = plan.GuestDir
+		c.DataDir = plan.QEMU.DataDir
+		c.ViewSocket = plan.ViewSocket
+		c.Plan = &plan
+		return c, nil
+	}
 	c.RuntimeDir = "/run/newton-tenant"
 	c.Profile = "/profile/disk.ext4"
+	c.ProfileFormat = "raw"
+	c.GuestDir = "/usr/local/share/srf-vm"
+	c.ViewSocket = "/srfview/xpra.sock"
 	return c, nil
 }
 

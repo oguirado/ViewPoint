@@ -99,7 +99,7 @@ const (
 )
 
 func main() {
-	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr, surface.Tool{R: execRunner{}, FrameRoot: os.Getenv("SRF_IDENTITY_FRAME_ROOT"), S: execStreamer{}, Clock: mono, Launcher: surface.DockerLauncher{R: execRunner{}}}))
+	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr, surface.Tool{R: execRunner{}, S: execStreamer{}, Clock: mono, Launcher: surface.DockerLauncher{R: execRunner{}}}))
 }
 func run(args []string, out, errOut io.Writer, t surface.Tool) int {
 	_ = errOut // Errors are JSON, with no raw runner stderr or typed input.
@@ -162,6 +162,7 @@ func run(args []string, out, errOut io.Writer, t surface.Tool) int {
 	typeStdin := fs.Bool("type-stdin", false, "like --type, reading UTF-8 text from stdin (<= 16 KiB; keeps it out of argv)")
 	paste := fs.Bool("paste", false, "enter --type text through the capsule clipboard (ctrl+v)")
 	click := fs.String("click", "", "local X,Y")
+	focus := fs.Bool("focus", false, "activate and verify the window without injecting keys")
 	button := fs.Int("button", 1, "mouse button")
 	scroll := fs.String("scroll", "", "local X,Y for wheel steps")
 	dir := fs.String("dir", "", "scroll direction: up, down, left, right")
@@ -198,7 +199,7 @@ func run(args []string, out, errOut io.Writer, t surface.Tool) int {
 			allowed[k] = true
 		}
 	case "input":
-		for _, k := range []string{"container", "window", "key", "type", "click", "button", "paste", "scroll", "dir", "count", "modifier", "drag", "type-stdin"} {
+		for _, k := range []string{"container", "window", "key", "type", "click", "button", "paste", "scroll", "dir", "count", "modifier", "drag", "type-stdin", "focus"} {
 			allowed[k] = true
 		}
 	case "ax":
@@ -245,7 +246,7 @@ func run(args []string, out, errOut io.Writer, t surface.Tool) int {
 	var req inject.Request
 	if verb == "input" {
 		count := 0
-		for _, k := range []string{"key", "type", "click", "scroll", "drag", "type-stdin"} {
+		for _, k := range []string{"key", "type", "click", "scroll", "drag", "type-stdin", "focus"} {
 			if seen[k] {
 				count++
 			}
@@ -255,6 +256,11 @@ func run(args []string, out, errOut io.Writer, t surface.Tool) int {
 			return refuse(2, "choose exactly one input operation")
 		}
 		switch {
+		case seen["focus"]:
+			if !*focus {
+				return refuse(2, "--focus takes no value")
+			}
+			req = inject.Request{Kind: inject.KindFocus}
 		case seen["key"]:
 			req = inject.Request{Kind: inject.KindKey, Keysym: *key}
 		case seen["type"]:
@@ -336,6 +342,10 @@ func run(args []string, out, errOut io.Writer, t surface.Tool) int {
 	}
 	if *stateDir != "" {
 		t.Root = *stateDir
+		if dl, ok := t.Launcher.(surface.DockerLauncher); ok && dl.Root == "" {
+			dl.Root = *stateDir
+			t.Launcher = dl
+		}
 	}
 	if t.Registry == "" {
 		t.Registry = *registry

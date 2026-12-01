@@ -14,6 +14,7 @@ import stat
 import struct
 import subprocess
 import sys
+import tempfile
 import time
 from types import ModuleType
 
@@ -70,13 +71,197 @@ def owned(root):
         yield
 
 
+def _extract_owner_command_recovery(command):
+    cmd_list = list(command)
+    while len(cmd_list) >= 2 and cmd_list[0] == "env" and "=" in cmd_list[1]:
+        cmd_list = [cmd_list[1], *cmd_list[2:]] if False else cmd_list[2:]
+    run_id = None
+    for idx, token in enumerate(cmd_list[:-1]):
+        if token == "--run-id" and re.fullmatch(r"[0-9a-f]{32}", str(cmd_list[idx + 1])):
+            run_id = str(cmd_list[idx + 1])
+            break
+    retry_argv = [tok for tok in cmd_list if tok not in ("--inside-owner", "--inside-scope")]
+    if not retry_argv:
+        retry_argv = [sys.executable, "-B", str(Path(__file__).resolve()), "--help"]
+    return run_id, retry_argv
+
+
+def _is_valid_r34_refusal(doc, expected_run=None, owner_argv=None):
+    if (not isinstance(doc, dict)
+            or doc.get("outcome") != "refused"
+            or not isinstance(doc.get("code"), str) or not doc["code"]
+            or not isinstance(doc.get("reason"), str) or not doc["reason"]
+            or "retry_after" not in doc
+            or not (doc["retry_after"] is None or (type(doc["retry_after"]) is int and doc["retry_after"] >= 0))
+            or "retry_on" not in doc
+            or not (doc["retry_on"] is None or (isinstance(doc["retry_on"], str) and bool(doc["retry_on"])))):
+        return False
+    nc = doc.get("next_command")
+    if (not isinstance(nc, dict)
+            or not isinstance(nc.get("argv"), list) or not nc["argv"]
+            or not all(isinstance(tok, str) and bool(tok) for tok in nc["argv"])
+            or not isinstance(nc.get("scope"), str) or not nc["scope"]):
+        return False
+    if expected_run is not None and doc.get("run") not in (None, expected_run):
+        return False
+    if expected_run is not None and owner_argv is not None and len(owner_argv) >= 3 and Path(owner_argv[2]).name == "b5_desk_driver.py":
+        argv = nc["argv"]
+        if argv[:3] != owner_argv[:3] or argv.count("--run-id") != 1:
+            return False
+        run_at = argv.index("--run-id")
+        if argv[run_at + 1:run_at + 2] != [expected_run]:
+            return False
+        modes = [token for token in argv if token in ("--open", "--stop", "--replay")]
+        if (len(modes) != 1
+                or ("--desk-transaction" in argv and modes != ["--replay"])
+                or ("--replaces-run" in argv and modes != ["--open"])):
+            return False
+    return True
+
+
+def _is_valid_owner_success(doc, expected_run=None, *, is_replay=False):
+    if is_replay and isinstance(doc, list) and len(doc) == 2 and all(isinstance(x, dict) for x in doc):
+        return (
+            isinstance(doc[0].get("grant"), dict)
+            and doc[1].get("outcome") in {"claimed", "already_claimed"}
+            and doc[1].get("code") is None
+        )
+    if not isinstance(doc, dict) or doc.get("code") is not None or doc.get("outcome") == "refused":
+        return False
+    schema = doc.get("schema")
+    if schema in {
+        "vp.admission_grant/v1",
+        "vp.slot_release_receipt/v1",
+        "vp.desk_launch_intent_receipt/v1",
+        "vp.desk_launch_receipt/v1",
+    }:
+        return isinstance(doc.get("signer"), dict)
+    if "single" in doc and isinstance(doc.get("single"), list):
+        return True
+    outcome = doc.get("outcome")
+    if outcome not in {
+        "opened", "stopped", "claimed", "already_claimed",
+        "released", "tombstoned", "open", "closing", "closed", "settled", "nothing_pending",
+    }:
+        return False
+    if outcome == "opened":
+        launch_ref = doc.get("launch")
+        if (not isinstance(launch_ref, dict)
+                or not isinstance(launch_ref.get("id"), str) or not launch_ref["id"]
+                or not isinstance(doc.get("admission_receipt"), (dict, str)) or not doc["admission_receipt"]):
+            return False
+        if expected_run is not None and doc.get("run") != expected_run:
+            return False
+    elif outcome == "stopped":
+        if not isinstance(doc.get("release_basis"), str) or not doc["release_basis"]:
+            return False
+        if expected_run is not None and doc.get("run") != expected_run:
+            return False
+    elif expected_run is not None and "run" in doc and doc.get("run") != expected_run:
+        return False
+    return True
+
+
 def launch_owner(command):
     unit = f"mv-fcbootl-{secrets.token_hex(8)}.scope"
+    is_watch = "--watch" in command
+    is_replay = any(tok in command for tok in ("--replay", "--replay-desk", "--replay-pending"))
+    run_id, retry_argv = _extract_owner_command_recovery(command)
     # Tools owns workload RAM admission. The owner scope only limits the process.
-    return subprocess.call(["systemd-run", "--user", "--scope", f"--unit={unit}",
-                            f"--slice={OWNER_SLICE}", "-p", "MemoryHigh=6G", "-p", "MemoryMax=8G",
-                            "--", "taskset", "-c", "0-15", "env", "-u", "DISPLAY",
-                            "-u", "WAYLAND_DISPLAY", *command])
+    systemd_argv = [
+        "systemd-run", "--user", "--scope", "--quiet", f"--unit={unit}",
+        f"--slice={OWNER_SLICE}", "-p", "MemoryHigh=6G", "-p", "MemoryMax=8G",
+        "--", "taskset", "-c", "0-15", "env", "-u", "DISPLAY",
+        "-u", "WAYLAND_DISPLAY", *command,
+    ]
+    proc_rc = None
+    out_raw = b""
+    try:
+        with tempfile.TemporaryFile(mode="w+b") as out_f, tempfile.TemporaryFile(mode="w+b") as err_f:
+            proc = subprocess.run(
+                systemd_argv, stdin=subprocess.DEVNULL, stdout=out_f, stderr=err_f, check=False,
+            )
+            proc_rc = proc.returncode
+            out_f.seek(0)
+            out_raw = out_f.read(MAX_FRAME * 2 + 1)
+    except (OSError, subprocess.SubprocessError):
+        proc_rc = 1
+
+    lines = [ln.strip() for ln in out_raw.splitlines() if ln.strip()] if len(out_raw) <= MAX_FRAME * 2 else None
+    if is_watch and proc_rc == 0 and lines is not None:
+        watch_ok = True
+        decoded_watch = []
+        for ln in lines:
+            try:
+                item = decode(ln)
+            except ValueError:
+                watch_ok = False
+                break
+            if not _is_valid_owner_success(item):
+                watch_ok = False
+                break
+            decoded_watch.append(item)
+        if watch_ok:
+            for item in decoded_watch:
+                print(canonical(item).decode("utf-8"), flush=True)
+            return 0
+
+    fallback_code = "OWNER_LAUNCH_FAILED"
+    fallback_reason = "Failed to launch the scoped desk owner unit; verify the user service manager before retrying."
+    fallback_retry_after = 5
+    fallback_retry_on = None
+    fallback_scope = "current_lane"
+
+    if not is_watch and lines is not None and len(lines) == 1:
+        try:
+            decoded = decode(lines[0])
+        except ValueError:
+            decoded = None
+        if isinstance(decoded, (dict, list)):
+            if isinstance(decoded, dict) and _is_valid_r34_refusal(decoded, expected_run=run_id, owner_argv=retry_argv):
+                out_doc = dict(decoded)
+                if run_id is not None and out_doc.get("run") is None:
+                    out_doc["run"] = run_id
+                print(canonical(out_doc).decode("utf-8"), flush=True)
+                return int(proc_rc if proc_rc not in (None, 0) else 1)
+            if proc_rc == 0 and _is_valid_owner_success(decoded, expected_run=run_id, is_replay=is_replay):
+                print(canonical(decoded).decode("utf-8"), flush=True)
+                return 0
+            raw_code = decoded.get("code") if isinstance(decoded, dict) else None
+            if isinstance(raw_code, str) and raw_code:
+                fallback_code = raw_code
+                fallback_reason = f"Scoped desk owner operation refused ({raw_code}); inspect custody state before retry."
+                fallback_retry_after = 5 if raw_code in RETRY_CODES else None
+                fallback_retry_on = None if fallback_retry_after is not None else "owner_or_tools_evidence_changed"
+                fallback_scope = "current_lane" if fallback_retry_after is not None else "after_required_evidence"
+            else:
+                fallback_code = "UNCERTAIN_OUTCOME"
+                fallback_reason = "Scoped desk owner exited with an inconsistent or unvalidated reply envelope; verify custody state before retry."
+                fallback_retry_after = None
+                fallback_retry_on = "owner_or_tools_evidence_changed"
+                fallback_scope = "after_required_evidence"
+    elif not is_watch and proc_rc == 0:
+        fallback_code = "UNCERTAIN_OUTCOME"
+        fallback_reason = "Scoped desk owner exited cleanly without a validated JSON terminal reply; verify custody state before retry."
+        fallback_retry_after = None
+        fallback_retry_on = "owner_or_tools_evidence_changed"
+        fallback_scope = "after_required_evidence"
+
+    refusal = {
+        "outcome": "refused",
+        "code": fallback_code,
+        "reason": fallback_reason,
+        "retry_after": fallback_retry_after,
+        "retry_on": fallback_retry_on,
+        "next_command": {
+            "argv": retry_argv,
+            "scope": fallback_scope,
+        },
+    }
+    if run_id is not None:
+        refusal["run"] = run_id
+    print(canonical(refusal).decode("utf-8"))
+    return int(proc_rc if proc_rc not in (None, 0) else 1)
 
 
 def default_socket_path():
@@ -87,14 +272,12 @@ def default_socket_path():
     return state / "viewpoint-tools/fcbootl/fcbootl.sock"
 
 
-class SocketTools:
-    def __init__(self, root, contract, path=None, *, tier1=False):
+class SameUserTools:
+    def __init__(self, contract, path=None):
         self.path = default_socket_path() if path is None else Path(path)
         if not self.path.is_absolute() or os.getuid() != os.geteuid():
             raise ValueError("a same-user Tools socket with an absolute path is required")
         self.contract = contract
-        self.tier1 = tier1
-        self.pending = root / "pending-tools.json"
 
     def _validate_reply(self, reply, request):
         op, body, tx = (request[field] for field in ("op", "body", "transaction_id"))
@@ -179,6 +362,13 @@ class SocketTools:
         if remaining <= 0:
             raise TimeoutError("Tools exchange deadline expired")
         channel.settimeout(remaining)
+
+
+class SocketTools(SameUserTools):
+    def __init__(self, root, contract, path=None, *, tier1=False):
+        super().__init__(contract, path)
+        self.tier1 = tier1
+        self.pending = root / "pending-tools.json"
 
     def _persist(self, request, *, replace=False):
         # The owner lock serializes journal updates across processes.
@@ -422,14 +612,21 @@ def signing_key(issuer, kid, key):
     return (issuer, kid, key.public_key()), sign
 
 
+def load_public_signer(pin):
+    key = load_pem_public_key(private_read(pin["key_path"], public=True))
+    if not isinstance(key, Ed25519PublicKey):
+        raise ValueError("Ed25519 signer pins required")
+    return pin["iss"], pin["kid"], key
+
+
 def load_signers(config):
-    tools, main = config["tools_signer"], config["main_signer"]
-    public_key = load_pem_public_key(private_read(tools["key_path"], public=True))
+    tools = load_public_signer(config["tools_signer"])
+    main = config["main_signer"]
     private_key = load_pem_private_key(private_read(main["key_path"]), password=None)
-    if not isinstance(public_key, Ed25519PublicKey) or not isinstance(private_key, Ed25519PrivateKey):
+    if not isinstance(private_key, Ed25519PrivateKey):
         raise ValueError("Ed25519 signer pins required")
     main_key, sign = signing_key(main["iss"], main["kid"], private_key)
-    return (tools["iss"], tools["kid"], public_key), main_key, sign
+    return tools, main_key, sign
 
 
 def load_adapter(config):
@@ -670,9 +867,13 @@ def main(argv=None, *, offline_fixture=False):
         prog="fcbootl" if native else None, description=__doc__,
         epilog="Set tools_signer.key_path to the Ed25519 SubjectPublicKeyInfo PEM exported by the Tools provisioner.")
     parser.add_argument("--config", required=True)
-    parser.add_argument("--replay-pending", action="store_true")
+    replay = parser.add_mutually_exclusive_group()
+    replay.add_argument("--replay-pending", action="store_true")
     parser.add_argument("--inside-owner", action="store_true", help=argparse.SUPPRESS)
     if native:
+        replay.add_argument("--replay-desk", action="store_true",
+                            help="Replay the provisioned QEMU desk journal with MAIN and Tools public key pins")
+        parser.add_argument("--desk-transaction", help="Replay a specific QEMU desk transaction")
         parser.add_argument("--socket", required=True, help="Absolute same-user Tools service socket")
         parser.add_argument("--live-lines", help="Existing operator-owned LIVE_LINES.jsonl")
         parser.add_argument("--tier", help=argparse.SUPPRESS)
@@ -680,6 +881,11 @@ def main(argv=None, *, offline_fixture=False):
     try:
         if native and args.tier is not None:
             raise UnsupportedProfile("Caller tier overrides are forbidden")
+        desk_replay = native and args.replay_desk
+        if native and args.desk_transaction is not None and not desk_replay:
+            raise ValueError("A desk transaction requires --replay-desk")
+        if desk_replay and args.live_lines is not None:
+            raise ValueError("Desk journal replay does not take a live run ledger")
         if not native and not args.replay_pending and not offline_fixture:
             raise UnsupportedProfile("Firecracker launch requires the native fcbootl command")
         if not args.inside_owner:
@@ -691,11 +897,52 @@ def main(argv=None, *, offline_fixture=False):
                     command.extend(["--live-lines", args.live_lines])
             if args.replay_pending:
                 command.append("--replay-pending")
+            if desk_replay:
+                command.append("--replay-desk")
+                if args.desk_transaction is not None:
+                    command.extend(["--desk-transaction", args.desk_transaction])
             return launch_owner(command)
         config = decode(private_read(args.config))
+        # The owner document is read by key only after its type is known: a JSON array, string
+        # or number is one refused configuration, never an unhandled attribute error.
+        if not isinstance(config, dict):
+            raise ValueError("the private owner configuration must be a JSON object")
         if native:
             if config.get("socket_path") != args.socket:
                 raise ValueError("The Tools socket must match the private owner configuration")
+            if desk_replay:
+                from qemu_desk import DeskContract, DeskCustody, DeskRefusal
+
+                if config["mode"] != TOOLS_SOCKET:
+                    raise ValueError("owner configuration must select TOOLS_SOCKET")
+                client = DeskCustody(
+                    DeskContract(config["contract_root"]), args.socket,
+                    host_id=config["host_id"],
+                    tools_key=load_public_signer(config["tools_signer"]),
+                    main_key=load_public_signer(config["main_signer"]),
+                    journal_root=config["journal_root"],
+                    recovery=[sys.executable, "-B", str(Path(__file__).resolve()), "fcbootl",
+                              "--config", args.config, "--socket", args.socket, "--replay-desk"],
+                )
+                try:
+                    try:
+                        result = client.replay_pending(args.desk_transaction)
+                    except DeskRefusal as error:
+                        retirement = error.reply.get("retirement")
+                        if retirement is None or retirement["claim"] is not None:
+                            raise
+                        fence_transaction = hash_bytes(canonical(["desk-expiry", error.transaction_id]))[:32]
+                        try:
+                            result = client.fence_unclaimed(retirement["grant"], fence_transaction)
+                        except DeskRefusal as fence_error:
+                            if fence_error.reply["code"] == "NOT_FENCEABLE":
+                                raise error from fence_error
+                            raise
+                except DeskRefusal as error:
+                    print(canonical(error.reply).decode())
+                    return 4 if error.reply["code"] == "OUTCOME_UNKNOWN" else 1
+                print(canonical(result).decode())
+                return 0
             result = run_config(config, replay_pending=args.replay_pending, live_lines=args.live_lines, native=True)
         else:
             result = run_config(config, replay_pending=args.replay_pending)

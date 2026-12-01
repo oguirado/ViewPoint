@@ -1,0 +1,2 @@
+- Expose B5 editor focus, fenced text and key input, and verified guest frame capture through the agent CLI and MCP. Return a run-bound policy refusal for agent role switch requests.
+- Persist guest delivery intents before dispatch, keep them when delivery is uncertain, and require a separately authenticated operator attachment before enabling role-switch routing.

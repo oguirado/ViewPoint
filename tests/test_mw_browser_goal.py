@@ -27,9 +27,10 @@ class BrowserGoalTests(unittest.TestCase):
         self.root = Path(temporary.name)
         checkout = os.environ.get('MV_MW_WENDER_ROOT') or os.environ.get('MV_WENDER_ROOT')
         self.assertTrue(checkout, 'explicit pinned Wender checkout required')
-        environment = patch.dict(os.environ, MV_WENDER_ROOT=checkout)
-        environment.start()
-        self.addCleanup(environment.stop)
+        cache = self.root / 'cache'
+        cache.mkdir(mode=0o700)
+        self.enterContext(patch.dict(os.environ, MV_WENDER_ROOT=checkout,
+                                     XDG_CACHE_HOME=str(cache)))
         self.wender = resolve_locked_component('wender-agent')
         sys.path.insert(0, str(self.wender))
         self.addCleanup(lambda: sys.path.remove(str(self.wender)))

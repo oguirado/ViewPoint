@@ -1,0 +1,1 @@
+- Preserve bounded native VM refusal stages and authenticated attempt evidence across Core and the custodian. Recompute the offline desk profile pin because the profile binds the launcher, receiver and guest closure bytes.

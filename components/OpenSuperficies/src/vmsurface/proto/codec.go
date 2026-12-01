@@ -7,7 +7,7 @@ import (
 )
 
 func malformed() error      { return &Error{5, "malformed VM agent frame"} }
-func validType(t Type) bool { return t >= TOpen && t <= TViewClose }
+func validType(t Type) bool { return t >= TOpen && t <= TInputCommit }
 func writeAll(w io.Writer, b []byte) error {
 	for len(b) > 0 {
 		n, e := w.Write(b)
@@ -25,15 +25,18 @@ func writeFrame(w io.Writer, f Frame) error {
 	if !validType(f.Type) || len(f.Payload) > MaxPayload {
 		return malformed()
 	}
-	var h [13]byte
-	copy(h[:4], Magic)
-	h[4] = byte(f.Type)
-	binary.BigEndian.PutUint32(h[5:9], f.Stream)
-	binary.BigEndian.PutUint32(h[9:], uint32(len(f.Payload)))
-	if e := writeAll(w, h[:]); e != nil {
+	if e := writeFrameHeader(w, f.Type, f.Stream, len(f.Payload)); e != nil {
 		return e
 	}
 	return writeAll(w, f.Payload)
+}
+func writeFrameHeader(w io.Writer, typ Type, stream uint32, size int) error {
+	var h [13]byte
+	copy(h[:4], Magic)
+	h[4] = byte(typ)
+	binary.BigEndian.PutUint32(h[5:9], stream)
+	binary.BigEndian.PutUint32(h[9:], uint32(size))
+	return writeAll(w, h[:])
 }
 func readFrame(r io.Reader) (Frame, error) {
 	var h [13]byte

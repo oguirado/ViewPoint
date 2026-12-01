@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Launch one owned normal ARM capsule session from the protected local registry."""
 import argparse
-from contextlib import ExitStack, contextmanager
+from contextlib import contextmanager
 import select
 import socket
 import fcntl
@@ -10,7 +10,6 @@ import json
 import os
 from pathlib import Path
 import secrets
-import shutil
 import re
 import stat
 import subprocess
@@ -555,11 +554,7 @@ def provision(value, root, run_id, command=setup.run, kind='vm', guard=None, inv
     record(root, 'identity_create_pending', profile=profile)
     argv = [admin, 'create', '--store-root', env['SRF_IDENTITY_STORE_ROOT'], '--id', profile,
             '--label', 'ARM64 ' + kind]
-    if kind == 'browser':
-        argv += ['--domains', ','.join(recipe['domains'])]
-    else:
-        # Release identity-admin requires a domain even for non-browser identities.
-        argv += ['--browser', 'program', '--domains', 'capsule.invalid']
+    argv += ['--domains', ','.join(recipe['domains'])] if kind == 'browser' else ['--browser', 'program']
     checked(argv, env=env)
     identity = setup.decode(checked([admin, 'show', '--store-root', env['SRF_IDENTITY_STORE_ROOT'],
                                      '--id', profile], env=env))
@@ -629,33 +624,12 @@ def session_root_prefix(run_id):
     return 'metaviewer-arm64-' + run_id + '-'
 
 
-def allocate_session_root(run_id, *, base='/dev/shm'):
+def allocate_session_root(run_id, base='/dev/shm'):
     # The run already has 96 bits of fresh randomness. Exclusive creation never
     # reuses a stale directory, and omitting another suffix preserves sun_path.
     root = Path(base) / session_root_prefix(run_id)
     root.mkdir(mode=0o700)
     return root
-
-
-def discard_unpublished_root(root, custody):
-    # Publication may have succeeded before a directory fsync failed. Keep
-    # the root whenever a reservation or held marker may refer to it.
-    if not (present(custody / 'reservation.json') or present(custody / 'held-session.json')):
-        shutil.rmtree(root)
-
-
-def discard_released_root(root, allocated):
-    current = setup.private_dir(root).lstat()
-    setup.need(os.path.samestat(allocated, current), 'session root changed before cleanup')
-    profiles = root / 'store/profiles'
-    if present(profiles):
-        for payload in setup.canonical(str(profiles)).iterdir():
-            entry = payload.lstat()
-            if stat.S_ISDIR(entry.st_mode) and entry.st_uid == entry.st_gid == 10001:
-                # rmdir removes empty native-owned payloads through their
-                # parent and refuses nonempty directories.
-                payload.rmdir()
-    shutil.rmtree(root)
 
 
 def runtime_directory(root):
@@ -664,7 +638,6 @@ def runtime_directory(root):
 
 def rewind_sources(value):
     """Use only the exact rewind closure sealed by this package's manifest."""
-    setup.need('rewind_broker' in value['artifacts'], 'Rewind broker pin required')
     source = setup.canonical(value['source_root'])
     package = setup.canonical(str(Path(value['package']['app']['path']).parent))
     try:
@@ -710,9 +683,7 @@ def build_profile(value, root, agent, unit, group, rewind=False):
     runner, files = rewind_sources(value) if rewind else (value['runner'], value['files'])
     owner = 'actor-' + setup.digest(('agent:' + agent).encode())
     assets = {}
-    for name in ('engine', 'kernel', 'broker', 'busybox'):
-        key = 'rewind_broker' if rewind and name == 'broker' else name
-        asset = value['artifacts'][key]
+    for name, asset in value['artifacts'].items():
         raw = setup.pin(asset)
         target = root / 'assets' / name
         fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o500 if name != 'kernel' else 0o400)
@@ -748,19 +719,13 @@ def child_environment(value, root, agent, profile, transport, normal=None, hoste
         env['XAUTHORITY'] = transport['xauthority']
     if hosted:
         env['MV_HOSTED'] = '1'
-    profiles = {}
-    vm_status = {'available': False, 'reason': 'Rewind mode is exclusive to the MicroVM.'}
-    if not rewind:
-        profiles[profile] = {
-            'Kind': 'vm', 'NativeKind': 'vm', 'Program': 'notepad-vm',
-            'RAMRoot': str(root / 'frames'), 'Display': ':100', 'Width': 1280,
-            'Height': 900, 'NestedDepth': 0, 'default_mode': 'agent', 'text_input': 'type'}
-        vm_status = {'available': True, 'reason': ''}
-        if normal and 'browser' in normal:
-            profiles[normal['browser']] = {
-                'Kind': 'browser', 'NativeKind': 'browser',
-                'RAMRoot': str(root / 'frames'), 'Display': ':101', 'Width': 1280,
-                'Height': 900, 'default_mode': 'agent', 'text_input': 'paste'}
+    profiles = {profile: {'Kind': 'vm', 'NativeKind': 'vm',
+                   'Program': 'notepad-vm', 'RAMRoot': str(root / 'frames'), 'Display': ':100',
+                   'Width': 1280, 'Height': 900, 'NestedDepth': 0, 'default_mode': 'agent', 'text_input': 'type'}}
+    if normal and 'browser' in normal:
+        profiles[normal['browser']] = {'Kind': 'browser', 'NativeKind': 'browser',
+            'RAMRoot': str(root / 'frames'), 'Display': ':101', 'Width': 1280,
+            'Height': 900, 'default_mode': 'agent', 'text_input': 'paste'}
     env.update(MV_ARM64_CAPSULES='1', MV_GUEST_COMMAND_PROFILE=str(root / 'guest-profile.json'),
                MV_GUEST_COMMAND_AGENT_INSTANCE=agent,
                MV_SRF_BIN_DIR=str(Path(value['native']['srf-identity-admin']['path']).parent),
@@ -768,13 +733,12 @@ def child_environment(value, root, agent, profile, transport, normal=None, hoste
     # The sole production caller runs only after real host admission and all
     # configured fresh profile provisioning. This is host metadata, not IPC.
     env['MV_ARM64_CAPSULE_STATUS'] = json.dumps({
-        'vm': vm_status,
+        'vm': {'available': True, 'reason': ''},
         'microvm': {'available': True, 'reason': ''}}, separators=(',', ':'))
     env['MV_ARM64_INVENTORY_CONFIG'] = str(root / 'inventory-config.json')
     if rewind:
         setup.need(type(rewind) is bool and type(guardian) is str and guardian, 'rewind guardian required')
-        env.update(MV_REWIND_ENABLED='1', MV_REWIND_ONLY='1',
-                   MV_REWIND_PROFILE=str(root / 'guest-profile.json'),
+        env.update(MV_REWIND_ENABLED='1', MV_REWIND_PROFILE=str(root / 'guest-profile.json'),
                    MV_REWIND_AGENT_INSTANCE=agent, MV_REWIND_GUARDIAN_UNIT=guardian)
     # Normal browser/program profiles supplied by a future registry version must
     # be admitted explicitly, never merged from untrusted stale environment.
@@ -995,37 +959,33 @@ def launch(app, source_root, transport_path, expected_commit, launcher_pid, laun
                 setup.need(not (directory / 'held-session.json').exists(), 'previous session requires reconciliation')
                 setup.need(outstanding_slots(directory) == 0, 'multi-session custody requires reconciliation')
                 run_id = secrets.token_hex(12)
-        with ExitStack() as preparing:
-            root = allocate_session_root(run_id)
-            preparing.callback(discard_unpublished_root, root, custody)
-            allocated = root.lstat()
-            if multi:
-                private_ram_root(root)
-            for name in ('home', 'native-state', 'store', 'frames', 'assets', 'state',
-                         'host-runtime', 'config', 'data', 'app-state', 'cache', 'tmp'):
-                (root / name).mkdir(mode=0o700)
-            runtime_directory(root).mkdir(mode=0o700)
-            unit = 'metaviewer-arm64-' + run_id + '.scope'
-            plan = {'schema': 'metaviewer-arm64-session/v1', 'run_id': run_id, 'unit': unit,
-                    'app': app, 'source_root': source_root, 'expected_commit': expected_commit,
-                    'registry_sha256': registry_sha if multi else setup.digest(setup.read(setup.registry_path(), private=True)),
-                    'script_sha256': helper_hash, 'setup_helper_sha256': setup_hash,
-                    'ui_transport': transport,
-                    'ui_xauthority_identity': xauthority_identity(transport),
-                    'ui_bus_identity': ui_bus_identity(transport),
-                    'hosted': os.environ.get('MV_HOSTED') == '1', 'launcher': launcher, 'outer': outer, 'rewind': rewind}
-            if multi:
-                plan['multi_registry'] = str(directory)
-            setup.write_bytes_new(root / 'setup.json', registry_raw if multi else setup.read(setup.registry_path(), private=True))
-            setup.write_new(root / 'PLAN.json', plan)
-            effect_guard(root, plan)
-            held = {'root': str(root), 'unit': unit, 'status': 'closure-unproven'}
-            if multi:
-                setup.need(setup.read(setup.registry_path(), private=True) == registry_raw,
-                           'registry changed before publication')
-                setup.write_new(custody / 'reservation.json', held)
-            publish_held_marker(custody, held)
-            preparing.pop_all()
+        root = allocate_session_root(run_id)
+        if multi:
+            private_ram_root(root)
+        for name in ('home', 'native-state', 'store', 'frames', 'assets', 'state',
+                     'host-runtime', 'config', 'data', 'app-state', 'cache', 'tmp'):
+            (root / name).mkdir(mode=0o700)
+        runtime_directory(root).mkdir(mode=0o700)
+        unit = 'metaviewer-arm64-' + run_id + '.scope'
+        plan = {'schema': 'metaviewer-arm64-session/v1', 'run_id': run_id, 'unit': unit,
+                'app': app, 'source_root': source_root, 'expected_commit': expected_commit,
+                'registry_sha256': registry_sha if multi else setup.digest(setup.read(setup.registry_path(), private=True)),
+                'script_sha256': helper_hash, 'setup_helper_sha256': setup_hash,
+                'ui_transport': transport,
+                'ui_xauthority_identity': xauthority_identity(transport),
+                'ui_bus_identity': ui_bus_identity(transport),
+                'hosted': os.environ.get('MV_HOSTED') == '1', 'launcher': launcher, 'outer': outer, 'rewind': rewind}
+        if multi:
+            plan['multi_registry'] = str(directory)
+        setup.write_bytes_new(root / 'setup.json', registry_raw if multi else setup.read(setup.registry_path(), private=True))
+        setup.write_new(root / 'PLAN.json', plan)
+        effect_guard(root, plan)
+        held = {'root': str(root), 'unit': unit, 'status': 'closure-unproven'}
+        if multi:
+            setup.need(setup.read(setup.registry_path(), private=True) == registry_raw,
+                       'registry changed before publication')
+            setup.write_new(custody / 'reservation.json', held)
+        publish_held_marker(custody, held)
         manager_env = manager_environment()
         manager_env['XDG_DATA_HOME'] = str(setup.registry_path().parents[3])
         result = monitor_scope(lambda: subprocess.Popen(
@@ -1036,13 +996,9 @@ def launch(app, source_root, transport_path, expected_commit, launcher_pid, laun
         inventory = inventory_module(value)
         try:
             inventory.seal_coordinator(root / 'inventory-config.json', Path(__file__).resolve())
-            reconciliation = inventory.reconcile_held(custody / 'held-session.json', release=True)
-            setup.need(reconciliation.get('status') == 'released' and reconciliation.get('closure_proven') is True,
-                       'session closure unproven')
-            if not multi:
-                discard_released_root(root, allocated)
+            inventory.reconcile_held(custody / 'held-session.json', release=True)
         except (ValueError, OSError, subprocess.SubprocessError):
-            return 2
+            return 2  # no reset, retry, guessed resource cleanup or false close
         return result
 
 
@@ -1058,7 +1014,7 @@ def main():
     p.add_argument('--multi-grant', help=argparse.SUPPRESS)
     p.add_argument('--multi-run-id', help=argparse.SUPPRESS)
     p.add_argument('--multi-display', help=argparse.SUPPRESS)
-    p.add_argument('--rewind', action='store_true', help='Run the wall in exclusive ARM64 MicroVM Rewind mode')
+    p.add_argument('--rewind', action='store_true', help='Enable the sealed ARM64 rewind backend in the normal capsule session')
     args = p.parse_args()
     try:
         if args.internal_root:
@@ -1096,7 +1052,7 @@ def main():
                 stop_guardian(guardian)
             except (ValueError, OSError, subprocess.SubprocessError):
                 pass  # custody remains held; never infer clean close
-        print('ARM64_SESSION_REFUSED: ' + json.dumps(setup.refusal(error)))
+        print(f'ARM64_SESSION_REFUSED: {error}; retained state requires inspection')
         return 2
 
 

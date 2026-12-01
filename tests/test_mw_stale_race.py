@@ -11,8 +11,8 @@ goal = replay_module.goal
 class DispatchPublicationRaceTests(unittest.TestCase):
     def setUp(self):
         self.replay = replay_module.CaretRebindTests()
-        self.replay.setUp()
         self.addCleanup(self.replay.doCleanups)
+        self.replay.setUp()
 
     def run_race(self, *, always_stale=False, journal_error=False,
                  stale_type_once=False, type_transport_error=False,

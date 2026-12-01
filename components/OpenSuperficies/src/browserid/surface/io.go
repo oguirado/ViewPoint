@@ -181,7 +181,12 @@ func (e executor) Key(ctx context.Context, _ string, k string) error {
 func (e executor) Type(ctx context.Context, _ string, text string) error {
 	if e.paste {
 		a := []string{"docker", "exec", "-i", "-u", "10001:10001", "-e", "DISPLAY=" + Display, "-e", "NO_AT_BRIDGE=1", e.c, "timeout", "--signal=TERM", "--kill-after=1s", "12s", "python3", "-I", "-c", pastePython}
-		if _, err := e.t.R.Run(ctx, a, []byte(text)); err != nil {
+		wctx, cancel, argv, ae := e.t.translateDirectVMExec(ctx, e.c, a)
+		if ae != nil {
+			return ae
+		}
+		defer cancel()
+		if _, err := e.t.R.Run(wctx, argv, []byte(text)); err != nil {
 			return fail(6, "paste failed")
 		}
 		return nil
@@ -189,7 +194,12 @@ func (e executor) Type(ctx context.Context, _ string, text string) error {
 	// The text goes through stdin (xdotool type --file -), never argv: it stays out of ps and
 	// /proc/<pid>/cmdline on the host and in the capsule.
 	a := []string{"docker", "exec", "-i", "-u", "10001:10001", "-e", "DISPLAY=" + Display, e.c, "timeout", "--signal=TERM", "--kill-after=1s", "30s", "xdotool", "type", "--clearmodifiers", "--delay", "0", "--file", "-"}
-	if _, err := e.t.R.Run(ctx, a, []byte(text)); err != nil {
+	wctx, cancel, argv, ae := e.t.translateDirectVMExec(ctx, e.c, a)
+	if ae != nil {
+		return ae
+	}
+	defer cancel()
+	if _, err := e.t.R.Run(wctx, argv, []byte(text)); err != nil {
 		return fail(6, "capsule command failed")
 	}
 	return nil
@@ -344,14 +354,6 @@ func (t Tool) Frame(ctx context.Context, c, id string) (Frame, error) {
 	if e != nil {
 		return f, e
 	}
-	sink := t.Sink
-	if sink == nil {
-		root, err := t.frameRoot()
-		if err != nil {
-			return f, err
-		}
-		sink = ramSink{root: root}
-	}
 	w, x, e := selectWindow(s, id)
 	if e != nil {
 		return f, e
@@ -407,6 +409,10 @@ func (t Tool) Frame(ctx context.Context, c, id string) (Frame, error) {
 	if e = t.save(s); e != nil {
 		return f, e
 	}
+	sink := t.Sink
+	if sink == nil {
+		sink = ramSink{}
+	}
 	path, e := sink.Write(s.Capsule.RunID, id, seq, rgb, w.W, w.H)
 	if e != nil {
 		return f, e
@@ -422,32 +428,25 @@ func titleURL(title string) string {
 	return ""
 }
 
-type ramSink struct{ root string }
+type ramSink struct{}
 
-func (s ramSink) Write(runID, window string, seq int, rgb []byte, w, h int) (string, error) {
+func (ramSink) Write(runID, window string, seq int, rgb []byte, w, h int) (string, error) {
 	if !capsuleRE.MatchString(runID) || !windowRE.MatchString(window) || seq < 1 || seq > 999999 || len(rgb) != 3*w*h {
 		return "", fail(2, "invalid frame output")
 	}
-	dir := filepath.Join(s.root, runID, "frames", window)
+	dir := filepath.Join(RAMRoot, runID, "frames", window)
 	if e := privateDir(dir); e != nil {
 		return "", e
 	}
-	if e := requireFrameTmpfs(dir); e != nil {
-		return "", e
+	var fs unix.Statfs_t
+	if unix.Statfs(dir, &fs) != nil || fs.Type != unix.TMPFS_MAGIC {
+		return "", fail(4, "frame destination must be tmpfs")
 	}
 	path := filepath.Join(dir, fmt.Sprintf("f%06d.png", seq))
 	if e := writeRAMPNG(path, rgb, w, h); e != nil {
 		return "", e
 	}
 	return path, nil
-}
-
-func requireFrameTmpfs(dir string) error {
-	var fs unix.Statfs_t
-	if unix.Statfs(dir, &fs) != nil || fs.Type != unix.TMPFS_MAGIC {
-		return fail(4, "frame destination must be tmpfs")
-	}
-	return nil
 }
 
 // writeRAMPNG encodes RGB24 as PNG next to path and links it into place (0600; an existing

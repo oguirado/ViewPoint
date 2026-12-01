@@ -22,7 +22,7 @@ class OwnedHistoryTests(unittest.TestCase):
             git('config', 'tag.gpgsign', 'false')
             git('commit', '--allow-empty', '-qm', 'accepted legacy import')
             base = git('rev-parse', 'HEAD')
-            git('tag', 'v0.2.6')
+            git('tag', '--no-sign', 'v0.2.6')
             baseline = {'schema': 'viewpoint.laws-baseline.v1',
                         'release_tag': 'v0.2.6', 'release': base,
                         'component_pins': dict.fromkeys(

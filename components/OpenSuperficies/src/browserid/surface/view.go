@@ -44,7 +44,17 @@ func (t Tool) createViewDir(c string) error {
 	if err := os.Mkdir(inner, 0700); err != nil {
 		return fail(4, "view socket directory already exists or unavailable")
 	}
-	if err := os.Chmod(inner, 0777); err != nil {
+	mode := os.FileMode(0777)
+	if vmCapsuleRE.MatchString(c) {
+		if t.directVMPlanPath() != "" {
+			mode = 0700
+		} else {
+			// The wrapper UID needs search and create access inside the bind.
+			// Keep listing private and prevent unlink by another wrapper UID.
+			mode = os.ModeSticky | 0733
+		}
+	}
+	if err := os.Chmod(inner, mode); err != nil {
 		return fail(4, "view socket directory permissions unavailable")
 	}
 	return nil
@@ -211,7 +221,13 @@ func (t Tool) restoreView(c string) error {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
-	_, err := t.R.Run(ctx, []string{"docker", "exec", "-u", "10001:10001", c, "timeout", "--signal=TERM", "--kill-after=1s", "15s", "/usr/local/bin/identity-entrypoint.sh", "xpra-stop"}, nil)
+	a := []string{"docker", "exec", "-u", "10001:10001", c, "timeout", "--signal=TERM", "--kill-after=1s", "15s", "/usr/local/bin/identity-entrypoint.sh", "xpra-stop"}
+	wctx, wcancel, argv, ae := t.translateDirectVMExec(ctx, c, a)
+	if ae != nil {
+		return fail(6, "readonly restore and viewer stop failed")
+	}
+	defer wcancel()
+	_, err := t.R.Run(wctx, argv, nil)
 	if err != nil {
 		return fail(6, "readonly restore and viewer stop failed")
 	}

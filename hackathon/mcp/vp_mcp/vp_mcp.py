@@ -44,9 +44,9 @@ SERVER_NAME = "viewpoint-agent"
 SERVER_VERSION = "0.2.0"
 PROTOCOL_VERSION = "2024-11-05"
 HEADLESS_TOOL = "vp_headless_call"
-HEADLESS_REGISTRY = "0d22e8f21b317e6b83e762694702f4c4265dd7da064ffa4284704d3daf69cd21"
+HEADLESS_REGISTRY = "2cd33c38aee704f079c00b947d0c426b17e2620aa51b59c14a79296ac21d65da"
 HEADLESS_MANIFEST = "components/vp-direct/expose/mcp/registration_manifest.json"
-HEADLESS_MANIFEST_SHA256 = "2ad3695e724ab1d3432160fce6c135cf864ea0d3d2688b436b8b596ff3538b95"
+HEADLESS_MANIFEST_SHA256 = "fe2529f803edd8b1da964a3b2408fe7cec8370cbb7438778e5b5c038f169988e"
 
 # Subprocess timeouts (seconds).
 TIMEOUT_SRF = 10.0  # read-only ax only
@@ -264,7 +264,7 @@ def validate_session(data):
         if not os.path.isdir(repo):
             raise ValueError("repo: directory does not exist")
         headless = {"repo": repo, "attach_env": attach_env, "capsules": []}
-        if read_attach_env(headless).get("MV_HEADLESS_ONLY") != "1":
+        if read_attach_env(headless).get("MV_HEADLESS_ONLY") != "1" and not read_attach_env(headless).get("MV_DESK_OWNER_CONFIG"):
             raise ValueError("capsules: an empty list requires a headless-only registration")
         return headless
     for key in ("env_launcher", "srf_bin", "state_dir", "repo", "xdg_state",
@@ -520,6 +520,11 @@ def default_runner(argv, timeout, cwd=None):
         raise
     return proc.returncode, stdout, stderr
 
+
+CAPSULE_TOOL = "vp_capsule_call"
+DESK_TOOLS = {CAPSULE_TOOL: "capsule", "vp_guest_call": "guest", "vp_capture_call": "capture"}
+TIMEOUT_MVCTL_CAPSULE = 65.0
+MVCTL_CAPSULE_TIMEOUT_MS = 60000
 
 _URL_LIKE_RE = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*://[^\s\"'<>]+")
 
@@ -859,7 +864,12 @@ class ViewpointServer:
             return {"jsonrpc": "2.0", "id": req_id, "result": {}}
         if method == "tools/list":
             registration = self._headless_registration()
-            scoped_tools = [registration[1]] if registration is not None else []
+            desk_reg = self._desk_registration()
+            scoped_tools = []
+            if registration is not None:
+                scoped_tools.append(registration[1])
+            if desk_reg is not None:
+                scoped_tools.extend(desk_reg[1].values())
             capsule_tools = TOOLS if self.capsules else []
             return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": [*capsule_tools, *scoped_tools]}}
         if method == "tools/call":
@@ -875,17 +885,29 @@ class ViewpointServer:
             if arguments is None:
                 arguments = {}
             if not isinstance(arguments, dict):
+                if name in DESK_TOOLS:
+                    doc = self._capsule_r34_doc(-32602, {})
+                    return {"jsonrpc": "2.0", "id": req_id, "result": {
+                        "content": [{"type": "text", "text": compact_json(doc)}],
+                        "isError": True, "_meta": {"viewpoint/r34_refusal": doc},
+                    }}
                 return {
                     "jsonrpc": "2.0",
                     "id": req_id,
                     "error": {"code": -32602, "message": "invalid params: arguments must be an object"},
                 }
-            if name != HEADLESS_TOOL and (not self.capsules or name not in {t["name"] for t in TOOLS}):
+            if name != HEADLESS_TOOL and name not in DESK_TOOLS and (not self.capsules or name not in {t["name"] for t in TOOLS}):
                 return {
                     "jsonrpc": "2.0",
                     "id": req_id,
                     "error": {"code": -32602, "message": f"unknown tool: {name}"},
                 }
+            if name in DESK_TOOLS:
+                text, is_error, meta = self.tool_capsule(arguments, name)
+                res_obj = {"content": [{"type": "text", "text": text}], "isError": is_error}
+                if meta:
+                    res_obj["_meta"] = meta
+                return {"jsonrpc": "2.0", "id": req_id, "result": res_obj}
             text, is_error = self.dispatch_tool(name, arguments)
             return {
                 "jsonrpc": "2.0",
@@ -1019,6 +1041,323 @@ class ViewpointServer:
             return compact_json({"code": "UNCERTAIN_OUTCOME"}), True
         return compact_json(reply), rc != 0
 
+    def _desk_registration(self):
+        try:
+            values = read_attach_env(self.session)
+            owner_cfg = values.get("MV_DESK_OWNER_CONFIG", "")
+            if not owner_cfg or not os.path.isabs(owner_cfg) or not os.path.isfile(owner_cfg):
+                return None
+            ctx = resolve_core_context(self.session, values=values)
+            ctx["desk_owner_config"] = owner_cfg
+            ctx["desk_inside_owner"] = values.get("MV_DESK_INSIDE_OWNER", "")
+            ctx["extra_pythonpath"] = values.get("MV_DESK_EXTRA_PYTHONPATH", "")
+            path = Path(self.session["repo"]) / HEADLESS_MANIFEST
+            with path.open("rb") as source:
+                data = source.read(1_048_577)
+            if sha256(data).hexdigest() != HEADLESS_MANIFEST_SHA256:
+                return None
+            manifest = json.loads(data)
+            if manifest["registry_sha256"] != HEADLESS_REGISTRY:
+                return None
+            tools = {}
+            for entry in manifest["tools"]:
+                if entry["name"] not in DESK_TOOLS:
+                    continue
+                required = list(entry["inputSchema"]["required"])
+                if "session_id" not in required:
+                    required.append("session_id")
+                tools[entry["name"]] = {
+                    **entry,
+                    "inputSchema": {**entry["inputSchema"], "required": required},
+                }
+            if tools.keys() != DESK_TOOLS.keys():
+                return None
+        except (OSError, ValueError, KeyError, TypeError):
+            return None
+        return ctx, tools
+
+    @staticmethod
+    def _read_bounded_private_bytes(path_obj: Path, limit: int = 262_144) -> bytes:
+        import stat
+        fd = os.open(path_obj, os.O_RDONLY | os.O_NOFOLLOW)
+        try:
+            st = os.fstat(fd)
+            if (not stat.S_ISREG(st.st_mode) or st.st_uid != os.getuid()
+                    or (st.st_mode & 0o077) != 0 or st.st_size <= 0 or st.st_size > limit):
+                raise OSError("unsafe or oversized private desk artifact")
+            chunks = []
+            remaining = limit + 1
+            while remaining > 0:
+                chunk = os.read(fd, min(65_536, remaining))
+                if not chunk:
+                    break
+                chunks.append(chunk)
+                remaining -= len(chunk)
+            raw = b"".join(chunks)
+            st_after = os.fstat(fd)
+            if len(raw) > limit or len(raw) != st.st_size or st_after.st_ctime_ns != st.st_ctime_ns:
+                raise OSError("private desk artifact mutated or exceeded bound during read")
+            return raw
+        finally:
+            os.close(fd)
+
+    @staticmethod
+    def _capsule_run_id(arguments):
+        selector = arguments.get("op") if isinstance(arguments, dict) else None
+        req_id = arguments.get("request_id") if isinstance(arguments, dict) else None
+        if selector == "add" and isinstance(req_id, str) and req_id:
+            return sha256(f"qemu-desk-add:{req_id}".encode("utf-8")).hexdigest()[:32], selector
+        if selector in {"stop", "focus", "input", "guest_frame", "role_switch"} and isinstance(arguments, dict):
+            cap_id = str(arguments.get("capsule_id", ""))
+            if cap_id.startswith("desk-") and re.fullmatch(r"[0-9a-f]{32}", cap_id[5:]):
+                return cap_id[5:], selector
+        return None, selector
+
+    @staticmethod
+    def _recovery_argv_targets_run(argv, run_id):
+        """Validate the driver command and its binding to the original run."""
+        driver = Path(__file__).resolve().parents[3] / "daemon-adapter" / "tools" / "b5_desk_driver.py"
+        if (not isinstance(run_id, str) or not re.fullmatch(r"[0-9a-f]{32}", run_id)
+                or not isinstance(argv, list) or len(argv) < 8
+                or not all(isinstance(item, str) and item and "\0" not in item for item in argv)
+                or not os.path.isabs(argv[0]) or os.path.realpath(argv[0]) != os.path.realpath(sys.executable)
+                or argv[1] != "-B" or argv[2] != str(driver)):
+            return False
+
+        options = {}
+        mode = None
+        index = 3
+        while index < len(argv):
+            token = argv[index]
+            index += 1
+            if token in ("--open", "--stop", "--replay"):
+                if mode is not None:
+                    return False
+                mode = token
+                continue
+            if (token not in ("--config", "--run-id", "--live-lines", "--desk-transaction", "--replaces-run")
+                    or token in options or index == len(argv) or argv[index].startswith("--")):
+                return False
+            options[token] = argv[index]
+            index += 1
+
+        if (mode is None or options.get("--run-id") != run_id or not os.path.isabs(options.get("--config", ""))
+                or ("--live-lines" in options and not os.path.isabs(options["--live-lines"]))):
+            return False
+        if "--desk-transaction" in options and (mode != "--replay" or not re.fullmatch(r"[0-9a-f]{32}", options["--desk-transaction"])):
+            return False
+        replacement = options.get("--replaces-run")
+        return replacement is None or (
+            mode == "--open" and replacement != run_id and re.fullmatch(r"[0-9a-f]{32}", replacement) is not None
+        )
+
+
+    @staticmethod
+    def _is_valid_r34_doc(doc, expected_run=None) -> bool:
+        if (not isinstance(doc, dict)
+                or doc.get("outcome") != "refused"
+                or not isinstance(doc.get("code"), str) or not doc["code"]
+                or not isinstance(doc.get("reason"), str) or not doc["reason"]
+                or "retry_after" not in doc
+                or not (doc["retry_after"] is None or (type(doc["retry_after"]) is int and doc["retry_after"] >= 0))
+                or "retry_on" not in doc
+                or not (doc["retry_on"] is None or (isinstance(doc["retry_on"], str) and bool(doc["retry_on"])))):
+            return False
+        nc = doc.get("next_command")
+        if (not isinstance(nc, dict)
+                or not isinstance(nc.get("argv"), list) or not nc["argv"]
+                or not all(isinstance(tok, str) and bool(tok) for tok in nc["argv"])
+                or not isinstance(nc.get("scope"), str) or not nc["scope"]):
+            return False
+        if expected_run is not None and doc.get("run") != expected_run:
+            return False
+        if expected_run is not None and not ViewpointServer._recovery_argv_targets_run(nc["argv"], expected_run):
+            return False
+        return True
+
+    def _capsule_r34_doc(self, code, arguments, ctx=None, *, reason=None, retry_after=None, scope=None):
+        run_id, selector = self._capsule_run_id(arguments)
+
+        owner_cfg_path = (ctx or {}).get("desk_owner_config")
+        if not owner_cfg_path:
+            try:
+                owner_cfg_path = read_attach_env(self.session).get("MV_DESK_OWNER_CONFIG", "")
+            except (OSError, ValueError, KeyError, TypeError):
+                owner_cfg_path = ""
+
+        repo_root = Path(self.session.get("repo") or Path(__file__).resolve().parents[3])
+        driver_script = repo_root / "daemon-adapter" / "tools" / "b5_desk_driver.py"
+        default_owner_cfg = str((Path.home() / ".local" / "state" / "viewpoint-main" / "livedrv-B5" / "owner.json").resolve())
+        next_argv = None
+        next_scope = scope or "after_required_evidence"
+
+        if run_id is not None:
+            cfg_resolved = (
+                str(Path(owner_cfg_path).resolve())
+                if (isinstance(owner_cfg_path, str) and os.path.isabs(owner_cfg_path))
+                else default_owner_cfg
+            )
+            rec_mode = "--open" if selector == "add" else "--stop"
+            ll_path = None
+            try:
+                owner_doc = json.loads(self._read_bounded_private_bytes(Path(cfg_resolved), limit=262_144).decode("utf-8"))
+                if isinstance(owner_doc, dict):
+                    ll_path = owner_doc.get("live_lines")
+                    j_root = Path(owner_doc["journal_root"])
+                    att_cand = j_root / f"desk-{run_id}"
+                    if any(
+                        os.path.lexists(att_cand / leaf)
+                        for leaf in ("grant.json", "grant-intent.json", "launch-intent.json", "desk-custody.json", "attempt.json")
+                    ):
+                        rec_mode = "--stop"
+                    if os.path.lexists(att_cand / "attempt.json"):
+                        att_hdr = json.loads(self._read_bounded_private_bytes(att_cand / "attempt.json", limit=65_536).decode("utf-8"))
+                        if isinstance(att_hdr, dict) and isinstance(att_hdr.get("ledger"), dict):
+                            ll_path = att_hdr["ledger"].get("path") or ll_path
+            except (OSError, ValueError, KeyError, TypeError):
+                pass
+            next_argv = [sys.executable, "-B", str(driver_script), "--config", cfg_resolved, "--run-id", run_id, rec_mode]
+            if isinstance(ll_path, str) and os.path.isabs(ll_path):
+                next_argv.extend(["--live-lines", ll_path])
+            if scope is None and retry_after is not None:
+                next_scope = "current_lane"
+
+        if next_argv is None:
+            next_argv = ["python3", "-m", "metaviewer_agents.mvctl", "list", "--limit", "25"]
+
+        code_str = str(code)
+        if code_str == "policy_denied" and selector == "role_switch":
+            reason = "The desk role switch requires operator authority."
+            next_scope = "after_operator_authorizes_retirement"
+        retry_on = "operator_release_and_fresh_frame" if code_str == "CONTROL_REVOKED" else "owner_or_tools_evidence_changed"
+        effective_reason = reason or f"Redacted MCP capsule boundary refusal ({code_str}); inspect desk custody state before retry."
+        return {
+            "outcome": "refused",
+            "code": code_str,
+            "run": run_id,
+            "reason": effective_reason,
+            "retry_after": retry_after,
+            "retry_on": retry_on,
+            "next_command": {
+                "argv": next_argv,
+                "scope": next_scope,
+            },
+        }
+
+    def tool_capsule(self, arguments, tool=CAPSULE_TOOL):
+        registration = self._desk_registration()
+        if registration is None or not arguments.get("session_id"):
+            r34_doc = self._capsule_r34_doc("SCOPE_REQUIRED", arguments)
+            return compact_json(r34_doc), True, {"viewpoint/r34_refusal": r34_doc}
+        ctx, _ = registration
+        if arguments["session_id"] != ctx["session_id"]:
+            r34_doc = self._capsule_r34_doc("SESSION_MISMATCH", arguments, ctx)
+            return compact_json(r34_doc), True, {"viewpoint/r34_refusal": r34_doc}
+        # The MCP lane is always an agent carrier, so desk control is refused on
+        # the verb alone: an optional context key must not decide the policy.
+        if tool == CAPSULE_TOOL and arguments.get("op") == "role_switch":
+            r34_doc = self._capsule_r34_doc("policy_denied", arguments, ctx)
+            return compact_json(r34_doc), True, {"viewpoint/r34_refusal": r34_doc}
+        if {"caller", "agent_instance"} & arguments.keys():
+            r34_doc = self._capsule_r34_doc("OWNER", arguments, ctx)
+            return compact_json(r34_doc), True, {"viewpoint/r34_refusal": r34_doc}
+        if {"socket", "core_instance", "config"} & arguments.keys():
+            r34_doc = self._capsule_r34_doc("ENDPOINT_MISMATCH", arguments, ctx)
+            return compact_json(r34_doc), True, {"viewpoint/r34_refusal": r34_doc}
+        body = {
+            "schema": "vp.control.req/v1",
+            "op": tool,
+            "context": {key: ctx[key] for key in ("session_id", "agent_instance")},
+            "args": {key: value for key, value in arguments.items()
+                     if key not in {"session_id", "request_id", "dry_run"}},
+        }
+        body["context"]["caller"] = "agent"
+        body.update({key: arguments[key] for key in ("request_id", "dry_run") if key in arguments})
+        if "dry_run" not in body:
+            body["dry_run"] = False
+        try:
+            with TemporaryDirectory(prefix="vp-capsule-") as scratch:
+                request_path = Path(scratch) / "request.json"
+                request_path.write_text(json.dumps(body, allow_nan=False), encoding="utf-8")
+                rc, reply, _, stderr = self._run_mvctl(
+                    ctx,
+                    DESK_TOOLS[tool],
+                    ["--json-arg", str(request_path)],
+                    TIMEOUT_MVCTL_CAPSULE,
+                    timeout_ms=MVCTL_CAPSULE_TIMEOUT_MS,
+                )
+        except TimeoutError:
+            selector = arguments.get("op")
+            t_code = "DESK_STOP_TIMEOUT" if selector == "stop" else ("DESK_LAUNCH_TIMEOUT" if selector == "add" else "UNCERTAIN_OUTCOME")
+            r34_doc = self._capsule_r34_doc(
+                t_code,
+                arguments,
+                ctx,
+                reason=f"Redacted MCP capsule {selector or 'call'} timed out waiting for mvctl; verify custody evidence before retry.",
+                retry_after=5,
+                scope="current_lane",
+            )
+            return compact_json(r34_doc), True, {"viewpoint/r34_refusal": r34_doc}
+        except (OSError, ValueError):
+            r34_doc = self._capsule_r34_doc(
+                "UNCERTAIN_OUTCOME",
+                arguments,
+                ctx,
+                reason="Redacted MCP capsule invocation failed to execute or decode mvctl reply; verify custody state before retry.",
+            )
+            return compact_json(r34_doc), True, {"viewpoint/r34_refusal": r34_doc}
+        if reply is None:
+            r34_doc = self._capsule_r34_doc(
+                "UNCERTAIN_OUTCOME",
+                arguments,
+                ctx,
+                reason="Redacted MCP capsule invocation received an empty or non-JSON mvctl reply; verify custody state before retry.",
+            )
+            return compact_json(r34_doc), True, {"viewpoint/r34_refusal": r34_doc}
+        expected_run, _ = self._capsule_run_id(arguments)
+        meta = {}
+        desk_ref = self._decode_mvctl_reply(stderr)
+        if isinstance(desk_ref, dict) and desk_ref.get("schema") == "vp.desk_refusal/v1":
+            meta["viewpoint/desk_refusal"] = desk_ref
+        if (rc == 0
+                and isinstance(reply, dict)
+                and reply.get("schema") == "vp.control.reply/v1"
+                and reply.get("op") == tool
+                and reply.get("ok") is True
+                and reply.get("code") == "OK"
+                and isinstance(reply.get("result"), dict)):
+            return compact_json(reply), False, None
+        if self._is_valid_r34_doc(reply, expected_run=expected_run):
+            meta["viewpoint/r34_refusal"] = reply
+            return compact_json(reply), True, meta
+        if (isinstance(reply, dict)
+                and reply.get("schema") == "vp.control.reply/v1"
+                and reply.get("op") == tool
+                and reply.get("ok") is False
+                and isinstance(reply.get("code"), str) and reply["code"]
+                and isinstance(reply.get("evidence"), list) and reply["evidence"]):
+            ev0 = reply["evidence"][0]
+            ev_path = ev0.get("path") if isinstance(ev0, dict) else None
+            ev_sha = ev0.get("sha256") if isinstance(ev0, dict) else None
+            if isinstance(ev_path, str) and os.path.isabs(ev_path) and isinstance(ev_sha, str):
+                try:
+                    raw_ev = self._read_bounded_private_bytes(Path(ev_path), limit=262_144)
+                    if sha256(raw_ev).hexdigest() == ev_sha:
+                        ev_doc = json.loads(raw_ev.decode("utf-8"))
+                        if self._is_valid_r34_doc(ev_doc, expected_run=expected_run) and ev_doc["code"] == reply["code"]:
+                            meta["viewpoint/r34_refusal"] = ev_doc
+                            return compact_json(reply), True, meta
+                except (OSError, ValueError):
+                    pass
+        fallback_code = (
+            reply["code"]
+            if (isinstance(reply, dict) and reply.get("ok") is False and isinstance(reply.get("code"), str) and reply["code"])
+            else "UNCERTAIN_OUTCOME"
+        )
+        r34_doc = self._capsule_r34_doc(fallback_code, arguments, ctx)
+        meta["viewpoint/r34_refusal"] = r34_doc
+        return compact_json(r34_doc), True, meta
+
     def _mvctl_argv(self, ctx, command, extra, timeout_ms=None):
         repo = self.session["repo"]
         python_path = [f"{repo}/agents", repo]
@@ -1026,6 +1365,19 @@ class ViewpointServer:
             launch = ["/usr/bin/env", "-u", "DISPLAY", "-u", "PYTHONHOME", "MV_HEADLESS_ONLY=1"]
             interpreter = sys.executable
             if os.environ.get("PYTHONPATH"):
+                python_path.append(os.environ["PYTHONPATH"])
+        elif command in DESK_TOOLS.values():
+            python_path = [f"{repo}/agents"]
+            launch = [
+                "/usr/bin/env", "-u", "DISPLAY", "-u", "WAYLAND_DISPLAY", "-u", "PYTHONHOME",
+                f"MV_DESK_OWNER_CONFIG={ctx['desk_owner_config']}",
+            ]
+            if ctx.get("desk_inside_owner") == "1":
+                launch.append("MV_DESK_INSIDE_OWNER=1")
+            interpreter = sys.executable
+            if ctx.get("extra_pythonpath"):
+                python_path = [ctx["extra_pythonpath"], *python_path]
+            elif os.environ.get("PYTHONPATH"):
                 python_path.append(os.environ["PYTHONPATH"])
         else:
             launch = ["/bin/bash", self.session["env_launcher"], "/usr/bin/env"]

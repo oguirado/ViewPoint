@@ -314,6 +314,76 @@ fn role_switch_correlates_daemon_ack_before_exposing_same_surface_authority() {
     });
 }
 #[test]
+fn vm_role_switch_reaches_begin_only_with_a_delivery_fence() {
+    support::run(async {
+        let (temp, server, task, mut daemon, agent, mut ui) = setup().await;
+        let mut vm = surface();
+        vm["kind"] = "vm".into();
+        daemon
+            .send(json!({"schema":"surface_event/v0.2","event":"created","data":{"surface":vm}}))
+            .await;
+        ui.receive().await;
+
+        let takeover = |request_id: String, role: &str| {
+            json!({"schema":"metaviewer.role_switch/v0.3","request_id":request_id,
+                "surface_id":"surface-demo","role":role})
+        };
+        let next_request = |ui: &Peer| format!("{}-{}", ui.nonce_prefix, ui.seq + 1);
+        ui.send(takeover(next_request(&ui), "human")).await;
+        let reply = serde_json::to_value(ui.receive().await.body).unwrap();
+        assert_eq!(reply["code"], "CAPSULE_MODE_UNAVAILABLE");
+        assert!(server.lock().unwrap().authority.state().surfaces["surface-demo"].agent_controlled);
+
+        let root = temp.0.join("state/sessions").join(config().session_id);
+        let path = temp.0.join("delivery.lock");
+        use std::os::unix::fs::OpenOptionsExt;
+        std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .mode(0o600)
+            .open(&path)
+            .unwrap();
+        let lock =
+            super::role_switch::open_desk_delivery_fence(&path, &root, support::uid()).unwrap();
+        server
+            .lock()
+            .unwrap()
+            .authority
+            .bind_delivery_fence(lock, root.clone());
+
+        ui.send(takeover(next_request(&ui), "agent")).await;
+        let reply = serde_json::to_value(ui.receive().await.body).unwrap();
+        assert_eq!(reply["code"], "CAPSULE_MODE_UNAVAILABLE");
+
+        let id = next_request(&ui);
+        let request = takeover(id.clone(), "human");
+        ui.send(request.clone()).await;
+        assert_eq!(
+            serde_json::to_value(daemon.receive().await.body).unwrap(),
+            request
+        );
+        {
+            let server = server.lock().unwrap();
+            let state = server.authority.state();
+            assert_eq!(state.role_switches["surface-demo"].request_id, id);
+            assert!(!state.surfaces["surface-demo"].agent_controlled);
+        }
+        assert!(root.join("delivery-fence-bound").is_file());
+        assert!(!root.join("delivery-fence-pending").exists());
+        let events = std::fs::read_dir(root.join("events")).unwrap();
+        assert!(events.into_iter().any(|entry| {
+            let event: Value =
+                serde_json::from_slice(&std::fs::read(entry.unwrap().path()).unwrap()).unwrap();
+            let input = &event["input"];
+            input["event"] == "BeginRoleSwitch"
+                && input["request_id"] == id
+                && input["fenced"] == true
+        }));
+        close_server(server, task, daemon, agent, ui).await;
+    });
+}
+
+#[test]
 fn expired_publication_does_not_retire_daemon_or_admit_pixels() {
     support::run(async {
         let (_temp, server, task, mut daemon, _agent, mut ui) = setup().await;

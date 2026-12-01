@@ -1,0 +1,1 @@
+- Verify the B5 receiver stages a complete input under backpressure and commits only when its slot, role and both deadlines still authorize it. Refresh the OpenSuperficies vendored tree pin for the new controls.

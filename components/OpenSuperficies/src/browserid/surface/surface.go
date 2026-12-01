@@ -22,6 +22,7 @@ import (
 	"opensuperficies.local/srf/src/browserid/store"
 	"opensuperficies.local/srf/src/browserid/tiling"
 	"opensuperficies.local/srf/src/programsurface"
+	"opensuperficies.local/srf/src/vmsurface/resolvedplan"
 )
 
 const (
@@ -89,8 +90,7 @@ type Tool struct {
 	programRunArgs func(string, string, string, programsurface.Program, []programsurface.Tile, string) []string
 	R              Runner
 	Clock          Clock
-	Root           string // private control state
-	FrameRoot      string // optional protected session frame directory
+	Root           string // private control state; frames always use the fixed RAM sink
 	Store          *store.Store
 	StoreRoot      string
 	Registry       string
@@ -203,28 +203,6 @@ func (t Tool) root() string {
 	}
 	return filepath.Join(RAMRoot, "identity-state")
 }
-func (t Tool) frameRoot() (string, error) {
-	if t.FrameRoot == "" {
-		return RAMRoot, nil
-	}
-	root := t.FrameRoot
-	if !strings.HasPrefix(root, "/dev/shm/") || filepath.Clean(root) != root ||
-		filepath.Base(t.Root) != "native-state" || root != filepath.Join(filepath.Dir(t.Root), "frames") {
-		return "", fail(3, "frame root must belong to the private state session")
-	}
-	resolved, e := filepath.EvalSymlinks(root)
-	if e != nil || resolved != root {
-		return "", fail(4, "private frame root missing or unsafe")
-	}
-	if e := privateDir(root); e != nil {
-		return "", e
-	}
-	if e := requireFrameTmpfs(root); e != nil {
-		return "", e
-	}
-	return root, nil
-}
-
 func (t Tool) ports() error {
 	if t.R == nil || t.Clock == nil || t.Store == nil || t.StoreRoot == "" || t.Registry == "" || t.Launcher == nil {
 		return fail(3, "explicit runner, clock, store, registry and launcher required")
@@ -387,6 +365,9 @@ func atomicJSON(path string, v any) error {
 	}
 	if e != nil {
 		return fail(4, "state write failed")
+	}
+	if err := resolvedplan.SyncDirectoryFn(parent); err != nil {
+		return fail(4, "state directory sync failed")
 	}
 	return nil
 }
@@ -556,10 +537,6 @@ func (t Tool) Start(ctx context.Context, spec StartSpec) (Capsule, error) {
 	if e := ValidateStartSpec(spec); e != nil {
 		return out, e
 	}
-	frameRoot, e := t.frameRoot()
-	if e != nil {
-		return out, e
-	}
 	if e := t.ports(); e != nil {
 		return out, e
 	}
@@ -616,6 +593,7 @@ func (t Tool) Start(ctx context.Context, spec StartSpec) (Capsule, error) {
 	if e := t.netPreflight(spec); e != nil {
 		return out, e
 	}
+	var e error
 	if e = t.Launcher.Available(); e != nil {
 		return out, e
 	}
@@ -630,6 +608,11 @@ func (t Tool) Start(ctx context.Context, spec StartSpec) (Capsule, error) {
 		}
 		if e = t.verifyNetwork(ctx); e != nil {
 			return out, e
+		}
+	}
+	if spec.Capsule == "" && spec.Kind == "vm" {
+		if vmPlan, _, pErr := t.loadDirectVMPlan(); pErr == nil && vmPlan.CapsuleName != "" {
+			spec.Capsule = vmPlan.CapsuleName
 		}
 	}
 	if spec.Capsule == "" {
@@ -667,7 +650,7 @@ func (t Tool) Start(ctx context.Context, spec StartSpec) (Capsule, error) {
 	if (identity.Browser == "program") != (spec.Kind == "program" || spec.Kind == "vm") {
 		return out, fail(4, "identity kind mismatch")
 	}
-	profile, e := t.profile(spec.Identity)
+	profile, e := t.profileForKind(spec.Identity, spec.Kind)
 	if e != nil {
 		return out, e
 	}
@@ -729,18 +712,7 @@ func (t Tool) Start(ctx context.Context, spec StartSpec) (Capsule, error) {
 		}
 	}
 	// Frames of a previous run of this capsule name would collide with the reset sequence.
-	frameRun := filepath.Join(frameRoot, out.Container)
-	if t.FrameRoot != "" {
-		// A stale run directory is private too. Never traverse a link to remove its frames.
-		if _, e = os.Lstat(frameRun); !os.IsNotExist(e) {
-			if e = privateDir(frameRun); e != nil {
-				cleanupRegistry()
-				_ = t.Store.Release(lease)
-				return out, e
-			}
-		}
-	}
-	if e = os.RemoveAll(filepath.Join(frameRun, "frames")); e != nil {
+	if e = os.RemoveAll(filepath.Join(RAMRoot, out.Container, "frames")); e != nil {
 		cleanupRegistry()
 		_ = t.Store.Release(lease)
 		return out, fail(4, "stale RAM frames could not be cleared")
@@ -802,12 +774,28 @@ func (t Tool) Start(ctx context.Context, spec StartSpec) (Capsule, error) {
 	xpraReady := false
 	var reported map[string]string
 	attempts, tail := readinessBudget(spec.Kind)
+	var vmEntryBin, vmReadyLog string
+	if spec.Kind == "vm" {
+		vmPlan, _, pErr := t.loadDirectVMPlan()
+		if pErr != nil {
+			return out, pErr
+		}
+		vmEntryBin = vmPlan.EntryBinary.Path
+		vmReadyLog = vmPlan.ReadyLog
+	}
 	for attempt := 0; attempt < attempts; attempt++ {
-		logs, err := t.R.Run(ctx, []string{"docker", "logs", "--tail", tail, out.Container}, nil)
+		logArgv := []string{"docker", "logs", "--tail", tail, out.Container}
+		if spec.Kind == "vm" {
+			logArgv = []string{vmEntryBin, "logs", "--tail", tail, vmReadyLog}
+		}
+		logs, err := t.R.Run(ctx, logArgv, nil)
 		if err != nil {
 			return out, fail(4, "capsule readiness unavailable")
 		}
 		for _, line := range strings.Split(string(logs), "\n") {
+			if spec.Kind == "vm" && strings.HasPrefix(line, "REFUSED: ") {
+				return out, fail(4, line)
+			}
 			if line == "xpra layer up" {
 				xpraReady = true
 			} else if (spec.Kind == "program" || spec.Kind == "vm") && strings.HasPrefix(line, programsurface.ReadyToken) {
@@ -899,7 +887,12 @@ func (t Tool) Start(ctx context.Context, spec StartSpec) (Capsule, error) {
 func (t Tool) exec(ctx context.Context, c string, args ...string) ([]byte, error) {
 	a := []string{"docker", "exec", "-u", "10001:10001", "-e", "DISPLAY=" + Display, c, "timeout", "--signal=TERM", "--kill-after=1s", "5s"}
 	a = append(a, args...)
-	b, e := t.R.Run(ctx, a, nil)
+	wctx, cancel, argv, ae := t.translateDirectVMExec(ctx, c, a)
+	if ae != nil {
+		return nil, ae
+	}
+	defer cancel()
+	b, e := t.R.Run(wctx, argv, nil)
 	if errors.Is(e, exec.ErrNotFound) {
 		return nil, fail(4, "docker not found on PATH")
 	}
@@ -921,12 +914,24 @@ func (t Tool) Stop(ctx context.Context, c string) error {
 	if e != nil {
 		return e
 	}
+	if vmCapsuleRE.MatchString(c) {
+		if dl, ok := t.Launcher.(DockerLauncher); ok && dl.Root == "" {
+			dl.Root = t.root()
+			t.Launcher = dl
+		}
+	}
 	if e = t.Launcher.Remove(ctx, c); e != nil {
 		return fail(6, "capsule removal indeterminate; lease retained")
 	}
-	b, e := t.R.Run(ctx, []string{"docker", "ps", "-a", "--format", "{{.Names}}", "--filter", "name=^/" + c + "$"}, nil)
-	if e != nil || strings.TrimSpace(string(b)) != "" {
-		return fail(6, "removal unverified; lease retained")
+	if vmCapsuleRE.MatchString(c) {
+		if e = t.verifyDirectVMRemoved(c); e != nil {
+			return e
+		}
+	} else {
+		b, e := t.R.Run(ctx, []string{"docker", "ps", "-a", "--format", "{{.Names}}", "--filter", "name=^/" + c + "$"}, nil)
+		if e != nil || strings.TrimSpace(string(b)) != "" {
+			return fail(6, "removal unverified; lease retained")
+		}
 	}
 	if e = os.RemoveAll(filepath.Dir(filepath.Dir(t.viewSocket(c)))); e != nil {
 		return fail(6, "stopped view cleanup failed")
@@ -1025,21 +1030,34 @@ func (t Tool) vmAdmission() (string, error) {
 var decimalGID = regexp.MustCompile(`^[0-9]+$`)
 var vmEnvironmentMu sync.Mutex
 
-// The frozen RunArgs API consumes SRF_KVM_GID from the process environment.
-// Serialize the short scoped override and restore the caller's environment.
+// The frozen RunArgs API consumes SRF_KVM_GID and SRF_VM_RESOLVED_PLAN from the process
+// environment. Serialize the short scoped override and restore the caller's environment.
 func (t Tool) vmProgramArgs(gid, c, profile, view string, p programsurface.Program, tiles []programsurface.Tile, proxy string) []string {
 	vmEnvironmentMu.Lock()
 	defer vmEnvironmentMu.Unlock()
 	previous, exists := os.LookupEnv("SRF_KVM_GID")
+	prevPlan, planExists := os.LookupEnv("SRF_VM_RESOLVED_PLAN")
 	// Temporary until programsurface.RunArgs takes the gid explicitly (frozen API; planned).
 	if os.Setenv("SRF_KVM_GID", gid) != nil {
 		return nil
+	}
+	if !planExists {
+		if cand := t.directVMPlanPath(); cand != "" {
+			if os.Setenv("SRF_VM_RESOLVED_PLAN", cand) != nil {
+				return nil
+			}
+		}
 	}
 	defer func() {
 		if exists {
 			_ = os.Setenv("SRF_KVM_GID", previous)
 		} else {
 			_ = os.Unsetenv("SRF_KVM_GID")
+		}
+		if planExists {
+			_ = os.Setenv("SRF_VM_RESOLVED_PLAN", prevPlan)
+		} else {
+			_ = os.Unsetenv("SRF_VM_RESOLVED_PLAN")
 		}
 	}()
 	return t.programArgs(c, profile, view, p, tiles, proxy)

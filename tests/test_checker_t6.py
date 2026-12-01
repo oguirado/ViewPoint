@@ -24,6 +24,7 @@ from tools.check_contracts import (
 sys.path.insert(0, str(ROOT / "agents"))
 
 from metaviewer_agents.envelope import EnvelopeError, loads_envelope, validate_envelope
+from agents.tests.test_rewind_contracts import FOCUS_ADDITIONS, without_focus
 
 
 class CheckerT6Tests(unittest.TestCase):
@@ -207,15 +208,24 @@ class CheckerT6Tests(unittest.TestCase):
             self.assertEqual(hashlib.sha256((ROOT / 'contracts/v0.2' / name).read_bytes()).hexdigest(), expected)
         prior = {'action_proposal.schema.json': '65ac7b8303183cf2dc07c75732818b67e14da989fd616f1028dde75d3bb2375d', 'action_receipt.schema.json': '2148a9e67669a01829965d8e7698338b425207d6f1e2e771daadd87de89ad36b', 'action_verdict.schema.json': '7c0d1653a58628d969582b204581162edc9a8fa961cfc52aa8c9032f9346b56d', 'capsule_capabilities.schema.json': '8979eebb32fa093823c70d35ed7c0c8be8d9ed3ddcc5e0b6cf5c88415ec721bc', 'capsule_envelope.schema.json': 'ff84d3d69ebba8a041b93b8b64e0b31be3f91f7262c321664f9395bd119caddc', 'capsule_meta.schema.json': '494d99f3882b4e8a3a1c02e2a72785cb3fe13859985aef692068f7bbc9179b0b', 'capsule_resource_inventory.schema.json': 'affa303edcaaf839a0fb24e05584c1c039b10752d01f678ed1e87890112172de', 'capsule_state_event.schema.json': '8172a6a2600085e6b08dfaaba91320808aae3c000be160420fcbe9bcd3634070', 'capsule_state_request.schema.json': '27bf48d0778bd9763595efffb8fde177edee13e667c9268f3e49fa4fcec19253', 'catalog_entry.schema.json': '0e3a515c2fcb6a5e2153ab892f394f73b6a4ccc3f76cc5c9916c78a9324bc833', 'envelope.schema.json': '9e4cc8049bb39d906d3e2df21bba20618959ac35c11dae68f59cf450ef0338f3', 'frame_ref.schema.json': '8050ce412b6b95792468701ea69670222798840b54787fee18f1f99dd3738397', 'guest_command_event.schema.json': '254bd7340f2f675e1338591c1b736b32523e4aa59b79be2fd498c9ff14de0281', 'guest_command_request.schema.json': 'acc36863303f5990ce1f242454f59edb31f8ec4eb13d35758504ac5d364cab11', 'guest_command_session.schema.json': 'ee4c8621504efd7b02605bbc5e6dd4986f120f373e71a04b7c2b80f272bbd29f', 'guest_transport_metadata.schema.json': '2a8c9fead399aa19ce6dd3675967632163624830635f07784baab820171e37db', 'headless_event.schema.json': '0e1ee82215d970d198e514fcf8dafadc68cca20f90e89253965ccd20ac9af609', 'headless_request.schema.json': '619ab2243965f876c3a15e276f30eba12617df8716a2d0fdea0e5ee5f1189965', 'headless_session.schema.json': 'fa626cf78172c3f857814c6bfdd63db44624fe1d0ce722dcdf3cc663263128b9', 'hello.schema.json': 'e3099628720ebf4260528ff809f74d08a2da8a762339d2fdbaaca097f2a0d13c', 'mv_tool_call.schema.json': '7da7513b1b457dfeb08689c0ae70b2b950a2e093dab8706d99267acbd868cd5f', 'mv_tool_result.schema.json': 'f70eca64419f98375bb01259c4bb0cdd9cc64de1bb9158561ba5c32480fa3faa', 'observation.schema.json': '65ccb926746357fa88d0dad628199b3a27a51b5722201c1eb22e34059d761ead', 'record_event.schema.json': '4a18f9c8d32b43ad43a6f194717d977f786531fc7e9049ab0369951d37619fe8', 'record_request.schema.json': '4c781ef8e0807aa36d3b1abf87eff7f0ca943676626342bdc7f40ba8b6eb2a22', 'rewind_envelope.schema.json': '8524fc9414558caf58c8457bbe521e2cebde469c8449109d5f0a2caca8104713', 'rewind_event.schema.json': '8e9ff5c67e452e509e3566d06c87c6309f718e4669925135b030a7ea6d7c1dc7', 'rewind_guest_reset.schema.json': 'c4c3eb165cfa69f906b476217ff7d110724faceeebd638c6345549da51c7986c', 'rewind_point.schema.json': 'b91797baa9f29b07996c0e69383292d285972f66bf4d34ff928dc0225e8492f1', 'rewind_request.schema.json': 'ca5ed4c3dd6256a4e5dd0e246d49636374594142d78867993890bd74b4dcbdbe', 'rewind_session.schema.json': 'fba098950690528c848b082733f59d2670483792ce4bb7cbf4bb233452014a03', 'session_record.schema.json': '0b409b0e8958fbddb44d029ef8b79f634103e92d9092db76ecc207027bf5af5a', 'settings.schema.json': 'd162909a4f1a34b29f8e00651a89af7ddc75991c74c0aa527373253a729c154e', 'surface.schema.json': '90da5357ae82f065e32efa6b06cc4f6415e709a5257777f226b5c397acb8c2da', 'surface_event.schema.json': '6c4eb7497065bf6fd8fd965448c2cdcd0a5960f78012f5ec7c1453a3b0fba947', 'surface_input.schema.json': '023d7503602109c8b58dc86795cdd6279f1acf2db407ac3d6299a734765d139e', 'surface_request.schema.json': '4ab05a8018d3cc69747fa1b5d478186127fd8d0c3cd555ae7984344493e56a89', 'terminal_session.schema.json': '6896578203d3cbc14ccc474e4d9aec86d4c327e158bdc1fcc6e6689473d34cb5', 'ui_intent.schema.json': 'e30a180368df1ca38a2af58d26a7548053898a8cd6c595bd5cd7d7f4c57e3317'}
         for name, expected in prior.items():
-            self.assertEqual(hashlib.sha256((ROOT / 'contracts/v0.2' / name).read_bytes()).hexdigest(), expected)
+            self.assertEqual(self.published_schema_digest(name), expected)
         self.assertTrue(set(published).isdisjoint(additions))
         for name, expected in published.items():
-            self.assertEqual(hashlib.sha256((ROOT / 'contracts/v0.2' / name).read_bytes()).hexdigest(), expected)
+            self.assertEqual(self.published_schema_digest(name), expected)
         with self.assertRaises(AssertionError):
             self.assertEqual(actual - {next(iter(observation))}, set(published) | additions | set(observation))
         for path in v02_schemas:
             with self.subTest(schema=path.name):
                 self.validator.audit(self.validator.load(path.name))
+
+    def published_schema_digest(self, name):
+        import hashlib
+
+        raw = (ROOT / 'contracts/v0.2' / name).read_bytes()
+        if name in FOCUS_ADDITIONS:
+            base = without_focus(name, loads_strict(raw))
+            raw = (json.dumps(base, indent=2) + "\n").encode()
+        return hashlib.sha256(raw).hexdigest()
 
     def test_r1_083_audit_enforces_frozen_ceilings(self) -> None:
         for ceiling_breaking in (

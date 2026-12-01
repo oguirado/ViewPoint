@@ -39,9 +39,64 @@ func TestArgsRootIsLastVirtioBlockDevice(t *testing.T) {
 }
 
 func TestArgsReject(t *testing.T) {
-	for _, c := range []Config{{}, {CPUs: 6, MemoryMiB: 6144, RuntimeDir: "/run/newton-tenant", Profile: "/profile/disk.ext4"}, {CPUs: 4, MemoryMiB: 7169, RuntimeDir: "/run/newton-tenant", Profile: "/profile/disk.ext4"}, {CPUs: 4, MemoryMiB: 6144, RuntimeDir: "/tmp,bad", Profile: "/profile/disk.ext4"}} {
+	for _, c := range []Config{
+		{},
+		{CPUs: 6, MemoryMiB: 6144, RuntimeDir: "/run/newton-tenant", Profile: "/profile/disk.ext4"},
+		{CPUs: 4, MemoryMiB: 7169, RuntimeDir: "/run/newton-tenant", Profile: "/profile/disk.ext4"},
+		{CPUs: 4, MemoryMiB: 6144, RuntimeDir: "/var/run/srf,bad", Profile: "/profile/disk.ext4"},
+		{CPUs: 4, MemoryMiB: 6144, RuntimeDir: "/run/newton-tenant", Profile: "/profile/disk.qcow2", ProfileFormat: "vmdk"},
+		{CPUs: 4, MemoryMiB: 6144, RuntimeDir: "/run/newton-tenant", Profile: "/profile/disk.qcow2", GuestDir: "/bad,dir"},
+		{CPUs: 4, MemoryMiB: 6144, RuntimeDir: "/run/newton-tenant", Profile: "/profile/disk.qcow2", DataDir: "/bad/../dir"},
+	} {
 		if _, err := Args(c); err == nil {
 			t.Fatalf("accepted %+v", c)
+		}
+	}
+}
+
+func TestArgsDirectClosureAndQCOW2(t *testing.T) {
+	cfg := Config{
+		CPUs:          4,
+		MemoryMiB:     6144,
+		RuntimeDir:    "/var/run/srf/rt-1",
+		Profile:       "/var/run/srf/rt-1/private.qcow2",
+		GuestDir:      "/opt/closure/guest",
+		ProfileFormat: "qcow2",
+		DataDir:       "/opt/closure/qemu/share/qemu",
+	}
+	got, err := Args(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	joined := strings.Join(got, " ")
+	for _, want := range []string{
+		"-machine virt-8.2,accel=kvm,gic-version=host -cpu host,pmu=off",
+		"-L /opt/closure/qemu/share/qemu",
+		"-kernel /opt/closure/guest/Image",
+		"-drive file=/var/run/srf/rt-1/private.qcow2,if=none,format=qcow2,id=profile",
+		"-drive file=/opt/closure/guest/root.raw,if=none,format=raw,readonly=on,id=root",
+		"virtio-blk-device",
+		"virtio-serial-device",
+	} {
+		if !strings.Contains(joined, want) {
+			t.Fatalf("missing %q in %q", want, got)
+		}
+	}
+	fdGot, err := BoundFDArgs(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fdJoined := strings.Join(fdGot, " ")
+	for _, want := range []string{
+		"-kernel /proc/self/fd/5",
+		"-add-fd fd=6,set=1,opaque=/var/run/srf/rt-1/private.qcow2",
+		"-add-fd fd=7,set=1,opaque=/var/run/srf/rt-1/private.qcow2",
+		"-drive file=/dev/fdset/1,if=none,format=qcow2,id=profile",
+		"-add-fd fd=8,set=2,opaque=/opt/closure/guest/root.raw",
+		"-drive file=/dev/fdset/2,if=none,format=raw,readonly=on,id=root",
+	} {
+		if !strings.Contains(fdJoined, want) {
+			t.Fatalf("missing %q in %q", want, fdGot)
 		}
 	}
 }

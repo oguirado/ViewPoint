@@ -26,12 +26,12 @@
 //! [TARGET, unit decision] HumanInput admits UI surface_request/v0.2 op="input"
 //! (click/key/type/scroll) only when the surface is live, not agent_controlled,
 //! free of lease/draining conflicts, within frame/delta bounds, and with budget.
+use crate::wire::Optional;
 use crate::wire::payload::{
     ActionProposal, ActionProposalAction, ActionProposalExpectation, CapsuleStateEvent,
     CapsuleStateEventSchema, CapsuleStateOp, CapsuleStatePhase, CapsuleStateRequest,
 };
-use crate::wire::Optional;
-use crate::{decode_envelope, Command, Component, Endpoint, Envelope, Refusal};
+use crate::{Command, Component, Endpoint, Envelope, Refusal, decode_envelope};
 use serde::{Deserialize, Serialize};
 #[cfg(test)]
 mod role_switch_tests;
@@ -249,6 +249,8 @@ pub enum Input {
         request_id: String,
         surface_id: String,
         human: bool,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        fenced: bool,
     },
     FinishRoleSwitch {
         request_id: String,
@@ -849,7 +851,9 @@ impl CoreState {
                         out.reason = Some(Refusal::LockedByOther);
                     } else if matches!(
                         p.action,
-                        ActionProposalAction::Case4(_) | ActionProposalAction::Case5(_)
+                        ActionProposalAction::Case4(_)
+                            | ActionProposalAction::Case5(_)
+                            | ActionProposalAction::Case6(_)
                     ) {
                         out.reason = Some(Refusal::Policy);
                     } else if let ActionProposalAction::Case1(a) = &p.action {
@@ -1194,6 +1198,7 @@ impl CoreState {
                 request_id,
                 surface_id,
                 human,
+                fenced,
             } => {
                 if sender.component != crate::wire::Component::Ui
                     || request_id.is_empty()
@@ -1203,13 +1208,13 @@ impl CoreState {
                         .role_switches
                         .values()
                         .any(|p| p.request_id == *request_id)
-                    || self.pending.values().any(|p| {
-                        p.request
-                            .proposal()
-                            .is_ok_and(|q| q.surface_id == *surface_id)
-                    })
-                    || self.draining.values().any(|sid| sid == surface_id)
-                    || self.leases.contains_key(surface_id)
+                    || ((!*fenced || !*human)
+                        && (self.pending.values().any(|p| {
+                            p.request
+                                .proposal()
+                                .is_ok_and(|q| q.surface_id == *surface_id)
+                        }) || self.draining.values().any(|sid| sid == surface_id)
+                            || self.leases.contains_key(surface_id)))
                 {
                     out.reason = Some(Refusal::Policy);
                 } else if let Some(s) = self.surfaces.get_mut(surface_id).filter(|s| s.live) {
@@ -1225,6 +1230,10 @@ impl CoreState {
                     // No grant can precede the daemon's correlated acknowledgement.
                     s.agent_controlled = false;
                     s.refresh_after = Some(next);
+                    if *fenced && *human {
+                        out.cancelled = self.cancel_surface(surface_id);
+                        out.cancellation_reason = Some(Refusal::SurfaceNotAgentControlled);
+                    }
                 } else {
                     out.reason = Some(Refusal::Policy);
                 }
@@ -1459,21 +1468,55 @@ fn validate_frame(f: &Frame) -> Result<(), AdmissionError> {
 pub struct Authority {
     state: CoreState,
     journal: crate::journal::Journal,
+    delivery_fence: Option<DeliveryFence>,
 }
+
+struct DeliveryFence {
+    lock: std::fs::File,
+    session_dir: std::path::PathBuf,
+}
+
+struct DeliveryGuard<'a>(&'a std::fs::File);
+
+impl Drop for DeliveryGuard<'_> {
+    fn drop(&mut self) {
+        let _ = self.0.unlock();
+    }
+}
+
 impl Authority {
     pub fn create(
         state_dir: &std::path::Path,
         state: CoreState,
     ) -> Result<Self, crate::journal::JournalError> {
         let journal = crate::journal::Journal::create(state_dir, &state)?;
-        Ok(Self { state, journal })
+        Ok(Self {
+            state,
+            journal,
+            delivery_fence: None,
+        })
     }
     pub fn recover(
         path: &std::path::Path,
         root: &std::path::Path,
     ) -> Result<Self, crate::journal::JournalError> {
         let (journal, state) = crate::journal::Journal::recover(path, root)?;
-        Ok(Self { state, journal })
+        Ok(Self {
+            state,
+            journal,
+            delivery_fence: None,
+        })
+    }
+    pub(crate) fn bind_delivery_fence(
+        &mut self,
+        lock: std::fs::File,
+        session_dir: std::path::PathBuf,
+    ) {
+        self.delivery_fence = Some(DeliveryFence { lock, session_dir });
+    }
+
+    pub(crate) fn has_delivery_fence(&self) -> bool {
+        self.delivery_fence.is_some()
     }
     pub fn state(&self) -> &CoreState {
         &self.state
@@ -1530,12 +1573,45 @@ impl Authority {
         input: Input,
         witnesses: Vec<crate::journal::Witness>,
     ) -> Result<Outcome, crate::journal::JournalError> {
+        use crate::journal::JournalError;
+
+        // The guest relay reads the same journal while holding the slot's flock.
+        // Frame records preserve input authority, so their background sync does
+        // not need to hold this fence.
+        let fence = self
+            .delivery_fence
+            .as_ref()
+            .filter(|_| !matches!(input, Input::Frame { .. }));
+        let _guard = if let Some(fence) = fence {
+            fence.lock.lock().map_err(|_| JournalError::Io)?;
+            Some(DeliveryGuard(&fence.lock))
+        } else {
+            None
+        };
         let mut next = self.state.clone();
-        let out = next
-            .apply(&input)
-            .map_err(|_| crate::journal::JournalError::Invalid)?;
+        let out = next.apply(&input).map_err(|_| JournalError::Invalid)?;
+        let pending_switch = fence
+            .filter(|_| out.reason.is_none() && matches!(input, Input::BeginRoleSwitch { .. }));
+        if let Some(fence) = pending_switch {
+            use std::os::unix::fs::OpenOptionsExt;
+            // Until the switch is durable in the journal, even recovery from a
+            // torn append must preserve the no-input state.
+            std::fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .mode(0o600)
+                .open(fence.session_dir.join("delivery-fence-pending"))
+                .and_then(|file| file.sync_all())
+                .and_then(|()| std::fs::File::open(&fence.session_dir)?.sync_all())
+                .map_err(|_| JournalError::Io)?;
+        }
         self.journal.append(&input, &out, &next, witnesses)?;
         self.state = next;
+        if let Some(fence) = pending_switch {
+            std::fs::remove_file(fence.session_dir.join("delivery-fence-pending"))
+                .and_then(|()| std::fs::File::open(&fence.session_dir)?.sync_all())
+                .map_err(|_| JournalError::Io)?;
+        }
         Ok(out)
     }
 }
