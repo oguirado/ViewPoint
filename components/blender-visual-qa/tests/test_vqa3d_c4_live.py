@@ -13,7 +13,7 @@ from vqa3d.adapters.blender_live import BlenderLiveAdapter
 
 
 def run():
-    logs=Path(os.environ.get('VQA3D_CAMPAIGN_LIVE', str(Path(__file__).resolve().parents[1]/'build'/'live')))
+    logs=Path('/home/OPERATOR/Documentos/publish/vqa3d-campaign/live')
     component=Path(__file__).resolve().parents[1]
     processes=[]
     with tempfile.TemporaryDirectory(prefix='vqa3d-c4-gui-') as tmp:
