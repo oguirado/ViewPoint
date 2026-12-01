@@ -53,10 +53,6 @@ class Fixture(unittest.TestCase):
 class TestB0Gates(Fixture):
     def test_migration_bijection_and_copy_negative_controls(self):
         baseline = json.loads((ROOT/'tools/MIGRATION_SOURCE.json').read_text())
-        try:
-            gates._resolve_repo(baseline['repo'])
-        except FileNotFoundError as exc:
-            self.skipTest(str(exc))
         names = gates.git(baseline['repo'],'ls-tree','-r','--name-only',baseline['commit']).decode().splitlines()
         selected = 'visual_qa/schemas/oracle-result.schema.json'
         content = gates.git(baseline['repo'],'show',baseline['commit']+':'+selected)
@@ -93,6 +89,7 @@ class TestB0Gates(Fixture):
     def test_pin_nominal_and_wrong_version(self):
         shutil.copytree(ROOT / 'tools', self.root / 'tools')
         cfg = json.loads((ROOT / 'config/vision.json').read_text())
+        cfg['engine_path'] = str(ROOT / cfg['engine_path'])
         self.put('config/vision.json', json.dumps(cfg))
         self.assertEqual(self.tool_gate('g_pin')[0], 0)
         cfg['pin']['version'] = '1.0.9'
@@ -173,7 +170,7 @@ class TestB0Gates(Fixture):
             if query == 'FRAME_CAP':
                 # threshold owner BDRIVE projects to the journal anchor (build_router_catalogue.OWNER_ANCHOR), not the BINT fallback
                 self.assertEqual(obj['r'][0][1],'blender_visual_qa/drive/journal.py')
-            for _,path,line,*_ in obj['r']:
+            for _,path,line,_ in obj['r']:
                 self.assertTrue((ROOT/path).is_file())
                 self.assertGreater(line,0)
                 self.assertLessEqual(line,len((ROOT/path).read_text().splitlines()))

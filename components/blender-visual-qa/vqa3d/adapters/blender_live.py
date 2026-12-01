@@ -190,8 +190,6 @@ class BlenderLiveAdapter(EnvAdapter):
                     "available": reason is None, "reason": reason, "runtime_version": self.runtime_version,
                     "background": result.get("background"), "camera": result.get("camera"),
                     "frame_seq": result.get("frame_seq"), "depsgraph_seq": result.get("depsgraph_seq"),
-                    "containment": {"owner": "external", "admitted": False,
-                                    "reason": "external_launch_admission_evidence_absent"},
                     "capabilities": dict(self.capabilities)}
             if render:
                 report.update(engines=[], cycles_devices={}, denoisers=[], view_transforms=[], looks={},
