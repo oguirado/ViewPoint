@@ -1,0 +1,127 @@
+{
+  "unit": "DIFF_RECEIVER_JOURNAL_CLI_B29",
+  "base_commit": {
+    "revision": "80248042b",
+    "provenance": "[MEASURED]"
+  },
+  "scope": {
+    "origin": "private_fixture",
+    "profile": "offline_fixture",
+    "visibility": "private",
+    "promotion": false,
+    "live_admission": "AUSENTE",
+    "withheld_branch": {
+      "status": "AUSENTE",
+      "acceptance": "OPEN"
+    }
+  },
+  "inputs": {
+    "brief": {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/u/DIFF_RECEIVER_JOURNAL_CLI_B29/BRIEF.md",
+      "sha256": "81bf50ecdf0513e505aa0a5dd2a670f8f9443d50e52148e5813d8ff58636a7b0",
+      "provenance": "[MEASURED]"
+    },
+    "strategy": {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/u/DIFF_RECEIVER_JOURNAL_CLI_B29/OVERNIGHT_STRATEGY_REA.md",
+      "sha256": "e7bbdb102d52c2e321d524a555a112ec94ef08121fe803498a9c1fcd436384bd",
+      "provenance": "[MEASURED]"
+    },
+    "architecture": {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md",
+      "sha256": "5c6fdececa5dfbd4c874c59b1155e796a057d14c241fec4693f8f768fc2baef7",
+      "provenance": "[MEASURED]"
+    },
+    "architecture_amendment": {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md",
+      "sha256": "925ccde82a3a5714d9a657bcdd5797d519497de40a8a1aba0b29fa20a7746f2a",
+      "provenance": "[MEASURED]"
+    }
+  },
+  "plan_row": "AUSENTE",
+  "historical_parent_result": {
+    "unit": "DIFF_DELIVERED_ARCHIVE_REPLAY_B28",
+    "path": "components/video-rea/factory/re_factory/live_observe/fixture_diff/UNIT_RESULT.json",
+    "member": "historical_parent_result",
+    "canonical_sha256": "7f2ed9e7a7e6c455b34b5accea3373a3c8d6df1077d6d0fa0ac5299a2b667f3d",
+    "provenance": "[MEASURED]"
+  },
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u B2_BUNDLE -u B3_BUNDLE bash components/video-rea/factory/re_factory/live_observe/fixture_diff/run_scoped.sh && systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u B2_BUNDLE -u B3_BUNDLE PYTHONPATH=components/video-rea/factory:components/video-rea python3 -B -m unittest -v re_factory.live_observe.fixture_diff.test_stage_replay",
+  "oracles": {
+    "relocated_clean_replay": {
+      "status": "OK",
+      "rc": 0,
+      "first_difference": null,
+      "withheld_journal": "OK",
+      "stdout": "JSON",
+      "stderr": "",
+      "assigned": 8,
+      "observed": 8,
+      "cancelled": 0,
+      "gap": 0,
+      "initial": "observed",
+      "occurrences_observed": 9,
+      "terminal": {
+        "returncode": 0,
+        "reaped": true,
+        "group_gone": true,
+        "stream_stop": "eof"
+      },
+      "bundle_byte_identical": true,
+      "scratch_removed": true,
+      "provenance": "[MEASURED]"
+    },
+    "scoped_tests": {
+      "test_fixture_diff": {
+        "passed": 38,
+        "skipped": 1
+      },
+      "test_stage_replay": {
+        "passed": 39,
+        "skipped": 0
+      },
+      "rc": 0,
+      "provenance": "[MEASURED]"
+    }
+  },
+  "negatives": {
+    "owned_mutant_replay": {
+      "status": "INCOMPLETE",
+      "rc": 3,
+      "stdout": "JSON",
+      "stderr": "",
+      "reason": "unexpected_visible_output",
+      "withheld_journal": "FAIL",
+      "first_difference": {
+        "input_index": 1,
+        "occurrence": 2,
+        "action": "3",
+        "source_visible": "Start",
+        "original_visible": "Details",
+        "reconstruction_visible": "Options"
+      },
+      "bundle_byte_identical": true,
+      "scratch_removed": true,
+      "provenance": "[MEASURED]"
+    },
+    "foreign_plan_pin": {
+      "status": "INCOMPLETE",
+      "rc": 3,
+      "stdout": "",
+      "stderr": "INCOMPLETE: fixture_plan_pin_mismatch\n",
+      "calls": {
+        "verified_runtime": 0,
+        "build_arm": 0,
+        "capture": 0
+      },
+      "bundle_byte_identical": true,
+      "scratch_removed": true,
+      "provenance": "[MEASURED]"
+    },
+    "live": {
+      "status": "LIVE_EXECUTION_PARKED",
+      "admission": "AUSENTE",
+      "rc": 3,
+      "provenance": "[MEASURED]"
+    }
+  }
+}

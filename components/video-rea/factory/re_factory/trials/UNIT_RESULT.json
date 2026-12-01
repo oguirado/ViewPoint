@@ -1,0 +1,112 @@
+{
+  "unit": "TRIAL_REPLAY_PREFIX_K3",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- env -u DISPLAY PYTHONPATH=components/video-rea:/home/OPERATOR/Música/ORQUESTADOR_WAVEMIND_PROYECTOS/campaigns/vp-medicion-0/engine-repo RF_V_PUBLIC_EVIDENCE=/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence python3 -B -m unittest factory.re_factory.trials.test_video_guard",
+  "files": [
+    "components/video-rea/factory/re_factory/trials/video_guard.py",
+    "components/video-rea/factory/re_factory/trials/test_video_guard.py",
+    "components/video-rea/factory/re_factory/trials/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "suite": {
+      "status": "PASS [MEASURED]",
+      "tests": 33,
+      "exit_code": 0,
+      "scope": "run-rd8ccc67e084e4cf7be959ab9628107d0.scope",
+      "invocation_id": "03a178143ca24f49bece9dba78035974"
+    },
+    "clean_report": {
+      "fixture_status": "PASS",
+      "disposition": "OPEN",
+      "prefix": "44/44 [MEASURED]",
+      "promotion": false
+    },
+    "missing_repeated_occurrence": {
+      "fixture_status": "FAIL",
+      "disposition": "QUALITY_REGRESSION",
+      "case_id": "v1-gui-001",
+      "arm": "public",
+      "stratum": "synth_gui.640x360",
+      "case_prefix": "1/5 [MEASURED]",
+      "stratum_prefix": "4/8 [MEASURED]"
+    },
+    "missing_or_invalid_replay": {
+      "fields": [
+        "missing_replay",
+        "invalid_replay"
+      ],
+      "disposition": "QUALITY_REGRESSION",
+      "case_prefix": "0/5 [MEASURED]"
+    },
+    "append_only_replay": {
+      "field": "event_order",
+      "disposition": "QUALITY_REGRESSION",
+      "case_prefix": "5/5 [MEASURED]",
+      "oracle_verified": false
+    },
+    "append_only_observation": {
+      "field": "unexpected_occurrence",
+      "disposition": "QUALITY_REGRESSION",
+      "case_prefix": "4/4 [MEASURED]",
+      "candidate_occurrences": "5 [MEASURED]"
+    },
+    "sparse_pts": {
+      "disposition": "QUALITY_REGRESSION",
+      "case_prefix": "1/4 [MEASURED]",
+      "diagnostic_indices": {
+        "first_observation_divergence": "1 [MEASURED]",
+        "reference": "2 [MEASURED]",
+        "candidate": "3 [MEASURED]"
+      },
+      "first_replay_side": "reference"
+    }
+  },
+  "negatives": {
+    "V2-REPLAY-PREFIX-OVERCREDIT": {
+      "status": "PASS [MEASURED]",
+      "preregistered_case_prefix": "5/5 [MEASURED]",
+      "preregistered_stratum_prefix": "8/8 [MEASURED]",
+      "refused": [
+        "Matching forged case and stratum totals",
+        "Later pinned coordinates with stale ticks or contradictory observed_occurrence",
+        "Late missing_replay or invalid_replay diagnostics"
+      ]
+    },
+    "V2-OBSERVATION-PREFIX-EXCEEDS-CANDIDATE": {
+      "status": "PASS [MEASURED]",
+      "refused": [
+        "Observation prefix beyond the candidate count",
+        "unexpected_occurrence at the append boundary with a candidate count at or below the schedule"
+      ]
+    },
+    "V2-SPARSE-PTS-TEST-ORACLE": {
+      "status": "PASS [MEASURED]",
+      "refused": [
+        "PTS substituted for tick in either replay arm or the observation",
+        "Later replay arm reported as first",
+        "Credit beyond the first observation divergence"
+      ]
+    },
+    "before_fix": {
+      "status": "FAIL [MEASURED]",
+      "regression_tests": 4,
+      "failures": 10,
+      "exit_code": 1,
+      "scope": "run-r0eebff2e806a44a9afdebdebf609cfe6.scope",
+      "invocation_id": "630e4a19e6904c47acdb7e4dbf1726ea"
+    },
+    "live": {
+      "status": "LIVE_EXECUTION_PARKED",
+      "disposition": "OPEN",
+      "promotion": false,
+      "live_gates": "AUSENTE — no inventar",
+      "firecracker_n1_product": "HOLD"
+    }
+  },
+  "notes": [
+    "File paths are relative to /tmp/rfn-TRIAL_REPLAY_PREFIX_K3-fix, detached at 2ef287264 [MEASURED].",
+    "Applied BRIEF.md and all blocking items in REVIEW_TO_FIX.json from /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/u/TRIAL_REPLAY_PREFIX_K3-fix. The dedicated unit row in OVERNIGHT_STRATEGY_REA.md is AUSENTE — no inventar. RF-V and RF-M govern this fixture review.",
+    "Architecture authority is /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+    "review_fixture_trial validates each case against the pinned order before summing its stratum. The earliest validated replay or observation divergence sets the prefix. The sparse-PTS test uses the unmodified producer in components/video-rea/game/qualify/measure.py and components/video-rea/game/qualify/replay_coverage.py.",
+    "The public schedule pin is 804d30018a39ca449539aacc8fe4c974591b88e2567e0105eb29389ffba22d23 and the V1 prediction receipt pin is 023e986dc87a341e3641d714510a8ab3a0cc7e231207d0780da95766836a4d71 [CITED]."
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:rea.loop9.hypotheses:v1",
+  "title": "rea.loop9.hypotheses/v1",
+  "description": "Observable prediction and competing interpretations.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "run_id",
+    "generation",
+    "contract_manifest_sha256",
+    "schema_sha256",
+    "hypothesis_id",
+    "interval_ids",
+    "endpoints",
+    "model",
+    "guard",
+    "alternatives",
+    "evidence",
+    "prediction",
+    "disconfirming_occurrence",
+    "disposition"
+  ],
+  "properties": {
+    "schema": {
+      "const": "rea.loop9.hypotheses/v1"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "contract_manifest_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "schema_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "hypothesis_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "interval_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "endpoints": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/occurrence"
+      },
+      "minItems": 2,
+      "uniqueItems": true
+    },
+    "model": {
+      "$ref": "#/$defs/record"
+    },
+    "guard": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "alternatives": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidence"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "prediction": {
+      "type": "string",
+      "minLength": 1
+    },
+    "disconfirming_occurrence": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/occurrence"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "disposition": {
+      "enum": [
+        "unresolved",
+        "supported",
+        "refuted"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "disposition": {
+            "const": "refuted"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "disconfirming_occurrence": {
+            "$ref": "#/$defs/occurrence"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact",
+        "coordinate"
+      ],
+      "properties": {
+        "artifact": {
+          "$ref": "#/$defs/record"
+        },
+        "coordinate": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "occurrence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stream",
+        "ingest_generation",
+        "decode_ordinal"
+      ],
+      "properties": {
+        "stream": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ingest_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "decode_ordinal": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "sha256",
+        "producer"
+      ],
+      "properties": {
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "producer": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

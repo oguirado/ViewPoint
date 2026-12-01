@@ -1,0 +1,81 @@
+{
+  "unit": "RULE_REPLAY_DISCOVERY_ACCOUNTING_B6",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u RF_V_PUBLIC_EVIDENCE python3 -IB components/video-rea/slot_host/retention_fixture/run.py --workspace /home/OPERATOR/.local/state/rea-retention --discover .",
+  "files": [
+    "components/video-rea/game/qualify/test_replay_coverage.py",
+    "components/video-rea/game/qualify/test_rule_readback.py",
+    "components/video-rea/game/qualify/test_modality_controls.py",
+    "components/video-rea/game/qualify/test_replay_skip_accounting.py",
+    "components/video-rea/game/qualify/UNIT_RESULT.json",
+    "components/video-rea/game/qualify/replay_discovery_before.json",
+    "components/video-rea/game/qualify/replay_discovery_after.json",
+    "components/video-rea/game/qualify/replay_public_bank_report.json"
+  ],
+  "oracles": {
+    "protected_discovery": "PASS. 1091 assigned and started, 994 passed, 97 skipped, zero missing or unexpected IDs, zero errors and zero failures [MEASURED]. Each of the 43 targeted methods starts and records the original RF_V_PUBLIC_EVIDENCE skip reason [MEASURED].",
+    "public_bank": "PASS. The CRITICAL_REFUSAL_TAPE_K3 command with only its module selection replaced ran outside retention and passed all 43 assigned methods with zero skips, errors or failures [MEASURED]. The bank report retains the verified v1prep, S2, S3, V1 receipt and public schedule pins.",
+    "receipt_commands": "PASS. ModalityReceiptTests.test_receipt_command_matches_its_unit_scope compares the complete argv of this unit and independently compares the complete preserved CRITICAL_REFUSAL_TAPE_K3 argv [MEASURED]."
+  },
+  "negatives": {
+    "protected_baseline": "FAIL with TEST_ID_MISMATCH as expected. 1087 assigned, 1045 started, 991 passed, 56 skips, 42 missing IDs, zero unexpected IDs, zero errors and zero unittest failures [MEASURED]. Only the two target classes contributed missing IDs. The same scoped command and resource limits were used for both discovery runs.",
+    "malformed_evidence": "PASS. An explicitly empty setting and a corrupted v1prep RECEIPT.json produce class setup errors in both qualification classes with zero skips [MEASURED].",
+    "missing_start": "PASS. Removing the recorded start for RuleReadbackTests.test_resealed_unknown_guard_and_contradicted_claim_cannot_be_witnessed leaves 44 unittest runs and 44 total outcomes, while reconciliation identifies exactly the omitted ID and fails with TEST_ID_MISMATCH [MEASURED].",
+    "altered_commands": "PASS. Changed test selectors and appended --live arguments are rejected for both receipt commands [MEASURED].",
+    "live_and_heldout": "PASS. Live and held-out refusal tests pass before evidence is opened. LIVE_EXECUTION_PARKED, INCOMPLETE, rc 3, and promotion=false remain in the qualified fixture scope [MEASURED]. Live admission is AUSENTE.",
+    "regression_proof": "PASS. All four added tests reject the pinned HEAD setup [MEASURED]."
+  },
+  "notes": [
+    "BRIEF.md specifies this standalone unit under the RF-V fixture-preparation row of OVERNIGHT_STRATEGY_REA.md. The standalone identifier in that strategy is AUSENTE — no inventar.",
+    "The governing architecture is /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+    "The worktree /tmp/rfn-RULE_REPLAY_DISCOVERY_ACCOUNTING_B6 is detached at 77019886ee6c1ecd9fb95dcccc2729c0b56360a9 [MEASURED]. HEAD contains 33 ReplayCoverageTests methods and 9 RuleReadbackTests methods [MEASURED]. The added replay test binds the shared traces to every case in the independently pinned public schedule, giving 34 replay methods and 9 rule methods [MEASURED].",
+    "prior_receipts preserves HEAD:components/video-rea/game/qualify/UNIT_RESULT.json. The source blob SHA-256 is 2bce3001c67edc8a20e4964de10857aa0b7cbc5919adaf4028d6b811b3bbaf3f [MEASURED].",
+    "The protected reports retain the complete ordered assigned and started IDs, missing and unexpected IDs, skip reasons, and error and failure counts."
+  ],
+  "prior_receipts": {
+    "CRITICAL_REFUSAL_TAPE_K3": {
+      "unit": "CRITICAL_REFUSAL_TAPE_K3",
+      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- env PYTHONPATH=components/video-rea:components/video-rea/game/scene/tests RF_V_PUBLIC_EVIDENCE=/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence python3 -B -m run_public_evidence_tests game.qualify.test_modality_controls game.qualify.test_critical_oracle_readback",
+      "files": [
+        "components/video-rea/game/qualify/modality.py",
+        "components/video-rea/game/qualify/critical_oracle_readback.py",
+        "components/video-rea/game/qualify/test_modality_controls.py",
+        "components/video-rea/game/qualify/test_critical_oracle_readback.py",
+        "components/video-rea/game/qualify/UNIT_RESULT.json"
+      ],
+      "oracles": {
+        "intact_early_refusal": "PASS. For v1-ambig-001/a/joined, independent readback of index 02715274482492f0eee0af63e20dfc2b5ae9672be1e362068fc1fd670b40ef3e [CITED] [MEASURED] gives indexed_verdict=abstain. With all five original occurrences intact and an early reconstruction refusal, D4_REDUCER gives observed=refusal, status=PASS and joined critical credit 2/2 with zero unresolved [MEASURED].",
+        "tests": "PASS. The prescribed systemd scope ran 41 tests with zero skips. The supplemental indexed-occurrence and public-bank suites ran 22 tests with zero skips. git diff --check passed [MEASURED]."
+      },
+      "negatives": {
+        "dropped_actions": "PASS. All five original ticks and the completed terminal survive after removing every assigned Wender action. The rebuilt and independently reopened rea.game.modality_occurrence_index/v1 digest is 3804b76b9695eb57a1de7ba63ec733fde283a08aca6f55e6157656cd7f06c675 [CITED] [MEASURED]. The assigned branch remains in the denominator with observed=AUSENTE, status=INCOMPLETE and a wender_action divergence at tick 0. Joined critical credit is 1/2 with one unresolved [MEASURED].",
+        "shifted_presentation": "PASS. With all assigned Wender actions intact, shifting pts_ticks from 80 to 81 at tick 4 gives observed=AUSENTE, status=INCOMPLETE and a presentation.pts_ticks divergence. The branch remains assigned with joined critical credit 1/2 and one unresolved. The independently reopened index digest is 9b93ff1d2cf42f53d7eb1f2a23065b648816fd9cd77e96a9be6a0754948b8f8c [MEASURED].",
+        "ordered_occurrences": "PASS. The tape verifier accepts intact original replays and rejects reordered or truncated replays in every modality [MEASURED].",
+        "baseline": "Both corrupted journals earned observed=refusal and PASS with the pre-fix production code. The new end-to-end assertions failed on both cases, and the new ordered-tape test failed because the independent verifier was absent [MEASURED].",
+        "live_and_heldout": "PASS. The CLI refuses live and held-out qualification before opening evidence. Live returns LIVE_EXECUTION_PARKED, INCOMPLETE and rc 3. G15, heldout_scoring and medicion_gain are AUSENTE and promotion=false [MEASURED]."
+      },
+      "notes": [
+        "D4-REFUSAL-CREDIT-WITHOUT-ASSIGNED-ACTIONS is fixed within RF-V fixture qualification. The scorer uses the independently rebuilt index from components/video-rea/game/qualify/indexed_occurrence_readback.py and verifies the pinned original against the full assigned tape before awarding refusal credit. Paired first_divergence records the early refusal. original_tape_divergence identifies the original's first failed tape obligation.",
+        "BRIEF.md governs this standalone unit under the RF-V row of OVERNIGHT_STRATEGY_REA.md. The standalone unit is AUSENTE from that strategy text. Architecture inputs are /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+        "The cited finding and witness are in /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/branch-check/GLM_game.md and item_21 of /home/OPERATOR/.local/state/swarm/oneshot-8rhfe5yl/slots/slot_001.json. The worktree /tmp/rfn-CRITICAL_REFUSAL_TAPE_K3 is detached at d4a10acb1 [MEASURED].",
+        "The receipt command test verifies this unit's scoped evidence command and retains the portable suite assertions for the earlier D4_MODALITY_FIRST_DIVERGENCE receipt. The first full test run reached the pre-existing receipt check before the new UNIT_RESULT.json existed. Independent reviewer and live-admission receipts are AUSENTE."
+      ]
+    }
+  },
+  "reports": {
+    "protected_before": {
+      "path": "components/video-rea/game/qualify/replay_discovery_before.json",
+      "sha256": "f543a05bcd6b2ac5f87ee07f3559ae29d6492c757adf69eb1969f6030b090faf",
+      "returncode": 1
+    },
+    "protected_after": {
+      "path": "components/video-rea/game/qualify/replay_discovery_after.json",
+      "sha256": "c2e62a14945de6ff77b188a800360e3dc753d36432df8ffd0204126ab4b443d1",
+      "returncode": 0
+    },
+    "admitted_public_bank": {
+      "path": "components/video-rea/game/qualify/replay_public_bank_report.json",
+      "sha256": "4a74122b69c3e6919a10c59ad5ee299c1941d8b16b45b413351c9449b8801a5c",
+      "returncode": 0
+    }
+  }
+}

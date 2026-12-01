@@ -1,0 +1,53 @@
+{
+  "unit": "L9_RELEASE_EVIDENCE_LEDGER_B35",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- bash -c 'cd components/video-rea && export PYTHONPATH=.:../vision-engine:../wender-agent && python3 -B tests/test_l9_contracts.py -v && python3 -B contracts/loop9/release/test_release.py -v && exec python3 -B factory/re_factory/batch35_reviews/release_ledger/test_release_ledger.py -v'",
+  "files": [
+    "components/video-rea/factory/re_factory/batch35_reviews/release_ledger/UNIT_RESULT.json",
+    "components/video-rea/factory/re_factory/batch35_reviews/release_ledger/ledger.json",
+    "components/video-rea/factory/re_factory/batch35_reviews/release_ledger/ledger_replay.py",
+    "components/video-rea/factory/re_factory/batch35_reviews/release_ledger/historical_decision.py",
+    "components/video-rea/factory/re_factory/batch35_reviews/release_ledger/test_release_ledger.py",
+    "components/video-rea/contracts/loop9/release/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "status": "PASS [MEASURED] for UNIT_RECEIPT_PASS_UNREPRODUCIBLE. At worktree HEAD 5764d9fa863f65e74f1c2e3cb002abf700afafa5 with the fix, verbatim tests_cmd passed 18, 44 and 31 tests, exit 0. Systemd invocation cd517a32d5a345c88fb475acafacadbe. Cgroup memory.high=6442450944, memory.max=8589934592, memory.swap.max=0 bytes.",
+    "revision_resolution": "PASS [MEASURED]. 2942c8c381 resolved to 2942c8c38195329bb04e7fba62670650c7a0651a with verifier SHA-256 afaaa2847b79bab5849d9a77471e1b3da3334cb14f941fc6479a7e51517cb394. a1b75eecad resolved to a1b75eecadd405d49c055542e81d4d8b246c03d4 with verifier SHA-256 2a703779cb59ddfcbba9e4391060397aac8ed17ff2dd76a8d1545599b99668b8.",
+    "one_evidence_set": "PASS [MEASURED]. All six calls share the schema-valid fixture review from gemini-seat, google-gemini, google-gemini-3-pro-pinned and bundle SHA-256 c3e7662238ab62ddc626500882bd1f450a7597e86c6d62acd4759b34c3819b74. The reviewer and author differ in ID and family.",
+    "pre_fix_blocked_and_silent_about_the_seat": "PASS [MEASURED]. Explicit Gemini policy without a receipt on 2942c8c381 returned BLOCKED with both release fields null. The response used BLOCKED_REASON and omitted the seat.",
+    "fixed_refusal_names_the_policy": "PASS [MEASURED]. Both explicit Gemini policy calls on a1b75eecad returned release_authority_override: policy.",
+    "default_policy_refusal_recorded_separately": "PASS [MEASURED]. Both default-policy calls returned release_reviewer_seat: google-gemini.",
+    "receipt_bearing_released_then_refused": "PASS [MEASURED]. The synthetic receipt at fixture/synthetic/release_receipt.json has SHA-256 783f9544929339995ed65730dd3bd0e712a00c0300d8c6752331d5ac2a6cdb8c. The receipt-bearing call returned RELEASED on 2942c8c381 with released_sha256 6707421641f0a2d8b727a3027ba4a00037bb8a33b73fc863415036d68c271602 and release_authority_override: policy on a1b75eecad.",
+    "own_root_import_and_attribution": "PASS [MEASURED]. The child imported its own materialized contracts package. The harness identified its revision by the loaded verifier digest.",
+    "corrected_rows_keep_command_revision_arguments_and_output": "PASS [MEASURED] for REPLAY_COMMAND_PROVENANCE_UNVERIFIED. Each ledger.json row stores the exact /usr/bin/python3 -B historical_decision.py . ../cases/<case>.json launch with the disposable revision tree as cwd, child argv, request, decision keyword names and values, full decision output, and revision, module and bundle digests. Receipt bytes are recorded as UTF-8 text. Replay compares the child report with the actual launch and request, then compares the recorded row against that observation. The scoped observation invocation was a62bab389ca5482fa2a9894f12519746.",
+    "correction_is_one_named_top_level_key": "PASS [MEASURED]. b35_release_evidence_ledger_correction is one appended string.",
+    "removal_recovers_the_committed_bytes": "PASS [MEASURED] for CORRECTION_BASELINE_MOVES_WITH_HEAD. Worktree HEAD 5764d9fa863f65e74f1c2e3cb002abf700afafa5 with the fix-round edits, pinned baseline 57f37577fa3ce7c2e1258622012625b0dcce5651, SHA-256 e95502d1293c8379cf4a0f66ee133a80a0a319fbc53df2a1569093e8095c46cd. Removing the 2256-byte insertion recovers all 307541 bytes from 57f37577fa3ce7c2e1258622012625b0dcce5651:components/video-rea/contracts/loop9/release/UNIT_RESULT.json. The blob is also byte-identical to 84a7a12390^ at that path. The correction test passed in invocation cd517a32d5a345c88fb475acafacadbe. An independent Git and JSON check confirmed all 15 old keys retain their encoding against the pin and HEAD. The corrected receipt is 309797 bytes, SHA-256 fd8a1a79b6e2cfbfb4c1863c38cef47d65ec5bc21f590bb1d461863ae19dd364.",
+    "old_keys_keep_their_json_encoding": "PASS [MEASURED]. All 15 old keys retain order and encoding, including b33_fix_receipt, inherited_unresolved, notes, files, tests_cmd and release.",
+    "float_run_is_ausente_not_replayed": "PASS [MEASURED]. Evidence for the historical passed=18.0 run is AUSENTE. The attribution to test_restated_policy_must_restate_the_types is withdrawn.",
+    "accepted_receipt_tests_still_green": "PASS [MEASURED]. The verbatim tests_cmd from components/video-rea/contracts/loop9/release/UNIT_RESULT.json passed in invocation ecd2601e6810436eab273f15769b6259. components/video-rea/tests/test_l9_contracts.py ran 18 tests in 0.266 s, OK. components/video-rea/contracts/loop9/release/test_release.py ran 44 tests in 0.077 s, OK. Exit 0 under the same measured cgroup limits.",
+    "cli_check_and_exact_rerun": "PASS [MEASURED]. In systemd invocation 9a92639211d34fc58c7564d8ee6488d0, python3 -B components/video-rea/factory/re_factory/batch35_reviews/release_ledger/ledger_replay.py --check reported matched=6 for 2942c8c381 and a1b75eecad. The same executable with --apply reported state=NOOP, correction=b35_release_evidence_ledger_correction, bytes=307541 and appended=2256. Exit 0 for both."
+  },
+  "negatives": {
+    "swapped_revision": "REJECTED [MEASURED] on revision, including an unknown verifier digest.",
+    "swapped_outcome": "REJECTED [MEASURED] on result.",
+    "claimed_release_digest": "REJECTED [MEASURED] on result for the receipt-free call.",
+    "claimed_receipt": "REJECTED [MEASURED] on receipt or arguments.",
+    "substituted_seat": "REJECTED [MEASURED] on policy for the carbon-api mutation.",
+    "duplicate_call_shape": "REJECTED [MEASURED] on scenario.",
+    "float_attribution_refused": "REJECTED [MEASURED] on fixture. A fabricated float-run row fails on scenario.",
+    "substituted_float_inputs_refused": "REJECTED [MEASURED] for FLOAT_SUBSTITUTE_CONTRAST_INCOMPLETE. The independent refusals name failed at test_release.py:459 and test_count at test_release.py:1165 and :1278. The first control offers failed=0.0. The policy controls each offer an integral-float test_count. test_restated_policy_must_restate_the_types submits a normal integer scoped_run. Evidence for the historical passed=18.0 run is AUSENTE.",
+    "second_insertion_and_edited_value": "REJECTED [MEASURED] on key, prefix or text.",
+    "missing_objects": "REJECTED [MEASURED] on object, revision or revision_of_run. A missing blob leaves the destination empty.",
+    "no_worker_head": "PASS [MEASURED]. Git object lookups did not consult HEAD or a branch.",
+    "tests_fail_without_the_correction": "REJECTED [MEASURED]. Worktree HEAD 5764d9fa863f65e74f1c2e3cb002abf700afafa5 with the fix-round edits, pinned baseline 57f37577fa3ce7c2e1258622012625b0dcce5651, SHA-256 e95502d1293c8379cf4a0f66ee133a80a0a319fbc53df2a1569093e8095c46cd. Invocation cf15a9edeca7465b87827c33d1255deb substituted the pinned baseline bytes in memory for the reviewed receipt read. Ran 31 tests in 0.680 s, 28 passed and 3 failed with receipt: insertion. Failures were test_every_committed_key_keeps_its_json_encoding, test_the_correction_states_the_withdrawal_and_the_absent_run, and test_the_receipt_carries_one_named_correction_that_removes_cleanly. Exit 1. With the correction present, invocation cd517a32d5a345c88fb475acafacadbe passed all 31.",
+    "changed_command_provenance": "REJECTED [MEASURED]. Changing only the recorded command to [fabricated-command] fails on command. Separate mutations of argv, request, decision_arguments and output fail on their fields. A changed child argv is refused against the actual launch.",
+    "incomplete_ledger": "REJECTED [MEASURED] for CHECK_ACCEPTS_INCOMPLETE_LEDGER. Deleting revisions, calls, absent or correction individually fails on that field before fixture materialization. Deleting any one of the six call rows fails on calls.",
+    "substituted_baseline_and_unrelated_apply_edits": "REJECTED [MEASURED]. Substituting corrected bytes for the pinned baseline fails on baseline. Apply refuses changes to an old value on prefix and changes to the inserted text on text. Each refusal leaves the input bytes intact."
+  },
+  "notes": [
+    "Offline fixture scope. The ledger answers PRE_FIX_GEMINI_OUTCOME_OMITTED and FLOAT_RUN_CONTROL_MISATTRIBUTED. Actual release is BLOCKED with released_sha256=null and external_receipt=null. The external release receipt is AUSENTE.",
+    "The L9_RELEASE_EVIDENCE_LEDGER_B35 row is AUSENTE from OVERNIGHT_STRATEGY_REA.md. BRIEF.md and REVIEW_TO_FIX.json supply the unit-specific criteria.",
+    "Spec ambiguity [MEASURED]. The freshness command against the release_ledger surface returned 1 because 84a7a12390 added that surface after 57f37577fa. The unit receipt was restored from HEAD. The inherited keys and existing correction identify components/video-rea/contracts/loop9/release/UNIT_RESULT.json as the reviewed receipt. Its pre-insertion blob is the audit baseline and its corrected bytes match HEAD.",
+    "The replay commands use the measured /usr/bin/python3 executable and relative arguments anchored in the disposable revision tree. A different executable path fails provenance verification.",
+    "REA_FACTORY_ARCHITECTURE_v5.md permits public synthetic fixtures. ARCH_V5_PATCH.md:86 requires distinct builder and reviewer IDs and families. Production external-slot admission is LIVE_EXECUTION_PARKED."
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "unit": "CALIBRATION_FACTORY_BINDING_K2",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env PYTHONPATH=components/video-rea:/home/OPERATOR/Música/ORQUESTADOR_WAVEMIND_PROYECTOS/campaigns/vp-medicion-0/engine-repo:/home/OPERATOR/Documentos/publish/viewpoint-asset-factory/components/asset-factory MEDICION_OPT1R=/home/OPERATOR/Música/ORQUESTADOR_WAVEMIND_PROYECTOS/campaigns/vp-medicion-0/w30r/out/opt1r python3 -B -m unittest factory.re_factory.measure_contract.tests.test_measure_contract factory.re_factory.measure_contract.tests.test_opt1r",
+  "files": [
+    "components/video-rea/factory/re_factory/measure_contract/contract.py",
+    "components/video-rea/factory/re_factory/measure_contract/seals.py",
+    "components/video-rea/factory/re_factory/measure_contract/tests/test_measure_contract.py",
+    "components/video-rea/factory/re_factory/measure_contract/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "CALIBRATION-REJECTS-PRODUCER-SEAL": {
+      "status": "PASS [MEASURED]",
+      "producer": "contract.py::seal_evidence",
+      "consumer": "contract.py::require_noise_floor",
+      "verifier": "seals.py::verify_evidence_binding",
+      "reducer": "engine.trials.pairs.summarize",
+      "contract_schema": "re.measure-contract/v1",
+      "medicion_schema": "viewpoint.trials.evidence.v1",
+      "binding_sha256": "074ff814c7f5f83b03a3ed3de1960a729d47a0b60274ea4cabcdada10d9d22a2",
+      "binding": {
+        "assignments_sha256": "7e6e1b1d09825a183adb217dba60dfc793ccb883dbcbe4839dae187891a13006",
+        "contract_sha256": "49b99af362537ede7ed1a72b86619f3ba5bc6591d98644429629bd840d35bba0",
+        "medicion_evidence_sha256": "351264a2aa7de89dbcf304d52086e24140b195dea852780754e5ea3e70e3e20e",
+        "schema": "re.measure-evidence-seal/v1"
+      },
+      "summary_sha256": "43ba2b8595ce3354997d1439fcff4039a5c0ce233422b943da38f8976c18954a",
+      "resolution": "NOISE_FLOOR",
+      "origin": "fixture",
+      "live_workflow_verified": false
+    },
+    "MEASUREMENT-IMPORT-IDENTITY": {
+      "status": "PASS [MEASURED]",
+      "modules": [
+        "factory.re_factory.measure_contract.tests.test_measure_contract",
+        "factory.re_factory.measure_contract.tests.test_opt1r"
+      ],
+      "baseline": "The previous unit reported ModuleNotFoundError for the top-level measure_contract imports [CITED].",
+      "files": [
+        "components/video-rea/factory/re_factory/measure_contract/tests/test_measure_contract.py",
+        "components/video-rea/factory/re_factory/measure_contract/tests/test_opt1r.py"
+      ]
+    },
+    "OPT1R": {
+      "status": "PASS [MEASURED]",
+      "report": "/home/OPERATOR/Música/ORQUESTADOR_WAVEMIND_PROYECTOS/campaigns/vp-medicion-0/w30r/out/opt1r/RESULT.json",
+      "report_status": "DONE",
+      "pins": "components/video-rea/factory/re_factory/measure_contract/opt1r_pins.json",
+      "receipts": {
+        "slot.inspect": {
+          "result_path": "raw/slot.inspect.result.json",
+          "sha256": "858a37e0239405127cde3b4ad27ef4561b23897a37d4bcf3da982de570a56fad",
+          "index_path": "raw/slot.inspect.index.json",
+          "evidence_sha256": "5d82e5c9934eb789a009cbb881c5aaa07e7ef6fb49d21bb579fe9467826eb856",
+          "value_id": "opt1r:sha256:4161c1bfc6e18744a8de0d462daf297a34369552453fba9cc5000fe9e4f16046",
+          "disposition": "OPTIMISE"
+        },
+        "reconstruction.obligations": {
+          "result_path": "raw/reconstruction.obligations.result.json",
+          "sha256": "6d635b62f9c585dc087ba9a111b0c5cd6c499dac2d9af954c34f22c4ad1269c5",
+          "index_path": "raw/reconstruction.obligations.index.json",
+          "evidence_sha256": "0097c7dfdb6dab649c8b0685334fd40de78b2aebce71e1ee949a7d2067a673f0",
+          "value_id": "opt1r:sha256:72b783133c76e5d08f3c99ae1771fe63552463ef137b07c02bbcfcd997fd305b",
+          "disposition": "INSUFFICIENT"
+        },
+        "behaviour.compare": {
+          "result_path": "raw/behaviour.compare.result.json",
+          "sha256": "9ce25b368eff4fe3176adb7f178a561811da18cc28873bab7460d0d6b06488cf",
+          "index_path": "raw/behaviour.compare.index.json",
+          "evidence_sha256": "7676baaf23daf2d14e979aebb67e113387f11c21d83c0fac32bc46784e2fd006",
+          "value_id": "opt1r:sha256:760e14ef4533883cf621769392fee384470930180b841c434eb81d0dd4a46839",
+          "disposition": "INSUFFICIENT"
+        }
+      }
+    },
+    "tests": "27 passed, 0 skipped [MEASURED].",
+    "shared_verifier_tests": {
+      "module": "factory.re_factory.trials.test_trials.TrialGuardTest",
+      "status": "19 passed, 0 skipped [MEASURED]."
+    }
+  },
+  "negatives": {
+    "swapped_contract": {
+      "status": "PASS [MEASURED]",
+      "field": "build_sha256",
+      "error": "ContractError: factory evidence contract digest mismatch",
+      "reducer_called": false,
+      "verification": "The test retained the genuine FactoryEvidence, registration and assignments."
+    },
+    "undefined_interval": {
+      "status": "PASS [MEASURED]",
+      "metric": "tail_delta_pct",
+      "interval": null,
+      "error": "ContractError: UNDEFINED_EFFECT"
+    },
+    "unverified_live_evidence": {
+      "status": "PASS [MEASURED]",
+      "error": "ContractError: UNVERIFIED_CUSTODY",
+      "live_custody": "AUSENTE — no inventar",
+      "signed_live_baseline": "AUSENTE — no inventar"
+    },
+    "retained_receipts": "PASS [MEASURED]. A substituted OPT1R value_id is rejected with correct retained file hashes. The Profile M reader and publisher reject modified bytes.",
+    "rehashed_foreign_assignments": {
+      "review_item": "K2-BINDING-01",
+      "status": "PASS [MEASURED]",
+      "error": "ContractError: assignments disagree with measurement contract",
+      "reducer_called": false,
+      "verification": "Both verify_evidence_binding and require_noise_floor rejected the foreign assignments even though the factory receipt digest matched its rewritten bytes."
+    },
+    "mismatched_registration": {
+      "review_item": "K2-BINDING-01",
+      "status": "PASS [MEASURED]",
+      "error": "ContractError: registration disagrees with measurement contract",
+      "reducer_called": false,
+      "verification": "The test retained the genuine factory evidence and assignments."
+    },
+    "non_aa_contract": {
+      "review_item": "K2-BINDING-01",
+      "status": "PASS [MEASURED]",
+      "error": "ContractError: A/A required",
+      "reducer_called": false,
+      "verification": "The test used a valid pilot contract and its own genuine seals."
+    },
+    "rehashed_fixture_evidence_for_live_contract": {
+      "review_item": "K2-BINDING-02",
+      "status": "PASS [MEASURED]",
+      "error": "ContractError: Medicion evidence origin disagrees with measurement contract",
+      "reducer_called": false,
+      "verification": "The fixture and live contracts produce identical registration and assignment seals. The factory receipt digest matched its rewritten bytes and the Medicion evidence retained fixture origin."
+    }
+  },
+  "notes": [
+    "Worktree /tmp/rfn-CALIBRATION_FACTORY_BINDING_K2-fix at 2b2e35d63 [MEASURED]. Receipt path /tmp/rfn-CALIBRATION_FACTORY_BINDING_K2-fix/components/video-rea/factory/re_factory/measure_contract/UNIT_RESULT.json.",
+    "Unit brief /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/u/CALIBRATION_FACTORY_BINDING_K2-fix/BRIEF.md SHA-256 83be3a254a8714cbe4e96738c4dd2e7ed34979b41deeab8fb49e3ad767caf2de [MEASURED].",
+    "Carbon review /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/u/CALIBRATION_FACTORY_BINDING_K2-fix/REVIEW_TO_FIX.json SHA-256 fc7c95ad568f62cbd139b16730b30a87b7859953672bb57eea1e28a069598b51 [MEASURED]. The supplied review copy is labeled SHA-256 478e45ce687eceb5b76a0723d449a6b06da91870267763dcfb0c123716d1b0fd [CITED]. Both versions specify the same blocking fixes.",
+    "REA joint strategy v2r1 /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/u/CALIBRATION_FACTORY_BINDING_K2-fix/OVERNIGHT_STRATEGY_REA.md SHA-256 e7bbdb102d52c2e321d524a555a112ec94ef08121fe803498a9c1fcd436384bd [MEASURED]. RF-K assigns K2 to F/measure_contract/ with M-K-CANON and M-K-VALID. The earlier accepted K2 revision is 326ad2b1b [CITED].",
+    "Architecture §9 in /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and amended W0, W1 and RF-K rows in /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+    "The expected contract now determines the permitted registration, assignments, mode and evidence origin before the reducer runs. The original fixture receipt and summary digests matched the previous unit [MEASURED].",
+    "Each of the 4 new tests failed against the original implementation and passed after the fix [MEASURED]. Both test modules already used package-qualified imports.",
+    "Verification was offline and fixture-only. Live custody, signed live baseline and independent fix-round review receipt are AUSENTE — no inventar."
+  ]
+}

@@ -30,12 +30,11 @@ def sample(track, records, occurrences, period_ms, contracts):
     reasons[0].append("endpoint")
     if len(records) > 1:
         reasons[-1].append("endpoint")
-    anchor = None
-    for i, tick in enumerate(track.pts):
-        if anchor is None or (tick - anchor) * track.base * 1000 >= period_ms:
-            reasons[i].append("periodic")
-            anchor = tick
-        if i and occurrences[i]["rgb_sha256"] != occurrences[i - 1]["rgb_sha256"]:
+    for i in media.periodic_ordinals((row["pts"] for row in occurrences), track.base, period_ms):
+        reasons[i].append("periodic")
+    for i, (previous, current) in enumerate(zip(occurrences, occurrences[1:]), start=1):
+        if (current["frame_index"] == previous["frame_index"] + 1
+                and current["rgb_sha256"] != previous["rgb_sha256"]):
             reasons[i - 1].append("before-change")
             reasons[i].append("after-change")
     selected = [{"provenance": record["provenance"], "reason": ", ".join(why)}
@@ -58,9 +57,10 @@ def validate_vision(manifest):
 
 
 class Recording:
-    def __init__(self, directory, track, contracts, queue, period, owner_gaps=()):
+    def __init__(self, directory, track, contracts, queue, period, owner_gaps=(), ordinals=None):
         self.directory, self.track, self.contracts = directory, track, contracts
         self.queue, self.period = queue, period
+        self.ordinals = range(len(track.pts)) if ordinals is None else ordinals
         self.occurrences, self.frames, self.vision = [], [], []
         self.seen = {}
         self.staged_bytes = 0
@@ -77,10 +77,12 @@ class Recording:
 
     def accept(self, index, raw):
         track = self.track
-        if index != len(self.frames) or len(raw) != track.width * track.height * 3:
+        if (index != len(self.frames) or index >= len(self.ordinals)
+                or len(raw) != track.width * track.height * 3):
             raise ValueError("incomplete or unordered frame")
-        block = FrameBlock(raw, index, track.pts[index], track.width, track.height,
-                           self.queue.epoch, index == len(track.pts) - 1)
+        ordinal = self.ordinals[index]
+        block = FrameBlock(raw, ordinal, track.pts[ordinal], track.width, track.height,
+                           self.queue.epoch, index == len(self.ordinals) - 1)
         self.queue.offer(block.epoch, block, lambda: None)
         with self.queue.borrow(block.epoch) as read:
             self._store(read())
@@ -106,19 +108,26 @@ class Recording:
                  "height": track.height, "provenance": witness}
         self.frames.append(self.contracts.checked("frame", frame))
         t_us = round((block.pts - self.origin) * track.base * 1000000)
-        self.vision.append({"i": i, "t_us": t_us, "file": f"artifacts/{artifact}.png",
-                            "sha256": rgb_sha, "file_sha256": artifact})
-        self.occurrences.append({"frame_index": i, "pts": block.pts, "rgb_sha256": rgb_sha,
-                                 "artifact_ref": f"af://sha256/{artifact}", "duplicate_of": first})
-        if i:
-            dt = block.pts - track.pts[i - 1]
+        self.vision.append({"i": len(self.vision), "render_index": i, "t_us": t_us,
+                            "file": f"artifacts/{artifact}.png", "sha256": rgb_sha,
+                            "file_sha256": artifact})
+        if self.occurrences:
+            previous = self.occurrences[-1]
+            before = previous["frame_index"]
+            if i > before + 1:
+                self.gaps.append({"kind": "skipped_range", "first_index": before + 1,
+                                  "last_index": i - 1})
+            dt = block.pts - previous["pts"]
             if dt == 0 or dt * track.base * 1000 > self.period:
                 self.gaps.append({"kind": "repeated_pts" if dt == 0 else "sampling_gap",
-                                  "before_index": i - 1, "after_index": i, "delta_ticks": dt})
+                                  "before_index": before, "after_index": i, "delta_ticks": dt})
+        self.occurrences.append({"frame_index": i, "pts": block.pts, "rgb_sha256": rgb_sha,
+                                 "artifact_ref": f"af://sha256/{artifact}", "duplicate_of": first})
 
     def finish(self):
         t = self.track
-        if len(self.frames) != len(t.pts):
+        count = len(self.ordinals)
+        if len(self.frames) != count:
             raise ValueError("incomplete frame join")
         base = {"numerator": t.base.numerator, "denominator": t.base.denominator}
         intervals = [b - a for a, b in zip(t.pts, t.pts[1:])]
@@ -140,13 +149,13 @@ class Recording:
                   "provenance": {"video_sha256": t.source_sha, "byte_size": t.byte_size},
                   "source_kind": t.kind, "media_type": t.media_type, "time_base": base,
                   "stream_index": t.index, "start_pts": t.pts[0], "duration_ms": duration,
-                  "frame_count": len(t.pts), "width": t.width, "height": t.height,
+                  "frame_count": count, "width": t.width, "height": t.height,
                   "codec": t.codec, "container": t.container, "vfr": vfr, "pts_source": clock_source}
         self.contracts.checked("video_source", source)
         clock = {"video_sha256": t.source_sha, "byte_size": t.byte_size, "time_base": base,
                  "stream_index": t.index, "pts_source": t.clock, "packet_clock": t.packet_clock,
                  "start_pts": t.pts[0],
-                 "duration_ms": t.duration_ms, "frame_count": len(t.pts),
+                 "duration_ms": t.duration_ms, "frame_count": count,
                  "width": t.width, "height": t.height, "codec": t.codec, "container": t.container,
                  "decoder": t.decoder, "artifact_bytes": self.staged_bytes,
                  "irregular_pts": 0 in distinct or len(distinct) > 1,
@@ -154,7 +163,7 @@ class Recording:
                  "geometry_epoch": 0, "crop_xywh": [0, 0, t.width, t.height],
                  "toro_mode": self.queue.mode, "fallback_reason": self.queue.fallback_reason,
                  "occurrences": self.occurrences, "gaps": self.gaps}
-        manifest = {"schema": "vqa.frame/v1", "storage": "png_dir", "count": len(t.pts),
+        manifest = {"schema": "vqa.frame/v1", "storage": "png_dir", "count": count,
                     "channels": 3, "pixel_format": "rgb24", "width": t.width, "height": t.height,
                     "scope": {"app": "video_rea", "scene": "recorded"}, "frames": self.vision,
                     "provenance": {"video_sha256": t.source_sha, "time_base": base,
@@ -169,6 +178,34 @@ class Recording:
             self._write_artifact(name, data)
             refs[name] = "af://sha256/" + digest(data)
         self._write_artifact("refs.json", canonical(refs))
+
+
+def _rebuild_legacy_dense_manifest(stage, destination):
+    """Project an independently replayed dense recording into the prior layout."""
+    if destination.is_symlink() or not destination.is_dir():
+        return False
+    path = stage / "frames.manifest.json"
+    # The prior layout had fewer bytes because it omitted render_index on every row.
+    try:
+        retained = timeline.read_regular(destination / path.name, path.stat().st_size - 1)
+    except (OSError, ValueError):
+        return False
+
+    manifest = json.loads(path.read_bytes())
+    for index, frame in enumerate(manifest["frames"]):
+        if (frame["i"], frame["render_index"]) != (index, index):
+            return False
+        del frame["render_index"]
+    legacy = canonical(manifest)
+    if retained != legacy:
+        return False
+
+    path.write_bytes(legacy)
+    refs_path = stage / "refs.json"
+    refs = json.loads(refs_path.read_bytes())
+    refs[path.name] = "af://sha256/" + digest(legacy)
+    refs_path.write_bytes(canonical(refs))
+    return True
 
 
 def compare_resume(stage, destination):
@@ -207,7 +244,7 @@ def _publish(out, period, resume, prepare_track, mode):
         stage = Path(private) / "recording"
         stage.mkdir()
         try:
-            track, decode, gaps = prepare_track(Path(private))
+            track, decode, gaps, ordinals = prepare_track(Path(private))
             if resume:
                 try:
                     previous = json.loads(timeline.read_regular(out / "video_source.json", 65536))
@@ -216,12 +253,14 @@ def _publish(out, period, resume, prepare_track, mode):
                     raise ValueError("resume source provenance unavailable") from exc
                 if identity != {"video_sha256": track.source_sha, "byte_size": track.byte_size}:
                     raise ValueError("resume source artifact mismatch")
-            record = Recording(stage, track, contracts, queue, period, gaps)
+            record = Recording(stage, track, contracts, queue, period, gaps, ordinals)
             decode(record.accept)
             record.finish()
         finally:
             queue.expire()
         if resume:
+            if ordinals is None:
+                _rebuild_legacy_dense_manifest(stage, out)
             compare_resume(stage, out)
         else:
             os.rename(stage, out)
@@ -229,16 +268,31 @@ def _publish(out, period, resume, prepare_track, mode):
 
 
 def ingest(path, out, *, sample_ms=200, resume=False, mode=None):
+    return _ingest_file(path, out, sample_ms=sample_ms, resume=resume, mode=mode)
+
+
+def _ingest_file(path, out, *, sample_ms, resume, mode=None, decimate=False, limits=None):
     def prepare(private):
         sealed = private / "container"
         source_sha, size = media.snapshot(path, sealed)
         try:
-            track = media.probe(sealed, source_sha, size)
+            track = media.probe(sealed, source_sha, size, dense=not decimate, limits=limits)
         except ResourceLimitError:
             raise
         except (ValueError, KeyError) as exc:
             raise ValueError(f"container decode probe failed: {exc}") from exc
-        return track, lambda accept: media.decode(sealed, track, accept), []
+        if not decimate:
+            return track, lambda accept: media.decode(sealed, track, accept), [], None
+        ordinals = list(media.periodic_ordinals(track.pts, track.base, sample_ms))
+        final = len(track.pts) - 1
+        if ordinals[-1] != final:
+            ordinals.append(final)
+        media.check_extent(track.width, track.height, len(ordinals), limits)
+
+        def decode(accept):
+            media.decode(sealed, track, accept, ordinals=ordinals,
+                         selection_script=private / "selection.ffgraph")
+        return track, decode, [], ordinals
     return _publish(out, sample_ms, resume, prepare, mode)
 
 
@@ -247,7 +301,7 @@ def _ingest_sequence(data, expected_sha, borrow, out, period, resume, mode, coun
         track, frames, gaps = timeline.prepare(data, expected_sha)
         if count is not None and len(frames) != count:
             raise ValueError("incomplete timeline/file join")
-        return track, lambda accept: timeline.decode_sequence(track, frames, borrow, accept), gaps
+        return track, lambda accept: timeline.decode_sequence(track, frames, borrow, accept), gaps, None
     return _publish(out, period, resume, prepare, mode)
 
 

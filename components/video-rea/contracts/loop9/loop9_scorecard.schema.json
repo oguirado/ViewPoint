@@ -1,0 +1,429 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:rea.loop9.scorecard:v1",
+  "title": "rea.loop9.scorecard/v1",
+  "description": "Policy-scoped outcomes with eligible work and independent readback.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "run_id",
+    "generation",
+    "contract_manifest_sha256",
+    "schema_sha256",
+    "origin",
+    "promotion",
+    "policy_sha256",
+    "candidate_sha256",
+    "case_manifest_sha256",
+    "coverage",
+    "cases",
+    "negative_controls",
+    "independent_readback",
+    "status"
+  ],
+  "properties": {
+    "schema": {
+      "const": "rea.loop9.scorecard/v1"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "contract_manifest_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "schema_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "origin": {
+      "const": "fixture"
+    },
+    "promotion": {
+      "const": false
+    },
+    "policy_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "candidate_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "case_manifest_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "coverage": {
+      "$ref": "#/$defs/coverage"
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/case"
+      },
+      "minItems": 1
+    },
+    "negative_controls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "control_id",
+          "expected",
+          "observed",
+          "witness"
+        ],
+        "properties": {
+          "control_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "expected": {
+            "const": "reject"
+          },
+          "observed": {
+            "enum": [
+              "reject",
+              "accept",
+              "blocked"
+            ]
+          },
+          "witness": {
+            "$ref": "#/$defs/evidence"
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "independent_readback": {
+      "$ref": "#/$defs/record"
+    },
+    "status": {
+      "enum": [
+        "pass",
+        "fail",
+        "blocked"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "pass"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "coverage": {
+            "properties": {
+              "eligible": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "witnessed": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "negative_controls": {
+            "items": {
+              "properties": {
+                "observed": {
+                  "const": "reject"
+                }
+              }
+            }
+          },
+          "cases": {
+            "items": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "pass",
+                    "inapplicable"
+                  ]
+                }
+              }
+            },
+            "contains": {
+              "properties": {
+                "status": {
+                  "const": "pass"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_id",
+        "region_id",
+        "evidence",
+        "coverage",
+        "metrics",
+        "expected",
+        "actual",
+        "first_divergence",
+        "status"
+      ],
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "region_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "occurrence"
+              ],
+              "properties": {
+                "occurrence": {
+                  "$ref": "#/$defs/occurrence"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "static"
+              ],
+              "properties": {
+                "static": {
+                  "$ref": "#/$defs/evidence"
+                }
+              }
+            }
+          ]
+        },
+        "coverage": {
+          "$ref": "#/$defs/coverage"
+        },
+        "metrics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/metric"
+          }
+        },
+        "expected": {
+          "$ref": "#/$defs/evidence"
+        },
+        "actual": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/evidence"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "first_divergence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/evidence"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "pass",
+            "fail",
+            "blocked",
+            "inapplicable"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "pass"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "actual": {
+                "$ref": "#/$defs/evidence"
+              },
+              "coverage": {
+                "properties": {
+                  "eligible": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "witnessed": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "first_divergence": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eligible",
+        "witnessed"
+      ],
+      "properties": {
+        "eligible": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "witnessed": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact",
+        "coordinate"
+      ],
+      "properties": {
+        "artifact": {
+          "$ref": "#/$defs/record"
+        },
+        "coordinate": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "value",
+        "unit"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "occurrence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stream",
+        "ingest_generation",
+        "decode_ordinal"
+      ],
+      "properties": {
+        "stream": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ingest_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "decode_ordinal": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "sha256",
+        "producer"
+      ],
+      "properties": {
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "producer": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

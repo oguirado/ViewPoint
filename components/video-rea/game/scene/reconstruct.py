@@ -199,9 +199,19 @@ def reconstruct(directory, *, project_partial_solids=False):
     Grid-based raster consumers can project witnessed solid fragments. The
     clipped witness still describes the extent of the direct observation.
     """
-    frames = list(read_frames(directory))
+    return reconstruct_frames(read_frames(directory), project_partial_solids=project_partial_solids)
+
+
+def reconstruct_frames(frames, *, project_partial_solids=False, sparse=False):
+    """Reconstruct decoded occurrences, preserving their original indices."""
+    frames = list(frames)
+    if not frames:
+        raise ValueError("scene requires an observed frame")
     first = frames[0]
     base = first.time_base
+    if any((frame.video_sha256, frame.time_base, frame.vision_origin_pts, frame.image.shape)
+           != (first.video_sha256, base, first.vision_origin_pts, first.image.shape) for frame in frames):
+        raise ValueError("scene frames disagree on recording, clock or viewport")
     model = calibrate(frames)
     viewport = model.width, model.height
     size = model.terrain.size if model.terrain else None
@@ -215,4 +225,4 @@ def reconstruct(directory, *, project_partial_solids=False):
                     grid[witness["row"]][witness["column"]] = "#"
     return validate_scene({"video_sha256": first.video_sha256, "viewport_px": list(viewport),
                            "time_base": {"numerator": base.numerator, "denominator": base.denominator},
-                           "shots": shots})
+                           "shots": shots}, sparse=sparse)

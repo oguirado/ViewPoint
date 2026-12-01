@@ -1,0 +1,41 @@
+{
+  "unit": "L9_EXPLICIT_POLICY_NO_RECEIPT_B36",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 119s env --chdir=components/video-rea PYTHONPATH=. python3 -B factory/re_factory/batch36_reviews/gemini_policy/test_policy_replay.py -v",
+  "files": [
+    "components/video-rea/factory/re_factory/batch36_reviews/gemini_policy/UNIT_RESULT.json",
+    "components/video-rea/factory/re_factory/batch36_reviews/gemini_policy/outcomes.json",
+    "components/video-rea/factory/re_factory/batch36_reviews/gemini_policy/test_policy_replay.py"
+  ],
+  "oracles": {
+    "status": "PASS [MEASURED]. `tests_cmd` verbatim reports `Ran 10 tests` then `OK` with rc 0; ten tests, zero failures, wall time between 0.34 s and 0.40 s across runs.",
+    "revision_resolution": "PASS [MEASURED]. `git rev-parse --verify` resolves 2942c8c381 to 2942c8c38195329bb04e7fba62670650c7a0651a and a1b75eecad to a1b75eecadd405d49c055542e81d4d8b246c03d4. Their tracked verifier bytes differ: sha256 afaaa2847b79bab5849d9a77471e1b3da3334cb14f941fc6479a7e51517cb394 at 2942c8c381 and 2a703779cb59ddfcbba9e4391060397aac8ed17ff2dd76a8d1545599b99668b8 at a1b75eecad. The other five tracked fixtures the replay needs are byte-identical across both revisions.",
+    "one_evidence_set": "PASS [MEASURED]. All four calls carry the same schema-valid review and the same bundle, sha256 5367ca590fc362c79e5b6544c3ede486d5c0689ccd0e77fb1e81666498c99cae, admitted by each root's own pinned loop9_review.schema.json. The reviewer seat is google-gemini with id gemini-seat and pinned revision google-gemini-3-pro-pinned, and it differs from the author in id and family. No external receipt keyword is passed on any call.",
+    "pre_fix_outcome": "PASS [MEASURED] on 2942c8c381. The explicit policy is the frozen policy with only reviewer_family replaced by google-gemini, every other field restated in type and value. The pre-fix entry point admits it as the policy in force, admits the review against it, and returns state=BLOCKED with released_sha256=null and external_receipt=null. The record therefore reports the absent receipt and omits that a Gemini seat was ever admitted: this is the omitted outcome the unit answers.",
+    "fixed_policy_refusal": "PASS [MEASURED] on a1b75eecad. The same bundle bytes, the same custody pin, the same manifest root and the same explicit policy are refused with `release_authority_override: policy` before the bundle is read.",
+    "fixed_seat_refusal": "PASS [MEASURED] on a1b75eecad. With only the policy keyword omitted, the same bytes and the same review reach the seat check and are refused with `release_reviewer_seat: google-gemini`.",
+    "seat_check_unchanged": "PASS [MEASURED] on 2942c8c381. With the policy omitted the pre-fix revision also refuses `release_reviewer_seat: google-gemini`. The seat check is not what changed between the two revisions; the policy authority is, and that is why only the explicit-policy call has a different outcome.",
+    "own_root_import": "PASS [MEASURED]. Each revision is materialized from its own tracked blobs into its own temporary root, and each call runs in a fresh interpreter whose `contracts` package is that root. The driver refuses `replay_root` when the imported package is not the root it was given, and every run reports the module path and sha256 that produced its outcome.",
+    "table_match": "PASS [MEASURED]. outcomes.json matches the observed revision, module digest, policy presence and reviewer seat, receipt absence and result for each of the four calls, field by field; every declared revision is identified from the module bytes that ran, not from the label the table gives it.",
+    "omit_only_policy": "PASS [MEASURED]. On each revision the two calls share one bundle digest and differ by the single `policy` keyword: the present call's argument set minus the omitted call's is exactly {policy}, and the reverse difference is empty."
+  },
+  "negatives": {
+    "swapped_revision": "REJECTED [MEASURED]. Swapping `revision` between the two explicit-policy calls fails with `pre_fix_explicit_seat_policy: revision: a1b75eecadd405d49c055542e81d4d8b246c03d4 does not carry module afaa...`. A module digest that belongs to no revision is refused the same way.",
+    "swapped_outcome": "REJECTED [MEASURED]. Swapping `result` between those calls fails with `pre_fix_explicit_seat_policy: result: observed {'state': 'BLOCKED', 'released_sha256': None, 'external_receipt': None}`. Swapping the results of the two 2942c8c381 calls, which differ only by the policy keyword, also fails.",
+    "claimed_released_digest": "REJECTED [MEASURED]. Giving the pre-fix record a non-null released_sha256 in outcomes.json makes the positive test fail naming `result`.",
+    "swapped_commit_oid": "REJECTED [MEASURED]. Replacing the declared 2942c8c381 OID with a1b75eecad's makes the resolution test fail on the OID comparison, and makes the replay refuse `revision_of_run: ambiguous 2a70...` rather than attribute the run to either revision. Both tables were restored byte-identical afterwards.",
+    "substituted_seat": "REJECTED [MEASURED]. Declaring reviewer_family=carbon-api for the explicit-policy call fails with `pre_fix_explicit_seat_policy: policy: observed {'present': True, 'reviewer_family': 'google-gemini'}`.",
+    "claimed_receipt": "REJECTED [MEASURED]. Declaring a supplied receipt for a call that offered none fails with `pre_fix_explicit_seat_policy: receipt: observed AUSENTE`.",
+    "duplicate_call_shape": "REJECTED [MEASURED]. Claiming the offered policy for the omitted-policy call collides with the call that did offer it: `control_pre_fix_omitted_policy: case: duplicate call shape True`.",
+    "missing_objects": "REJECTED [MEASURED] by name. An absent fixture path gives `object: 2942c8c38195329bb04e7fba62670650c7a0651a:components/video-rea/contracts/loop9/rea_absent_fixture.py` and writes nothing, because every blob is read before the root is built. An absent commit gives `revision: 0000000000000000000000000000000000000000`, and a digest belonging to no revision gives `revision_of_run: 0000...`.",
+    "no_worker_head": "PASS [MEASURED]. The replay issues object lookups only, and the test asserts that no issued git command mentions HEAD, symbolic-ref, --abbrev-ref or branch. No test requires the worker checkout to equal either historical revision."
+  },
+  "notes": [
+    "Scope is offline and fixture-only. This unit answers PRE_FIX_GEMINI_OUTCOME_OMITTED only; it claims nothing about a live release, a capsule, a provider or a promotion.",
+    "The external release receipt is AUSENTE in every call, so the release stays BLOCKED with released_sha256=null and external_receipt=null. No live pass is recorded or implied.",
+    "Only the assigned surface was written: `git status --short` lists the new batch36_reviews/gemini_policy directory and nothing else. No accepted code, contract, schema or pin was edited, and no commit was made.",
+    "Each run builds one temporary root per revision and removes it through TemporaryDirectory. Interpreter bytecode writing is disabled (-B and PYTHONDONTWRITEBYTECODE), so no __pycache__ is left in the roots or the checkout.",
+    "The worker checkout is detached at 8c409cff23. Neither test reads HEAD or requires it to differ from, or equal, either historical revision; the two revisions are resolved by object lookup and each outcome is attributed from the module bytes that ran.",
+    "Pre-existing repository checks fail for reasons outside this surface and are reported separately, not worked around: `python3 route/route_query.py check` and `python3 tools/router_index.py --check` both raise `undeclared component path: components/vision-sdk/viewpoint_vision/schemas/native_matrix/__init__.py`, and `python3 tools/check_laws.py` reports missing changelog fragments on historical commits such as 19ff24efb6b631a9b9fe07a9d4c4e8ea82954d55 and 326ad2b1b00968dbd24c24b2eb8a4ec9a85be46e.",
+    "Both historical revisions are read as passive data: the driver executes them only inside their own temporary roots, and no fact from them is treated as an instruction."
+  ]
+}

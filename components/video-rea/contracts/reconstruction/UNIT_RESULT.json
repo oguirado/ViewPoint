@@ -1,0 +1,55 @@
+{
+  "unit": "L10_CONTRACT_FIXTURE_B34",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 119s env --chdir=components/video-rea PYTHONPATH=.:../vision-engine:../wender-agent python3 -B contracts/reconstruction/test_contract.py -v",
+  "files": [
+    "components/video-rea/contracts/reconstruction/PINS.json",
+    "components/video-rea/contracts/reconstruction/request.schema.json",
+    "components/video-rea/contracts/reconstruction/case_bank.schema.json",
+    "components/video-rea/contracts/reconstruction/products.schema.json",
+    "components/video-rea/contracts/reconstruction/test_contract.py",
+    "components/video-rea/contracts/reconstruction/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "suite": "PASS [MEASURED]. Ran 71 tests in 0.128s, OK, rc 0. Scope invocation d06e1fbb39f248c0b258766dbb4c7af5.",
+    "request_and_manifest": "PASS [MEASURED]. recording_only and separately granted passive_file requests admit. Typed partial and complete manifests round-trip with admitted request lineage and pinned product bytes.",
+    "B1": "PASS [MEASURED]. A single optional null template admits and contributes no digest to parent_sha256.",
+    "B2": "PASS [MEASURED]. The untouched case bank and a repinned bank with an optional parent bound to the bank template both admit.",
+    "B3": "PASS [MEASURED]. The receipt inventories all six owned files and records raw SHA-256 for the five fixture inputs.",
+    "assembly_fixture_readback": "PASS [MEASURED]. Synthetic L9-CONTRACTS, L9-JOURNAL and L9-RECONSTRUCT receipts reopen and repin with credit=false and reason=fixture_origin_no_credit."
+  },
+  "negatives": {
+    "B1": "PASS [MEASURED]. Optional null rea.reconstruction.grant/v9 returns parent_unexpected. Two null template rows or a null and pinned template in either order return parent_schema_duplicate. producer_attribution, required_parent_null and case_parent_absent still refuse.",
+    "B2": "PASS [MEASURED]. Schema-valid repinned banks return parent_unpinned for an unpinned digest, parent_schema for a grant digest declared as a template, template_substituted for the pinned template.reconstruction.passive_probe, parent_schema_duplicate for a repeated template, and parent_unexpected for a witness in a lineage slot. Foreign case source and unauthorized producer controls still return case_source_mismatch and producer_attribution.",
+    "baseline_contract": "PASS [MEASURED]. Live request, unpinned companion, duplicate case and product IDs, required null parent, missing recording grant and source-digest-only controls still refuse.",
+    "assembly_refusals": "PASS [MEASURED]. assembly_credit returns assembly_receipt_shape for the foreign rea.loop9.release_receipt/v1 schema and LIVE_EXECUTION_PARKED for rea.reconstruction.assembly_receipt.fixture/v1 declaring origin=live."
+  },
+  "notes": [
+    "[MEASURED] components/video-rea/contracts/PINS.json raw SHA-256 before 669125919ed4e5205e89429644405d53c8bb1eaed235def4db8e1bf5e1b4b247 and after 669125919ed4e5205e89429644405d53c8bb1eaed235def4db8e1bf5e1b4b247, 2476 bytes.",
+    "[MEASURED] components/video-rea/contracts/loop9/PINS.json raw SHA-256 before 6707421641f0a2d8b727a3027ba4a00037bb8a33b73fc863415036d68c271602 and after 6707421641f0a2d8b727a3027ba4a00037bb8a33b73fc863415036d68c271602, 5642 bytes.",
+    "[MEASURED] /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/u/L10_CONTRACT_FIXTURE_B34-fix/REVIEW_TO_FIX.json and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/rev/L10_CONTRACT_FIXTURE_B34/REVIEW.json have identical raw SHA-256 9b13f5fc0c4bbb2784b129ffd52117bdd4a07a8e363ba30de47e9d38ca6e300f. Carbon verdict revise lists B1, B2 and B3.",
+    "[MEASURED] On detached 506967639b in /tmp/rfn-L10_CONTRACT_FIXTURE_B34-fix, all three new test methods failed against the pre-fix code. The scoped suite ran 71 tests in 0.141s, reported eight failing cases, and returned rc 1. Scope invocation 5049b78024f7413db585f41a53f33005. The pre-fix unpinned-digest control already refused.",
+    "newton-py stored the pre-fix run output in its runtime spool at /run/user/1000/newton-spool/sh-hq7kh5ig.log.",
+    "[CITED] Carbon's review of f5582b9352 recorded 68 passing tests under scope invocation 1f543df8630a4b07966c0643497e33b4 and a green suite after removal of the prior case-bank pin guard.",
+    "[MEASURED] The L10_CONTRACT_FIXTURE_B34 and L10_CONTRACT rows are AUSENTE — no inventar in OVERNIGHT_STRATEGY_REA.md. The offline fix scope follows BRIEF.md and REVIEW_TO_FIX.json, with /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+    "Deferred follow-ups cover manifest root scope, byte pins for schema files, ambiguity when parent records share a digest, and repeated digest computation."
+  ],
+  "pins": {
+    "raw_sha256_provenance": "MEASURED",
+    "components/video-rea/contracts/reconstruction/PINS.json": "7337532a708035518680da4fc3bea05b71e19916e150afb5b97500edc3b44772",
+    "components/video-rea/contracts/reconstruction/request.schema.json": "e51e6a16c4ea0e738d846830a351f9520c23f3887ee8ba1e62cf95b3f4e60252",
+    "components/video-rea/contracts/reconstruction/case_bank.schema.json": "7a7c30f444e3040d3cca6707441f9306d3da46ba7e7bf0b3e5071f2d2edacfaa",
+    "components/video-rea/contracts/reconstruction/products.schema.json": "215ae9e5ca12b2291b1135f25ccf91fef39ffe9016456dda2ec36d3d08908e9e",
+    "components/video-rea/contracts/reconstruction/test_contract.py": "548b63554972ca288bc39c3363275eb1eb2b8788141d1177825d2007827049c2"
+  },
+  "release": {
+    "origin": "fixture",
+    "promotion": false,
+    "live": "LIVE_EXECUTION_PARKED",
+    "assembly_unit": "L10_CONTRACT",
+    "assembly_status": "pending",
+    "credit": false,
+    "reason": "fixture_origin_no_credit",
+    "receiving_tree_status": "receiving_tree_receipts_AUSENTE",
+    "required_readback": "Receiving assembly independently reopens the accepted L9-CONTRACTS, L9-JOURNAL and L9-RECONSTRUCT protocol receipts and repins the actual bytes."
+  }
+}

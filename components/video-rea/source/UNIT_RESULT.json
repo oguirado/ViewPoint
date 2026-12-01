@@ -1,0 +1,189 @@
+{
+  "unit": "SAMPLED_OBS_RECEIVER_HISTORY_B17",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- bash components/video-rea/source/tests/run_scoped.sh",
+  "files": [
+    "components/video-rea/source/obs.py",
+    "components/video-rea/source/obs_worker.py",
+    "components/video-rea/source/tests/obs_fixture_cases.py",
+    "components/video-rea/source/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "source_and_obs_terminals": "PASS [MEASURED]. Scope run-re9dc3e6aa57e4bb4a2e170e9d713f914.scope, invocation c9dade3f0a83412c8dee3e0cb83fed11, exited 0. Source ran 56 tests in 10.808s and returned OK. OBS ran 27 tests in 31.177s and returned OK. Both suites had zero skips.",
+    "restored_receiver": "PASS [MEASURED]. components/video-rea/source/obs.py equals git show f89fe7b7b^:components/video-rea/source/obs.py byte for byte. Parent 112cb0c2bc6a0b0a7bf289ea50e0d505231cf4fd. Git blob 4e78b54e7cebe8e3b000ddc64959c57b19070d18. SHA-256 84349cba30760b51464d4c2423c1c530e11be805aeda964d2a08595ca74eaa34.",
+    "append_only_history": "PASS [MEASURED]. Outside the suites, both prior_results entries matched the full parsed Git objects. HEAD 27f6df91604c54fe9fa35ca2ca28b6ba2ce1f9bf and f89fe7b7b have the same result blob, SHA-256 76bdc64726933473fb118c3e33f6a1360e7523a663b2b5106aaafc7a961cbcaf. Its parent 112cb0c2b supplies the intact earlier result and nested history, SHA-256 1e23beda8775c532b1c354372ada4597a95ea7fddd2a8f78696b98622e172b63.",
+    "retained_dense_readback": "PASS [MEASURED]. The historical producer at d8fcaaa57dd0e0b2704937e44794f55a3d686fec generated the legacy dense bundle. Current source.obs --verify returned OK with origin=private and promotion=false. All 11 files matched byte for byte, including clip_receipt.json SHA-256 ec564ec0cd520031925134f4a1e4483384f60dfe9664a01ce02166a825572066. It records PTS 0, 200, 600 and 800, with equal PNG and RGB at ordinals 1 and 2. Scope run-rd5a7ab50381340b8a690c41a61fd6c91.scope, invocation 054cd8942d4f40cdb56a8102622c9a42.",
+    "sampled_rgb_pipe": "PASS [MEASURED]. The existing long low-motion fixture retained 22 of 1,202 occurrences at a 2,000 ms sampling period. Actual pipe:1 output was 50,688 RGB bytes and matched the selected dense reference. The emitted manifest and clock matched original ordinals, PTS and repeat links, including one final occurrence at ordinal 1,201. Exact sampled resume passed.",
+    "mount_admission": "PASS [MEASURED]. Explicit verification and an exact read-only /retained mount each permitted legacy projection. The current worker uses mount options from /proc/self/mountinfo. The real OBS receiver independently reopened the mounted legacy bundle."
+  },
+  "negatives": {
+    "retained_mount_required": "PASS [MEASURED]. An ambient directory, a prefix match, a child mount, a writable mount, stacked mounts, malformed mountinfo and unreadable mountinfo left legacy projection disabled. In scope run-re997742af6334c0799ae269ab9ec80ca.scope, invocation 422b165417b74905957f67f2939b2741, the f89fe7b7b worker failed the read-only bind case and an unconditional gate failed every negative mount case.",
+    "pre_rgb_limits": "PASS [MEASURED]. The denser selection exceeded the same 50,688-byte budget accepted by the coarse arm and returned DECODED_BYTES_LIMIT. The occurrence-cap control returned FRAME_COUNT_LIMIT. Neither arm launched RGB decoding or published output.",
+    "shifted_legacy_pts": "PASS [MEASURED]. OBS returned CLIP_WITNESS_MISMATCH with exit 14 when equal-pixel PTS was shifted in a re-pinned clip_receipt.json and again when clock.json and frames.manifest.json were also shifted. Readback left each retained tree byte-identical.",
+    "live_route": "PASS [MEASURED]. source.obs --live returned LIVE_EXECUTION_PARKED with exit 3, emitted only the refusal status envelope and published no bundle."
+  },
+  "notes": [
+    "Worktree /tmp/rfn-SAMPLED_OBS_RECEIVER_HISTORY_B17 at 27f6df916 [MEASURED]. Writes stayed within components/video-rea/source. Existing source tests already covered the sampled pipe, dense parity and pre-RGB limits. The new OBS control covers mount admission.",
+    "The SAMPLED_OBS_RECEIVER_HISTORY_B17 row is AUSENTE — no inventar in OVERNIGHT_STRATEGY_REA.md (REA joint strategy v2r1). BRIEF.md governs the fixture scope. The relevant architecture sections are §3.1 and §§10.3–10.5 of /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md, as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+    "Production live admission and independent Gemini review are AUSENTE — no inventar. Evidence covers only offline owned synthetic fixtures with promotion=false."
+  ],
+  "prior_results": [
+    {
+      "unit": "SAMPLED_MEDIA_INGEST_B16",
+      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- bash components/video-rea/source/tests/run_scoped.sh",
+      "files": [
+        "components/video-rea/source/media.py",
+        "components/video-rea/source/ingest.py",
+        "components/video-rea/source/obs.py",
+        "components/video-rea/source/obs_worker.py",
+        "components/video-rea/source/tests/test_source.py",
+        "components/video-rea/source/tests/obs_fixture_cases.py",
+        "components/video-rea/source/UNIT_RESULT.json"
+      ],
+      "oracles": {
+        "SOURCE_SUITE_RECEIPT": "PASS [MEASURED]. Scope run-r1e443d55daee40af9605e0023d6e4dc1.scope, invocation 4a697d6234a446c490173eaa05fe7fe0, exited 0. Source unittest: Ran 56 tests in 11.126s, OK. OBS fixture unittest: Ran 26 tests in 30.160s, OK. Both suites had zero skips.",
+        "RETAINED_DENSE_READBACK": "PASS [MEASURED]. The pre-B16 producer at d8fcaaa57dd0e0b2704937e44794f55a3d686fec wrote a synthetic bundle. Current source.obs --verify reopened it, and source --keyframe-period 500 --resume reopened its recording. All 11 retained files matched byte for byte before and after readback. The independently assembled test fixture also matched the historical producer. Historical scope invocation 16413ecdd5404179b87d9663ebe58105. clip_receipt.json SHA-256 ec564ec0cd520031925134f4a1e4483384f60dfe9664a01ce02166a825572066.",
+        "OBS_FIXTURE_SPACING": "PASS [MEASURED]. The 500 ms keyframe period retained and independently reopened all four occurrences at 0, 200, 600 and 800 ms. Adjacent intervals were 200, 400 and 200 ms.",
+        "sampled_cli": "PASS [MEASURED]. The 1,202-occurrence synthetic MP4 retained 22 occurrences at a 2,000 ms sampling period. Selected PTS, original ordinals and PNG bytes matched the dense reference. The real pipe:1 emitted exactly the 50,688 selected RGB bytes, and exact sampled resume reproduced the artifact tree. Newly published frames.manifest.json rows carried dense i and original render_index."
+      },
+      "negatives": {
+        "DISCARDED_PACKET_PTS": "PASS [MEASURED]. Removing only PTS from a real discarded MP4 preroll packet with integer DTS caused a missing discarded packet PTS refusal with zero rawvideo launches and no publication. The matroska_ffv1_block_timestamp_as_dts fallback still passed its ordered presentation join.",
+        "legacy_shifted_pts": "PASS [MEASURED]. Dense resume rejected a legacy copy with shifted PTS on equal RGB and updated refs.json. OBS rejected a re-pinned legacy clip_receipt.json with shifted PTS, and rejected the copy with the shift also applied to clock.json and frames.manifest.json. Both OBS refusals were CLIP_WITNESS_MISMATCH with exit 14. Every retained tree stayed byte-identical across readback.",
+        "baseline_regressions": "PASS [MEASURED]. With the regression cases applied to baseline 9ef255296f31979c644fa1b90116401e8458de77, dense resume reported a frames.manifest.json mismatch, legacy OBS verification returned CLIP_WITNESS_MISMATCH, and the MP4 missing-PTS case reached the rawvideo launch assertion.",
+        "pre_rgb_limits": "PASS [MEASURED]. The denser arm returned DECODED_BYTES_LIMIT and the lower occurrence cap returned FRAME_COUNT_LIMIT. Both refused before rawvideo launch or publication.",
+        "live_route": "PASS [MEASURED]. source.obs --live returned LIVE_EXECUTION_PARKED with exit 3 and published no bundle."
+      },
+      "notes": [
+        "The worktree is /tmp/rfn-SAMPLED_MEDIA_INGEST_B16-fix. REVIEW_TO_FIX.json recorded Carbon verdict revise against 3eedcc664 [CITED]. The two blocking items are covered by the measured regressions. The prior UNIT_RESULT.json remains available at the pinned baseline with SHA-256 1e23beda8775c532b1c354372ada4597a95ea7fddd2a8f78696b98622e172b63 [MEASURED].",
+        "Dense readback regenerates frames.manifest.json and refs.json in scratch and compares the complete tree. The receiver entry point in obs.py passes the retained recording to obs_worker.py so that clip_receipt.json and private_clip_preflight.json are regenerated before the existing full-bundle comparison. components/video-rea/source/__main__.py supplies --keyframe-period for a legacy recording with a custom dense period.",
+        "The SAMPLED_MEDIA_INGEST_B16 row is AUSENTE — no inventar in OVERNIGHT_STRATEGY_REA.md. Scope comes from BRIEF.md and REVIEW_TO_FIX.json, with architecture references /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+        "Evidence covers synthetic offline fixtures. Production live admission and independent Gemini review are AUSENTE — no inventar."
+      ]
+    },
+    {
+      "unit": "SAMPLED_MEDIA_INGEST_B16",
+      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- bash components/video-rea/source/tests/run_scoped.sh",
+      "files": [
+        "components/video-rea/source/media.py",
+        "components/video-rea/source/ingest.py",
+        "components/video-rea/source/__main__.py",
+        "components/video-rea/source/obs_worker.py",
+        "components/video-rea/source/tests/test_source.py",
+        "components/video-rea/source/tests/obs_fixture_cases.py",
+        "components/video-rea/source/UNIT_RESULT.json"
+      ],
+      "oracles": {
+        "scoped_suite": "PASS [MEASURED]. The scoped command passed 54 source tests and 25 OBS fixture tests with zero skips.",
+        "sampled_cli": "PASS [MEASURED]. On a 1,202-occurrence synthetic MP4, python3 -B -m source --sample retained 22 occurrences at a 2,000 ms period. Selected PNG bytes, original PTS and render ordinals matched the dense reference. The final periodic occurrence appeared once in a separate endpoint fixture.",
+        "provenance": "PASS [MEASURED]. frames.manifest.json carried dense i and original render_index. frames.json, clock.json and keyframes.json preserved original ordinals and times. The clock recorded skipped ranges, duplicate_of resolved to the first retained equal RGB, and both frame_count fields counted retained occurrences.",
+        "rgb_pipe": "PASS [MEASURED]. A spy on the real media.run_child in main() observed 50,688 RGB bytes on pipe:1, byte-for-byte equal to the selected dense reference. FFmpeg inserted RGB conversion after select.",
+        "exact_resume": "PASS [MEASURED]. Reopening the coarse recording with identical arguments reproduced the artifact tree byte for byte.",
+        "dense_consumers": "PASS [MEASURED]. Omitted --sample, ingest(), explicit sampling periods on owner timelines, and OBS retained dense occurrences. The OBS fixture kept and independently reopened all four occurrences with a 500 ms period and 200 ms adjacent spacing."
+      },
+      "negatives": {
+        "pre_rgb_limits": "PASS [MEASURED]. The denser arm returned DECODED_BYTES_LIMIT. A lower occurrence cap returned FRAME_COUNT_LIMIT. Both arms had zero rawvideo launches and no published directory.",
+        "cap_arguments": "PASS [MEASURED]. Zero, negative and raised --max-frames or --max-decoded-bytes values failed before any child launch or publication.",
+        "all_metadata": "PASS [MEASURED]. Missing PTS, changed geometry and a shifted packet timestamp on omitted occurrences refused before rawvideo launch. Discarded packet rows counted toward PROBE_ROW_LIMIT. Packet and frame probes used explicit stdout limits above the proc.py default.",
+        "shifted_pts": "PASS [MEASURED]. Shifting a selected showinfo PTS with equal RGB returned a decoder pixel/PTS witness mismatch and published no directory. OBS readback rejected shifted retained PTS with CLIP_WITNESS_MISMATCH.",
+        "changed_resume": "PASS [MEASURED]. Resume with a changed sampling period refused and left the retained tree byte-identical.",
+        "live_route": "PASS [MEASURED]. source.obs --live returned LIVE_EXECUTION_PARKED with exit 3 and published no bundle."
+      },
+      "notes": [
+        "The SAMPLED_MEDIA_INGEST_B16 row is AUSENTE — no inventar in the pinned OVERNIGHT_STRATEGY_REA.md (REA joint strategy v2r1). The implementation follows BRIEF.md and the relevant ingest, resource, storage and privacy sections of the accepted architecture.",
+        "Architecture references are /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+        "The metadata budget is 250,000 rows per probe and 256 bytes per row excluding the newline [TARGET]. MAX_INPUT and MAX_FRAME retain their existing bounds. The CLI cap names are --max-frames and --max-decoded-bytes, and OBS uses --keyframe-period for dense ingest.",
+        "Skipped ranges use inclusive first_index and last_index in clock.json. Change reasons require adjacent original occurrences with different retained RGB.",
+        "Resume verifies exact artifact bytes. Recordings created with manifests that predate render_index require a fresh import.",
+        "The evidence applies to synthetic offline fixtures. Production live admission and independent Gemini review are AUSENTE — no inventar.",
+        "Worktree /tmp/rfn-SAMPLED_MEDIA_INGEST_B16 was pinned at d8fcaaa57dd0e0b2704937e44794f55a3d686fec [MEASURED]. prior_results preserves the complete previous UNIT_RESULT.json from that revision, SHA-256 bdfcf4fff740f5bd053c87018aa55f47774e09f9f7e6a84d8d68309afdd1fdf4 [MEASURED]."
+      ],
+      "prior_results": [
+        {
+          "unit": "CLIP_RECEIVER_EPOCH_READBACK_B13",
+          "tests_cmd": "cd components/video-rea && systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u RF_V_PUBLIC_EVIDENCE python3 -B -m unittest -v source.tests.obs_fixture_cases.ObsFixtureTests.test_epoch_change_during_receiver_readback source.tests.obs_fixture_cases.ObsFixtureTests.test_receiver_rejects_valid_bundle_for_another_designation",
+          "files": [
+            "components/video-rea/source/tests/obs_fixture_cases.py",
+            "components/video-rea/source/UNIT_RESULT.json"
+          ],
+          "oracles": {
+            "stable_epoch_readback": "PASS [MEASURED]. The ordinary source.obs producer retained the bundle, and a separate verifier invocation reopened it under the stable privacy epoch 7 with exit 0. The retained tree held 11 regular files in 3 directories [MEASURED], bound to the 9 artifact pins in clip_receipt.json, and that readback left it unchanged.",
+            "revoked_readback": "PASS [MEASURED]. On the verify path the real obs._run_isolated bound the retained bundle read-only and launched one sandboxed receiver that exited 0. The independent owner privacy epoch then moved from 7 to 8 before control returned to _run_fixture. The receiver emitted only PRIVACY_EPOCH_STALE and exited 15.",
+            "retained_unchanged": "PASS [MEASURED]. The complete retained inventory (file types, modes, inodes, nanosecond modification and change times) and every SHA-256 digest were equal before and after the refusal. The rotated epoch state persisted and no scratch directory remained."
+          },
+          "negatives": {
+            "final_comparison_removed": "PASS [MEASURED]. In-suite control: with the entry check intact and only the comparison after the readback blinded, the trace was entry epoch read, confined readback with exit 0, final epoch read, and the same revoked readback returned 0. Real removal: with the final comparison deleted from _run_fixture and the entry check kept, the targeted test failed with AssertionError: 0 != 15. obs.py was restored byte-exact.",
+            "readback_required": "PASS [MEASURED]. Breaking only the wrapped readback failed the targeted test before any epoch rotation: a dropped network namespace gave '16 != 0: readback exited CONFINEMENT_UNPROVED' and an unavailable decoder gave '11 != 0: readback exited DEPENDENCY_PREFLIGHT_REFUSED'.",
+            "live_route": "PASS [MEASURED]. --live with --verify after the refusal returned LIVE_EXECUTION_PARKED with exit 3 and left the retained tree unchanged."
+          },
+          "notes": [
+            "No product code changed in B13. The refusal under test is the final privacy epoch comparison in components/video-rea/source/obs.py, accepted in PRIVATE_CLIP_PREFLIGHT_B4@7b38650b3. obs.py is byte-identical to 4d9e5ae1e, SHA-256 84349cba30760b51464d4c2423c1c530e11be805aeda964d2a08595ca74eaa34 [MEASURED].",
+            "The result is scoped to owned_synthetic_fixture, profile=offline_fixture and promotion=false. Actual operator revocation, production Maestro handoff and independent review for B13 are AUSENTE — no inventar.",
+            "The CLIP_RECEIVER_EPOCH_READBACK_B13 row is AUSENTE — no inventar in OVERNIGHT_STRATEGY_REA.md (REA joint strategy v2r1). Implementation followed BRIEF.md. RE_FACTORY_ARCHITECTURE_v5.md and ARCH_V5_PATCH.md name no receiver privacy epoch; the privacy bullets of architecture section 10.5 are the nearest reference.",
+            "Decoder liveness on the verify launch: the full module run of 24 tests passed with zero skips [MEASURED], including the retained-output refusals that return CLIP_WITNESS_MISMATCH with exit 14 on altered retained artifacts.",
+            "prior_results preserves the complete CLIP_RECEIVER_REHEARSAL_B12 result from fb56a86cd, which itself preserves PRIVATE_CLIP_PREFLIGHT_B4 from 7b38650b3. The B12 UNIT_RESULT.json SHA-256 is e86732a6cab55e6bbe03586f8830be34a1eade336414d096b7b594d1eff9ab87 [MEASURED]."
+          ],
+          "prior_results": [
+            {
+              "unit": "CLIP_RECEIVER_REHEARSAL_B12",
+              "tests_cmd": "cd components/video-rea && systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 python3 -B -m unittest -v source.tests.obs_fixture_cases",
+              "files": [
+                "components/video-rea/source/obs.py",
+                "components/video-rea/source/tests/obs_fixture_cases.py",
+                "components/video-rea/source/UNIT_RESULT.json"
+              ],
+              "oracles": {
+                "scoped_suite": "PASS [MEASURED]. All 23 OBS fixture tests passed with zero skips.",
+                "frozen_receiver_inputs": "PASS [MEASURED]. Before production, separate read-only receiver approvals froze the finalized B4 clip SHA-256, half-open PTS windows, mask and privacy_epoch. Receiver verification used a separately frozen copy of components/video-rea/source/tests/obs_dependency_pins.json and owner-controlled current epoch state.",
+                "independent_readback": "PASS [MEASURED]. Separate source.obs producer and verifier invocations returned OK for each bundle under its own designation. Independent readback matched the policy in private_clip_preflight.json, its SHA-256 binding to clip_receipt.json, the receipt's published dependency pins, and recording/clock.json and PNG artifacts against FFprobe PTS and FFmpeg RGB. The original PTS sequence was 0, 200, 600, 800 [MEASURED], including repeated pixels at distinct positions."
+              },
+              "negatives": {
+                "valid_foreign_designation": "PASS [MEASURED]. Both windows covered every occurrence and had distinct exclusive ends of 1000 and 900 [MEASURED]. The same synthetic clip bytes, clip_receipt.json and recording/ matched across bundles. The second bundle verified under its own designation and returned CLIP_WITNESS_MISMATCH with exit 14 under the first. Both retained bundles and the frozen receiver inputs were unchanged, and the crossed verification emitted only the refusal status.",
+                "pre_replay_refusal": "PASS [MEASURED]. The targeted test failed against the B4 verifier because it reached the media worker for the crossed designation. The receiver gate now returns CLIP_WITNESS_MISMATCH before calling the media worker.",
+                "live_route": "PASS [MEASURED]. With valid fixture inputs, --live returned LIVE_EXECUTION_PARKED with exit 3 and created no output bundle."
+              },
+              "notes": [
+                "The result is scoped to owned_synthetic_fixture, profile=offline_fixture and promotion=false. Actual operator designation, production Maestro handoff and independent Gemini review for B12 are AUSENTE — no inventar.",
+                "The CLIP_RECEIVER_REHEARSAL_B12 row is AUSENTE — no inventar in OVERNIGHT_STRATEGY_REA.md. Implementation followed BRIEF.md and LV-OBS-INGEST in /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/live-observe-prep/READINESS.md.",
+                "Architecture references are /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+                "prior_results preserves the complete PRIVATE_CLIP_PREFLIGHT_B4 result from 7b38650b3. The original UNIT_RESULT.json SHA-256 is b83d1a5b12c67e9f5ffdfa64b18f3aa385399a93d88c9c3ce7172eb289e3d731 [MEASURED]."
+              ],
+              "prior_results": [
+                {
+                  "unit": "PRIVATE_CLIP_PREFLIGHT_B4",
+                  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 bash components/video-rea/source/tests/run_scoped.sh",
+                  "files": [
+                    "components/video-rea/source/obs.py",
+                    "components/video-rea/source/tests/obs_fixture_cases.py",
+                    "components/video-rea/source/tests/run_scoped.sh",
+                    "components/video-rea/source/UNIT_RESULT.json"
+                  ],
+                  "oracles": {
+                    "scoped_suites": "PASS [MEASURED]. The scoped command ran 46 source tests and 22 OBS fixture tests with zero skips.",
+                    "finalized_fixture": "PASS [MEASURED]. The generated video-only H.264/MP4 reopened with the pinned /usr/bin/ffmpeg and /usr/bin/ffprobe. The fixture admission bound the designated SHA-256, half-open PTS window, preapplied black mask and independently supplied current privacy epoch before media decoding.",
+                    "confinement": "PASS [MEASURED]. The launcher proved private mounts, PID and network namespaces. The synthetic host sentinel and the outside process were inaccessible, including through the W1 procfs witness. Synthetic desktop credential variables were excluded. Aggregate allocation beyond the 64 MiB tmpfs cap returned ENOSPC.",
+                    "independent_w1_readback": "PASS [MEASURED]. Independent decode matched ordered occurrences, exact PTS and every PNG and RGB witness, including equal pixels at distinct PTS. A fresh run reproduced the complete bundle byte for byte. --verify independently reopened recording/, clip_receipt.json and private_clip_preflight.json."
+                  },
+                  "negatives": {
+                    "changed_bytes": "PASS [MEASURED]. Changing the designated file after approval returned SOURCE_DIGEST_MISMATCH before media probing and published no bundle.",
+                    "privacy_epoch": "PASS [MEASURED]. A stale epoch returned PRIVACY_EPOCH_STALE before launch. An epoch change during processing prevented publication. Missing, malformed or group-writable epoch state returned PRIVATE_INPUT_REFUSED.",
+                    "window_mask_and_scope": "PASS [MEASURED]. Missing or malformed policy and foreign scope returned PRIVATE_INPUT_REFUSED. An out-of-window occurrence, changed time base, visible mask pixels or out-of-bounds mask returned PRIVACY_WITNESS_MISMATCH before publication.",
+                    "unproved_confinement": "PASS [MEASURED]. Exposing the sentinel, dropping the PID or network namespace, planting a desktop credential variable, or changing the scratch capacity returned CONFINEMENT_UNPROVED before the media worker.",
+                    "retained_output": "PASS [MEASURED]. Shifted PTS with equal pixels, duplicate ordinal, wrong geometry, changed PNG, extra artifact and changed preflight policy returned CLIP_WITNESS_MISMATCH. The transfer reader rejected foreign paths and unwritten output bytes.",
+                    "other_admission": "PASS [MEASURED]. Missing scope or dependency pins and foreign pins returned DEPENDENCY_PREFLIGHT_REFUSED. Unapproved paths and symlinks returned PRIVATE_INPUT_REFUSED. Truncation and audio returned CLIP_MEDIA_REFUSED.",
+                    "live_route": "PASS [MEASURED]. --live returned LIVE_EXECUTION_PARKED with exit 3 and published no bundle."
+                  },
+                  "notes": [
+                    "Grok Bot first unmet prerequisite is AUSENTE — no inventar. Maestro has yet to deliver an owner-approved, finalized, private video-only export with its designated SHA-256, allowed target and presentation window, mask and current privacy epoch.",
+                    "Evidence is confined to owned_synthetic_fixture with profile=offline_fixture and promotion=false. The Grok Bot clip, OBS and Electron qualification, production live activation, and independent Gemini review are AUSENTE — no inventar.",
+                    "The PRIVATE_CLIP_PREFLIGHT_B4 row is AUSENTE in OVERNIGHT_STRATEGY_REA.md. Implementation followed BRIEF.md and the accepted LV-OBS-INGEST scope in /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/live-observe-prep/READINESS.md.",
+                    "Architecture references are /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+                    "The launcher reuses components/video-rea/source/obs_worker.py, rea.obs_clip_receipt/v1 and components/video-rea/source/tests/obs_dependency_pins.json. The existing scoped runner now includes the private handoff tests. A baseline Newton check created an automatic diagnostic spool at /run/user/1000/newton-spool/sh-i7cd_wdg.log."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

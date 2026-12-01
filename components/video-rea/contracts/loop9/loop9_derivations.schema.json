@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:rea.loop9.derivations:v1",
+  "title": "rea.loop9.derivations/v1",
+  "description": "Named rule, premises and conclusion within a frozen generation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "run_id",
+    "generation",
+    "contract_manifest_sha256",
+    "schema_sha256",
+    "derivation_id",
+    "rule_id",
+    "rule_sha256",
+    "premise_fact_ids",
+    "conclusion_fact_id"
+  ],
+  "properties": {
+    "schema": {
+      "const": "rea.loop9.derivations/v1"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "contract_manifest_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "schema_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "derivation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rule_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rule_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "premise_fact_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "conclusion_fact_id": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

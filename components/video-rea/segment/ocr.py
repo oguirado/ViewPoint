@@ -20,7 +20,7 @@ from ._ocr_worker import normalize
 from .temporal import luma
 
 
-TESSDATA = Path("/home/admin/.local/share/tessdata")
+TESSDATA = Path.home() / ".local" / "share" / "tessdata"
 ENG_SHA256 = "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
 STARTUP_SECONDS = 3
 READ_SECONDS = 0.4
@@ -88,11 +88,17 @@ class OCRProcess:
         return json.loads(self.transfer(pipe, deadline, selectors.EVENT_READ, size))
 
 
-def prepare(rgb, row):
-    x, y, w, h = row.ink
+def crop_bounds(ink, width, height):
+    x, y, w, h = ink
     pad = 2
     x0, y0 = max(0, x-pad), max(0, y-pad)
-    gray = luma(rgb[y0:y+h+pad, x0:x+w+pad])
+    return x0, y0, min(width, x+w+pad)-x0, min(height, y+h+pad)-y0
+
+
+def prepare(rgb, row):
+    _, _, _, h = row.ink
+    x, y, width, height = crop_bounds(row.ink, rgb.shape[1], rgb.shape[0])
+    gray = luma(rgb[y:y+height, x:x+width])
     if row.light_ink:
         gray = 255 - gray
     histogram = np.cumsum(np.bincount(gray.ravel(), minlength=256))

@@ -1,0 +1,35 @@
+{
+  "unit": "RV_FORWARD_RAY_INTERVAL_BRC",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 timeout 60s env PYTHONPATH=components/video-rea python3 -B -m unittest review.forward_ray.test_forward_ray",
+  "files": [
+    "components/video-rea/review/forward_ray/gaze_on_target.py",
+    "components/video-rea/review/forward_ray/test_forward_ray.py",
+    "components/video-rea/review/forward_ray/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "outside_hit": "PASS through evaluate [MEASURED]. Frame 1 gives the forward interval [0.381, 0.405] m and first hit 0.381 m. eye_axis_Right@f1 and target_centre_eye_right@f1 each give projected and observed pixels [256.0, 242.0] with error 0.0 px at tolerance 2.0 px. The ROI is [0, 0, 512, 484].",
+    "origin_inside_extent": "PASS through evaluate [MEASURED]. At radius 0.40 m, frame 1 gives eye_inside_target 1, interval [0.0, 0.793] m and first hit 0.0 m with agreeing pixels.",
+    "exact_tangent": "PASS through evaluate [MEASURED]. The exact tangent on frame 1 gives point interval [0.393, 0.393] m, ray_hit 1 and confidence 0.0. HIT_CONVENTION defines a hit as a non-empty interval [max(0, along - half), along + half] and the first hit as its clamped entry.",
+    "B2_moved_reticle_at_limit": "PASS through evaluate [MEASURED]. On frame 1 the geometric hit holds and the reticle projects to [256.0, 242.0] and is observed at [260.0, 242.0]. reticle_target_offset_px and eye_axis_Right@f1 retain the 4.0 px error and the 4.0 px caller tolerance after JSON round-trip.",
+    "B3_large_inside_extent": "PASS through evaluate [MEASURED]. Radii 1e155 m and 1e200 m on frame 1 both give first hit 0.0 m, eye_inside_target 1, agreeing pixel witnesses and a finite exit equal to the supplied radius. Both complete receipts serialize with allow_nan=False."
+  },
+  "negatives": {
+    "target_wholly_behind_the_eye": "FAIL through evaluate [MEASURED]. Frame 1 has ray_hit 0 and forward bounds [0.0, -0.395] m. The reversed eye hits on frame 2.",
+    "moved_reticle_with_hit_held_fixed": "FAIL through evaluate [MEASURED]. The same interval and aim on frame 1 accompany a 4.0 px observed gap against tolerance 2.0 px.",
+    "B1_two_axis_boundary_miss": "FAIL through evaluate [MEASURED]. Frame 1 at centre (0.0907, 0.4, 1.2005) m records ray_miss_m 0.0008602325267042357 against radius 0.0008602325267042356 m. In the adjacent fixture both floats round to 0.0008602325267043647 m and ray_miss_vs_radius records the exact greater-than comparison as 1. Both fixtures have agreeing pixel and aim checks, ray_hit 0 and ray_hit_distance_m AUSENTE.",
+    "B1_large_finite_miss": "FAIL through evaluate [MEASURED]. A transverse distance of 1e308 m is a finite miss. The unrepresentable target projection is unavailable and eye_axis_Right@f1 is the retained pixel witness.",
+    "B2_moved_reticle_below_limit": "FAIL through evaluate [MEASURED]. With the same frame and geometric hit, reticle_target_offset_px and eye_axis_Right@f1 retain error 4.0 px against tolerance 3.9999999999999996 px after JSON round-trip.",
+    "missing_calibrated_eye": "UNKNOWN through evaluate [MEASURED]. The reason records calibration AUSENTE.",
+    "unobservable_reticle": "UNKNOWN through evaluate [MEASURED] for a geometric hit, a geometric miss and a target behind the eye. The reason records marks AUSENTE and facts_crosscheck is empty.",
+    "mutation_sweep": "All 21 mutants were killed across 24 evaluate scenarios [MEASURED]. The named review controls kill the rounded geometry comparison, evidence rounding, crosscheck tolerance rounding and conversion of the half-chord square before scaling."
+  },
+  "notes": [
+    "B1–B3 address Carbon's revise review of e9c25f59bc [CITED]. The candidate is in /tmp/rfn-RV_FORWARD_RAY_INTERVAL_BRC-fix, detached at 506967639b [MEASURED]. The earlier review records 32 tests passing and independent invocations 7c3a90c6b3694f4894344d25125070e2, e6630db0643c4c6c9345d922173e2b85 and 70ce5424a18a49f5a4bdd7abb28ec0ec [CITED].",
+    "The new B1–B3 controls against the original code produced 3 assertion failures and 2 errors [MEASURED] in invocation 7877e6bd4c834703808e3652739a5cdb. The fixed scoped suite ran 36 tests in 4.098 s, OK [MEASURED], invocation 412fc4fed7be4f9fbb832889195e0a60. The media crosscheck validator accepted both B2 receipts in invocation 003ec10a753b4c2c900083341851b873 [MEASURED]. TMPDIR pointed to the assigned surface during the runs.",
+    "The exact comparison uses the original float inputs as rational values. The reported distances use a stable norm, the half-chord uses a scaled square root, and the structured receipt retains the comparison operands at full float precision. A finite geometric miss can be reported when components/video-rea/review/inputs/adapter.py refuses the target projection. Pixel distances follow components/video-rea/review/media/validate.py and the row keys follow components/video-rea/review/media/result.schema.json.",
+    "The source directory is /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/u/RV_FORWARD_RAY_INTERVAL_BRC-fix. BRIEF.md defines the unit and its fixture controls. The dedicated unit row in OVERNIGHT_STRATEGY_REA.md is AUSENTE [MEASURED]. REVIEW_TO_FIX.json and ../../rev/RV_FORWARD_RAY_INTERVAL_BRC/REVIEW.json on disk share SHA-256 29026faad9280b6cd08a58f78d405328581fa07d55cf6f416d4266f02de0ad51 [MEASURED]. The context package gives 3ec7e8ff0b5c13b53d06cf0029245b382ad966d54c69c3b3703679b14c35ed69 [CITED] for the same review findings.",
+    "Read /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md with /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md. Verified CTX_RV_methods.md:78–100, CTX_RV_fixtures.md:108–131 and CTX_RV_inputs3d.md:209–222 [CITED] under /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/factory1128/review_ctx. The owned fixture uses the existing 0.393 m sightline [MEASURED]. Its evidence image field is empty and the fixture directory is temporary.",
+    "RV_GAZE_ON_TARGET_BRA at 9b482d6dc6 and RV_EYE_RAY_PIXEL_DISAGREEMENT_BRB at b064fa1152 remain OPEN [CITED]. The formal BRB verdict is AUSENTE. Read ../../rev/RV_EYE_RAY_PIXEL_DISAGREEMENT_BRB-pre/PRE_REVIEW.txt. The nodal convention is in components/video-rea/review/gaze_on_target/detector.py and the old signed-entry ambiguity is in components/video-rea/review/gaze/gaze_on_target.py:374 and :688 [MEASURED].",
+    "Scope is offline and fixture-only. Live gates are AUSENTE [CITED]. Live.test_live_paths_are_refused checks that refuse_live returns LIVE_EXECUTION_PARKED [MEASURED]."
+  ]
+}

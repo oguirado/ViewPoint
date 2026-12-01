@@ -1,0 +1,227 @@
+{
+  "schema": "rea.l9.matched_float_policy_replay/v1",
+  "unit": "L9_MATCHED_FLOAT_POLICY_REPLAY_B37",
+  "answers": "FLOAT_RUN_CONTROL_MISATTRIBUTED",
+  "module": "components/video-rea/contracts/loop9/release/verify_release.py",
+  "claim": "Each historical release_decision is replayed in a fresh interpreter that imports from its own revision root, under the frozen policy with only test_count restated and the mutable_revisions tuple preserved, against a synthetic receipt. A passed of the policy's own 18.0 is refused by 2942c8c381 as release_scoped_run_type: passed=float and by a1b75eecad as release_authority_override: policy on the same bundle bytes; with passed=18 the pre-fix revision releases and the fixed revision refuses the same 18.0 policy. The matched 18 policy with an integral run releases on both, and the synthetic receipt is what turns that verification into a release.",
+  "revisions": {
+    "2942c8c381": "2942c8c38195329bb04e7fba62670650c7a0651a",
+    "a1b75eecad": "a1b75eecadd405d49c055542e81d4d8b246c03d4"
+  },
+  "synthetic_receipt_sha256": "a4fe7ae3839810998c53253f9fa11e4d818d4a6f49490bb8206b16a4b965dfb3",
+  "frozen_candidate_sha256": "d64e74917a10a8044e3cb095136921f073befef63f2ef8d2f9e9dd7184bc487e",
+  "calls": [
+    {
+      "case": "pre_fix_float_passed_float_policy",
+      "revision": "2942c8c381",
+      "module_sha256": "afaaa2847b79bab5849d9a77471e1b3da3334cb14f941fc6479a7e51517cb394",
+      "policy": {
+        "present": true,
+        "test_count": 18.0
+      },
+      "run": {
+        "passed": 18.0
+      },
+      "serialized": {
+        "passed": "18.0",
+        "test_count": "18.0"
+      },
+      "receipt": "synthetic",
+      "bundle_sha256": "5740dd606a8ae3a8804540d4f49de3946f30999265c4d13998e9450f664b0376",
+      "result": {
+        "refusal": "release_scoped_run_type",
+        "detail": "passed=float"
+      }
+    },
+    {
+      "case": "pre_fix_matched_policy_matched_run",
+      "revision": "2942c8c381",
+      "module_sha256": "afaaa2847b79bab5849d9a77471e1b3da3334cb14f941fc6479a7e51517cb394",
+      "policy": {
+        "present": true,
+        "test_count": 18
+      },
+      "run": {
+        "passed": 18
+      },
+      "serialized": {
+        "passed": "18",
+        "test_count": "18"
+      },
+      "receipt": "synthetic",
+      "bundle_sha256": "c271b4dff604fcd5c4c21e813e96faa51c324a914a71f48835f78aaa79a274a4",
+      "result": {
+        "state": "RELEASED",
+        "released_sha256": "6707421641f0a2d8b727a3027ba4a00037bb8a33b73fc863415036d68c271602",
+        "external_receipt": {
+          "coordinate": "fixture/synthetic/release_receipt.json",
+          "sha256": "a4fe7ae3839810998c53253f9fa11e4d818d4a6f49490bb8206b16a4b965dfb3"
+        }
+      }
+    },
+    {
+      "case": "pre_fix_matched_policy_no_receipt",
+      "revision": "2942c8c381",
+      "module_sha256": "afaaa2847b79bab5849d9a77471e1b3da3334cb14f941fc6479a7e51517cb394",
+      "policy": {
+        "present": true,
+        "test_count": 18
+      },
+      "run": {
+        "passed": 18
+      },
+      "serialized": {
+        "passed": "18",
+        "test_count": "18"
+      },
+      "receipt": "AUSENTE",
+      "bundle_sha256": "c271b4dff604fcd5c4c21e813e96faa51c324a914a71f48835f78aaa79a274a4",
+      "result": {
+        "state": "BLOCKED",
+        "released_sha256": null,
+        "external_receipt": null
+      }
+    },
+    {
+      "case": "pre_fix_matched_run_float_policy",
+      "revision": "2942c8c381",
+      "module_sha256": "afaaa2847b79bab5849d9a77471e1b3da3334cb14f941fc6479a7e51517cb394",
+      "policy": {
+        "present": true,
+        "test_count": 18.0
+      },
+      "run": {
+        "passed": 18
+      },
+      "serialized": {
+        "passed": "18",
+        "test_count": "18.0"
+      },
+      "receipt": "synthetic",
+      "bundle_sha256": "c271b4dff604fcd5c4c21e813e96faa51c324a914a71f48835f78aaa79a274a4",
+      "result": {
+        "state": "RELEASED",
+        "released_sha256": "6707421641f0a2d8b727a3027ba4a00037bb8a33b73fc863415036d68c271602",
+        "external_receipt": {
+          "coordinate": "fixture/synthetic/release_receipt.json",
+          "sha256": "a4fe7ae3839810998c53253f9fa11e4d818d4a6f49490bb8206b16a4b965dfb3"
+        }
+      }
+    },
+    {
+      "case": "fixed_float_passed_float_policy",
+      "revision": "a1b75eecad",
+      "module_sha256": "2a703779cb59ddfcbba9e4391060397aac8ed17ff2dd76a8d1545599b99668b8",
+      "policy": {
+        "present": true,
+        "test_count": 18.0
+      },
+      "run": {
+        "passed": 18.0
+      },
+      "serialized": {
+        "passed": "18.0",
+        "test_count": "18.0"
+      },
+      "receipt": "synthetic",
+      "bundle_sha256": "5740dd606a8ae3a8804540d4f49de3946f30999265c4d13998e9450f664b0376",
+      "result": {
+        "refusal": "release_authority_override",
+        "detail": "policy"
+      }
+    },
+    {
+      "case": "fixed_float_passed_omitted_policy",
+      "revision": "a1b75eecad",
+      "module_sha256": "2a703779cb59ddfcbba9e4391060397aac8ed17ff2dd76a8d1545599b99668b8",
+      "policy": {
+        "present": false,
+        "test_count": null
+      },
+      "run": {
+        "passed": 18.0
+      },
+      "serialized": {
+        "passed": "18.0",
+        "test_count": null
+      },
+      "receipt": "synthetic",
+      "bundle_sha256": "5740dd606a8ae3a8804540d4f49de3946f30999265c4d13998e9450f664b0376",
+      "result": {
+        "refusal": "release_scoped_run_type",
+        "detail": "passed=float"
+      }
+    },
+    {
+      "case": "fixed_matched_policy_matched_run",
+      "revision": "a1b75eecad",
+      "module_sha256": "2a703779cb59ddfcbba9e4391060397aac8ed17ff2dd76a8d1545599b99668b8",
+      "policy": {
+        "present": true,
+        "test_count": 18
+      },
+      "run": {
+        "passed": 18
+      },
+      "serialized": {
+        "passed": "18",
+        "test_count": "18"
+      },
+      "receipt": "synthetic",
+      "bundle_sha256": "c271b4dff604fcd5c4c21e813e96faa51c324a914a71f48835f78aaa79a274a4",
+      "result": {
+        "state": "RELEASED",
+        "released_sha256": "6707421641f0a2d8b727a3027ba4a00037bb8a33b73fc863415036d68c271602",
+        "external_receipt": {
+          "coordinate": "fixture/synthetic/release_receipt.json",
+          "sha256": "a4fe7ae3839810998c53253f9fa11e4d818d4a6f49490bb8206b16a4b965dfb3"
+        }
+      }
+    },
+    {
+      "case": "fixed_matched_run_float_policy",
+      "revision": "a1b75eecad",
+      "module_sha256": "2a703779cb59ddfcbba9e4391060397aac8ed17ff2dd76a8d1545599b99668b8",
+      "policy": {
+        "present": true,
+        "test_count": 18.0
+      },
+      "run": {
+        "passed": 18
+      },
+      "serialized": {
+        "passed": "18",
+        "test_count": "18.0"
+      },
+      "receipt": "synthetic",
+      "bundle_sha256": "c271b4dff604fcd5c4c21e813e96faa51c324a914a71f48835f78aaa79a274a4",
+      "result": {
+        "refusal": "release_authority_override",
+        "detail": "policy"
+      }
+    },
+    {
+      "case": "fixed_matched_policy_no_receipt",
+      "revision": "a1b75eecad",
+      "module_sha256": "2a703779cb59ddfcbba9e4391060397aac8ed17ff2dd76a8d1545599b99668b8",
+      "policy": {
+        "present": true,
+        "test_count": 18
+      },
+      "run": {
+        "passed": 18
+      },
+      "serialized": {
+        "passed": "18",
+        "test_count": "18"
+      },
+      "receipt": "AUSENTE",
+      "bundle_sha256": "c271b4dff604fcd5c4c21e813e96faa51c324a914a71f48835f78aaa79a274a4",
+      "result": {
+        "state": "BLOCKED",
+        "released_sha256": null,
+        "external_receipt": null
+      }
+    }
+  ]
+}

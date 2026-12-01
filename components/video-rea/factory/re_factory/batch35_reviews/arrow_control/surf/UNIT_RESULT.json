@@ -1,0 +1,29 @@
+{
+  "unit": "ARROW_CONTROL_GIT_ENV_B35",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 119s bash -c 'cd components/video-rea/segment/cursor_bank && python3 -B test_arrow_bank.py ArrowBankTest.test_fixture_repo_ignores_outer_git_environment -v && exec python3 -B test_arrow_bank.py -v'",
+  "files": [
+    "components/video-rea/segment/cursor_bank/test_arrow_bank.py",
+    "components/video-rea/factory/re_factory/batch35_reviews/arrow_control/surf/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "status": "PASS [MEASURED]. The standalone ArrowBankTest.test_fixture_repo_ignores_outer_git_environment and all 49 bank tests passed under the receipt's systemd scope. This included test_unit_result_preserves_the_complete_prior_receipt.",
+    "control_environment": "PASS [MEASURED]. control_environment uses a disposable HOME and defaults GIT_CONFIG_NOSYSTEM and GIT_ATTR_NOSYSTEM to '1' even when the caller exports '0'. Git ignores the malformed disposable GIT_CONFIG_SYSTEM file by default and names that file in its error when the case explicitly sets GIT_CONFIG_NOSYSTEM='0'.",
+    "drifted_add_still_refused": "PASS [MEASURED]. Each poison made the add return nonzero. The designated index held exactly bank.json for home, xdg, config_count and config_parameters. It was empty for attributes and combined. README was absent in every case.",
+    "sentinel_byte_identical": "PASS [MEASURED]. The writable controls inherited GIT_DIR, GIT_INDEX_FILE and GIT_OBJECT_DIRECTORY pointing at a separate disposable sentinel and received the designated repository in their explicit environment. Fingerprints verified that the sentinel's index, objects and config retained identical bytes. The deliberate write changed the separate legacy repository's index and object set.",
+    "isolated_fixture_succeeds": "PASS [MEASURED]. The isolated fixtures wrote and read back the bank under the tested poison, and the bankless commit was refused with commit_unreadable.",
+    "prior_receipt_intact": "PASS [MEASURED]. components/video-rea/factory/re_factory/batch35_reviews/arrow_control/UNIT_RESULT.json was restored from HEAD byte for byte. Its Git blob is ce6188add3aa4210c939e043582d3eee447b7c9f and its SHA-256 is 6a35508b8bd545482185c1213ad898d23a394e174967359b308c5029db527e66.",
+    "live_path": "AUSENTE. test_live_capture_modes_are_refused passed for the existing arrow_bank.LivePathRefused behavior [MEASURED]."
+  },
+  "negatives": {
+    "unisolated-add-can-write-outside-the-fixture": "CLOSED [MEASURED]. Restoring ambient behavior at the original xdg add in memory caused the full 49-test suite to fail at the sentinel fingerprint. Targeted in-memory regressions also failed for naive_fixture_steps, the outer failed add and the deliberate legacy add. All writes in these controls targeted disposable repositories.",
+    "control-baseline-reads-system-git-settings": "CLOSED [MEASURED]. Removing either default failed the baseline check. Applying the defaults after explicit poison failed the isolated GIT_CONFIG_SYSTEM override check.",
+    "poison_that_stops_acting": "REFUSED [MEASURED]. Removing XDG_CONFIG_HOME from the original xdg control made the refusal assertion fail."
+  },
+  "notes": [
+    "At detached HEAD 5764d9fa86, the pre-edit command git diff --quiet 79e4332ca2 HEAD -- components/video-rea/factory/re_factory/batch35_reviews/arrow_control returned 1 [MEASURED]. Commit a1915c2703 added the prior receipt. Per BRIEF.md, the edit was gated on the test file being clean against HEAD and on verifying the restored receipt.",
+    "Resolved surf/UNIT_RESULT.json as a subpath of the authorized arrow_control surface so the prior receipt keeps its original path and bytes.",
+    "The preservation gate also covered components/video-rea/segment/cursor_bank/arrow_bank.py, components/video-rea/segment/cursor_bank/ARROW_BANK.json and components/video-rea/segment/cursor_bank/UNIT_RESULT.json [MEASURED].",
+    "The test run used REA_RETENTION_SRC=/home/OPERATOR/Documentos/construct-rescate/build/rea/out/retention-src-85d6cf9e.",
+    "REVIEW_TO_FIX.json carried Carbon verdict revise. Independent post-fix review is AUSENTE."
+  ]
+}

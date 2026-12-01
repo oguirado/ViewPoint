@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:rea.reconstruction.case_bank:v1",
+  "title": "rea.reconstruction.case_bank/v1",
+  "description": "Synthetic case bank for the reconstruction fixture. Every case is declared synthetic.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "bank_id",
+    "origin",
+    "promotion",
+    "synthetic",
+    "template_sha256",
+    "cases"
+  ],
+  "properties": {
+    "schema": {
+      "const": "rea.reconstruction.case_bank/v1"
+    },
+    "bank_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "origin": {
+      "const": "fixture"
+    },
+    "promotion": {
+      "const": false
+    },
+    "synthetic": {
+      "const": true
+    },
+    "template_sha256": {
+      "$ref": "#/$defs/digest"
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/case"
+      },
+      "minItems": 1
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "parent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "sha256",
+        "producer",
+        "required"
+      ],
+      "properties": {
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "producer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required": {
+          "type": "boolean"
+        }
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_id",
+        "reference_id",
+        "modality",
+        "synthetic",
+        "parents"
+      ],
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reference_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "modality": {
+          "enum": [
+            "recording_only",
+            "passive_file"
+          ]
+        },
+        "synthetic": {
+          "const": true
+        },
+        "parents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/parent"
+          },
+          "minItems": 1
+        }
+      }
+    }
+  }
+}

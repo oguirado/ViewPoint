@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-only
+"""Run the fixture review CLI from this checkout."""
+
+from pathlib import Path
+import sys
+
+sys.dont_write_bytecode = True
+component = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(component), str(component.parents[1])]
+
+from review.kinds.cli import main
+
+raise SystemExit(main())

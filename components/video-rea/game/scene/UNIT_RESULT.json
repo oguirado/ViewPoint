@@ -1,0 +1,42 @@
+{
+  "unit": "PUBLIC_SCENE_DISCOVERY_B14",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env RF_V_PUBLIC_EVIDENCE=/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence unshare --user --map-current-user --net bash components/video-rea/game/scene/tests/run_public_discovery.sh",
+  "files": [
+    "components/video-rea/game/scene/UNIT_RESULT.json",
+    "components/video-rea/game/scene/fixture_v1.py",
+    "components/video-rea/game/scene/tests/test_atlas_fixture.py"
+  ],
+  "oracles": {
+    "B14-STRATA-READBACK": "PASS [MEASURED]. verify_prediction_seal reopens prep and visual, validates the predictions and requires the report strata to match _strata(candidates) exactly in canonical JSON. Both the historical report and the freshly generated atlas report passed source-bound verification.",
+    "command_30": "[30] FIXR_GAME returned rc 0 [MEASURED]. Scene discovery reported Ran 112 tests in 27.654s and OK (skipped=6). The subsequent components/video-rea/game/qualify discovery reported Ran 119 tests in 90.109s and OK with zero skips [MEASURED].",
+    "command_31": "[31] V1_ATLAS_WITNESS_COVERAGE returned rc 0 [MEASURED]. Scene discovery reported Ran 112 tests in 27.675s and OK (skipped=6) [MEASURED].",
+    "fit_regression": "game.fit.tests.test_v2.MeasurementTests and game.fit.tests.test_v2.DistributionTests passed 7 tests with zero skips [MEASURED].",
+    "public_readback": "The pinned rea.rf-v.fixture_predictions/v1 report reopened with 9 cases and 44 occurrences across WIDE at 192×112, synth_game at 192×112 and synth_gui at 640×360 for Q-REA-4, Q-REA-6 and Q-REA-7 [MEASURED].",
+    "public_receipt": "The re.stage.fixture-predictions/v1 receipt remains INCOMPLETE/3 with origin=fixture, promotion=false, G1A=fixture_candidate, G1B=fixture_candidate, independent_qualification=AUSENTE and heldout_truth=AUSENTE [MEASURED]."
+  },
+  "negatives": {
+    "heldout_claim": "test_atlas_fixture.PublicAtlasTests.test_source_bound_readback_refuses_a_resealed_stratum_heldout_claim refused a resealed WIDE stratum with heldout_truth changed from AUSENTE to PASS [MEASURED].",
+    "occurrence_count": "test_atlas_fixture.PublicAtlasTests.test_source_bound_readback_refuses_a_resealed_stratum_occurrence_count refused a resealed S2-wide-observations count changed from 4 to 5 [MEASURED].",
+    "regression_proof": "Both new tests failed on the unpatched verifier with AssertionError: ValueError not raised, then passed with the fix [MEASURED].",
+    "changed_witnesses": "test_source_bound_readback_refuses_a_resealed_presentation_occurrence refused a changed S2-wide-observations duration. test_source_bound_readback_refuses_a_resealed_camera_witness_at_the_same_count refused a changed v1-cam-001/a tile witness frame_index [MEASURED].",
+    "missing_evidence": "The discovery runner returns HOLD/3 when RF_V_PUBLIC_EVIDENCE is unset. The fixture CLI returns HOLD/3 for a missing prep or visual pack and publishes nothing [MEASURED].",
+    "live_and_heldout": "The fixture refused live execution with LIVE_EXECUTION_PARKED and rc 2. ORACLE-F, held-out scoring, calibrated floors, G2, G3A, G3B, FL2, G4 and W5-VISION are AUSENTE in the public fixture [MEASURED]."
+  },
+  "notes": [
+    "BRIEF.md and REVIEW_TO_FIX.json govern this fix round in /tmp/rfn-PUBLIC_SCENE_DISCOVERY_B14-fix at detached 2ccdfaccc [MEASURED]. The required scene UNIT_RESULT.json was absent at the start and was recreated.",
+    "RF-V in OVERNIGHT_STRATEGY_REA.md (REA joint-engine strategy v2r1) and the accepted architecture govern fixture scope. Architecture paths are /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+    "Replayed the original [30] and [31] on 8c842ffd9. Both exited 1 after 101 scene tests with 3 failures and 6 skips. The failing IDs and tracebacks matched [MEASURED].",
+    "The historical failing IDs were test_public_evidence.PublicEvidenceCommandTests.test_receipt_command_includes_the_complete_focused_suite at components/video-rea/game/scene/tests/test_public_evidence.py:66 and test_public_evidence.PublicEvidenceRootTests.test_absent_root_skips_each_suite_with_an_explicit_reason at components/video-rea/game/scene/tests/test_public_evidence.py:37 for (value='', fixture='ReplayCoverageTests') and (value='', fixture='RuleReadbackTests'). Both subtests raised SkipTest at components/video-rea/game/scene/tests/public_evidence.py:10, which became ValueError at components/video-rea/game/qualify/test_replay_coverage.py:42 and components/video-rea/game/qualify/test_rule_readback.py:46 respectively [MEASURED].",
+    "The original FIXR_GAME receipt at components/video-rea/game/scene/prior_receipts/FIXR_GAME.json retained SHA-256 53015bcbea25720d15c1d2df26648a679b9b2bd08961890394a5fbffce057ee1 and matches the historical scene receipt byte-for-byte. The V1_ATLAS_WITNESS_COVERAGE receipt at components/video-rea/game/track/UNIT_RESULT.json retained SHA-256 5a6bc251595a80c2158589369ea7e72e392f993850d9a723425d6b48081e202c [MEASURED]. Both owner commands retained their public evidence root, checkout-local TMPDIR and systemd limits.",
+    "The scene suites skipped these 6 tests [MEASURED]. test_dev.DevTests.test_cut_membership_is_shot_local, test_dev.DevTests.test_dev_pins_reject_changed_inputs_and_decoded_video, test_dev.DevTests.test_development_gates, test_dev.DevTests.test_reconstruction_is_deterministic, test_dev.DevTests.test_truth_plus_twelve_fails_camera_gate, test_dev.DevTests.test_visibility_gates_reject_subthreshold_scores. Each reported \"set both G1A development evidence roots to run the pinned dev oracle\".",
+    "The accepted components/video-rea/game/scene/fixture_candidate/receipt.json and components/video-rea/game/scene/fixture_candidate/predictions.json retained SHA-256 023e986dc87a341e3641d714510a8ab3a0cc7e231207d0780da95766836a4d71 and da23030cb92881ed2893442601629a5b0d8225f7ad4440f9945a7eb277cfe8fd respectively [MEASURED].",
+    "Under RF_V_PUBLIC_EVIDENCE, the original SHA-256 pins were replan/rf-v-fixture-prep/RECEIPT.json 9aa09e80287c3066f6106ca09f125716dfdb15b3af966b41660f2934cd9e79b0, seed/visual/SEAL.json 84bd4968e9f1e4fca7290d75b538039220268c4b315675155586769f3e5daf4d and seed/adverse/FIXTURES.json 39dcec84489e6ea47ed8d8477edf5d99f54488d206b27e2ed6c333414b4537d1. The v1prep candidate digest was 6ff984030390f586086d920ae47e7445961aa95c63e4552789733412825fadd2 [MEASURED].",
+    "B14-INDEPENDENT-RUN-COVERAGE is nonblocking. The writer run includes both owner commands and the game/qualify discovery under [30]. Independent post-fix review and branch acceptance receipts are AUSENTE. This receipt covers the offline public fixtures named in BRIEF.md."
+  ],
+  "history": [
+    {
+      "revision": "b901443ce",
+      "tests_cmd": "env RF_V_PUBLIC_EVIDENCE=/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence unshare --user --map-current-user --net bash components/video-rea/game/scene/tests/run_public_discovery.sh"
+    }
+  ]
+}

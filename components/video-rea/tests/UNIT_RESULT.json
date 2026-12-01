@@ -1,0 +1,28 @@
+{
+  "unit": "W5_HISTORICAL_PARITY",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u DISPLAY PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s components/video-rea/tests -p test_w5_headless_parity_readback.py -v",
+  "files": [
+    "components/video-rea/tests/w5_local_gate.py",
+    "components/video-rea/tests/test_w5_headless_parity_readback.py",
+    "components/video-rea/tests/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "scoped_tests": "PASS. The requested focused suite passed 21 tests and the broader test_w5*.py suite passed 76 tests under the requested systemd limits [MEASURED].",
+    "B1_historical_readback": "Fresh --readback reopened a consistent historical all-PASS fixture as HOLD ENTRY_PARITY_EVIDENCE_ABSENT and exposed the verified laws_range and contracts checks for both W5a and W5b [MEASURED].",
+    "status_precedence": "Both candidate command failures and a recorded RC2 failure produced FAIL with retained command evidence when entry parity evidence was absent. The replay and reader use FAIL > HOLD > PASS [MEASURED].",
+    "B2_mixed_subtests": "Fresh --readback retained FAIL and ERROR for integration.test_mvctl_core.HeadlessEntryTests.test_entry_parity, the nonzero exit, the skip count, and the SHA-256 of the full log in rea.w5.entry_parity_evidence/v1 after scratch cleanup. In both fixtures the test output preceded a tail longer than 16 KiB and W5b remained UNSTARTED [MEASURED]."
+  },
+  "negatives": {
+    "contradictory_root": "A recorded root PASS with RC2 HOLD or candidate FAIL was refused with COMMAND_REPORT_STATUS_MISMATCH. A candidate status contradicting its legs was refused with CANDIDATE_RECEIPT_STATUS_MISMATCH [MEASURED].",
+    "invalid_rc2": "An invalid recorded status on either RC2 barrier or RC2 entry_parity was refused with COMMAND_REPORT_INVALID [MEASURED].",
+    "zero_exit_skip": "A zero-exit top-level or subtest skip reopened with an entry_parity FAIL carrying INCOMPLETE_ENTRY_PARITY and W5b UNSTARTED [MEASURED].",
+    "baseline": "The new and strengthened regressions produced six failing assertions on the pre-fix gate [MEASURED].",
+    "live_request": "The live route returned HOLD LIVE_EXECUTION_PARKED before reading the supplied input paths [MEASURED]."
+  },
+  "notes": [
+    "This closes B1 and B2 from /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/rev/W5_HEADLESS_PARITY_DURABLE_READBACK-fix/REVIEW.json on 5f30ff2fb. The detached worktree is /tmp/rfn-W5_HISTORICAL_PARITY at db16b8cf5 [MEASURED].",
+    "The exact unit row in OVERNIGHT_STRATEGY_REA.md is AUSENTE. BRIEF.md and REVIEW.json supply the unit criteria. RF-R and the W5 merge decision retain their scope under /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+    "The all-PASS readback uses a fixture modeled on the report format at 733be0d183decd903b69b9a3fee85111504668bb. The fixture has synthetic RC2 parity and W5b qualification records and real local laws_range and contracts results.",
+    "Scope is offline_fixture. Hosted CI, merge, public availability, live admission and full RF-R W5-PASS receipts are AUSENTE."
+  ]
+}

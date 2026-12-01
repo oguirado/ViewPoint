@@ -1,0 +1,235 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:rea.loop9.scope:v1",
+  "title": "rea.loop9.scope/v1",
+  "description": "Fixture source and purpose-bound privacy policy.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "run_id",
+    "generation",
+    "contract_manifest_sha256",
+    "schema_sha256",
+    "origin",
+    "promotion",
+    "request_sha256",
+    "subject_id",
+    "policy_sha256",
+    "authority_epoch",
+    "allowed_sources",
+    "capture_surface",
+    "permitted_regions",
+    "forbidden_classes",
+    "authorized_baseline",
+    "retention"
+  ],
+  "properties": {
+    "schema": {
+      "const": "rea.loop9.scope/v1"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "contract_manifest_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "schema_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "origin": {
+      "const": "fixture"
+    },
+    "promotion": {
+      "const": false
+    },
+    "request_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "subject_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "policy_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "authority_epoch": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "allowed_sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/record"
+      },
+      "uniqueItems": true
+    },
+    "capture_surface": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/region"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "permitted_regions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "region_id",
+          "purpose",
+          "region"
+        ],
+        "properties": {
+          "region_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "purpose": {
+            "enum": [
+              "measurement",
+              "comparison",
+              "export"
+            ]
+          },
+          "region": {
+            "$ref": "#/$defs/region"
+          }
+        }
+      },
+      "uniqueItems": true
+    },
+    "forbidden_classes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "authorized_baseline": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/record"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "retention": {
+      "$ref": "#/$defs/record"
+    }
+  },
+  "$defs": {
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "sha256",
+        "producer"
+      ],
+      "properties": {
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "producer": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "rect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "properties": {
+        "x": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "region": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rect"
+          ],
+          "properties": {
+            "rect": {
+              "$ref": "#/$defs/rect"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "bounds",
+            "silhouette_sha256"
+          ],
+          "properties": {
+            "bounds": {
+              "$ref": "#/$defs/rect"
+            },
+            "silhouette_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

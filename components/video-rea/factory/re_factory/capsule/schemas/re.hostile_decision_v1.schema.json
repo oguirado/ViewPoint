@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "re.hostile_decision/v1",
+  "$comment": "For hostile targets, denial carries zero effects and an approved placement must match its requested VM tier.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "decision_id",
+    "request_id",
+    "attempt",
+    "target_sha256",
+    "m09",
+    "requested_tier",
+    "outcome",
+    "reason",
+    "backend",
+    "profile_digest",
+    "grant_ref",
+    "capsule_session",
+    "effects",
+    "t_ns",
+    "boot_id",
+    "decided_by"
+  ],
+  "properties": {
+    "schema": {
+      "const": "re.hostile_decision/v1"
+    },
+    "decision_id": {
+      "$ref": "#/$defs/text"
+    },
+    "request_id": {
+      "$ref": "#/$defs/text"
+    },
+    "attempt": {
+      "$ref": "#/$defs/count"
+    },
+    "target_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "m09": {
+      "const": "RED"
+    },
+    "requested_tier": {
+      "enum": [
+        "P1",
+        "P2",
+        "P3"
+      ]
+    },
+    "outcome": {
+      "enum": [
+        "vm",
+        "policy_denied"
+      ]
+    },
+    "reason": {
+      "$ref": "#/$defs/text"
+    },
+    "backend": {
+      "enum": [
+        "microvm",
+        "vm",
+        null
+      ]
+    },
+    "profile_digest": {
+      "$ref": "#/$defs/sha256_or_null"
+    },
+    "grant_ref": {
+      "$ref": "#/$defs/grant_or_null"
+    },
+    "capsule_session": {
+      "$ref": "#/$defs/text_or_null"
+    },
+    "effects": {
+      "$ref": "#/$defs/count"
+    },
+    "t_ns": {
+      "$ref": "#/$defs/count"
+    },
+    "boot_id": {
+      "$ref": "#/$defs/text"
+    },
+    "decided_by": {
+      "const": "core"
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "outcome": {
+          "const": "policy_denied"
+        },
+        "reason": {
+          "enum": [
+            "no_approved_profile",
+            "p1_requested",
+            "forged_shared_kernel_ok",
+            "no_grant"
+          ]
+        },
+        "backend": {
+          "type": "null"
+        },
+        "profile_digest": {
+          "type": "null"
+        },
+        "grant_ref": {
+          "type": "null"
+        },
+        "capsule_session": {
+          "type": "null"
+        },
+        "effects": {
+          "const": 0
+        }
+      },
+      "required": []
+    },
+    {
+      "properties": {
+        "outcome": {
+          "const": "vm"
+        },
+        "reason": {
+          "const": "approved_profile"
+        },
+        "profile_digest": {
+          "type": "string"
+        },
+        "grant_ref": {
+          "type": "object"
+        },
+        "capsule_session": {
+          "type": "string"
+        },
+        "requested_tier": {
+          "const": "P2"
+        },
+        "backend": {
+          "const": "vm"
+        }
+      },
+      "required": []
+    },
+    {
+      "properties": {
+        "outcome": {
+          "const": "vm"
+        },
+        "reason": {
+          "const": "approved_profile"
+        },
+        "profile_digest": {
+          "type": "string"
+        },
+        "grant_ref": {
+          "type": "object"
+        },
+        "capsule_session": {
+          "type": "string"
+        },
+        "requested_tier": {
+          "const": "P3"
+        },
+        "backend": {
+          "const": "microvm"
+        }
+      },
+      "required": []
+    }
+  ],
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "sha256_or_null": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "grant_or_null": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sha256"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/text"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "text_or_null": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    }
+  }
+}

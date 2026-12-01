@@ -1,0 +1,63 @@
+{
+  "unit": "RV_GAZE_ON_TARGET_BRA",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 timeout 60s env PYTHONPATH=components/video-rea python3 -B -m unittest review.gaze_on_target.test_detector",
+  "files": [
+    "components/video-rea/review/gaze_on_target/detector.py",
+    "components/video-rea/review/gaze_on_target/test_detector.py",
+    "components/video-rea/review/gaze_on_target/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "aligned_gaze": "PASS [MEASURED]. The named sphere has a forward entry at 0.473000 m. Recomputed aim and marked offset are zero. Both registration errors are 0.333333 px.",
+    "inside_sphere_exit": "PASS [MEASURED]. RV-GAZE-INSIDE-SPHERE verifies a radius of 0.5 m yields the first positive surface hit at 0.993000 m from the nodal origin.",
+    "nodal_offset": "PASS [MEASURED]. The forward entry is 0.473000 m with the cited nodal offset and 0.480000 m from the bone origin.",
+    "aim_error_recomputed": "PASS [MEASURED]. The aligned frame still passes with eyes.Right.aim_error_deg set to 93.255 and reports 0.000000 deg from geometry.",
+    "confidence_scale": "PASS [MEASURED]. A 0.5 deg rotation reports 0.507099 deg of nodal aim error and confidence 0.492901.",
+    "contract_keys": "PASS [MEASURED]. The result has exactly id, verdict, confidence, evidence, facts_crosscheck and reason. Evidence has frame, bbox, metric, value, threshold and image. Crosschecks have fact, projected_px, observed_px, error_px and tolerance_px. The result echoes params['id'] and emits an empty image string.",
+    "half_open_crop_local_bbox": "PASS [MEASURED]. Crop (300,200,400,300) delivers 100x100 pixels, with crop-local target bbox [32,29,40,37] and reticle bbox [16,13,56,53].",
+    "echoed_thresholds": "PASS [MEASURED]. tolerance_px and angle_deg are echoed in the evidence and the pixel tolerance is echoed in facts_crosscheck. The fixture thresholds are 2 px and 1 deg [TARGET].",
+    "side_selection": "PASS [MEASURED]. Left selects eyes[Left] and view(n,'eye_left') and emits eye_axis_Left crosschecks. Requesting the absent Right facts returns unknown.",
+    "frames_conjunction": "PASS [MEASURED]. RV-GAZE-FRAME-ORDER accepts the gap from frame 1 to frame 3. An aligned frame followed by a failing frame yields fail, with evidence from both and crosschecks f1,f1,f3,f3 in order.",
+    "unknown_cites_roi": "PASS [MEASURED]. Missing eye facts in a supplied frame return unknown with zero confidence, empty facts_crosscheck and a delivered-frame roi_px row.",
+    "live_gate_refused": "PASS [MEASURED]. refuse_live allows the shot_pixels_and_facts seat at quick level and returns LIVE_EXECUTION_PARKED for vision_pool, capsule capture and full-level requests.",
+    "RV-GAZE-ADAPTER-FACTS": "PASS [MEASURED]. The aligned fixture reads frame 1 through review.inputs.adapter.Facts and returns pass with both projected versus observed crosschecks.",
+    "RV-GAZE-ADAPTER-PROJECTION": "PASS [MEASURED]. Real adapter.View projections register both marks at crop-local (36.000000, 33.333333). The intermediate eye origin and probe both return outside_crop with finite axial depth and the aligned case passes."
+  },
+  "negatives": {
+    "rotated_eye_toward_decoy": "REFUSED [MEASURED]. RV-GAZE-FIXTURE-RECEIPT verifies a 6 deg world-X rotation toward the decoy with aim_error_deg set to zero. The ray hits the decoy and misses the named sphere. The reported first hit is -1.000000 m and the recomputed aim error is 6.085030 deg. Target and sightline project to (336.000000,233.333333) and (336.000000,222.508395), a geometric separation of 10.824938 px. Painted target and reticle centroids are (336,233) and (336,223), an observed separation of 10.000000 px. The result is fail.",
+    "target_depth_behind_nodal_origin": "REFUSED [MEASURED]. RV-GAZE-FORWARD-DEPTH exercises a ray that hits the sphere but meets the shot target-depth plane at -0.057000 m. The baseline passes. The fix returns unknown with frame 1 ROI [50,50,71,71] and empty facts_crosscheck.",
+    "nonpositive_sphere_intersections": "REFUSED [MEASURED]. RV-GAZE-INSIDE-SPHERE preserves -1.0 for a wholly rearward sphere and for outward contact only at the origin. A forward entry and an inward surface start produce strictly positive distances.",
+    "delivered_raster_mismatch": "REFUSED [MEASURED]. RV-GAZE-DELIVERY-CROP rejects 640x360 and 8x8 RGB frames under 1920x1080 calibration. Each yields unknown with a full-frame ROI inside its own extent, including [0,0,8,8].",
+    "excluded_delivery_boundary": "REFUSED [MEASURED]. RV-GAZE-DELIVERY-CROP rejects x=336 on a 336-pixel-wide frame with a projection-only view that claims in_frame. Target-centre and sightline cases independently give unknown and in-bounds ROIs [0,0,336,360] and [325,223,336,244].",
+    "projected_sightline_registration": "REFUSED [MEASURED]. RV-GAZE-PIXEL-CONTROLS isolates the sightline registration gate. Coincident marks have zero observed offset, target registration error is 1.666667 px and sightline registration error is 2.630013 px against 2 px [TARGET]. The ray hits with 0.507099 deg of aim error [MEASURED]. Disabling only the sightline gate changes fail to pass and the test rejects the mutant.",
+    "observed_reticle_target_offset": "REFUSED [MEASURED]. RV-GAZE-PIXEL-CONTROLS isolates the observed separation gate. Registration errors are 1.333333 px and 1.666667 px and the observed separation is 3.000000 px against 2 px [TARGET]. Disabling only the separation gate changes fail to pass and the test rejects the mutant.",
+    "target_outside_crop": "REFUSED [MEASURED]. outside_crop returns unknown with extent AUSENTE.",
+    "target_behind_camera": "REFUSED [MEASURED]. behind returns unknown.",
+    "missing_calibration": "REFUSED [MEASURED]. Absent eyes[Right].position_m/axis_world returns unknown with calibration AUSENTE.",
+    "unresolved_eye_view": "REFUSED [MEASURED]. An Unresolved eye view returns unknown with its reason.",
+    "inconsistent_calibration": "REFUSED [MEASURED]. A 3 deg pose disagreement returns unknown and the same inputs pass with angle_deg widened to 4.",
+    "absent_extent": "REFUSED [MEASURED]. Missing centre_m or radius_m returns unknown. The named sphere comes from params.",
+    "ambiguous_marks": "REFUSED [MEASURED]. Equal tags, a split reticle and a tag under 4 px each return unknown.",
+    "absent_reticle_tag": "REFUSED [MEASURED]. Target-only RGB returns unknown with reticle_rgb absent.",
+    "undecidable_frame": "REFUSED [MEASURED]. A passing frame followed by an unobservable frame returns unknown.",
+    "invalid_frame_order": "REFUSED [MEASURED]. RV-GAZE-FRAME-ORDER raises ValueError for duplicate and descending indices before consulting the view.",
+    "no_frames": "REFUSED [MEASURED]. RV-GAZE-EMPTY-EVIDENCE raises ValueError for an empty list or iterator before observation, including with missing target extent.",
+    "malformed_protocol": "REFUSED [MEASURED]. Malformed params, frame shapes and non-uint8 rasters raise ValueError.",
+    "mutation_controls": "REFUSED [CITED]. The prior UNIT_RESULT.json at f7b29ab9ef records geometry, raster, frame-input and independent pixel-gate mutation controls. The receipt at 9b482d6dc6 records earlier mutation controls.",
+    "missing_adapter_frame": "REFUSED [MEASURED]. Missing frame facts through adapter.Facts yield unknown with confidence 0.0, empty facts_crosscheck and roi_px covering [0,0,80,70].",
+    "invalid_adapter_facts": "REFUSED [MEASURED]. An invalid adapter.Facts document raises InputRefused with code facts_invalid.",
+    "adapter_rotated_decoy": "REFUSED [MEASURED]. A rotated eye with aim_error_deg set to 0.0 returns fail through a real adapter.View because its calibrated ray misses the named sphere.",
+    "adapter_non_in_frame": "REFUSED [MEASURED]. An outside_crop target centre and an outside_crop sightline at target depth independently yield unknown with crop-local roi_px evidence.",
+    "adapter_projection_refusal": "REFUSED [MEASURED]. A supplied InputRefused with code projection_invalid propagates from both the target-centre projection and the intermediate eye-origin projection.",
+    "adapter_regression_controls": "REFUSED [MEASURED]. All 6 new methods reject the baseline. Independent mutations of pixel decoding, depth decoding, intermediate crop handling and each projection exception handler were also rejected."
+  },
+  "notes": [
+    "The specified systemd scope passed 43 tests on CPython 3.12.3 with NumPy 2.4.2 [MEASURED]. The unmodified detector at 506967639b passed 37 existing tests [MEASURED]. REVIEW_TO_FIX.json records Carbon's revise verdict on f7b29ab9ef with RV-GAZE-ADAPTER-FACTS and RV-GAZE-ADAPTER-PROJECTION as the blocking findings [CITED].",
+    "The worktree /tmp/rfn-RV_GAZE_ON_TARGET_BRA-fix is detached at 506967639b [MEASURED]. The receipt was restored from f7b29ab9ef and all changes are in /tmp/rfn-RV_GAZE_ON_TARGET_BRA-fix/components/video-rea/review/gaze_on_target.",
+    "The repository route check fails at the baseline because of the undeclared components/vision-sdk/viewpoint_vision/schemas/native_matrix/__init__.py [MEASURED]. The frozen adapter and review contracts were verified directly.",
+    "The unit identifier is AUSENTE — no inventar in OVERNIGHT_STRATEGY_REA.md. BRIEF.md and REVIEW_TO_FIX.json define the unit and the fix scope. The broader architecture comes from /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+    "Contract coordinates under /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/factory1128/review_ctx/ are REA_REVIEW_CONTRACT.md:14-24, CTX_RV_reacli.md:9-21 and :102-119, CTX_RV_inputs3d.md:195-222, and CTX_RV_fixtures.md:91-118 and :139-142 [CITED]. The per-frame targets map is AUSENTE.",
+    "RV-GAZE-FIXTURE-RECEIPT traces (335.871,225.241) and 8.093 px to the shared synthetic rig in CTX_RV_fixtures.md:91-115 [CITED]. The shared shot camera has origin (0,-3.2,1.2) and principal point (320,180) [CITED]. The shipped fixture has origin (0.09,-3.2,0.90) and principal point (336,700/3) [MEASURED]. Both use 640 px focal length at 3.6 m depth, and the test reprojects the named centre and rotated sightline through both setups [MEASURED].",
+    "The nodal origin is position_m + 0.007*axis_world [CITED] in /home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/view.py:16-23. Rotating axis_world about world X preserves ray x=0.09 m. At target world y=0.40 m the ray has z=1.2 + 0.40*axis_world.z/axis_world.y = 0.960890278 m [MEASURED]. Substituting x and z in the shared pinhole projection yields (336.000000,222.508395) [MEASURED]. The registered x=335.871 [CITED] is incompatible with this ray.",
+    "Live capture, capsule, network, provider and vision-pool gates are AUSENTE. The fixture path returns LIVE_EXECUTION_PARKED for live requests. Independent acceptance of this fix candidate is AUSENTE."
+  ]
+}

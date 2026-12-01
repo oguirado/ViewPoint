@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "re.actuation_fixture/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "origin", "playbox_case_sha256", "run_nonce", "journal", "masks", "distribution", "samples"],
+  "properties": {
+    "schema": {"const": "re.actuation_fixture/v1"},
+    "origin": {"const": "fixture"},
+    "playbox_case_sha256": {"type": "string"},
+    "run_nonce": {"type": "string"},
+    "journal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["count", "last_tick", "sha256", "head_sha256"],
+      "properties": {
+        "count": {"type": "integer"},
+        "last_tick": {"type": "integer"},
+        "sha256": {"type": "string"},
+        "head_sha256": {"type": "string"}
+      }
+    },
+    "masks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["x", "y", "w", "h"],
+        "properties": {
+          "x": {"type": "integer"}, "y": {"type": "integer"},
+          "w": {"type": "integer"}, "h": {"type": "integer"}
+        }
+      }
+    },
+    "distribution": {
+      "type": ["null", "object"],
+      "additionalProperties": false,
+      "required": ["metric_key", "max_quantile_delta"],
+      "properties": {
+        "metric_key": {"type": "string"},
+        "max_quantile_delta": {"type": "integer"}
+      }
+    },
+    "samples": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "cohort", "guest_sha256", "readback_sha256"],
+        "properties": {
+          "id": {"type": "string"},
+          "cohort": {"enum": ["reference", "replay"]},
+          "guest_sha256": {"type": "string"},
+          "readback_sha256": {"type": "string"}
+        }
+      }
+    }
+  }
+}

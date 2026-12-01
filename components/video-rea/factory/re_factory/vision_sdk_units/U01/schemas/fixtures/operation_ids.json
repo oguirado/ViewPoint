@@ -1,0 +1,147 @@
+{
+  "schema": "vp.vision.operation_ids/v1",
+  "frozen": true,
+  "description": "Independent frozen verb/body/success-data triples for the eight wire verbs. The product tables must reproduce these rows; a removed verb fails against this record.",
+  "wire_schema_ids": [
+    "vp.vision.request/v1",
+    "vp.vision.reply/v1",
+    "vp.vision.refusal/v1"
+  ],
+  "pending_schema_id": "vp.vision.queued/v1",
+  "verbs": [
+    {
+      "op": "capabilities",
+      "body": "capabilities_query",
+      "body_schema_id": "vp.vision.capabilities_query/v1",
+      "data": "capabilities",
+      "data_schema_id": "vp.vision.capabilities/v1",
+      "replay_of": null
+    },
+    {
+      "op": "open",
+      "body": "session_open",
+      "body_schema_id": "vp.vision.session_open/v1",
+      "data": "session",
+      "data_schema_id": "vp.vision.session/v1",
+      "replay_of": null
+    },
+    {
+      "op": "observe",
+      "body": "observe",
+      "body_schema_id": "vp.vision.observe/v1",
+      "data": "observation",
+      "data_schema_id": "vp.vision.observation/v1",
+      "replay_of": null
+    },
+    {
+      "op": "act",
+      "body": "act",
+      "body_schema_id": "vp.vision.act/v1",
+      "data": "action_result",
+      "data_schema_id": "vp.vision.action_result/v1",
+      "replay_of": null
+    },
+    {
+      "op": "verify",
+      "body": "verify",
+      "body_schema_id": "vp.vision.verify/v1",
+      "data": "result",
+      "data_schema_id": "vp.vision.result/v1",
+      "replay_of": null
+    },
+    {
+      "op": "reopen",
+      "body": "reopen",
+      "body_schema_id": "vp.vision.reopen/v1",
+      "data": "reopened",
+      "data_schema_id": "vp.vision.reopened/v1",
+      "replay_of": null
+    },
+    {
+      "op": "status",
+      "body": "status",
+      "body_schema_id": "vp.vision.status/v1",
+      "data": "status_replay",
+      "data_schema_id": "vp.vision.status_replay/v1",
+      "replay_of": "terminal_reply"
+    },
+    {
+      "op": "close",
+      "body": "session_close",
+      "body_schema_id": "vp.vision.session_close/v1",
+      "data": "closed",
+      "data_schema_id": "vp.vision.closed/v1",
+      "replay_of": null
+    }
+  ],
+  "rows_sha256": "619cc9d56fdbed2fd1d9c6c2f2afa04b709edf2c3fa12d092e2497969086309d",
+  "contract": "VISION_SDK_CONTRACT.md, primary outcome table: 13 rows of code, status and SDK rc [CITED]",
+  "outcomes": [
+    {
+      "code": "REQUEST_INVALID",
+      "status": "usage",
+      "rc": 2
+    },
+    {
+      "code": "INPUT_INVALID",
+      "status": "invalid",
+      "rc": 3
+    },
+    {
+      "code": "PIN_MISMATCH",
+      "status": "invalid",
+      "rc": 3
+    },
+    {
+      "code": "UNSUPPORTED_CAPABILITY",
+      "status": "refused",
+      "rc": 5
+    },
+    {
+      "code": "POLICY_DENIED",
+      "status": "refused",
+      "rc": 5
+    },
+    {
+      "code": "STALE_OBSERVATION",
+      "status": "refused",
+      "rc": 5
+    },
+    {
+      "code": "POOL_TIMEOUT",
+      "status": "incomplete",
+      "rc": 3
+    },
+    {
+      "code": "EVIDENCE_MISSING",
+      "status": "incomplete",
+      "rc": 3
+    },
+    {
+      "code": "UNCERTAIN_OUTCOME",
+      "status": "refused",
+      "rc": 5
+    },
+    {
+      "code": "INTERNAL_ERROR",
+      "status": "error",
+      "rc": 3
+    },
+    {
+      "code": null,
+      "status": "ok",
+      "rc": 0
+    },
+    {
+      "code": null,
+      "status": "fail",
+      "rc": 1
+    },
+    {
+      "code": null,
+      "status": "pending",
+      "rc": 75
+    }
+  ],
+  "outcomes_sha256": "f2311e2dbb619d9585210a56f42e5388687ecd851af3e387d6e7ddb6a3d3c62e"
+}

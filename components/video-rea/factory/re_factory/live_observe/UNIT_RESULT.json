@@ -1,0 +1,60 @@
+{
+  "unit": "JOIN_FRESH_RECORDING_LINEAGE_B18",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- bash components/video-rea/factory/re_factory/live_observe/run_scoped.sh",
+  "files": [
+    "components/video-rea/factory/re_factory/live_observe/test_live_observe.py",
+    "components/video-rea/factory/re_factory/live_observe/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "scoped_suite": {
+      "status": "PASS [MEASURED]",
+      "result": "36 tests passed in 56.487 s [MEASURED].",
+      "scope_unit": "run-r4be296ce4f5f41c4bc3031b23170e1f3.scope",
+      "invocation_id": "63750199f7f1410a9a0e24fcd3cee0ed"
+    },
+    "fresh_join": {
+      "status": "OK [MEASURED]",
+      "test": "test_fresh_export_of_archived_clip_replays_with_current_admission",
+      "receipt_sha256": "6a16196bf5cfee4aa0f44bd97d9be7db284dfefb85284f9fd8ae0855d43fa69b",
+      "pilot_sha256": "1b26cd60c3ff0435e8e448bef35b72c199bdf6e12de79224a5ea0d413a47461e",
+      "archived_receipt_sha256": "2a0d981b8a36f9757d1df604fd4a9391255603884e26b41dadab51b2776c6afb",
+      "source_sha256": "94522619c08cce07aaaeaa45d4c1b72735c507969af2dff93f938cadf5d32fa6",
+      "occurrences": "Verified ordered ordinals [0, 1, 2, 3], integer PTS [0, 250, 500, 750], all RGB and PNG witnesses, and repeats at 1 from 0 and 3 from 2 [MEASURED].",
+      "first_differing_field": {
+        "producer_file": "recording/frames.manifest.json",
+        "field": "frames[0].render_index",
+        "archived": "AUSENTE",
+        "fresh": "0 [MEASURED]",
+        "cause": "components/video-rea/source/ingest.py:111 emits the render index for each occurrence. The manifest changes the frames.manifest.json reference in recording/refs.json. The new recording digest flows into scope, annotations and binding. Segmentation pins the new manifest and scope.",
+        "archived_manifest_sha256": "23f3dab59a6faec2096d36969adef39fa7ab6fa976781dac61ae4a7db877bac4",
+        "fresh_manifest_sha256": "5d7752e601a3706c2e6b32531bea2341beb9cfd8a479a5026e9ac42ee7d034f2",
+        "archived_recording_sha256": "60e538a22171db7a62b2f087a73558e8e4e2c881471fb60f3ce622a40a833637"
+      },
+      "verified_parent_pins": {
+        "annotations": "56abb03a8a5d85a28b2c57490160bce535ce63aae7089a14e40096adb2cd9fa2",
+        "binding": "1ee7d3a0baed4f8d228cc1a6c2c6d37eb01bdfac30545e521a49fc315479d9f6",
+        "clip_receipt": "56902463fa2865f051a50c89ae3e547828c2450e84036dbb41c69b1ec75756c1",
+        "fixture_admission": "e05da393be6dd9955b6e8574c6a83ddb150b4433859959e5cde3ceff7e194f16",
+        "fixture_scope": "06e554b3488e974c82c00cd57d704b6ca5952c2845a17291a545109de81df4ca",
+        "obs_dependencies": "059c348d113a320f509cb862c7a55ed4a7dcb617d91ee8f0e28efad9c660de61",
+        "obs_preflight": "d39450254ad33b5eaba2ef6aaad11367d1c2dc5b3f0745d47bc616cf7a1d4380",
+        "package": "f9273b42913f9b87b95c002d13f12f7abe0942f3a134a1a666222c1ac344e06b",
+        "package_bytes": "da3dfa960dfc114a52de439afed0e76c55d0c5b7278148ce68972344bed60b86",
+        "recording": "8d3e946ee0804d1471e593841040f575db7a458e8eee7988535f2dca74b1c930",
+        "video": "cb112ed35db657c005325a4945db3f4ba399c797b41f838a1969762e2e1674c7"
+      }
+    }
+  },
+  "negatives": {
+    "archived_binding": "REFUSED/foreign_recording [MEASURED]. Both unimodal findings were preserved and the join emitted no link.",
+    "equal_pixel_occurrence": "Replacing occurrence 1 with occurrence 0 preserved the RGB and PNG witnesses and yielded REFUSED/occurrence_order at occurrence 1 [MEASURED]. The claim was withdrawn and package findings were preserved.",
+    "missing_admission": "REFUSED/video_pins_required [MEASURED]. The package finding was preserved.",
+    "live_route": "LIVE_EXECUTION_PARKED before input access [MEASURED]. Live admission and runtime IPC are AUSENTE."
+  },
+  "notes": [
+    "JOIN_FRESH_RECORDING_LINEAGE_B18 and SUITE5 are AUSENTE in OVERNIGHT_STRATEGY_REA.md. Applied BRIEF.md and the amended architecture's occurrence and same-build rules.",
+    "The baseline suite failed the archived recording digest-equality assertion and had no other failures [MEASURED].",
+    "The fresh approval and join receipt pins are specific to the disposable checkout's approved path.",
+    "The first newton-py test probe created a tool-managed log under /run/user/1000/newton-spool."
+  ]
+}

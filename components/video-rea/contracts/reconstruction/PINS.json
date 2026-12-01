@@ -1,0 +1,162 @@
+{
+  "schema": "rea.reconstruction.contract_pins/v1",
+  "origin": "fixture",
+  "promotion": false,
+  "synthetic": true,
+  "files": {
+    "request.schema.json": "d8318d4172146ba4d88f6bbaf4868759eb17b5ebe72ec763115c98bf3ae17b4b",
+    "case_bank.schema.json": "a8370ee2b414cf1c09b4e679b765977067c601abe3c68305885c8ab79248eb85",
+    "products.schema.json": "ee1421cdafd3f196814f2bf071e3acbae2deb9170e09c6e96e74355f1952ffa4"
+  },
+  "parents": {
+    "grant.reconstruction.recording": {
+      "sha256": "a03593d968d78ba1081dd597fad1261e0db86847bbc8e3907eece3cd97df20cf",
+      "role": "grant",
+      "synthetic": true,
+      "origin": "fixture",
+      "promotion": false
+    },
+    "grant.reconstruction.passive": {
+      "sha256": "dbba043be9794e3eaaf5527946bf16bbee9999f3883ddfbbd359f3d6d8ab2618",
+      "role": "grant",
+      "synthetic": true,
+      "origin": "fixture",
+      "promotion": false
+    },
+    "grant.reconstruction.passive_secondary": {
+      "sha256": "fa5d9934aa609d9871e06bdaabee8001e340d630910307d5a5ec0a4b2d80678e",
+      "role": "grant",
+      "synthetic": true,
+      "origin": "fixture",
+      "promotion": false
+    },
+    "template.reconstruction.journal_cli": {
+      "sha256": "cd1b714bfb8edbb0b8f33e40dd44ccb1bf92ba52b33514cb6f7843348c9d4a67",
+      "role": "template",
+      "synthetic": true,
+      "origin": "fixture",
+      "promotion": false
+    },
+    "template.reconstruction.passive_probe": {
+      "sha256": "ff25c7320bc9e6be3646321688b318e918496d06acd2fb6862dc0c6a02ab8ec9",
+      "role": "template",
+      "synthetic": true,
+      "origin": "fixture",
+      "promotion": false
+    },
+    "witness.reconstruction.custodian": {
+      "sha256": "074a871cd29cb685edbc3897b8cc1fd887b2f389896498946530031faba5e0eb",
+      "role": "witness",
+      "synthetic": true,
+      "origin": "fixture",
+      "promotion": false
+    },
+    "render.reconstruction.probe": {
+      "sha256": "96d884f719cc2bd5ca169cec62382230c3066de61923816946342bbba71c6efb",
+      "role": "render_profile",
+      "synthetic": true,
+      "origin": "fixture",
+      "promotion": false
+    },
+    "producer.reconstruction.fixture": {
+      "sha256": "431efddfdf4a7ad56a21373ee256fcfd6a645c4acb49394e501d093511b36b79",
+      "role": "producer",
+      "synthetic": true,
+      "origin": "fixture",
+      "promotion": false
+    },
+    "source.reconstruction.journal": {
+      "sha256": "dff1270ad2a7f4f04ae4cf86a59b2f2ce9314bc37bae721717c1f126732652c5",
+      "role": "source",
+      "synthetic": true,
+      "origin": "fixture",
+      "promotion": false
+    },
+    "source.reconstruction.passive": {
+      "sha256": "ff1df0f318ce0b2e2edfaedb9a0935fada765a3a02a51f23f79253d5ae9b7ed4",
+      "role": "source",
+      "synthetic": true,
+      "origin": "fixture",
+      "promotion": false
+    },
+    "bank.reconstruction.fixture": {
+      "sha256": "367b824c90b11b82e6aa1c3b8c2b76a10b7ac9906fc3c85c7324199ab0332f84",
+      "role": "bank",
+      "synthetic": true,
+      "origin": "fixture",
+      "promotion": false
+    }
+  },
+  "product_types": {
+    "re.program_model/v1": {
+      "sha256": "4447e802ea9e9e84add205f6179bcc9cc32a5d230f467e253562cd87f3eaa928",
+      "synthetic": true,
+      "origin": "fixture",
+      "promotion": false,
+      "schema_body": "AUSENTE"
+    },
+    "re.program_spec/v1": {
+      "sha256": "21f7df3a05430049ca7aa663a9acb64d69fbd099b2e252b91d789922a0eb5de3",
+      "synthetic": true,
+      "origin": "fixture",
+      "promotion": false,
+      "schema_body": "AUSENTE"
+    },
+    "re.bundle/v1": {
+      "sha256": "a22be15b38ff179d07d97dcb715c286ab9bfcb441d03380d3d038171eab11fc5",
+      "synthetic": true,
+      "origin": "fixture",
+      "promotion": false,
+      "schema_body": "AUSENTE"
+    }
+  },
+  "bindings": {
+    "grants": {
+      "recording_only": "grant.reconstruction.recording",
+      "passive_file": "grant.reconstruction.passive"
+    },
+    "template": "template.reconstruction.journal_cli",
+    "witness": "witness.reconstruction.custodian",
+    "render_profile": "render.reconstruction.probe",
+    "producer": "producer.reconstruction.fixture",
+    "bank": "bank.reconstruction.fixture",
+    "sources": {
+      "recording_only": "source.reconstruction.journal",
+      "passive_file": "source.reconstruction.passive"
+    },
+    "producer_name": "rea.fixture"
+  },
+  "assembly": {
+    "protocols": [
+      "L9-CONTRACTS",
+      "L9-JOURNAL",
+      "L9-RECONSTRUCT"
+    ],
+    "receipts": {},
+    "credit": false,
+    "reason": "receiving_tree_receipts_AUSENTE"
+  },
+  "products": {
+    "product.reconstruction.model": {
+      "product_type": "re.program_model/v1",
+      "payload_sha256": "5a1afd35a6974fc1c97bb8a836f2c1a6f21e0efc33559756aa16e9c0084cf76d",
+      "synthetic": true,
+      "origin": "fixture",
+      "promotion": false
+    },
+    "product.reconstruction.spec": {
+      "product_type": "re.program_spec/v1",
+      "payload_sha256": "6565a9f69e22310c095d03d442171cd661d4dfa7fbb83c0f180d7e7bf6c785b4",
+      "synthetic": true,
+      "origin": "fixture",
+      "promotion": false
+    },
+    "product.reconstruction.bundle": {
+      "product_type": "re.bundle/v1",
+      "payload_sha256": "8f40074e915f416aa123a044eaf50401c5fa22685938a86d395b247aa8ae3220",
+      "synthetic": true,
+      "origin": "fixture",
+      "promotion": false
+    }
+  }
+}

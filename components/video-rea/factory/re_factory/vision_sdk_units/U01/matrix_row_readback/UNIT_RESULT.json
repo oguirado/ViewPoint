@@ -1,0 +1,400 @@
+{
+  "unit": "U01_MATRIX_VE_ROW_PROVENANCE_BSD",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- bash components/video-rea/factory/re_factory/vision_sdk_units/U01/matrix_row_readback/tests/run_scoped.sh",
+  "files": [
+    "components/video-rea/factory/re_factory/vision_sdk_units/U01/matrix_row_readback/tests/test_row_readback.py",
+    "components/video-rea/factory/re_factory/vision_sdk_units/U01/matrix_row_readback/tests/run_scoped.sh",
+    "components/video-rea/factory/re_factory/vision_sdk_units/U01/matrix_row_readback/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "scoped_run": {
+      "evidence": "[MEASURED]",
+      "status": "PASS",
+      "rc": 0,
+      "tests": 50,
+      "memory_high_bytes": 6442450944,
+      "memory_max_bytes": 8589934592,
+      "memory_swap_max_bytes": 0,
+      "scope_name_sample": "run-r18f32ab8d54d4d2a8e592e406c88f5ce.scope",
+      "scope_name_note": "a fresh scope name is issued per invocation; run_scoped.sh checks the suffix and the three limits, not the name"
+    },
+    "excerpt_pin": {
+      "evidence": "[MEASURED]",
+      "commit": "12c74c8dbc4c8e7e8d49873d9b3cf8083d3cfe48",
+      "path": "components/video-rea/factory/re_factory/vision_sdk_units/U01/native_matrix/fixtures/contract_matrix.md",
+      "git_blob": "b683d8078ac3b49cd2b1ef6be15b5f0eea0a0880",
+      "sha256": "b21afee636430a377ba892379b09c5ca2e28994eda16a94174753642266442f0",
+      "bytes": 7207,
+      "rows": 17,
+      "span": "VISION_SDK_CONTRACT.md:54-70",
+      "verified_before_any_credit": true,
+      "span_identity": {
+        "evidence": "[MEASURED]",
+        "source": "vision-sdk-1130/VISION_SDK_CONTRACT.md",
+        "bytes": 47868,
+        "sha256": "79386d797b5bf5fd37b3fa339d1433881553dda42963d2f3e0090135e6ab7924",
+        "lines": "54-70",
+        "lines_sha256": "b21afee636430a377ba892379b09c5ca2e28994eda16a94174753642266442f0",
+        "identical_to_pinned_excerpt": true
+      }
+    },
+    "credited_scope": {
+      "evidence": "[MEASURED]",
+      "contract_lines": [
+        54,
+        56
+      ],
+      "producers": [
+        "ve.vcore",
+        "ve.vserve"
+      ],
+      "credited_rows": 17,
+      "credited_by_line": {
+        "54": 8,
+        "56": 9
+      },
+      "out_of_scope_rows": 123,
+      "out_of_scope_credit": 0
+    },
+    "independent_expansion": {
+      "evidence": "[MEASURED]",
+      "ve.vcore": [
+        "vcore selftest",
+        "analyze",
+        "pipeline.analyze",
+        "pack",
+        "cite-check",
+        "verify-citations",
+        "cite.verify_dir",
+        "rejudge"
+      ],
+      "ve.vserve": [
+        "hello",
+        "ping",
+        "capabilities",
+        "describe",
+        "Describe",
+        "open_session",
+        "close_session",
+        "reap",
+        "status"
+      ],
+      "alias_groups_expanded": [
+        "analyze/pipeline.analyze",
+        "cite-check/verify-citations/cite.verify_dir",
+        "describe/Describe"
+      ],
+      "case_preserved": true,
+      "planned_sdk_verbs": {
+        "vcore selftest": "-",
+        "analyze": "ve.analyze",
+        "pipeline.analyze": "ve.analyze",
+        "pack": "ve.pack",
+        "cite-check": "ve.cite",
+        "verify-citations": "ve.cite",
+        "cite.verify_dir": "ve.cite",
+        "rejudge": "reopen",
+        "ve.vserve rows": "-"
+      },
+      "dispositions": {
+        "54": "unavailable / operation_probe_missing",
+        "56": "unavailable / pooled_route_requires_in_process_ve"
+      }
+    },
+    "transcription_readback": {
+      "evidence": "[MEASURED]",
+      "path": "components/video-rea/factory/re_factory/vision_sdk_units/U01/native_matrix/fixtures/expected_matrix.tsv",
+      "git_blob": "ed7325ddfe954faca20ebdf6b1a7412276153504",
+      "sha256": "472ce179ff04ad2eac2cee19d9264a0593a63370d02c35c0b4d8f7bf3e1b889f",
+      "rows": 140,
+      "credited": 17,
+      "out_of_scope": 123,
+      "coordinates": "8 rows cite 54, 9 rows cite 56",
+      "findings": 0
+    },
+    "catalogue_readback": {
+      "evidence": "[MEASURED]",
+      "path": "components/vision-sdk/viewpoint_vision/schemas/native_matrix/native_operations.json",
+      "git_blob": "26161c6d44baeccba93361f124447c1fe98651a5",
+      "sha256": "f53156a548c8ff230cb111a5a3796cc6998f27f9c4af575d59b020ad3a25f99e",
+      "records": 140,
+      "credited": 17,
+      "out_of_scope": 123,
+      "reasons": {
+        "ve.vcore": "operation_probe_missing",
+        "ve.vserve": "pooled_route_requires_in_process_ve"
+      },
+      "null_routes": "17 of 17 credited records route=null",
+      "recorded_sha256": "7051bf87a59ca28b104faf4bd2772aa7bfa72ffdb418e2411e4cac4cdff381b1",
+      "recomputed_sha256": "7051bf87a59ca28b104faf4bd2772aa7bfa72ffdb418e2411e4cac4cdff381b1",
+      "findings": 0
+    },
+    "readback_digest": {
+      "evidence": "[MEASURED]",
+      "value": "56745c7c8194b41b91c712a39ce85f27fd3925d6ca3cc0cce7868e1511353c1e",
+      "method": "canonical SHA-256 of the 17 credited rows",
+      "encoder": "viewpoint_vision.wire.encoding.canonical_sha256 (accepted U01 code, reused read-only)"
+    },
+    "live_gates": {
+      "evidence": "[MEASURED]",
+      "pooled_lease": "AUSENTE",
+      "retained_native_run": "AUSENTE",
+      "per_operation_probe": "AUSENTE",
+      "pooled_route": "unavailable / pooled_route_requires_in_process_ve",
+      "refusal_rc": 2,
+      "refusal_message": "U01 matrix row readback is fixture-only: arguments are [] or --readback. Live execution is AUSENTE."
+    }
+  },
+  "negatives": {
+    "cited_line_only": {
+      "evidence": "[MEASURED]",
+      "scratch_edit": "ve.vserve/hello contract_line 56 -> 54 in a disposable transcription copy",
+      "changed_cells": 1,
+      "findings": [
+        {
+          "code": "cited_line_mismatch",
+          "label": "ve.vserve/hello",
+          "member": 56,
+          "source": "transcription"
+        }
+      ],
+      "other_keys_named": 0,
+      "credits_still": 17,
+      "rc": 1,
+      "transcription_row_still": 16,
+      "effect": "reported through cited_line_mismatch; the credit list and its transcription_row are unchanged, so the moved row is still credited to the excerpt line"
+    },
+    "alias_omission_sealed": {
+      "evidence": "[MEASURED]",
+      "scratch_edit": "ve.vserve/Describe removed from both copied outputs, catalogue resealed",
+      "catalogue_sealed": true,
+      "digest_findings": 0,
+      "findings": [
+        {
+          "code": "missing_native_operation",
+          "label": "ve.vserve/Describe",
+          "member": 56,
+          "source": "catalogue"
+        },
+        {
+          "code": "missing_native_operation",
+          "label": "ve.vserve/Describe",
+          "member": 56,
+          "source": "transcription"
+        }
+      ],
+      "case_folded_map_would_miss": true,
+      "lowercase_spelling_kept": true
+    },
+    "sensitivity": {
+      "evidence": "[MEASURED]",
+      "method": "17 single-arm weakenings, each applied alone to a private copy of the suite placed beside the shipped tests inside the checkout and run under the same declared scope with U01_CHECKOUT set; new failures are counted against that copy's own baseline of 0 failures over 50 tests, so no arm depends on the copy's location",
+      "path": "components/video-rea/factory/re_factory/vision_sdk_units/U01/matrix_row_readback/tests/test_row_readback.py",
+      "arms": {
+        "tsv_availability_comparator": {
+          "coordinates": "tests/test_row_readback.py:421",
+          "label": "transcription availability comparator",
+          "new_failures": 2,
+          "failing_tests": [
+            "test_a_promoted_row_is_reported_even_when_both_copies_agree",
+            "test_a_tsv_only_availability_flip_is_reported"
+          ]
+        },
+        "tsv_reason_comparator": {
+          "coordinates": "tests/test_row_readback.py:422",
+          "label": "transcription reason comparator",
+          "new_failures": 2,
+          "failing_tests": [
+            "test_a_promoted_row_is_reported_even_when_both_copies_agree",
+            "test_a_tsv_only_reason_change_is_reported"
+          ]
+        },
+        "tsv_route_verb_comparator": {
+          "coordinates": "tests/test_row_readback.py:423",
+          "label": "transcription route_verb comparator",
+          "new_failures": 1,
+          "failing_tests": [
+            "test_a_tsv_only_route_verb_is_reported"
+          ]
+        },
+        "tsv_planned_sdk_verb_comparator": {
+          "coordinates": "tests/test_row_readback.py:424",
+          "label": "transcription planned_sdk_verb comparator",
+          "new_failures": 1,
+          "failing_tests": [
+            "test_a_changed_planned_mapping_is_reported"
+          ]
+        },
+        "cited_line_comparator": {
+          "coordinates": "tests/test_row_readback.py:416-419",
+          "label": "transcription cited_line comparator",
+          "new_failures": 2,
+          "failing_tests": [
+            "test_changing_hello_s_cited_line_is_reported_under_that_key",
+            "test_moving_a_credited_name_out_of_the_lines_is_reported_under_that_key"
+          ]
+        },
+        "transcription_unexpected_branch": {
+          "coordinates": "tests/test_row_readback.py:401-404",
+          "label": "transcription unexpected_native_operation branch",
+          "new_failures": 1,
+          "failing_tests": [
+            "test_a_tsv_only_extra_row_is_reported_and_never_credited"
+          ]
+        },
+        "transcription_duplicate_branch": {
+          "coordinates": "tests/test_row_readback.py:410-414",
+          "label": "transcription duplicate_native_operation branch",
+          "new_failures": 1,
+          "failing_tests": [
+            "test_a_tsv_only_duplicate_row_is_reported"
+          ]
+        },
+        "catalogue_duplicate_branch": {
+          "coordinates": "tests/test_row_readback.py:443-445",
+          "label": "catalogue duplicate_native_operation branch",
+          "new_failures": 1,
+          "failing_tests": [
+            "test_a_duplicated_catalogue_record_is_reported"
+          ]
+        },
+        "excerpt_producer_branch": {
+          "coordinates": "tests/test_row_readback.py:325-327",
+          "label": "excerpt producer_mismatch branch",
+          "new_failures": 1,
+          "failing_tests": [
+            "test_a_credited_line_carrying_a_foreign_surface_is_refused"
+          ]
+        },
+        "expansion_count_check": {
+          "coordinates": "tests/test_row_readback.py:342-343",
+          "label": "expansion_count_mismatch check",
+          "new_failures": 1,
+          "failing_tests": [
+            "test_a_sixteen_name_expansion_is_refused_by_the_count"
+          ]
+        },
+        "scoped_reason_clause": {
+          "coordinates": "tests/test_row_readback.py:281",
+          "label": "scoped-reason clause",
+          "new_failures": 1,
+          "failing_tests": [
+            "test_a_reason_outside_the_two_credited_literals_is_refused"
+          ]
+        },
+        "missing_row_passes": {
+          "coordinates": "tests/test_row_readback.py:428-432",
+          "label": "transcription missing_native_operation pass",
+          "new_failures": 4,
+          "failing_tests": [
+            "test_a_foreign_producer_on_a_credited_line_is_reported",
+            "test_a_poisoned_copy_does_not_change_the_pinned_readback",
+            "test_case_folding_would_hide_the_alias_omission",
+            "test_removing_describe_from_both_copies_is_exposed_by_the_excerpt"
+          ]
+        },
+        "catalogue_missing_pass": {
+          "coordinates": "tests/test_row_readback.py:455-457",
+          "label": "catalogue missing_native_operation pass",
+          "new_failures": 3,
+          "failing_tests": [
+            "test_an_unsealed_catalogue_edit_is_reported",
+            "test_case_folding_would_hide_the_alias_omission",
+            "test_removing_describe_from_both_copies_is_exposed_by_the_excerpt"
+          ]
+        },
+        "catalogue_route_check": {
+          "coordinates": "tests/test_row_readback.py:453-454",
+          "label": "catalogue route check",
+          "new_failures": 1,
+          "failing_tests": [
+            "test_a_route_on_a_denied_row_is_reported"
+          ]
+        },
+        "catalogue_digest_check": {
+          "coordinates": "tests/test_row_readback.py:459-460",
+          "label": "catalogue digest check",
+          "new_failures": 1,
+          "failing_tests": [
+            "test_an_unsealed_catalogue_edit_is_reported"
+          ]
+        },
+        "excerpt_digest_pin": {
+          "coordinates": "tests/test_row_readback.py:223-224",
+          "label": "excerpt digest pin",
+          "new_failures": 1,
+          "failing_tests": [
+            "test_a_one_byte_tamper_is_refused_before_credit"
+          ]
+        },
+        "case_folded_keys": {
+          "coordinates": "tests/test_row_readback.py:390",
+          "label": "case-folded required keys",
+          "new_failures": 25,
+          "failing_tests": [
+            "test_a_changed_planned_mapping_is_reported",
+            "test_a_changed_reason_is_reported",
+            "test_a_duplicated_catalogue_record_is_reported",
+            "test_a_foreign_producer_on_a_credited_line_is_reported",
+            "test_a_poisoned_copy_does_not_change_the_pinned_readback",
+            "test_a_promoted_row_is_reported_even_when_both_copies_agree",
+            "test_a_route_on_a_denied_row_is_reported",
+            "test_a_tsv_only_availability_flip_is_reported",
+            "test_a_tsv_only_duplicate_row_is_reported",
+            "test_a_tsv_only_extra_row_is_reported_and_never_credited",
+            "test_a_tsv_only_reason_change_is_reported",
+            "test_a_tsv_only_route_verb_is_reported",
+            "test_an_extra_credited_name_is_reported",
+            "test_an_unsealed_catalogue_edit_is_reported",
+            "test_case_folding_would_hide_the_alias_omission",
+            "test_changing_hello_s_cited_line_is_reported_under_that_key",
+            "test_coordinates_dispositions_and_mappings_match_the_expansion",
+            "test_credited_records_carry_the_keys_reasons_and_null_routes",
+            "test_expansion_covers_exactly_the_two_rows",
+            "test_expansion_preserves_every_alias_spelling",
+            "test_moving_a_credited_name_out_of_the_lines_is_reported_under_that_key",
+            "test_removing_describe_from_both_copies_is_exposed_by_the_excerpt",
+            "test_removing_the_lowercase_spelling_is_reported_under_the_lowercase_key",
+            "test_the_readback_digest_covers_only_the_credited_rows",
+            "test_wrapper_readback_command_reproduces_the_pinned_record"
+          ]
+        }
+      }
+    },
+    "adverse_contrasts": {
+      "evidence": "[MEASURED]",
+      "lowercase_alias_removed": "ve.vserve/describe reported under its own key",
+      "row_promoted_to_ready_in_both_copies": "availability_mismatch on ve.vserve/hello",
+      "reason_changed": "reason_mismatch on ve.vserve/ping",
+      "route_on_denied_row": "route_mismatch on ve.vserve/status",
+      "planned_mapping_changed": "planned_route_mismatch on ve.vcore/pipeline.analyze",
+      "extra_credited_name": "unexpected_native_operation on ve.vcore/selftest",
+      "foreign_producer_on_credited_line": "producer_mismatch plus missing_native_operation",
+      "unsealed_catalogue_edit": "catalogue_digest_mismatch plus missing_native_operation",
+      "one_byte_excerpt_tamper": "excerpt_digest_mismatch, credits empty",
+      "doctored_blob_pin": "PinMismatch before any byte is used",
+      "poisoned_copy": "findings on the copy, pinned digest unchanged",
+      "malformed_catalogue_record": "refused before comparison",
+      "live_arguments": "rc 2 with the refusal on stderr and empty stdout",
+      "tsv_only_availability_flip": "availability_mismatch on ve.vserve/hello from the transcription alone, catalogue untouched",
+      "tsv_only_reason_change": "reason_mismatch on ve.vserve/hello from the transcription alone",
+      "tsv_only_route_verb_change": "route_mismatch on ve.vserve/hello from the transcription alone",
+      "tsv_only_extra_row": "unexpected_native_operation on ve.vcore/selftest, never credited",
+      "tsv_only_duplicate_row": "duplicate_native_operation on ve.vserve/hello from the transcription",
+      "duplicated_catalogue_record": "duplicate_native_operation on ve.vserve/hello from the catalogue",
+      "foreign_surface_on_a_credited_line": "producer_mismatch on (ve.vserve, None) with source excerpt",
+      "sixteen_name_expansion": "expansion_count_mismatch, member 16",
+      "reason_outside_the_two_literals": "unexpanded_contract_row, member reason"
+    }
+  },
+  "notes": [
+    "Scope. The unit credits VISION_SDK_CONTRACT.md:54 and :56 only: 8 ve.vcore names and 9 ve.vserve names [MEASURED]. The other 123 matrix rows stay out of scope, are never credited and are never compared. A copy row that cites a credited name at a line other than the excerpt's is reported with rc 1 through cited_line_mismatch, while the credit list and its transcription_row stay unchanged [MEASURED; CITED: VISION_SDK_CONTRACT.md:50-56].",
+    "Independence. The expectation is expanded from the excerpt text alone: backticked names per comma group, alias groups split on their separators, the `respectively` arity read against the group count, a leading `unavailable / <reason>` literal applied to the whole row, and the default `unavailable / operation_probe_missing` for a mapped but unprobed row [CITED: VISION_SDK_CONTRACT.md:50]. Names are matched case-sensitively, so `describe` and `Describe` are separate operations.",
+    "Provenance. Excerpt, transcription and catalogue are read from their immutable blobs at 12c74c8dbc4c8e7e8d49873d9b3cf8083d3cfe48, checked by git object id and SHA-256 before use, and materialised into a fresh private scratch tree. No readback reads a working-tree copy, so a peer edit cannot change a credit; a poisoned copy changes only that copy's findings [MEASURED].",
+    "Seal. The catalogue digest is recomputed with the accepted canonical encoder and compared with the recorded inventory_sha256 (7051bf87). Removing `Describe` from both copies and resealing the catalogue keeps that check silent and still fails on the excerpt, which is the point of the negative [MEASURED].",
+    "Live path. The row's gates are recorded as AUSENTE rather than passed: pooled lease AUSENTE, retained native run AUSENTE, per-operation probe AUSENTE, direct daemon route `unavailable / pooled_route_requires_in_process_ve` [CITED: VISION_SDK_CONTRACT.md:54,56]. The wrapper verifies the declared 6G/8G/0 scope before anything else and refuses every argument except `--readback` with rc 2; the module refuses the same on its own [MEASURED].",
+    "Freshness gate ABSENT. `python3 route/route_query.py check` and `any` abort in tools/ownership.py:38 with `undeclared component path: components/vision-sdk/viewpoint_vision/schemas/native_matrix/__init__.py`; OWNERSHIP.json declares seven component roots and not components/vision-sdk. That manifest is outside this surface, so no ROUTE_OK was printed, nothing was rebuilt and nothing was edited there. `route_query.py find native_matrix` answered. Evidence was taken from the cited coordinates instead: CTX_ve.md:75-89 and VISION_SDK_CONTRACT.md:50-56 were read directly, and VISION_SDK_CONTRACT.md is 47868 bytes with sha256 79386d797b5bf5fd37b3fa339d1433881553dda42963d2f3e0090135e6ab7924, matching the sibling pin.",
+    "Tests. 50 tests, all green in the declared scope. Each comparison arm is defended by at least one test that drives the readback: 17 single-arm weakenings were applied one at a time to a private copy of the suite placed beside the shipped tests and every arm failed at least one test against that copy's own baseline of 0 failures [MEASURED]. Enumerated as coordinates then new failures: 1) tests/test_row_readback.py:421 transcription availability comparator 2; 2) tests/test_row_readback.py:422 transcription reason comparator 2; 3) tests/test_row_readback.py:423 transcription route_verb comparator 1; 4) tests/test_row_readback.py:424 transcription planned_sdk_verb comparator 1; 5) tests/test_row_readback.py:416-419 transcription cited_line comparator 2; 6) tests/test_row_readback.py:401-404 transcription unexpected_native_operation branch 1; 7) tests/test_row_readback.py:410-414 transcription duplicate_native_operation branch 1; 8) tests/test_row_readback.py:443-445 catalogue duplicate_native_operation branch 1; 9) tests/test_row_readback.py:325-327 excerpt producer_mismatch branch 1; 10) tests/test_row_readback.py:342-343 expansion_count_mismatch check 1; 11) tests/test_row_readback.py:281 scoped-reason clause 1; 12) tests/test_row_readback.py:428-432 transcription missing_native_operation pass 4; 13) tests/test_row_readback.py:455-457 catalogue missing_native_operation pass 3; 14) tests/test_row_readback.py:453-454 catalogue route check 1; 15) tests/test_row_readback.py:459-460 catalogue digest check 1; 16) tests/test_row_readback.py:223-224 excerpt digest pin 1; 17) tests/test_row_readback.py:390 case-folded required keys 25. The declared-scope test and the wrapper-refusal test exercise the cgroup guard and the argument grammar rather than the readback, so no arm above rests on them; every failing test named per arm in negatives.sensitivity calls the readback. The excerpt producer_mismatch finding at :326 now names its source `excerpt` like the other excerpt-side findings, so that arm reports sources {'excerpt'} [MEASURED].",
+    "Not performed. No live capture, capsule boot, provider install, network access, git commit or write outside this surface. Independent review of this receipt is AUSENTE \u2014 no inventar."
+  ]
+}

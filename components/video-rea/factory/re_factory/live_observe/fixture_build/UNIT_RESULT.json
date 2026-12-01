@@ -1,0 +1,59 @@
+{
+  "unit": "RFR_FIXTURE_BUILD",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 bash components/video-rea/factory/re_factory/live_observe/fixture_build/run_scoped.sh",
+  "files": [
+    "components/video-rea/factory/re_factory/live_observe/fixture_build/README.md",
+    "components/video-rea/factory/re_factory/live_observe/fixture_build/UNIT_RESULT.json",
+    "components/video-rea/factory/re_factory/live_observe/fixture_build/build.py",
+    "components/video-rea/factory/re_factory/live_observe/fixture_build/isolated.py",
+    "components/video-rea/factory/re_factory/live_observe/fixture_build/test_fixture_build.py",
+    "components/video-rea/factory/re_factory/live_observe/fixture_build/toolchain.json"
+  ],
+  "oracles": {
+    "scoped_suite": {
+      "status": "PASS [MEASURED]",
+      "result": "Ran 11 tests in 21.276s [MEASURED]. OK.",
+      "scope_unit": "run-rc6022c3bec5d465187c3d4d06b335f6d.scope",
+      "invocation_id": "37430b2f33b6428d80cccf6ab7b523d1"
+    },
+    "BUILD-DEPENDENCIES": {
+      "status": "PASS [MEASURED]",
+      "result": "The launcher verified the complete staged runtime before starting the isolated interpreter. The compiler and zipapp probes received EROFS when opening argparse.py for writing.",
+      "runtime_sha256": "166011d1f74587da9df32425506c4973525a6cccd5b12407028890d1ec3b10bc",
+      "toolchain_sha256": "0040ab12a45412c1285288dea4ce6622a7fd5add90138ccdb116fe36f73b7569"
+    },
+    "SPEC-PIN-HANDOFF": {
+      "status": "PASS [MEASURED]",
+      "schema": "re.live_observe.fixture_spec_receipt/v1",
+      "result": "The baseline build, rebuild, verification, video-only build, and transition variant used the authenticated spec.json member digest from the independently reopened receipt. The variant preserved the initial frame and swapped both branch destinations."
+    },
+    "reproducible_zipapp": {
+      "status": "PASS [MEASURED]",
+      "schema": "re.live_observe.fixture_build_receipt/v1",
+      "result": "Independent builds produced identical source and app.pyz bytes with fixed ZIP member order and timestamps. A fresh verifier reopened the bundle at the recorded receipt pin.",
+      "source_sha256": "44310b6bc6fab11a784ee7251a5a90adf7f713ad51effd3f38fe699c0e4b8830",
+      "artifact_sha256": "2d36ebe9778de61cd9882dac94366d0c572a35021d3dbd485a976c714a6be6ad",
+      "receipt_sha256": "9bd04fa233ce56b705075bdd5d12eca87428be26826836cbdfa8b31a290f3080",
+      "RECORDED-DIGESTS": "Reopened fixture build [MEASURED] source_sha256=44310b6bc6fab11a784ee7251a5a90adf7f713ad51effd3f38fe699c0e4b8830 artifact_sha256=2d36ebe9778de61cd9882dac94366d0c572a35021d3dbd485a976c714a6be6ad receipt_sha256=9bd04fa233ce56b705075bdd5d12eca87428be26826836cbdfa8b31a290f3080"
+    },
+    "isolated_public_replay": "PASS [MEASURED]. Branches, repeats, resets and a fresh start matched the original fixture's BGRA frame digests. The compiler and zipapp could not open the original package, recording or withheld journal.",
+    "unresolved_behavior": "PASS [MEASURED]. The zipapp exposed unsupported member ranges and unbound video-only actions. Unsupported input returned UNRESOLVED_ACTION before another frame."
+  },
+  "negatives": {
+    "BUILD-DEPENDENCIES": "REFUSED [MEASURED]. A changed staged /usr/lib/python3.12/argparse.py returned runtime_pin_mismatch before the isolated interpreter started or a bundle directory was created.",
+    "SPEC-PIN-HANDOFF": "REFUSED [MEASURED]. Substituting the admitted transition variant after baseline admission returned spec_pin_mismatch with the baseline pin and produced no bundle. The same variant built with its own admitted pin.",
+    "undeclared_asset": "REFUSED [MEASURED]. An extra asset, unknown text mask and changed font asset failed.",
+    "original_package_import": "REFUSED [MEASURED]. Source verification rejected a repinned archive importing the original package. Compilation rejected the changed template.",
+    "canned_frame_sequence": "REFUSED [MEASURED]. Source verification rejected a repinned archive whose canned frames matched the public pixel sequence.",
+    "invented_action": "REFUSED [MEASURED]. The repinned spec's unwitnessed action failed compilation.",
+    "integrity_and_admission": "REFUSED [MEASURED]. Wrong spec and receipt pins, a changed toolchain lock, altered archive bytes, an incomplete join and an empty reference failed.",
+    "live": "LIVE_EXECUTION_PARKED [MEASURED]. Live admission is AUSENTE."
+  },
+  "notes": [
+    "Worktree /tmp/rfn-RFR_FIXTURE_BUILD-fix at 667bb2388 [MEASURED]. BRIEF.md and the matching dispatch row in /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/factory1128/ASTRA_RESULT.md governed the fix. The exact unit row is AUSENTE in OVERNIGHT_STRATEGY_REA.md. REVIEW_TO_FIX.json identifies the two Carbon blockers.",
+    "Applied /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md with /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md. Reused RFJ_FIXTURE_SPEC and OWNED_WORKFLOW read-only.",
+    "Each launch stages a fresh Linux ARM64 runtime under the assigned surface. The staged standard library omits host bytecode caches and symbolic links. The build receipt now binds the runtime through the updated toolchain lock.",
+    "Newton automatically spooled the first scoped-run diagnostic to /run/user/1000/newton-spool/sh-xuzf5z7o.log. The passing rerun followed correction of the staged ELF loader's executable mode.",
+    "Receipt scope is origin=private_fixture, profile=offline_fixture, visibility=private and promotion=false. Live admission, G-FIDELITY and full W5-PASS receipts are AUSENTE."
+  ]
+}

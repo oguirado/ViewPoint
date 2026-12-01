@@ -1,0 +1,586 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:rea.slot_result:v2",
+  "title": "REA slot result v2 candidate",
+  "type": "object",
+  "required": [
+    "schema",
+    "kind",
+    "slot",
+    "request_id",
+    "provider_id",
+    "provider_revision",
+    "execution_profile",
+    "implementation_sha256",
+    "binding",
+    "measurement",
+    "rc",
+    "status",
+    "outputs",
+    "receipts",
+    "metrics",
+    "absence_reasons",
+    "request_sha256"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "rea.slot_result/v2"
+    },
+    "kind": {
+      "const": "result"
+    },
+    "slot": {
+      "$ref": "urn:rea.provider:v2#/$defs/role"
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provider_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provider_revision": {
+      "$ref": "urn:rea.provider:v2#/$defs/revision"
+    },
+    "execution_profile": {
+      "$ref": "urn:rea.provider:v2#/$defs/profile"
+    },
+    "implementation_sha256": {
+      "$ref": "urn:rea.provider:v2#/$defs/sha256"
+    },
+    "binding": {
+      "$ref": "urn:rea.provider:v2#/$defs/binding"
+    },
+    "measurement": {
+      "$ref": "urn:rea.provider:v2#/$defs/measurement"
+    },
+    "rc": {
+      "$ref": "urn:rea.slot_result:v1#/properties/rc"
+    },
+    "status": {
+      "$ref": "urn:rea.slot_result:v1#/properties/status"
+    },
+    "outputs": {
+      "$ref": "urn:rea.slot_result:v1#/properties/outputs"
+    },
+    "receipts": {
+      "$ref": "urn:rea.slot_result:v1#/properties/receipts"
+    },
+    "metrics": {
+      "$ref": "urn:rea.slot_result:v1#/properties/metrics"
+    },
+    "absence_reasons": {
+      "$ref": "urn:rea.slot_result:v1#/properties/absence_reasons"
+    },
+    "request_sha256": {
+      "$ref": "urn:rea.provider:v2#/$defs/sha256"
+    },
+    "evidence_page": {
+      "type": "object",
+      "required": [
+        "receipt_ref",
+        "offset",
+        "items",
+        "next_offset"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "receipt_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "offset": {
+          "$ref": "urn:rea.provider:v2#/$defs/ordinal"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:rea.provider:v2#/$defs/sha256"
+          },
+          "maxItems": 100
+        },
+        "next_offset": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "urn:rea.provider:v2#/$defs/ordinal"
+            }
+          ]
+        }
+      }
+    },
+    "residuals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "coordinate",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "unresolved_indirect_transfer",
+              "unknown_function_boundary",
+              "undecoded_range",
+              "other"
+            ]
+          },
+          "coordinate": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "uniqueItems": true
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "OK"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "$ref": "urn:rea.slot_result:v1#/allOf/0/then"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "ERROR"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "$ref": "urn:rea.slot_result:v1#/allOf/1/then"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "INCOMPLETE"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "$ref": "urn:rea.slot_result:v1#/allOf/2/then"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "STALE"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "$ref": "urn:rea.slot_result:v1#/allOf/3/then"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "FAIL"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "$ref": "urn:rea.slot_result:v1#/allOf/4/then"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "BUDGET_EXCEEDED"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "$ref": "urn:rea.slot_result:v1#/allOf/5/then"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "ingest"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "$ref": "urn:rea.slot_result:v1#/allOf/6/then"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "sample"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "$ref": "urn:rea.slot_result:v1#/allOf/7/then"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "segment"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "$ref": "urn:rea.slot_result:v1#/allOf/8/then"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "scene"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "$ref": "urn:rea.slot_result:v1#/allOf/9/then"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "track"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "$ref": "urn:rea.slot_result:v1#/allOf/10/then"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "atlas"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "$ref": "urn:rea.slot_result:v1#/allOf/11/then"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "fit"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "$ref": "urn:rea.slot_result:v1#/allOf/12/then"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "rules"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "$ref": "urn:rea.slot_result:v1#/allOf/13/then"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "replay"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "$ref": "urn:rea.slot_result:v1#/allOf/14/then"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "binary_ingest"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "$ref": "urn:rea.slot_result:v1#/allOf/15/then"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "binary_lift"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "$ref": "urn:rea.slot_result:v1#/allOf/16/then"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "binary_model"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "$ref": "urn:rea.slot_result:v1#/allOf/17/then"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "game_model"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "$ref": "urn:rea.slot_result:v1#/allOf/18/then"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "model"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "$ref": "urn:rea.slot_result:v1#/allOf/19/then"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "spec"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "$ref": "urn:rea.slot_result:v1#/allOf/20/then"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "plan"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "$ref": "urn:rea.slot_result:v1#/allOf/21/then"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "scaffold"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "$ref": "urn:rea.slot_result:v1#/allOf/22/then"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "export"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "$ref": "urn:rea.slot_result:v1#/allOf/23/then"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "verify"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "$ref": "urn:rea.slot_result:v1#/allOf/24/then"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "report"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "$ref": "urn:rea.slot_result:v1#/allOf/25/then"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "OK"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "evidence_page"
+        ],
+        "properties": {
+          "evidence_page": {
+            "properties": {
+              "items": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "enum": [
+              "binary_ingest",
+              "binary_lift",
+              "binary_model"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "residuals"
+        ]
+      },
+      "else": {
+        "properties": {
+          "residuals": false
+        }
+      }
+    }
+  ]
+}

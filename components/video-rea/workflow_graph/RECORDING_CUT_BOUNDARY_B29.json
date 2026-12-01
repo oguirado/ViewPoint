@@ -1,0 +1,65 @@
+{
+  "unit": "RECORDING_CUT_BOUNDARY_B29",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u RF_V_PUBLIC_EVIDENCE bash components/video-rea/workflow_graph/tests/run_scoped.sh",
+  "files": [
+    "components/video-rea/workflow_graph/UNIT_RESULT.json",
+    "components/video-rea/workflow_graph/RECORDING_CUT_BOUNDARY_B29.json",
+    "components/video-rea/workflow_graph/tests/run_scoped.sh",
+    "components/video-rea/workflow_graph/tests/test_recording_cut_boundary.py",
+    "components/video-rea/workflow_graph/tests/fixtures/receipts/UNIT_RESULT.80248042b.json"
+  ],
+  "oracle": {
+    "pair": [
+      "sample-1",
+      "sample-2"
+    ],
+    "kind": "visual_change",
+    "scope": "between_cuts",
+    "boundary": null,
+    "action": "unknown"
+  },
+  "accepted_fixture_graph_sha256": "40e16d8a4c69e9bfaac7afe56712f7b76bf5f6fb1307960578c13dd4b22ed949",
+  "predecessor_pins": {
+    "UNIT_RESULT.json": "ebbde87408f5a88112b91739f6ff95061a54f4463b19887a47e5a1df47b8c81d",
+    "MP4_CARET_TIMELINE_B27.json": "5ec2e437c045fd0ef76b5ebc73b4376a4eb70981a294cd88761b9d08ebddfe99",
+    "tests/test_recording_policy_pipeline.py": "aacc4479aee805a918d1102ab127ec852a64fc76bdcfb4c2160f726c69589a48",
+    "tests/test_caret_receipt.py": "09369e21b74d0ee881d6cbde58ecf5d2a566572c8cf953a191e1c84d01fb50d4"
+  },
+  "oracles": {
+    "scoped_suite": {
+      "status": "PASS [MEASURED]",
+      "scope_unit": "run-r8904c466062049dd81b40259a636c6a9.scope",
+      "invocation_id": "9aa444b408d84cd8a61b64b070ce87cb",
+      "result": "176 tests passed in 205.890 s [MEASURED]. All B29 tests reported ok."
+    },
+    "contiguous_boundary": "PASS [MEASURED]. The policy, segmentation and manifest composers supplied the inputs for workflow_graph.json, which the graph CLI published with --out. Reversed manifest arguments to --timeline and --transition resolved exactly the edge declared in oracle. The graph reported origin=recording, visibility=private and promotion=false.",
+    "endpoint_readback": "PASS [MEASURED]. Reopened cut-0 and cut-1 from their own vp.live_observe.segment/v1 manifests and gui/segmentation.json. parent.tsv, kept.tsv and pixels.framehash agreed on parent ordinals 2 and 4, PTS 1200 and 1400, time base 1/1000 and distinct pixels. The committed PNGs matched the decoded MP4 endpoint frames.",
+    "accepted_fixture_graph": "PASS [MEASURED]. The published loIntake fixture graph retained the declared SHA-256 through --timeline readback.",
+    "predecessor_pins": "PASS [MEASURED]. B29-PIN restored UNIT_RESULT.json byte-for-byte from ee2a6909c^ at the path pinned by RECORDING_ELEMENT_WITNESSES_B28.json. The scoped runner and direct readback verified the original paths. The B28 suite also verified the B27 record at /successor_receipts/CARET_RECEIPT_READBACK_B27 with SHA-256 180c2eaa01e379810991fbff43664c23a8f070ab51688785f764324d28eb2dd1."
+  },
+  "negatives": {
+    "explicit_gap": "PASS [MEASURED]. With gap_before=true and byte-identical MP4 clips, W1 refs and clock files, a separate publication kept both occurrences selectable via --occurrence. The edge was absent from the graph and --timeline. --transition refused with empty stdout and both graph publications retained their bytes.",
+    "live": "PASS [MEASURED]. The policy, segmentation, manifest and graph entry points and graph selectors returned LIVE_EXECUTION_PARKED with empty stdout and no publication.",
+    "behavioral_gap_control": {
+      "review": "B29-CONTRAST",
+      "status": "PASS [MEASURED]",
+      "test": "test_recording_cut_boundary.RecordingCutBoundaryTests.test_consecutive_cuts_and_explicit_gap_use_the_same_retained_media",
+      "isolation": "A temporary workflow_graph package took precedence via PYTHONSAFEPATH and PYTHONPATH. Both runs read the same B29 receipt bytes and exercised the intact owned-media pipeline.",
+      "edits": {
+        "compose.py": "Change `if first == 0 or cut[\"gap_before\"]:` to `if first == 0:`.",
+        "__init__.py": "Change `(boundary_gap or approved[\"gap_before\"])` to `boundary_gap`."
+      },
+      "baseline": "Exit 0, OK, 1 test in 10.209 s [MEASURED].",
+      "mutant": "Exit 1, FAILED (failures=1), 1 test in 9.667 s [MEASURED].",
+      "assertion": "self.assertEqual(gap_graph[\"transitions\"], [], \"explicit gap emitted a forbidden edge\")",
+      "observed": "The gap graph contained the forbidden sample-1 to sample-2 edge with kind=visual_change, scope=between_cuts and action=unknown.",
+      "scope_unit": "run-r93afab7adfef4e07b5347f0f9398c886.scope",
+      "invocation_id": "1627987368024897bdf4a7a10278e770"
+    }
+  },
+  "notes": [
+    "REVIEW_TO_FIX.json directs the B29 result to RECORDING_CUT_BOUNDARY_B29.json. tests/run_scoped.sh was restored to its pre-B29 form and the archived UNIT_RESULT.80248042b.json was removed.",
+    "The B29 row and skipped list are AUSENTE — no inventar in OVERNIGHT_STRATEGY_REA.md. BRIEF.md supplies the unit criteria and RECORDING_ELEMENT_WITNESSES_B28.json supplies the predecessor pins.",
+    "Reviewed Stream V in RE_FACTORY_ARCHITECTURE_v5.md and the applicable overrides in ARCH_V5_PATCH.md. Live admission and independent acceptance of this fix are AUSENTE — no inventar. The measured scope is offline owned fixtures."
+  ]
+}

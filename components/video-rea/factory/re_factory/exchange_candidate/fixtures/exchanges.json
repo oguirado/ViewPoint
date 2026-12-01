@@ -1,0 +1,744 @@
+{
+  "record": {
+    "provider": {
+      "schema": "rea.provider/v2",
+      "id": "fixture-provider",
+      "kind": "tool",
+      "runnable": true,
+      "revision": "fixture-revision",
+      "execution_profile": "external_process",
+      "implementation_sha256": "da31012c40330e7e21538e7dd57503b16e8a0839159e96137090cccc9910b171",
+      "licence": {
+        "code": "AGPL-3.0-only",
+        "weights": "none",
+        "deps": []
+      },
+      "territory_excluded": [],
+      "commercial": null,
+      "gated": null,
+      "weights": [],
+      "known_issues": [],
+      "runtime": {
+        "container": null,
+        "device": "cpu",
+        "native_identity": {
+          "id": "fixture-tool",
+          "revision": "fixture-revision",
+          "implementation_sha256": "da31012c40330e7e21538e7dd57503b16e8a0839159e96137090cccc9910b171"
+        },
+        "peak_rss_bytes": null,
+        "peak_shared_memory_bytes": null,
+        "ram_peak_gb_measured": null,
+        "ram_peak_measurement_ref": null,
+        "timeout_s": 1
+      },
+      "installation": {
+        "user_installed": true,
+        "driver_location": "outside_capsule",
+        "executable_binding": "user_selected",
+        "vendored": false
+      },
+      "tool_effects": {
+        "EXECUTES_FOREIGN_CODE": {
+          "required_effects": [
+            "process.spawn:child"
+          ],
+          "required_grants": [
+            "grant.exec.external_process"
+          ]
+        }
+      },
+      "capability_cells": [
+        {
+          "isa": "fixture_isa",
+          "container_format": "fixture_container",
+          "os": "fixture_os",
+          "trial_receipt_sha256": "da3838625d614c719093e4474e63d1b2b7b36ce6fbdfea9665021d8cb2e0ecc3"
+        }
+      ],
+      "slot": "replay"
+    },
+    "request": {
+      "schema": "rea.slot_request/v2",
+      "kind": "request",
+      "slot": "replay",
+      "request_id": "fixture-record",
+      "provider_id": "fixture-provider",
+      "provider_revision": "fixture-revision",
+      "execution_profile": "external_process",
+      "implementation_sha256": "da31012c40330e7e21538e7dd57503b16e8a0839159e96137090cccc9910b171",
+      "binding": {
+        "manifest_digest": "35c53b7986dfb2897e7e2e9cdf56c69a49d2c1bcccaea7c310d60b11b59c9397",
+        "operation_id": "record",
+        "adapter_sha256": "ae1eae1d76e5b7c865c4122ce366a08025842566d2d96c75cc13e6353a73db0d",
+        "installation_ref": "fixture-installation"
+      },
+      "measurement": {
+        "measure_contract_ref": "96adadd3d37782da0d457b6ca297697d91da4c12df4f727b1fee539360b23dbd"
+      },
+      "inputs": [
+        {
+          "role": "rule_set",
+          "path": "fixture/rule_set.json",
+          "media_type": "application/json",
+          "sha256": "1cdfd29a1bd6dd35db81b87dc8baddd6bf65cc023f6a1a9c10d5e26a040c15aa",
+          "record_schema": "rea.game.rule_set/v1"
+        },
+        {
+          "role": "actions",
+          "path": "fixture/actions.json",
+          "media_type": "application/json",
+          "sha256": "2b0dcdd40016096b852d9d5b79de2ad570249dc8e4d4ebe4fa4ab81e2aa9af35",
+          "record_schema": null
+        }
+      ],
+      "params": {},
+      "context": {
+        "jurisdiction": "fixture",
+        "commercial_use": false,
+        "policy_sha256": "823412d1eacb67956220e532959f0104603057c88704863ca38e7cd188fda812",
+        "timeout_s": 1,
+        "toolchain_sha256": "0db3de82a739e43a2b560d166d037c3c0061601bb194866eb79b2c87045d00f2"
+      },
+      "capability_cell": {
+        "isa": "fixture_isa",
+        "container_format": "fixture_container",
+        "os": "fixture_os",
+        "trial_receipt_sha256": "da3838625d614c719093e4474e63d1b2b7b36ce6fbdfea9665021d8cb2e0ecc3"
+      },
+      "handles": [
+        {
+          "kind": "session",
+          "id": "fixture-session",
+          "generation": 3
+        },
+        {
+          "kind": "artifact",
+          "id": "fixture-artifact",
+          "generation": 5
+        },
+        {
+          "kind": "borrowed_view",
+          "id": "fixture-view",
+          "generation": 5,
+          "epoch": 7
+        }
+      ],
+      "evidence_page": {
+        "limit": 1,
+        "continuation": null
+      }
+    },
+    "result": {
+      "schema": "rea.slot_result/v2",
+      "kind": "result",
+      "slot": "replay",
+      "request_id": "fixture-record",
+      "provider_id": "fixture-provider",
+      "provider_revision": "fixture-revision",
+      "execution_profile": "external_process",
+      "implementation_sha256": "da31012c40330e7e21538e7dd57503b16e8a0839159e96137090cccc9910b171",
+      "binding": {
+        "manifest_digest": "35c53b7986dfb2897e7e2e9cdf56c69a49d2c1bcccaea7c310d60b11b59c9397",
+        "operation_id": "record",
+        "adapter_sha256": "ae1eae1d76e5b7c865c4122ce366a08025842566d2d96c75cc13e6353a73db0d",
+        "installation_ref": "fixture-installation"
+      },
+      "measurement": {
+        "measure_contract_ref": "96adadd3d37782da0d457b6ca297697d91da4c12df4f727b1fee539360b23dbd"
+      },
+      "rc": 0,
+      "status": "OK",
+      "outputs": [
+        {
+          "role": "trace",
+          "path": "fixture/trace.json",
+          "media_type": "application/json",
+          "sha256": "eafe895eb8119e6e5d06463590b2ef81b3651c157d5c8e18f1889186c7fd0ac0",
+          "record_schema": "rea.game.replay_trace/v1"
+        },
+        {
+          "role": "metrics",
+          "path": "fixture/metrics.json",
+          "media_type": "application/json",
+          "sha256": "177a7ea3611fe6b138557deaf44941614b66c0ece1766308044c8b65c8ba2123",
+          "record_schema": "rea.game.replay_metrics/v1"
+        }
+      ],
+      "receipts": [
+        {
+          "schema": "rea.slot_evidence_profile/v1",
+          "path": "fixture/receipt.json",
+          "sha256": "6f32860910ca0fb2a20c7fda143666b09dbf8db5238195c90a586fb542ff0cad"
+        }
+      ],
+      "metrics": {
+        "wall_ms": 1,
+        "peak_rss_bytes": 1
+      },
+      "absence_reasons": {},
+      "request_sha256": "e81fc24961fc7f521d09fb36e80cfe2f99737350ca0fd378ebb26acc913f2169",
+      "evidence_page": {
+        "receipt_ref": "fixture/receipt.json",
+        "offset": 0,
+        "items": [
+          "fb58e0af3328c2b4d8c51078ba06fefbd532460fb24e10678e899a5f0acdd479"
+        ],
+        "next_offset": 1
+      }
+    }
+  },
+  "replay": {
+    "provider": {
+      "schema": "rea.provider/v2",
+      "id": "fixture-provider",
+      "kind": "tool",
+      "runnable": true,
+      "revision": "fixture-revision",
+      "execution_profile": "external_process",
+      "implementation_sha256": "da31012c40330e7e21538e7dd57503b16e8a0839159e96137090cccc9910b171",
+      "licence": {
+        "code": "AGPL-3.0-only",
+        "weights": "none",
+        "deps": []
+      },
+      "territory_excluded": [],
+      "commercial": null,
+      "gated": null,
+      "weights": [],
+      "known_issues": [],
+      "runtime": {
+        "container": null,
+        "device": "cpu",
+        "native_identity": {
+          "id": "fixture-tool",
+          "revision": "fixture-revision",
+          "implementation_sha256": "da31012c40330e7e21538e7dd57503b16e8a0839159e96137090cccc9910b171"
+        },
+        "peak_rss_bytes": null,
+        "peak_shared_memory_bytes": null,
+        "ram_peak_gb_measured": null,
+        "ram_peak_measurement_ref": null,
+        "timeout_s": 1
+      },
+      "installation": {
+        "user_installed": true,
+        "driver_location": "outside_capsule",
+        "executable_binding": "user_selected",
+        "vendored": false
+      },
+      "tool_effects": {
+        "EXECUTES_FOREIGN_CODE": {
+          "required_effects": [
+            "process.spawn:child"
+          ],
+          "required_grants": [
+            "grant.exec.external_process"
+          ]
+        }
+      },
+      "capability_cells": [
+        {
+          "isa": "fixture_isa",
+          "container_format": "fixture_container",
+          "os": "fixture_os",
+          "trial_receipt_sha256": "da3838625d614c719093e4474e63d1b2b7b36ce6fbdfea9665021d8cb2e0ecc3"
+        }
+      ],
+      "slot": "replay"
+    },
+    "request": {
+      "schema": "rea.slot_request/v2",
+      "kind": "request",
+      "slot": "replay",
+      "request_id": "fixture-replay",
+      "provider_id": "fixture-provider",
+      "provider_revision": "fixture-revision",
+      "execution_profile": "external_process",
+      "implementation_sha256": "da31012c40330e7e21538e7dd57503b16e8a0839159e96137090cccc9910b171",
+      "binding": {
+        "manifest_digest": "35c53b7986dfb2897e7e2e9cdf56c69a49d2c1bcccaea7c310d60b11b59c9397",
+        "operation_id": "replay",
+        "adapter_sha256": "ae1eae1d76e5b7c865c4122ce366a08025842566d2d96c75cc13e6353a73db0d",
+        "installation_ref": "fixture-installation"
+      },
+      "measurement": {
+        "measure_contract_ref": "96adadd3d37782da0d457b6ca297697d91da4c12df4f727b1fee539360b23dbd"
+      },
+      "inputs": [
+        {
+          "role": "rule_set",
+          "path": "fixture/rule_set.json",
+          "media_type": "application/json",
+          "sha256": "1cdfd29a1bd6dd35db81b87dc8baddd6bf65cc023f6a1a9c10d5e26a040c15aa",
+          "record_schema": "rea.game.rule_set/v1"
+        },
+        {
+          "role": "actions",
+          "path": "fixture/actions.json",
+          "media_type": "application/json",
+          "sha256": "2b0dcdd40016096b852d9d5b79de2ad570249dc8e4d4ebe4fa4ab81e2aa9af35",
+          "record_schema": null
+        }
+      ],
+      "params": {},
+      "context": {
+        "jurisdiction": "fixture",
+        "commercial_use": false,
+        "policy_sha256": "823412d1eacb67956220e532959f0104603057c88704863ca38e7cd188fda812",
+        "timeout_s": 1,
+        "toolchain_sha256": "0db3de82a739e43a2b560d166d037c3c0061601bb194866eb79b2c87045d00f2"
+      },
+      "capability_cell": {
+        "isa": "fixture_isa",
+        "container_format": "fixture_container",
+        "os": "fixture_os",
+        "trial_receipt_sha256": "da3838625d614c719093e4474e63d1b2b7b36ce6fbdfea9665021d8cb2e0ecc3"
+      },
+      "handles": [
+        {
+          "kind": "session",
+          "id": "fixture-session",
+          "generation": 3
+        },
+        {
+          "kind": "artifact",
+          "id": "fixture-artifact",
+          "generation": 5
+        },
+        {
+          "kind": "borrowed_view",
+          "id": "fixture-view",
+          "generation": 5,
+          "epoch": 7
+        }
+      ],
+      "evidence_page": {
+        "limit": 1,
+        "continuation": null
+      }
+    },
+    "result": {
+      "schema": "rea.slot_result/v2",
+      "kind": "result",
+      "slot": "replay",
+      "request_id": "fixture-replay",
+      "provider_id": "fixture-provider",
+      "provider_revision": "fixture-revision",
+      "execution_profile": "external_process",
+      "implementation_sha256": "da31012c40330e7e21538e7dd57503b16e8a0839159e96137090cccc9910b171",
+      "binding": {
+        "manifest_digest": "35c53b7986dfb2897e7e2e9cdf56c69a49d2c1bcccaea7c310d60b11b59c9397",
+        "operation_id": "replay",
+        "adapter_sha256": "ae1eae1d76e5b7c865c4122ce366a08025842566d2d96c75cc13e6353a73db0d",
+        "installation_ref": "fixture-installation"
+      },
+      "measurement": {
+        "measure_contract_ref": "96adadd3d37782da0d457b6ca297697d91da4c12df4f727b1fee539360b23dbd"
+      },
+      "rc": 0,
+      "status": "OK",
+      "outputs": [
+        {
+          "role": "trace",
+          "path": "fixture/trace.json",
+          "media_type": "application/json",
+          "sha256": "eafe895eb8119e6e5d06463590b2ef81b3651c157d5c8e18f1889186c7fd0ac0",
+          "record_schema": "rea.game.replay_trace/v1"
+        },
+        {
+          "role": "metrics",
+          "path": "fixture/metrics.json",
+          "media_type": "application/json",
+          "sha256": "177a7ea3611fe6b138557deaf44941614b66c0ece1766308044c8b65c8ba2123",
+          "record_schema": "rea.game.replay_metrics/v1"
+        }
+      ],
+      "receipts": [
+        {
+          "schema": "rea.slot_evidence_profile/v1",
+          "path": "fixture/receipt.json",
+          "sha256": "6f32860910ca0fb2a20c7fda143666b09dbf8db5238195c90a586fb542ff0cad"
+        }
+      ],
+      "metrics": {
+        "wall_ms": 1,
+        "peak_rss_bytes": 1
+      },
+      "absence_reasons": {},
+      "request_sha256": "ba96f9008218e53d85827ce7edf5482ace23f9876816091380772b0e9fc09b45",
+      "evidence_page": {
+        "receipt_ref": "fixture/receipt.json",
+        "offset": 0,
+        "items": [
+          "fb58e0af3328c2b4d8c51078ba06fefbd532460fb24e10678e899a5f0acdd479"
+        ],
+        "next_offset": 1
+      }
+    }
+  },
+  "compare": {
+    "provider": {
+      "schema": "rea.provider/v2",
+      "id": "fixture-provider",
+      "kind": "tool",
+      "runnable": true,
+      "revision": "fixture-revision",
+      "execution_profile": "external_process",
+      "implementation_sha256": "da31012c40330e7e21538e7dd57503b16e8a0839159e96137090cccc9910b171",
+      "licence": {
+        "code": "AGPL-3.0-only",
+        "weights": "none",
+        "deps": []
+      },
+      "territory_excluded": [],
+      "commercial": null,
+      "gated": null,
+      "weights": [],
+      "known_issues": [],
+      "runtime": {
+        "container": null,
+        "device": "cpu",
+        "native_identity": {
+          "id": "fixture-tool",
+          "revision": "fixture-revision",
+          "implementation_sha256": "da31012c40330e7e21538e7dd57503b16e8a0839159e96137090cccc9910b171"
+        },
+        "peak_rss_bytes": null,
+        "peak_shared_memory_bytes": null,
+        "ram_peak_gb_measured": null,
+        "ram_peak_measurement_ref": null,
+        "timeout_s": 1
+      },
+      "installation": {
+        "user_installed": true,
+        "driver_location": "outside_capsule",
+        "executable_binding": "user_selected",
+        "vendored": false
+      },
+      "tool_effects": {
+        "EXECUTES_FOREIGN_CODE": {
+          "required_effects": [
+            "process.spawn:child"
+          ],
+          "required_grants": [
+            "grant.exec.external_process"
+          ]
+        }
+      },
+      "capability_cells": [
+        {
+          "isa": "fixture_isa",
+          "container_format": "fixture_container",
+          "os": "fixture_os",
+          "trial_receipt_sha256": "da3838625d614c719093e4474e63d1b2b7b36ce6fbdfea9665021d8cb2e0ecc3"
+        }
+      ],
+      "slot": "verify"
+    },
+    "request": {
+      "schema": "rea.slot_request/v2",
+      "kind": "request",
+      "slot": "verify",
+      "request_id": "fixture-compare",
+      "provider_id": "fixture-provider",
+      "provider_revision": "fixture-revision",
+      "execution_profile": "external_process",
+      "implementation_sha256": "da31012c40330e7e21538e7dd57503b16e8a0839159e96137090cccc9910b171",
+      "binding": {
+        "manifest_digest": "35c53b7986dfb2897e7e2e9cdf56c69a49d2c1bcccaea7c310d60b11b59c9397",
+        "operation_id": "compare",
+        "adapter_sha256": "ae1eae1d76e5b7c865c4122ce366a08025842566d2d96c75cc13e6353a73db0d",
+        "installation_ref": "fixture-installation"
+      },
+      "measurement": {
+        "measure_contract_ref": "96adadd3d37782da0d457b6ca297697d91da4c12df4f727b1fee539360b23dbd"
+      },
+      "inputs": [
+        {
+          "role": "scaffold",
+          "path": "fixture/scaffold.json",
+          "media_type": "application/json",
+          "sha256": "db8a7260fb63f93965994066da8a70536862045e6a2ab27299a953e50c158a83",
+          "record_schema": "rea.scaffold_receipt/v2"
+        },
+        {
+          "role": "sealed_behavior",
+          "path": "fixture/sealed_behavior.json",
+          "media_type": "application/json",
+          "sha256": "0eb8cecf3c4481554c2932ac5a0314312edffd7de79c57155e4700d4bde09ede",
+          "record_schema": null
+        }
+      ],
+      "params": {},
+      "context": {
+        "jurisdiction": "fixture",
+        "commercial_use": false,
+        "policy_sha256": "823412d1eacb67956220e532959f0104603057c88704863ca38e7cd188fda812",
+        "timeout_s": 1,
+        "toolchain_sha256": "0db3de82a739e43a2b560d166d037c3c0061601bb194866eb79b2c87045d00f2"
+      },
+      "capability_cell": {
+        "isa": "fixture_isa",
+        "container_format": "fixture_container",
+        "os": "fixture_os",
+        "trial_receipt_sha256": "da3838625d614c719093e4474e63d1b2b7b36ce6fbdfea9665021d8cb2e0ecc3"
+      },
+      "handles": [
+        {
+          "kind": "session",
+          "id": "fixture-session",
+          "generation": 3
+        },
+        {
+          "kind": "artifact",
+          "id": "fixture-artifact",
+          "generation": 5
+        },
+        {
+          "kind": "borrowed_view",
+          "id": "fixture-view",
+          "generation": 5,
+          "epoch": 7
+        }
+      ],
+      "evidence_page": {
+        "limit": 1,
+        "continuation": null
+      }
+    },
+    "result": {
+      "schema": "rea.slot_result/v2",
+      "kind": "result",
+      "slot": "verify",
+      "request_id": "fixture-compare",
+      "provider_id": "fixture-provider",
+      "provider_revision": "fixture-revision",
+      "execution_profile": "external_process",
+      "implementation_sha256": "da31012c40330e7e21538e7dd57503b16e8a0839159e96137090cccc9910b171",
+      "binding": {
+        "manifest_digest": "35c53b7986dfb2897e7e2e9cdf56c69a49d2c1bcccaea7c310d60b11b59c9397",
+        "operation_id": "compare",
+        "adapter_sha256": "ae1eae1d76e5b7c865c4122ce366a08025842566d2d96c75cc13e6353a73db0d",
+        "installation_ref": "fixture-installation"
+      },
+      "measurement": {
+        "measure_contract_ref": "96adadd3d37782da0d457b6ca297697d91da4c12df4f727b1fee539360b23dbd"
+      },
+      "rc": 0,
+      "status": "OK",
+      "outputs": [
+        {
+          "role": "verification",
+          "path": "fixture/verification.json",
+          "media_type": "application/json",
+          "sha256": "4183b7793fd28ba47ea9e79e7697f2915da218567e6657a158b51bd14bce91cd",
+          "record_schema": "rea.verification/v2"
+        }
+      ],
+      "receipts": [
+        {
+          "schema": "rea.slot_evidence_profile/v1",
+          "path": "fixture/receipt.json",
+          "sha256": "6f32860910ca0fb2a20c7fda143666b09dbf8db5238195c90a586fb542ff0cad"
+        }
+      ],
+      "metrics": {
+        "wall_ms": 1,
+        "peak_rss_bytes": 1
+      },
+      "absence_reasons": {},
+      "request_sha256": "69e553622e8ec483675e4bbd3791ddfe817b7bb08770e0203ce7644e083377f8",
+      "evidence_page": {
+        "receipt_ref": "fixture/receipt.json",
+        "offset": 0,
+        "items": [
+          "fb58e0af3328c2b4d8c51078ba06fefbd532460fb24e10678e899a5f0acdd479"
+        ],
+        "next_offset": 1
+      }
+    }
+  },
+  "binary_lift": {
+    "provider": {
+      "schema": "rea.provider/v2",
+      "id": "fixture-provider",
+      "kind": "tool",
+      "runnable": true,
+      "revision": "fixture-revision",
+      "execution_profile": "external_process",
+      "implementation_sha256": "da31012c40330e7e21538e7dd57503b16e8a0839159e96137090cccc9910b171",
+      "licence": {
+        "code": "AGPL-3.0-only",
+        "weights": "none",
+        "deps": []
+      },
+      "territory_excluded": [],
+      "commercial": null,
+      "gated": null,
+      "weights": [],
+      "known_issues": [],
+      "runtime": {
+        "container": null,
+        "device": "cpu",
+        "native_identity": {
+          "id": "fixture-tool",
+          "revision": "fixture-revision",
+          "implementation_sha256": "da31012c40330e7e21538e7dd57503b16e8a0839159e96137090cccc9910b171"
+        },
+        "peak_rss_bytes": null,
+        "peak_shared_memory_bytes": null,
+        "ram_peak_gb_measured": null,
+        "ram_peak_measurement_ref": null,
+        "timeout_s": 1
+      },
+      "installation": {
+        "user_installed": true,
+        "driver_location": "outside_capsule",
+        "executable_binding": "user_selected",
+        "vendored": false
+      },
+      "tool_effects": {
+        "EXECUTES_FOREIGN_CODE": {
+          "required_effects": [
+            "process.spawn:child"
+          ],
+          "required_grants": [
+            "grant.exec.external_process"
+          ]
+        }
+      },
+      "capability_cells": [
+        {
+          "isa": "fixture_isa",
+          "container_format": "fixture_container",
+          "os": "fixture_os",
+          "trial_receipt_sha256": "da3838625d614c719093e4474e63d1b2b7b36ce6fbdfea9665021d8cb2e0ecc3"
+        }
+      ],
+      "slot": "binary_lift"
+    },
+    "request": {
+      "schema": "rea.slot_request/v2",
+      "kind": "request",
+      "slot": "binary_lift",
+      "request_id": "fixture-binary_lift",
+      "provider_id": "fixture-provider",
+      "provider_revision": "fixture-revision",
+      "execution_profile": "external_process",
+      "implementation_sha256": "da31012c40330e7e21538e7dd57503b16e8a0839159e96137090cccc9910b171",
+      "binding": {
+        "manifest_digest": "35c53b7986dfb2897e7e2e9cdf56c69a49d2c1bcccaea7c310d60b11b59c9397",
+        "operation_id": "binary_lift",
+        "adapter_sha256": "ae1eae1d76e5b7c865c4122ce366a08025842566d2d96c75cc13e6353a73db0d",
+        "installation_ref": "fixture-installation"
+      },
+      "measurement": {
+        "measure_contract_ref": "96adadd3d37782da0d457b6ca297697d91da4c12df4f727b1fee539360b23dbd"
+      },
+      "inputs": [
+        {
+          "role": "binary_artifact",
+          "path": "fixture/binary_artifact.json",
+          "media_type": "application/json",
+          "sha256": "ddcdc115c12d1774f78623a96aca4ee7d40088a58db64167cf5ee43dded753ea",
+          "record_schema": "rea.binary.artifact/v1"
+        }
+      ],
+      "params": {},
+      "context": {
+        "jurisdiction": "fixture",
+        "commercial_use": false,
+        "policy_sha256": "823412d1eacb67956220e532959f0104603057c88704863ca38e7cd188fda812",
+        "timeout_s": 1,
+        "toolchain_sha256": "0db3de82a739e43a2b560d166d037c3c0061601bb194866eb79b2c87045d00f2"
+      },
+      "capability_cell": {
+        "isa": "fixture_isa",
+        "container_format": "fixture_container",
+        "os": "fixture_os",
+        "trial_receipt_sha256": "da3838625d614c719093e4474e63d1b2b7b36ce6fbdfea9665021d8cb2e0ecc3"
+      },
+      "handles": [
+        {
+          "kind": "session",
+          "id": "fixture-session",
+          "generation": 3
+        },
+        {
+          "kind": "artifact",
+          "id": "fixture-artifact",
+          "generation": 5
+        },
+        {
+          "kind": "borrowed_view",
+          "id": "fixture-view",
+          "generation": 5,
+          "epoch": 7
+        }
+      ],
+      "evidence_page": {
+        "limit": 1,
+        "continuation": null
+      }
+    },
+    "result": {
+      "schema": "rea.slot_result/v2",
+      "kind": "result",
+      "slot": "binary_lift",
+      "request_id": "fixture-binary_lift",
+      "provider_id": "fixture-provider",
+      "provider_revision": "fixture-revision",
+      "execution_profile": "external_process",
+      "implementation_sha256": "da31012c40330e7e21538e7dd57503b16e8a0839159e96137090cccc9910b171",
+      "binding": {
+        "manifest_digest": "35c53b7986dfb2897e7e2e9cdf56c69a49d2c1bcccaea7c310d60b11b59c9397",
+        "operation_id": "binary_lift",
+        "adapter_sha256": "ae1eae1d76e5b7c865c4122ce366a08025842566d2d96c75cc13e6353a73db0d",
+        "installation_ref": "fixture-installation"
+      },
+      "measurement": {
+        "measure_contract_ref": "96adadd3d37782da0d457b6ca297697d91da4c12df4f727b1fee539360b23dbd"
+      },
+      "rc": 0,
+      "status": "OK",
+      "outputs": [
+        {
+          "role": "binary_lift",
+          "path": "fixture/binary_lift.json",
+          "media_type": "application/json",
+          "sha256": "cf86868874c7e14d2a8f75e8e9d5eaf772566b629e8895bacf5f3c3514edccf8",
+          "record_schema": "rea.binary.lift/v1"
+        }
+      ],
+      "receipts": [
+        {
+          "schema": "rea.slot_evidence_profile/v1",
+          "path": "fixture/receipt.json",
+          "sha256": "6f32860910ca0fb2a20c7fda143666b09dbf8db5238195c90a586fb542ff0cad"
+        }
+      ],
+      "metrics": {
+        "wall_ms": 1,
+        "peak_rss_bytes": 1
+      },
+      "absence_reasons": {},
+      "request_sha256": "eacbb841a8917a19be65c01fa810360254070afd466d853e0b06e9e668d94255",
+      "evidence_page": {
+        "receipt_ref": "fixture/receipt.json",
+        "offset": 0,
+        "items": [
+          "fb58e0af3328c2b4d8c51078ba06fefbd532460fb24e10678e899a5f0acdd479"
+        ],
+        "next_offset": 1
+      },
+      "residuals": [
+        {
+          "kind": "unknown_function_boundary",
+          "coordinate": "fixture-section+0x10",
+          "reason": "Synthetic unresolved boundary"
+        }
+      ]
+    }
+  }
+}

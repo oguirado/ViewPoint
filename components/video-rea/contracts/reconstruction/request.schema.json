@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:rea.reconstruction.request:v1",
+  "title": "rea.reconstruction.request/v1",
+  "description": "Offline fixture request for one reconstruction case set. The live route is parked: mode, origin and promotion pin the fixture and nothing here admits capture, a capsule or a provider.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "request_id",
+    "mode",
+    "origin",
+    "promotion",
+    "modality",
+    "grants",
+    "template",
+    "cases",
+    "witness",
+    "render_profile",
+    "producer",
+    "product_type",
+    "parents",
+    "companions"
+  ],
+  "properties": {
+    "schema": {
+      "const": "rea.reconstruction.request/v1"
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mode": {
+      "const": "offline_fixture"
+    },
+    "origin": {
+      "const": "fixture"
+    },
+    "promotion": {
+      "const": false
+    },
+    "modality": {
+      "enum": [
+        "recording_only",
+        "passive_file"
+      ]
+    },
+    "grants": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recording_only",
+        "passive_file"
+      ],
+      "properties": {
+        "recording_only": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/record"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "passive_file": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/record"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "template": {
+      "$ref": "#/$defs/record"
+    },
+    "cases": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bank",
+        "case_ids",
+        "reference_ids"
+      ],
+      "properties": {
+        "bank": {
+          "$ref": "#/$defs/record"
+        },
+        "case_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "reference_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+    "witness": {
+      "$ref": "#/$defs/record"
+    },
+    "render_profile": {
+      "$ref": "#/$defs/record"
+    },
+    "producer": {
+      "$ref": "#/$defs/record"
+    },
+    "product_type": {
+      "$ref": "#/$defs/record"
+    },
+    "parents": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/parent"
+      },
+      "minItems": 1
+    },
+    "companions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/parent"
+      }
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "sha256",
+        "producer"
+      ],
+      "properties": {
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "producer": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "parent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "sha256",
+        "producer",
+        "required"
+      ],
+      "properties": {
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "producer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

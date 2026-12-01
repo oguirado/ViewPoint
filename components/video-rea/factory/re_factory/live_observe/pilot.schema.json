@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": ["schema", "origin", "profile", "promotion", "mode", "status", "rc", "outcomes", "video", "package", "rebuild_spec", "links", "residuals"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "re.live_observe.pilot/v1"},
+        "origin": {"const": "private_fixture"},
+        "profile": {"const": "offline_fixture"},
+        "promotion": {"const": false},
+        "mode": {"enum": ["joined", "video-only", "code-only", "live"]},
+        "status": {"enum": ["OK", "INCOMPLETE", "LIVE_EXECUTION_PARKED"]},
+        "rc": {"enum": [0, 3]},
+        "outcomes": {"type": "object"},
+        "video": {"type": ["object", "null"]},
+        "package": {"type": ["object", "null"]},
+        "rebuild_spec": {"type": ["object", "null"]},
+        "links": {"type": "array", "items": {"type": "object"}},
+        "residuals": {"type": "array", "items": {"type": "object"}}
+      }
+    },
+    {
+      "type": "object",
+      "required": ["schema", "kind", "slot", "request_id", "provider_revision", "status", "rc", "terminal", "origin", "profile", "promotion", "mode", "parents", "receipts", "metrics", "absence_reasons"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "re.live_observe.receipt/v1"},
+        "kind": {"const": "result"},
+        "slot": {"const": "LV_WORKFLOW_JOIN"},
+        "request_id": {"$ref": "#/$defs/sha"},
+        "provider_revision": {"const": "lv-workflow-join-fixture-v1"},
+        "status": {"enum": ["OK", "INCOMPLETE"]},
+        "rc": {"enum": [0, 3]},
+        "terminal": {"enum": ["OK", "INCOMPLETE", "LIVE_EXECUTION_PARKED"]},
+        "origin": {"const": "private_fixture"},
+        "profile": {"const": "offline_fixture"},
+        "promotion": {"const": false},
+        "mode": {"enum": ["joined", "video-only", "code-only", "live"]},
+        "parents": {"type": "object", "additionalProperties": {"$ref": "#/$defs/sha"}},
+        "receipts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["schema", "path", "profile", "digest_method", "sha256"],
+            "additionalProperties": false,
+            "properties": {
+              "schema": {"const": "re.live_observe.pilot/v1"},
+              "path": {"const": "pilot.json"},
+              "profile": {"const": "S"},
+              "digest_method": {"const": "sha256_strict"},
+              "sha256": {"$ref": "#/$defs/sha"}
+            }
+          }
+        },
+        "metrics": {"const": {"wall_ms": null, "peak_rss_bytes": null}},
+        "absence_reasons": {
+          "type": "object",
+          "required": ["wall_ms", "peak_rss_bytes"],
+          "additionalProperties": false,
+          "properties": {"wall_ms": {"type": "string"}, "peak_rss_bytes": {"type": "string"}}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "sha": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

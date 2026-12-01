@@ -1,0 +1,1220 @@
+{
+  "unit": "DIFF_RECEIVER_JOURNAL_CLI_B29",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u B2_BUNDLE -u B3_BUNDLE bash components/video-rea/factory/re_factory/live_observe/fixture_diff/run_scoped.sh && systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u B2_BUNDLE -u B3_BUNDLE PYTHONPATH=components/video-rea/factory:components/video-rea python3 -B -m unittest -v re_factory.live_observe.fixture_diff.test_stage_replay",
+  "operator_tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u B3_BUNDLE bash components/video-rea/factory/re_factory/live_observe/fixture_diff/run_scoped.sh && systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env PYTHONPATH=components/video-rea/factory:components/video-rea python3 -B -m re_factory.live_observe.fixture_diff verify --out \"${B2_BUNDLE:?custodian handoff required}\" --receipt-sha256 4db5d5306c6fe131e742c025e785dac503c33f09f03d90297331640fae02fefd --plan-sha256 325e91af100ea8a5ed336abac855bc32276c879a44df1b901574545018b95f55 && systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env B3_BUNDLE=\"${B3_BUNDLE:?original B3 handoff required}\" PYTHONPATH=components/video-rea/factory:components/video-rea python3 -B -m unittest -v re_factory.live_observe.fixture_diff.test_fixture_diff.HistoricalBundleTest",
+  "files": [
+    "components/video-rea/factory/re_factory/live_observe/fixture_diff/__main__.py",
+    "components/video-rea/factory/re_factory/live_observe/fixture_diff/runner.py",
+    "components/video-rea/factory/re_factory/live_observe/fixture_diff/test_fixture_diff.py",
+    "components/video-rea/factory/re_factory/live_observe/fixture_diff/test_stage_replay.py",
+    "components/video-rea/factory/re_factory/live_observe/fixture_diff/README.md",
+    "components/video-rea/factory/re_factory/live_observe/fixture_diff/DIFF_RECEIVER_JOURNAL_CLI_B29.json",
+    "components/video-rea/factory/re_factory/live_observe/fixture_diff/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "relocated_clean_replay": {
+      "status": "OK",
+      "rc": 0,
+      "first_difference": null,
+      "withheld_journal": "OK",
+      "stdout": "JSON",
+      "stderr": "",
+      "assigned": 8,
+      "observed": 8,
+      "cancelled": 0,
+      "gap": 0,
+      "initial": "observed",
+      "occurrences_observed": 9,
+      "terminal": {
+        "returncode": 0,
+        "reaped": true,
+        "group_gone": true,
+        "stream_stop": "eof"
+      },
+      "bundle_byte_identical": true,
+      "scratch_removed": true,
+      "provenance": "[MEASURED]"
+    },
+    "scoped_tests": {
+      "test_fixture_diff": {
+        "passed": 38,
+        "skipped": 1
+      },
+      "test_stage_replay": {
+        "passed": 39,
+        "skipped": 0
+      },
+      "rc": 0,
+      "provenance": "[MEASURED]"
+    }
+  },
+  "negatives": {
+    "owned_mutant_replay": {
+      "status": "INCOMPLETE",
+      "rc": 3,
+      "stdout": "JSON",
+      "stderr": "",
+      "reason": "unexpected_visible_output",
+      "withheld_journal": "FAIL",
+      "first_difference": {
+        "input_index": 1,
+        "occurrence": 2,
+        "action": "3",
+        "source_visible": "Start",
+        "original_visible": "Details",
+        "reconstruction_visible": "Options"
+      },
+      "bundle_byte_identical": true,
+      "scratch_removed": true,
+      "provenance": "[MEASURED]"
+    },
+    "foreign_plan_pin": {
+      "status": "INCOMPLETE",
+      "rc": 3,
+      "stdout": "",
+      "stderr": "INCOMPLETE: fixture_plan_pin_mismatch\n",
+      "calls": {
+        "verified_runtime": 0,
+        "build_arm": 0,
+        "capture": 0
+      },
+      "bundle_byte_identical": true,
+      "scratch_removed": true,
+      "provenance": "[MEASURED]"
+    },
+    "live": {
+      "status": "LIVE_EXECUTION_PARKED",
+      "admission": "AUSENTE",
+      "rc": 3,
+      "provenance": "[MEASURED]"
+    }
+  },
+  "notes": [
+    "The B29 row is AUSENTE in OVERNIGHT_STRATEGY_REA.md. BRIEF.md defines the unit contract, and the RF-R row and amended architecture govern its scope.",
+    "The receiver subprocess checks used TMPDIR outside the fixture directory. The command uses its own .replay-clean- directory inside the fixture directory.",
+    "test_stage_replay.py pins the new UNIT_RESULT and checks the complete DIFF_DELIVERED_ARCHIVE_REPLAY_B28 result under historical_parent_result.",
+    "The historical B3 test skipped because its authentic B3_BUNDLE handoff is AUSENTE. B2_BUNDLE is also AUSENTE and historical operator readback acceptance is OPEN.",
+    "The initial Newton test preview spooled a diagnostic log at /run/user/1000/newton-spool/sh-hx5121mf.log. The passing test command ran directly."
+  ],
+  "historical_parent_result": {
+    "unit": "DIFF_DELIVERED_ARCHIVE_REPLAY_B28",
+    "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u B2_BUNDLE -u B3_BUNDLE bash components/video-rea/factory/re_factory/live_observe/fixture_diff/run_scoped.sh && systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u B2_BUNDLE -u B3_BUNDLE PYTHONPATH=components/video-rea/factory:components/video-rea python3 -B -m unittest -v re_factory.live_observe.fixture_diff.test_stage_replay",
+    "operator_tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u B3_BUNDLE bash components/video-rea/factory/re_factory/live_observe/fixture_diff/run_scoped.sh && systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env PYTHONPATH=components/video-rea/factory:components/video-rea python3 -B -m re_factory.live_observe.fixture_diff verify --out \"${B2_BUNDLE:?custodian handoff required}\" --receipt-sha256 4db5d5306c6fe131e742c025e785dac503c33f09f03d90297331640fae02fefd --plan-sha256 325e91af100ea8a5ed336abac855bc32276c879a44df1b901574545018b95f55 && systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env B3_BUNDLE=\"${B3_BUNDLE:?original B3 handoff required}\" PYTHONPATH=components/video-rea/factory:components/video-rea python3 -B -m unittest -v re_factory.live_observe.fixture_diff.test_fixture_diff.HistoricalBundleTest",
+    "files": [
+      "components/video-rea/factory/re_factory/live_observe/fixture_diff/test_fixture_diff.py",
+      "components/video-rea/factory/re_factory/live_observe/fixture_diff/test_stage_replay.py",
+      "components/video-rea/factory/re_factory/live_observe/fixture_diff/UNIT_RESULT.json"
+    ],
+    "oracles": {
+      "delivered_archive_replay": {
+        "test": "ReceiverCleanBuildTest.test_delivered_archives_replay_after_producer_exit",
+        "producer_scratch": "removed before receiver clean-build and replay",
+        "journal": ".3..b3.b",
+        "original": [
+          "original.json",
+          "original.bgra",
+          "original.stderr"
+        ],
+        "clean": {
+          "archive": "clean/app.pyz",
+          "retained_build_receipt": "clean.build.json",
+          "artifact_pin": "receipt.artifacts.clean",
+          "status": "OK",
+          "rc": 0,
+          "matching_prefix_occurrences": 9,
+          "pixels": "byte-identical to the pinned original"
+        },
+        "mutant": {
+          "archive": "mutant/output/bundle/app.pyz",
+          "spec": "mutant.spec-body.json",
+          "retained_build_receipt": "mutant.build.json",
+          "artifact_pin": "receipt.artifacts.mutant"
+        },
+        "read_only_mounts": [
+          "verified_runtime",
+          "/app.pyz",
+          "protocol.py at /fixture_observer.py"
+        ],
+        "response_binding": "one response per ordered request, recomputed from fresh captures",
+        "reset_occurrences": [
+          5,
+          8
+        ],
+        "repeat_of": [
+          null,
+          0,
+          null,
+          2,
+          3,
+          null,
+          null,
+          6,
+          null
+        ],
+        "counts_per_arm": {
+          "assigned": 8,
+          "completed": 8,
+          "cancelled": 0,
+          "gap": 0,
+          "occurrences_observed": 9
+        },
+        "terminal": {
+          "rc": 0,
+          "stream_stop": "eof",
+          "reaped": true,
+          "group_gone": true,
+          "trailing_bytes": 0,
+          "stderr": ""
+        },
+        "fresh_readback": {
+          "command": "verify",
+          "receipt": "receipt.json",
+          "pins": [
+            "receipt_sha256",
+            "plan_sha256"
+          ],
+          "status": "OK",
+          "rc": 0,
+          "receipt_bytes": "unchanged"
+        },
+        "fixture_credit": "WITHHELD_JOURNAL",
+        "withheld_branch": {
+          "status": "AUSENTE",
+          "acceptance": "OPEN",
+          "reason": "compiler_input_exposure",
+          "coordinate": [
+            "Start",
+            "3"
+          ],
+          "exposed_by": [
+            "clean",
+            "mutant"
+          ]
+        },
+        "live_admission": "AUSENTE",
+        "evidence": "[MEASURED]"
+      },
+      "historical_parent_result": {
+        "test": "StoredOwnerResultTest.test_historical_parent_result_matches_the_complete_parent",
+        "source": "d4151b018:components/video-rea/factory/re_factory/live_observe/fixture_diff/UNIT_RESULT.json",
+        "canonical_chain": [
+          {
+            "unit": "DIFF_RECEIVER_CLEAN_BUILD_B27",
+            "sha256": "795785c07998b9d0d2d8cbaa7622c9fd92b597193eb2123d2d8e6c9a1401cf14"
+          },
+          {
+            "unit": "DIFF_RECEIVER_AFTER_PRODUCER_EXIT_B26",
+            "sha256": "b4826fd5ad90ae1257ca82be821f09cf10ae0f121f3a6eeecec8324fd865b74c"
+          },
+          {
+            "unit": "DIFF_UNATTENDED_AND_CUSTODY_B22",
+            "sha256": "1dbab8d88350b41675fde35b315a9f9e00f298023edb3d971a51d5a6c3372ae0"
+          },
+          {
+            "unit": "DIFF_COMMAND_STAGE_REPLAY_B14",
+            "sha256": "3ef3730f3ee525319a59b2b1d47de4ddd8196795915f473f7b08f3e1e76d0bc1"
+          }
+        ],
+        "evidence": "[MEASURED]"
+      },
+      "default_stages": {
+        "status": "PASS",
+        "rc": 0,
+        "evidence": "[MEASURED]",
+        "test_fixture_diff": {
+          "ran": 36,
+          "passed": 35,
+          "skipped": 1
+        },
+        "test_stage_replay": {
+          "ran": 39,
+          "passed": 39,
+          "skipped": 0
+        },
+        "skip": "HistoricalBundleTest.test_original_b3_bundle_refuses_historical_pins",
+        "skip_reason": "original B3 handoff required"
+      }
+    },
+    "negatives": {
+      "mutant_divergence": {
+        "status": "FAIL",
+        "rc": 5,
+        "input_index": 1,
+        "occurrence": 2,
+        "action": "3",
+        "matching_prefix_occurrences": 2,
+        "source_visible": "Start",
+        "original_visible": "Details",
+        "reconstruction_visible": "Options",
+        "evidence": "[MEASURED]"
+      },
+      "changed_mutant_build_receipt": {
+        "test": "ReceiverCleanBuildTest.test_mutant_rebuild_rejects_changed_receipt_and_owned_archive",
+        "reason": "mutant_build_receipt_mismatch",
+        "archive": "matches receipt.artifacts.mutant",
+        "evidence": "[MEASURED]"
+      },
+      "substituted_mutant_archive": {
+        "test": "ReceiverCleanBuildTest.test_mutant_rebuild_rejects_changed_receipt_and_owned_archive",
+        "substitute": "mutant.owned.pyz",
+        "reason": "mutant_build_archive_mismatch",
+        "receipt": "matches mutant.build.json",
+        "execution": "refused before mount",
+        "evidence": "[MEASURED]"
+      },
+      "live_path": {
+        "test": "FixtureDifferentialTest.test_live_is_parked",
+        "status": "LIVE_EXECUTION_PARKED",
+        "rc": 3,
+        "stderr": "LIVE_EXECUTION_PARKED: live admission AUSENTE\n",
+        "admission": "AUSENTE",
+        "evidence": "[MEASURED]"
+      }
+    },
+    "notes": [
+      "Scope is OFFLINE and FIXTURE-ONLY.",
+      "The supplied OVERNIGHT_STRATEGY_REA.md has no B28 row. BRIEF.md supplies the unit specification and the strategy RF-R row and architecture supply the scope.",
+      "Architecture sources are /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+      "The receiver used the pinned producer original as the reference and ran both rebuilt archives in separate fresh fixture processes.",
+      "Historical operator readback remains OPEN with authentic B2_BUNDLE and B3_BUNDLE handoffs AUSENTE."
+    ],
+    "historical_parent_result": {
+      "unit": "DIFF_RECEIVER_CLEAN_BUILD_B27",
+      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u B2_BUNDLE -u B3_BUNDLE bash components/video-rea/factory/re_factory/live_observe/fixture_diff/run_scoped.sh && systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u B2_BUNDLE -u B3_BUNDLE PYTHONPATH=components/video-rea/factory:components/video-rea python3 -B -m unittest -v re_factory.live_observe.fixture_diff.test_stage_replay",
+      "operator_tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u B3_BUNDLE bash components/video-rea/factory/re_factory/live_observe/fixture_diff/run_scoped.sh && systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env PYTHONPATH=components/video-rea/factory:components/video-rea python3 -B -m re_factory.live_observe.fixture_diff verify --out \"${B2_BUNDLE:?custodian handoff required}\" --receipt-sha256 4db5d5306c6fe131e742c025e785dac503c33f09f03d90297331640fae02fefd --plan-sha256 325e91af100ea8a5ed336abac855bc32276c879a44df1b901574545018b95f55 && systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env B3_BUNDLE=\"${B3_BUNDLE:?original B3 handoff required}\" PYTHONPATH=components/video-rea/factory:components/video-rea python3 -B -m unittest -v re_factory.live_observe.fixture_diff.test_fixture_diff.HistoricalBundleTest",
+      "files": [
+        "components/video-rea/factory/re_factory/live_observe/fixture_diff/__main__.py",
+        "components/video-rea/factory/re_factory/live_observe/fixture_diff/runner.py",
+        "components/video-rea/factory/re_factory/live_observe/fixture_diff/test_fixture_diff.py",
+        "components/video-rea/factory/re_factory/live_observe/fixture_diff/test_stage_replay.py",
+        "components/video-rea/factory/re_factory/live_observe/fixture_diff/README.md",
+        "components/video-rea/factory/re_factory/live_observe/fixture_diff/UNIT_RESULT.json"
+      ],
+      "oracles": {
+        "receiver_clean_build": {
+          "test": "ReceiverCleanBuildTest.test_fresh_cli_clean_build_verifies_delivered_bytes",
+          "producer_scratch": "absent before fresh receiver CLI",
+          "rc": 0,
+          "stdout": "SHA-256 of build receipt followed by LF",
+          "stderr": "",
+          "receipt": "byte-equal to clean.build.json",
+          "archive": "SHA-256 equals reopened artifacts.clean",
+          "source": [
+            "source/__main__.py",
+            "source/font.py",
+            "source/model.py"
+          ],
+          "other_members": [
+            "app.pyz",
+            "receipt.json"
+          ],
+          "directory_mode": "0700",
+          "file_mode": "0600",
+          "independent_readback": "isolated build.py verify on the delivered bundle",
+          "evidence": "[MEASURED]"
+        },
+        "historical_parent_result": {
+          "test": "StoredOwnerResultTest.test_historical_parent_result_matches_the_complete_parent",
+          "canonical_chain": [
+            {
+              "unit": "DIFF_RECEIVER_AFTER_PRODUCER_EXIT_B26",
+              "source": "b933a28cf:components/video-rea/factory/re_factory/live_observe/fixture_diff/UNIT_RESULT.json",
+              "sha256": "b4826fd5ad90ae1257ca82be821f09cf10ae0f121f3a6eeecec8324fd865b74c"
+            },
+            {
+              "unit": "DIFF_UNATTENDED_AND_CUSTODY_B22",
+              "sha256": "1dbab8d88350b41675fde35b315a9f9e00f298023edb3d971a51d5a6c3372ae0"
+            },
+            {
+              "unit": "DIFF_COMMAND_STAGE_REPLAY_B14",
+              "sha256": "3ef3730f3ee525319a59b2b1d47de4ddd8196795915f473f7b08f3e1e76d0bc1"
+            }
+          ],
+          "evidence": "[MEASURED]"
+        },
+        "default_stages": {
+          "status": "PASS",
+          "command_source": "b933a28cf:components/video-rea/factory/re_factory/live_observe/fixture_diff/UNIT_RESULT.json#tests_cmd",
+          "rc": 0,
+          "evidence": "[MEASURED]",
+          "test_fixture_diff": {
+            "ran": 34,
+            "passed": 33,
+            "skipped": 1
+          },
+          "test_stage_replay": {
+            "ran": 39,
+            "passed": 39,
+            "skipped": 0
+          },
+          "skip": "HistoricalBundleTest.test_original_b3_bundle_refuses_historical_pins",
+          "skip_reason": "original B3 handoff required"
+        }
+      },
+      "negatives": {
+        "shape": {
+          "rc": 3,
+          "stdout": "",
+          "stderr": "INCOMPLETE: <reason>\n",
+          "evidence": "[MEASURED]"
+        },
+        "generated_receipt_changed": {
+          "reason": "clean_build_receipt_mismatch",
+          "archive": "matches pinned artifact",
+          "destination": "absent",
+          "staging": "removed",
+          "evidence": "[MEASURED]"
+        },
+        "generated_archive_changed": {
+          "reason": "clean_build_archive_mismatch",
+          "receipt": "matches retained bytes",
+          "destination": "absent",
+          "staging": "removed",
+          "evidence": "[MEASURED]"
+        },
+        "wrong_plan_pin": {
+          "reason": "fixture_plan_pin_mismatch",
+          "verified_runtime_calls": 0,
+          "build_arm_calls": 0,
+          "evidence": "[MEASURED]"
+        },
+        "wrong_receipt_pin": {
+          "reason": "fixture_pin_mismatch",
+          "verified_runtime_calls": 0,
+          "build_arm_calls": 0,
+          "evidence": "[MEASURED]"
+        },
+        "members_changed_after_reopen": {
+          "reason": "fixture_pin_mismatch",
+          "members": [
+            "clean.spec-body.json",
+            "clean.build.json"
+          ],
+          "verified_runtime_calls": 0,
+          "build_arm_calls": 0,
+          "evidence": "[MEASURED]"
+        },
+        "existing_destination": {
+          "reason": "diff_destination_exists",
+          "sentinel": "preserved",
+          "verified_runtime_calls": 0,
+          "build_arm_calls": 0,
+          "evidence": "[MEASURED]"
+        },
+        "destination_inside_bundle": {
+          "review_item": "B27-DEST",
+          "test": "ReceiverCleanBuildTest.test_destination_inside_bundle_refuses_without_changing_evidence",
+          "destination": "BUNDLE/new",
+          "rc": 3,
+          "stdout": "",
+          "stderr": "INCOMPLETE: diff_destination_inside_bundle\n",
+          "before_fix": "The same regression returned rc 0 and published BUNDLE/new.",
+          "member_inventory": "preserved",
+          "verify": "OK with the original receipt and plan pins and the original receipt bytes",
+          "scratch_calls": 0,
+          "verified_runtime_calls": 0,
+          "build_arm_calls": 0,
+          "evidence": "[MEASURED]"
+        },
+        "late_destination": {
+          "reason": "diff_destination_exists",
+          "empty_destination_inode": "preserved",
+          "staging": "removed",
+          "evidence": "[MEASURED]"
+        },
+        "live_path": {
+          "rc": 3,
+          "stdout": "",
+          "stderr": "LIVE_EXECUTION_PARKED: live admission AUSENTE\n",
+          "admission": "AUSENTE",
+          "evidence": "[MEASURED]"
+        },
+        "reopened_failed_diff": {
+          "reason": "diff_receipt_not_accepted",
+          "reopened_status": "FAIL",
+          "reopened_rc": 5,
+          "verified_runtime_calls": 0,
+          "build_arm_calls": 0,
+          "evidence": "[MEASURED]"
+        },
+        "staged_write_failure": {
+          "reason": "fixture staged receipt write failed",
+          "destination": "absent",
+          "staging": "removed",
+          "evidence": "[MEASURED]"
+        }
+      },
+      "notes": [
+        "Scope is OFFLINE and FIXTURE-ONLY.",
+        "The supplied OVERNIGHT_STRATEGY_REA.md has no B27 row. BRIEF.md supplies the unit specification.",
+        "UNIT_RESULT.json was absent in the worktree at intake and was restored from cd4d19d00 before applying the reviewed corrections.",
+        "B27-DEST checks the resolved destination after the member pin reads and before scratch creation, preserving fixture_pin_mismatch for changed members.",
+        "B27-STDERR corrected the decoded LF endings of negatives.shape.stderr and negatives.live_path.stderr.",
+        "The two stored command fields are byte-identical to the complete B26 result.",
+        "Historical operator readback remains OPEN with authentic B2_BUNDLE and B3_BUNDLE handoffs AUSENTE.",
+        "Architecture sources are /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+        "The fixture and stage replay suites were run under the required systemd user scopes."
+      ],
+      "historical_parent_result": {
+        "unit": "DIFF_RECEIVER_AFTER_PRODUCER_EXIT_B26",
+        "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u B2_BUNDLE -u B3_BUNDLE bash components/video-rea/factory/re_factory/live_observe/fixture_diff/run_scoped.sh && systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u B2_BUNDLE -u B3_BUNDLE PYTHONPATH=components/video-rea/factory:components/video-rea python3 -B -m unittest -v re_factory.live_observe.fixture_diff.test_stage_replay",
+        "operator_tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u B3_BUNDLE bash components/video-rea/factory/re_factory/live_observe/fixture_diff/run_scoped.sh && systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env PYTHONPATH=components/video-rea/factory:components/video-rea python3 -B -m re_factory.live_observe.fixture_diff verify --out \"${B2_BUNDLE:?custodian handoff required}\" --receipt-sha256 4db5d5306c6fe131e742c025e785dac503c33f09f03d90297331640fae02fefd --plan-sha256 325e91af100ea8a5ed336abac855bc32276c879a44df1b901574545018b95f55 && systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env B3_BUNDLE=\"${B3_BUNDLE:?original B3 handoff required}\" PYTHONPATH=components/video-rea/factory:components/video-rea python3 -B -m unittest -v re_factory.live_observe.fixture_diff.test_fixture_diff.HistoricalBundleTest",
+        "files": [
+          "components/video-rea/factory/re_factory/live_observe/fixture_diff/test_fixture_diff.py",
+          "components/video-rea/factory/re_factory/live_observe/fixture_diff/test_stage_replay.py",
+          "components/video-rea/factory/re_factory/live_observe/fixture_diff/run_scoped.sh",
+          "components/video-rea/factory/re_factory/live_observe/fixture_diff/UNIT_RESULT.json"
+        ],
+        "oracles": {
+          "independent_receiver": {
+            "test": "ReceiverAfterProducerExitTest.test_relocated_bundle_reopens_with_exact_refusals",
+            "producer": {
+              "rc": 0,
+              "timeout_seconds": 100,
+              "scratch_absent_before_verify": true
+            },
+            "verify_tuple": {
+              "rc": 0,
+              "stdout": "canonical receipt.json bytes",
+              "stderr": ""
+            },
+            "stdout_sha256": "matches the external receipt pin returned by the producer",
+            "receipt_plan_sha256": "matches the external plan pin returned by the producer",
+            "clean": {
+              "status": "OK",
+              "rc": 0,
+              "first_difference": null,
+              "matching_prefix_occurrences": 9
+            },
+            "mutant": {
+              "status": "FAIL",
+              "rc": 5,
+              "matching_prefix_occurrences": 2,
+              "first_difference": {
+                "input_index": 1,
+                "occurrence": 2,
+                "action": "3",
+                "source_visible": "Start",
+                "original_visible": "Details",
+                "reconstruction_visible": "Options"
+              }
+            },
+            "actions": ".3..b3.b",
+            "repeat_of": [
+              null,
+              0,
+              null,
+              2,
+              3,
+              null,
+              null,
+              6,
+              null
+            ],
+            "terminal_per_arm": {
+              "returncode": 0,
+              "reaped": true,
+              "group_gone": true,
+              "stderr": ""
+            },
+            "withheld_journal": "OK",
+            "withheld_branch": {
+              "status": "AUSENTE",
+              "acceptance": "OPEN",
+              "reason": "compiler_input_exposure",
+              "coordinate": [
+                "Start",
+                "3"
+              ],
+              "exposed_by": [
+                "clean",
+                "mutant"
+              ]
+            },
+            "receiver_scratch_removed": true,
+            "evidence": "[MEASURED]"
+          },
+          "historical_parent_result": {
+            "source": "255d16fb5:components/video-rea/factory/re_factory/live_observe/fixture_diff/UNIT_RESULT.json",
+            "unit": "DIFF_UNATTENDED_AND_CUSTODY_B22",
+            "canonical_sha256": "1dbab8d88350b41675fde35b315a9f9e00f298023edb3d971a51d5a6c3372ae0",
+            "nested_unit": "DIFF_COMMAND_STAGE_REPLAY_B14",
+            "nested_canonical_sha256": "3ef3730f3ee525319a59b2b1d47de4ddd8196795915f473f7b08f3e1e76d0bc1",
+            "evidence": "[MEASURED]"
+          },
+          "default_stages": {
+            "status": "PASS",
+            "rc": 0,
+            "evidence": "[MEASURED]",
+            "command_source": "255d16fb5:components/video-rea/factory/re_factory/live_observe/fixture_diff/UNIT_RESULT.json#tests_cmd",
+            "test_fixture_diff": {
+              "ran": 26,
+              "skipped": 1
+            },
+            "test_stage_replay": {
+              "ran": 39,
+              "skipped": 0
+            },
+            "skip": "HistoricalBundleTest.test_original_b3_bundle_refuses_historical_pins",
+            "tests_cmd": "DEFAULT_COMMAND byte-exact",
+            "operator_tests_cmd": "OWNER_COMMAND byte-exact"
+          }
+        },
+        "negatives": {
+          "absent_clean_bgra": {
+            "rc": 3,
+            "stdout": "",
+            "stderr": "INCOMPLETE: unexpected_diff_evidence_members\n",
+            "evidence": "[MEASURED]"
+          },
+          "flipped_clean_bgra_byte": {
+            "rc": 3,
+            "stdout": "",
+            "stderr": "INCOMPLETE: fixture_pin_mismatch\n",
+            "evidence": "[MEASURED]"
+          },
+          "substituted_plan_pin": {
+            "rc": 3,
+            "stdout": "",
+            "stderr": "INCOMPLETE: fixture_plan_pin_mismatch\n",
+            "evidence": "[MEASURED]"
+          },
+          "producer_failure": {
+            "test": "ReceiverAfterProducerExitTest.test_failed_producer_cleans_both_directories",
+            "contrast": "Nonzero producer exit after partial writes to both directories",
+            "receiver_launched": false,
+            "producer_and_receiver_scratch_removed": true,
+            "evidence": "[MEASURED]"
+          },
+          "live_path": {
+            "rc": 3,
+            "stdout": "",
+            "stderr": "LIVE_EXECUTION_PARKED: live admission AUSENTE\n",
+            "admission": "AUSENTE",
+            "evidence": "[MEASURED]"
+          },
+          "producer_without_subreaper": {
+            "producer_rc": 1,
+            "terminal": {
+              "returncode": 0,
+              "reaped": true,
+              "group_gone": false,
+              "stream_stop": "forced_cleanup"
+            },
+            "comparison_status": "INCOMPLETE",
+            "reason": "unclean_terminal",
+            "receiver_launched": false,
+            "evidence": "[MEASURED]"
+          },
+          "ambient_retain_directory": {
+            "variable": "REA_DIFF_RETAIN_DIR",
+            "default_stages_rc": 0,
+            "requested_path_created": false,
+            "evidence": "[MEASURED]"
+          }
+        },
+        "notes": [
+          "OFFLINE and FIXTURE-ONLY. The unit row is AUSENTE in OVERNIGHT_STRATEGY_REA.md (SHA-256 e7bbdb102d52c2e321d524a555a112ec94ef08121fe803498a9c1fcd436384bd [MEASURED]). BRIEF.md governs the unit. The architecture basis is RF-R and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md sections 7.5 and 8.2 through 8.4, as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+          "The producer runs accepted admission, compilation and differential execution in local scratch. The receiver launches a fresh verify CLI after the producer exits and its scratch disappears. Each refusal uses a separate copy of the relocation and the same external receipt pin.",
+          "The producer registers as a Linux child subreaper so the accepted runner can adopt and reap launcher descendants in each arm's process group.",
+          "run_scoped.sh unsets ambient REA_DIFF_RETAIN_DIR. The README entry describing retained output predates this wrapper change.",
+          "Authentic B2_BUNDLE and B3_BUNDLE handoffs are AUSENTE in the default run."
+        ],
+        "historical_parent_result": {
+          "unit": "DIFF_UNATTENDED_AND_CUSTODY_B22",
+          "base_revision": "b901443ce",
+          "scope": "OFFLINE and FIXTURE-ONLY",
+          "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u B2_BUNDLE -u B3_BUNDLE bash components/video-rea/factory/re_factory/live_observe/fixture_diff/run_scoped.sh && systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u B2_BUNDLE -u B3_BUNDLE PYTHONPATH=components/video-rea/factory:components/video-rea python3 -B -m unittest -v re_factory.live_observe.fixture_diff.test_stage_replay",
+          "operator_tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u B3_BUNDLE bash components/video-rea/factory/re_factory/live_observe/fixture_diff/run_scoped.sh && systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env PYTHONPATH=components/video-rea/factory:components/video-rea python3 -B -m re_factory.live_observe.fixture_diff verify --out \"${B2_BUNDLE:?custodian handoff required}\" --receipt-sha256 4db5d5306c6fe131e742c025e785dac503c33f09f03d90297331640fae02fefd --plan-sha256 325e91af100ea8a5ed336abac855bc32276c879a44df1b901574545018b95f55 && systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env B3_BUNDLE=\"${B3_BUNDLE:?original B3 handoff required}\" PYTHONPATH=components/video-rea/factory:components/video-rea python3 -B -m unittest -v re_factory.live_observe.fixture_diff.test_fixture_diff.HistoricalBundleTest",
+          "files": [
+            "components/video-rea/factory/re_factory/live_observe/fixture_diff/stage_replay.py",
+            "components/video-rea/factory/re_factory/live_observe/fixture_diff/test_stage_replay.py",
+            "components/video-rea/factory/re_factory/live_observe/fixture_diff/README.md",
+            "components/video-rea/factory/re_factory/live_observe/fixture_diff/UNIT_RESULT.json"
+          ],
+          "oracles": {
+            "default_scoped_tests": {
+              "status": "PASS",
+              "rc": 0,
+              "evidence": "[MEASURED]",
+              "test_fixture_diff": {
+                "ran": 24,
+                "skipped": 1
+              },
+              "test_stage_replay": {
+                "ran": 39,
+                "skipped": 0
+              },
+              "original_skip": "HistoricalBundleTest.test_original_b3_bundle_refuses_historical_pins"
+            },
+            "active_command_parity": {
+              "equal": true,
+              "bytes": 447,
+              "sha256": "ba795e10edd9d22ab6db5d81e6b53d4e97dc3279e073d72d712faad068984634",
+              "inventory": "Generated cmds.bin fixture",
+              "verification_rc_when_operator_passes": 0,
+              "evidence": "[MEASURED]"
+            },
+            "operator_command_parity": {
+              "equal": true,
+              "bytes": 899,
+              "sha256": "1f67dd7a01af89f758ecb2c34690174d465e176447112e3fde98fdbf637d5f0a",
+              "inventory": "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/branch-check/cmds.bin",
+              "index": 23,
+              "evidence": "[MEASURED]",
+              "parent_reported_index": "19 [CITED]"
+            },
+            "operator_replay": {
+              "schema": "re.live_observe.fixture_diff_stage_replay/v2",
+              "whole_command": "INCOMPLETE",
+              "rc": 3,
+              "historical_readback": {
+                "status": "INCOMPLETE",
+                "reason": "handoff_absent"
+              },
+              "required_stages": [
+                "scoped_suite",
+                "b2_verify",
+                "b3_readback"
+              ],
+              "first_failing_stage": {
+                "index": 2,
+                "role": "b2_verify",
+                "launched": false,
+                "rc": 127,
+                "stopped_by": "B2_BUNDLE"
+              },
+              "stages_not_run": [
+                "b3_readback"
+              ],
+              "historical_pins": {
+                "receipt_sha256": "4db5d5306c6fe131e742c025e785dac503c33f09f03d90297331640fae02fefd",
+                "plan_sha256": "325e91af100ea8a5ed336abac855bc32276c879a44df1b901574545018b95f55"
+              },
+              "evidence": "[MEASURED]"
+            },
+            "historical_parent_result": {
+              "equal": true,
+              "unit": "DIFF_COMMAND_STAGE_REPLAY_B14",
+              "revision": "b901443ce",
+              "canonical_sha256": "3ef3730f3ee525319a59b2b1d47de4ddd8196795915f473f7b08f3e1e76d0bc1",
+              "evidence": "[MEASURED]"
+            }
+          },
+          "negatives": {
+            "dropped_default_selection": {
+              "omitted_separately": [
+                "test_fixture_diff",
+                "test_stage_replay"
+              ],
+              "command_parity_equal": false,
+              "verification_rc": 5,
+              "operator_replay_fixture": {
+                "whole_command": "PASS",
+                "historical_readback": "PASS",
+                "basis": "Stubbed successful offline replay"
+              },
+              "evidence": "[MEASURED]"
+            },
+            "appended_lf_in_historical_nul_record": {
+              "equal": false,
+              "first_differing_offset": 899,
+              "differing_bytes": {
+                "stored": "",
+                "rendered": "\n"
+              },
+              "evidence": "[MEASURED]"
+            },
+            "historical_pin_substitution": {
+              "status": "REFUSED",
+              "reason": "stage_not_original",
+              "launched": false,
+              "evidence": "[MEASURED]"
+            },
+            "skipped_or_absent_b3_adverse_test": {
+              "status": "REFUSED",
+              "evidence": "[MEASURED]"
+            },
+            "live_path": {
+              "status": "LIVE_EXECUTION_PARKED",
+              "rc": 3,
+              "evidence": "[MEASURED]"
+            }
+          },
+          "review_closed": [
+            "ACTIVE_PARITY_EXIT",
+            "PARENT_EVIDENCE_LOST"
+          ],
+          "notes": [
+            "The DIFF_UNATTENDED_AND_CUSTODY_B22 row is AUSENTE — no inventar in OVERNIGHT_STRATEGY_REA.md. BRIEF.md supplies the unit-specific requirements. The inherited architecture basis is RF-R and RE_FACTORY_ARCHITECTURE_v5.md sections 7.5 and 8.2 through 8.4, as amended by ARCH_V5_PATCH.md.",
+            "historical_parent_result preserves the full DIFF_COMMAND_STAGE_REPLAY_B14 result at b901443ce [MEASURED]. DIFF_NUL_INVENTORY_BYTES_B15 is preserved.",
+            "The CLI tests use a stubbed successful operator replay to isolate active command parity. With a matching inventory the CLI exits 0 [MEASURED]. Omitting either default stage yields exit 5 [MEASURED] and preserves the operator verdicts. Before the fix each omission exited 0 [MEASURED] and the historical parent comparison failed because the object was absent.",
+            "Historical readback acceptance is OPEN. Authentic B2_BUNDLE and B3_BUNDLE handoffs and live admission are AUSENTE — no inventar.",
+            "Active cmds.bin parity is exercised with a generated NUL fixture. An externally rendered active suite receipt is AUSENTE — no inventar."
+          ],
+          "historical_parent_result": {
+            "acceptance": "OPEN",
+            "base_revision": "2e426ffd4",
+            "command_parity": {
+              "differing_bytes": 0,
+              "equal": true,
+              "evidence": "[MEASURED]",
+              "first_differing_offset": null,
+              "rendered_bytes": 899,
+              "rendered_sha256": "1f67dd7a01af89f758ecb2c34690174d465e176447112e3fde98fdbf637d5f0a",
+              "returned_to_suite_owner": "No differing bytes. The stored command and the suite-rendered command are identical.",
+              "sources": [
+                "tests_cmd in this file",
+                "E/../replan-1126/branch-check/cmds.bin entry 19"
+              ],
+              "stored_bytes": 899,
+              "stored_sha256": "1f67dd7a01af89f758ecb2c34690174d465e176447112e3fde98fdbf637d5f0a"
+            },
+            "files": [
+              "components/video-rea/factory/re_factory/live_observe/fixture_diff/stage_replay.py",
+              "components/video-rea/factory/re_factory/live_observe/fixture_diff/test_stage_replay.py",
+              "components/video-rea/factory/re_factory/live_observe/fixture_diff/README.md",
+              "components/video-rea/factory/re_factory/live_observe/fixture_diff/UNIT_RESULT.json"
+            ],
+            "first_failing_stage": {
+              "diagnosis": "No executable is missing. The shell guard stopped the command before systemd-run launched. rc=127 is the exit of an unset ${B2_BUNDLE:?} guard under bash -c; under bash -ex the same guard exits 1 and the trace shows one systemd-run launch.",
+              "evidence": "[MEASURED]",
+              "executable": "systemd-run",
+              "fixture_paths": [
+                "components/video-rea/factory/re_factory/live_observe/fixture_diff (module re_factory.live_observe.fixture_diff, verify)"
+              ],
+              "index": 2,
+              "launched": false,
+              "message": "custodian handoff required",
+              "observed_by": [
+                "re_factory.live_observe.fixture_diff.test_stage_replay.StageExecutionTest.test_committed_tests_cmd_stops_at_the_b2_verifier_before_launch_when_handoff_is_absent",
+                "bash -c \"$c\" and bash -ex -o pipefail -c \"$c\" from the repository root",
+                "replay --rendered E/../replan-1126/branch-check/cmds.bin --index 19"
+              ],
+              "of": 3,
+              "owner_command_defect": "None demonstrated. Nothing was repaired.",
+              "rc": 127,
+              "rc_traced_mode": 1,
+              "recorded_for": {
+                "command_bytes": 899,
+                "command_sha256": "1f67dd7a01af89f758ecb2c34690174d465e176447112e3fde98fdbf637d5f0a"
+              },
+              "role": "b2_verify",
+              "stopped_by": "B2_BUNDLE"
+            },
+            "fixes": {
+              "B2_PIN_AUTHORITY": {
+                "change": "stage_replay.B2_PINS holds the historical receipt and plan digests. The B2 judge compares the pins a stage names and the receipt it prints with that pair.",
+                "tests": [
+                  "negatives.replaced_b2_receipt_pin",
+                  "negatives.replaced_b2_plan_pin",
+                  "negatives.replaced_both_b2_pins",
+                  "negatives.replaced_b2_pins_before_launch"
+                ]
+              },
+              "FIXTURE_STAGE_IDENTITY": {
+                "change": "admit() compares the complete stage sequence with stage_replay.ORIGINAL_STAGES, byte for byte, before any launch. Roles come from the validated position; substring detection is gone. Cgroup arguments and handoff guards stay inside the original stage bytes.",
+                "tests": [
+                  "negatives.unrecognized_scoped_stage",
+                  "negatives.substituted_b3_stage",
+                  "negatives.extra_stage",
+                  "negatives.absent_stage",
+                  "negatives.malformed_command",
+                  "oracles.b3_bound_to_the_original_adverse_test"
+                ]
+              },
+              "MISATTRIBUTED_TEST_EVIDENCE": {
+                "change": "The replay test loads tests_cmd from this committed file, replays that command and observes each systemd-run launch through a PATH witness.",
+                "records": [
+                  "oracles.missing_handoff_stops_the_command",
+                  "first_failing_stage",
+                  "owner_command_replay"
+                ]
+              },
+              "OWNER_COMMAND_CHANGED": {
+                "change": "tests_cmd is the original 899-byte command again, byte for byte, with every && stage. test_stage_replay runs under unit_tests_cmd.",
+                "records": [
+                  "command_parity",
+                  "first_failing_stage",
+                  "owner_command_replay"
+                ]
+              }
+            },
+            "negatives": {
+              "absent_or_substitute_b2_bundle": {
+                "diagnostics": [
+                  "invalid_diff_evidence_directory",
+                  "fixture_pin_mismatch"
+                ],
+                "evidence": "[MEASURED]",
+                "status": "REFUSED",
+                "test": "re_factory.live_observe.fixture_diff.test_stage_replay.StageExecutionTest.test_absent_or_substitute_b2_bundle_is_refused_by_the_original_verifier",
+                "verifier_exit_code": 3
+              },
+              "absent_stage": {
+                "evidence": "[MEASURED]",
+                "launched": false,
+                "reason": "required_stage_absent",
+                "status": "REFUSED"
+              },
+              "extra_or_reordered_role": {
+                "evidence": "[MEASURED]",
+                "reason": "stage_sequence_mismatch",
+                "status": "REFUSED"
+              },
+              "extra_stage": {
+                "evidence": "[MEASURED]",
+                "launched": false,
+                "reason": "extra_stage",
+                "status": "REFUSED"
+              },
+              "forged_adverse_transcript": {
+                "evidence": "[MEASURED]",
+                "forgeries": 7,
+                "reason": "adverse_not_ok",
+                "status": "REFUSED"
+              },
+              "generated_substitute_under_historical_pins": {
+                "evidence": "[MEASURED]",
+                "reason": "b2_receipt_not_reproduced",
+                "status": "REFUSED",
+                "test": "re_factory.live_observe.fixture_diff.test_stage_replay.StageDecisionTest.test_b2_stage_passes_only_when_the_historical_receipt_is_reproduced"
+              },
+              "green_first_stage_alone": {
+                "evidence": "[MEASURED]",
+                "reason": "required_stages_absent",
+                "status": "REFUSED",
+                "verdict_exit_code": 5
+              },
+              "inserted_stage_in_a_stored_command": {
+                "bytes": 1127,
+                "evidence": "[MEASURED]",
+                "first_differing_offset": 342,
+                "result": "The command this unit's first commit stored. Its replay is refused before any launch.",
+                "sha256": "2f59b8b3dd47d10587af8912f9afbb48a055775e299179ff6bc7ffe3592e685f",
+                "status": "REPORTED",
+                "test": "re_factory.live_observe.fixture_diff.test_stage_replay.CommandParityTest.test_inserted_stage_is_returned_at_its_first_differing_byte"
+              },
+              "live_stage": {
+                "evidence": "[MEASURED]",
+                "launched": false,
+                "reason": "stage_not_original",
+                "status": "REFUSED"
+              },
+              "malformed_command": {
+                "evidence": "[MEASURED]",
+                "launched": false,
+                "reason": [
+                  "unsupported_stage_operator",
+                  "empty_stage"
+                ],
+                "status": "REFUSED"
+              },
+              "replaced_b2_pins_before_launch": {
+                "evidence": "[MEASURED]",
+                "handoff": "present",
+                "index": 2,
+                "launched": false,
+                "reason": "stage_not_original",
+                "status": "REFUSED"
+              },
+              "replaced_b2_plan_pin": {
+                "evidence": "[MEASURED]",
+                "fixture": "a receipt whose plan matches the replaced pin",
+                "reason": "b2_pin_not_historical",
+                "status": "REFUSED"
+              },
+              "replaced_b2_receipt_pin": {
+                "evidence": "[MEASURED]",
+                "fixture": "a receipt whose digest and plan match the replaced pins",
+                "reason": "b2_pin_not_historical",
+                "status": "REFUSED"
+              },
+              "replaced_both_b2_pins": {
+                "evidence": "[MEASURED]",
+                "reason": "b2_pin_not_historical",
+                "status": "REFUSED"
+              },
+              "skipped_adverse": {
+                "evidence": "[MEASURED]",
+                "reason": "adverse_skipped",
+                "stage_exit_code": 0,
+                "status": "REFUSED"
+              },
+              "stage_without_the_declared_scope": {
+                "evidence": "[MEASURED]",
+                "launched": false,
+                "reason": "stage_without_declared_scope",
+                "status": "REFUSED"
+              },
+              "substitute_b3_bundle": {
+                "adverse_test_exit_code": 1,
+                "evidence": "[MEASURED]",
+                "reason": "stage_failed",
+                "status": "REFUSED",
+                "whole_command": "REFUSED"
+              },
+              "substituted_b3_stage": {
+                "evidence": "[MEASURED]",
+                "index": 3,
+                "launched": false,
+                "reason": "stage_not_original",
+                "status": "REFUSED",
+                "variants": 6
+              },
+              "tests_without_the_code": {
+                "baseline": {
+                  "passed": true,
+                  "tests": 27
+                },
+                "evidence": "[MEASURED]",
+                "module_absent": {
+                  "import_errors": 1,
+                  "passed": false,
+                  "tests_run": 1
+                },
+                "module_sha256": "c5dfd2f2699e3fa652e1f1bbcc7293fe9347a602f9a45c3cee92aea76cf3d085",
+                "rule_disabled_each_caught_by_tests": {
+                  "M10_skipped_adverse_accepted": 2,
+                  "M10b_skipped_reason_dropped": 2,
+                  "M11_stages_not_run_hidden": 8,
+                  "M12_stage_index_not_recorded": 1,
+                  "M13_command_not_stopped": 1,
+                  "M14_guard_stop_not_classified": 2,
+                  "M15_extra_role_decides": 1,
+                  "M16_scope_not_required": 1,
+                  "M17_stored_tests_cmd_inserted": 2,
+                  "M1_identity_disabled": 6,
+                  "M2_extra_stage_admitted": 2,
+                  "M3_absent_stage_admitted": 2,
+                  "M5_b2_stage_pin_not_required": 1,
+                  "M6_b2_pins_from_command": 1,
+                  "M7_b2_receipt_not_required": 1,
+                  "M8_adverse_name_and_suffix": 1,
+                  "M9_adverse_summary_unbound": 1
+                }
+              },
+              "unrecognized_scoped_stage": {
+                "evidence": "[MEASURED]",
+                "launched": false,
+                "reason": "stage_not_original",
+                "status": "REFUSED"
+              }
+            },
+            "notes": [
+              "The named unit row is AUSENTE — no inventar in E/night-1125/u/DIFF_COMMAND_STAGE_REPLAY_B14-fix/OVERNIGHT_STRATEGY_REA.md. The unit follows BRIEF.md, which carries the unit text, and the four blocking items of REVIEW_TO_FIX.json. Nothing else was changed.",
+              "The BRIEF.md template describes tests_cmd as the command that runs this unit's tests. The review requires the original owner command restored byte for byte and this unit's tests run separately. This record follows the review: tests_cmd is the owner command and unit_tests_cmd runs the tests.",
+              "Command [19] names no missing tool. Stored and suite-rendered commands are identical, so nothing was returned to the suite owner and no owner-command defect was demonstrated.",
+              "The whole-command pass is not earned and acceptance stays OPEN. The suite keeps a non-zero exit for entry 19 until an authentic B2_BUNDLE and B3_BUNDLE are staged, which is the specified behaviour for a missing handoff.",
+              "The batch audit at E/../replan-1126/factory1128/batchL14/AUDIT.md proposed scoping tests_cmd to the offline suite alone to clear entry 19. This unit does not do that: the review requires every && stage of the original command. Clearing entry 19 is a suite-owner decision about staging the handoffs.",
+              "One test exercises the OK branch of the B2 judge with the printed observation stubbed to the historical pair. Nothing is generated there, the expected pair is never replaced, and the authentic readback stays absent.",
+              "The report schema is re.live_observe.fixture_diff_stage_replay/v2: roles are typed by stage identity and the report adds stages_not_run and historical_pins.",
+              "Reports and this record state only whether each handoff is present or absent, never its value. Substitutes in the tests are synthetic receipt bytes and transcripts inside unit scratch.",
+              "README.md changed. Neither the route index nor the contributor catalogue index was rebuilt; both belong to their index owner.",
+              "One scratch file was written outside the surface by mistake during a measurement and removed at once. Nothing else was written outside the surface.",
+              "No network, install, capsule boot, capture, commit or push.",
+              "Inherited scope follows RF-R and the RE factory architecture v5 sections 7.5 and 8.2 to 8.4 as amended by ARCH_V5_PATCH.md, which has no change for this surface.",
+              "Independent cross-family review of this fix round is AUSENTE — no inventar."
+            ],
+            "oracles": {
+              "WITHHELD_BRANCH": {
+                "acceptance": "OPEN",
+                "evidence": "[CITED: DIFF_HISTORICAL_READBACK_B4 record at 8d04064c9; unchanged]",
+                "status": "AUSENTE — no inventar"
+              },
+              "WITHHELD_JOURNAL": {
+                "evidence": "[CITED: the preserved scoped suite asserts it and passed in stage 1]",
+                "status": "OK"
+              },
+              "authentic_b2_readback": {
+                "B2_BUNDLE": "AUSENTE — no inventar",
+                "plan_sha256": "325e91af100ea8a5ed336abac855bc32276c879a44df1b901574545018b95f55",
+                "receipt_sha256": "4db5d5306c6fe131e742c025e785dac503c33f09f03d90297331640fae02fefd",
+                "result": "No custodian handoff reached this unit. The pinned verifier was not launched.",
+                "status": "AUSENTE — no inventar",
+                "verifier_exit_code": null
+              },
+              "authentic_b3_refusal_under_b2_pins": {
+                "B3_BUNDLE": "AUSENTE — no inventar",
+                "result": "The original adverse test is preserved. It was skipped in the scoped suite and its stage never ran.",
+                "status": "AUSENTE — no inventar",
+                "verifier_exit_code": null
+              },
+              "b3_bound_to_the_original_adverse_test": {
+                "adverse_test": "HistoricalBundleTest.test_original_b3_bundle_refuses_historical_pins",
+                "evidence": "[MEASURED]",
+                "result": "The B3 stage is OK only when the transcript reports that test, by its full id, as ok, every other result is ok and the summary accounts for each with a bare OK.",
+                "status": "PASS",
+                "test": "re_factory.live_observe.fixture_diff.test_stage_replay.AdverseTranscriptTest.test_b3_stage_passes_only_when_the_original_adverse_test_ran_and_passed"
+              },
+              "command_parity_stored_vs_rendered": {
+                "detail": "command_parity",
+                "differing_bytes": 0,
+                "equal": true,
+                "evidence": "[MEASURED]",
+                "status": "PASS"
+              },
+              "committed_tests_cmd_restored": {
+                "bytes": 899,
+                "equal_to": "tests_cmd stored by DIFF_HISTORICAL_READBACK_B4 at 5ecadc321 and 8d04064c9, byte for byte",
+                "evidence": "[MEASURED]",
+                "sha256": "1f67dd7a01af89f758ecb2c34690174d465e176447112e3fde98fdbf637d5f0a",
+                "stages": [
+                  "scoped_suite",
+                  "b2_verify",
+                  "b3_readback"
+                ],
+                "status": "PASS",
+                "test": "re_factory.live_observe.fixture_diff.test_stage_replay.StoredOwnerResultTest.test_committed_tests_cmd_is_the_original_command_byte_for_byte"
+              },
+              "historical_pins_required": {
+                "evidence": "[MEASURED]",
+                "plan_sha256": "325e91af100ea8a5ed336abac855bc32276c879a44df1b901574545018b95f55",
+                "receipt_sha256": "4db5d5306c6fe131e742c025e785dac503c33f09f03d90297331640fae02fefd",
+                "source": "stage_replay.B2_PINS; the command under review supplies no expected digest",
+                "status": "PASS",
+                "tests": [
+                  "re_factory.live_observe.fixture_diff.test_stage_replay.StageDecisionTest.test_b2_expected_pins_are_the_historical_record_not_the_command",
+                  "re_factory.live_observe.fixture_diff.test_stage_replay.StageExecutionTest.test_replaced_b2_pins_are_refused_before_any_launch"
+                ]
+              },
+              "historical_readback": {
+                "acceptance": "OPEN",
+                "evidence": "[MEASURED]",
+                "status": "INCOMPLETE"
+              },
+              "live": {
+                "admission": "AUSENTE — no inventar",
+                "cli_exit_code": 3,
+                "evidence": "[MEASURED]",
+                "replay": "A live stage is not an original stage. The replay refuses it before any launch.",
+                "status": "LIVE_EXECUTION_PARKED"
+              },
+              "missing_handoff_stops_the_command": {
+                "b2_verify_launched": false,
+                "b3_readback": "never ran",
+                "command_bytes": 899,
+                "command_sha256": "1f67dd7a01af89f758ecb2c34690174d465e176447112e3fde98fdbf637d5f0a",
+                "evidence": "[MEASURED]",
+                "first_failing_stage": 2,
+                "historical_readback": "INCOMPLETE",
+                "of": 3,
+                "status": "PASS",
+                "systemd_run_launches_observed": 1,
+                "test": "re_factory.live_observe.fixture_diff.test_stage_replay.StageExecutionTest.test_committed_tests_cmd_stops_at_the_b2_verifier_before_launch_when_handoff_is_absent",
+                "verdict_exit_code": 3,
+                "whole_command": "INCOMPLETE"
+              },
+              "original_command_admitted": {
+                "evidence": "[MEASURED]",
+                "result": "stage_replay.ORIGINAL_COMMAND is the suite entry 19 command: 899 bytes, sha256 1f67dd7a01af89f758ecb2c34690174d465e176447112e3fde98fdbf637d5f0a",
+                "status": "PASS",
+                "test": "re_factory.live_observe.fixture_diff.test_stage_replay.StageIdentityTest.test_original_command_is_the_rendered_suite_entry_byte_for_byte"
+              },
+              "scoped_suite": {
+                "evidence": "[MEASURED]",
+                "ok": 23,
+                "preserved": true,
+                "skipped": 1,
+                "skipped_test": "HistoricalBundleTest.test_original_b3_bundle_refuses_historical_pins",
+                "stage": 1,
+                "status": "PASS",
+                "tests": 24
+              },
+              "stage_sequence_identity": {
+                "evidence": "[MEASURED]",
+                "result": "No stage launches unless the complete sequence equals the three original stages.",
+                "status": "PASS",
+                "tests": [
+                  "re_factory.live_observe.fixture_diff.test_stage_replay.StageIdentityTest.test_admit_runs_only_the_complete_original_sequence",
+                  "re_factory.live_observe.fixture_diff.test_stage_replay.StageExecutionTest.test_unrecognized_scoped_stage_is_refused_before_any_launch",
+                  "re_factory.live_observe.fixture_diff.test_stage_replay.StageExecutionTest.test_substituted_b3_stage_is_refused_before_any_launch"
+                ]
+              },
+              "whole_command_pass": {
+                "evidence": "[MEASURED]",
+                "reason": "Pass needs the authentic B2_BUNDLE readback and the authentic B3_BUNDLE refusal. Both handoffs are absent, so the command stops.",
+                "status": "NOT EARNED"
+              }
+            },
+            "owner_command_replay": {
+              "command": "python3 -B -m re_factory.live_observe.fixture_diff replay --unit-result F/live_observe/fixture_diff/UNIT_RESULT.json --rendered E/../replan-1126/branch-check/cmds.bin --index 19",
+              "evidence": "[MEASURED]",
+              "historical_readback": "INCOMPLETE",
+              "reason": "handoff_absent",
+              "schema": "re.live_observe.fixture_diff_stage_replay/v2",
+              "stages": [
+                {
+                  "index": 1,
+                  "launched": true,
+                  "rc": 0,
+                  "role": "scoped_suite"
+                },
+                {
+                  "index": 2,
+                  "launched": false,
+                  "rc": 127,
+                  "role": "b2_verify",
+                  "stopped_by": "B2_BUNDLE"
+                }
+              ],
+              "stages_not_run": [
+                "b3_readback"
+              ],
+              "verdict_exit_code": 3,
+              "whole_command": "INCOMPLETE"
+            },
+            "review_closed": [
+              "B2_PIN_AUTHORITY",
+              "FIXTURE_STAGE_IDENTITY",
+              "OWNER_COMMAND_CHANGED",
+              "MISATTRIBUTED_TEST_EVIDENCE"
+            ],
+            "round": "fix",
+            "scope": "OFFLINE and FIXTURE-ONLY",
+            "stored_tests_cmd": {
+              "bytes": 899,
+              "evidence": "[MEASURED]",
+              "reading": "The full command this unit stores. Its bytes are the command the suite rendered.",
+              "sha256": "1f67dd7a01af89f758ecb2c34690174d465e176447112e3fde98fdbf637d5f0a",
+              "stages": [
+                "scoped_suite",
+                "b2_verify",
+                "b3_readback"
+              ]
+            },
+            "suite_rendered_command": {
+              "bytes": 899,
+              "equals": "tests_cmd in this file",
+              "evidence": "[MEASURED]",
+              "index": 19,
+              "sha256": "1f67dd7a01af89f758ecb2c34690174d465e176447112e3fde98fdbf637d5f0a",
+              "sources": [
+                "E/../replan-1126/branch-check/cmds.bin",
+                "E/../replan-1126/branch-check/SUITE.txt"
+              ]
+            },
+            "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u B3_BUNDLE bash components/video-rea/factory/re_factory/live_observe/fixture_diff/run_scoped.sh && systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env PYTHONPATH=components/video-rea/factory:components/video-rea python3 -B -m re_factory.live_observe.fixture_diff verify --out \"${B2_BUNDLE:?custodian handoff required}\" --receipt-sha256 4db5d5306c6fe131e742c025e785dac503c33f09f03d90297331640fae02fefd --plan-sha256 325e91af100ea8a5ed336abac855bc32276c879a44df1b901574545018b95f55 && systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env B3_BUNDLE=\"${B3_BUNDLE:?original B3 handoff required}\" PYTHONPATH=components/video-rea/factory:components/video-rea python3 -B -m unittest -v re_factory.live_observe.fixture_diff.test_fixture_diff.HistoricalBundleTest",
+            "tests_cmd_exit_code": 127,
+            "tests_cmd_exit_code_traced_mode": 1,
+            "tests_cmd_exit_evidence": "[MEASURED]",
+            "tests_cmd_exit_reason": "The command stops at the B2 verifier because the custodian handoff is absent. The scoped suite in the first stage passes. This unit's own tests are not a stage of this command; they run under unit_tests_cmd.",
+            "unit": "DIFF_COMMAND_STAGE_REPLAY_B14",
+            "unit_tests": {
+              "command": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env PYTHONPATH=components/video-rea/factory:components/video-rea python3 -B -m unittest -v re_factory.live_observe.fixture_diff.test_stage_replay",
+              "errors": 0,
+              "evidence": "[MEASURED]",
+              "exit_code": 0,
+              "failures": 0,
+              "runs_as": "A separate command, never a stage of tests_cmd",
+              "skipped": 0,
+              "status": "PASS",
+              "tests": 27
+            },
+            "unit_tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env PYTHONPATH=components/video-rea/factory:components/video-rea python3 -B -m unittest -v re_factory.live_observe.fixture_diff.test_stage_replay"
+          }
+        }
+      }
+    }
+  }
+}

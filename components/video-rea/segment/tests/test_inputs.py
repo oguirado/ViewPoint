@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from segment.__main__ import LocalSink
-from segment.inputs import MANIFEST, DirectoryInputs, Recording, locator
+from segment.inputs import FIXTURE_SCOPE, MANIFEST, DirectoryInputs, Recording, locator
 from segment.ocr import OCR
 from segment.provider import analyze, segment
 from source.records import canonical, digest
@@ -26,7 +26,8 @@ class MemoryInputs:
         source = digest(b"movie")
         clock = {"video_sha256": source, "time_base": base, "width": 64, "height": 48,
                  "start_pts": -2, "vision_origin_pts": -2, "frame_count": 3,
-                 "gaps": [{"kind": "owner_gap", "pts": 1}], "occurrences": []}
+                 "gaps": [{"kind": "owner_gap", "pts": 2, "event": "human_gap_start"},
+                          {"kind": "owner_gap", "pts": 4, "event": "human_gap_end"}], "occurrences": []}
         manifest = {"schema": "vqa.frame/v1", "storage": "png_dir", "count": 3,
                     "channels": 3, "pixel_format": "rgb24", "width": 64, "height": 48,
                     "scope": {"app": "video_rea", "scene": "recorded"},
@@ -74,6 +75,12 @@ class MemoryInputs:
 
     def read(self, name):
         return self.files[name]
+
+    def pin_fixture(self):
+        data = canonical({"origin": "fixture", "visibility": "private", "promotion": False,
+                          "refs_sha256": digest(self.read("refs.json")), "masks": []})
+        self.files[FIXTURE_SCOPE] = data
+        return digest(data)
 
 
 class InputTests(unittest.TestCase):
@@ -159,7 +166,7 @@ class InputTests(unittest.TestCase):
         self.inputs.files[path] += b"corrupt"
         sink = Mock()
         with self.assertRaisesRegex(ValueError, "PNG file pin"):
-            segment({"op": "rea.segment"}, self.inputs, sink)
+            segment({"op": "rea.segment", "fixture_scope_sha256": self.inputs.pin_fixture()}, self.inputs, sink)
         sink.write.assert_not_called()
 
     def test_png_decoded_format_and_rgb_pin(self):
@@ -206,14 +213,14 @@ class InputTests(unittest.TestCase):
         sink = Mock()
         sink.write.return_value = "records/segment.json"
         with patch("segment.provider.open_ocr", return_value=_missing_ocr()):
-            result = segment({"op": "rea.segment"}, self.inputs, sink)
+            result = segment({"op": "rea.segment", "fixture_scope_sha256": self.inputs.pin_fixture()},
+                             self.inputs, sink)
         name, data = sink.write.call_args.args
         document = json.loads(data)
         self.assertEqual(name, "segmentation.json")
         self.assertEqual(result["receipt"], {"path": "records/segment.json", "sha256": digest(data)})
         self.assertEqual(result["artifact_refs"][0]["locator"], locator(digest(data)))
-        self.assertTrue(document["frames"][2]["change"]["boundary"])
-        self.assertTrue(document["frames"][2]["change"]["owner_gap"])
+        self.assertEqual(document["frames"][2]["change"], {"owner_gap": True, "boundary": False})
         self.assertFalse(document["boundaries"])
 
     def test_missing_and_corrupt_english_keep_geometry(self):

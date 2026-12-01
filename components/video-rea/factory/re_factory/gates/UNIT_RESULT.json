@@ -1,0 +1,62 @@
+{
+  "unit": "SCOPED_GATES_SUITE_B14",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- env PYTHONPATH=components/video-rea python3 -B -m unittest factory.re_factory.gates.test_gates",
+  "files": [
+    "components/video-rea/factory/re_factory/gates/checks.py",
+    "components/video-rea/factory/re_factory/gates/test_gates.py",
+    "components/video-rea/factory/re_factory/gates/__main__.py",
+    "components/video-rea/factory/re_factory/gates/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "tests": "38 tests passed in the prescribed systemd scope [MEASURED]. All 8 new regression methods failed against the pre-fix verifier [MEASURED].",
+    "fresh_receipt": "The run and qualify-fixture CLI commands reopened a fresh re.g-all/v1 as scoped OK/0 and full G-ALL INCOMPLETE/3 [MEASURED]. All 6 fresh leg files matched the historical bytes [MEASURED].",
+    "historical_receipt": "qualify-fixture returned the exact historical g-all-receipt/receipt.json bytes at SHA-256 b93178abdcddea599fb60197c976fa68050cd5099ddcf340340ce934e2567694 [MEASURED]. The receipt bound g-all-receipt/report.json at SHA-256 cfe95cb0ab7b9061a3a96caf53c68e854b486ab30a73db40d1c7cb986f604c91 [MEASURED].",
+    "historical_legs": "The report bound g-all-receipt/kernel-parity.json at 53c405fb3482b2b6e9a8ec9a48bb5896ba2a41504ef8fb9d16032a1de8e8b553, g-all-receipt/pins.json at bc3e4b91befc471fcaa3c5b4143c7d631f171f3644cc5bfa7c9c0c0f1aae87bc, g-all-receipt/projections.json at 4693ec068016c28a130d2bcac420c95c54859a0ebf686338a46eeffb3f721b30, g-all-receipt/oracle-bank-q1.json at a8a41a4ef671ce981109e2da903e103cfc2295db66728b012268569a20cfe70f, g-all-receipt/adverse-fixtures.json at f288ee59d2eee53d1a208fe2eacf2ce1a1b7d3d5d0c51e8b8c16f52a4ada285e and g-all-receipt/stub-scan.json at b3dc7962a80ac2daf92adb72948e453c9cb4b6a29a4bd039a3114f062fcc8005 [MEASURED]."
+  },
+  "negatives": {
+    "B14-PROJECTION": "A resealed ext.rea.record router row marked admitted, an omitted route_availability entry or router row, and nonempty installation references each refused with q1_live_path_not_parked, FAIL/5 [MEASURED]. The verifier requires matching router and route availability entries marked not_installed, with empty installation and conformance references.",
+    "B14-LEG-EVIDENCE": "Matching outer receipt pins still refused skipped checks, missing producer fields and contradictory fixture evidence with ERROR/2. A foreign extension digest refused with pin_mismatch, FAIL/5 [MEASURED]. run_leg also withheld a pins receipt when its producer returned only skipped checks [MEASURED].",
+    "binding_source": "Superseded Q1 bytes, altered B2 bytes and an unavailable binding.py each refused with fixture_check_failed, FAIL/5 [MEASURED].",
+    "q1_case": "A resealed foreign Q1 adverse row refused with q1_verdict_mismatch, FAIL/5. Foreign case and fixture digests refused with q1_case_binding_mismatch, FAIL/5 [MEASURED].",
+    "receipt_integrity": "An omitted leg and receiptless OK refused with ERROR/2. Empty leg bytes, malformed check coverage and duplicate keys also refused with ERROR/2. A substituted receipt pin refused with receipt_pin_mismatch, FAIL/5 [MEASURED].",
+    "live_path": "The Q1 fixture bank reopened as offline_fixture and LIVE_EXECUTION_PARKED. Live claims refused with q1_live_path_not_parked, FAIL/5. qualify-fixture refused --mode live with ERROR/2 [MEASURED]. RF-Q's Q2 live admission receipt is AUSENTE."
+  },
+  "notes": [
+    "Command [9] reproduced 27 tests, 2 failures and 1 error [MEASURED] with the original gate sources from 8f88013bd1a26f628740b9b5b4fe0e9b375d8069 under the recorded scope in /tmp/rfn-SCOPED_GATES_SUITE_B14-fix at 8c842ffd9cda62eae34ea0e7e24fbffdc8a37eb0. The original /tmp/rfn-SCOPED_GATES_SUITE_B14 worktree is AUSENTE.",
+    "factory.re_factory.gates.test_gates.GateTests.test_pinned_scoped_run_and_hash_bound_receipt first failed at test_gates.py:110, self.assertEqual(rc, 0, report[\"legs\"]), with AssertionError 5 != 0 [MEASURED].",
+    "factory.re_factory.gates.test_gates.GateTests.test_scoped_legs_pass_with_current_q1_sources first failed at test_gates.py:93, self.assertEqual(gate.verdict(rows), {\"rc\": 0, \"status\": \"OK\"}, rows), with AssertionError comparing FAIL/5 to OK/0 [MEASURED].",
+    "factory.re_factory.gates.test_gates.MutantTests.test_kernel_key_order first errored at test_gates.py:72 through checks.py:68 and checks.py:62 with KernelError fixture_check_failed [MEASURED].",
+    "The three traces reached kernel/tests/test_profiles.py:111, :84 and :71 and ended in AssertionError for the frozen SHA-256 of /tmp/rfn-SCOPED_GATES_SUITE_B14-fix/components/video-rea/slot_host/runtime/binding.py [MEASURED]. Q1 d971dd9f01e9cd87d2c265cd1df74212225caccc yielded the frozen digest 14a3c4c574c5257685997b5eda3f7db0e7777089bb78f5505f0e8edb0e57412d. The checkout matched accepted SLOT_EXACT_BINDING_B2 96368d1848a38cdb750440e4e114b63304779f89 at 02cabd3298fcb4126f74511b5a11dc4dbdb1144fc8b667887afbc14cb2a722d5 [MEASURED].",
+    "The independent historical pins leg matched components/video-rea/contracts/ext/PINS.json at 6deabcc80b13c15c792858fb62c36a103bbf84d40691e32bc755785f12cd4d35 [MEASURED]. The readback compares producer fields with the accepted RF-K fixture values, including the K1-M-V01 Medicion seal and the night fixture plan.",
+    "Full G-ALL remains INCOMPLETE/3 on licensing-notice, documentation-ratio and ram-only-frames [MEASURED]. Complete NOTICE text, the documentation ratio threshold, RAM-frame evidence, declared REF and deps.lock are AUSENTE.",
+    "SCOPED_GATES_SUITE_B14 is AUSENTE by name in OVERNIGHT_STRATEGY_REA.md. BRIEF.md supplies the assignment under RF-K with RF-Q offline conformance. The fixes are scoped to REVIEW_TO_FIX.json and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md."
+  ],
+  "B15": {
+    "unit": "Q1_PARKED_ROUTES_AND_CASES_B15",
+    "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- env PYTHONPATH=components/video-rea python3 -B -m unittest factory.re_factory.gates.test_gates",
+    "files": [
+      "components/video-rea/factory/re_factory/gates/__main__.py",
+      "components/video-rea/factory/re_factory/gates/test_gates.py",
+      "components/video-rea/factory/re_factory/gates/UNIT_RESULT.json"
+    ],
+    "oracles": {
+      "tests": "50 tests passed in the prescribed systemd scope [MEASURED]. Before the fix-round verifier change, all 3 new regression methods failed across 6 fresh and retained checks [MEASURED]. Before the original B15 verifier change, all 9 original B15 regression methods failed across 38 fresh and retained checks [MEASURED].",
+      "scoped_receipt": "Fresh and retained re.g-all/v1 verification preserved scoped OK/0 and full G-ALL INCOMPLETE/3 [MEASURED]. The fresh projections.json and oracle-bank-q1.json matched the retained raw bytes [MEASURED].",
+      "parked_routes": "slot_host.adapters.rea.adapter_gate.OfflineKit supplied 23 ext.rea/ext.rea.* routes [MEASURED]. The verifier compares each complete router row with its OfflineKit row, including operation, and binds route_availability, route_installation, cli_shapes and json_contracts to the kit. It requires the complete mcp_tools table and descriptors for rea_slot_describe__rea, rea_slot_inspect and rea_slot_list, empty installation_refs and present null resolved_params for compare, record and replay.",
+      "case_evidence": "The verifier reconstructs the complete deterministic receipt for each case and polarity using the fixture digest, including attempt, episode.episode_id, slot.manifest_sha256 and shared_receipt_adapter.live_use_permitted=false. It checks the exact assertion set and compares each expected JSON pointer and value with row.observation. Both bank and case rows bind fixture_catalog_sha256 4a12d486f6d1bc40641be001316f471fa2de40ddfc0ba687282074e4ff3f96f0 [MEASURED]. The kit manifest digest is c6a58a913977b1d76e9c3000ee6e04a42c37b4928df5f2acf7ce7734308289f2 [MEASURED]."
+    },
+    "negatives": {
+      "B14-PROJECTION": "Omitting ext.rea.record from all 5 route tables, injecting rea_ext_rea__record, rea_conform_rea or rea_conform_rea__custody_negative, and setting or removing resolved_params['record'] each produced q1_live_path_not_parked, FAIL/5, in fresh and retained verification [MEASURED]. The retained bank and enclosing report and receipt were resealed with matching pins.",
+      "B14-Q1-CASE-EVIDENCE": "Swapping only the custody-and-wrong-binding/negative and event-and-presentation-time/negative receipts or independently changing a receipt identity or observation field produced q1_receipt_mismatch. Substituting an unrelated true assertion or changing or deleting an observed value produced q1_assertion_mismatch. Flipping live_use_permitted produced q1_live_path_not_parked. Changing the bank or row fixture_catalog_sha256 produced q1_case_binding_mismatch. Every resealed control produced FAIL/5 in fresh and retained verification [MEASURED].",
+      "B15-MCP-DISCOVERY": "Removing mcp_tools['rea_slot_describe__rea'] and independently changing its title from ext.rea to ext.rea.record each produced q1_live_path_not_parked, FAIL/5, in fresh and retained verification [MEASURED]. The retained projection, bank projection_sha256, report and receipt were resealed with matching pins.",
+      "B15-ROUTER-OPERATION": "Changing only the ext.rea router row operation from describe to record produced q1_live_path_not_parked, FAIL/5, in fresh and retained verification [MEASURED]. The retained projection, bank projection_sha256, report and receipt were resealed with matching pins."
+    },
+    "notes": [
+      "Worktree /tmp/rfn-Q1_PARKED_ROUTES_AND_CASES_B15 at d75d06dc6a9fa2e2db125ff14caa8e503bd83a14 includes SCOPED_GATES_SUITE_B14@2203bafcd [MEASURED]. The tracked B14 UNIT_RESULT.json was absent from the starting worktree and was restored from HEAD with B15 evidence nested under its existing root.",
+      "The B15 unit name is AUSENTE in OVERNIGHT_STRATEGY_REA.md. BRIEF.md supplies the specific assignment under RF-K and RF-Q. The governing architecture is /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+      "The accepted adapter files components/video-rea/slot_host/adapters/rea/projections.json and components/video-rea/slot_host/adapters/rea/offline-receipts.json match the retained G-ALL legs at SHA-256 4693ec068016c28a130d2bcac420c95c54859a0ebf686338a46eeffb3f721b30 and a8a41a4ef671ce981109e2da903e103cfc2295db66728b012268569a20cfe70f respectively [MEASURED].",
+      "This receipt is offline_fixture. Live execution remains LIVE_EXECUTION_PARKED. RF-Q's production Q2 admission receipt, applicable MAIN enrolment, Tools T03/T05/T06, production LocalOpenPolicy / rea.live_activation/v2, and live exact-operation, transport, provider, implementation, adapter, ConformanceReceipt, independent retained readback and host qualification evidence are AUSENTE.",
+      "The fix round ran in /tmp/rfn-Q1_PARKED_ROUTES_AND_CASES_B15-fix at 69cf284d3 [MEASURED]. The tracked UNIT_RESULT.json was absent from the starting worktree. The recorded B14 root and existing B15 evidence were recovered from HEAD before updating the B15 findings."
+    ]
+  }
+}

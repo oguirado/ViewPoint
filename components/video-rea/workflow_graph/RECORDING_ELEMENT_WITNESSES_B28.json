@@ -1,0 +1,44 @@
+{
+  "unit": "RECORDING_ELEMENT_WITNESSES_B28",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u RF_V_PUBLIC_EVIDENCE bash components/video-rea/workflow_graph/tests/run_scoped.sh",
+  "files": [
+    "components/video-rea/workflow_graph/tests/test_recording_element_witnesses.py",
+    "components/video-rea/workflow_graph/RECORDING_ELEMENT_WITNESSES_B28.json"
+  ],
+  "pins": {
+    "UNIT_RESULT.json": {
+      "sha256": "ebbde87408f5a88112b91739f6ff95061a54f4463b19887a47e5a1df47b8c81d"
+    },
+    "MP4_CARET_TIMELINE_B27.json": {
+      "sha256": "5ec2e437c045fd0ef76b5ebc73b4376a4eb70981a294cd88761b9d08ebddfe99",
+      "record_pointer": "/successor_receipts/CARET_RECEIPT_READBACK_B27",
+      "record_sha256": "180c2eaa01e379810991fbff43664c23a8f070ab51688785f764324d28eb2dd1"
+    },
+    "tests/test_recording_policy_pipeline.py": {
+      "sha256": "aacc4479aee805a918d1102ab127ec852a64fc76bdcfb4c2160f726c69589a48"
+    },
+    "tests/test_caret_receipt.py": {
+      "sha256": "09369e21b74d0ee881d6cbde58ecf5d2a566572c8cf953a191e1c84d01fb50d4"
+    }
+  },
+  "oracles": {
+    "scoped_suite": "PASS [MEASURED]. The required scope ran 173 tests in 129.195 s and reported OK.",
+    "ordered_private_elements": "PASS [MEASURED]. --elements reopened sample-0 through sample-4 from two generated private MP4 cuts in retained clock order, even with the manifest arguments reversed. An independent reader joined parent.tsv, kept.tsv, pixels.framehash and committed segment.json, then resolved both pointers in sealed gui/segmentation.json and matched bbox, kind, null text and the OCR reason. The response reported action=unknown, origin=recording, visibility=private and promotion=false.",
+    "ocr": "PASS [MEASURED]. The segmentation CLI received pinned English tessdata (eng.traineddata SHA-256 7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2). Both open_ocr and OCRProcess recorded zero calls. The sealed reports and all selected elements reported ocr_disabled_private_recording.",
+    "accepted_fixture_graph": "PASS [MEASURED]. The accepted loIntake fixture graph retained SHA-256 40e16d8a4c69e9bfaac7afe56712f7b76bf5f6fb1307960578c13dd4b22ed949 after --elements. The selector response reported origin=fixture, visibility=private, promotion=false and action=unknown.",
+    "predecessor_pins": "PASS [MEASURED]. All four preserved files reopened at their pinned SHA-256. The supplied B27 pin verified the canonical record at /successor_receipts/CARET_RECEIPT_READBACK_B27. The full B27 file digest also verified."
+  },
+  "negatives": {
+    "receipt_absent": "PASS [MEASURED]. The scoped baseline ran 173 tests. The 168 inherited tests passed and all five B28 tests errored on the absent RECORDING_ELEMENT_WITNESSES_B28.json.",
+    "equal_pixel_pointer_substitution": "PASS [MEASURED]. Substituting both sample-1 pointers with sample-0 pointers in a saved response failed at occurrences/sample-1/inventory/pointer. After restoring the frame pointer alone, the independent reader failed at occurrences/sample-1/elements/0/pointer.",
+    "saved_graph_witness": "PASS [MEASURED]. Replacing the sample-1 witness in workflow_graph.json triggered 'workflow graph disagrees with replay', returned empty stdout and preserved the changed file bytes.",
+    "live": "PASS [MEASURED]. --elements --live exited 3 with LIVE_EXECUTION_PARKED, returned empty stdout and created no output."
+  },
+  "notes": [
+    "The B28 row is AUSENTE — no inventar in OVERNIGHT_STRATEGY_REA.md. BRIEF.md supplied the unit criteria.",
+    "Reviewed Stream V in /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and the overriding /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+    "UNIT_RESULT.json was restored byte-for-byte from HEAD. The B28 result is stored in RECORDING_ELEMENT_WITNESSES_B28.json.",
+    "The existing selector in __main__.py and the inherited MP4RecordingPipeline passed without code changes. Pin paths are relative to components/video-rea/workflow_graph.",
+    "Live admission and independent review receipts are AUSENTE — no inventar. Verification is offline and fixture-only."
+  ]
+}

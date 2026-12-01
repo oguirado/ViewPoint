@@ -1,0 +1,33 @@
+{
+  "unit": "RV_CONTACT_READS_BRA",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 timeout 60s env PYTHONPATH=components/video-rea python3 -B -m unittest review.contact_reads.test_detector",
+  "files": [
+    "components/video-rea/review/contact_reads/detector.py",
+    "components/video-rea/review/contact_reads/test_detector.py",
+    "components/video-rea/review/contact_reads/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "declared_contact": "PASS [MEASURED]. The touching regions have a 1.0 px edge gap [MEASURED] against the 1.5 px threshold [TARGET]. The fixture cites both declared frames and their crop-local boxes, with 11.0 px of scene-relative cap travel and a 0.028571 px displacement residual [MEASURED].",
+    "camera_compensation": "PASS [MEASURED]. Under a camera pan, 48.0 px of apparent displacement yields 11.428571 px of scene-relative cap travel [MEASURED]. Raising min_travel_px to 12.0 px [TARGET] makes the same observation fail.",
+    "parameters_and_wire_contract": "PASS [MEASURED]. The detector echoes gap_px, displacement_tolerance_px and min_travel_px at the caller's precision. review.media.validate.check_result accepts the pass, fail and unknown rows. An unknown row aggregates to incomplete in rea.review.result.v0.",
+    "accepted_oracle_parity": "Baseline PASS [CITED]. The prior UNIT_RESULT.json at b89db75b98 records agreement with RV_CONTACT_MASK_DISTANCE_BRC on verdict and gap across 5 shared fixture cases and 62 passing tests in the accepted oracle's suite [CITED].",
+    "determinism": "PASS [MEASURED]. Rebuilding the positive result from the same frames in reverse order produces byte-identical JSON.",
+    "FRAME_BUFFER_REUSE": "PASS [MEASURED]. A list, a plain iterator and a generator that overwrites one RGB buffer produced identical full result rows with legacy and pixel parameters. The detector snapshots each declared raster as it is yielded."
+  },
+  "negatives": {
+    "retracted_or_late_contact": "FAIL as expected [MEASURED]. With cap motion fixed, retracting the hand produces a 13.0 px gap [MEASURED]. Touch in the next frame leaves the declared-contact verdict at fail.",
+    "camera_only_motion": "FAIL as expected [MEASURED]. With camera compensation available, a stationary cap under a pan reports 0.428571 px of scene-relative travel [MEASURED] against the 1.0 px fixture floor [TARGET]. This control fails even when nearby moving facts fit the displacement tolerance.",
+    "UNOBSERVABLE_CAMERA_PROJECTION": "UNKNOWN as expected [MEASURED]. Both endpoint projections are in_frame in their own views. Frame 203's play_cap_position_m projects outside_crop through frame 215's shot camera [MEASURED]. The required observation is unavailable, so the result cites the contact-frame roi_px and retains the 13.0 px hand_cap_gap_px [MEASURED] against the 1.5 px threshold [TARGET].",
+    "missing_or_hidden_inputs": "UNKNOWN as expected [MEASURED]. A missing endpoint, an unobservable endpoint projection, a hidden hand or a matte request cites an ROI on a supplied declared raster. A decoy evidence frame fails validation with evidence_frame_outside_range. With no supplied declared raster the detector raises ValueError.",
+    "invalid_thresholds_or_missing_metrics": "REFUSED [MEASURED]. Invalid min_travel_px and conflicting synonymous thresholds raise ValueError. Removing required pass evidence raises RuntimeError naming the missing metric.",
+    "live_requests": "REFUSED [MEASURED]. Params carrying live selectors raise Refused with LIVE_EXECUTION_PARKED before reading fixture inputs. Requests for live seats return the same literal.",
+    "regression_controls": "PASS [MEASURED]. Both new tests failed against the unchanged detector at b89db75b98, then passed with the fixes. test_reused_frame_buffer_matches_list reproduced fail for the reusable-buffer generator while the list passed. test_camera_only_projection_outside_crop_is_unknown_even_with_gap reproduced fail where the contract requires unknown."
+  },
+  "notes": [
+    "The scoped suite passed all 57 tests [MEASURED] in /tmp/rfn-RV_CONTACT_READS_BRA-fix at detached baseline b89db75b98 with the fix-round changes.",
+    "BRIEF.md supplies the unit contract. The unit row is AUSENTE in OVERNIGHT_STRATEGY_REA.md. REVIEW_TO_FIX.json identifies FRAME_BUFFER_REUSE and UNOBSERVABLE_CAMERA_PROJECTION as blocking.",
+    "components/video-rea/review/kinds/contact_reads.py dispatches to BRA, which reuses the accepted pixel distance and calibrated projection helpers from components/video-rea/review/contact_pixels/contact_reads.py.",
+    "min_travel_px measures observed scene-relative travel in pixels. Legacy min_travel_m measures declared world-space travel in metres. Callers supplying both floors must satisfy both.",
+    "Hand and cap mattes, live admission and independent review of the new candidate are AUSENTE."
+  ]
+}

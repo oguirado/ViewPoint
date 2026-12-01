@@ -1,0 +1,58 @@
+{
+  "unit": "RV_EYE_RAY_PIXEL_DISAGREEMENT_BRB",
+  "tests_cmd": "TMPDIR=\"$PWD/components/video-rea/review/gaze\" systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 timeout 60s env PYTHONPATH=components/video-rea python3 -B -m unittest review.gaze.test_gaze",
+  "files": [
+    "components/video-rea/review/gaze/gaze_on_target.py",
+    "components/video-rea/review/gaze/test_gaze.py",
+    "components/video-rea/review/gaze/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "aligned_geometry_and_marks": "PASS [MEASURED]. The aligned fixture returns pass with a 0.381000 m forward hit and 0.000000 px reticle-to-target offset.",
+    "actual_adapter_surface": "PASS [MEASURED]. review.inputs.adapter.load_inputs supplies the recorded view. The projection tuple is ((256.0, 242.0), 0.393, 'in_frame') and the ray pair is ((0.09, 0.007, 1.2), (0.0, 1.0, 0.0)).",
+    "extent_is_the_named_targets": "PASS [MEASURED]. With the same centre, radii of 0.012 m and 0.050 m give first hits at 0.381 m and 0.343 m.",
+    "inside_extent_hit": "PASS [MEASURED]. The containing extents report forward hits at 0.000000 m.",
+    "nodal_offset": "PASS [MEASURED]. The fixture ray origin includes the mount's 0.007 m nodal offset [TARGET, CTX_RV_inputs3d.md:205-218].",
+    "aim_error_recomputed": "PASS [MEASURED]. The evaluator reports 0.000000 deg when eyes.Right.aim_error_deg is set to 93.255 deg.",
+    "contract_keys": "PASS [MEASURED]. The test parses REA_REVIEW_CONTRACT.md:15-24 and compares the emitted result, evidence and facts_crosscheck keys and verdicts with the contract.",
+    "iso_three_pixel_clauses": "PASS [MEASURED]. Each of pixel agreement, target registration and reticle registration can independently cause failure.",
+    "tolerance_echo": "PASS [MEASURED]. Supplied tolerances appear in the evidence and crosschecks. Changing tolerance_px across the measured residual changes the verdict on the same displaced frame.",
+    "confidence_scale": "PASS [MEASURED]. The confidence assertions cover the passing margin and decisive failure.",
+    "eye_side_selection": "PASS [MEASURED]. The left eye selects eye_left and its own witnesses. The right-eye fixture exercises eye_right.",
+    "frames_conjunction": "PASS [MEASURED]. Two aligned frames pass. A displaced frame causes failure in either order and is reported under its own frame number.",
+    "unknown_cites_the_region": "PASS [MEASURED]. Unknown observations carry ROI evidence. Before any frame is available, the unit uses its no-frame sentinel.",
+    "live_gate_refused": "PASS [MEASURED]. evaluate returns unknown with LIVE_EXECUTION_PARKED for capsule_capture and for full requests, before consuming a frame. The aligned eye_pov_pixels_and_facts / quick control passes."
+  },
+  "negatives": {
+    "reused_rgb_buffer": "PASS [MEASURED]. Separate arrays and a reused RGB buffer both return fail with per-frame offsets [4.0, 0.0] px and reticles [(260.0, 242.0), (256.0, 242.0)].",
+    "moved_reticle_only": "FAIL [MEASURED]. The 4.000000 px residual exceeds 2.0 px. The reason names the observed reticle (260.000000, 242.000000) and target (256.000000, 242.000000). The ray still hits at 0.381000 m with 0.000000 deg aim error.",
+    "decoy_on_axis": "FAIL [MEASURED] for play_cap on a frame where the decoy passes at 0.373000 m. play_cap reports the -1.0 m no-hit sentinel and 0.041811 m miss distance. Its aim and pixel measurements are within the supplied 8.0 deg and 60.0 px, isolating the extent miss.",
+    "decoy_with_reticle_on_the_axis": "FAIL [MEASURED]. Tight pixel tolerance also rejects the on-axis reticle and off-axis target.",
+    "generous_extent_still_fails_the_aim": "FAIL [MEASURED]. The enlarged extent yields a forward hit. The aim clause independently rejects the frame.",
+    "aim_within_tolerance_but_missed": "FAIL [MEASURED]. The hit control has aim within tolerance and misses the extent.",
+    "stale_pose": "UNKNOWN [MEASURED]. The same 3.000000 deg pose mismatch is refused at both 1.0 deg and 8.0 deg aim tolerance, with radius and pixel tolerance fixed.",
+    "missing_tolerances": "UNKNOWN [MEASURED]. Omitted and null tolerance_px and angle_deg each name the absent input and emit no facts_crosscheck.",
+    "nodal_offset_dropped": "UNKNOWN [MEASURED]. The missing nodal offset is reported as an origin mismatch.",
+    "attribute_style_projection": "UNKNOWN [MEASURED]. The evaluator requires the adapter's projection tuple.",
+    "gate_mismatch": "UNKNOWN [MEASURED]. A raster extent inconsistent with the recorded view fails binding.",
+    "target_outside_the_eye_gate": "UNKNOWN [MEASURED]. The named extent projects outside the eye gate.",
+    "missing_extent": "UNKNOWN [MEASURED]. An absent named extent cannot support a forward hit.",
+    "unresolved_eye_view": "UNKNOWN [MEASURED]. The selected eye has no usable recorded view.",
+    "missing_eye_facts": "UNKNOWN [MEASURED]. The selected eye has no calibration facts.",
+    "ambiguous_and_absent_marks": "UNKNOWN [MEASURED]. Ambiguous or absent tags withhold a verdict.",
+    "undecidable_frame": "UNKNOWN [MEASURED]. An undecidable frame prevents an aggregate pass.",
+    "malformed_protocol": "REFUSED [MEASURED]. Invalid parameters, including explicit invalid seats, and malformed frame, facts and view inputs raise ValueError on the applicable request path.",
+    "mutation_sweep": "PASS [MEASURED]. All 14 existing mutation cases change the outcome checked by their controls, including the calibration control with wide aim tolerance.",
+    "new_test_fails_without_the_fix": "PASS [MEASURED]. Before the evaluator edit, the 3 targeted regression tests produced 11 failing subtests for stale pose, live requests and missing tolerances."
+  },
+  "notes": [
+    "Scoped suite OK. The receipt command ran 36 tests in 0.759 s [MEASURED]. TMPDIR points to the assigned gaze directory inside /tmp/rfn-RV_EYE_RAY_PIXEL_DISAGREEMENT_BRB-fix.",
+    "REVIEW_TO_FIX.json returned revise for 59df814191 [CITED]. Its gaze files and input adapter match detached HEAD 506967639b [MEASURED]. B1, B2, B3 and N1 are addressed in the worktree. Independent acceptance is AUSENTE.",
+    "B1 uses the mount's axial agreement in CTX_RV_inputs3d.md:218 and the per-component POSE_TOL in components/video-rea/review/inputs/adapter.py:88-89,466-467. Converting the maximum unit-vector chord sqrt(3) * POSE_TOL to an angle gives 0.000992392 deg [MEASURED]. A separate fixture probe accepted 0.0005 deg and refused 0.002 deg [MEASURED].",
+    "B2 returns a pre-observation unknown with the unit's no-frame sentinel. The caller assembles the top-level refusals record and publishable evidence required by REA_REVIEW_CONTRACT.md:22-24. Live admission is AUSENTE.",
+    "B3 requires both stated tolerances. The same fallback that supplied tolerance_px also supplied angle_deg, which is caller-defined per CTX_RV_fixtures.md:118,141-142.",
+    "N1 cites RV_GAZE_ON_TARGET_BRA at 9b482d6dc6 OPEN [CITED]. components/video-rea/review/gaze_on_target/detector.py:605-617 returns 0.0 for a hit from inside the extent, and detector.py:313 treats that value as a miss [CITED]. RV_GAZE_ON_TARGET_BRA-pre/PRE_REVIEW.txt:20 discusses the facts adapter.",
+    "The unit row is AUSENTE in OVERNIGHT_STRATEGY_REA.md. BRIEF.md and REVIEW_TO_FIX.json supplied the unit criteria, checked against REA_REVIEW_CONTRACT.md:15-24, CTX_RV_inputs3d.md:195-224,284-286, CTX_RV_fixtures.md:115-118,139-142 and RE_FACTORY_ARCHITECTURE_v5.md as amended by ARCH_V5_PATCH.md.",
+    "The read-only route check raised ValueError for the undeclared components/vision-sdk/viewpoint_vision/schemas/native_matrix/__init__.py [MEASURED]. ROUTE_OK is AUSENTE.",
+    "This receipt covers owned offline fixtures. Live capture, capsule, provider, network and model gates are AUSENTE."
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "unit": "U01_PRIMARY_VECTORS_BSB",
+  "files": [
+    "components/vision-sdk/viewpoint_vision/wire/outcomes/__init__.py",
+    "components/video-rea/factory/re_factory/vision_sdk_units/U01/outcomes/fixtures/primary_outcomes.json",
+    "components/video-rea/factory/re_factory/vision_sdk_units/U01/outcomes/tests/test_outcomes.py",
+    "components/video-rea/factory/re_factory/vision_sdk_units/U01/outcomes/tests/run_scoped.sh",
+    "components/video-rea/factory/re_factory/vision_sdk_units/U01/outcomes/UNIT_RESULT.json"
+  ],
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- bash components/video-rea/factory/re_factory/vision_sdk_units/U01/outcomes/tests/run_scoped.sh",
+  "oracles": {
+    "scoped_run": {
+      "evidence": "[MEASURED]",
+      "status": "PASS",
+      "rc": 0,
+      "tests": 109,
+      "scope": "run-r391476d1e90d4fb4a25dc25d6d3d56fd.scope",
+      "invocation_id": "4a7f7ea7bc9d4e8695545c7bd8d15048",
+      "memory_high_bytes": 6442450944,
+      "memory_max_bytes": 8589934592,
+      "memory_swap_max_bytes": 0
+    },
+    "primary_vectors": {
+      "evidence": "[MEASURED]",
+      "fields": [
+        "code",
+        "status",
+        "rc",
+        "literal",
+        "upstream_rc"
+      ],
+      "rows": {
+        "V01": ["REQUEST_INVALID", "usage", 2, "unsupported envelope verb: simulate", null],
+        "V02": ["INPUT_INVALID", "invalid", 3, "questions must be a non-empty array", null],
+        "V03": ["PIN_MISMATCH", "invalid", 3, "declared digest does not match the opened bytes", null],
+        "V04": ["UNSUPPORTED_CAPABILITY", "refused", 5, "required operation absent: ui.act", null],
+        "V05": ["POLICY_DENIED", "refused", 5, "operator_display_attach", null],
+        "V06": ["STALE_OBSERVATION", "refused", 5, "superseded observation frame 12", null],
+        "V07": ["POOL_TIMEOUT", "incomplete", 3, "shared FIFO lease wait expired", 3],
+        "V08": ["EVIDENCE_MISSING", "incomplete", 3, "retained witness expired before reopen", null],
+        "V09": ["UNCERTAIN_OUTCOME", "refused", 5, "delivery acknowledgement lost after send", null],
+        "V10": ["INTERNAL_ERROR", "error", 3, "provider exited while reading frames", 70],
+        "V11": [null, "ok", 0, null, null],
+        "V12": [null, "fail", 1, null, null],
+        "V13": [null, "pending", 75, null, null]
+      }
+    },
+    "reviewer_wire_check": {
+      "evidence": "[MEASURED]",
+      "commit": "1ae679b1452b9af3d6fe8249f988eba7291b5cbd",
+      "checker": "components/vision-sdk/viewpoint_vision/schemas/wire/wire_checks.py",
+      "schema": "components/vision-sdk/viewpoint_vision/schemas/wire/wire.schema.json",
+      "operations": "components/vision-sdk/viewpoint_vision/schemas/wire/operations.json",
+      "jsonschema": "4.10.3",
+      "scope": "run-r250c54eebfe94eb991aafdb982c7bb55.scope",
+      "invocation_id": "001da91a87be43ee88c7a894c12d3dfc",
+      "rc": 0,
+      "accepted": 27,
+      "rejected": 14,
+      "fixture_ids": "V01–V13, O01–O05, R01–R07"
+    },
+    "diagnostics": {
+      "actuator_reason": "actuator_unqualified",
+      "sensitive_literal": "diagnostic withheld",
+      "fixture_literal_labels": "fixture"
+    },
+    "candidate_digests": {
+      "evidence": "[MEASURED]",
+      "algorithm": "sha256",
+      "__init__.py": "c0e1c02453dd01ce48fbf08056dd0501ffa8928e6bba32d4d3dae74abecf50f6",
+      "primary_outcomes.json": "6a96afe9bb1378d94f9db3bc76b82468850ec0004e5365ae5939d248fd49d90e",
+      "test_outcomes.py": "512f9fd955fce3351c7438101bcf49fbaf715ac821dad62ced26d9d0e774b5fc",
+      "run_scoped.sh": "cd767527de12e220cc567f083b91025fc3f21834ea61dc5e0d4cfa2e31af36b6"
+    }
+  },
+  "negatives": {
+    "baseline": {
+      "evidence": "[MEASURED]",
+      "worktree_head": "de575e4a0d",
+      "scope": "run-r173fb4528c5147129416ac8f3f1e6ebf.scope",
+      "invocation_id": "aaeeed3cdfe946e4a910bf518ea60fd1",
+      "rc": 1,
+      "failed_new_tests": 7,
+      "failures": 9,
+      "errors": 2
+    },
+    "U01-EXPIRED-WAIT": "V13 retains null/pending/75 while active. Expired and timed-out waits return POOL_TIMEOUT/incomplete/3 with null data and no pending job [MEASURED].",
+    "U01-PENDING-STATUS-WIRE": "Pending verify carries vp.vision.queued/v1. Pending status carries null data and rechecks job retention, output root and original request digest before emission. Missing op and invalid data shapes are rejected [MEASURED].",
+    "U01-UNWITNESSED-LEG": "O03 preserves null/fail/1 with the witnessed POOL_TIMEOUT diagnostic. The same declared blocker with a held lease returns invalid_folded [MEASURED].",
+    "U01-VERIFY-RESULT-BOUNDARY": "V11 preserves null/ok/0. A null result.binding returns illegal_pairing at selection, emission and decode [MEASURED].",
+    "U01-REFUSAL-WITH-DATA": "V02 emits INPUT_INVALID/invalid/3 with null data. Non-null data returns reply_override at emission and illegal_pairing at decode [MEASURED].",
+    "pool_timeout_evidence_missing_swap": {
+      "evidence": "[MEASURED]",
+      "vectors": [
+        "V07",
+        "V08"
+      ],
+      "changed_fields": [
+        "code"
+      ],
+      "status": "incomplete",
+      "rc": 3
+    },
+    "closed_boundaries": [
+      "Unknown codes",
+      "Illegal code/status/rc pairings",
+      "Unnegotiated or misplaced extensions"
+    ],
+    "live_path": {
+      "status": "AUSENTE — no inventar",
+      "refusal": "LivePathRefused",
+      "evidence": "[MEASURED]"
+    }
+  },
+  "notes": [
+    "REVIEW_TO_FIX.json governed the fixes. Its U01-RECEIPT-PROVENANCE item refers to UNIT_RESULT.json at 1ae679b1452b9af3d6fe8249f988eba7291b5cbd, scope run-r2496746259c64ce6b75c687f3f56169a.scope and invocation b1ca0284e66c4e14a02a6015b7dc942b [CITED].",
+    "The U01 row in UNITS_VISION_SDK.md supplies unit acceptance. OVERNIGHT_STRATEGY_REA.md supplies campaign scope.",
+    "The scoped wrapper was reused byte-for-byte. The suite exercised the candidate SDK in isolation. The separate wire check loaded the reviewed checker and its schema and operations from Git blobs.",
+    "Independent review of this fix is AUSENTE — no inventar."
+  ]
+}

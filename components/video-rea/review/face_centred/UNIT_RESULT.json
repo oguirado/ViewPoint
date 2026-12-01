@@ -1,0 +1,49 @@
+{
+  "unit": "RV_FACE_CENTRED_BRA",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 timeout 60s env PYTHONPATH=components/video-rea python3 -B -m unittest review.face_centred.test_detector",
+  "files": [
+    "components/video-rea/review/face_centred/detector.py",
+    "components/video-rea/review/face_centred/test_detector.py",
+    "components/video-rea/review/face_centred/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "B1_B2_B3_rotated_aligned_rig": "The rotated rp4.sn-view-u1b.frame/v1 rig passes with crop-local visor and lens centroids and matching projections. PASS [MEASURED]",
+    "axis_aligned_and_translated": "The full-raster and translated rigs pass. PASS [MEASURED]",
+    "B5_thresholds": "sagittal_mm defaults to 5.0 mm [TARGET], forward_deg to 3.0 degrees [CITED, view-u1b/face_axis.py:13] and tolerance_px to 4.0 px [CITED, view-u1b/media.py:430]. Caller limits appear in the evidence and govern verdicts. PASS [MEASURED]",
+    "B6_result_contract": "The result echoes fixture.visor_alignment and carries the exact result, evidence and facts_crosscheck keys. PASS [MEASURED]",
+    "B-POSE-SETTINGS": "geometry.limits supplies the complete pose defaults. A caller-selected lateral_bones pair and a caller-supplied pose_basis_deg each allow the corresponding fixture to pass. PASS [MEASURED]",
+    "B-EYE-MASK-FLOOR": "Connected masks at 100 px [CITED, view-u1b/media.py:430] qualify for both eye roles and yield aligned centroids in the crop. PASS [MEASURED]"
+  },
+  "negatives": {
+    "B1_missing_pose_or_landmarks": "Missing rest data, absent world_from_bone, conflicting head forward and missing landmarks return unknown. PASS [MEASURED]",
+    "B2_non_in_frame": "The behind, clipped_depth and outside_crop projection statuses return unknown with the inspected ROI. An otherwise usable pixel cannot override a non-in_frame status. PASS [MEASURED]",
+    "B2_pixel_shift_only": "A visor pixel shift alone fails reprojection while both sagittal residuals stay zero. PASS [MEASURED]",
+    "B3_mask_extent": "Wrong-sized and three-dimensional masks return unknown with the inspected raster ROI. PASS [MEASURED]",
+    "B4_off_plane_and_ambiguous": "A missing or split mask returns unknown with its inspected ROI and empty facts_crosscheck, even with an off-plane visor. PASS [MEASURED]",
+    "geometry_despite_pixel_agreement": "Moving the visor and its facts together fails sagittal geometry with perfect reprojection. An off-plane lens midpoint and a tilted visor also fail geometry. PASS [MEASURED]",
+    "B5_full_precision_limits": "Values immediately below and above the sagittal, forward and reprojection limits distinguish pass from fail. PASS [MEASURED]",
+    "B7_one_breaching_frame_fails_the_set": "A set containing a valid frame and a breaching frame fails and retains each frame's evidence. PASS [MEASURED]",
+    "B-POSE-SETTINGS": "A missing caller-selected bone and a stricter caller-supplied pose limit return unknown. The pose limit appears as the evidence threshold. PASS [MEASURED]",
+    "B-LIVE-SESSION": "The shared geometry.require_fixture raises the exported Refused with LIVE_EXECUTION_PARKED on session before the frame probe is accessed. REFUSED [MEASURED]",
+    "B-EYE-MASK-FLOOR": "Both eye roles return unknown with a measured mask area of 99 px [MEASURED], threshold of 100 px [CITED, view-u1b/media.py:430], the half-open crop-local support ROI and empty facts_crosscheck. PASS [MEASURED]",
+    "regression_controls": "All four new tests fail against the earlier detector when only rest_skew_deg is supplied in memory. The tests also detect moving frame access ahead of the guard and making the eye-mask floor exclusive. PASS [MEASURED]"
+  },
+  "notes": [
+    "The scoped command passed 29 tests [MEASURED] in /tmp/rfn-RV_FACE_CENTRED_BRA-fix. The SHA-256 pins identify the tested worktree overlay on the detached integration revision.",
+    "The RV_FACE_CENTRED_BRA row is AUSENTE in OVERNIGHT_STRATEGY_REA.md. The matching RV_FACE_CENTRED_BRA and RV_FACTS_VIEW_BRA contracts were verified in /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/factory1128/batchRV2RA/PLAN.md.",
+    "The visor uses a 24 px floor [MEASURED]. The default pose-basis limit is 0.5 degrees [MEASURED].",
+    "Live gates are AUSENTE. This receipt covers offline fixtures."
+  ],
+  "fix_round": {
+    "review": "REVIEW_TO_FIX.json",
+    "blocking_resolved": ["B-POSE-SETTINGS", "B-LIVE-SESSION", "B-EYE-MASK-FLOOR"],
+    "integration_revision": "506967639b1960cafead552ed357e45b99b72e54",
+    "sha256": {
+      "components/video-rea/review/face_centred/detector.py": "2021d7a5d6f58917b3a83a4b60d2ba233919e9468503fc5de3fab3f84fec0d6d",
+      "components/video-rea/review/face_centred/test_detector.py": "7c1b8d80336e79fb2daaf32fed305198e9d10e554a8ff637503abb887072f9d1",
+      "components/video-rea/review/face_centred/__init__.py": "aa4329cf7f85b62b8d80d52729144a63cdc6c57c0b6c5587b7e84894f8dc7942",
+      "components/video-rea/review/pose_residuals/geometry.py": "5bd7e808b89f3e64784e3a6e2cfb99ee4c0164e2e92b39a7024a9a24b969dffc",
+      "components/video-rea/review/inputs/adapter.py": "46eda60e76570ce10fd1e312e701528d25f7c4824ce728a156a12aa01d658966"
+    }
+  }
+}

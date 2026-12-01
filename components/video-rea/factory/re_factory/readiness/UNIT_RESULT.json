@@ -1,0 +1,840 @@
+{
+  "unit": "READINESS_SELECTOR_ENV_B9",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u RF_V_PUBLIC_EVIDENCE python3 -B -m unittest discover -s components/video-rea/factory/re_factory/readiness -p test_inventory.py -v",
+  "files": [
+    "components/video-rea/factory/re_factory/readiness/test_inventory.py",
+    "components/video-rea/factory/re_factory/readiness/inventory.py",
+    "components/video-rea/factory/re_factory/readiness/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "tests": {
+      "status": "PASS",
+      "evidence": "[MEASURED]",
+      "tests_passed": 39,
+      "exit_code": 0,
+      "scope_unit": "run-r458346a851f64b85b119213b95bc1d46.scope",
+      "invocation_id": "694526d7afe1414ea97ec81b8fda090f"
+    },
+    "selector_receipt_audit": {
+      "status": "PASS",
+      "evidence": "[MEASURED]",
+      "revision": "1545d96a5",
+      "receipts_checked": 24,
+      "scope_unit": "run-r9e5fcd0e912d4d4b939c5937a9faa73b.scope",
+      "invocation_id": "485a5ddb25004e88b7c0639780ab71e2",
+      "entries": {
+        "branch:binary": {
+          "source": "components/video-rea/binary/UNIT_RESULT.json@1545d96a5",
+          "unit": "LV_ELECTRON_STATIC",
+          "setup": [
+            "user and offline network namespaces",
+            "PYTHONPATH"
+          ]
+        },
+        "branch:binary/recognize": {
+          "source": "components/video-rea/binary/recognize/UNIT_RESULT.json@1545d96a5",
+          "unit": "B1U",
+          "setup": [
+            "unset REA_CHECK_STAGED",
+            "PYTHONPATH",
+            "REA_EXTENSION_SHA256"
+          ]
+        },
+        "branch:demo/owned_workflow": {
+          "source": "components/video-rea/demo/owned_workflow/UNIT_RESULT.json@1545d96a5",
+          "unit": "OWNED_WORKFLOW",
+          "setup": [
+            "scoped script entry point"
+          ]
+        },
+        "branch:factory/re_factory/capsule": {
+          "source": "components/video-rea/factory/re_factory/capsule/UNIT_RESULT.json@1545d96a5",
+          "unit": "CKPT",
+          "setup": [
+            "CPU, task and runtime scope limits",
+            "PYTHONPATH"
+          ]
+        },
+        "branch:factory/re_factory/codefacts": {
+          "source": "components/video-rea/factory/re_factory/codefacts/UNIT_RESULT.json@1545d96a5",
+          "unit": "B3U_Q1_OWNER_READBACK_B5",
+          "setup": [
+            "unset RF_V_PUBLIC_EVIDENCE",
+            "offline runner entry point"
+          ]
+        },
+        "branch:factory/re_factory/exchange_candidate": {
+          "source": "components/video-rea/factory/re_factory/exchange_candidate/UNIT_RESULT.json@1545d96a5",
+          "unit": "X1",
+          "setup": [
+            "PYTHONPATH",
+            "REA_RETENTION_SRC",
+            "TMPDIR"
+          ]
+        },
+        "branch:factory/re_factory/gates": {
+          "source": "components/video-rea/factory/re_factory/gates/UNIT_RESULT.json@1545d96a5",
+          "unit": "Q1_BANK_CASE_IDENTITY_K3",
+          "setup": [
+            "PYTHONPATH"
+          ]
+        },
+        "branch:factory/re_factory/integration_readiness": {
+          "source": "components/video-rea/factory/re_factory/integration_readiness/UNIT_RESULT.json@1545d96a5",
+          "unit": "SLOT_FOREIGN_TREE_CREDIT_B6",
+          "setup": [
+            "unset RF_V_PUBLIC_EVIDENCE"
+          ]
+        },
+        "branch:factory/re_factory/live_observe": {
+          "source": "components/video-rea/factory/re_factory/live_observe/UNIT_RESULT.json@1545d96a5",
+          "unit": "LV_WORKFLOW_JOIN",
+          "setup": [
+            "scoped script entry point"
+          ]
+        },
+        "branch:factory/re_factory/live_observe/fixture_build": {
+          "source": "components/video-rea/factory/re_factory/live_observe/fixture_build/UNIT_RESULT.json@1545d96a5",
+          "unit": "RFR_FIXTURE_BUILD",
+          "setup": [
+            "scoped script entry point"
+          ]
+        },
+        "branch:factory/re_factory/live_observe/fixture_spec": {
+          "source": "components/video-rea/factory/re_factory/live_observe/fixture_spec/UNIT_RESULT.json@1545d96a5",
+          "unit": "RFJ_FIXTURE_SPEC",
+          "setup": [
+            "scoped script entry point"
+          ]
+        },
+        "branch:factory/re_factory/measure_contract": {
+          "source": "components/video-rea/factory/re_factory/measure_contract/UNIT_RESULT.json@1545d96a5",
+          "unit": "CALIBRATION_FACTORY_BINDING_K2",
+          "setup": [
+            "PYTHONPATH with Medicion and asset factory",
+            "MEDICION_OPT1R"
+          ]
+        },
+        "branch:factory/re_factory/measure_pilot": {
+          "source": "components/video-rea/factory/re_factory/measure_pilot/UNIT_RESULT.json@1545d96a5",
+          "unit": "FIX_SEAL_IDENTITY",
+          "setup": [
+            "unset DISPLAY",
+            "TMPDIR",
+            "REA_RETENTION_SRC",
+            "PYTHONPATH with Medicion"
+          ]
+        },
+        "branch:factory/re_factory/measure_pilot2": {
+          "source": "components/video-rea/factory/re_factory/measure_pilot2/UNIT_RESULT.json@1545d96a5",
+          "unit": "MCAP2",
+          "setup": [
+            "CPU, task and runtime scope limits",
+            "unset DISPLAY",
+            "REA_RETENTION_SRC",
+            "PYTHONPATH with Medicion"
+          ]
+        },
+        "branch:factory/re_factory/trials": {
+          "source": "components/video-rea/factory/re_factory/trials/UNIT_RESULT.json@1545d96a5",
+          "unit": "TRIAL_REPLAY_PREFIX_K3",
+          "setup": [
+            "unset DISPLAY",
+            "PYTHONPATH with Medicion",
+            "RF_V_PUBLIC_EVIDENCE"
+          ]
+        },
+        "branch:game": {
+          "source": "components/video-rea/game/UNIT_RESULT.json@1545d96a5",
+          "unit": "D4_INDEX_AND_ORACLE_VERDICTS",
+          "setup": [
+            "PYTHONPATH with scene tests",
+            "RF_V_PUBLIC_EVIDENCE"
+          ]
+        },
+        "branch:game/replay": {
+          "source": "components/video-rea/game/replay/UNIT_RESULT.json@1545d96a5",
+          "unit": "REPLAY_EARLIEST_VERIFIED_PREFIX_K2",
+          "setup": [
+            "PYTHONPATH with scene tests",
+            "RF_V_PUBLIC_EVIDENCE"
+          ]
+        },
+        "branch:game/track": {
+          "source": "components/video-rea/game/track/UNIT_RESULT.json@1545d96a5",
+          "unit": "V1_ATLAS_WITNESS_COVERAGE",
+          "setup": [
+            "PYTHONPATH",
+            "RF_V_PUBLIC_EVIDENCE",
+            "TMPDIR"
+          ]
+        },
+        "branch:slot_host/adapters/craft-anything": {
+          "source": "components/video-rea/slot_host/adapters/craft-anything/UNIT_RESULT.json@1545d96a5",
+          "unit": "B2U_EQUAL_CONTENT_EXPORT",
+          "setup": [
+            "PYTHONPATH"
+          ]
+        },
+        "branch:slot_host/adapters/rea": {
+          "source": "components/video-rea/slot_host/adapters/rea/UNIT_RESULT.json@1545d96a5",
+          "unit": "Q1_STRICT_PORTABLE_MATRIX_READBACK",
+          "setup": [
+            "bwrap mount, working directory and offline network flags",
+            "TMPDIR",
+            "PYTHONPATH"
+          ]
+        },
+        "branch:source": {
+          "source": "components/video-rea/source/UNIT_RESULT.json@1545d96a5",
+          "unit": "PRIVATE_CLIP_PREFLIGHT_B4",
+          "setup": [
+            "scoped script entry point"
+          ]
+        },
+        "branch:tests": {
+          "source": "components/video-rea/tests/UNIT_RESULT.json@1545d96a5",
+          "unit": "W5_HISTORICAL_PARITY",
+          "setup": [
+            "unset DISPLAY",
+            "PYTHONDONTWRITEBYTECODE"
+          ]
+        },
+        "branch:video_rea/expose": {
+          "source": "components/video-rea/video_rea/expose/UNIT_RESULT.json@1545d96a5",
+          "unit": "EXPOSE_OBSERVER_RUNNER",
+          "setup": [
+            "scoped script entry point"
+          ]
+        },
+        "branch:workflow_graph": {
+          "source": "components/video-rea/workflow_graph/UNIT_RESULT.json@1545d96a5",
+          "unit": "LOINTAKE_ANNOTATION_ENDPOINTS_B6",
+          "setup": [
+            "unset RF_V_PUBLIC_EVIDENCE",
+            "scoped script entry point"
+          ]
+        }
+      }
+    },
+    "full_pinned_inventory": {
+      "status": "MATCH",
+      "reason": "OK",
+      "scope": "fixture",
+      "promotion": false,
+      "evidence": "[MEASURED]",
+      "entries": 93,
+      "branch_entries": 41,
+      "fixture_manifest_sha256": "4be9d9c9f90018ff41c378ead09565becf36f77ab20c06341627c4610a1bf8f3"
+    },
+    "branch_binary_recognize": {
+      "status": "MATCH",
+      "evidence": "[MEASURED]",
+      "id": "branch:binary/recognize",
+      "source": "components/video-rea/binary/recognize/UNIT_RESULT.json@1545d96a5",
+      "command": {
+        "argv": [
+          "fixture-scope",
+          "env",
+          "-u",
+          "REA_CHECK_STAGED",
+          "PYTHONPATH=components/video-rea",
+          "REA_EXTENSION_SHA256=0fa54ec5036ba44496de1a817acb8ee522daf26f95a972fb3f6998366d6e67ee",
+          "python3",
+          "-B",
+          "-m",
+          "unittest",
+          "-v",
+          "binary.recognize.test_inventory",
+          "contracts.ext.tests.ExtensionTests.test_source_routes_and_opaque_round_trip",
+          "contracts.ext.tests.ExtensionTests.test_record_and_route_contrasts"
+        ]
+      },
+      "synthetic_extension_sha256": "0fa54ec5036ba44496de1a817acb8ee522daf26f95a972fb3f6998366d6e67ee",
+      "selections": [
+        "binary.recognize.test_inventory",
+        "contracts.ext.tests.ExtensionTests.test_source_routes_and_opaque_round_trip",
+        "contracts.ext.tests.ExtensionTests.test_record_and_route_contrasts"
+      ]
+    },
+    "branch_runtime": {
+      "status": "MATCH",
+      "evidence": "[MEASURED]",
+      "id": "branch:slot_host/runtime",
+      "source": "components/video-rea/slot_host/runtime/UNIT_RESULT.json@1545d96a5",
+      "command": "fixture-scope env -u RF_V_PUBLIC_EVIDENCE python3 -IB components/video-rea/factory/re_factory/codefacts/run_offline.py && fixture-scope env -u RF_V_PUBLIC_EVIDENCE python3 -IB components/video-rea/slot_host/retention_fixture/run.py --workspace /home/OPERATOR/.local/state/rea-retention slot_host.runtime.tests.test_q1_export_read_failure",
+      "required_stages": [
+        "codefacts_offline",
+        "q1_export_read_failure"
+      ],
+      "protected_workspace": "/home/OPERATOR/.local/state/rea-retention",
+      "independent_owner": "Q1_EXPORT_READ_FAILURE_B4",
+      "independent_owner_source": "components/video-rea/slot_host/runtime/UNIT_RESULT.json@7e4816434"
+    },
+    "branch": {
+      "status": "HOLD",
+      "reason": "OWNER_MANIFEST_PIN_ABSENT",
+      "promotion": false,
+      "evidence": "[MEASURED]",
+      "owner_pin": "AUSENTE — no inventar"
+    },
+    "live": {
+      "status": "HOLD",
+      "reason": "LIVE_EXECUTION_PARKED",
+      "promotion": false,
+      "evidence": "[MEASURED]",
+      "live_receipt": "AUSENTE — no inventar"
+    }
+  },
+  "negatives": {
+    "B8-BRANCH-PREREQUISITES": {
+      "status": "HOLD",
+      "reason": "INVENTORY_MISMATCH",
+      "evidence": "[MEASURED]",
+      "controls": [
+        "Remove -u REA_CHECK_STAGED",
+        "Remove REA_EXTENSION_SHA256",
+        "Replace REA_EXTENSION_SHA256 with a different synthetic digest",
+        "Remove PYTHONPATH=components/video-rea",
+        "Omit binary.recognize.test_inventory",
+        "Omit contracts.ext.tests.ExtensionTests.test_source_routes_and_opaque_round_trip",
+        "Omit contracts.ext.tests.ExtensionTests.test_record_and_route_contrasts"
+      ],
+      "trusted_fixture_manifest_sha256": "4be9d9c9f90018ff41c378ead09565becf36f77ab20c06341627c4610a1bf8f3",
+      "promotion": false
+    },
+    "B7-BRANCH-COMPOUND": {
+      "status": "HOLD",
+      "reason": "INVENTORY_MISMATCH",
+      "evidence": "[MEASURED]",
+      "controls": [
+        "Remove the branch retention suffix",
+        "Replace && with unconditional sequencing",
+        "Remove the branch --workspace argument and value",
+        "Reverse the branch commands",
+        "Remove the branch protected_workspace metadata",
+        "Reverse the branch required_stages"
+      ]
+    },
+    "regression_control": {
+      "status": "EXPECTED_FAILURE",
+      "evidence": "[MEASURED]",
+      "base_revision": "01a3f9e95",
+      "tests_run": 2,
+      "tests_rejected": 2,
+      "errors": 0,
+      "scope_unit": "run-r5575b5f8f2fb44e5b7275529a1016955.scope",
+      "invocation_id": "b41cf4b9f57d4167a987bfa268cf17b0"
+    }
+  },
+  "notes": [
+    "Worktree /tmp/rfn-READINESS_SELECTOR_ENV_B9. The unit row is AUSENTE — no inventar in OVERNIGHT_STRATEGY_REA.md [MEASURED]. BRIEF.md supplies the acceptance criteria.",
+    "Architecture sources are /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md. RF-Q retains separate offline conformance and live admission gates.",
+    "The source comparison passed before updating FIXTURE_PIN and APPROVED_FIXTURE_MANIFEST_SHA256. An independent new review receipt is AUSENTE — no inventar.",
+    "The audit compares the cited command lines. The scoped script entry points keep setup inside their referenced scripts. The common scope wrapper, external input paths and extension digest use synthetic values.",
+    "Inventory commands were compared as data. Branch and live evidence remain on HOLD.",
+    "The file was absent in the worktree before the append [MEASURED]. It was recovered from 01a3f9e95. The complete B7 and B8 records, the B9 consumer record and original review metadata are preserved under prior_receipts and prior_reviews.",
+    "This unit addresses B8-BRANCH-PREREQUISITES. The historical B8 review lists B8-SEGMENT-PROC-HANDOFF as a distinct finding. READINESS_RECEIPT_HISTORY_B9 records the B8-RECEIPT-APPEND evidence."
+  ],
+  "prior_receipts": {
+    "READINESS_COMMAND_INVENTORY_B7": {
+      "unit": "READINESS_COMMAND_INVENTORY_B7",
+      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u RF_V_PUBLIC_EVIDENCE python3 -B -m unittest discover -s components/video-rea/factory/re_factory/readiness -p 'test_*.py' -v",
+      "files": [
+        "components/video-rea/factory/re_factory/readiness/inventory.py",
+        "components/video-rea/factory/re_factory/readiness/test_inventory.py",
+        "components/video-rea/factory/re_factory/readiness/UNIT_RESULT.json"
+      ],
+      "oracles": {
+        "tests": {
+          "status": "PASS",
+          "evidence": "[MEASURED]",
+          "tests_passed": 18,
+          "exit_code": 0,
+          "scope_unit": "run-rea9330d5562b413e9a1b014022217b4f.scope",
+          "invocation_id": "0fda32c1a7ba4027ae2e86b996c7d4c3"
+        },
+        "full_pinned_inventory": {
+          "status": "MATCH",
+          "evidence": "[MEASURED]",
+          "scope": "fixture",
+          "promotion": false,
+          "entries": 93,
+          "fixture_manifest_sha256": "e3b2b511a56f1531b210aad080a4ecd66408053f2f6d0e0bd9a41b79d2ca35a5"
+        },
+        "real_readiness": {
+          "status": "HOLD",
+          "evidence": "[MEASURED]",
+          "reason": "OWNER_MANIFEST_PIN_ABSENT",
+          "branch-check/cmds.txt owner-approved pin": "AUSENTE — no inventar"
+        },
+        "live": {
+          "status": "HOLD",
+          "evidence": "[MEASURED]",
+          "reason": "LIVE_EXECUTION_PARKED",
+          "live_gate": "AUSENTE — no inventar"
+        }
+      },
+      "negatives": {
+        "B7-FIXTURE-PIN": "HOLD with FIXTURE_MANIFEST_PIN_MISMATCH when a replacement manifest, matching candidate and replacement SHA-256 omit the obs_fixture_cases stage of LV_OBS_INGEST, truncate an && suffix or remove a Q1 owner command [MEASURED].",
+        "B7-DIFF-COMMAND": "HOLD with INVENTORY_MISMATCH when either --receipt-sha256 or --plan-sha256 and its value are removed from the candidate B2 verification stage against the pinned manifest [MEASURED].",
+        "missing_required_command": "HOLD for either Q1 owner command, any LV command and the exercised branch, protected discovery, B6 and batch omissions [MEASURED].",
+        "missing_stage_or_suffix": "HOLD for either Q1 face in either owner command, the additional LV_OBS_INGEST stage, compound && suffixes and either B2_BUNDLE or B3_BUNDLE prerequisite [MEASURED].",
+        "altered_entry": "HOLD for changed argv boundaries, shell quoting and newlines, cwd, protected workspace, ordered stages, discovery IDs, skip reasons or duplicate keys and IDs [MEASURED].",
+        "unauthenticated_manifest": "HOLD for substituted manifest bytes under the approved pin or an omitted or malformed independent pin [MEASURED].",
+        "regression_control": {
+          "status": "EXPECTED_FAILURE",
+          "evidence": "[MEASURED]",
+          "tests_run": 3,
+          "assertion_failures": 6,
+          "exit_code": 1,
+          "scope_unit": "run-r1ec59cc2277546798b5178b3485176a9.scope",
+          "invocation_id": "5cf6b9996a6046438ee66adbd1d1035d",
+          "detail": "Against the pre-fix implementation and fixture, MATCH survived the omitted LV stage, the three self-rehashed suffix omissions and the two B2 argument removal controls."
+        }
+      },
+      "notes": [
+        "Closed B7-FIXTURE-PIN and B7-DIFF-COMMAND from REVIEW_TO_FIX.json (Carbon verdict revise) in /tmp/rfn-READINESS_COMMAND_INVENTORY_B7-fix, detached at 2b2d296f5 [MEASURED].",
+        "BRIEF.md supplies the unit contract. The named unit row is AUSENTE in OVERNIGHT_STRATEGY_REA.md (REA joint strategy v2r1) [MEASURED]. The same contract is indexed at /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/factory1128/batchL7/chains.sh.json.",
+        "The governing documents are /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md. RF-Q preserves the offline Q1 exit and the separate live Q2 admission.",
+        "The synthetic inventory covers BRANCH_GREEN, protected discovery with /home/OPERATOR/.local/state/rea-retention, factory1128 and batch2 through batchL7 checks, and RULE_REPLAY_DISCOVERY_ACCOUNTING_B6 at components/video-rea/game/qualify/UNIT_RESULT.json@d27812b26.",
+        "LV_OBS_INGEST uses components/video-rea/source/UNIT_RESULT.json@563e62cc7. LV_ELECTRON_STATIC uses components/video-rea/binary/UNIT_RESULT.json@78ec7b896. LV_UI_STATES uses components/video-rea/segment/UNIT_RESULT.json@ba709b1e9. LV_WORKFLOW_JOIN uses components/video-rea/factory/re_factory/live_observe/UNIT_RESULT.json@89441703b.",
+        "Q1_EXPORT_READ_FAILURE_B4 uses components/video-rea/slot_host/runtime/UNIT_RESULT.json@7e4816434. B3U_Q1_OWNER_READBACK_B5 uses components/video-rea/factory/re_factory/codefacts/UNIT_RESULT.json@3021706b7. Each synthetic owner command binds binary_model/model output and binary_model/emit input.",
+        "DIFF_HISTORICAL_READBACK_B4 uses components/video-rea/factory/re_factory/live_observe/fixture_diff/UNIT_RESULT.json@5ecadc321. The synthetic && chain preserves the scoped suite, B2_BUNDLE verification with both digest arguments, and B3_BUNDLE readback. The owner handoffs for RFR_INDEPENDENT_DIFF_B2 at 18879226e and WITHHELD_BRANCH_READBACK_B3 at 5d666fe6f are AUSENTE [CITED].",
+        "The synthetic B2 digests derive from the labels fixture-b2-receipt and fixture-b2-plan. Adding them supersedes the prior fixture manifest digest 285f6e063e5d51c519b65eb9ee875e5f9d4d95ce2eed89df104f4828ada48915 [CITED].",
+        "verify_inventory checks the independently supplied digest against the published scope pin before authenticating and comparing the caller-supplied bytes. The verifier reads no campaign files and executes no inventory commands."
+      ]
+    },
+    "READINESS_BRANCH_COMMAND_STAGES_B8": {
+      "unit": "READINESS_BRANCH_COMMAND_STAGES_B8",
+      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u RF_V_PUBLIC_EVIDENCE python3 -B -m unittest discover -s components/video-rea/factory/re_factory/readiness -p test_inventory.py -v",
+      "files": [
+        "components/video-rea/factory/re_factory/readiness/inventory.py",
+        "components/video-rea/factory/re_factory/readiness/test_inventory.py",
+        "components/video-rea/factory/re_factory/readiness/UNIT_RESULT.json"
+      ],
+      "oracles": {
+        "tests": {
+          "status": "PASS",
+          "evidence": "[MEASURED]",
+          "tests_passed": 21,
+          "exit_code": 0,
+          "scope_unit": "run-rf56c6f6fdfa244528cf701dbca226c50.scope",
+          "invocation_id": "c75fbdf1fccb41ae9e65d88ac5bed8f3"
+        },
+        "branch_receipt_audit": {
+          "status": "PASS",
+          "evidence": "[MEASURED]",
+          "revision": "1545d96a5",
+          "receipts_checked": 41,
+          "branch_entries_updated": 17,
+          "protected_branch_entries": 6
+        },
+        "full_pinned_inventory": {
+          "status": "MATCH",
+          "reason": "OK",
+          "scope": "fixture",
+          "promotion": false,
+          "evidence": "[MEASURED]",
+          "entries": 93,
+          "fixture_manifest_sha256": "5b965805b22e1bbb2847bc9afc5a88a88eadbdda8b47fe6576172b4d3c2f3547"
+        },
+        "branch_runtime": {
+          "status": "MATCH",
+          "evidence": "[MEASURED]",
+          "id": "branch:slot_host/runtime",
+          "source": "components/video-rea/slot_host/runtime/UNIT_RESULT.json@1545d96a5",
+          "command": "fixture-scope env -u RF_V_PUBLIC_EVIDENCE python3 -IB components/video-rea/factory/re_factory/codefacts/run_offline.py && fixture-scope env -u RF_V_PUBLIC_EVIDENCE python3 -IB components/video-rea/slot_host/retention_fixture/run.py --workspace /home/OPERATOR/.local/state/rea-retention slot_host.runtime.tests.test_q1_export_read_failure",
+          "required_stages": [
+            "codefacts_offline",
+            "q1_export_read_failure"
+          ],
+          "protected_workspace": "/home/OPERATOR/.local/state/rea-retention",
+          "independent_owner": "Q1_EXPORT_READ_FAILURE_B4",
+          "independent_owner_source": "components/video-rea/slot_host/runtime/UNIT_RESULT.json@7e4816434"
+        },
+        "branch": {
+          "status": "HOLD",
+          "reason": "OWNER_MANIFEST_PIN_ABSENT",
+          "promotion": false,
+          "evidence": "[MEASURED]",
+          "owner_pin": "AUSENTE — no inventar"
+        },
+        "live": {
+          "status": "HOLD",
+          "reason": "LIVE_EXECUTION_PARKED",
+          "promotion": false,
+          "evidence": "[MEASURED]",
+          "live_receipt": "AUSENTE — no inventar"
+        }
+      },
+      "negatives": {
+        "B7-BRANCH-COMPOUND": {
+          "status": "HOLD",
+          "reason": "INVENTORY_MISMATCH",
+          "evidence": "[MEASURED]",
+          "controls": [
+            "Remove the branch retention suffix",
+            "Replace && with unconditional sequencing",
+            "Remove the branch --workspace argument and value",
+            "Reverse the branch commands",
+            "Remove the branch protected_workspace metadata",
+            "Reverse the branch required_stages"
+          ],
+          "trusted_fixture_manifest_sha256": "5b965805b22e1bbb2847bc9afc5a88a88eadbdda8b47fe6576172b4d3c2f3547",
+          "independent_owner": "Q1_EXPORT_READ_FAILURE_B4"
+        },
+        "regression_control": {
+          "status": "EXPECTED_FAILURE",
+          "evidence": "[MEASURED]",
+          "base_revision": "5ed00bcf6",
+          "tests_run": 3,
+          "assertion_failures": 3,
+          "exit_code": 1,
+          "scope_unit": "run-rab7ab9c30036418fb63209c584a0d10a.scope",
+          "invocation_id": "cb517a2264724687bd063802be68d2a7"
+        }
+      },
+      "notes": [
+        "The assigned worktree is /tmp/rfn-READINESS_BRANCH_COMMAND_STAGES_B8. The prior READINESS_COMMAND_INVENTORY_B7 receipt is available at components/video-rea/factory/re_factory/readiness/UNIT_RESULT.json@5ed00bcf6 [CITED].",
+        "The unit row is AUSENTE in OVERNIGHT_STRATEGY_REA.md (REA joint strategy v2r1) [MEASURED]. BRIEF.md supplies the B8 acceptance criteria. RF-Q and architecture v5 preserve the offline Q1 conformance and separate live Q2 admission gates.",
+        "Architecture sources are /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+        "Compound receipt commands use synthetic executable and input placeholders in the fixture. verify_inventory compares argv, shell scripts, stages and workspaces as data.",
+        "The manifest review preceded updating FIXTURE_PIN and APPROVED_FIXTURE_MANIFEST_SHA256. Only the fixture pin grants MATCH for the synthetic inventory."
+      ]
+    },
+    "READINESS_RECEIPT_HISTORY_B9": {
+      "unit": "READINESS_RECEIPT_HISTORY_B9",
+      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u RF_V_PUBLIC_EVIDENCE python3 -B -m unittest discover -s components/video-rea/factory/re_factory/readiness -p test_inventory.py -v",
+      "files": [
+        "components/video-rea/factory/re_factory/readiness/test_inventory.py",
+        "components/video-rea/factory/re_factory/readiness/UNIT_RESULT.json"
+      ],
+      "oracles": {
+        "tests": {
+          "status": "PASS",
+          "evidence": "[MEASURED]",
+          "tests_passed": 37,
+          "exit_code": 0,
+          "scope_unit": "run-rfe0de1cd7646492f804acbe59f41afd8.scope",
+          "invocation_id": "db58f5bb8d72433bb395d50ca55ce12b"
+        },
+        "receipt_history": {
+          "status": "PASS",
+          "evidence": "[MEASURED]",
+          "document": "components/video-rea/factory/re_factory/readiness/UNIT_RESULT.json",
+          "lookup": "prior_receipts.<unit ID>; one JSON parse serves every record",
+          "records": [
+            {
+              "unit": "READINESS_COMMAND_INVENTORY_B7",
+              "revision": "5ed00bcf6",
+              "git_blob": "ad193be1f23cf0bb06f843dbfd8bceeb1f300964",
+              "sha256": "a992d326942df41cab721d26d66572ea0d9cc523c30a94b35d1474b47f7957b1",
+              "bytes": 5676,
+              "equal_to_git_object": "parsed JSON and rendered bytes"
+            },
+            {
+              "unit": "READINESS_BRANCH_COMMAND_STAGES_B8",
+              "revision": "35df00605",
+              "git_blob": "2e39e82a5566f2e5a1ec69724647c42c08c47e9b",
+              "sha256": "cd3fc9aea414c6c9fc15118a56400896bd07c2b66f56f854f15727d7d7b6460e",
+              "bytes": 4652,
+              "equal_to_git_object": "parsed JSON and rendered bytes"
+            }
+          ]
+        },
+        "preserved_negatives": {
+          "status": "PASS",
+          "evidence": "[MEASURED]",
+          "required": [
+            "B7-FIXTURE-PIN",
+            "B7-DIFF-COMMAND"
+          ],
+          "READINESS_COMMAND_INVENTORY_B7": [
+            "B7-FIXTURE-PIN",
+            "B7-DIFF-COMMAND",
+            "missing_required_command",
+            "missing_stage_or_suffix",
+            "altered_entry",
+            "unauthenticated_manifest",
+            "regression_control"
+          ],
+          "READINESS_BRANCH_COMMAND_STAGES_B8": [
+            "B7-BRANCH-COMPOUND",
+            "regression_control"
+          ]
+        },
+        "b8_outcomes": {
+          "status": "PRESERVED",
+          "evidence": "[CITED: components/video-rea/factory/re_factory/readiness/UNIT_RESULT.json@35df00605]",
+          "oracles": {
+            "tests": "PASS",
+            "branch_receipt_audit": "PASS",
+            "full_pinned_inventory": "MATCH",
+            "branch_runtime": "MATCH",
+            "branch": "HOLD",
+            "live": "HOLD"
+          },
+          "B7-BRANCH-COMPOUND": "HOLD with INVENTORY_MISMATCH for 6 controls",
+          "regression_control": "EXPECTED_FAILURE"
+        },
+        "original_review_dispositions": {
+          "status": "PRESERVED",
+          "evidence": "[CITED: prior_reviews.*.review]",
+          "READINESS_COMMAND_INVENTORY_B7@5ed00bcf6": "revise",
+          "READINESS_BRANCH_COMMAND_STAGES_B8@35df00605": "revise",
+          "recorded_in": "prior_reviews",
+          "changes_inside_compared_records": false
+        },
+        "consumer_fields": {
+          "status": "PRESERVED",
+          "evidence": "[MEASURED]",
+          "top_level": [
+            "unit",
+            "tests_cmd",
+            "files",
+            "oracles",
+            "negatives",
+            "notes"
+          ],
+          "added_top_level_keys": [
+            "prior_receipts",
+            "prior_reviews"
+          ],
+          "records_retrievable_by_unit_id": 3
+        },
+        "later_appends": {
+          "status": "PASS",
+          "evidence": "[MEASURED]",
+          "detail": "A later record appended on top with B7, B8 and B9 kept under their unit IDs leaves all 37 tests green, with the B9 record stored alone or with the former top-level keys nested."
+        },
+        "commands": {
+          "status": "UNCHANGED",
+          "evidence": "[MEASURED]",
+          "inventory.py": "no diff against 68a6d66e8",
+          "fixture_manifest_sha256": "5b965805b22e1bbb2847bc9afc5a88a88eadbdda8b47fe6576172b4d3c2f3547"
+        },
+        "branch": {
+          "status": "HOLD",
+          "reason": "OWNER_MANIFEST_PIN_ABSENT",
+          "promotion": false,
+          "evidence": "[MEASURED]",
+          "owner_pin": "AUSENTE — no inventar"
+        },
+        "live": {
+          "status": "HOLD",
+          "reason": "LIVE_EXECUTION_PARKED",
+          "promotion": false,
+          "evidence": "[MEASURED]",
+          "live_receipt": "AUSENTE — no inventar"
+        }
+      },
+      "negatives": {
+        "B8-RECEIPT-APPEND": {
+          "status": "EXPECTED_FAILURE",
+          "evidence": "[MEASURED]",
+          "change": "Use the committed document 35df00605, which carried B8 alone at the top level.",
+          "detected_as": "READINESS_COMMAND_INVENTORY_B7: not retrievable from prior_receipts",
+          "tests": [
+            "test_each_document_that_carries_only_one_of_them_is_rejected"
+          ],
+          "runs": 1
+        },
+        "removed_negative": {
+          "status": "EXPECTED_FAILURE",
+          "evidence": "[MEASURED]",
+          "change": "Remove exactly one of B7-FIXTURE-PIN, B7-DIFF-COMMAND, B7-BRANCH-COMPOUND or the B8 regression_control, with everything else as committed.",
+          "detected_as": "<unit>.negatives.<name>: missing; the other record is not blamed",
+          "tests": [
+            "test_removing_only_one_old_negative_fails"
+          ],
+          "runs": 4
+        },
+        "git_coordinate": {
+          "status": "EXPECTED_FAILURE",
+          "evidence": "[MEASURED]",
+          "change": "Replace one record by its Git coordinate: components/video-rea/factory/re_factory/readiness/UNIT_RESULT.json@5ed00bcf6, 35df00605:components/video-rea/factory/re_factory/readiness/UNIT_RESULT.json or the blob id.",
+          "detected_as": "<unit>: not a receipt record for this unit",
+          "tests": [
+            "test_replacing_a_record_with_its_git_coordinate_fails"
+          ],
+          "runs": 3
+        },
+        "mutated_oracle": {
+          "status": "EXPECTED_FAILURE",
+          "evidence": "[MEASURED]",
+          "change": "Set B8 oracles.live.status to PASS, remove B7 oracles.full_pinned_inventory, or set its promotion to true.",
+          "detected_as": "<unit>.oracles.<name>.<field>, <unit>.oracles.<name>: missing, <unit>: oracle <name> promotes",
+          "tests": [
+            "test_mutating_or_removing_a_preserved_oracle_fails",
+            "test_no_receipt_in_the_history_claims_a_live_or_promoted_pass"
+          ],
+          "runs": 3
+        },
+        "foreign_revision": {
+          "status": "EXPECTED_FAILURE",
+          "evidence": "[MEASURED]",
+          "change": "Store the first B7 commit 2b2d296f5 as the B7 record.",
+          "detected_as": "READINESS_COMMAND_INVENTORY_B7.negatives.B7-FIXTURE-PIN: missing, READINESS_COMMAND_INVENTORY_B7.negatives.B7-DIFF-COMMAND: missing, bytes differ from git object",
+          "tests": [
+            "test_a_record_from_another_revision_or_unit_fails"
+          ],
+          "runs": 1
+        },
+        "record_content": {
+          "status": "EXPECTED_FAILURE",
+          "evidence": "[MEASURED]",
+          "change": "Reverse the key order of the B8 record, which leaves the same JSON, or write its branch promotion as 0 instead of false.",
+          "detected_as": "READINESS_BRANCH_COMMAND_STAGES_B8: bytes differ from git object 2e39e82a5566f2e5a1ec69724647c42c08c47e9b, READINESS_BRANCH_COMMAND_STAGES_B8.oracles.branch.promotion: int is not bool",
+          "tests": [
+            "test_reordered_retyped_or_shortened_content_inside_a_record_fails"
+          ],
+          "runs": 2
+        },
+        "history_shape": {
+          "status": "EXPECTED_FAILURE",
+          "evidence": "[MEASURED]",
+          "change": "Drop prior_receipts, or store the two records as a list instead of under their unit IDs.",
+          "detected_as": "prior_receipts: missing or not an object; each unit is reported as not retrievable",
+          "tests": [
+            "test_a_document_without_a_history_keyed_by_unit_is_rejected"
+          ],
+          "runs": 2
+        },
+        "consumer_field": {
+          "status": "EXPECTED_FAILURE",
+          "evidence": "[MEASURED]",
+          "change": "Remove one top-level consumer field; notes was run and every field is tested in the suite.",
+          "detected_as": "document.<field>: missing or not a <type>",
+          "tests": [
+            "test_document_keeps_the_consumer_fields_and_one_record_per_unit"
+          ],
+          "runs": 1
+        },
+        "duplicate_unit": {
+          "status": "EXPECTED_FAILURE",
+          "evidence": "[MEASURED]",
+          "change": "Store a second copy of the top-level record under its own unit ID.",
+          "detected_as": "READINESS_RECEIPT_HISTORY_B9: also the top-level record",
+          "tests": [
+            "test_document_keeps_the_consumer_fields_and_one_record_per_unit"
+          ],
+          "runs": 1
+        },
+        "review_disposition": {
+          "status": "EXPECTED_FAILURE",
+          "evidence": "[MEASURED]",
+          "change": "Set the B7 verdict to accept, drop B8-RECEIPT-APPEND from the B8 blocking list, or move the B8 disposition into the compared record.",
+          "detected_as": "<unit>: original review disposition .verdict, .blocking: 2 of 3 items, or .review: unexpected inside the record",
+          "tests": [
+            "test_both_original_review_dispositions_are_preserved_beside_the_records"
+          ],
+          "runs": 3
+        },
+        "live_pass": {
+          "status": "EXPECTED_FAILURE",
+          "evidence": "[MEASURED]",
+          "change": "Set the top-level live oracle to PASS.",
+          "detected_as": "READINESS_RECEIPT_HISTORY_B9: live oracle is not HOLD with LIVE_EXECUTION_PARKED",
+          "tests": [
+            "test_no_receipt_in_the_history_claims_a_live_or_promoted_pass"
+          ],
+          "runs": 1
+        },
+        "duplicate_key": {
+          "status": "EXPECTED_FAILURE",
+          "evidence": "[MEASURED]",
+          "change": "Repeat the prior_receipts key with an empty object first, which a parser that keeps the last value hides.",
+          "detected_as": "document: invalid JSON (Duplicate JSON key)",
+          "tests": [
+            "test_a_duplicate_key_cannot_shadow_the_history"
+          ],
+          "runs": 1
+        },
+        "later_append_drops_b9": {
+          "status": "EXPECTED_FAILURE",
+          "evidence": "[MEASURED]",
+          "change": "A later append that keeps B7 and B8 under their unit IDs but not the B9 record.",
+          "detected_as": "READINESS_RECEIPT_HISTORY_B9: not retrievable from prior_receipts",
+          "tests": [
+            "test_a_later_append_under_its_unit_id_keeps_the_history_valid",
+            "test_document_keeps_the_consumer_fields_and_one_record_per_unit"
+          ],
+          "runs": 1
+        },
+        "later_append_bad_record": {
+          "status": "EXPECTED_FAILURE",
+          "evidence": "[MEASURED]",
+          "change": "A later append whose stored record lacks a consumer field (notes), or whose record carries a live oracle set to PASS.",
+          "detected_as": "READINESS_RECEIPT_HISTORY_B9: receipt record lacks notes, READINESS_RECEIPT_HISTORY_B9: live oracle is not HOLD with LIVE_EXECUTION_PARKED",
+          "tests": [
+            "test_a_later_append_under_its_unit_id_keeps_the_history_valid",
+            "test_no_receipt_in_the_history_claims_a_live_or_promoted_pass"
+          ],
+          "runs": 2
+        },
+        "suite_gate": {
+          "status": "EXPECTED_FAILURE",
+          "evidence": "[MEASURED]",
+          "tests_run": 37,
+          "failed": 16,
+          "exit_code": 1,
+          "negative_runs": 26,
+          "positive_runs": 2,
+          "detail": "Every run in this section changed only the working UNIT_RESULT.json and ran tests_cmd. All 26 negative runs: 37 tests, the 16 ReceiptHistoryTests failed, exit 1. Both later-append runs that kept B7, B8 and B9 under their unit IDs: 37 tests, exit 0."
+        },
+        "regression_control": {
+          "status": "EXPECTED_FAILURE",
+          "evidence": "[MEASURED]",
+          "document": "components/video-rea/factory/re_factory/readiness/UNIT_RESULT.json@35df00605",
+          "tests_run": 37,
+          "new_tests": 16,
+          "failed": 16,
+          "exit_code": 1,
+          "scope_unit": "run-r8acf85f2d9ce4249b0aab7a99826e84d.scope",
+          "invocation_id": "73e0b8c046a34242b1c1974c0cb69f6a",
+          "detail": "Against the committed pre-fix document, identical at 68a6d66e8 and 35df00605, every new test fails because READINESS_COMMAND_INVENTORY_B7 is not retrievable from prior_receipts. The 21 InventoryTests pass unchanged.",
+          "unittest_summary": "FAILED (failures=16)"
+        }
+      },
+      "notes": [
+        "Closed B8-RECEIPT-APPEND only. BRIEF.md supplies the unit contract; the named unit row is AUSENTE in OVERNIGHT_STRATEGY_REA.md (REA joint strategy v2r1) [MEASURED]. The same contract is indexed at /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/factory1128/batchL9/PLAN.md [CITED].",
+        "prior_receipts holds the complete READINESS_COMMAND_INVENTORY_B7 receipt from 5ed00bcf6 and the complete READINESS_BRANCH_COMMAND_STAGES_B8 receipt from 35df00605, each under its unit ID. Both were read from git, not retyped: each equals its object at components/video-rea/factory/re_factory/readiness/UNIT_RESULT.json in parsed JSON and in rendered bytes [MEASURED].",
+        "ReceiptHistoryTests reads every record from this one JSON document and compares each with the output of git --no-optional-locks -C <repo root> show <commit>:<path>. The comparison is typed, so list order counts and false is not 0, and then byte-exact, so a reordered key inside a preserved record also fails [MEASURED]. The tests need commits 5ed00bcf6 and 35df00605; a shallow clone cannot run them.",
+        "Nothing in the tests assumes which unit is on top or how many records the history holds. A later append that kept B7, B8 and B9 under their unit IDs left all 37 tests green [MEASURED]. Appending a record without the six consumer fields or with a live oracle other than HOLD fails.",
+        "Both original review dispositions stay revise and are recorded in prior_reviews, outside the compared records: B7 at 5ed00bcf6 with B7-BRANCH-COMPOUND and B7-LV-UI-STAGES, B8 at 35df00605 with B8-BRANCH-PREREQUISITES, B8-SEGMENT-PROC-HANDOFF and B8-RECEIPT-APPEND, each from the REVIEW.json cited beside it [CITED]. This unit re-disposes none of them. B7-BRANCH-COMPOUND stays closed as recorded at 35df00605. B7-LV-UI-STAGES, B8-BRANCH-PREREQUISITES and B8-SEGMENT-PROC-HANDOFF stay open for READINESS_PROC_CONSUMER_B9 and READINESS_SELECTOR_ENV_B9 [CITED: batchL9/PLAN.md]. The post-commit review of this unit is AUSENTE — no inventar.",
+        "The preserved B7 note calls its fix round a Carbon verdict. The review seat recorded on disk for both B7 reviews is astra-read [CITED: E/night-1125/rev/READINESS_COMMAND_INVENTORY_B7/REVIEW_SEAT.txt and E/night-1125/rev/READINESS_COMMAND_INVENTORY_B7-fix/REVIEW_SEAT.txt]. The record is preserved as committed; this unit does not correct it.",
+        "E/ is the strategy-evidence root /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence named in OVERNIGHT_STRATEGY_REA.md.",
+        "Scope is offline and fixture-only. inventory.py has no diff against 68a6d66e8 and the fixture pin stays 5b965805b22e1bbb2847bc9afc5a88a88eadbdda8b47fe6576172b4d3c2f3547; the 21 InventoryTests pass unchanged [MEASURED].",
+        "Branch readiness stays HOLD with OWNER_MANIFEST_PIN_ABSENT and live stays HOLD with LIVE_EXECUTION_PARKED; verify_inventory refuses both before it reads any manifest [MEASURED]. The owner-approved branch-check/cmds.txt pin and any live receipt are AUSENTE — no inventar. No oracle in this document carries promotion true.",
+        "Architecture v5 §8.4 requires a receipt for every result and §8.3 requires typed comparison rather than text-prefix matching [CITED: RE_FACTORY_ARCHITECTURE_v5.md]. RF-Q keeps the offline Q1 exit and the separate live Q2 admission.",
+        "test_inventory.py measures 48,517 B after this unit [MEASURED], above the 32 KB chunk size that the batchL9 audit named for the GLM seat [CITED: batchL9/AUDIT.md]. The unit contract limits edits to this file, so the 16 new tests stay in it; 389 lines were added and the only changed original line is the hashlib import."
+      ]
+    }
+  },
+  "prior_reviews": {
+    "READINESS_COMMAND_INVENTORY_B7": {
+      "revision": "5ed00bcf6",
+      "verdict": "revise",
+      "seat": "astra-read",
+      "blocking": [
+        "B7-BRANCH-COMPOUND",
+        "B7-LV-UI-STAGES"
+      ],
+      "review": "E/night-1125/rev/READINESS_COMMAND_INVENTORY_B7-fix/REVIEW.json",
+      "review_sha256": "bb4486f81b5b13fd35695483173199e79c4b0e066416cb20e3f84a94d25325c2"
+    },
+    "READINESS_BRANCH_COMMAND_STAGES_B8": {
+      "revision": "35df00605",
+      "verdict": "revise",
+      "seat": "astra-read",
+      "blocking": [
+        "B8-BRANCH-PREREQUISITES",
+        "B8-SEGMENT-PROC-HANDOFF",
+        "B8-RECEIPT-APPEND"
+      ],
+      "review": "E/night-1125/rev/READINESS_BRANCH_COMMAND_STAGES_B8/REVIEW.json",
+      "review_sha256": "e6d0c51b974b0ba020dfa2c78456e4b929c20e7bfa1250c7c4fd1d5882f59644"
+    }
+  }
+}

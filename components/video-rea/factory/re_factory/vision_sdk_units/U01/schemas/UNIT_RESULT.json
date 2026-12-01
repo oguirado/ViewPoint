@@ -1,0 +1,122 @@
+{
+  "unit": "U01_WIRE_BINDINGS_BSB",
+  "round": "fix",
+  "receipt_path": "components/video-rea/factory/re_factory/vision_sdk_units/U01/schemas/UNIT_RESULT.json",
+  "scope": {
+    "mode": "offline_fixture",
+    "worktree": "/tmp/rfn-U01_WIRE_BINDINGS_BSB-fix",
+    "authority": "BRIEF.md:5 [CITED]",
+    "authorized_directories": [
+      "components/video-rea/factory/re_factory/vision_sdk_units/U01/schemas",
+      "components/vision-sdk/viewpoint_vision/schemas/wire"
+    ],
+    "live_gates": "AUSENTE — no inventar"
+  },
+  "candidate": {
+    "base_revision": "506967639b1960cafead552ed357e45b99b72e54 [MEASURED]",
+    "reviewed_revision": "8762dc11474f878c1360a227308f4feb8b7c3899 [MEASURED]",
+    "delivery": "Working-tree files [MEASURED]",
+    "brief_sha256": "2f9c44767aff983162fa732d753b201c907c4ed5a7953f38dbd061e308603ed9",
+    "review_sha256": "a5ed9b9fba2be2adef804efbd827a7a40f6a3efa08c3bfa726a449a11cb16660",
+    "evidence": "[MEASURED]"
+  },
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- bash components/video-rea/factory/re_factory/vision_sdk_units/U01/schemas/tests/run_scoped.sh",
+  "files": [
+    {
+      "path": "components/vision-sdk/viewpoint_vision/schemas/wire/wire.schema.json",
+      "sha256": "e2294a2e1bbbfaaceb947a67f8601ef8bf95c09b0d7b92bb736f46fd62732306",
+      "evidence": "[MEASURED]"
+    },
+    {
+      "path": "components/vision-sdk/viewpoint_vision/schemas/wire/operations.json",
+      "sha256": "f796e70b0e139c75876b34cd32338a585864755f2f759be7bbfd4cc3783f8f56",
+      "evidence": "[MEASURED]"
+    },
+    {
+      "path": "components/vision-sdk/viewpoint_vision/schemas/wire/wire_checks.py",
+      "sha256": "0c1640adddb07ee9e16c2580644c3cb779c13e34880dbeb77a96b759c05a1758",
+      "evidence": "[MEASURED]"
+    },
+    {
+      "path": "components/video-rea/factory/re_factory/vision_sdk_units/U01/schemas/tests/run_scoped.sh",
+      "sha256": "6a9b3a11cf220fa6f5e0d9daf200bc1dfd4f0903d305e9da00bb1ad8ff2de046",
+      "evidence": "[MEASURED]"
+    },
+    {
+      "path": "components/video-rea/factory/re_factory/vision_sdk_units/U01/schemas/tests/test_schemas.py",
+      "sha256": "971e5d0533ff4a7c478e72d61b0c1545881c75c1062a25acec7767afaeb4a6e4",
+      "evidence": "[MEASURED]"
+    },
+    {
+      "path": "components/video-rea/factory/re_factory/vision_sdk_units/U01/schemas/fixtures/operation_ids.json",
+      "sha256": "25c7fc13e6e711058b4cd1a9cdd5c1ca84d99749dd77c8aaac60128c035e58e4",
+      "evidence": "[MEASURED]"
+    }
+  ],
+  "oracles": {
+    "scoped_run": {
+      "evidence": "[MEASURED]",
+      "scope": "run-r293bd7f6c46a4cb2840c09d2190dee3a.scope",
+      "invocation_id": "705ff2faf13246d0b1efe99c1861a1c9",
+      "passed": 80,
+      "failed": 0,
+      "verified_refusals": 234,
+      "rc": 0,
+      "python": "3.12.3",
+      "jsonschema": "4.10.3",
+      "cgroup_bytes": {
+        "MemoryHigh": 6442450944,
+        "MemoryMax": 8589934592,
+        "MemorySwapMax": 0
+      }
+    },
+    "U01-VERIFY-PRIMARY-OUTCOME": "The completed verification fold emits ok/0, fail/1 with the result and leg diagnostics, or incomplete/3 with the first ordered blocking refusal. Direct validation and vp.vision.status_replay/v1 preserved each outcome and the original rc [MEASURED].",
+    "U01-VERIFY-VERDICT-PIN": "Schema admission requires verdict and pins pass, fail and incomplete [MEASURED].",
+    "U01-SCOPE-CHECK-CONFLICT": "The current BRIEF.md:5 specifies both permitted directories [CITED]. The legacy check (2) is AUSENTE in the current brief. The canonical diff against HEAD is confined to the declared scope [MEASURED].",
+    "frozen_bindings": {
+      "evidence": "[MEASURED]",
+      "fixture_schema": "vp.vision.operation_ids/v1",
+      "schema_urn": "urn:vp.vision.wire:v1",
+      "verbs": ["capabilities", "open", "observe", "act", "verify", "reopen", "status", "close"],
+      "wire_ids": ["vp.vision.request/v1", "vp.vision.reply/v1", "vp.vision.refusal/v1"],
+      "rows_sha256": "619cc9d56fdbed2fd1d9c6c2f2afa04b709edf2c3fa12d092e2497969086309d",
+      "outcomes_sha256": "f2311e2dbb619d9585210a56f42e5388687ecd851af3e387d6e7ddb6a3d3c62e",
+      "outcome_triples": 13
+    },
+    "inherited_controls": "Negotiated envelope extensions and repeated pixels at distinct ordinals passed [MEASURED]."
+  },
+  "negatives": {
+    "U01-VERIFY-PRIMARY-OUTCOME": "A witnessed fail with an unrelated timeout retained its result under fail/1. Reversing the ordered evidence and timeout legs switched the primary incomplete/3 refusal between EVIDENCE_MISSING and POOL_TIMEOUT. Admission and fatal execution refusals kept precedence [MEASURED].",
+    "U01-VERIFY-VERDICT-PIN": "An added unknown verdict or an optional verdict returned PIN_MISMATCH at check_bindings. Direct and replay entry points returned INPUT_INVALID for both payloads with the schema gate bypassed [MEASURED].",
+    "U01-WIRE-REF-CYCLE": "Direct and indirect local cycles returned PIN_MISMATCH at check_bindings and check_request. The request boundary refused before constructing Draft202012Validator [MEASURED].",
+    "U01-WIRE-PIN-MISSING-DEFINITIONS": "The binding gate refused a dangling local reference, an invalid Draft 2020-12 keyword value and a boolean in the integer rc enum. Each corresponding test failed when its guard was removed independently [MEASURED].",
+    "U01-SCOPE-CHECK-CONFLICT": {
+      "evidence": "[MEASURED]",
+      "legacy_subtree_only_rejected": "components/vision-sdk/viewpoint_vision/schemas/wire/wire_checks.py",
+      "injected_outside_path_rejected": "components/vision-sdk/viewpoint_vision/schemas/native_matrix/__init__.py"
+    },
+    "guard_removal": {
+      "evidence": "[MEASURED]",
+      "scope": "run-rcd93886f7ac442aba4f91e79ee2ca859.scope",
+      "invocation_id": "c7473c0c561f419292773c947c9bab41",
+      "target_existence": "test_dangling_local_reference",
+      "draft_metaschema": "test_wire_metaschema_guard",
+      "enum_type": "test_wire_enum_type_guard",
+      "cycle_admission_and_request_preflight": "test_local_reference_cycles",
+      "verdict_required_enum_and_payload": "test_verify_verdict_pin",
+      "detached_base_failed_tests": [
+        "test_classification_verify_fold_without_adapter_flags",
+        "test_local_reference_cycles",
+        "test_verify_verdict_pin",
+        "test_wire_enum_type_guard",
+        "test_wire_metaschema_guard"
+      ]
+    },
+    "inherited_controls": "Removing act from both product verb tables failed the frozen binding. Boolean ordinals, duplicate question IDs, unsupported majors, unknown keys and extensions inside a body, Finding or Refusal were refused. The wrapper refused live arguments [MEASURED]."
+  },
+  "notes": [
+    "The U01_WIRE_BINDINGS_BSB row is AUSENTE in OVERNIGHT_STRATEGY_REA.md [MEASURED]. The current BRIEF.md and REVIEW_TO_FIX.json governed the fix, with UNITS_VISION_SDK.md and VISION_SDK_CONTRACT.md as contract sources [CITED].",
+    "The repository-wide route check stopped on an undeclared component path at components/vision-sdk/viewpoint_vision/schemas/native_matrix/__init__.py [MEASURED]. The assigned source coordinates were verified directly.",
+    "The independent review of this candidate is AUSENTE — no inventar."
+  ]
+}

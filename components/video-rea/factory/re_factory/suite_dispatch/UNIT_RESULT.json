@@ -1,0 +1,30 @@
+{
+  "unit": "SUITE_COMMAND_STREAM_ISOLATION_B22",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- python3 -B -m unittest discover -s components/video-rea/factory/re_factory/suite_dispatch -p test_suite_stdin.py",
+  "files": [
+    "components/video-rea/factory/re_factory/suite_dispatch/dispatch_cmds.sh",
+    "components/video-rea/factory/re_factory/suite_dispatch/test_suite_stdin.py",
+    "components/video-rea/factory/re_factory/suite_dispatch/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "scoped_test_run": "PASS [MEASURED]. All 6 tests passed. Scope run-r0cc62e7b16794b6888a328e653a73f1e.scope, invocation 6a674b91b92345869b54b18a2c02f304.",
+    "stream_dispatch": "PASS [MEASURED]. NUL-delimited reads preserve command bytes, order and per-command exit statuses, including the final record after an earlier failure.",
+    "child_isolation": "PASS [MEASURED]. Child stdin returned EOF, fstat on FD 9 returned EBADF, and the next fixture command launched as systemd-run.",
+    "empty_regular_file": "PASS [MEASURED]. An empty regular file on FD 9 returned rc 0 with no callback output or diagnostic."
+  },
+  "negatives": {
+    "B22-READ-ERROR": "PASS [MEASURED]. The helper checks /dev/fd/9 before reading and rejects a directory with rc 2, a diagnostic and no callback output. Before the fix, the new test failed because the directory returned rc 0. Scope run-r6e3c297767c94225a51f3b101a325f87.scope, invocation 2ba80cc56c4b4cd9958e1da3d873a200.",
+    "historical_loop": "PASS [MEASURED]. The first child consumed two bytes (sy), so the next command launched as stemd-run and returned rc 127.",
+    "fd_close_removed": "PASS [MEASURED]. Removing only 9<&- kept stdin at EOF and caused the child to fail its FD 9 assertion.",
+    "invalid_dispatch": "PASS [MEASURED]. The helper rejected --live and a missing FD 9. An unterminated record did not launch.",
+    "helper_absent": "PASS [MEASURED]. All 6 test methods failed when the helper was absent. Scope run-r8d69051df0924198a8764362583e371e.scope, invocation 4a58c3ae646f4263b5d183b499ec13c3."
+  },
+  "notes": [
+    "Worktree /tmp/rfn-SUITE_COMMAND_STREAM_ISOLATION_B22-fix at detached 3b3b4fd27 [MEASURED]. The change addresses the B22-READ-ERROR blocker in REVIEW_TO_FIX.json.",
+    "The B22 row is AUSENTE from OVERNIGHT_STRATEGY_REA.md [MEASURED]. BRIEF.md and REVIEW_TO_FIX.json define the fixture scope. Architecture references are /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and its amendment /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+    "At b901443ce, the expose .tests_cmd bytes and entry [7] of /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/branch-check/cmds.bin match SHA-256 89055fb5c12672e5ae32d598dcd52138f83520fe6ddb9c58e09e39172756d267 [MEASURED].",
+    "The pinned and worktree copies of components/video-rea/video_rea/expose/UNIT_RESULT.json match SHA-256 ce6cdb2eee6a4c69ff1f58a745ff4f688d4a04e21ea1d69b285def9f973a0320 [MEASURED].",
+    "The branch-check/suite.sh owner sources dispatch_cmds.sh and calls dispatch_cmds launch_and_report 9<\"$cmds_file\" with the existing scoped launcher and reporting. The helper returns the last nonzero callback status after dispatch.",
+    "EXPOSE_OBSERVER_RUNNER remains OPEN pending the branch-check/suite.sh owner's replay of the complete expose command. Live gate evidence is AUSENTE."
+  ]
+}

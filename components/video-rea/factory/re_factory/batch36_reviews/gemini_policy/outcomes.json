@@ -1,0 +1,71 @@
+{
+  "schema": "rea.l9.gemini_policy_replay/v1",
+  "unit": "L9_EXPLICIT_POLICY_NO_RECEIPT_B36",
+  "answers": "PRE_FIX_GEMINI_OUTCOME_OMITTED",
+  "seat": "google-gemini",
+  "module": "components/video-rea/contracts/loop9/release/verify_release.py",
+  "claim": "Each historical release_decision is replayed in a fresh interpreter that imports from its own revision root, under an explicit policy naming the Gemini seat, with no external receipt. Pre-fix 2942c8c381 accepts the substituted policy and records BLOCKED with null release fields. Fixed a1b75eecad refuses the same policy by name and refuses the seat once the policy is omitted.",
+  "revisions": {
+    "2942c8c381": "2942c8c38195329bb04e7fba62670650c7a0651a",
+    "a1b75eecad": "a1b75eecadd405d49c055542e81d4d8b246c03d4"
+  },
+  "calls": [
+    {
+      "case": "pre_fix_explicit_seat_policy",
+      "revision": "2942c8c381",
+      "module_sha256": "afaaa2847b79bab5849d9a77471e1b3da3334cb14f941fc6479a7e51517cb394",
+      "policy": {
+        "present": true,
+        "reviewer_family": "google-gemini"
+      },
+      "receipt": "AUSENTE",
+      "result": {
+        "state": "BLOCKED",
+        "released_sha256": null,
+        "external_receipt": null
+      }
+    },
+    {
+      "case": "control_pre_fix_omitted_policy",
+      "revision": "2942c8c381",
+      "module_sha256": "afaaa2847b79bab5849d9a77471e1b3da3334cb14f941fc6479a7e51517cb394",
+      "policy": {
+        "present": false,
+        "reviewer_family": null
+      },
+      "receipt": "AUSENTE",
+      "result": {
+        "refusal": "release_reviewer_seat",
+        "detail": "google-gemini"
+      }
+    },
+    {
+      "case": "fixed_explicit_seat_policy",
+      "revision": "a1b75eecad",
+      "module_sha256": "2a703779cb59ddfcbba9e4391060397aac8ed17ff2dd76a8d1545599b99668b8",
+      "policy": {
+        "present": true,
+        "reviewer_family": "google-gemini"
+      },
+      "receipt": "AUSENTE",
+      "result": {
+        "refusal": "release_authority_override",
+        "detail": "policy"
+      }
+    },
+    {
+      "case": "control_fixed_omitted_policy",
+      "revision": "a1b75eecad",
+      "module_sha256": "2a703779cb59ddfcbba9e4391060397aac8ed17ff2dd76a8d1545599b99668b8",
+      "policy": {
+        "present": false,
+        "reviewer_family": null
+      },
+      "receipt": "AUSENTE",
+      "result": {
+        "refusal": "release_reviewer_seat",
+        "detail": "google-gemini"
+      }
+    }
+  ]
+}

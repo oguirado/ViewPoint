@@ -1,0 +1,38 @@
+{
+  "unit": "RV_MEDIA_SCHEMAS_BRA",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 timeout 60s env TMPDIR=\"$PWD/components/video-rea/review/media\" PYTHONPATH=components/video-rea python3 -B -m unittest review.media.test_media",
+  "files": [
+    "components/video-rea/review/media/sample.py",
+    "components/video-rea/review/media/validate.py",
+    "components/video-rea/review/media/questions.schema.json",
+    "components/video-rea/review/media/result.schema.json",
+    "components/video-rea/review/media/test_media.py",
+    "components/video-rea/review/media/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "suite": "PASS [MEASURED]. 44 media tests under the required systemd scope, with no skips.",
+    "compatibility": "PASS [MEASURED]. review.contributors.test_contributors ran 27 tests, review.contributors.test_final_pixels ran 52 tests and review.contact_pixels.test_contact_pixels ran 62 tests, including the typed evidence refusal and exact mutant kill counts.",
+    "B1_refusal_vocabulary_turns_contact_pixels_red": "PASS [MEASURED]. The stdlib evaluator emits review.json rejected results.0.evidence (minItems), uses <document> at the root and reports required and additionalProperties at the containing object.",
+    "B2_gaze_matches_facts_crosscheck_dropped_at_full": "PASS [MEASURED]. A full-level gaze_matches_facts fixture with a consistent projected-versus-observed crosscheck is credited as pass.",
+    "sample_order_and_rgb": "PASS [MEASURED]. The owned numbered PNG and /usr/bin/ffmpeg MP4 fixtures agree byte-for-byte on the requested one-based RGB ordinals, landmarks and repeated occurrences.",
+    "media_identity_and_raster_layout": "PASS [MEASURED]. The suite checks ordered PNG ordinal/name/byte hash binding, the finalized MP4 file digest, and verified full-film and crop rasters.",
+    "review_contracts": "PASS [MEASURED]. rea.review.questions.v0 and rea.review.result.v0 passed Draft 2020-12 meta-schema validation. The stdlib validator suite checks result ID matching, exact evidence and crosscheck fields, and fail > incomplete > pass aggregation."
+  },
+  "negatives": {
+    "schema_diagnostics": "PASS [MEASURED]. Missing and extra root and nested fields, array and string size violations, and numeric bounds report the JSON Schema keyword and dotted instance path.",
+    "crosscheck_gate_on_facts_kind": "PASS [MEASURED]. A full-level gaze_matches_facts pass without facts_crosscheck raises crosscheck_missing. The same kind at quick raises draft_kind, including with consistent evidence.",
+    "regression_discrimination": "PASS [MEASURED]. Both added tests and the strengthened existing evidence-field test failed against the pre-fix validator, with 13 failure records across the three methods.",
+    "media_refusals": "PASS [MEASURED]. The media suite rejects invalid or missing ordinals, changed PNG bytes during sampling, unverified or contradictory crop layouts, resource and decoder extent violations, and the owned truncated MP4 fixture.",
+    "contract_refusals": "PASS [MEASURED]. The suite rejects empty requests, duplicate and mismatched IDs, reversed inclusive ranges, nonfinite metrics, inconsistent or out-of-tolerance crosschecks, unknown counted as pass and passes that credit a refused seat."
+  },
+  "notes": [
+    "Worktree /tmp/rfn-RV_MEDIA_SCHEMAS_BRA-fix at de575e4a0d [MEASURED]. The fix updates validate.py and test_media.py and restores UNIT_RESULT.json within components/video-rea/review/media.",
+    "The unit row in OVERNIGHT_STRATEGY_REA.md is AUSENTE [MEASURED]. BRIEF.md and the matching blocking entries in REVIEW_TO_FIX.json governed the work alongside REA_REVIEW_CONTRACT.md.",
+    "On-disk REVIEW_TO_FIX.json SHA-256 is 139d418c0bf7356a8384dd18266e4bf4908b789ec3be89a86e13e88043496aaa [MEASURED]. The supplied package cites eb493fb84e998e2b0708299082ec0a10ae279f1f45573881a87689a41e5fc68f [CITED]. Both blocking IDs and their requested fixes agree.",
+    "Compatibility used the required systemd scope and redirected the contributor fixture scratch directory into the assigned media surface.",
+    "Parent control at e9c25f59bc [MEASURED] ran the 37 in-process test methods from de575e4a0d against the parent modules and schemas. 10 methods were red and 27 green, with 8 failure records and 10 error records. Container cases were outside that in-process control.",
+    "Fixture rasters use verified gate.json (rea.review.media.gate.v0). Native delivery-frames.jsonl ingestion is AUSENTE.",
+    "Open nonblocking review items are N1_png_inflate_not_bounded_by_extent, N2_incomplete_container_refusal_untyped_outside_two_strings, N3_stdlib_integer_refuses_integral_floats, N4_entry_points_disagree_on_level, N5_refusal_seat_carries_the_kind, N6_same_name_byte_change_not_asserted and N7_native_layout_record_not_ingested.",
+    "Offline fixture scope. Live paths report LIVE_EXECUTION_PARKED. Live qualification and a new independent wave review receipt are AUSENTE."
+  ]
+}
