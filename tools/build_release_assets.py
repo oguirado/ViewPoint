@@ -284,22 +284,6 @@ def build_opensuperficies_asset(
     if not (srf_bin_dir / "srf-identity-surface").is_file():
         raise AssetBuildError(f"srf-identity-surface not found in {srf_bin_dir}")
 
-    notice_sources = {
-        "opensuperficies/bin" if source_dir == srf_bin_dir else "opensuperficies": source_dir
-        for source_dir in (notice_root, srf_bin_dir)
-    }
-    wails_prefixes = {
-        prefix for prefix, source_dir in notice_sources.items()
-        if (source_dir / "THIRD_PARTY_NOTICES.md").is_file()
-    }
-    cockpit = srf_bin_dir / "srf-cockpit"
-    wails_grant_path = "cockpit/frontend/wailsjs/LICENSE"
-    wails_grant = REPO_ROOT / "components/OpenSuperficies" / wails_grant_path
-    if wails_prefixes or (cockpit.is_file() and not cockpit.is_symlink()):
-        wails_prefixes.add("opensuperficies")
-        if not wails_grant.is_file() or wails_grant.is_symlink() or wails_grant.stat().st_size == 0:
-            raise AssetBuildError(f"Wails runtime LICENSE not found: {wails_grant}")
-
     out_path = out_dir / f"opensuperficies-linux-{arch}.tar.gz"
     raw, gz, tf = _open_deterministic_tar_gz(out_path)
     try:
@@ -312,13 +296,11 @@ def build_opensuperficies_asset(
                 _add_file_from_disk(tf, f"opensuperficies/bin/{item.name}", item, mode=0o755)
         # [TARGET, unit decision] Retain supplied legal files only; no grant is
         # inferred from their presence. Flat inputs keep their bin layout.
-        for prefix, source_dir in notice_sources.items():
+        for source_dir in dict.fromkeys((notice_root, srf_bin_dir)):
+            prefix = "opensuperficies/bin" if source_dir == srf_bin_dir else "opensuperficies"
             for item in sorted(source_dir.iterdir()):
                 if re.match(r"^(LICENSE|LICENCE|NOTICE|COPYING|COPYRIGHT|EULA|THIRD[-_]PARTY[-_](?:LICENSES?|NOTICES?))(?:[._-].*)?$", item.name, re.I):
                     _add_file_from_disk(tf, f"{prefix}/{item.name}", item, mode=0o644)
-        # Keep the relative grant link valid even when a notice lands under bin/.
-        for prefix in sorted(wails_prefixes):
-            _add_file_from_disk(tf, f"{prefix}/{wails_grant_path}", wails_grant, mode=0o644)
         if firewall_dir is not None and firewall_dir.is_dir():
             _add_dir(tf, "opensuperficies/firewall", 0o755)
             for fname in ("apply.sh", "srf-open-egress.rules", "srf-open-egress6.rules", "srf-open-egress.service"):
