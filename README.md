@@ -26,7 +26,6 @@ AI operators can start at [Agent Entry](docs/AGENT_ENTRY.md). For implementation
 | Project site | [oguirado.github.io/ViewPoint](https://oguirado.github.io/ViewPoint/): architecture, queues, the Blender pieces the agents built with a 3D viewer, and their provenance (source in [`site/`](site/)) |
 | Video | [ViewPoint demo, 2 min (YouTube)](https://www.youtube.com/watch?v=k-59hnctF6M); [60-second cut](https://www.youtube.com/watch?v=yxqq7LzXerI) |
 | Release | [v0.3.1-hackathon](https://github.com/oguirado/ViewPoint/releases/tag/v0.3.1-hackathon) ([notes](docs/releases/v0.3.1-hackathon.md)); earlier: [v0.3.0-hackathon](https://github.com/oguirado/ViewPoint/releases/tag/v0.3.0-hackathon), the hackathon submission |
-| Source candidate | [Changelog](CHANGELOG.md) · build this checkout for evaluation |
 | Install | [INSTALL.md](INSTALL.md) (requirements, build, test, limits) |
 | Core docs | [docs/INSTALL.md](docs/INSTALL.md) · [docs/AI_OPERATOR_GUIDE.md](docs/AI_OPERATOR_GUIDE.md) · [troubleshooting](docs/JUDGE_TROUBLESHOOTING.md) |
 | Licence | `AGPL-3.0-only` ([LICENSE](LICENSE), [NOTICE-EVALUATION.md](NOTICE-EVALUATION.md)) |
@@ -72,7 +71,7 @@ Clips from the final demo video and from the project site. The speed is stated o
   <img src="docs/media/fight-3-2.gif" width="720" alt="MuJoCo simulation: two robots that Gemini built in Blender, GemDroid and AstroScout, fight in a ring. Each Gemini agent sees through its robot's head camera and picks a move, and the moves are its own Blender animations replayed with physics. Points come only from real contacts; GemDroid wins 3–2 on points after round 12. Simulation recording, excerpts sped up x2.7 and x5.">
 </p>
 
-_GemDroid is an unofficial fan concept. The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the [Creative Commons 3.0 Attribution License](https://creativecommons.org/licenses/by/3.0/)._
+_GemDroid is an unofficial fan concept. The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the Creative Commons 3.0 Attribution License._
 
 More on the [project site](https://oguirado.github.io/ViewPoint/).
 
@@ -140,7 +139,7 @@ in this repository.
 
 Component pins are in [deps.lock](deps.lock); ownership boundaries in [OWNERSHIP.json](OWNERSHIP.json).
 
-This ViewPoint checkout carries the MetaViewer core at source version `0.3.4-rc.2` [CITED: `VERSION`] (AGPL-3.0). Build it with [INSTALL.md](INSTALL.md). The [upstream MetaViewer README](docs/METAVIEWER_CORE.md) documents its separate judge kit.
+ViewPoint is built on MetaViewer v0.2.6 (AGPL-3.0); its full documentation is in the [MetaViewer repository](https://github.com/oguirado/MetaViewer), and the core's README is kept in [docs/METAVIEWER_CORE.md](docs/METAVIEWER_CORE.md). For this repository, use [INSTALL.md](INSTALL.md).
 
 ---
 

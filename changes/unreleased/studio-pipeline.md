@@ -1,5 +1,0 @@
-- Add studio look tooling for mesh preparation, material baking, rendering, and visual review.
-- Add studio rig tooling for skeleton binding and rig verification.
-- Add studio motion and scene tooling for retargeting, staging, and clay previews.
-- Add studio production tooling for episode assembly, rendering, and artifact recovery.
-- Add a hosted studio CI job that exercises the pipeline with Blender and FFmpeg on Ubuntu.
