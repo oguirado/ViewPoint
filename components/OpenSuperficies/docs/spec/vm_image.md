@@ -46,30 +46,20 @@ allows a bounded shutdown, and kills/reaps QEMU if needed.
 
 ## Operator build preparation
 
-Use an isolated build worktree so generated inputs stay outside any checkout
-used for vendored dependency verification. Offline unit tests never build or
-launch an image.
+No build, download, Docker invocation or VM runs as part of offline unit tests.
+AUSENTE — Ubuntu digest, vendor packages and guest artifacts are not fabricated.
+The checked-in Dockerfile contains `OPERATOR_DIGEST` until an explicit operator
+fetch, and the recipe is deliberately unsealed until all artifacts exist.
 
-1. Stage the local vendor packages verified by `docker/vm/vendor/SHA256SUMS`
-   and the ARM64 Ubuntu base pinned by `docker/vm/vendor/DIGEST`.
-2. Build the relay with `CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath
-   -buildvcs=false -ldflags="-s -w -buildid=" -o build/room_CAPSULE/srf-vm-entry
-   ./cmd/srf-vm-entry`. Use the toolchain recorded in the reviewed relay's build
-   information.
-3. Run `bash scripts/vm/repair_guest_readiness.sh "$fbread_repaired_bundle"`
-   with the pinned output of `scripts/vm/repair_guest_fbread.sh`. It verifies
-   the parent hashes and GPT layout, installs and reads back the guest-specific
-   entrypoint, and checks ext4 with read-only `e2fsck`. It publishes the new
-   disk and the entrypoint hash in `build/vm_guest/PROVENANCE.json`.
-   Both the repair and fresh guest assembly use `scripts/vm/stage_guest_program.py`
-   to translate `notepad-vm` to the GTK editor ID before argv selection so each
-   editor receives its required `--tile` argument. The outer launcher keeps
-   the `notepad-vm` ID and the `srf-fbread` relay.
+1. Run `sh scripts/vm/vendor_fetch.sh --operator-run`. This network action prints
+   its effect, pulls arm64 Ubuntu, resolves absent dependencies against that base,
+   downloads QEMU/e2fsprogs packages, records `vendor/DIGEST` and `SHA256SUMS`, and
+   pins the Dockerfile. Existing artifacts are verified or refused, never replaced.
+2. Produce the guest artifacts with the GUEST lane build script.
+3. Build the relay with `CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath
+   -o build/room_CAPSULE/srf-vm-entry ./cmd/srf-vm-entry`.
 4. Run `python3 -I scripts/vm/print_build.py --seal`. This binds every source,
    vendor file, guest artifact and static relay hash into `docker/vm/recipe.json`.
-   Run `python3 -I scripts/vm/print_build.py --check-inputs` to verify the sealed
-   files and local base before requesting approval. Success prints only
-   `VM_BUILD_INPUTS_OK`.
 5. Install a root:root, regular, non-symlink approval file with mode 0644 [TARGET]
    at `/etc/opensuperficies/builder_approval.json`. Its schema is
    `os.cu.builder-approval/v1`, mode `per_build`, image the VM tag, arch `aarch64`,

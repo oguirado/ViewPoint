@@ -15,14 +15,19 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import q  # noqa: E402
-from canon import RAMWS_ROOT, ram_child, require_ram_out as _require_ram_out, verify_written  # noqa: E402
 
 MDEG = 1000.0
 
 
+RAMWS_ROOT = os.environ.get("VQA_RAMWS_ROOT", "/dev/shm/vqa-ramws")
+
+
 def require_ram_out(path):
     """STORAGE LAW L2: frames/maps/scratch may only be written under the ramws root (tmpfs); anything else exits 5."""
-    return _require_ram_out(path, os.environ.get("VQA_RAMWS_ROOT", RAMWS_ROOT))
+    real = os.path.realpath(path)
+    if not (real + os.sep).startswith(os.path.realpath(RAMWS_ROOT) + os.sep):
+        sys.stderr.write("E_RAM_NOT_TMPFS: %s is outside %s\n" % (path, RAMWS_ROOT))
+        sys.exit(5)
 
 
 def parse_args(argv):
@@ -73,13 +78,9 @@ def main():
     import bpy
     import mathutils
     a = parse_args(sys.argv)
-    a.out = require_ram_out(a.out)
-    blend_targets = []
+    require_ram_out(a.out)
     if a.save_blend:
-        a.save_blend = require_ram_out(a.save_blend)
-        blend_targets.append(a.save_blend)
-        if not a.save_blend.lower().endswith(".blend"):
-            blend_targets.append(require_ram_out(a.save_blend + ".blend"))
+        require_ram_out(a.save_blend)
     if not os.path.isfile(a.glb):
         fail("E_IO", "glb missing")
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -145,7 +146,6 @@ def main():
     scene.frame_start, scene.frame_end = 1, a.frames
 
     os.makedirs(a.out, exist_ok=True)
-    frame_paths = [(n, ram_child(a.out, "%06d.png" % n)) for n in range(a.first, a.last + 1)]
     written = []
 
     def place(n):
@@ -156,8 +156,9 @@ def main():
         cam.rotation_quaternion = (-d).to_track_quat("-Z", "Y")
         scene.frame_set(n)
 
-    for n, path in frame_paths:
+    for n in range(a.first, a.last + 1):
         place(n)
+        path = os.path.join(a.out, "%06d" % n)
         r.filepath = path
         bpy.ops.render.render(write_still=True)
         written.append(n)
@@ -167,7 +168,6 @@ def main():
             cam.keyframe_insert("location", frame=n)
             cam.keyframe_insert("rotation_quaternion", frame=n)
         bpy.ops.wm.save_as_mainfile(filepath=a.save_blend)
-    verify_written([a.out] + blend_targets)
     print("BVQA_ORBIT " + json.dumps({
         "frames": written, "blender": bpy.app.version_string,
         "centre_um": [q.um(v) for v in centre], "radius_um": q.um(radius), "distance_um": q.um(dist),

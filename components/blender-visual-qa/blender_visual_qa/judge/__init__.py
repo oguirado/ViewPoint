@@ -60,9 +60,9 @@ DEFAULT_TRANSPORT_RETRY_BACKOFF_S = 20.0
 CANARY_ALPHABET = "ACDEFHJKLMNPRTUVWXY3479"
 DEFAULT_CANARY_FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
 
-# Canonical worker command and transport defaults (L-3); override via environment variables.
-DEFAULT_WORKER_PATH = "scr-obrero-gemini"
-DEFAULT_AGY_SHIM = "agy"
+# Canonical worker path on host and transport defaults (L-3)
+DEFAULT_WORKER_PATH = os.path.expanduser("~/Documentos/newton-shell/scripts/agent/scr-obrero-gemini")
+DEFAULT_AGY_SHIM = os.path.expanduser("~/.local/bin/shims/agy")
 DEFAULT_WORKER_ARGV_PREFIX = [os.environ.get("BLENDER_VISUAL_QA_GEMINI_WORKER", DEFAULT_WORKER_PATH)]
 
 DEFAULT_POLICY = {
@@ -2228,3 +2228,4 @@ def judge_run(
         "accounting": accounting,
         "errors": run_errors,
     }
+

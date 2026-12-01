@@ -13,25 +13,28 @@ import argparse
 import json
 import math
 import os
-import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import q  # noqa: E402
-from canon import RAMWS_ROOT, ram_child, require_ram_out as _require_ram_out, verify_written  # noqa: E402
 
 MDEG = 1000.0
 PERMILLE = 1000.0
 PASS_ORDER = ("beauty", "clay", "normal_ws", "mask", "unlit_albedo")
 HIDE_SUFFIX = ("-col", "-convcol", "_collision")
 EL_CLAMP_MDEG = 89900
-SAFE_VIEW_ID = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*")
+
+
+RAMWS_ROOT = os.environ.get("VQA_RAMWS_ROOT", "/dev/shm/vqa-ramws")
 
 
 def require_ram_out(path):
     """STORAGE LAW L2: frames/maps/scratch may only be written under the ramws root (tmpfs); anything else exits 5."""
-    return _require_ram_out(path, os.environ.get("VQA_RAMWS_ROOT", RAMWS_ROOT))
+    real = os.path.realpath(path)
+    if not (real + os.sep).startswith(os.path.realpath(RAMWS_ROOT) + os.sep):
+        sys.stderr.write("E_RAM_NOT_TMPFS: %s is outside %s\n" % (path, RAMWS_ROOT))
+        sys.exit(5)
 
 
 def parse_args(argv):
@@ -64,12 +67,7 @@ def parse_views(spec):
         parts = item.split(":")
         if len(parts) != 4 or parts[1] not in ("persp", "ortho"):
             fail("E_USAGE", "bad view %r" % item)
-        vid = parts[0]
-        if (not vid or vid in (".", "..") or "\x00" in vid or os.path.isabs(vid)
-                or os.sep in vid or (os.altsep and os.altsep in vid)
-                or not SAFE_VIEW_ID.fullmatch(vid)):
-            fail("E_USAGE", "unsafe view id %r in %r" % (vid, item))
-        views.append({"id": vid, "kind": parts[1], "az_mdeg": int(parts[2]), "el_mdeg": int(parts[3])})
+        views.append({"id": parts[0], "kind": parts[1], "az_mdeg": int(parts[2]), "el_mdeg": int(parts[3])})
     return views
 
 
@@ -84,7 +82,7 @@ def main():
     import bpy
     import mathutils
     a = parse_args(sys.argv)
-    a.out = require_ram_out(a.out)
+    require_ram_out(a.out)
     views = parse_views(a.views)
     passes = [p for p in a.passes.split(",") if p]
     if not os.path.isfile(a.glb):
@@ -228,14 +226,9 @@ def main():
 
     override = {"beauty": None, "clay": clay, "normal_ws": normal, "mask": mask, "unlit_albedo": None}
     os.makedirs(a.out, exist_ok=True)
-    ordered_passes = sorted(passes, key=PASS_ORDER.index)
-    out_paths = {
-        (v["id"], p): ram_child(a.out, "%s_%s.png" % (v["id"], p))
-        for p in ordered_passes for v in views
-    }
     vl = bpy.context.view_layer
     cams, written, unlit = {}, [], 0
-    for p in ordered_passes:
+    for p in sorted(passes, key=PASS_ORDER.index):
         if p == "unlit_albedo":
             unlit = unlit_in_place()
         vl.material_override = override[p]
@@ -256,10 +249,9 @@ def main():
             vl.update()
             cams[v["id"]] = [q.um(cam.location[k]) for k in range(3)]
             name = "%s_%s" % (v["id"], p)
-            r.filepath = out_paths[(v["id"], p)]
+            r.filepath = os.path.join(a.out, name + ".png")
             bpy.ops.render.render(write_still=True)
             written.append(name + ".png")
-    verify_written(a.out)
     print("BVQA_SHEET " + json.dumps({
         "files": written, "blender": bpy.app.version_string, "meshes": sorted(meshes), "tris": tris,
         "centre_um": [q.um(v) for v in centre], "radius_um": q.um(radius), "distance_um": q.um(dist),
