@@ -179,3 +179,4 @@ class Promotion(unittest.TestCase):
             stage_path = authority / "stage" / scope["stage_digest"][7:]
             stage_path.write_bytes(original)
             self.assertEqual(run()["mesh"]["rc"], 4)
+

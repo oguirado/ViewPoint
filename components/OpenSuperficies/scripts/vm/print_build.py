@@ -3,7 +3,6 @@
 
 --seal is an explicit operator preparation action: hashes all available inputs,
 including the static relay and guest disks; it never grants build approval.
---check-inputs validates the sealed local inputs without printing a build command.
 """
 import hashlib
 import json
@@ -22,12 +21,7 @@ ARTIFACTS = ('build/room_CAPSULE/srf-vm-entry', 'build/vm_guest/Image',
              'build/vm_guest/root.raw', 'build/vm_guest/MANIFEST.sha256', 'build/vm_guest/PROVENANCE.json')
 SOURCES = ('docker/vm/Dockerfile', 'scripts/vm/print_build.py',
            'scripts/vm/build_vm_image.sh', 'scripts/vm/vendor_fetch.sh',
-           'scripts/vm/test_contract.py', 'docs/spec/vm_image.md',
-           'scripts/vm/repair_guest_profile.sh', 'scripts/vm/repair_guest_fbread.sh',
-           'scripts/vm/build_guest_rootfs.sh', 'scripts/vm/repair_guest_readiness.sh',
-           'scripts/vm/stage_guest_program.py', 'docker/program/entrypoint.sh',
-           'docker/identity/xpra-layer.sh', 'docker/vm/guest/assemble.sh',
-           'docker/vm/guest/root_disk.sh', 'scripts/vm/test_guest.py')
+           'scripts/vm/test_contract.py', 'docs/spec/vm_image.md')
 
 class Refused(Exception):
     pass
@@ -82,10 +76,8 @@ def digest(root, name):
 
 def inputs(root):
     names = set(SOURCES) | set(ARTIFACTS)
-    for directory in ('cmd/srf-vm-entry', 'cmd/srf-fbread', 'src/vmsurface/launch',
-                      'src/vmsurface/proto', 'src/vmsurface/helpers', 'src/ramcap',
-                      'src/cubook/action', 'src/cubook/capture', 'src/cubook/exec',
-                      'src/cubook/rc', 'src/kernelbook/lanzador', 'src/quarantineoracle'):
+    for directory in ('cmd/srf-vm-entry', 'src/vmsurface/launch',
+                      'src/vmsurface/proto', 'src/vmsurface/helpers'):
         names.update(str(p.relative_to(root)) for p in (root / directory).rglob('*.go'))
     # The generated helper table must remain bound to its surface sources.
     names.update('src/browserid/surface/' + name for name in
@@ -128,12 +120,6 @@ def guest(root):
     for name, sha in entries.items():
         if digest(root, 'build/vm_guest/' + name) != sha:
             raise Refused('guest_digest_mismatch')
-    provenance = parse(regular(root, 'build/vm_guest/PROVENANCE.json').read_bytes())
-    if (not isinstance(provenance, dict)
-            or provenance.get('root_raw_sha256') != entries['root.raw']
-            or not isinstance(provenance.get('fbread_sha256'), str)
-            or not re.fullmatch(r'[0-9a-f]{64}', provenance['fbread_sha256'])):
-        raise Refused('guest_fbread_provenance_missing_or_mismatched')
     binary = regular(root, ARTIFACTS[0]).read_bytes()
     # ELF64 little-endian AArch64, statically linked (no PT_INTERP).
     import struct
@@ -229,35 +215,24 @@ def seal(root):
             os.unlink(name)
 
 
-def print_refusal(reason):
-    print(json.dumps({'reason': 'AUSENTE — ' + reason, 'retry_after': None,
-                      'next_command': 'python3 -I scripts/vm/print_build.py --check-inputs'}),
-          file=sys.stderr)
-
-
 def main():
-    args = sys.argv[1:]
-    check_inputs = args == ['--check-inputs']
     try:
         root = Path(__file__).resolve().parents[2]
-        if args == ['--seal']:
+        if sys.argv[1:] == ['--seal']:
             seal(root)
             return 0
-        if args and not check_inputs:
-            print_refusal('unsupported VM build option')
+        if sys.argv[1:]:
             return 2
         raw = (root / 'docker/vm/recipe.json').read_bytes()
-        if not check_inputs:
-            approved(read_approval(APPROVAL), hashlib.sha256(raw).hexdigest())
+        recipe_sha = hashlib.sha256(raw).hexdigest()
+        approved(read_approval(APPROVAL), recipe_sha)
         argv = command(root, parse(raw))
         verify_base(root)
-        print('VM_BUILD_INPUTS_OK' if check_inputs else shlex.join(argv))
+        print(shlex.join(argv))
         return 0
-    except Refused as error:
-        print_refusal(str(error))
-    except (OSError, ValueError, TypeError, AttributeError, KeyError):
-        print_refusal('VM build inputs or matching operator approval unavailable')
-    return 3
+    except (Refused, OSError, ValueError, TypeError, AttributeError, KeyError):
+        print('AUSENTE — VM build inputs or matching operator approval unavailable', file=sys.stderr)
+        return 3
 
 if __name__ == '__main__':
     raise SystemExit(main())

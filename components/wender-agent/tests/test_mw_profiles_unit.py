@@ -4155,10 +4155,6 @@ class TestProfileScope(unittest.TestCase):
         allowed = {'docs/spec/MEMORYWEB_ENTRY.md', 'docs/spec/mw.v1.schema.json', 'docs/spec/MEMORYWEB_PROTOCOL.md', 'tools/memoryweb_gate.py', 'wender/learn/mw_profiles.py', 'wender/learn/mw_handlers.py', 'tests/test_mw_handlers_unit.py', 'tests/test_mw_profiles_unit.py'}
         # Exact integration surface; unrelated edits still fail the frozen oracle.
         allowed |= {
-            'tests/test_atspi_tree.py',
-            'tests/test_w8u_wa_desktop_unit.py',
-            'tests/test_wa1_atspi_pins.py',
-            'wender/perceive/atspi_tree.py',
             'tests/test_cu_scripts_runtime_unit.py',
             'tests/test_fx2_f3_harvest_production.py',
             'tests/test_mw_live_evidence_unit.py',

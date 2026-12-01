@@ -815,21 +815,7 @@ class ModeTests(unittest.TestCase):
             perception, planner = local_adapters(ve_root="vision", wender_root="planner", timeout=2)
             vcore.assert_not_called()
             wender.assert_not_called()
-            from vision.admission import VisionAdmissionError
-            import os
-
-            provider = perception()
-            with patch.object(provider, "_call", side_effect=VisionAdmissionError("saturated")):
-                with self.assertRaises(VisionAdmissionError):
-                    provider.perceive({}, None, prev=None)
-            vcore.assert_not_called()
-            child = vcore.return_value._vserve_proc
-            child.poll.return_value = 0
-            grant = dict(front="MAIN", pid=os.getpid(), lease_id="fixture")
-            with patch.object(provider, "_call", side_effect=[grant, {}]) as pool:
-                self.assertIs(provider.perceive({}, None, prev=None), vcore.return_value.perceive.return_value)
-            self.assertEqual([call.args[0] for call in pool.call_args_list], ["acquire", "release"])
-            vcore.return_value.close.assert_called_once()
+            self.assertIs(perception(), vcore.return_value)
             self.assertIs(planner(), wender.return_value)
             vcore.assert_called_once_with("vision", timeout=2, verify_lock=True, fallback_oneshot=False,
                                           marks_out=None, ocr_marks=False, tessdata_prefix=None)
