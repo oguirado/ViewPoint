@@ -32,8 +32,8 @@ Choose a path for your platform and intended tier. Run as your normal user,
 never with `sudo` in front of the launcher. Before the commands below, verify
 that the [matching release](https://github.com/oguirado/MetaViewer/releases/tag/v0.2.6)
 exists and supplies the required assets and the independent `SHA256SUMS` digest.
-This package route targets the upstream MetaViewer `v0.2.6` kit. For the
-ViewPoint `0.3.4-rc.2` source candidate [CITED: `../VERSION`], use [the source guide](../INSTALL.md). If the tag, assets or digest
+The checkout targets `0.2.6` [CITED: VERSION]; publication of that release is a
+prerequisite, not a result proved by this source tree. If the tag, assets or digest
 are missing, stop: `ABSENT — do not invent`. Never use an older package with these
 instructions. For an unattended agent, use the [authorized paste block](JUDGES.md#what-do-i-paste-into-my-own-ai).
 
@@ -140,9 +140,12 @@ tests/test_judge_tour_docs.py].
 Answers: licence, license, may I redistribute, AGPL, private components permission
 
 MetaViewer source may be used, modified and redistributed under AGPL-3.0-only
-([LICENSE](../LICENSE)). The separate programs `wender-agent`,
-`vision-engine` and `OpenSuperficies` are vendored under `components/`, also under `AGPL-3.0-only`; `capsule-ui-kit` is a separate public repository under `AGPL-3.0-only`. See
-[NOTICE-EVALUATION.md](../NOTICE-EVALUATION.md).
+([LICENSE](../LICENSE)). The separate proprietary programs `wender-agent`,
+`vision-engine` and `OpenSuperficies` are fully private; `capsule-ui-kit` is a separate public repository under `AGPL-3.0-only`. The licensor permits hackathon judges to install, run and evaluate the
+supplied compiled external components for judging, as stated in
+[NOTICE-EVALUATION.md](../NOTICE-EVALUATION.md). Do not redistribute the compiled
+external components in the kit; this restriction does not prevent redistribution
+of MetaViewer source under the AGPL.
 
 ## 1. Release assets and verification
 
