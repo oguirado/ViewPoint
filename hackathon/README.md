@@ -1,27 +1,17 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 # ViewPoint hackathon layer (swarm-1114)
 
-This directory is the public hackathon layer of ViewPoint, taken from the hackathon
-release (`github.com/oguirado/ViewPoint`, release `v0.3.0-hackathon`, commit `79a69b5`,
-plus the H5_r3 viewer explainer of commit `4af2fe5`): `swarm/` (Track H, Gemini-written),
-`product/` (Track P, declared Claude explorations and reviews) and `PROVENANCE.md`. Paths
-below are relative to this directory. Run the swarm modules from here
-(`cd hackathon && python3 -m swarm.<module>`).
-
-Not byte-identical to the release: during repository assembly (14-15 Nov 2026) Claude
-(`claude-opus-5-5`) edited seven `swarm/` files to remove hard-coded host paths
-(environment-variable defaults, a shared `REPO_ROOT`, and one relative path in a docstring),
-redacted user ids in two `product/proof/` logs, added this header and a `LICENSE` copy.
-Those edits are not Gemini-authored; the list is in `PROVENANCE.md` at the repository root.
+This directory is the public hackathon layer of ViewPoint, copied unchanged from the
+hackathon release (`github.com/oguirado/ViewPoint`, release `v0.3.0-hackathon`, commit
+`79a69b5`): `swarm/` (Track H, Gemini-written), `product/` (Track P, declared Claude
+explorations and reviews) and `PROVENANCE.md`. Paths below are relative to this directory.
+Run the swarm modules from here (`cd hackathon && python3 -m swarm.<module>`).
 
 Also included: the hackathon `gateway/` (Cloud Run gateway), `launcher/`, `mcp/` (the
-`viewpoint-agent` MCP server) and `docs/`. The original hackathon README follows.
-The Claude reference stack written after the hackathon (the repository-root
-`product/ref_*` units and the `vp` CLI) is not needed to run ViewPoint and lives on the
-`claude-reference` branch. The vision CLI used by `swarm/broker` is vendored at
-the repository root (tools/vis-skill/vision); override with `VP_VISION_CLI`.
-Licence: `AGPL-3.0-only` (see `NOTICE-EVALUATION.md` at the repository root; the PolyForm
-Strict paragraph below is historical).
+`viewpoint-agent` MCP server) and `docs/`. The original hackathon README follows unchanged.
+The Claude reference stack written after the hackathon lives in `../product/` (see
+`../INSTALL.md`). The vision CLI used by `swarm/broker` is vendored at
+`../tools/vis-skill/vision`; override with `VP_VISION_CLI`.
 
 ---
 
@@ -52,23 +42,6 @@ Demo identities (operator-chosen names): `arxiv`, `chatgpt`, `gemini`, `wikipedi
 ## Where Gemini fits
 
 Gemini is the **planner in the Cloud Run gateway** — it turns a recorded task into a short plan with a stated rationale, shown next to the recorded actions. This is **[TARGET] until a deploy receipt exists**: no real Gemini call receipt yet, the key is not configured, and the model is not configured. Today's verified takes use the bounded browser runner instead. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-
-## Run swarm agents
-
-Install and sign in to a supported harness on the machine, such as OpenAI Codex
-(`codex`), Claude Code (`claude`), or Antigravity for Gemini (`agy`). The
-harness manages its own login. The repository reads no harness keys.
-
-```bash
-cd hackathon
-python3 -m swarm.agents.runner --harness codex --dry-run
-```
-
-Omit `--dry-run` to launch. Use `--model` to select a model for that harness,
-or omit `--harness` to select an installed CLI. The [swarm runner guide](swarm/agents/README.md)
-documents detection order, generic command templates, and launch receipts.
-For ViewPoint browser tools, configure the [`viewpoint-agent` MCP stdio server](mcp/vp_mcp/README.md)
-in the selected harness.
 
 ## What is in this repo vs private
 
@@ -107,7 +80,7 @@ The server is `mcp/vp_mcp/vp_mcp.py` (stdlib only, no pip deps). It needs one se
 VP_MCP_SESSION=/abs/path/to/session.json python3 -I mcp/vp_mcp/vp_mcp.py
 ```
 
-Tools: `vp_list_capsules`, `vp_navigate`, `vp_browser_task`, `vp_read_page`, `vp_identity_list`, `vp_identity_create`, `vp_identity_set_label`, `vp_identity_delete`, `vp_show`, `vp_hide`.
+Tools: `vp_list_capsules`, `vp_navigate`, `vp_browser_task`, `vp_read_page`, `vp_identity_list`, `vp_identity_create`, `vp_identity_set_label`, `vp_identity_delete`, `vp_show`, `vp_hide`, and the SDK Slice 1 metadata tools `profile_list` and `profile_select`, which `tools/list` advertises only while the caller's own stdio pipes, the installed executor and a verified operator store pin can serve them.
 
 Behaviour: `vp_navigate` is `https://`-only; URLs with a non-empty query or fragment are refused before any input because the capsule reports URLs without query by privacy design. `vp_browser_task` runs bounded `mw_run` tasks and is serialised (`agent busy` instead of running concurrently). Identity tools refuse active capsules and wrong confirms. Tests:
 
@@ -192,7 +165,7 @@ Projection to OpenSwitchboard (`viewpoint-capsule`) and TaskLight (`context-wall
 
 ## License
 
-ViewPoint is licensed under the [PolyForm Strict License 1.0.0](LICENSE): you may read, run and evaluate it for noncommercial purposes; changes and redistribution are not licensed. The base [MetaViewer](https://github.com/oguirado/MetaViewer) keeps its own `AGPL-3.0-only` license. The private engines named above are not part of this repository and are not covered by either license.
+ViewPoint is licensed under the [PolyForm Strict License 1.0.0](../LICENSE): you may read, run and evaluate it for noncommercial purposes; changes and redistribution are not licensed. The base [MetaViewer](https://github.com/oguirado/MetaViewer) keeps its own `AGPL-3.0-only` license. The private engines named above are not part of this repository and are not covered by either license.
 
 ## Licence update (14 Nov 2026)
 

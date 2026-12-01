@@ -127,31 +127,88 @@ class TestT7R2CGateAdmission(unittest.TestCase):
             for rec in records2[-3:]:
                 self.assertEqual(rec["CARGO_TARGET_DIR"], custom_target)
 
+    def run_unit(self, cwd):
+        return subprocess.run(
+            [sys.executable, "-c", self.gate.UNIT_CODE],
+            cwd=cwd,
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+
     def test_o6_unit_runner_rejects_skipped_and_empty_suites(self):
         with tempfile.TemporaryDirectory(prefix="t7r2c-unit-") as tmp:
             tdir = pathlib.Path(tmp) / "tests"
             tdir.mkdir()
-            res_empty = subprocess.run(
-                [sys.executable, "-c", self.gate.UNIT_CODE],
-                cwd=tmp,
-                capture_output=True,
-                text=True,
-                timeout=15,
+            # The required MCP suite is present and green, so the only variables
+            # here are the two the control names.
+            mcp = pathlib.Path(tmp) / "hackathon" / "mcp" / "vp_mcp" / "tests"
+            mcp.mkdir(parents=True)
+            (mcp / "test_mcp_ok.py").write_text(
+                "import unittest\nclass O(unittest.TestCase):\n def test_ok(self): pass\n",
+                encoding="utf-8",
             )
+            res_empty = self.run_unit(tmp)
             self.assertEqual(res_empty.returncode, 2)
 
             (tdir / "test_skip.py").write_text(
                 "import unittest\nclass S(unittest.TestCase):\n @unittest.skip('no')\n def test_a(self): pass\n",
                 encoding="utf-8",
             )
-            res_skip = subprocess.run(
-                [sys.executable, "-c", self.gate.UNIT_CODE],
-                cwd=tmp,
-                capture_output=True,
-                text=True,
-                timeout=15,
-            )
+            res_skip = self.run_unit(tmp)
             self.assertEqual(res_skip.returncode, 1)
+
+    def test_o7_unit_runner_requires_the_profile_mcp_suite(self):
+        """An absent or empty MCP suite refuses the leg instead of passing it.
+
+        The MCP directory holds the profile surface's regressions, so a runner
+        that skipped it would certify a change whose own safety checks never
+        ran. Each case keeps the top-level suite green and changes one directory,
+        so the difference is that directory's rule alone.
+        """
+        with tempfile.TemporaryDirectory(prefix="t7r2c-mcp-") as tmp:
+            tdir = pathlib.Path(tmp) / "tests"
+            tdir.mkdir()
+            (tdir / "test_suite_ok.py").write_text(
+                "import unittest\nclass O(unittest.TestCase):\n def test_ok(self): pass\n",
+                encoding="utf-8",
+            )
+            mcp = pathlib.Path(tmp) / "hackathon" / "mcp" / "vp_mcp" / "tests"
+
+            missing = self.run_unit(tmp)
+            self.assertEqual(missing.returncode, 2, missing.stderr)
+            self.assertIn("missing test suite", missing.stderr)
+
+            mcp.mkdir(parents=True)
+            empty = self.run_unit(tmp)
+            self.assertEqual(empty.returncode, 2, empty.stderr)
+            self.assertIn("empty test suite", empty.stderr)
+
+            (mcp / "test_mcp_ok.py").write_text(
+                "import unittest\nclass M(unittest.TestCase):\n def test_ok(self): pass\n",
+                encoding="utf-8",
+            )
+            present = self.run_unit(tmp)
+            self.assertEqual(present.returncode, 0, present.stderr)
+
+            # Optional means skippable: a present but empty slice directory
+            # keeps the leg green instead of refusing it.
+            (tdir / "e2e" / "e2e1_slice").mkdir(parents=True)
+            still_green = self.run_unit(tmp)
+            self.assertEqual(still_green.returncode, 0, still_green.stderr)
+
+    def test_o8_unit_runner_refuses_an_absent_top_level_suite(self):
+        """The top-level suite is guarded like the MCP one, not by discovery.
+
+        Discovery raises ImportError when `tests/` is absent, so a runner that
+        relied on it would print a traceback and exit 1 in the one case its
+        guard exists for. The documented refusal is one stderr line and rc 2.
+        """
+        with tempfile.TemporaryDirectory(prefix="t7r2c-top-") as tmp:
+            absent = self.run_unit(tmp)
+            self.assertEqual(absent.returncode, 2, absent.stderr)
+            self.assertIn("missing test suite: tests", absent.stderr)
+            self.assertNotIn("Traceback", absent.stderr)
 
     def test_r1_106_stop_process_tree_rescans_descendants_each_round(self):
         """Regression test for R1-106: stop_process_tree rescans descendants on each signal round and skips recycled PIDs."""

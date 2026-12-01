@@ -52,7 +52,8 @@ class IdentityToolTests(unittest.TestCase):
         names = [t["name"] for t in vp_mcp.TOOLS]
         self.assertEqual(names[:4], ["vp_list_capsules", "vp_navigate", "vp_browser_task", "vp_read_page"])
         self.assertEqual(names[4:], ["vp_identity_list", "vp_identity_create",
-                                     "vp_identity_set_label", "vp_identity_delete", "vp_show", "vp_hide"])
+                                     "vp_identity_set_label", "vp_identity_delete", "vp_show", "vp_hide",
+                                     "profile_list", "profile_select"])
         delete = next(t for t in vp_mcp.TOOLS if t["name"] == "vp_identity_delete")
         self.assertEqual(delete["inputSchema"]["required"], ["id", "confirm"])
 

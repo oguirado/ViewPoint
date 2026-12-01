@@ -124,7 +124,10 @@ FAKE_GIT = r'''#!/usr/bin/env python3
 import os
 import sys
 
-if len(sys.argv) != 6 or sys.argv[1] != "-C" or sys.argv[3:6] != ["ls-files", "-z", "--cached"]:
+if sys.argv[1] != "-C" or sys.argv[3:6] != ["ls-files", "-z", "--cached"]:
+    sys.exit(128)
+extra = sys.argv[6:]
+if extra not in ([], ["-s"]):
     sys.exit(128)
 record = os.environ.get("MV_FAKEGIT_RECORD")
 if record:
@@ -136,7 +139,29 @@ if mode == "fail":
 if mode == "empty":
     sys.exit(0)
 with open(os.environ["MV_FAKEGIT_MANIFEST"], "rb") as fh:
-    sys.stdout.buffer.write(fh.read())
+    manifest = fh.read()
+if not extra:
+    sys.stdout.buffer.write(manifest)
+else:
+    how = os.environ.get("MV_FAKEGIT_S", "names")
+    if how == "raw":
+        with open(os.environ["MV_FAKEGIT_RAW"], "rb") as fh:
+            sys.stdout.buffer.write(fh.read())
+        sys.exit(0)
+    rows = [row for row in manifest.split(b"\0") if row]
+    if how == "links":
+        # The recorded index mode is the only authority for a tracked link, so
+        # this mode states it: a path the fixture tree made a symlink is
+        # recorded as 120000 and every other path as a regular file.
+        root = os.environ["MV_FAKEGIT_ROOT"].encode()
+        out = []
+        for row in rows:
+            kind = b"120000" if os.path.islink(root + b"/" + row) else b"100644"
+            out.append(kind + b" " + b"0" * 40 + b" 0\t" + row + b"\0")
+        sys.stdout.buffer.write(b"".join(out))
+    else:
+        sys.stdout.buffer.write(b"".join(
+            b"100644 " + b"0" * 40 + b" 0\t" + row + b"\0" for row in rows))
 '''
 
 # Contract-first fixture data: one schema-positive node plus single-fault
@@ -201,7 +226,7 @@ class RouterIndexTests(unittest.TestCase):
     def _set_manifest_bytes(self, root, data):
         (root / "bin" / "manifest.bin").write_bytes(data)
 
-    def _tree(self, files, *, manifest=None, kit=True, drop=()):
+    def _tree(self, files, *, manifest=None, kit=True, drop=(), links=None):
         root = Path(tempfile.mkdtemp(prefix="mv-router-"))
         self.addCleanup(shutil.rmtree, root, True)
         (root / "tools").mkdir(parents=True)
@@ -225,7 +250,16 @@ class RouterIndexTests(unittest.TestCase):
             "MV_FAKEGIT": "ok",
             "MV_FAKEGIT_MANIFEST": str(root / "bin" / "manifest.bin"),
         }
+        if links is not None:
+            env["MV_FAKEGIT_S"] = links
+            env["MV_FAKEGIT_ROOT"] = str(root)
         return root, env
+
+    def _in_process_env(self, root, env, **extra):
+        """The CLI env plus the fixture `git` on PATH, for direct module calls."""
+        values = dict(env, PATH=str(root / "bin") + os.pathsep + os.environ.get("PATH", ""))
+        values.update(extra)
+        return values
 
     def _run_cli(self, root, *args, extra_env=None):
         env = dict(os.environ)
@@ -444,6 +478,215 @@ class RouterIndexTests(unittest.TestCase):
             built = self._run_cli(root, extra_env=env)
             self.assertNotEqual(built.returncode, 0)
             self.assertFalse((root / "catalogue" / "nodes.jsonl").exists())
+
+    def test_a_tracked_link_is_a_member_of_the_link_set(self):
+        """Membership is read from the recorded index mode, not from the path.
+
+        The set is resolved on first membership and then reused, so a tree with
+        no link never pays for the second git read. A predicate that refuses
+        every path would make a recorded link look unrecorded to `_safe_read`,
+        which is the refusal the reader would then raise instead.
+        """
+        root, env = self._tree(self._base_files(), manifest=[], links="links")
+        (root / "link.md").symlink_to("a.md")
+        entries = ["a.md", "b.md", "link.md", "sub/c.txt"]
+        self._set_manifest(root, entries)
+        mod = self._load_mod(root)
+        with mock.patch.dict(os.environ, self._in_process_env(root, env)):
+            links = mod._LinkSet(root)
+            self.assertIn("link.md", links)
+            self.assertNotIn("a.md", links)
+            self.assertEqual(mod.tracked_symlinks(root), frozenset({"link.md"}))
+
+    def test_compile_material_defaults_to_the_tracked_link_set(self):
+        """No link set passed means git's, not the empty one.
+
+        A caller that reads the tree directly leaves the argument out, so the
+        default is the only thing standing between a recorded link and the
+        refusal for a link git never recorded. The source universe includes the
+        link, and the node count proves it was compiled rather than skipped.
+        """
+        root, env = self._tree(self._base_files(), manifest=[], links="links")
+        (root / "link.md").symlink_to("a.md")
+        entries = ["a.md", "b.md", "link.md", "sub/c.txt"]
+        self._set_manifest(root, entries)
+        mod = self._load_mod(root)
+        schema = json.loads(
+            (root / "router/kit/standards/schemas/ctx.node.v2.schema.json").read_text())
+        validate = self._load_validate(root)
+        ids = mod._derive_ids(entries, "metaviewer")
+        with mock.patch.dict(os.environ, self._in_process_env(root, env)):
+            material = mod.compile_material(root, entries, corpus="metaviewer", ids=ids,
+                                            schema=schema, validate=validate)
+        self.assertEqual(material.source_paths, tuple(sorted(entries)))
+        self.assertEqual(len(material.nodes_jsonl.decode("utf-8").splitlines()),
+                         len(entries))
+
+    def test_a_backslash_target_is_refused_even_when_it_resolves_inside(self):
+        """A target carrying a backslash is refused before containment is read.
+
+        The fixture target resolves to a directory inside the tree, so a rule
+        that only checked containment would record it: on this platform a
+        backslash is an ordinary name character and not a separator, and a
+        reader on the other one would resolve the same text elsewhere.
+        """
+        root, _env = self._tree(self._base_files())
+        (root / "a\\b").mkdir()
+        (root / "slash.md").symlink_to("a\\b")
+        mod = self._load_mod(root)
+        node = root / "slash.md"
+        self.assertEqual(os.readlink(node), "a\\b")
+        self.assertTrue(node.resolve(strict=True).is_relative_to(
+            root.resolve(strict=True)), "the fixture has to resolve inside the tree")
+        with self.assertRaisesRegex(mod.RouterError, r"slash\.md: ambiguous separator$"):
+            mod._link_text(root, "slash.md", node)
+
+    def test_a_link_target_must_stay_inside_the_tree(self):
+        root, env = self._tree(self._base_files(), links="links")
+        outside = self._write_file(Path(self.harness), "outside.md", "synthetic target")
+        target = os.path.relpath(outside, root)
+        link = root / "link.md"
+        link.symlink_to("a.md")
+        self._set_manifest(root, ["a.md", "link.md"])
+        mod = self._load_mod(root)
+        with mock.patch.dict(os.environ, self._in_process_env(root, env)):
+            links = mod.tracked_symlinks(root)
+            self.assertIn("link.md", links)
+            self.assertEqual(mod._safe_read(root, "link.md", links=links), b"a.md")
+            link.unlink()
+            link.symlink_to(target)
+            self.assertEqual(link.resolve(strict=True), outside.resolve(strict=True))
+            with self.assertRaisesRegex(mod.RouterError, r"link\.md: target leaves the tree$"):
+                mod._safe_read(root, "link.md", links=links)
+
+    def test_an_absolute_target_that_resolves_inside_is_refused(self):
+        root, env = self._tree(self._base_files(), links="links")
+        link = root / "link.md"
+        link.symlink_to(root / "a.md")
+        self._set_manifest(root, ["a.md", "link.md"])
+        self.assertEqual(link.resolve(strict=True), (root / "a.md").resolve(strict=True))
+        mod = self._load_mod(root)
+        with mock.patch.dict(os.environ, self._in_process_env(root, env)):
+            links = mod.tracked_symlinks(root)
+            self.assertIn("link.md", links)
+            with self.assertRaisesRegex(mod.RouterError, r"link\.md: absolute target$"):
+                mod._safe_read(root, "link.md", links=links)
+
+    def test_a_non_utf8_manifest_entry_is_refused(self):
+        """The manifest is UTF-8; a path that is not is refused, not repaired.
+
+        A lossy decode would publish a link path the manifest never recorded,
+        and the substitution character would then name a different file.
+        """
+        root, env = self._tree(self._base_files())
+        raw = os.path.join(self.harness, "manifest-s.bin")
+        with open(raw, "wb") as handle:
+            handle.write(b"120000 " + b"0" * 40 + b" 0\tbad\xff.md\0")
+        mod = self._load_mod(root)
+        with mock.patch.dict(os.environ,
+                             self._in_process_env(root, env, MV_FAKEGIT_S="raw",
+                                                  MV_FAKEGIT_RAW=raw)):
+            with self.assertRaisesRegex(mod.RouterError, "non-UTF-8 manifest entry$"):
+                mod.tracked_symlinks(root)
+
+    def test_a_non_utf8_path_manifest_entry_is_refused(self):
+        root, env = self._tree(self._base_files(), manifest=["a.md"])
+        mod = self._load_mod(root)
+        with mock.patch.dict(os.environ, self._in_process_env(root, env)):
+            self.assertEqual(mod.tracked_paths(root), ("a.md",))
+            self._set_manifest_bytes(root, b"a.md\0\xff.md\0")
+            with self.assertRaisesRegex(mod.RouterError, "non-UTF-8 manifest entry$"):
+                mod.tracked_paths(root)
+
+    def test_a_manifest_path_with_a_backslash_is_noncanonical(self):
+        name = "a\\b.md"
+        root, env = self._tree({name: "synthetic source"}, manifest=[name])
+        mod = self._load_mod(root)
+        with mock.patch.dict(os.environ, self._in_process_env(root, env)):
+            with self.assertRaisesRegex(mod.RouterError, "non-canonical manifest path"):
+                mod.tracked_paths(root)
+
+    def test_a_staged_manifest_entry_requires_a_path_separator(self):
+        root, env = self._tree(self._base_files())
+        raw = Path(self.harness) / "manifest-s.bin"
+        prefix = b"120000 " + b"0" * 40 + b" 0"
+        mod = self._load_mod(root)
+        with mock.patch.dict(os.environ, self._in_process_env(
+                root, env, MV_FAKEGIT_S="raw", MV_FAKEGIT_RAW=str(raw))):
+            raw.write_bytes(prefix + b"\tlink.md\0")
+            self.assertEqual(mod.tracked_symlinks(root), frozenset({"link.md"}))
+            raw.write_bytes(prefix + b" link.md\0")
+            with self.assertRaisesRegex(mod.RouterError, "unparsable git manifest entry$"):
+                mod.tracked_symlinks(root)
+
+    def test_a_directory_source_is_refused_as_nonregular(self):
+        root, _ = self._tree(self._base_files())
+        mod = self._load_mod(root)
+        with self.assertRaisesRegex(mod.RouterError, r"not a regular file sub$"):
+            mod._safe_read(root, "sub")
+
+    def test_a_directory_link_target_is_refused_as_nonregular(self):
+        root, _ = self._tree(self._base_files())
+        mod = self._load_mod(root)
+        mod._check_regular_target(root, "a.md", "doc link", "a.md")
+        with self.assertRaisesRegex(mod.RouterError, r"dangling doc link 'sub': not a regular file$"):
+            mod._check_regular_target(root, "sub", "doc link", "sub")
+
+    def test_a_kit_input_cannot_be_a_symlink_to_a_valid_file(self):
+        root, _ = self._tree(self._base_files())
+        mod = self._load_mod(root)
+        target = root / mod.KIT_VALIDATOR
+        content = mod._read_kit_file(target, mod.KIT_VALIDATOR.as_posix())
+        copy = target.with_name("other.py")
+        copy.write_bytes(content)
+        target.unlink()
+        target.symlink_to(copy.name)
+        with self.assertRaisesRegex(mod.RouterError, r"invalid kit input .*jsonschema_lite\.py$"):
+            mod._read_kit_file(target, mod.KIT_VALIDATOR.as_posix())
+
+    def test_corpus_agreement_requires_a_regular_protocol_file(self):
+        root, _ = self._tree(self._base_files())
+        mod = self._load_mod(root)
+        protocol = self._write_file(root, mod.PROTOCOL_REL,
+                                    '{"mounts":[{"corpus":"metaviewer","path":"catalogue/router"}]}')
+        mod._check_corpus_agreement(root)
+        protocol.unlink()
+        protocol.mkdir()
+        with self.assertRaisesRegex(mod.RouterError, r"unreadable .*protocol\.json: not a regular file$"):
+            mod._check_corpus_agreement(root)
+
+    def test_doc_links_read_a_tracked_link_only_with_the_link_set(self):
+        """The document walk passes the link set it was handed.
+
+        The document is itself a tracked link, so the third argument decides
+        whether it is read as its recorded target or refused as a symlink git
+        did not record. One variable: the same tree and the same document.
+        """
+        root, env = self._tree(self._base_files(), manifest=[], links="links")
+        (root / "lod.md").symlink_to("b.md")
+        self._set_manifest(root, ["a.md", "b.md", "lod.md", "sub/c.txt"])
+        mod = self._load_mod(root)
+        with mock.patch.dict(os.environ, self._in_process_env(root, env)):
+            links = mod._LinkSet(root)
+            mod.check_doc_links(root, ["lod.md"], links)
+            with self.assertRaises(mod.RouterError):
+                mod.check_doc_links(root, ["lod.md"])
+
+    def test_check_runs_the_doc_walk_with_the_tracked_link_set(self):
+        """The build's own check passes the set it resolved to the doc walk.
+
+        The document source is a tracked link, so a check that leaves the set
+        out of the call refuses a document the same run just compiled. Build
+        then check is the only path that reaches that call.
+        """
+        root, env = self._tree(self._base_files(), manifest=[], links="links")
+        (root / "lod.md").symlink_to("b.md")
+        self._set_manifest(root, ["a.md", "b.md", "lod.md", "sub/c.txt"])
+        built = self._run_cli(root, extra_env=env)
+        self.assertEqual(built.returncode, 0, built.stderr)
+        checked = self._run_cli(root, "--check", extra_env=env)
+        self.assertEqual(checked.returncode, 0, checked.stderr)
+        self.assertEqual(checked.stdout, self._coverage_line(root))
 
     def test_identity_inverse(self):
         files = {
@@ -981,73 +1224,6 @@ class RouterIndexTests(unittest.TestCase):
             self.assertTrue(exclusions, test_rel)
             self.assertEqual(len(set(exclusions)), len(exclusions), test_rel)
             self.assertLessEqual(len(exclusions), 12, test_rel)
-
-    def test_privacy_survives_unrelated_index_rebuild(self):
-        address = "zqxreleasefixture"
-        identifier = "zqxprivatehandle"
-        source = {
-            "docs/relay.md": f"# Relay calibration\n\nContact {address}@example.invalid.\n",
-            f"tools/{identifier}/signal.py": f"def {identifier}_signal():\n    pass\n",
-            "docs/other.md": "# Independent fixture\n",
-        }
-        root, _env = self._tree(source)
-        mod = self._load_mod(root)
-        schema = json.loads(SCHEMA_JSON)
-        validate = self._load_validate(root)
-        kit = SCRIPT_SRC.parent.parent / "router" / "kit"
-        output = root / "catalogue" / "router"
-        nodes = root / "catalogue" / "nodes.jsonl"
-        personal_hash = hashlib.sha256(identifier.encode()).hexdigest()
-
-        def git(*args):
-            return subprocess.check_output(
-                ["git", "-C", str(root), "-c", "core.hooksPath=/dev/null",
-                 "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
-                 "-c", "commit.gpgsign=false", *args],
-                stderr=subprocess.PIPE,
-            )
-
-        def build():
-            paths = sorted(source)
-            ids = mod._derive_ids(paths, "metaviewer")
-            material = mod.compile_material(
-                root, paths, corpus="metaviewer", ids=ids, schema=schema, validate=validate,
-            )
-            self._write_file(root, "catalogue/nodes.jsonl", material.nodes_jsonl)
-            subprocess.run(
-                [sys.executable, "-B", str(kit / "tools" / "build_index_v2.py"),
-                 "--nodes", str(nodes), "--thesaurus", str(kit / "standards" / "thesaurus.json"),
-                 "--corpus", "metaviewer", "--out", str(output)],
-                check=True, capture_output=True, timeout=60,
-            )
-            return material.nodes_jsonl
-
-        def generated_findings():
-            findings = set()
-            for row in git("rev-list", "--objects", "HEAD", "--",
-                           "catalogue/nodes.jsonl", "catalogue/router").splitlines():
-                oid, _, path = row.partition(b" ")
-                if not path or git("cat-file", "-t", oid.decode()) != b"blob\n":
-                    continue
-                data = git("cat-file", "blob", oid.decode()).lower()
-                for token in (address, identifier):
-                    if token.encode() in data or token.encode() in path:
-                        findings.add((oid, path, token))
-            return findings
-
-        git("init", "-q")
-        with mock.patch.object(mod, "PERSONAL_TERM_SHA256", {personal_hash}):
-            first = build()
-            self.assertIn(b"calibration", first)
-            git("add", "catalogue")
-            git("commit", "-qm", "first index")
-            known = generated_findings()
-            self.assertEqual(known, set())
-            self._write_file(root, "docs/other.md", "# Unrelated edit\n")
-            self.assertNotEqual(first, build())
-            git("add", "catalogue")
-            git("commit", "-qm", "unrelated index rebuild")
-            self.assertEqual(generated_findings(), known)
 
     def test_test_path_exclusions_deduplicated_and_bounded(self):
         root, _env = self._tree(self._base_files())

@@ -1214,21 +1214,12 @@ def validate_npm_dependencies(table, pins):
 # Frozen package-manager resolution runs only in disposable manifest-only trees;
 # no installs, lifecycle scripts, network access or repository writes are admitted.
 COMPONENT_PINS = {
-    'vision-engine': ('python_package', 'oguirado/vision-engine', 'v0.2.2',
-                      'e34786e2f61c7d75842eea371f5617beb47c3587',
-                      'components/vision-engine', 'vendored',
-                      'components/vision-engine',
-                      '3ee1b85aff354240cc1459c6c39d42411994866da9da80479b38e7f4c7b07ebb'),
-    'wender-agent': ('python_package', 'oguirado/wender-agent', 'v0.3.4',
-                     '1db08d156e74eadc8448aeaa71ff661f665a8671',
-                     'components/wender-agent', 'vendored',
-                     'components/wender-agent',
-                     '49d8f4eadb36dc756afe48b68f59ccf4212601a8fba66dce8840a8c02ae21038'),
+    'vision-engine': ('python_package', 'oguirado/vision-engine', 'v0.2.0',
+                      '3bb54835db8a2e545311cfcc45185a0dfbd9313a'),
+    'wender-agent': ('python_package', 'oguirado/wender-agent', 'v0.3.0',
+                     '96120967b435b72fc6d29635f3844dae140388a9'),
     'opensuperficies': ('go_binary', 'oguirado/OpenSuperficies', 'os-cu-w9-mv1',
-                       '3cb86d752f38457b6730eefd235d4da4c4039721',
-                       'components/OpenSuperficies', 'vendored',
-                       'components/OpenSuperficies',
-                       '2c6abfa05ee8cd0d427298f2b55b08495f5803dcff4fd55b996a29f69695e0c7'),
+                       '3cb86d752f38457b6730eefd235d4da4c4039721'),
 }
 
 
@@ -1253,13 +1244,7 @@ def validate_frozen_dependencies(root, environment=None):
         commit = component.get('commit')
         require(isinstance(commit, str) and re.fullmatch(r'[0-9a-f]{40}', commit),
                 'deps.lock: ' + name + ': commit must be full 40-character lowercase hex')
-        vendored_sha = component.get('vendored_tree_sha256')
-        require(isinstance(vendored_sha, str) and re.fullmatch(r'[0-9a-f]{64}', vendored_sha),
-                'deps.lock: ' + name + ': vendored_tree_sha256 must be 64-character lowercase hex')
-        require(component.get('source') == 'vendored',
-                'deps.lock: ' + name + ': release pin drift')
-        expected = dict(zip(('kind', 'repo', 'version', 'commit', 'path', 'source', 'vendored_path',
-                             'vendored_tree_sha256'), COMPONENT_PINS[name]))
+        expected = dict(zip(('kind', 'repo', 'version', 'commit'), COMPONENT_PINS[name]))
         require(component == dict(name=name, **expected), 'deps.lock: ' + name + ': release pin drift')
     require(seen == set(COMPONENT_PINS), 'deps.lock: incomplete component closure')
     for name in ('Cargo.lock', 'ui/package-lock.json'):
@@ -1425,12 +1410,37 @@ with patch('subprocess.check_output', side_effect=history_output):
 
 
 # [TARGET, unit decision] Discover offline unit suites in tests/e2e/e2e1_slice
-# (which is not a Python package under tests/) alongside top-level tests/.
+# and the MCP server suites in hackathon/mcp/vp_mcp/tests (neither is a Python
+# package under tests/) alongside top-level tests/. The MCP directory holds the
+# profile surface's regression suite, so a unit leg that skipped it would certify
+# a change whose own safety checks never ran. It is therefore required: an absent
+# directory or an empty selection there is a refused leg, not a pass. Both
+# required directories are guarded the same way, so an absent top-level tests/ is
+# that refusal too, and an optional directory that is present but empty stays
+# skippable instead of refusing the leg.
 UNIT_CODE = '''import os, sys, unittest
+REQUIRED = ("tests", "hackathon/mcp/vp_mcp/tests")
+OPTIONAL = ("tests/e2e/e2e1_slice",)
+if not os.path.isdir("tests"):
+    print("missing test suite: tests", file=sys.stderr)
+    sys.exit(2)
 suite = unittest.defaultTestLoader.discover(start_dir="tests")
-if os.path.isdir("tests/e2e/e2e1_slice"):
-    suite.addTests(unittest.defaultTestLoader.discover(
-        start_dir="tests/e2e/e2e1_slice", top_level_dir="tests/e2e/e2e1_slice"))
+if suite.countTestCases() == 0:
+    print("empty test suite: tests", file=sys.stderr)
+    sys.exit(2)
+for start_dir in REQUIRED[1:] + OPTIONAL:
+    if not os.path.isdir(start_dir):
+        if start_dir in REQUIRED:
+            print("missing test suite: " + start_dir, file=sys.stderr)
+            sys.exit(2)
+        continue
+    part = unittest.defaultTestLoader.discover(start_dir=start_dir, top_level_dir=start_dir)
+    if part.countTestCases() == 0:
+        if start_dir in REQUIRED:
+            print("empty test suite: " + start_dir, file=sys.stderr)
+            sys.exit(2)
+        continue
+    suite.addTests(part)
 if suite.countTestCases() == 0:
     print("empty test selection; refusing silent pass", file=sys.stderr)
     sys.exit(2)

@@ -405,6 +405,10 @@ class TestVpMcp(unittest.TestCase):
         self.assertEqual(resp["result"]["serverInfo"]["name"], "viewpoint-agent")
 
     def test_tools_list_schema(self):
+        # SDK Slice 1 advertises its two read-only profile tools only while a
+        # call could be served (pipes, executor and operator pin); discovery is
+        # covered in test_vp_mcp_profile.py. This control covers the legacy set.
+        self.server.profile_adapter.transport_authorized = False
         resp = self.rpc({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}})
         tools = resp["result"]["tools"]
         names = [t["name"] for t in tools]

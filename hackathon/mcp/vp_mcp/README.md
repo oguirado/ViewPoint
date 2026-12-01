@@ -70,6 +70,8 @@ through the injectable runner seam, and returns compact JSON text (no secrets).
 | `vp_identity_create` | `id`, `label`, `domains` | Creates an identity (`id` 2-40 of `[a-z0-9-]`, label 1-128 chars, comma-separated registrable domains). Login stays manual by the operator. Refused by `mv_identity.py`: `mv-` ids, the live profile, foreign prefixes. On `IDENTITY_TIMEOUT` (600 s) nothing is retried: check the identity's status in the host menu first. |
 | `vp_identity_set_label` | `id`, `label` | Changes only the label (metadata, native per-id guard, audited `label`). Needs `srf-identity-admin` with the `label` verb (IMP-MCPID). Refused while the identity holds an active lease (`IDENTITY_BOUND`) and for `mv-` ids, the live profile and foreign ids. |
 | `vp_identity_delete` | `id`, `confirm` | Deletes an identity; `confirm` must equal `id` (else `CONFIRM_MISMATCH`, nothing runs). Refused while the identity holds an active lease, and for `mv-` ids, the live profile and foreign ids. |
+| `profile_list` | `limit?`, `cursor?` | SDK Slice 1 metadata: returns a closed `vp.profile/v1` `ProfilePage` (`{items, next_cursor}`) of admitted profiles as `{profile_id, display_name, kind, availability}`, sorted by identifier. Public metadata only: no profile payload, credential, keyring, cookie, token or raw path is read or emitted, and a native label that is a path is suppressed to the empty string instead of being published. One call returns one page; `next_cursor` is null at the end and is bound to the caller, the verified store and the query. |
+| `profile_select` | `agent_id`, `profile_id`, `kind` (`vm`) | Validates the whole actor/profile/kind tuple against the operator-provisioned eligibility record and returns the same `Selection`. Read-only: writes no global default, grants no authority, and `slot create` revalidates the tuple at admission. Refused with `FORBIDDEN`, `PROFILE_NOT_ADMITTED`, `UNSUPPORTED_CAPABILITY`, `BUSY` or `CUSTODY_UNPROVED`. |
 | `vp_show` | none | Shows the running take as a native desktop window: runs the operator launcher `ctl/vp_demo_take.sh show` (xpra seamless attach of :98; nothing restarts). Fixed argv, no shell; `TAKE_NOT_RUNNING` unless the session app is alive and :98 exists. Launcher path overridable with `VP_TAKE_LAUNCHER`. |
 | `vp_hide` | none | Hides it (`ctl/vp_demo_take.sh hide`, xpra detach); the program and agents keep running. Same refusals. |
 
@@ -77,7 +79,40 @@ Bounds: `goal` 1..500 chars, `text` 1..4000 chars, `url` ≤2048 chars,
 `max_chars` 1..6000. `key` only `Enter`. Unknown `identity` is refused
 before any subprocess. Tool-level failures return `isError: true` with
 `{"error": "..."}`; protocol errors use JSON-RPC codes (`-32700`, `-32600`,
-`-32601`, `-32602`).
+`-32601`, `-32602`). One request line is at most 262144 bytes and at most 64
+levels deep. An oversized line is answered `-32600` and a line nested past the
+depth bound `-32700`, for the legacy and the profile tools alike.
+
+### Profile metadata (SDK Slice 1)
+
+`profile_list` and `profile_select` are advertised by `tools/list` only while a
+call through this server can be served, and the advertisement is per operation:
+`stdin` and `stdout` must be anonymous pipes created by the server's own Unix
+account, the caller's real, effective and saved uid must be one id, every module
+the executor opens under `tools/` must be a regular file this account can read,
+and the store selected by `SRF_IDENTITY_STORE_ROOT` must carry a root-owned pin
+in `/etc/metaviewer/profile-stores.json` whose `eligibility_sha256` still matches
+the store's `eligibility.json`.
+`profile_select` additionally needs a qualified agent/profile/adapter tuple for
+the caller's own Unix account in that record, because that is what selection
+admits; an unqualified adapter or another account's agent row withholds it while
+listing stays. Discovery uses the same read-only modules and the same rules the
+executor applies, so a deployment without the SDK account or the operator
+registry sees the legacy tools alone; a call it still attempts is refused with a
+typed Slice 1 refusal whose `retry_after` and `next_command` are null. A hidden
+`profile_list` answers with the code that withheld the declaration; a hidden
+`profile_select` is one tuple, so it answers with the code `mvctl profile select`
+returns for that same request -- `FORBIDDEN` when no agent row acts for this uid,
+`PROFILE_NOT_ADMITTED` when the record does not admit the requested profile,
+`UNSUPPORTED_CAPABILITY` when its adapter is not qualified. An unauthorized
+transport, a caller whose own uid, effective uid and saved uid disagree, or an
+executor this account cannot read decides before the tuple does, answering
+`FORBIDDEN` for the first two and `EXECUTOR_FAILED` for the executor, so a caller
+that could not have been served is never told what the operator record contains.
+The adapter module is optional for the rest of the server: without
+`vp_profile.py`, `initialize`, `ping` and every legacy tool keep working, and the
+profile calls answer `EXECUTOR_FAILED`. Provisioning steps are in
+`docs/INSTALL.md` ("Profile metadata read by agents").
 
 ## AGY plugin files
 
@@ -98,19 +133,30 @@ Create these two files (see `AGY.md` for discovery: workspace-local
     "viewpoint-agent": {
       "command": "/usr/bin/python3",
       "args": ["-I", "<repo>/mcp/vp_mcp/vp_mcp.py"],
-      "env": {"VP_MCP_SESSION": "/abs/path/to/session.json"}
+      "env": {
+        "VP_MCP_SESSION": "/abs/path/to/session.json",
+        "SRF_IDENTITY_STORE_ROOT": "/abs/path/to/identity-store",
+        "MV_MW_HOME": "/abs/path/to/memoryweb"
+      }
     }
   }
 }
 ```
 
 `-I` (isolated mode) keeps the server immune to user `PYTHON*`/`site` pollution.
-`VP_MCP_SESSION` must be the absolute session file path.
+`VP_MCP_SESSION` must be the absolute session file path. `SRF_IDENTITY_STORE_ROOT`
+and `MV_MW_HOME` are absolute too and are required for the Slice 1 profile tools:
+the transport must run as the dedicated SDK Unix account, which owns the stdio
+pipes and the store, and the store must be pinned by the root-owned operator
+registry. Without them the profile tools are not advertised and the legacy tools
+behave exactly as before.
 
 Run the server directly:
 
 ```bash
-VP_MCP_SESSION=/abs/path/to/session.json /usr/bin/python3 -I vp_mcp.py
+VP_MCP_SESSION=/abs/path/to/session.json \
+SRF_IDENTITY_STORE_ROOT=/abs/path/to/identity-store \
+MV_MW_HOME=/abs/path/to/memoryweb /usr/bin/python3 -I vp_mcp.py
 ```
 
 ## Tests

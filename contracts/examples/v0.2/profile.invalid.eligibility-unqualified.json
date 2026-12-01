@@ -1,0 +1,35 @@
+{
+  "schema": "profile_eligibility/v0.2",
+  "agents": [
+    {
+      "agent_id": "harness-slice1",
+      "uid": 1000,
+      "kinds": [
+        "vm"
+      ],
+      "profiles": [
+        "perfil2-qemu",
+        "compartido"
+      ]
+    }
+  ],
+  "adapters": [
+    {
+      "adapter": "srf-identity-surface",
+      "kind": "vm",
+      "qualified": "yes"
+    }
+  ],
+  "profiles": [
+    {
+      "profile_id": "perfil2-qemu",
+      "kind": "vm",
+      "adapter": "srf-identity-surface"
+    },
+    {
+      "profile_id": "compartido",
+      "kind": "vm",
+      "adapter": "srf-identity-surface"
+    }
+  ]
+}

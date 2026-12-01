@@ -15,25 +15,22 @@ on any missing/relative/unsafe path. The session carries `attach_env`,
 the absolute path of the live attachment (`current.env`, the
 `METAVIEWER_ATTACH` value); core calls parse `MV_CORE_CONFIG` and
 `XDG_RUNTIME_DIR` from that file and run through the clean env
-launcher. Scoped headless calls use the authenticated Core mailbox
-through mvctl and do not invoke the graphical launcher.
+launcher.
 
 All subprocesses run with timeouts through an injectable runner seam
 so unit tests can replay real output shapes without launching capsules.
 """
 
 import fcntl
-from hashlib import sha256
+import importlib.util
 import ipaddress
 import json
 import os
-from pathlib import Path
 import re
 import shlex
 import signal
 import subprocess
 import sys
-from tempfile import TemporaryDirectory
 import threading
 import time
 import uuid
@@ -43,10 +40,10 @@ from urllib.parse import urlparse
 SERVER_NAME = "viewpoint-agent"
 SERVER_VERSION = "0.2.0"
 PROTOCOL_VERSION = "2024-11-05"
-HEADLESS_TOOL = "vp_headless_call"
-HEADLESS_REGISTRY = "0d22e8f21b317e6b83e762694702f4c4265dd7da064ffa4284704d3daf69cd21"
-HEADLESS_MANIFEST = "components/vp-direct/expose/mcp/registration_manifest.json"
-HEADLESS_MANIFEST_SHA256 = "2ad3695e724ab1d3432160fce6c135cf864ea0d3d2688b436b8b596ff3538b95"
+
+# The shared protocol module, found from this file rather than from sys.path.
+TOOLS_DIR = os.path.abspath(os.path.join(
+    os.path.dirname(os.path.realpath(__file__)), "..", "..", "..", "tools"))
 
 # Subprocess timeouts (seconds).
 TIMEOUT_SRF = 10.0  # read-only ax only
@@ -86,6 +83,7 @@ MAX_CHARS_LIMIT = 6000
 DEFAULT_MAX_CHARS = 2000
 
 MAX_LINE_BYTES = 262144
+MAX_JSON_DEPTH = 64
 MAX_REPORT_BYTES = 1048576
 MAX_STDERR_CHARS = 500
 
@@ -223,6 +221,185 @@ TOOLS.extend([
     },
 ])
 
+def load_module(path, name):
+    """Load one stdlib-only module by path, without touching sys.path."""
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise ImportError(name)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+# SDK Slice 1 profile metadata (vp.profile/v1): `profile list` and the read-only
+# `profile select`. The adapter owns the declarations, the executor capture, the
+# reply validation and the discovery gate; this entry point registers the tools
+# and delegates, so the tool path above is untouched. Discovery follows dispatch,
+# per operation: a deployment whose pipes, executor or operator snapshot cannot
+# serve a profile call does not advertise one (vp_profile.Adapter.surface).
+#
+# The adapter is optional for the rest of the server. A deployment that ships
+# this file without vp_profile.py still answers initialize, ping and every legacy
+# tool, and a caller that asks for a profile operation receives the bounded
+# refusal below instead of a start-up traceback that costs it the whole server.
+PROFILE_TOOL_NAMES = frozenset({"profile_list", "profile_select"})
+
+
+class ProfileParamsError(Exception):
+    """A profile request that does not match its published shape.
+
+    Malformed arguments are a transport error, exactly as the specification
+    says: the CLI exits 2 with no reply, so the MCP boundary answers -32602 and
+    never fabricates a typed refusal for a request it never accepted.
+    """
+
+    def __init__(self, name):
+        super().__init__(name)
+        self.name = name
+
+
+def executor_refusal(op):
+    """The static executor refusal, usable even if the adapter module is missing."""
+    return {"schema": "viewpoint.sdk.slice1.reply/v1", "op": op, "request_id": None,
+            "ok": False, "result": None,
+            "error": {"code": "EXECUTOR_FAILED",
+                      "reason": "The profile executor did not produce a validated Slice 1 reply.",
+                      "retry_after": None, "next_command": None},
+            "evidence": []}
+
+
+class _UnavailableAdapter:
+    """The profile surface of a server whose adapter module is missing or broken.
+
+    It serves nothing, advertises nothing and answers every profile call with the
+    static refusal, which is what the adapter itself does for a call it cannot
+    run. Legacy tools never reach it. The published request shape is still
+    applied: the declarations travel with the adapter, but the rules are the
+    shared protocol module's, so malformed input stays the transport error the
+    adapter would have answered instead of becoming a typed refusal.
+    """
+
+    def __init__(self, session, runner=None, environ=None):
+        self.transport_authorized = False
+        self._contract = None
+
+    def tools(self):
+        return []
+
+    def _shared(self):
+        """The shared protocol module, or None when this deployment lacks it."""
+        if self._contract is None:
+            try:
+                self._contract = load_module(os.path.join(TOOLS_DIR, "mv_profile_contract.py"),
+                                             "mv_profile_contract")
+            except Exception:
+                return None
+        return self._contract
+
+    def call(self, verb, arguments):
+        op = "profile_" + verb
+        contract = self._shared()
+        if contract is not None:
+            try:
+                contract.checked_call(op, arguments)
+                return contract.refusal_reply(op, "EXECUTOR_FAILED"), True
+            except contract.Usage:
+                raise ProfileParamsError(op) from None
+            except (AttributeError, TypeError, ValueError, RecursionError):
+                pass
+        return executor_refusal(op), True
+
+
+class _UnavailableSurface:
+    """The adapter module's place when it cannot be loaded."""
+
+    Adapter = _UnavailableAdapter
+    PROFILE_TOOLS = {}
+    TIMEOUT_PROFILE = 120.0
+    MAX_PROFILE_REPLY_BYTES = 327680
+
+    @staticmethod
+    def stdio_authorized():
+        return False
+
+
+# Every export this server reads from the adapter. A module that executes
+# without one of them cannot serve a call, and the attribute access below would
+# abort start-up instead of leaving the legacy tools alone.
+PROFILE_ADAPTER_EXPORTS = ("Adapter", "ProfileParamsError", "executor_refusal",
+                           "stdio_authorized", "strict_object")
+
+
+def _profile_declaration(key, value):
+    """True only when `tools/list` can carry this entry without raising.
+
+    Every declaration is registered at import and rendered by each `tools/list`,
+    so an entry that is not a closed declaration is a request this server cannot
+    answer -- a module it cannot serve from, not a legacy tool that stops
+    working. The entry must also render: a value `json.dumps` refuses would
+    raise out of the first listing, which is the same outcome by another route.
+    """
+    if not (isinstance(key, str) and isinstance(value, dict)
+            and value.get("name") == key
+            and isinstance(value.get("inputSchema"), dict)):
+        return False
+    try:
+        json.dumps(value, separators=(",", ":"), allow_nan=False)
+    except (TypeError, ValueError):
+        return False
+    return True
+
+
+def _profile_adapter_usable(module):
+    """True only when the module exports every object and declaration we call."""
+    if not all(callable(getattr(module, name, None)) for name in PROFILE_ADAPTER_EXPORTS):
+        return False
+    declarations = getattr(module, "PROFILE_TOOLS", None)
+    if not isinstance(declarations, dict):
+        return False
+    # Exactly the published names. The server dispatches both and advertises
+    # every entry through `tools/list`, so a set that omits one leaves
+    # `Adapter.tools` indexing a name the surface serves, and a name outside the
+    # set would publish a second contract for a tool this file dispatches.
+    if set(declarations) != PROFILE_TOOL_NAMES:
+        return False
+    if not all(_profile_declaration(key, value) for key, value in declarations.items()):
+        return False
+    if not isinstance(getattr(module, "TIMEOUT_PROFILE", None), (int, float)):
+        return False
+    return isinstance(getattr(module, "MAX_PROFILE_REPLY_BYTES", None), int)
+
+
+def _load_profile_adapter():
+    """Load vp_profile.py; a module this server cannot serve from is not fatal.
+
+    Execution and the export check are one guarded step, because both read the
+    module: a module that raises while it initializes, one that raises while an
+    export is looked up, and one that imports without the objects above are the
+    same deployment answer -- the profile surface is absent and the legacy tools
+    keep serving. `Exception` is the boundary because every ordinary import
+    failure (syntax, name, runtime, I/O) is exactly that; an interrupt or a
+    shutdown request still propagates.
+    """
+    try:
+        module = load_module(os.path.join(os.path.dirname(os.path.realpath(__file__)),
+                                          "vp_profile.py"), "vp_profile")
+        return module if _profile_adapter_usable(module) else None
+    except Exception:
+        return None
+
+
+PROFILE_ADAPTER = _load_profile_adapter()
+if PROFILE_ADAPTER is None:
+    PROFILE_SURFACE = _UnavailableSurface
+else:
+    PROFILE_SURFACE = PROFILE_ADAPTER
+    ProfileParamsError = PROFILE_ADAPTER.ProfileParamsError
+    executor_refusal = PROFILE_ADAPTER.executor_refusal
+PROFILE_TOOLS = PROFILE_SURFACE.PROFILE_TOOLS
+TIMEOUT_PROFILE = PROFILE_SURFACE.TIMEOUT_PROFILE
+MAX_PROFILE_REPLY_BYTES = PROFILE_SURFACE.MAX_PROFILE_REPLY_BYTES
+TOOLS.extend(PROFILE_TOOLS.values())
+
 # IMP-MCPID (operator ruling 13 Nov 18:35): identity management over MCP. Each
 # call runs the repo's operator tool tools/mv_identity.py through the session
 # env_launcher (same store, MemoryWeb home, native bin and live-profile env as
@@ -258,15 +435,6 @@ def validate_session(data):
     """Validate a decoded session object; return it normalised."""
     if not isinstance(data, dict):
         raise ValueError("session: must be a JSON object")
-    if data.get("capsules") == []:
-        repo = _check_abs_path(data.get("repo"), "repo")
-        attach_env = _check_abs_path(data.get("attach_env"), "attach_env")
-        if not os.path.isdir(repo):
-            raise ValueError("repo: directory does not exist")
-        headless = {"repo": repo, "attach_env": attach_env, "capsules": []}
-        if read_attach_env(headless).get("MV_HEADLESS_ONLY") != "1":
-            raise ValueError("capsules: an empty list requires a headless-only registration")
-        return headless
     for key in ("env_launcher", "srf_bin", "state_dir", "repo", "xdg_state",
                 "attach_env", "capsules"):
         if key not in data:
@@ -486,6 +654,25 @@ def compact_json(obj):
     return json.dumps(obj, separators=(",", ":"), ensure_ascii=False)
 
 
+_JSON_STRUCTURE = re.compile(r'\\.|["{}\[\]]')
+
+
+def _check_json_depth(line):
+    depth = 0
+    in_string = False
+    for token in _JSON_STRUCTURE.finditer(line):
+        mark = token[0]
+        if mark == '"':
+            in_string = not in_string
+        elif not in_string:
+            if mark in ("[", "{"):
+                depth += 1
+                if depth > MAX_JSON_DEPTH:
+                    raise ValueError("JSON nesting exceeds the limit")
+            elif mark in ("]", "}"):
+                depth -= 1
+
+
 def default_runner(argv, timeout, cwd=None):
     """Run argv (list only, no shell); return (rc, stdout, stderr).
 
@@ -656,7 +843,7 @@ def _load_config(config_path):
     return data
 
 
-def resolve_core_context(session, *, values=None):
+def resolve_core_context(session):
     """Resolve mvctl routing from the live attach file and core config.
 
     Returns dict with config_path, socket, session_id, agent_instance
@@ -665,7 +852,7 @@ def resolve_core_context(session, *, values=None):
     config. Exactly one agent peer is required unless the attach file
     selects one with `MV_AGENT_INSTANCE`.
     """
-    values = read_attach_env(session) if values is None else values
+    values = read_attach_env(session)
     config_path = values.get("MV_CORE_CONFIG", "")
     xdg_runtime = values.get("XDG_RUNTIME_DIR", "")
     if not config_path or not os.path.isabs(config_path):
@@ -804,9 +991,23 @@ class ViewpointServer:
     def __init__(self, session, runner=None, sleep=None, clock=None):
         self.session = session
         self.runner = runner if runner is not None else default_runner
+        self.profile_adapter = PROFILE_SURFACE.Adapter(session, runner)
         self.sleep = sleep if sleep is not None else time.sleep
         self.clock = clock if clock is not None else time.monotonic
         self.capsules = {c["identity"]: c for c in session["capsules"]}
+
+    def advertised_tools(self):
+        """Discovery follows dispatch: the profile surface appears only if it can serve.
+
+        The gate is the adapter's and it is per operation: the caller's own
+        pipes, one id across its real, effective and saved uid, the executor
+        this account can read, the operator snapshot the
+        executor will verify and, for `profile_select`, a qualified tuple for
+        this caller. A surface with no adapter serves none of them.
+        """
+        served = {tool["name"] for tool in self.profile_adapter.tools()}
+        return [tool for tool in TOOLS
+                if tool["name"] not in PROFILE_TOOL_NAMES or tool["name"] in served]
 
     # -- JSON-RPC plumbing -------------------------------------------------
 
@@ -826,15 +1027,20 @@ class ViewpointServer:
                 {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "message too large"}}
             )
         try:
+            _check_json_depth(line)
             obj = json.loads(line)
-        except json.JSONDecodeError:
+            if isinstance(obj, dict) and obj.get("method") == "tools/call":
+                params = obj.get("params")
+                if (isinstance(params, dict) and isinstance(params.get("name"), str)
+                        and params["name"] in PROFILE_TOOL_NAMES
+                        and PROFILE_ADAPTER is not None):
+                    obj = PROFILE_ADAPTER.strict_object(line)
+            response = self.handle_request(obj)
+            return None if response is None else json.dumps(response, separators=(",", ":"))
+        except (ValueError, RecursionError):
             return compact_json(
                 {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "parse error"}}
             )
-        response = self.handle_request(obj)
-        if response is None:
-            return None
-        return compact_json(response)
 
     def handle_request(self, obj):
         if not isinstance(obj, dict):
@@ -858,10 +1064,8 @@ class ViewpointServer:
         if method == "ping":
             return {"jsonrpc": "2.0", "id": req_id, "result": {}}
         if method == "tools/list":
-            registration = self._headless_registration()
-            scoped_tools = [registration[1]] if registration is not None else []
-            capsule_tools = TOOLS if self.capsules else []
-            return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": [*capsule_tools, *scoped_tools]}}
+            return {"jsonrpc": "2.0", "id": req_id,
+                    "result": {"tools": self.advertised_tools()}}
         if method == "tools/call":
             params = obj.get("params")
             if not isinstance(params, dict) or not isinstance(params.get("name"), str):
@@ -872,7 +1076,7 @@ class ViewpointServer:
                 }
             name = params["name"]
             arguments = params.get("arguments", {})
-            if arguments is None:
+            if arguments is None and name not in PROFILE_TOOL_NAMES:
                 arguments = {}
             if not isinstance(arguments, dict):
                 return {
@@ -880,13 +1084,24 @@ class ViewpointServer:
                     "id": req_id,
                     "error": {"code": -32602, "message": "invalid params: arguments must be an object"},
                 }
-            if name != HEADLESS_TOOL and (not self.capsules or name not in {t["name"] for t in TOOLS}):
+            if name not in {t["name"] for t in TOOLS} and name not in PROFILE_TOOL_NAMES:
                 return {
                     "jsonrpc": "2.0",
                     "id": req_id,
                     "error": {"code": -32602, "message": f"unknown tool: {name}"},
                 }
-            text, is_error = self.dispatch_tool(name, arguments)
+            try:
+                text, is_error = self.dispatch_tool(name, arguments)
+            except ProfileParamsError as exc:
+                # The request never matched the published shape, so there is no
+                # accepted call to refuse: this stays a transport error.
+                return {
+                    "jsonrpc": "2.0",
+                    "id": req_id,
+                    "error": {"code": -32602,
+                              "message": "invalid params: " + exc.name
+                                         + " does not match its published request shape"},
+                }
             return {
                 "jsonrpc": "2.0",
                 "id": req_id,
@@ -897,8 +1112,6 @@ class ViewpointServer:
     # -- tool dispatch -----------------------------------------------------
 
     def dispatch_tool(self, name, arguments):
-        if name == HEADLESS_TOOL:
-            return self.tool_headless(arguments)
         handlers = {
             "vp_list_capsules": self.tool_list_capsules,
             "vp_navigate": self.tool_navigate,
@@ -910,6 +1123,8 @@ class ViewpointServer:
             "vp_identity_delete": self.tool_identity_delete,
             "vp_show": self.tool_show,
             "vp_hide": self.tool_hide,
+            "profile_list": self.tool_profile_list,
+            "profile_select": self.tool_profile_select,
         }
         handler = handlers.get(name)
         if handler is None:
@@ -917,7 +1132,13 @@ class ViewpointServer:
         try:
             result = handler(arguments)
             return result
+        except ProfileParamsError:
+            raise  # A protocol error, not a tool result: the transport answers it.
         except Exception as exc:  # never leak internals; bounded error text
+            if name in PROFILE_TOOL_NAMES:
+                # The profile surface answers with its own static record: an
+                # exception string is a diagnostic, not a Slice 1 refusal.
+                return compact_json(executor_refusal(name)), True
             return compact_json({"error": f"{name}: {exc}"[:500]}), True
 
     # -- helpers -----------------------------------------------------------
@@ -959,83 +1180,15 @@ class ViewpointServer:
     def _core_context(self):
         return resolve_core_context(self.session)
 
-    def _headless_registration(self):
-        try:
-            values = read_attach_env(self.session)
-            if values.get("MV_HEADLESS_ONLY") != "1":
-                return None
-            ctx = resolve_core_context(self.session, values=values)
-            path = Path(self.session["repo"]) / HEADLESS_MANIFEST
-            with path.open("rb") as source:
-                data = source.read(1_048_577)
-            if sha256(data).hexdigest() != HEADLESS_MANIFEST_SHA256:
-                return None
-            manifest = json.loads(data)
-            if manifest["registry_sha256"] != HEADLESS_REGISTRY:
-                return None
-            entry, = (entry for entry in manifest["tools"] if entry["name"] == HEADLESS_TOOL)
-            tool = {
-                **entry,
-                "description": "Run the fixed headless lifecycle on the registered private Core.",
-                "inputSchema": {
-                    **entry["inputSchema"],
-                    "required": [*entry["inputSchema"]["required"], "session_id"],
-                },
-            }
-        except (OSError, ValueError, KeyError, TypeError):
-            return None
-        return ctx, tool
-
-    def tool_headless(self, arguments):
-        registration = self._headless_registration()
-        if registration is None or not arguments.get("session_id"):
-            return compact_json({"code": "SCOPE_REQUIRED"}), True
-        ctx, _ = registration
-        if arguments["session_id"] != ctx["session_id"]:
-            return compact_json({"code": "SESSION_MISMATCH"}), True
-        if {"caller", "agent_instance"} & arguments.keys():
-            return compact_json({"code": "OWNER"}), True
-        if {"socket", "core_instance", "config"} & arguments.keys():
-            return compact_json({"code": "ENDPOINT_MISMATCH"}), True
-        body = {
-            "schema": "vp.control.req/v1",
-            "op": HEADLESS_TOOL,
-            "context": {key: ctx[key] for key in ("session_id", "agent_instance")},
-            "args": {key: value for key, value in arguments.items()
-                     if key not in {"session_id", "request_id", "dry_run"}},
-        }
-        body["context"]["caller"] = "agent"
-        body.update({key: arguments[key] for key in ("request_id", "dry_run") if key in arguments})
-        try:
-            with TemporaryDirectory(prefix="vp-headless-") as scratch:
-                request_path = Path(scratch) / "request.json"
-                request_path.write_text(json.dumps(body, allow_nan=False), encoding="utf-8")
-                rc, reply, _, _ = self._run_mvctl(
-                    ctx, "headless", ["--json-arg", str(request_path)], TIMEOUT_MVCTL,
-                )
-        except (OSError, ValueError, TimeoutError):
-            return compact_json({"code": "UNCERTAIN_OUTCOME"}), True
-        if reply is None:
-            return compact_json({"code": "UNCERTAIN_OUTCOME"}), True
-        return compact_json(reply), rc != 0
-
     def _mvctl_argv(self, ctx, command, extra, timeout_ms=None):
         repo = self.session["repo"]
-        python_path = [f"{repo}/agents", repo]
-        if command == "headless":
-            launch = ["/usr/bin/env", "-u", "DISPLAY", "-u", "PYTHONHOME", "MV_HEADLESS_ONLY=1"]
-            interpreter = sys.executable
-            if os.environ.get("PYTHONPATH"):
-                python_path.append(os.environ["PYTHONPATH"])
-        else:
-            launch = ["/bin/bash", self.session["env_launcher"], "/usr/bin/env"]
-            interpreter = "python3"
         return [
-            *launch,
+            "/bin/bash", self.session["env_launcher"],
+            "/usr/bin/env",
             f"MV_CORE_CONFIG={ctx['config_path']}",
             f"XDG_RUNTIME_DIR={ctx['xdg_runtime']}",
-            f"PYTHONPATH={os.pathsep.join(python_path)}",
-            interpreter, "-B", "-m", "metaviewer_agents.mvctl",
+            f"PYTHONPATH={repo}/agents:{repo}",
+            "python3", "-B", "-m", "metaviewer_agents.mvctl",
             command,
             "--socket", ctx["socket"],
             "--session-id", ctx["session_id"],
@@ -1396,6 +1549,19 @@ class ViewpointServer:
         if arguments.get("confirm") != identity:
             return compact_json({"error": "CONFIRM_MISMATCH: confirm must equal the id; nothing was deleted"}), True
         return self._run_identity("delete", ["--id", identity])
+
+    # -- SDK Slice 1 profile metadata --------------------------------------
+
+    def _profile_reply(self, verb, arguments):
+        """Delegate one read-only verb; the adapter owns every decision it makes."""
+        reply, is_error = self.profile_adapter.call(verb, arguments)
+        return compact_json(reply), is_error
+
+    def tool_profile_list(self, arguments):
+        return self._profile_reply("list", arguments)
+
+    def tool_profile_select(self, arguments):
+        return self._profile_reply("select", arguments)
 
     def tool_list_capsules(self, arguments):
         try:
@@ -1928,8 +2094,17 @@ class ViewpointServer:
 
 
 def serve(server):
-    for line in sys.stdin:
-        response = server.handle_line(line)
+    server.profile_adapter.transport_authorized = PROFILE_SURFACE.stdio_authorized()
+    reader = sys.stdin.buffer
+    while line := reader.readline(MAX_LINE_BYTES + 1):
+        if len(line) > MAX_LINE_BYTES:
+            response = compact_json(
+                {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "message too large"}}
+            )
+            while line and line[-1:] != b"\n":
+                line = reader.readline(MAX_LINE_BYTES + 1)
+        else:
+            response = server.handle_line(line)
         if response is not None:
             sys.stdout.write(response + "\n")
             sys.stdout.flush()

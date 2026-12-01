@@ -69,3 +69,67 @@ class OwnershipTests(unittest.TestCase):
             (root / 'owned.py').symlink_to('OWNERSHIP.json')
             with self.assertRaisesRegex(router_index.RouterError, 'symlink refused'):
                 router_index._safe_read(root, 'owned.py')
+
+    def test_tracked_relative_symlink_is_recorded_as_its_link(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            _fixture_git_index(root, {'owned.py': 'pass\n'}, {'alias.py': 'owned.py'})
+            links = router_index.tracked_symlinks(root)
+            self.assertEqual(links, frozenset({'alias.py'}))
+            # The link text is routed; the target's bytes are never opened.
+            self.assertEqual(router_index._safe_read(root, 'alias.py', links=links), b'owned.py')
+
+    def test_absolute_symlink_target_is_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            # The target resolves inside the repository, so only the absolute
+            # target itself can refuse this link.
+            _fixture_git_index(root, {'owned.py': 'pass\n'},
+                               {'abs.py': str(root / 'owned.py')})
+            links = router_index.tracked_symlinks(root)
+            self.assertEqual(links, frozenset({'abs.py'}))
+            with self.assertRaisesRegex(router_index.RouterError, 'symlink refused'):
+                router_index._safe_read(root, 'abs.py', links=links)
+
+    def test_escaping_symlink_target_is_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            outside = root.parent / (root.name + '-outside.py')
+            outside.write_text('pass\n')
+            try:
+                _fixture_git_index(root, {}, {'escape.py': '../' + outside.name})
+                links = router_index.tracked_symlinks(root)
+                self.assertEqual(links, frozenset({'escape.py'}))
+                # The target exists, so containment is what refuses it.
+                with self.assertRaisesRegex(router_index.RouterError, 'symlink refused'):
+                    router_index._safe_read(root, 'escape.py', links=links)
+            finally:
+                outside.unlink()
+
+    def test_symlink_the_manifest_records_as_a_regular_file_is_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            _fixture_git_index(root, {'owned.py': 'pass\n', 'alias.py': 'pass\n'})
+            (root / 'alias.py').unlink()
+            (root / 'alias.py').symlink_to('owned.py')
+            links = router_index.tracked_symlinks(root)
+            self.assertEqual(links, frozenset())
+            with self.assertRaisesRegex(router_index.RouterError, 'symlink refused'):
+                router_index._safe_read(root, 'alias.py', links=links)
+
+    def test_symlinked_ancestor_is_refused_for_a_leaf_that_git_records_as_a_link(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            _fixture_git_index(root, {'real/leaf.py': 'pass\n', 'link/leaf.py': 'pass\n'})
+            (root / 'link' / 'leaf.py').unlink()
+            (root / 'link').rmdir()
+            (root / 'link').symlink_to('real')
+            links = frozenset({'link/leaf.py'})
+            with self.assertRaisesRegex(router_index.RouterError, 'symlink refused'):
+                router_index._safe_read(root, 'link/leaf.py', links=links)
+
+    def test_repository_vision_entry_point_routes_as_a_link(self):
+        links = router_index.tracked_symlinks(ROOT)
+        self.assertIn('tools/vis-skill/vision', links)
+        self.assertEqual(router_index._safe_read(ROOT, 'tools/vis-skill/vision', links=links),
+                         b'vis')

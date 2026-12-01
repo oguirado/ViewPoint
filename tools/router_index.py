@@ -19,7 +19,9 @@ Generated set (hashed node coverage would be circular for these):
   catalogue/routes.tsv   proven reachable by the check-mode byte compare
   router/index/**        derived builder output, proven by the check leg
   catalogue/router/**    derived builder output, proven by the check leg
-Only these paths are excluded; every other tracked path needs a node.
+Only these paths are excluded; every other tracked path needs a node. A path
+git records as a symlink is routed as a link: its node hashes the link target
+text, and only relative targets resolving inside the repository are accepted.
 
 Stdlib only. Importing this module performs no I/O and starts no process.
 """
@@ -33,7 +35,6 @@ import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass
-from functools import lru_cache
 from pathlib import Path
 import sys as _ownership_sys
 _ownership_sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -73,19 +74,6 @@ HTML_RE = re.compile(
     r"<(a|img)\b[^<>]*?(href|src)\s*=\s*(\"([^\"]*)\"|'([^']*)'|([^\s<>]+))",
     re.IGNORECASE,
 )
-CONTACT_ADDRESS = re.compile(
-    r"[A-Za-z0-9.!#$%&'*+=?^_`{|}~/-]+(?:@|%40)"
-    r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+", re.IGNORECASE,
-)
-# Keep the public privacy gate's personal-term policy in hash form.
-PERSONAL_TERM_SHA256 = frozenset({
-    "4993307a750a8e1b8dd0422ffbadb44374f495cd7dcc5872c3a54e1291388968",
-    "7ce0f9407761ba96dc7c2858345c2899fd20077dce2c5806dd2669edf78e42e5",
-    "1b870d82f148593497625396af86c2be2c4947524960ee781fdc8ed76f2b30eb",
-    "8b87b8115fafea33762256a1f3e8ceec87e3a29da7574aa55a6a4a949cf00bc4",
-})
-IDENTIFIER_PART = re.compile(r"[A-Za-z0-9]+")
-CAMEL_BOUNDARY = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
 
 Validator = Callable[[object, object], list]
 
@@ -117,11 +105,11 @@ def _check_canonical(rel):
         raise RouterError("Router error: non-canonical manifest path %r" % rel[:160])
 
 
-def tracked_paths(root):
-    """Return the sorted git tracked manifest for root (UTF-8, canonical)."""
+def _git_manifest(root, *extra):
+    """Return raw NUL-separated git ls-files output for root."""
     try:
         proc = subprocess.run(
-            ["git", "-C", str(root), "ls-files", "-z", "--cached"],
+            ["git", "-C", str(root), "ls-files", "-z", "--cached", *extra],
             capture_output=True, timeout=GIT_TIMEOUT_S, check=False)
     except subprocess.TimeoutExpired as exc:
         raise RouterError("Router error: git manifest timed out") from exc
@@ -131,8 +119,13 @@ def tracked_paths(root):
         detail = proc.stderr.decode("utf-8", "replace")[:200]
         raise RouterError(
             "Router error: git manifest failed rc=%d: %s" % (proc.returncode, detail))
+    return proc.stdout
+
+
+def tracked_paths(root):
+    """Return the sorted git tracked manifest for root (UTF-8, canonical)."""
     paths = []
-    for chunk in proc.stdout.split(b"\0"):
+    for chunk in _git_manifest(root).split(b"\0"):
         if not chunk:
             continue
         try:
@@ -153,64 +146,98 @@ def tracked_paths(root):
     return tuple(paths)
 
 
-def _tracked_symlink_mode(root, rel):
-    """Git mode for rel if it is tracked as a symlink, else None. Best-effort."""
+def tracked_symlinks(root):
+    """Return the manifest paths git records as symlinks (index mode 120000).
+
+    The recorded index mode is the only authority for a tracked link. A tree
+    entry git records as a regular file stays refused, because following it
+    would publish bytes the manifest never declared.
+    """
+    links = set()
+    for chunk in _git_manifest(root, "-s").split(b"\0"):
+        if not chunk:
+            continue
+        meta, sep, raw = chunk.partition(b"\t")
+        if not sep:
+            raise RouterError("Router error: unparsable git manifest entry")
+        if meta.split(b" ", 1)[0] != b"120000":
+            continue
+        try:
+            links.add(raw.decode("utf-8"))
+        except UnicodeDecodeError as exc:
+            raise RouterError("Router error: non-UTF-8 manifest entry") from exc
+    return frozenset(links)
+
+
+class _LinkSet:
+    """Resolve the manifest symlink set on first use, then reuse it.
+
+    A tree without symlinks never pays for the second git read, so the
+    manifest read stays the router's only git interaction in that case.
+    """
+
+    def __init__(self, root):
+        self._root = root
+        self._paths = None
+
+    def __contains__(self, rel):
+        if self._paths is None:
+            self._paths = tracked_symlinks(self._root)
+        return rel in self._paths
+
+
+def _link_text(root, rel, node):
+    """Return a tracked relative symlink's target text after containment.
+
+    Recording the link itself keeps the reader inside the tree: git stores a
+    symlink's blob as its target path, so these are the tracked bytes and the
+    target itself is never opened.
+    """
     try:
-        proc = subprocess.run(
-            ["git", "-C", str(root), "ls-files", "-s", "--", rel],
-            capture_output=True, timeout=GIT_TIMEOUT_S, check=False)
-    except (OSError, subprocess.TimeoutExpired):
-        return None
-    if proc.returncode != 0:
-        return None
-    out = proc.stdout.decode("utf-8", "replace").strip()
-    if not out:
-        return None
-    # "120000 <sha> 0\t<path>"
-    mode = out.split()[0]
-    return mode
+        target = os.readlink(node)
+    except (OSError, RuntimeError) as exc:
+        raise RouterError("Router error: symlink refused %s" % rel) from exc
+    if not target:
+        raise RouterError("Router error: symlink refused %s: empty target" % rel)
+    if os.path.isabs(target):
+        raise RouterError("Router error: symlink refused %s: absolute target" % rel)
+    if "\\" in target:
+        raise RouterError("Router error: symlink refused %s: ambiguous separator" % rel)
+    try:
+        inside = node.resolve(strict=True).is_relative_to(Path(root).resolve(strict=True))
+    except (OSError, RuntimeError) as exc:
+        raise RouterError("Router error: symlink refused %s: unresolved target" % rel) from exc
+    if not inside:
+        raise RouterError("Router error: symlink refused %s: target leaves the tree" % rel)
+    return os.fsencode(target)
 
 
-def _safe_read(root, rel):
-    """Read a manifest path after inspecting it and every ancestor."""
+def _safe_read(root, rel, *, links=frozenset()):
+    """Read a manifest path after inspecting it and every ancestor.
+
+    A leaf link is accepted only when the manifest records it as a symlink,
+    its target is relative and that target resolves inside the repository; it
+    is then recorded as its link text and never followed. Symlinked ancestors,
+    absolute targets, escaping targets and links git did not record are all
+    refused.
+    """
     _check_canonical(rel)
     base = rel.rsplit("/", 1)[-1]
     if base in PROHIBITED_BASENAMES or base.endswith(".key"):
         raise RouterError("Router error: prohibited path %s" % rel)
+    parts = rel.split("/")
     node = root
     fstat = None
-    parts = rel.split("/")
-    for index, part in enumerate(parts):
+    for depth, part in enumerate(parts):
         node = node / part
         try:
             fstat = os.lstat(node)
         except OSError as exc:
             raise RouterError("Stale or incomplete router: missing source %s" % rel) from exc
         if stat.S_ISLNK(fstat.st_mode):
-            # Allow only a tracked in-repo relative symlink (e.g.
-            # tools/vis-skill/vision -> vis). Absolute or escaping
-            # links stay refused; untracked or non-git symlinks stay
-            # refused so the default remains fail-closed.
-            mode = _tracked_symlink_mode(root, rel)
-            if mode != "120000":
-                raise RouterError("Router error: symlink refused %s" % rel)
-            try:
-                target = os.readlink(node)
-            except OSError as exc:
-                raise RouterError("Router error: symlink refused %s" % rel) from exc
-            if os.path.isabs(target) or Path(target).is_absolute():
-                raise RouterError("Router error: symlink refused %s" % rel)
-            try:
-                resolved_parent = node.parent.resolve()
-                candidate = (resolved_parent / target).resolve()
-                abs_root = Path(root).resolve()
-                candidate.relative_to(abs_root)
-            except (OSError, ValueError) as exc:
-                raise RouterError("Router error: symlink refused %s" % rel) from exc
-            try:
-                fstat = os.stat(node)
-            except OSError as exc:
-                raise RouterError("Stale or incomplete router: missing source %s" % rel) from exc
+            if depth == len(parts) - 1 and rel in links:
+                return _link_text(root, rel, node)
+            raise RouterError("Router error: symlink refused %s" % rel)
     if fstat is None or not stat.S_ISREG(fstat.st_mode):
         raise RouterError("Router error: not a regular file %s" % rel)
     try:
@@ -224,7 +251,7 @@ def _is_generated(rel):
 
 
 def _sanitize_id_part(part):
-    return re.sub(r"[^A-Za-z0-9._:-]", "-", _public_search_text(part)) or "-"
+    return re.sub(r"[^A-Za-z0-9._:-]", "-", part) or "-"
 
 
 def _ascii_alpha(char):
@@ -360,22 +387,6 @@ def _ident_tokens(text):
         if len(low) >= 2 and low not in _STOPWORDS and low not in out:
             out.append(low)
     return out
-
-
-@lru_cache(maxsize=4096)
-def _is_personal_term(token):
-    return any(
-        hashlib.sha256(part.lower().encode("ascii")).hexdigest() in PERSONAL_TERM_SHA256
-        for part in (token, *CAMEL_BOUNDARY.split(token))
-    )
-
-
-def _public_search_text(text):
-    """Discard contact addresses and personal identifiers before tokenization."""
-    text = CONTACT_ADDRESS.sub(" ", text)
-    return IDENTIFIER_PART.sub(
-        lambda match: " " if _is_personal_term(match[0]) else match[0], text
-    )
 
 
 def _is_test_token(tok):
@@ -601,17 +612,12 @@ def _extract_symbols_and_docs(rel, suffix, raw):
                         doc_lines.append(val)
         except ValueError:
             pass
-    doc_tokens = _ident_tokens(_public_search_text(" ".join(doc_lines)))
-    return [sym for sym in syms if _public_search_text(sym) == sym], doc_tokens
+    doc_tokens = _ident_tokens(" ".join(doc_lines))
+    return syms, doc_tokens
 
 
 def _build_search(rel, name, stem, trigger, suffix, raw):
     is_test = _is_test_path(rel)
-    rel = _public_search_text(rel)
-    name = _public_search_text(name)
-    stem = _public_search_text(stem)
-    trigger = _public_search_text(trigger).strip() or "file"
-    suffix = _public_search_text(suffix).strip()
     parts = [p for p in rel.split("/") if p]
     dir_parts = parts[:-1]
     if is_test:
@@ -802,8 +808,10 @@ def _build_search(rel, name, stem, trigger, suffix, raw):
     return search
 
 
-def compile_material(root, paths, *, corpus, ids, schema, validate):
+def compile_material(root, paths, *, corpus, ids, schema, validate, links=None):
     """Compile validated canonical nodes plus the in-memory lookup."""
+    if links is None:
+        links = _LinkSet(root)
     if CORPUS_PATTERN.fullmatch(corpus) is None:
         raise RouterError("Router error: bad corpus %r" % corpus[:64])
     if set(ids) != set(paths):
@@ -823,17 +831,16 @@ def compile_material(root, paths, *, corpus, ids, schema, validate):
         width = len(corpus.encode("utf-8")) + 1 + len(ident.encode("utf-8"))
         if width > MAX_COMPOSITE:
             raise RouterError("Router error: id width overflow for %s" % rel)
-        raw = _safe_read(root, rel)
+        raw = _safe_read(root, rel, links=links)
         digest = hashlib.sha256(raw).hexdigest()
         name = rel.rsplit("/", 1)[-1]
         if not 1 <= len(name) <= 240:
             raise RouterError("Router error: bad title length for %s" % rel)
-        title = _public_search_text(name).strip() or "Repository file"
-        purpose = "Routed repository file %s" % _public_search_text(rel).strip()
+        purpose = "Routed repository file %s" % rel
         if len(purpose) > 600:
             raise RouterError("Router error: purpose overflow for %s" % rel)
         stem = name.rsplit(".", 1)[0] if "." in name else name
-        trigger = stem or name
+        trigger = (stem or name)[:64]
         if not trigger:
             raise RouterError("Router error: empty trigger for %s" % rel)
         suffix = name.rsplit(".", 1)[1] if "." in name else ""
@@ -843,7 +850,7 @@ def compile_material(root, paths, *, corpus, ids, schema, validate):
             "id": ident,
             "corpus": corpus,
             "kind": "asset",
-            "title": title,
+            "title": name,
             "purpose": purpose,
             "anchors": [{"a": "file", "role": "section"}],
             "search": search,
@@ -1015,24 +1022,13 @@ def _check_dest(root, rel, lineno, dest):
         "Stale or incomplete router: broken doc link %s: missing %r" % (where, dest[:96]))
 
 
-# Immutable hackathon records (agent briefs and proof logs). Their relative links
-# point at the layout of the original hackathon repository, before it moved under
-# hackathon/; they are evidence and are not edited, so their links are not checked.
-HISTORICAL_LINK_EXEMPT_PREFIXES = (
-    "hackathon/swarm/briefs/", "hackathon/swarm/proof/",
-    "hackathon/product/briefs/", "hackathon/product/proof/",
-)
-
-
-def check_doc_links(root, paths):
+def check_doc_links(root, paths, links=frozenset()):
     """Refuse when a routed document links to a missing local path."""
     for rel in sorted(paths, key=lambda item: item.encode("utf-8")):
         if not rel.lower().endswith(MD_SUFFIXES):
             continue
-        if rel.startswith(HISTORICAL_LINK_EXEMPT_PREFIXES):
-            continue
         try:
-            text = _safe_read(root, rel).decode("utf-8")
+            text = _safe_read(root, rel, links=links).decode("utf-8")
         except UnicodeDecodeError as exc:
             raise RouterError("Router error: non-UTF-8 document %s" % rel) from exc
         stripped = _strip_md_code(text)
@@ -1167,7 +1163,8 @@ def _check_regular_target(root, rel, label, raw_value):
         if stat.S_ISLNK(fstat.st_mode):
             raise RouterError("Router error: dangling %s %r" % (label, str(raw_value)[:96]))
     if fstat is None or not stat.S_ISREG(fstat.st_mode):
-        raise RouterError("Router error: dangling %s %r" % (label, str(raw_value)[:96]))
+        raise RouterError("Router error: dangling %s %r: not a regular file"
+                          % (label, str(raw_value)[:96]))
     try:
         node.read_bytes()
     except OSError as exc:
@@ -1205,7 +1202,7 @@ def _check_corpus_agreement(root, *, check_targets=False, allow_uncalibrated_par
     except OSError as exc:
         raise RouterError("Router error: unreadable %s" % PROTOCOL_REL) from exc
     if stat.S_ISLNK(fstat.st_mode) or not stat.S_ISREG(fstat.st_mode):
-        raise RouterError("Router error: unreadable %s" % PROTOCOL_REL)
+        raise RouterError("Router error: unreadable %s: not a regular file" % PROTOCOL_REL)
     try:
         obj = json.loads(path.read_bytes().decode("utf-8"))
     except (OSError, ValueError) as exc:
@@ -1391,8 +1388,9 @@ def main(argv=None):
         if not sources:
             raise RouterError("Router error: empty source universe")
         ids = _derive_ids(sources, CORPUS)
+        links = _LinkSet(root)
         material = compile_material(root, sources, corpus=CORPUS, ids=ids,
-                                    schema=schema, validate=validate)
+                                    schema=schema, validate=validate, links=links)
         nodes_path = root / NODES_REL
         routes_path = root / ROUTES_REL
         verify_kit(root, material, corpus=CORPUS, timeout_s=KIT_TIMEOUT_S)
@@ -1410,7 +1408,7 @@ def main(argv=None):
             if not untracked_mirror_routes:
                 check_nodes(routes_path, material.routes_tsv)
             check_mount_freshness(root, material)
-            check_doc_links(root, sources)
+            check_doc_links(root, sources, links)
         else:
             nodes_path.parent.mkdir(parents=True, exist_ok=True)
             nodes_path.write_bytes(material.nodes_jsonl)

@@ -1,0 +1,370 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://metaviewer.local/contracts/v0.2/profile.schema.json",
+  "title": "profile",
+  "description": "Slice 1 profile records (record family vp.profile/v1). The public interface uses Page, ProfilePage, Profile, Selection and Refusal. OperatorRegistry pins each authorized store and the exact Eligibility record that grants actor permissions and qualifies adapters. The examples describe synthetic fixtures.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/Profile"
+    },
+    {
+      "$ref": "#/$defs/ProfilePage"
+    },
+    {
+      "$ref": "#/$defs/Selection"
+    },
+    {
+      "$ref": "#/$defs/Eligibility"
+    },
+    {
+      "$ref": "#/$defs/OperatorRegistry"
+    },
+    {
+      "$ref": "#/$defs/Refusal"
+    }
+  ],
+  "$defs": {
+    "Id": {
+      "title": "Id",
+      "description": "Opaque identifier: one alphanumeric start character, then alphanumerics, underscore or hyphen. The published pattern is unbounded; this record adds a 128-character transport bound, which the host applies in its validator and in the MCP declaration as well. The pattern closes with an end-of-input assertion so the accepted set agrees across engines and no trailing newline is admitted.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$(?![\\s\\S])"
+    },
+    "ProfileId": {
+      "title": "ProfileId",
+      "description": "Identifier of one stored profile: the store's own identifier shape (components/OpenSuperficies/src/browserid/store/store.go profileIDRE), so a value of this class can name a metadata record at all. It is still a reference and never a path.",
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 48,
+      "pattern": "^[a-z0-9][a-z0-9-]{1,47}$(?![\\s\\S])"
+    },
+    "Cursor": {
+      "title": "Cursor",
+      "description": "Opaque continuation scoped to the caller the kernel reports, the operator-authorized store, the digest of its eligibility record and the canonical query. It binds the ordered admitted entry set so a change that invalidates continuation receives STALE_BINDING.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$(?![\\s\\S])"
+    },
+    "Kind": {
+      "title": "Kind",
+      "description": "The only slot kind Slice 1 offers. Docker browser and program, graphical VM beyond the direct desk, private-display host app and light sandbox remain extension points and are not admitted here.",
+      "const": "vm"
+    },
+    "Availability": {
+      "title": "Availability",
+      "description": "Availability states of the metadata record. held means another owner or session occupies the resource; available and held are metadata, and create revalidates eligibility at admission. unavailable also covers a lease record whose evidence the store's own reader would reject, because an unproven lease is not availability.",
+      "enum": [
+        "available",
+        "held",
+        "unavailable"
+      ]
+    },
+    "Profile": {
+      "title": "Profile",
+      "description": "One entry of the `profile list` / profile_list result. It carries no availability decision by itself and names no credential material and no raw directory path.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "display_name",
+        "kind",
+        "availability"
+      ],
+      "properties": {
+        "profile_id": {
+          "$ref": "#/$defs/ProfileId",
+          "description": "Identifier of the profile. The Slots design keeps separate user-data directories; the identifier is a reference, never a path."
+        },
+        "display_name": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Operator-facing label with no authority. An empty value validates and is not refused here, while the producer caps the length; this record mirrors that cap and sets no minimum. A native label that is a path is not published at all, because the store accepts path-shaped labels: the producer emits the empty string instead, which is the value this record already allows."
+        },
+        "kind": {
+          "$ref": "#/$defs/Kind"
+        },
+        "availability": {
+          "$ref": "#/$defs/Availability"
+        }
+      }
+    },
+    "ProfilePage": {
+      "title": "ProfilePage",
+      "description": "The `profile list` / profile_list success result. Its items are Profile records and nothing else, so a page cannot smuggle a Selection, a credential reference or an open object into a result.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/Profile"
+          }
+        },
+        "next_cursor": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Cursor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Selection": {
+      "title": "Selection",
+      "description": "The request `profile select` accepts and the validated actor/profile/kind tuple it returns, which slot create repeats and revalidates at admission. It is not part of the Profile record and carries no label or availability. A caller-supplied agent_id selects a target actor and grants no authority: the eligibility record binds that actor to a uid and to the profiles it may select.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent_id",
+        "profile_id",
+        "kind"
+      ],
+      "properties": {
+        "agent_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "profile_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "$ref": "#/$defs/Kind"
+        }
+      }
+    },
+    "Page": {
+      "title": "Page",
+      "description": "The `profile list` / profile_list request. Both fields are optional, exactly as the Slice 1 Page is: a supplied cursor is a string, and an absent limit takes the transport default. The limit bound is the page bound the result already carries.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cursor": {
+          "$ref": "#/$defs/Cursor"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        }
+      }
+    },
+    "AgentEligibility": {
+      "title": "AgentEligibility",
+      "description": "One provisioned actor: the uid the kernel reports for it, the kinds it may select and the profiles it may name. It is the operator's record, not a caller-supplied claim, and it grants nothing beyond the profiles listed.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent_id",
+        "uid",
+        "kinds",
+        "profiles"
+      ],
+      "properties": {
+        "agent_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "uid": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "kinds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/Kind"
+          }
+        },
+        "profiles": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/ProfileId"
+          }
+        }
+      }
+    },
+    "AdapterEligibility": {
+      "title": "AdapterEligibility",
+      "description": "One registered adapter: its name, the kind it serves and whether it is qualified. A profile is offered only while the adapter bound to it is qualified, which is the architecture row's rule that a browser identity record is reusable only when its adapter is qualified.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adapter",
+        "kind",
+        "qualified"
+      ],
+      "properties": {
+        "adapter": {
+          "$ref": "#/$defs/Adapter"
+        },
+        "kind": {
+          "$ref": "#/$defs/Kind"
+        },
+        "qualified": {
+          "type": "boolean"
+        }
+      }
+    },
+    "Eligibility": {
+      "title": "Eligibility",
+      "description": "The store carries eligibility.json. OperatorRegistry must pin the selected store and the digest of the exact eligibility bytes. Eligibility binds actor IDs to UIDs and profiles and binds profiles to qualified adapters. The host validates these cross-references before accepting either operation.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "agents",
+        "adapters",
+        "profiles"
+      ],
+      "properties": {
+        "schema": {
+          "const": "profile_eligibility/v0.2"
+        },
+        "agents": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/AgentEligibility"
+          }
+        },
+        "adapters": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/AdapterEligibility"
+          }
+        },
+        "profiles": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/ProfileEligibility"
+          }
+        }
+      }
+    },
+    "SHA256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "StoreAuthority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path_sha256", "device", "inode", "eligibility_sha256"],
+      "properties": {
+        "path_sha256": {
+          "$ref": "#/$defs/SHA256",
+          "description": "SHA-256 of the UTF-8 bytes of the canonical absolute store path."
+        },
+        "device": {"type": "string", "minLength": 1, "maxLength": 20, "pattern": "^(0|[1-9][0-9]{0,19})$(?![\\s\\S])"},
+        "inode": {"type": "string", "minLength": 1, "maxLength": 20, "pattern": "^[1-9][0-9]{0,19}$(?![\\s\\S])"},
+        "eligibility_sha256": {"$ref": "#/$defs/SHA256"}
+      }
+    },
+    "OperatorRegistry": {
+      "title": "OperatorRegistry",
+      "description": "Root-owned host registry at /etc/metaviewer/profile-stores.json. It authorizes each listed store by its canonical path digest, device and inode and pins the exact eligibility.json bytes. The host rejects duplicate store bindings.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "stores"],
+      "properties": {
+        "schema": {"const": "profile_operator_registry/v0.2"},
+        "stores": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {"$ref": "#/$defs/StoreAuthority"}
+        }
+      }
+    },
+    "Refusal": {
+      "title": "Refusal",
+      "description": "A typed refusal at the CLI and MCP boundary. reason is a static operator-facing sentence and never echoes caller input. retry_after and next_command are frozen at null in this version; the operator remedy is a separate diagnostic line keyed by code, so no reply grants retry authority.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "reason",
+        "retry_after",
+        "next_command"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "HOLD",
+            "NO_LEASE",
+            "FORBIDDEN",
+            "NOT_FOUND",
+            "INVALID_GRAPH",
+            "PROFILE_NOT_ADMITTED",
+            "BUSY",
+            "STALE_BINDING",
+            "FOCUS_UNAVAILABLE",
+            "UNSUPPORTED_CAPABILITY",
+            "REQUEST_ID_CONFLICT",
+            "UNCERTAIN_OUTCOME",
+            "CUSTODY_UNPROVED",
+            "EXECUTOR_FAILED"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "retry_after": {
+          "const": null
+        },
+        "next_command": {
+          "const": null
+        }
+      }
+    },
+    "Adapter": {
+      "title": "Adapter",
+      "description": "The operator's name for a registered adapter. It is a reference, never a path or a module name, and the record adds a 48-character bound.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 48,
+      "pattern": "^[a-z0-9][a-z0-9-]*$(?![\\s\\S])"
+    },
+    "ProfileEligibility": {
+      "title": "ProfileEligibility",
+      "description": "The binding between one offered profile and the adapter that serves it. A profile the record does not bind is not offered by `profile list` and cannot be selected, so the projection and the selection read one record.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "kind",
+        "adapter"
+      ],
+      "properties": {
+        "profile_id": {
+          "$ref": "#/$defs/ProfileId"
+        },
+        "kind": {
+          "$ref": "#/$defs/Kind"
+        },
+        "adapter": {
+          "$ref": "#/$defs/Adapter"
+        }
+      }
+    }
+  }
+}
