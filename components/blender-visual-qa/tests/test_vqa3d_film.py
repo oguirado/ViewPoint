@@ -1,7 +1,8 @@
 """F3 film-animation oracles: stdlib only, no bpy. Every new check has a witness and a source mutant.
 
-The film fixtures replay procedural integer samples and the operator-owned
-take-0448 NLA defect samples.
+Real-sequence fixtures under tests/golden/vqa3d_film/ are integer samples recorded live
+from take 1827 and from the reconstructed take-0448 NLA defect; they are replayed, never
+re-measured, here.
 """
 import copy
 import inspect
@@ -47,7 +48,7 @@ class Shot(Scene):
 
 
 class Replay(Shot):
-    """Replays integer samples: {"frames": [a, b], "state": {...}, "timeline": {path: [values]}}."""
+    """Replays a recorded real sequence: {"frames": [a, b], "state": {...}, "timeline": {path: [values]}}."""
 
     def __init__(self, name):
         data = json.loads((GOLDEN / name).read_text())
@@ -171,17 +172,17 @@ class FeetFloor(unittest.TestCase):
         with patch.object(p, "_feet_floor", broken):
             self.assertEqual(one("film-animation", "feet-floor", adapter)[1]["final_verdict"], "PASS")
 
-    def test_procedural_feet(self):
-        expected = {"procedural_penetration.json": ("FAIL", "foot_below_floor:foot.L:frame=6:clearance_um=-24000"),
-                    "procedural_planted.json": ("PASS", "feet_clear:foot.L:frame=1:clearance_um=3000"),
-                    "procedural_slide_and_grip.json": ("PASS", "feet_clear:foot.L:frame=1:clearance_um=3000")}
+    def test_real_take_1827_feet(self):
+        expected = {"take1827_motion.json": ("FAIL", "foot_below_floor:MAN_foot_L:frame=98:clearance_um=-36098"),
+                    "take1827_motion_v2.json": ("PASS", "feet_clear:MAN_foot_L:frame=1:clearance_um=4500"),
+                    "take1827_final_scene_v2.json": ("PASS", "feet_clear:CHAR_shoe_L:frame=1:clearance_um=3000")}
         for name, (verdict, start) in expected.items():
             with self.subTest(scene=name):
                 receipts, _ = one("film-animation", "feet-floor", Replay(name))
                 self.assertEqual(receipts[0]["final_verdict"], verdict)
                 self.assertTrue(reason(receipts[0]).startswith(start), reason(receipts[0]))
-        right = one("film-animation", "feet-floor", Replay("procedural_slide_and_grip.json"))[0][1]
-        self.assertTrue(reason(right).startswith("feet_clear:foot.R:frame=6:clearance_um=1000"), reason(right))
+        right = one("film-animation", "feet-floor", Replay("take1827_final_scene_v2.json"))[0][1]
+        self.assertTrue(reason(right).startswith("feet_clear:CHAR_shoe_R:frame=175:clearance_um=263"), reason(right))
 
 
 class FootSlide(unittest.TestCase):
@@ -233,18 +234,18 @@ class FootSlide(unittest.TestCase):
         self.assertEqual(receipts[0]["error"], "foot_bone_unresolved:foot.L")
         self.assertEqual(result["final_verdict"], "CANNOT_SEE")
 
-    def test_procedural_slide(self):
+    def test_real_take_1827_slide(self):
         got = {}
-        for name in ("procedural_penetration.json", "procedural_planted.json", "procedural_slide_and_grip.json"):
+        for name in ("take1827_motion.json", "take1827_motion_v2.json", "take1827_final_scene_v2.json"):
             receipts, _ = one("film-animation", "foot-slide", Replay(name))
             got[name] = [(r["check_id"].split(":")[1], r["final_verdict"], reason(r)) for r in receipts]
-        self.assertEqual([row[1] for row in got["procedural_penetration.json"]], ["FAIL", "FAIL"])
-        self.assertEqual([row[1] for row in got["procedural_planted.json"]], ["PASS", "PASS"])
-        self.assertTrue(all("drift_um=0:" in row[2] for row in got["procedural_planted.json"]))
-        # The left foot is planted while the right foot slides above the floor.
-        left, right = got["procedural_slide_and_grip.json"]
-        self.assertEqual((left[0], left[1], right[0], right[1]), ("foot.L", "PASS", "foot.R", "FAIL"))
-        self.assertTrue(right[2].startswith("foot_slide:foot.R:frames=1-6:drift_um=75000:"), right[2])
+        self.assertEqual([row[1] for row in got["take1827_motion.json"]], ["FAIL", "FAIL"])
+        self.assertEqual([row[1] for row in got["take1827_motion_v2.json"]], ["PASS", "PASS"])
+        self.assertTrue(all("drift_um=0:" in row[2] for row in got["take1827_motion_v2.json"]))
+        # The delivered shot: the left shoe holds, the right shoe is dragged just above the floor.
+        left, right = got["take1827_final_scene_v2.json"]
+        self.assertEqual((left[0], left[1], right[0], right[1]), ("CHAR_shoe_L", "PASS", "CHAR_shoe_R", "FAIL"))
+        self.assertTrue(right[2].startswith("foot_slide:CHAR_shoe_R:frames=9-18:drift_um=267797:"), right[2])
 
 
 class BoneRotation(unittest.TestCase):
@@ -300,7 +301,7 @@ class BoneRotation(unittest.TestCase):
         self.assertEqual(result["final_verdict"], "FAIL")
         self.assertTrue({"forearm.R", "upper_arm.R", "upper_arm.L", "forearm.L"} <= set(failed), sorted(failed))
         self.assertIn(":frame=31:detour_mdeg=212000:", failed["forearm.R"])
-        for name in ("take0448_nla_fixed.json", "procedural_slide_and_grip.json"):
+        for name in ("take0448_nla_fixed.json", "take1827_final_scene_v2.json"):
             receipts, result = one("film-animation", "bone-continuity", Replay(name))
             self.assertEqual((name, result["final_verdict"]), (name, "PASS"))
             self.assertTrue(len(receipts) >= 20)
@@ -345,14 +346,14 @@ class Attachment(unittest.TestCase):
         with patch.object(p, "_attachment", broken):
             self.assertEqual(one("film-animation", "attachments", adapter)[1]["final_verdict"], "PASS")
 
-    def test_procedural_grip(self):
-        receipts, result = one("film-animation", "attachments", Replay("procedural_slide_and_grip.json"))
-        self.assertEqual([r["check_id"] for r in receipts], ["attachments:GripBlock"])
+    def test_real_take_1827_mallet(self):
+        receipts, result = one("film-animation", "attachments", Replay("take1827_final_scene_v2.json"))
+        self.assertEqual([r["check_id"] for r in receipts], ["attachments:PROP_mallet"])
         self.assertEqual(result["final_verdict"], "PASS")
-        self.assertIn("max_tail_distance_um=45000:", reason(receipts[0]))
-        receipts, result = one("film-animation", "attachments", Replay("procedural_planted.json"))
+        self.assertIn("max_tail_distance_um=54529:", reason(receipts[0]))
+        receipts, result = one("film-animation", "attachments", Replay("take1827_motion_v2.json"))
         self.assertEqual((result["final_verdict"], receipts[0]["error"]),
-                         ("CANNOT_SEE", "selector_empty:attachments:undeclared_bone_parented_meshes=3"))
+                         ("CANNOT_SEE", "selector_empty:attachments:undeclared_bone_parented_meshes=23"))
 
 
 class Capture(unittest.TestCase):

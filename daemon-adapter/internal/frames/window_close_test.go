@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"metaviewer/daemon-adapter/internal/capsule"
-	"path/filepath"
+	"metaviewer/daemon-adapter/internal/cli"
 	"testing"
 	"time"
 )
@@ -35,9 +35,7 @@ func (s *windowClosePollSource) Capture(ctx context.Context, id string) (capsule
 func TestWindowCloseBeforeSubscriptionPoll(t *testing.T) {
 	for _, transport := range []string{"pair", "ring"} {
 		t.Run(transport, func(t *testing.T) {
-			fixture := startHostXpraTestFixture(t)
-			binding := fixture.Binding
-			ring := &RingSource{Manager: fixture.Manager, root: filepath.Join(fixture.RAMRoot, "absent-ring")}
+			ring, runner, binding := vmPairFixture(t, "host-window")
 			id := binding.Surface.SurfaceID
 			var source Source = ring.Manager
 			if transport == "ring" {
@@ -62,12 +60,12 @@ func TestWindowCloseBeforeSubscriptionPoll(t *testing.T) {
 			case <-time.After(time.Second):
 				t.Fatal("subscription did not start while window was active")
 			}
-			fixture.SetMode(t, "closed")
+			runner.frameErr = &cli.Fault{Code: "host_window_unavailable", Detail: "host_window_unavailable: window closed"}
 			lost, _, err := ring.Manager.Capture(context.Background(), id)
 			if err == nil || lost.Surface.State != "lost" {
 				t.Fatalf("closure not witnessed: %+v %v", lost, err)
 			}
-			calls := fixture.Calls("capture")
+			calls := len(runner.calls)
 			close(poll.resume)
 			for _, want := range []string{"state_changed", "error"} {
 				select {
@@ -89,7 +87,7 @@ func TestWindowCloseBeforeSubscriptionPoll(t *testing.T) {
 			if err := sub.Unsubscribe(context.Background(), id); err != nil {
 				t.Fatal(err)
 			}
-			if fixture.Calls("capture") != calls {
+			if len(runner.calls) != calls {
 				t.Fatal("closed window invoked native capture again")
 			}
 			if ev, err := ring.MarkHostWindowLost(id, "window closed"); err != nil || len(ev) != 0 {
