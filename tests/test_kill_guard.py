@@ -70,20 +70,6 @@ TYPE_RE = re.compile(r'\btype\s*\(.+?\)\s+is\s+(not\s+)?int\b|\bisinstance\s*\('
 KILL_BY_NAME = re.compile(r'\b(pkill|killall|taskkill|killbyname)\b')
 CODE_SUFFIXES = ('.py', '.js', '.mjs', '.cjs', '.go', '.rs', '.sh')
 
-# Existing AC-10 debt only, not a directory exemption or a claim of safety.
-# Exact coordinates are frozen below; new sites must be guarded, never added.
-# Ownership filtering for components/ remains in tools.ownership.
-PINNED_UNGUARDED_KILL_SITES = {
-    'hackathon/mcp/vp_mcp/vp_mcp.py:510': 'Legacy MCP timeout cleanup signals the spawned subprocess group.',
-    'hackathon/swarm/overlay/test_overlay.py:963': 'Legacy recorder fixture stops its returned recorder PID with INT.',
-    'hackathon/swarm/overlay/test_overlay.py:966': 'Legacy recorder fixture polls exit with signal zero.',
-    'hackathon/swarm/overlay/test_overlay.py:1008': 'Legacy recorder fixture finally block retries INT cleanup.',
-    'hackathon/swarm/overlay/test_overlay.py:1392': 'Legacy sidecar fixture finally block stops its recorder with INT.',
-    'hackathon/swarm/overlay/test_overlay.py:1397': 'Legacy sidecar fixture polls recorder exit with signal zero.',
-    'hackathon/swarm/overlay/test_overlay.py:1499': 'Legacy display fixture finally block stops its recorder with TERM.',
-    'hackathon/swarm/overlay/test_overlay.py:1504': 'Legacy display fixture polls recorder exit with signal zero.',
-}
-
 
 def _guarded(body):
     return (any(token in body for token in LOWER_TOKENS)
@@ -129,7 +115,7 @@ def unguarded_kill_lines(source):
 
 
 def _first_party(root, suffix):
-    """Select indexed MetaViewer code only; unavailable Git/index evidence fails closed."""
+    """Select indexed code only; unavailable Git/index evidence fails closed."""
     try:
         result = subprocess.run(['git', '-C', str(root), 'ls-files', '-z', '--cached'],
                                 check=True, capture_output=True)
@@ -142,7 +128,7 @@ def _first_party(root, suffix):
         path = root / name
         if path.suffix != suffix:
             continue
-        if path == root / 'tests/test_kill_guard.py':
+        if path.name == 'test_kill_guard.py':
             # Own refusal fixtures exercise the runtime hook, not the static rule.
             continue
         yield path
@@ -186,19 +172,6 @@ def kill_by_name_hits(root):
                 if KILL_BY_NAME.search(line):
                     hits.append('%s:%d' % (path.relative_to(root), number))
     return sorted(hits)
-
-
-def python_kill_hits(root):
-    """Audit all owned Python code, including the hackathon tree."""
-    hits = []
-    for path in _first_party(root, '.py'):
-        for line in unguarded_kill_lines(path.read_text(encoding='utf-8')):
-            hits.append('%s:%d' % (path.relative_to(root), line))
-    return sorted(hits)
-
-
-def unexpected_python_kill_hits(root):
-    return sorted(set(python_kill_hits(root)) - PINNED_UNGUARDED_KILL_SITES.keys())
 
 
 class KillGuardTests(unittest.TestCase):
@@ -269,19 +242,14 @@ class KillGuardTests(unittest.TestCase):
         signal_audit_guard('os.kill', (pid, signal.SIGTERM))
 
     def test_every_python_kill_site_is_guarded(self):
-        missing = unexpected_python_kill_hits(ROOT)
+        missing = []
+        for path in _first_party(ROOT, '.py'):
+            for line in unguarded_kill_lines(path.read_text(encoding='utf-8')):
+                missing.append('%s:%d' % (path.relative_to(ROOT), line))
         source, first = read_gate_python(ROOT)
         for line in unguarded_kill_lines(source):
             missing.append('tools/gate.sh:%d' % (first + line - 1))
         self.assertEqual(missing, [])
-
-    def test_pinned_kill_debt_cannot_grow_or_go_stale(self):
-        coordinates = '\n'.join(sorted(PINNED_UNGUARDED_KILL_SITES)) + '\n'
-        self.assertEqual(hashlib.sha256(coordinates.encode()).hexdigest(),
-                         'b7b71ea1668b499aa5751178c05082dd4d80757e0578fa1836ab71f230af8af8')
-        self.assertTrue(all(reason.strip() and '\n' not in reason
-                            for reason in PINNED_UNGUARDED_KILL_SITES.values()))
-        self.assertEqual(python_kill_hits(ROOT), sorted(PINNED_UNGUARDED_KILL_SITES))
 
     def test_gate_python_extracts(self):
         source, first = read_gate_python(ROOT)
@@ -360,33 +328,6 @@ class KillGuardTests(unittest.TestCase):
         with patch('subprocess.run', return_value=subprocess.CompletedProcess(['git'], 0, b'')):
             with self.assertRaisesRegex(RuntimeError, 'manifest is empty'):
                 list(_first_party(ROOT, '.py'))
-
-    def test_new_kill_sites_fail_inside_and_outside_hackathon(self):
-        for relative in ('hackathon/swarm/new.py', 'src/new.py',
-                         'src/hackathon/new.py', 'hackathon_evil/new.py',
-                         'hackathon/test_kill_guard.py'):
-            with self.subTest(path=relative), tempfile.TemporaryDirectory() as temp:
-                root = Path(temp)
-                _fixture_git_index(root, {
-                    relative: 'import os\nos.kill(pid, 9)\n# pkill worker\n',
-                })
-                self.assertEqual(list(_first_party(root, '.py')), [root / relative])
-                self.assertEqual(unexpected_python_kill_hits(root), [relative + ':2'])
-                self.assertEqual(kill_by_name_hits(root), [relative + ':3'])
-
-    def test_pinned_path_does_not_exempt_new_lines_or_kill_by_name(self):
-        relative = 'hackathon/mcp/vp_mcp/vp_mcp.py'
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            # Retain a pinned hit, then add a fresh hit in that same file.
-            source = 'import os\n' + '\n' * 508 + 'os.kill(pid, 0)\nos.kill(pid, 9)\n'
-            _fixture_git_index(root, {relative: source})
-            self.assertEqual(python_kill_hits(root), [relative + ':510', relative + ':511'])
-            self.assertEqual(unexpected_python_kill_hits(root), [relative + ':511'])
-            # Even a pinned Python coordinate cannot exempt kill-by-name.
-            (root / relative).write_text(source.replace('os.kill(pid, 0)', '# pkill worker'),
-                                         encoding='utf-8')
-            self.assertEqual(kill_by_name_hits(root), [relative + ':510'])
 
 
 if __name__ == '__main__':

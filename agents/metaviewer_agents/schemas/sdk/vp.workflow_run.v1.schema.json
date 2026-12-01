@@ -1,0 +1,954 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://viewpoint.local/schemas/vp.workflow_run/v1",
+  "title": "vp.workflow_run/v1",
+  "description": "Slice 1 run surface: the specification's Run record plus the records the run operations exchange with it. The instance is $defs.Run, exactly as named in ctx/sdk/SDK_GAPS_AND_SLICE1.md, and it is what workflow run, run get, run decide and run stop return. Run identity is run_id; the run pins one content-addressed Revision; receipts are projections of attempts, addressed per attempt through ReceiptQuery -> ReceiptPage by run receipts. The other definitions are the specification's own: Receipt, ReceiptPage, ReceiptQuery, Evidence, Approval, Answer, Revision and the Reply/Refusal envelope. No persisted aggregate document is defined here: the specification names no such record, its identity and projection rules are AUSENTE, and this file therefore publishes none (see QUESTIONS.md Q1). The operator approved option (a) for Q2, Q3 and Q14, so this file now publishes the journal records that contract names beside the wire records: Commit with its control edges and deliveries, the closed ApprovalPreimage, and the service-held ApprovalAuthorization token. Transition order still spans time and two records, so the published transition table is not a JSON Schema constraint; the record-local half of it is encoded here, each guard annotated in place, and the table itself is enforced by the reference checker in validate_examples.py against ctx/sdk/SLICE1_CONTRACTS_ASTRA.md (QUESTIONS.md Q2, Q3, Q14). Objects are closed, so an unknown field is a schema violation.",
+  "$comment": "Design artefact (TARGET). Re-hosted from urn:viewpoint:sdk:slice1 under the https://viewpoint.local/schemas/ namespace; the $id uses the name/version form shared by every Slice 1 file (QUESTIONS.md Q6). No field is added and no enum value is changed. The native r34 triple is not closed or typed: the specification states that the canonical native contract is AUSENTE, so native producer bytes appear only as preserved Evidence bytes.",
+  "$ref": "#/$defs/Run",
+  "$defs": {
+    "Id": {
+      "title": "Id",
+      "description": "Opaque identifier, the specification's $defs.Id: a letter or digit followed by letters, digits, underscore or hyphen. The pattern closes with an end-of-input assertion instead of a bare end anchor: the accepted set is unchanged in ECMAScript, where the anchor is end-of-input already, and a trailing newline is refused in engines that also match the anchor before a final newline, so both engines agree (QUESTIONS.md Q6).",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$(?![\\s\\S])"
+    },
+    "Digest": {
+      "title": "Digest",
+      "description": "Lower-case hexadecimal SHA-256, 64 characters: the pinned revision, an effect digest or an evidence digest.",
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$(?![\\s\\S])"
+    },
+    "Generation": {
+      "title": "Generation",
+      "description": "Non-negative decimal counter without leading zeros, carried as a string so it never loses precision. The protected sender rechecks it at delivery.",
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$(?![\\s\\S])"
+    },
+    "NullableId": {
+      "title": "NullableId",
+      "description": "An identifier, or null when the referenced thing does not exist or was never established.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Id"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Port": {
+      "title": "Port",
+      "description": "Port address as `<node_id>.<port>`, for example `build.passed` or `desk.slot`. The node ID matches Id and the port is a lower-case token.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*\\.[a-z][a-z_]*$(?![\\s\\S])"
+    },
+    "Revision": {
+      "title": "Revision",
+      "description": "Canonical graph revision returned by workflow validate and pinned by the run. Content-addressed by digest; Slice 1 names no numeric revision, parent link or timestamp.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["workflow_id", "revision_sha256"],
+      "properties": {
+        "workflow_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "revision_sha256": {
+          "$ref": "#/$defs/Digest"
+        }
+      }
+    },
+    "Answer": {
+      "title": "Answer",
+      "description": "Typed answer: exactly one of text, boolean, slot_id or checkpoint_ref. Answers remain data; they cannot carry instructions or authority.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "value"],
+          "properties": {
+            "type": {
+              "const": "text"
+            },
+            "value": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "value"],
+          "properties": {
+            "type": {
+              "const": "boolean"
+            },
+            "value": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "value"],
+          "properties": {
+            "type": {
+              "enum": ["slot_id", "checkpoint_ref"]
+            },
+            "value": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        }
+      ]
+    },
+    "Approval": {
+      "title": "Approval",
+      "description": "The specification's Approval record: approval_id, the approval step it belongs to, and the digest of the effect it authorizes. It exposes a digest only, and the published preimage now lives beside it in $defs.ApprovalPreimage: effect_sha256 is the lower-case hexadecimal SHA-256 over the UTF-8 bytes of the RFC 8785 JCS serialization of that closed object, so the wire record stays verbatim while the digest becomes verifiable. The binding to the single-use consumption token is $defs.ApprovalAuthorization, keyed by (run_id, approval_id, effect_sha256) (ctx/sdk/SLICE1_CONTRACTS_ASTRA.md Q3; QUESTIONS.md Q3).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["approval_id", "step_id", "effect_sha256"],
+      "properties": {
+        "approval_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "step_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "effect_sha256": {
+          "$ref": "#/$defs/Digest"
+        }
+      }
+    },
+    "Run": {
+      "title": "Run",
+      "description": "The specification's Run record, verbatim: identity, pinned revision, run state, the reconciliation flag, the recorded approvals and the typed outputs. Run.state admits running, approval, stopping, done, failed and stopped; the step and receipt vocabulary is not a run state. A record-local guard follows from the contract that inconclusive evidence persists reconciliation_required and withholds downstream work: every terminal run state (done, failed, stopped) requires the flag to be false, because the flag is cleared only once every unresolved attempt and uncertain cleanup has been reconciled. The remaining half of the Q2 table - which state may follow which, creation from the empty state, and the release of the run's focus claim and slot borrow on stop - is a service rule and is enforced by the reference checker (ctx/sdk/SLICE1_CONTRACTS_ASTRA.md, QUESTIONS.md Q2).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run_id", "revision", "state", "reconciliation_required", "approvals", "outputs"],
+      "properties": {
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "revision": {
+          "$ref": "#/$defs/Revision"
+        },
+        "state": {
+          "description": "Run.state, exactly the specification's value set.",
+          "enum": ["running", "approval", "stopping", "done", "failed", "stopped"]
+        },
+        "reconciliation_required": {
+          "type": "boolean",
+          "description": "True when authoritative evidence is inconclusive after a lost reply. The run then withholds downstream delivery and reconciles under the original step_key; it never redispatches the effect."
+        },
+        "approvals": {
+          "description": "Approvals recorded for this run. A stopped run withdraws pending approvals, so an approval here is not by itself a live authorization.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Approval"
+          }
+        },
+        "outputs": {
+          "description": "Typed outputs published by output nodes, keyed by node ID.",
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/Answer"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$comment": "Every terminal run state has finished reconciling. done completed with verified answers; failed is definitive only after outstanding effects and scopes are accounted for; stopped is reached only after withdrawal, reconciliation, scope cleanup and the release of the run's focus claim and borrow. The contract clears the flag only when every unresolved attempt and uncertain cleanup has been reconciled, and requires it false in a terminal state, so done, failed and stopped all carry false. A non-terminal state - running, approval, stopping - may carry either value, which is what keeps a run with a lost reply out of the terminal set while it reconciles (ctx/sdk/SLICE1_CONTRACTS_ASTRA.md Q2).",
+          "if": {
+            "required": ["state"],
+            "properties": {
+              "state": {
+                "enum": ["done", "failed", "stopped"]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reconciliation_required": {
+                "const": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Evidence": {
+      "title": "Evidence",
+      "description": "Preserved evidence bytes with their kind and digest. The service decodes bytes_base64 and checks it against sha256 before use; a mismatch does not establish the recorded fact. Native producer output, including a refusal, is preserved here as original bytes rather than re-typed into a schema the pack does not define.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "sha256", "bytes_base64"],
+      "properties": {
+        "kind": {
+          "description": "The specification's evidence kinds, verbatim.",
+          "enum": ["admission", "executor", "effect", "checkpoint", "rewind", "release", "native_refusal", "approval"]
+        },
+        "sha256": {
+          "$ref": "#/$defs/Digest"
+        },
+        "bytes_base64": {
+          "description": "Base64 of the preserved bytes. contentEncoding is an annotation in draft 2020-12, so the alphabet and padding are enforced by pattern: standard base64 with required padding. An empty value is rejected by minLength 1. The pattern closes with a zero-width assertion instead of a bare end anchor, because an end anchor in some engines still matches before a trailing newline and would let `Zg==\\n` through as a decodable value while a strict decoder rejects it; trailing code points are therefore refused. Strict decoding and the sha256 check remain the service's obligation before any evidence is used.",
+          "type": "string",
+          "minLength": 1,
+          "contentEncoding": "base64",
+          "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$(?![\\s\\S])"
+        }
+      }
+    },
+    "Receipt": {
+      "title": "Receipt",
+      "description": "The specification's Receipt, verbatim: one attempt of one step activation, bound to the run, revision, node, step_key, agent, profile, grant, slot, binding generation and checkpoint, with the verified answer, the delivery state and the retained evidence. attempt_id is nullable because the specification permits it: a pre-dispatch receipt has no attempt yet, while a dispatched attempt must persist a distinct attempt_id before the effect. Ten record-local guards follow from that distinction, from the Q14 identity and delivery table, from the pinning the protected sender performs and from the journal that commits the verified answer with its outstanding deliveries: an unresolved attempt is withheld; a receipt withholds only in the three statuses the legal pairs name - done, stopped and reconciliation_required; a reconciled lost dispatch names its attempt; a dispatched receipt that carries an effect reference names its attempt whatever its later status, including failed and stopped, while a stop or a failure that precedes dispatch may leave it null; only a completed activation delivers an answer downstream; a delivery carries that typed answer; a suppressed dispatched answer withholds only where the attempt that produced it is named - stopped or reconciliation_required - while a done output withholds the publication stop fenced and stays local; a stopped receipt withholds only a verified answer that stop fenced; a non-null slot requires its pinned generation; and a pinned generation requires a slot. Correlation against the run (receipt run_id, revision_sha256, node_id, step_key and the recorded binding), the check of that identity against durable dispatch history at the journal boundary, the decoded-evidence check, the per-node identity and answer type of the Q14 table and the rediscovery of a committed delivery without redispatch are service and journal rules, enforced by the reference checker (ctx/sdk/SLICE1_CONTRACTS_ASTRA.md Q2, Q14; QUESTIONS.md Q2, Q14).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run_id", "revision_sha256", "node_id", "attempt_id", "step_key", "agent_id", "profile_id", "grant_ref", "slot_id", "binding_generation", "checkpoint_ref", "status", "answer", "delivery", "evidence"],
+      "properties": {
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "revision_sha256": {
+          "$ref": "#/$defs/Digest"
+        },
+        "node_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "attempt_id": {
+          "description": "The attempt, distinct from step_key and from request_id. Null on a receipt recorded before dispatch and on a pure activation that dispatches nothing; non-null once the attempt is persisted, which every effectful attempt does before its effect and keeps whatever its later status - a failed effectful attempt and a stopped one included. A stop that intervenes after an effectful dispatch does not clear it: run stop reconciles in-flight work, and the attempt is what that reconciliation names. A reconciliation_required receipt always names its attempt, because a lost dispatch reply can only be reconciled against the attempt that produced it. The null therefore survives in two places only: a receipt in a status the specification does not treat as dispatched (`waiting`, `approval`, `skipped`), whatever references it carries, because the proxy is not extended to states the pack does not dispatch; and a dispatched receipt that carries no effect reference at all - a pure activation, a failure or a stop that precedes dispatch. Once a dispatched receipt names the slot, the grant or the checkpoint, the attempt is required: the guard tests the status and the effect reference together, and it never fires on status alone.",
+          "$ref": "#/$defs/NullableId"
+        },
+        "step_key": {
+          "description": "Logical effect key derived from run ID, node ID and activation, persisted before an effectful dispatch. One step_key can hold several attempts.",
+          "$ref": "#/$defs/Digest"
+        },
+        "agent_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "profile_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "grant_ref": {
+          "description": "Tools grant bound to this attempt, or null when the step needs no grant.",
+          "$ref": "#/$defs/NullableId"
+        },
+        "slot_id": {
+          "description": "Borrowed slot, or null when the step needs no slot. A non-null slot requires the pinned binding_generation beside it, and a pinned generation requires a slot: the pair is what the protected sender rechecks at delivery.",
+          "$ref": "#/$defs/NullableId"
+        },
+        "binding_generation": {
+          "$comment": "The specification's `anyOf Generation-or-null`, written literally so the nullable branch stays visible.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Generation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "checkpoint_ref": {
+          "description": "Checkpoint this attempt used or produced, or null. A script or agent attempt has no checkpoint unless its provenance establishes one.",
+          "$ref": "#/$defs/NullableId"
+        },
+        "status": {
+          "description": "Receipt.status, exactly the specification's value set: the state of this step activation and of the attempt that evidences it.",
+          "enum": ["waiting", "running", "approval", "done", "failed", "skipped", "stopped", "reconciliation_required"]
+        },
+        "answer": {
+          "$comment": "The specification's Answer-or-null.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Answer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "delivery": {
+          "description": "Delivery state of the answer downstream. none, pending, delivered or withheld; pending and delivered belong to a completed activation, because the journal commits the verified answer together with its outstanding deliveries.",
+          "enum": ["none", "pending", "delivered", "withheld"]
+        },
+        "evidence": {
+          "description": "Retained evidence for this attempt. Each entry is decoded and checked against its digest before use.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$comment": "Inconclusive evidence withholds downstream delivery: the answer is recorded, not delivered.",
+          "if": {
+            "required": ["status"],
+            "properties": {
+              "status": {
+                "const": "reconciliation_required"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "delivery": {
+                "const": "withheld"
+              }
+            }
+          }
+        },
+        {
+          "$comment": "Attempt identity is required before an effectful dispatch, and only there. A receipt that has been dispatched and carries an effect reference - a borrowed slot, a Tools grant or a checkpoint - must name its attempt whatever its later status: without it, a lost reply cannot be reconciled against the original step_key, a repeat would be indistinguishable from the first effect, and a failure could not be attributed to the attempt that produced it. failed is therefore inside the guard and a failed attempt that carries an effect reference must name its attempt, while a failure that precedes dispatch (a launch failure with no slot, grant or checkpoint) is still admitted with attempt_id null. stopped is inside the guard for the same reason: run stop fences new dispatch, withdraws pending approvals and reconciles in-flight effects, so a stop that intervenes after an effectful dispatch does not erase the attempt that produced the effect, and the borrowed slot, grant and checkpoint the receipt still names can only be reconciled against it. A stopped receipt whose stop precedes dispatch - a cancelled activation that borrows nothing, takes no grant and used no checkpoint - legitimately has no attempt, which is the pair this guard separates. A pure activation (trigger, condition, output) carries none of those references, so a done receipt for it legitimately has attempt_id null. The pack states no identity rule for pure activations and none for the stop boundary beyond this, so the effect reference is the record-local proxy (QUESTIONS.md Q2, Q14).",
+          "if": {
+            "required": ["status"],
+            "properties": {
+              "status": {
+                "enum": ["running", "done", "reconciliation_required", "failed", "stopped"]
+              }
+            },
+            "anyOf": [
+              {
+                "required": ["slot_id"],
+                "properties": {
+                  "slot_id": {
+                    "$ref": "#/$defs/Id"
+                  }
+                }
+              },
+              {
+                "required": ["grant_ref"],
+                "properties": {
+                  "grant_ref": {
+                    "$ref": "#/$defs/Id"
+                  }
+                }
+              },
+              {
+                "required": ["checkpoint_ref"],
+                "properties": {
+                  "checkpoint_ref": {
+                    "$ref": "#/$defs/Id"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "required": ["attempt_id"],
+            "properties": {
+              "attempt_id": {
+                "$ref": "#/$defs/Id"
+              }
+            }
+          }
+        },
+        {
+          "$comment": "A lost dispatch reply is reconciled against the attempt that produced it. reconciliation_required records exactly that state: authoritative evidence is inconclusive after a dispatch, so the effect may have happened. Without the persisted attempt identity the repeat cannot be reconciled under the original step_key, and the retained evidence describes a dispatch no record can name. The status is therefore unreachable with attempt_id null, whatever effect references the receipt carries (QUESTIONS.md Q2, Q14).",
+          "if": {
+            "required": ["status"],
+            "properties": {
+              "status": {
+                "const": "reconciliation_required"
+              }
+            }
+          },
+          "then": {
+            "required": ["attempt_id"],
+            "properties": {
+              "attempt_id": {
+                "$ref": "#/$defs/Id"
+              }
+            }
+          }
+        },
+        {
+          "$comment": "Only a completed activation delivers an answer. pending and delivered are the two downstream-delivery states, and the journal commits the verified answer together with its outstanding deliveries, so both belong to status done. A waiting, running, approval, skipped or stopped receipt carries none or withheld; reconciliation_required is fixed by the first guard. The pack names no further pair, so none is admitted, and a delivery proposed for any other status must be specified before it is accepted (QUESTIONS.md Q2).",
+          "if": {
+            "required": ["delivery"],
+            "properties": {
+              "delivery": {
+                "enum": ["pending", "delivered"]
+              }
+            }
+          },
+          "then": {
+            "required": ["status"],
+            "properties": {
+              "status": {
+                "const": "done"
+              }
+            }
+          }
+        },
+        {
+          "$comment": "A delivery carries the typed answer it delivers: the specification describes delivery as the downstream state of the answer, and the journal commits the verified answer together with its outstanding deliveries. pending or delivered with answer null would advertise a delivery with nothing to deliver - including the answer-bearing out node, whose whole purpose is that answer. A control-only activation has no answer, so it reports none (or withheld while unresolved) rather than a delivery; if a control port must be delivered under a distinct rule, that rule has to be specified first (QUESTIONS.md Q14).",
+          "if": {
+            "required": ["delivery"],
+            "properties": {
+              "delivery": {
+                "enum": ["pending", "delivered"]
+              }
+            }
+          },
+          "then": {
+            "required": ["answer"],
+            "properties": {
+              "answer": {
+                "$ref": "#/$defs/Answer"
+              }
+            }
+          }
+        },
+        {
+          "$comment": "A borrowed slot is pinned by its generation: slot_id names the resource the attempt used and binding_generation is the value the protected sender rechecks at delivery. A slot with no generation cannot be fenced, and a generation with no slot names no resource. A step that borrows nothing carries null in both, which the next guard states from the other side (QUESTIONS.md Q2).",
+          "if": {
+            "required": ["slot_id"],
+            "properties": {
+              "slot_id": {
+                "$ref": "#/$defs/Id"
+              }
+            }
+          },
+          "then": {
+            "required": ["binding_generation"],
+            "properties": {
+              "binding_generation": {
+                "$ref": "#/$defs/Generation"
+              }
+            }
+          }
+        },
+        {
+          "$comment": "The converse: a pinned generation without a slot reference describes a fence around no resource. Both fields are required on the record, so an attempt that borrows nothing states null in both.",
+          "if": {
+            "required": ["binding_generation"],
+            "properties": {
+              "binding_generation": {
+                "$ref": "#/$defs/Generation"
+              }
+            }
+          },
+          "then": {
+            "required": ["slot_id"],
+            "properties": {
+              "slot_id": {
+                "$ref": "#/$defs/Id"
+              }
+            }
+          }
+        },
+        {
+          "$comment": "withheld is named for three statuses and no others. The Q14 legal pairs give `none` to waiting, running, approval, failed and skipped, and admit withheld for a typed done whose remainder stop fenced, for a reconciled post-dispatch stopped receipt whose verified answer stop suppressed, and for reconciliation_required, which is where an inconclusive dispatch persists reconciliation_required/withheld. A running or failed receipt that withheld would report a suppression the contract does not name, and one that withheld after failing would hide a definitive failure behind an unresolved one (ctx/sdk/SLICE1_CONTRACTS_ASTRA.md Q2, Q14).",
+          "if": {
+            "required": ["delivery"],
+            "properties": {
+              "delivery": {
+                "const": "withheld"
+              }
+            }
+          },
+          "then": {
+            "required": ["status"],
+            "properties": {
+              "status": {
+                "enum": ["done", "stopped", "reconciliation_required"]
+              }
+            }
+          }
+        },
+        {
+          "$comment": "A suppressed dispatched answer requires the attempt that produced it, and the two statuses where withheld means exactly that are stopped and reconciliation_required: a reconciled post-dispatch stop whose verified answer stop suppressed, and an inconclusive dispatch. `done` is deliberately outside this guard. The output row is local - it dispatches nothing and keeps attempt_id null - and its stop column is `Fence publication`, so its withheld is a fenced publication rather than a suppressed dispatched answer; whether a done withholding receipt was dispatched at all is its Q14 row's question, which only the pinned graph answers, and the reference checker refuses the pair for any local row except the output (ctx/sdk/SLICE1_CONTRACTS_ASTRA.md Q14; QUESTIONS.md Q14).",
+          "if": {
+            "required": ["status", "delivery"],
+            "properties": {
+              "status": {
+                "enum": ["stopped", "reconciliation_required"]
+              },
+              "delivery": {
+                "const": "withheld"
+              }
+            }
+          },
+          "then": {
+            "required": ["attempt_id"],
+            "properties": {
+              "attempt_id": {
+                "$ref": "#/$defs/Id"
+              }
+            }
+          }
+        },
+        {
+          "$comment": "A stopped receipt withholds exactly one thing: a verified answer that stop permanently fenced. The contract admits withheld after stop only for that case - a reconciled post-dispatch stop whose answer had already been verified - while an activation whose stop precedes completion reports none, because no answer was owed. A withheld stopped receipt therefore carries the answer it suppressed, and the retained effect evidence that verified it stays beside it (ctx/sdk/SLICE1_CONTRACTS_ASTRA.md Q14).",
+          "if": {
+            "required": ["status", "delivery"],
+            "properties": {
+              "status": {
+                "const": "stopped"
+              },
+              "delivery": {
+                "const": "withheld"
+              }
+            }
+          },
+          "then": {
+            "required": ["answer"],
+            "properties": {
+              "answer": {
+                "$ref": "#/$defs/Answer"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ReceiptPage": {
+      "title": "ReceiptPage",
+      "description": "The run receipts success result: one page of attempt receipts and the next cursor, null at end. Cursors are opaque and scoped to caller and query.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["items", "next_cursor"],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Receipt"
+          }
+        },
+        "next_cursor": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "ReceiptQuery": {
+      "title": "ReceiptQuery",
+      "description": "The run receipts request: a run, an optional opaque cursor and an optional positive page limit. limit is a positive integer here; it is not opaque.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run_id"],
+      "properties": {
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "Refusal": {
+      "title": "Refusal",
+      "description": "The Slice 1 Refusal contract, verbatim: the observed r34 triple plus a typed code. retry_after is a relative delay in milliseconds only for a qualified, explicitly safe repeat; null means the service has no retry interval to offer and carries no retry authorization. next_command is an informational SDK expression and defaults to null when there is no verified remedy. The pack qualifies no repeat and verifies no remedy for any Slice 1 code, so both values are frozen at null here; the types stay nullable so a code that later earns a proof can use them. An identical request may return a recorded outcome or reconcile its existing claim; a missing reply or a native hint never authorizes redispatch.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "reason", "retry_after", "next_command"],
+      "properties": {
+        "code": {
+          "description": "The specification's refusal codes, verbatim.",
+          "enum": ["HOLD", "NO_LEASE", "FORBIDDEN", "NOT_FOUND", "INVALID_GRAPH", "PROFILE_NOT_ADMITTED", "BUSY", "STALE_BINDING", "FOCUS_UNAVAILABLE", "UNSUPPORTED_CAPABILITY", "REQUEST_ID_CONFLICT", "UNCERTAIN_OUTCOME", "CUSTODY_UNPROVED", "EXECUTOR_FAILED"]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "retry_after": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "next_command": {
+          "type": ["string", "null"]
+        }
+      },
+      "allOf": [
+        {
+          "$comment": "retry_after is a qualified, explicitly safe repeat and nothing else. The pack qualifies no repeat for any Slice 1 refusal code, so every non-null interval would assert a safety proof that does not exist: an uncertain outcome is an unresolved effect, CUSTODY_UNPROVED has no measured release, and no other code names a test that establishes a safe repeat. The value is therefore null, exactly as the observed runner triples report it. The declared type stays integer-or-null so the change point is local: a code that gains measured proof of a safe repeat adds its allowance here (QUESTIONS.md Q7).",
+          "properties": {
+            "retry_after": {
+              "const": null
+            }
+          }
+        },
+        {
+          "$comment": "next_command is informational and defaults to null in the absence of a verified remedy. No Slice 1 refusal has a verified remedy in the pack, and an adapter must not derive authority to act from a hint, so an unverified expression is not publishable and the value is null. A code with a verified remedy adds its allowance here (QUESTIONS.md Q7).",
+          "properties": {
+            "next_command": {
+              "const": null
+            }
+          }
+        }
+      ]
+    },
+    "Reply": {
+      "title": "Reply",
+      "description": "The operation reply envelope, verbatim: a successful call carries a result object and a null error; a typed refusal carries a null result and a Refusal. The envelope is shared by all fourteen operations, so it does not constrain which operation it belongs to: `op` is an Id and `result` an open object, because re-typing the envelope per operation would duplicate the request/result table instead of referencing it. That binding is a separate, operation-bound check rather than an envelope constraint, and it has four parts: `op` must equal one of the fourteen published tool names, `op` must equal the operation the caller actually dispatched (supplied by the caller's dispatch and never read back from the reply, so a reply cannot choose the rules it is judged by), a mutation must carry a non-null request_id, and a successful result must validate against that operation's own result definition. Every one of those definitions is published beside this file: AgentPage and Agent in vp.agent/v1, ProfilePage in vp.profile/v1, SlotPage in vp.slot/v1, ReceiptPage, Run, Revision, Selection and Focus in the files that own them. A successful reply whose result definition is missing is refused rather than accepted unvalidated. validate_examples.py performs the four checks for these artefacts (a renamed reply, two malformed list pages, an empty page object, a missing mutation identity and a wrong slot_focus result are stored counterexamples) and the dispatcher owes the same four before it returns a reply.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "op", "request_id", "ok", "result", "error", "evidence"],
+      "properties": {
+        "schema": {
+          "const": "viewpoint.sdk.slice1.reply/v1"
+        },
+        "op": {
+          "description": "The dispatched operation. An Id in the shared envelope; the operation-bound check requires it to equal one of the fourteen published tool names: agent_list, profile_list, profile_select, slot_list, slot_create, slot_attach, slot_focus, slot_stop, workflow_validate, workflow_run, run_get, run_receipts, run_decide, run_stop. An unlisted verb is not a Slice 1 operation, whatever its shape.",
+          "$ref": "#/$defs/Id"
+        },
+        "request_id": {
+          "description": "Caller request identity, scoped to the provisioned caller and the canonical operation payload. CLI and MCP share the claim: an identical repeat returns the recorded outcome or reconciles the existing claim, a changed payload returns REQUEST_ID_CONFLICT, and a null is reserved for calls that carry no mutation identity. Every mutation carries an explicit value, and the operation-bound check requires it: slot_create, slot_attach, slot_focus, slot_stop, workflow_run, run_decide and run_stop are mutations. The list and read operations (agent_list, profile_list, profile_select, slot_list, workflow_validate, run_get, run_receipts) have no mutation identity to carry, so null is their natural value; the check permits one where a caller supplies it, because the contract requires identity of mutations and forbids it of no one. Presence is not enough: the value must equal the identity of the mutation the caller dispatched, which the dispatch supplies independently and the reply never chooses, otherwise a well-shaped reply would be accepted for a different claim of the same operation - including an UNCERTAIN_OUTCOME answer the caller must reconcile under its own request. The operation-bound check reports a mismatch at /request_id [x-request-identity] (ctx/sdk/SLICE1_CONTRACTS_ASTRA.md Q2, Q3; QUESTIONS.md B17).",
+          "$ref": "#/$defs/NullableId"
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "result": {
+          "type": ["object", "null"]
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Refusal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "ok": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "type": "object"
+          },
+          "error": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "result": {
+            "type": "null"
+          },
+          "error": {
+            "$ref": "#/$defs/Refusal"
+          }
+        }
+      }
+    },
+    "ControlEdge": {
+      "title": "ControlEdge",
+      "description": "One chosen control edge of the pinned graph, recorded in the journal commit. The address spelling is the graph's own: `<node_id>.<port>` on both ends, exactly as vp.workflow/v1's `edges` entries carry it, so the journal records the edges of the graph it executed rather than a second vocabulary for them. The contract requires the commit to carry the chosen control edges beside the receipt and the outstanding destinations; a control edge contributes zero answer destinations, which the reference checker enforces by refusing a delivery whose source port is a control port (ctx/sdk/SLICE1_CONTRACTS_ASTRA.md Q2, Q14; QUESTIONS.md Q2).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to"],
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/Port"
+        },
+        "to": {
+          "$ref": "#/$defs/Port"
+        }
+      }
+    },
+    "DataDelivery": {
+      "title": "DataDelivery",
+      "description": "One eligible data destination of a committed activation, keyed by producer step_key and destination: the source port that carries the value, the destination port that receives it and the destination step_key it is inserted for. Acknowledging a destination atomically with its durable input insertion under this key is what lets recovery finish a partial fan-out without repeating an insertion or invoking the producer. The three members are the contract's own triple `(source port, destination port, destination step_key)`; the snake_case spelling is this file's projection of it, and the checker verifies both ports against the pinned graph (ctx/sdk/SLICE1_CONTRACTS_ASTRA.md Q2; QUESTIONS.md Q2).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_port", "destination_port", "destination_step_key"],
+      "properties": {
+        "source_port": {
+          "$ref": "#/$defs/Port"
+        },
+        "destination_port": {
+          "$ref": "#/$defs/Port"
+        },
+        "destination_step_key": {
+          "description": "The destination activation's logical effect key, so a redelivery is recognised without invoking the producer again.",
+          "$ref": "#/$defs/Digest"
+        }
+      }
+    },
+    "OutputDelivery": {
+      "title": "OutputDelivery",
+      "description": "One eligible publication in Run.outputs: the run whose output map receives the value and the output node whose entry it is. This is the contract's second delivery form, `(run_id, output node_id)`, used instead of a destination port because the destination is the run's typed output map and not an activation input. The checker holds it against the pinned graph and the receipt: the node it names must be an output node of that same run, whose entry is what the committed answer becomes (ctx/sdk/SLICE1_CONTRACTS_ASTRA.md Q2, Q14; QUESTIONS.md Q2).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run_id", "output_node_id"],
+      "properties": {
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "output_node_id": {
+          "$ref": "#/$defs/Id"
+        }
+      }
+    },
+    "Delivery": {
+      "title": "Delivery",
+      "description": "One entry of Commit.deliveries: either a data destination of the pinned graph or a publication in Run.outputs. The two forms are disjoint by their required members and both objects are closed, so a record that mixes them is refused rather than read as one of the two.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/DataDelivery"
+        },
+        {
+          "$ref": "#/$defs/OutputDelivery"
+        }
+      ]
+    },
+    "Commit": {
+      "title": "Commit",
+      "description": "The logical journal commit of one activation, exactly the contract's `Commit{version, receipt, control_edges, deliveries}`: the full Receipt including the verified typed answer or null and the original evidence, the chosen control edges of the pinned graph, and each outstanding eligible destination. version is the string \"v1\" and the object is closed, because the contract names these four members and no others. Two record-local guards follow from the commit discipline: a receipt whose delivery is `none` or `delivered` leaves no outstanding destination (none because no destination is eligible, delivered because every one of them was acknowledged), so only `pending` and `withheld` may still list destinations. The cross-record half - comparing run_id, revision_sha256, node_id, step_key, attempt_id, agent_id, profile_id, grant_ref, slot_id, binding_generation and checkpoint_ref with the pinned run, the activation and the qualified result evidence, rejecting a receipt for another run, a fabricated or erased attempt and a delivered projection without its acknowledgements - is the reference checker's job on a Commit paired with its graph and run (ctx/sdk/SLICE1_CONTRACTS_ASTRA.md Q2; QUESTIONS.md Q2).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "receipt", "control_edges", "deliveries"],
+      "properties": {
+        "version": {
+          "description": "The journal commit version. The contract states \"v1\" and names no other.",
+          "const": "v1"
+        },
+        "receipt": {
+          "description": "The full Receipt of the activation, including the verified typed answer or null and the original evidence.",
+          "$ref": "#/$defs/Receipt"
+        },
+        "control_edges": {
+          "description": "The chosen control edges of the pinned graph.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ControlEdge"
+          }
+        },
+        "deliveries": {
+          "description": "Each eligible data destination still outstanding, or each publication in Run.outputs still outstanding.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Delivery"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$comment": "A commit with nothing left to acknowledge lists no destination. `none` means no destination was eligible; `delivered` means every eligible destination was acknowledged with its durable insertion. Only pending (acknowledgements outstanding) and withheld (stop permanently fenced the remainder) carry entries, and a delivered projection that still carried an unacknowledged destination is exactly the fabricated completion the contract refuses (ctx/sdk/SLICE1_CONTRACTS_ASTRA.md Q2, Q14).",
+          "if": {
+            "required": ["receipt"],
+            "properties": {
+              "receipt": {
+                "required": ["delivery"],
+                "properties": {
+                  "delivery": {
+                    "enum": ["none", "delivered"]
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "deliveries": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "$comment": "The mirror of the same guard: `pending` means acknowledgements are outstanding, so a pending commit records at least one destination. A pending receipt with an empty delivery list advertises a delivery it cannot name, and a recovery reading it would find nothing to finish while the receipt still read unresolved. `withheld` is deliberately outside both guards: stop suppresses a remainder that may be one destination or several, and the record of what it fenced is not required to be non-empty (ctx/sdk/SLICE1_CONTRACTS_ASTRA.md Q2, Q14).",
+          "if": {
+            "required": ["receipt"],
+            "properties": {
+              "receipt": {
+                "required": ["delivery"],
+                "properties": {
+                  "delivery": {
+                    "const": "pending"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "deliveries": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "$comment": "An unresolved attempt commits no work. reconciliation_required records that authoritative evidence is inconclusive after a dispatch, so the answer is not verified: no successor was chosen and no data destination may be acknowledged, because a later resolution may reverse the answer a successor would have read. Its `withheld` is the suppressed answer, not an outstanding acknowledgement, so both members are empty here - `withheld` is otherwise outside the delivery guards above, and this is the one status in which it means nothing is left to hand on (ctx/sdk/SLICE1_CONTRACTS_ASTRA.md Q2, Q14).",
+          "if": {
+            "required": ["receipt"],
+            "properties": {
+              "receipt": {
+                "required": ["status"],
+                "properties": {
+                  "status": {
+                    "const": "reconciliation_required"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "control_edges": {
+                "maxItems": 0
+              },
+              "deliveries": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ApprovalPreimage": {
+      "title": "ApprovalPreimage",
+      "description": "The closed effect preimage of an approval, exactly the nine members the contract states and no others. text_sha256 is the SHA-256 over the UTF-8 bytes of the exact text supplied to both the approval and the edit, preserving whitespace, line endings and Unicode scalar sequence, so a change of a single trailing newline changes the digest and the approval no longer describes the edit it would authorize. effect_sha256 is the lower-case hexadecimal SHA-256 over the UTF-8 bytes of the RFC 8785 JCS serialization of this object with the angle-bracketed placeholders substituted by their actual protocol strings; duplicate or extra keys, invalid Unicode, noncanonical Generation strings and invalid Id or Digest values are refused before the digest is computed. The production reservation mapping and the qualified checkpoint receipt format are AUSENTE - no inventar: checkpoint_ref and fixture_ref stay opaque identifiers here (ctx/sdk/SLICE1_CONTRACTS_ASTRA.md Q3; QUESTIONS.md Q3).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["approval_node_id", "checkpoint_ref", "edit_node_id", "expected_binding_generation", "fixture_ref", "revision_sha256", "run_id", "slot_id", "text_sha256"],
+      "properties": {
+        "approval_node_id": {
+          "description": "The approval node the operator decided on.",
+          "$ref": "#/$defs/Id"
+        },
+        "checkpoint_ref": {
+          "description": "The reserved checkpoint activation the edit must consume. Reservation creates no guest checkpoint; the matching checkpoint persists a qualified receipt bound to this reservation before it emits done or its data port.",
+          "$ref": "#/$defs/Id"
+        },
+        "edit_node_id": {
+          "description": "The verified_edit node the approval authorizes.",
+          "$ref": "#/$defs/Id"
+        },
+        "expected_binding_generation": {
+          "description": "The Generation the protected sender rechecks at delivery: a changed generation is STALE_BINDING and leaves the guest unchanged.",
+          "$ref": "#/$defs/Generation"
+        },
+        "fixture_ref": {
+          "description": "The edit fixture the approval was granted for.",
+          "$ref": "#/$defs/Id"
+        },
+        "revision_sha256": {
+          "description": "The pinned revision digest.",
+          "$ref": "#/$defs/Digest"
+        },
+        "run_id": {
+          "description": "The run the approval belongs to.",
+          "$ref": "#/$defs/Id"
+        },
+        "slot_id": {
+          "description": "The borrowed slot the edit is authorized on.",
+          "$ref": "#/$defs/Id"
+        },
+        "text_sha256": {
+          "description": "SHA-256 of the exact text supplied to both the approval and the edit.",
+          "$ref": "#/$defs/Digest"
+        }
+      }
+    },
+    "ApprovalAuthorization": {
+      "title": "ApprovalAuthorization",
+      "description": "The service-held single-use approval token, keyed by `(run_id, approval_id, effect_sha256)` and bound to the unique approval and edit activations. It is this folder's projection of that service-held key into a record - the contract names the key, the five states and the two dispatch members, and no member here goes beyond them. It publishes the five states the contract names and nothing else: an authenticated run_decide atomically changes pending to authorized on approve or to denied on deny, stop changes pending or authorized to withdrawn, and after checkpoint verification the digest is recomputed from the resolved inputs and authorized becomes consumed together with the edit dispatch claim. Both dispatch members are absent until the token is consumed, because only the winning claim may enter the sender and the claim is what the consumed token carries; a consumed token that names no step_key or attempt_id could not be reconciled under Q2, and an unconsumed token that named one would have entered a claim no state authorized. The transition order itself is a service rule and is enforced by the reference checker (ctx/sdk/SLICE1_CONTRACTS_ASTRA.md Q3; QUESTIONS.md Q3).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run_id", "approval_id", "effect_sha256", "state", "step_key", "attempt_id"],
+      "properties": {
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "approval_id": {
+          "description": "The approval record this token is bound to.",
+          "$ref": "#/$defs/Id"
+        },
+        "effect_sha256": {
+          "description": "The digest of the effect preimage the token authorizes; a second decision under a fresh digest, a consumed token and a withdrawn token all return FORBIDDEN.",
+          "$ref": "#/$defs/Digest"
+        },
+        "state": {
+          "description": "The token states the contract names: pending, authorized, denied, withdrawn and consumed.",
+          "enum": ["pending", "authorized", "denied", "withdrawn", "consumed"]
+        },
+        "step_key": {
+          "description": "The edit dispatch claim's logical effect key, present only once the token is consumed.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attempt_id": {
+          "description": "The edit attempt the winning claim persisted, present only once the token is consumed.",
+          "$ref": "#/$defs/NullableId"
+        }
+      },
+      "allOf": [
+        {
+          "$comment": "A consumed authorization carries the claim it won: the original step_key and the attempt_id that entered the sender. Without them the recovery the contract requires - look up the commit under the original step_key, then reconcile the recorded attempt - cannot start (ctx/sdk/SLICE1_CONTRACTS_ASTRA.md Q2, Q3).",
+          "if": {
+            "required": ["state"],
+            "properties": {
+              "state": {
+                "const": "consumed"
+              }
+            }
+          },
+          "then": {
+            "required": ["step_key", "attempt_id"],
+            "properties": {
+              "step_key": {
+                "$ref": "#/$defs/Digest"
+              },
+              "attempt_id": {
+                "$ref": "#/$defs/Id"
+              }
+            }
+          }
+        },
+        {
+          "$comment": "And nothing else carries one. A token that is still pending, authorized, denied or withdrawn has not entered the sender, so it holds no dispatch claim; a claim beside it would describe an edit no state authorized, and a withdrawn token that kept one could not prove the guest was left unchanged.",
+          "if": {
+            "required": ["state"],
+            "properties": {
+              "state": {
+                "enum": ["pending", "authorized", "denied", "withdrawn"]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "step_key": {
+                "type": "null"
+              },
+              "attempt_id": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

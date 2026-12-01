@@ -1,0 +1,1 @@
+- Finish a workflow validation verdict after its first write, report delivery failures separately, and return borrowed CLI and MCP streams to their owners on cancellation.

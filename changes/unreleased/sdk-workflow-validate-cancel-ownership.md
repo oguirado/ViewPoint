@@ -1,0 +1,3 @@
+- Quiet the standard output of a cancellation only for the executable that owns it, so an imported call publishes the `cancelled` refusal and leaves the caller's descriptor and the bytes it still holds in place.
+- Take the same ownership decision when a verdict push fails, so a failed write no longer replaces the caller's descriptor with the null device.
+- Gate both sites with a real `SIGINT` on a full outlet and a closed-reader `EPIPE`, each paired with a single-variable control that drops only its ownership check.

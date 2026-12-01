@@ -1,0 +1,3979 @@
+{
+  "schema_id": "https://viewpoint.local/schemas/vp.workflow_run/v1",
+  "schema_file": "vp.workflow_run.v1.schema.json",
+  "record": "vp.workflow_run/v1",
+  "note": "Example instances for the vp.workflow_run/v1 surface. Cases without a `target` validate against the schema root, which is the specification's Run record; a case may name a $defs entry when it exercises a record the run operations exchange beside the run or one of the journal records the Q2/Q3 contract publishes: Receipt, ReceiptPage, Reply, Commit, ApprovalPreimage, ApprovalAuthorization. Labels and expectations live beside the instance, so an instance carries no extra field. Every invalid case names the failing path and keyword and carries a `repair` that the runner applies to prove the named defect is the only one. A Receipt case may name the stored graph that produced it with `graph` and the stored run it is a projection of with `run`, and is then judged on Q14's per-node row for its node, on the publication against that run's outputs, and on the binding rather than on its shape alone; a Commit case names both and is judged at the journal boundary; an ApprovalPreimage case carries the exact source text it was supplied as with `raw`, which is read before it is hashed so a repeated member or an unpaired surrogate refuses the text, and binds the Approval that publishes its digest; a Run case is bound to the preimages its approvals publish; a negative case names the failing path and the keyword that reports it, and a checker code such as `answer-type`, `dispatch-attempt` or `witness-withheld` is such a keyword. A Reply case is judged on its shape and on its operation binding together - op must name a published operation, `expected_op` states the operation the caller dispatched and must equal op, `expected_request_id` states the request identity that was dispatched and must equal request_id, a mutation must carry an explicit request_id, and a successful result must validate against that operation's own result definition, the page type for a list operation - because the shared envelope can carry none of the four. `expected_op` is stated independently of the reply, so a reply cannot choose the rules it is judged by, and a Reply fixture that omits it is reported. Every digest and every evidence payload here is a synthetic fixture identifier: the canonical graph digest, the effect preimage, the checkpoint receipt and the witness capture are AUSENTE in the pack, so no example claims that a digest is derivable or that a payload is an observed trace (QUESTIONS.md Q3, Q4, Q13). These are fixtures, not protocol artefacts. The Q2, Q3 and Q14 shapes are the operator-approved contract in ctx/sdk/SLICE1_CONTRACTS_ASTRA.md: Commit with its control edges and deliveries, the closed ApprovalPreimage with a derived effect digest, the single-use ApprovalAuthorization, and one receipt per node row of the per-node table. The approval effect digest in these fixtures is a real derivation - the runner recomputes text_sha256 and effect_sha256 - while every other digest and evidence payload stays synthetic, because the canonical graph digest, the production reservation mapping and the qualified checkpoint receipt format are AUSENTE (QUESTIONS.md Q2, Q3, Q4).",
+  "cases": [
+    {
+      "case": "valid/approval-pending",
+      "expect": "valid",
+      "why": "A run paused on the operator approval of the sibling workflow fixture `build-test-approve-edit`: the pinned workflow_id is that graph and step_id `ask` is its approval node. revision_sha256 is an opaque fixture identifier because the canonical graph digest algorithm is AUSENTE; the fixture therefore does not claim that this digest is the digest of that graph. Nothing is published while the approval is pending, so outputs is empty.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision": {
+          "workflow_id": "build-test-approve-edit",
+          "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f"
+        },
+        "state": "approval",
+        "reconciliation_required": false,
+        "approvals": [
+          {
+            "approval_id": "apr_0001",
+            "step_id": "ask",
+            "effect_sha256": "0f559bcd44be5339193095e02e3534e889d42f0fff17e1d4923f15adc8124086"
+          }
+        ],
+        "outputs": {}
+      }
+    },
+    {
+      "case": "valid/run-output-published",
+      "expect": "valid",
+      "why": "The run after its output node completed and its publication was inserted: done, no attempt left unresolved, and Run.outputs[out] holding the typed value the output node accepted. This is the record a receipt's publication is checked against - a delivered output receipt must find exactly this entry - and the run it belongs to is the one whose approval apr_0001 the preimage binds.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision": {
+          "workflow_id": "build-test-approve-edit",
+          "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f"
+        },
+        "state": "done",
+        "reconciliation_required": false,
+        "approvals": [
+          {
+            "approval_id": "apr_0001",
+            "step_id": "ask",
+            "effect_sha256": "0f559bcd44be5339193095e02e3534e889d42f0fff17e1d4923f15adc8124086"
+          }
+        ],
+        "outputs": {
+          "out": {
+            "type": "text",
+            "value": "notes.txt now contains the approved line"
+          }
+        }
+      }
+    },
+    {
+      "case": "invalid/approval-step-not-the-preimage-node",
+      "expect": "invalid",
+      "expected_path": "/approvals/0/step_id",
+      "expected_keyword": "approval-binding",
+      "repair": {
+        "set": "/approvals/0/step_id",
+        "value": "ask"
+      },
+      "why": "Defect: the run publishes Approval apr_0001 for step plan while the preimage that digest covers names ask. The Approval is the wire projection the operator's decision lands on and the preimage is what the edit consumes, so a step mismatch means the decision the service replays belongs to another node than the one the digest authorizes - an approval re-pointed at a step no decision was taken on. The shape is valid, which is why only the binding refuses it: apr_0001, its digest and the run all agree, and the step does not. Repairing the step restores valid/approval-pending.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision": {
+          "workflow_id": "build-test-approve-edit",
+          "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f"
+        },
+        "state": "approval",
+        "reconciliation_required": false,
+        "approvals": [
+          {
+            "approval_id": "apr_0001",
+            "step_id": "plan",
+            "effect_sha256": "0f559bcd44be5339193095e02e3534e889d42f0fff17e1d4923f15adc8124086"
+          }
+        ],
+        "outputs": {}
+      }
+    },
+    {
+      "case": "valid/reconciliation-required",
+      "expect": "valid",
+      "why": "The reply to an effectful dispatch was lost and authoritative evidence is inconclusive. The run persists reconciliation_required, stays out of the terminal done state, withdraws no approval because none was pending, and publishes nothing downstream. It is reconciled under the original step_key; the fixture carries no retry hint.",
+      "instance": {
+        "run_id": "run_01j9f5za",
+        "revision": {
+          "workflow_id": "build-test-approve-edit",
+          "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f"
+        },
+        "state": "running",
+        "reconciliation_required": true,
+        "approvals": [],
+        "outputs": {}
+      }
+    },
+    {
+      "case": "invalid/state-taken-from-receipt-status",
+      "expect": "invalid",
+      "expected_path": "/state",
+      "expected_keyword": "enum",
+      "repair": {
+        "set": "/state",
+        "value": "running"
+      },
+      "why": "Defect: state is `waiting`. `waiting` is a Receipt.status literal, not a Run.state literal. Run.state admits running, approval, stopping, done, failed and stopped, and the run record must not absorb the step vocabulary.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision": {
+          "workflow_id": "build-test-approve-edit",
+          "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f"
+        },
+        "state": "waiting",
+        "reconciliation_required": false,
+        "approvals": [
+          {
+            "approval_id": "apr_0001",
+            "step_id": "ask",
+            "effect_sha256": "0f559bcd44be5339193095e02e3534e889d42f0fff17e1d4923f15adc8124086"
+          }
+        ],
+        "outputs": {}
+      }
+    },
+    {
+      "case": "invalid/done-with-unresolved-effect",
+      "expect": "invalid",
+      "expected_path": "/reconciliation_required",
+      "expected_keyword": "const",
+      "repair": {
+        "set": "/reconciliation_required",
+        "value": false
+      },
+      "why": "Defect: the run is done while reconciliation_required is true. A done run completed with verified answers; an unresolved effect keeps the flag true and the run out of done. This is the record-local half of the guard; the cross-record half (a run cannot be done while one of its receipts is reconciliation_required) is a journal rule and stays a service obligation.",
+      "instance": {
+        "run_id": "run_01j9f5za",
+        "revision": {
+          "workflow_id": "build-test-approve-edit",
+          "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f"
+        },
+        "state": "done",
+        "reconciliation_required": true,
+        "approvals": [],
+        "outputs": {
+          "out": {
+            "type": "text",
+            "value": "notes.txt edited"
+          }
+        }
+      }
+    },
+    {
+      "case": "valid/script-lost-reply-withheld",
+      "target": "Receipt",
+      "expect": "valid",
+      "why": "A script step whose reply was lost. The script effect belongs to the script executor, not to the protected sender: the receipt records the granted workspace (grant_ref) and no slot, and checkpoint_ref is null because this fixture establishes no checkpoint provenance for a script. Evidence keeps synthetic native bytes that decode to ETIMEDOUT and match their digest; they are a fixture, not an observed producer record. status reconciliation_required withholds delivery, and the attempt_id is present because the step was dispatched with a grant. The branch stays unresolved until reconciliation under the original step_key.",
+      "instance": {
+        "run_id": "run_01j9f5za",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "build",
+        "attempt_id": "att_0005",
+        "step_key": "c548027d73b7fe39ad759ce9c12a3b9e9e7dc7f6daf23e7f6b8118d7df471b6d",
+        "agent_id": "agent_builder",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": "grant_7f21",
+        "slot_id": null,
+        "binding_generation": null,
+        "checkpoint_ref": null,
+        "status": "reconciliation_required",
+        "answer": null,
+        "delivery": "withheld",
+        "evidence": [
+          {
+            "kind": "native_refusal",
+            "sha256": "4f8748d68e391dc56a65daf1a82fc42be2c1e781b83d7b25aa2932030adad755",
+            "bytes_base64": "eyJzdGF0dXMiOiJlcnJvciIsInJlYXNvbiI6IkVUSU1FRE9VVCJ9"
+          }
+        ]
+      }
+    },
+    {
+      "case": "valid/verified-edit-attempt",
+      "target": "Receipt",
+      "expect": "valid",
+      "why": "A completed Computer Use verified_edit attempt under the protected sender. The attempt carries the approval's slot, the pinned binding generation, the checkpoint it required and an effect payload the witness produced. The payload is synthetic: it labels a witness but carries no screenshot and no verified checkpoint receipt, so it establishes no live effect on its own. checkpoint_ref is a fixture identifier and the qualified direct-QEMU checkpoint receipt remains an open qualification gate; a live trace must be qualified separately with the pinned graph, the approval preimage, the exact checkpoint receipt and the verified witness (QUESTIONS.md Q3, Q13).",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "edit",
+        "attempt_id": "att_0004",
+        "step_key": "8d4795ebe39ff1d09812a77f451c992b7ed0223c9b1ae7e1b5db3be04c184824",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": "grant_7f21",
+        "slot_id": "slot_desk_a",
+        "binding_generation": "2",
+        "checkpoint_ref": "ckpt_0a1b",
+        "status": "done",
+        "answer": {
+          "type": "text",
+          "value": "notes.txt now contains the approved line"
+        },
+        "delivery": "delivered",
+        "evidence": [
+          {
+            "kind": "effect",
+            "sha256": "1f2099420bdcd28efd60c4d4ed31c27062e7b136d406e986f91ba4efd9aee033",
+            "bytes_base64": "eyJleGl0X2NvZGUiOjAsImVkaXQiOiJub3Rlcy50eHQiLCJ3aXRuZXNzIjoic2NyZWVuc2hvdCJ9"
+          }
+        ]
+      }
+    },
+    {
+      "case": "valid/pure-node-done-receipt",
+      "target": "Receipt",
+      "expect": "valid",
+      "why": "A pure activation: the output node out publishes its answer. It borrows no slot, takes no Tools grant and uses no checkpoint, so it carries null in slot_id, binding_generation and checkpoint_ref, and attempt_id stays null because no effect was dispatched. A done receipt for a pure node is therefore valid without an attempt identity, which is what distinguishes this record from the effectful attempts that must name one (QUESTIONS.md Q2, Q14).",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "out",
+        "attempt_id": null,
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": null,
+        "slot_id": null,
+        "binding_generation": null,
+        "checkpoint_ref": null,
+        "status": "done",
+        "answer": {
+          "type": "text",
+          "value": "notes.txt now contains the approved line"
+        },
+        "delivery": "delivered",
+        "evidence": []
+      }
+    },
+    {
+      "case": "valid/stopped-pre-dispatch-cancelled",
+      "target": "Receipt",
+      "expect": "valid",
+      "why": "A stop that lands before its step is dispatched: the activation is cancelled while it waits, so it never borrowed the desk, took no Tools grant and used no checkpoint, and it names no attempt. This is the pre-dispatch half of the stopped pair. The guard asks for an attempt only once the receipt carries an effect reference, so a cancelled activation that has nothing to reconcile legitimately has none; delivery is none because a stop publishes nothing downstream.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "edit",
+        "attempt_id": null,
+        "step_key": "5b0d6c1e9a4f2d8b7c3a1f0e9d8c7b6a5f4e3d2c1b0a9f8e7d6c5b4a3f2e1d0c",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": null,
+        "slot_id": null,
+        "binding_generation": null,
+        "checkpoint_ref": null,
+        "status": "stopped",
+        "answer": null,
+        "delivery": "none",
+        "evidence": []
+      }
+    },
+    {
+      "case": "valid/stopped-post-dispatch-reconciled",
+      "target": "Receipt",
+      "expect": "valid",
+      "why": "The post-dispatch half of the stopped pair. The stop lands after the verified edit reached the protected sender: run stop fences new dispatch, withdraws pending approvals and reconciles in-flight work, but it does not erase the effect that already landed. The attempt that produced it stays named, with the borrowed slot, the pinned generation, the Tools grant and the approved checkpoint it used, and the effect the witness produced is retained. delivery is none because a stop delivers nothing downstream - pending and delivered belong to a completed activation - and the answer stays null accordingly. Read against valid/stopped-pre-dispatch-cancelled, the pair isolates what the guard asks: the attempt travels with the effect references the receipt still carries, not with the status alone.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "edit",
+        "attempt_id": "att_0004",
+        "step_key": "8d4795ebe39ff1d09812a77f451c992b7ed0223c9b1ae7e1b5db3be04c184824",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": "grant_7f21",
+        "slot_id": "slot_desk_a",
+        "binding_generation": "2",
+        "checkpoint_ref": "ckpt_0a1b",
+        "status": "stopped",
+        "answer": null,
+        "delivery": "none",
+        "evidence": [
+          {
+            "kind": "effect",
+            "sha256": "1f2099420bdcd28efd60c4d4ed31c27062e7b136d406e986f91ba4efd9aee033",
+            "bytes_base64": "eyJleGl0X2NvZGUiOjAsImVkaXQiOiJub3Rlcy50eHQiLCJ3aXRuZXNzIjoic2NyZWVuc2hvdCJ9"
+          }
+        ]
+      }
+    },
+    {
+      "case": "invalid/waiting-marked-delivered",
+      "target": "Receipt",
+      "expect": "invalid",
+      "expected_path": "/status",
+      "expected_keyword": "const",
+      "repair": {
+        "set": "/status",
+        "value": "done"
+      },
+      "why": "Defect: a waiting attempt whose delivery reads delivered. Only a completed activation delivers an answer downstream, so pending and delivered belong to status done; a waiting receipt carries none or withheld. The receipt is otherwise the coherent done record for the answer-bearing output node out: it borrows nothing, so attempt_id null is legal, and it carries the typed text it would deliver. The delivery pair is therefore the only defect and repairing the status to done makes the record valid, which is exactly the receipt a completed out activation would produce.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "out",
+        "attempt_id": null,
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": null,
+        "slot_id": null,
+        "binding_generation": null,
+        "checkpoint_ref": null,
+        "status": "waiting",
+        "answer": {
+          "type": "text",
+          "value": "notes.txt now contains the approved line"
+        },
+        "delivery": "delivered",
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/slot-without-binding-generation",
+      "target": "Receipt",
+      "expect": "invalid",
+      "expected_path": "/binding_generation",
+      "expected_keyword": "type",
+      "repair": {
+        "set": "/binding_generation",
+        "value": "2"
+      },
+      "why": "Defect: the attempt names the borrowed slot slot_desk_a but leaves binding_generation null. The protected sender rechecks the generation at delivery, so a slot reference with no pinned generation cannot be fenced and a stale sender could reach the desk. The record is derived from the slot-backed edit attempt valid/verified-edit-attempt with its retained effect evidence intact, so it is otherwise the coherent completed edit and only the generation is missing; repairing it to the pinned value restores that fixture.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "edit",
+        "attempt_id": "att_0004",
+        "step_key": "8d4795ebe39ff1d09812a77f451c992b7ed0223c9b1ae7e1b5db3be04c184824",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": "grant_7f21",
+        "slot_id": "slot_desk_a",
+        "binding_generation": null,
+        "checkpoint_ref": "ckpt_0a1b",
+        "status": "done",
+        "answer": {
+          "type": "text",
+          "value": "notes.txt now contains the approved line"
+        },
+        "delivery": "delivered",
+        "evidence": [
+          {
+            "kind": "effect",
+            "sha256": "1f2099420bdcd28efd60c4d4ed31c27062e7b136d406e986f91ba4efd9aee033",
+            "bytes_base64": "eyJleGl0X2NvZGUiOjAsImVkaXQiOiJub3Rlcy50eHQiLCJ3aXRuZXNzIjoic2NyZWVuc2hvdCJ9"
+          }
+        ]
+      }
+    },
+    {
+      "case": "invalid/binding-generation-without-slot",
+      "target": "Receipt",
+      "expect": "invalid",
+      "expected_path": "/slot_id",
+      "expected_keyword": "type",
+      "repair": {
+        "set": "/slot_id",
+        "value": "slot_desk_a"
+      },
+      "why": "Defect: the reverse pairing, derived from the slot-backed edit attempt valid/verified-edit-attempt by replacing its slot reference with null and changing nothing else. The attempt still pins binding_generation 2 and still carries the grant, the checkpoint and the witnessed effect, so it describes a fence around no resource: the generation cannot be compared with anything the slot owns, and the protected sender could not recheck the desk it was pinned to. Repairing the slot reference restores the original coherent edit receipt, which shows the two fields travel together.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "edit",
+        "attempt_id": "att_0004",
+        "step_key": "8d4795ebe39ff1d09812a77f451c992b7ed0223c9b1ae7e1b5db3be04c184824",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": "grant_7f21",
+        "slot_id": null,
+        "binding_generation": "2",
+        "checkpoint_ref": "ckpt_0a1b",
+        "status": "done",
+        "answer": {
+          "type": "text",
+          "value": "notes.txt now contains the approved line"
+        },
+        "delivery": "delivered",
+        "evidence": [
+          {
+            "kind": "effect",
+            "sha256": "1f2099420bdcd28efd60c4d4ed31c27062e7b136d406e986f91ba4efd9aee033",
+            "bytes_base64": "eyJleGl0X2NvZGUiOjAsImVkaXQiOiJub3Rlcy50eHQiLCJ3aXRuZXNzIjoic2NyZWVuc2hvdCJ9"
+          }
+        ]
+      }
+    },
+    {
+      "case": "invalid/script-lost-reply-delivered",
+      "target": "Receipt",
+      "expect": "invalid",
+      "expected_path": "/delivery",
+      "expected_keyword": "const",
+      "repair": {
+        "set": "/delivery",
+        "value": "withheld"
+      },
+      "why": "Defect: an attempt whose evidence is inconclusive is marked delivered. reconciliation_required withholds downstream delivery; the answer is recorded, not delivered, until reconciliation proves the effect.",
+      "instance": {
+        "run_id": "run_01j9f5za",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "build",
+        "attempt_id": "att_0005",
+        "step_key": "c548027d73b7fe39ad759ce9c12a3b9e9e7dc7f6daf23e7f6b8118d7df471b6d",
+        "agent_id": "agent_builder",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": "grant_7f21",
+        "slot_id": null,
+        "binding_generation": null,
+        "checkpoint_ref": null,
+        "status": "reconciliation_required",
+        "answer": null,
+        "delivery": "delivered",
+        "evidence": [
+          {
+            "kind": "native_refusal",
+            "sha256": "4f8748d68e391dc56a65daf1a82fc42be2c1e781b83d7b25aa2932030adad755",
+            "bytes_base64": "eyJzdGF0dXMiOiJlcnJvciIsInJlYXNvbiI6IkVUSU1FRE9VVCJ9"
+          }
+        ]
+      }
+    },
+    {
+      "case": "invalid/dispatched-attempt-without-attempt-id",
+      "target": "Receipt",
+      "expect": "invalid",
+      "expected_path": "/attempt_id",
+      "expected_keyword": "type",
+      "repair": {
+        "set": "/attempt_id",
+        "value": "att_0004"
+      },
+      "why": "Defect: a done attempt has attempt_id null. attempt_id is nullable only for a receipt recorded before dispatch; a dispatched attempt persists a distinct attempt_id before the effect. The record is derived from valid/verified-edit-attempt by nulling the attempt and changing nothing else, so it still names the slot, the pinned generation, the grant, the checkpoint and the effect the witness produced: a dispatched edit with no identity to reconcile against. Repairing the attempt restores that fixture exactly.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "edit",
+        "attempt_id": null,
+        "step_key": "8d4795ebe39ff1d09812a77f451c992b7ed0223c9b1ae7e1b5db3be04c184824",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": "grant_7f21",
+        "slot_id": "slot_desk_a",
+        "binding_generation": "2",
+        "checkpoint_ref": "ckpt_0a1b",
+        "status": "done",
+        "answer": {
+          "type": "text",
+          "value": "notes.txt now contains the approved line"
+        },
+        "delivery": "delivered",
+        "evidence": [
+          {
+            "kind": "effect",
+            "sha256": "1f2099420bdcd28efd60c4d4ed31c27062e7b136d406e986f91ba4efd9aee033",
+            "bytes_base64": "eyJleGl0X2NvZGUiOjAsImVkaXQiOiJub3Rlcy50eHQiLCJ3aXRuZXNzIjoic2NyZWVuc2hvdCJ9"
+          }
+        ]
+      }
+    },
+    {
+      "case": "invalid/evidence-bytes-not-base64",
+      "target": "Receipt",
+      "expect": "invalid",
+      "expected_path": "/evidence/0/bytes_base64",
+      "expected_keyword": "pattern",
+      "repair": {
+        "set": "/evidence/0/bytes_base64",
+        "value": "eyJleGl0X2NvZGUiOjAsImVkaXQiOiJub3Rlcy50eHQiLCJ3aXRuZXNzIjoic2NyZWVuc2hvdCJ9"
+      },
+      "why": "Defect: bytes_base64 is not base64. contentEncoding is only an annotation in draft 2020-12, so the alphabet and padding are enforced by pattern; a value that cannot be decoded cannot be checked against its sha256 and must not be accepted as evidence. The repair restores the original payload whose SHA-256 is the retained digest 1f209942..., so the repaired record stays coherent, and the runner re-hashes repaired evidence instead of checking only its shape.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "edit",
+        "attempt_id": "att_0004",
+        "step_key": "8d4795ebe39ff1d09812a77f451c992b7ed0223c9b1ae7e1b5db3be04c184824",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": "grant_7f21",
+        "slot_id": "slot_desk_a",
+        "binding_generation": "2",
+        "checkpoint_ref": "ckpt_0a1b",
+        "status": "done",
+        "answer": {
+          "type": "text",
+          "value": "notes.txt now contains the approved line"
+        },
+        "delivery": "delivered",
+        "evidence": [
+          {
+            "kind": "effect",
+            "sha256": "1f2099420bdcd28efd60c4d4ed31c27062e7b136d406e986f91ba4efd9aee033",
+            "bytes_base64": "error-not-base64!"
+          }
+        ]
+      }
+    },
+    {
+      "case": "invalid/evidence-trailing-newline",
+      "target": "Receipt",
+      "expect": "invalid",
+      "expected_path": "/evidence/0/bytes_base64",
+      "expected_keyword": "pattern",
+      "repair": {
+        "set": "/evidence/0/bytes_base64",
+        "value": "eyJleGl0X2NvZGUiOjAsImVkaXQiOiJub3Rlcy50eHQiLCJ3aXRuZXNzIjoic2NyZWVuc2hvdCJ9"
+      },
+      "why": "Defect: the evidence value ends with a newline. An end anchor alone still matches before a trailing newline in some engines, so a value with trailing whitespace would pass a naive pattern while a strict decoder rejects it; the published pattern closes with a zero-width assertion so trailing code points are refused. The value is the effect payload whose SHA-256 is the retained digest 1f209942... with a newline appended, so stripping the newline restores exactly the bytes the record claims. Repairing the bytes to a shorter value instead would decode to a payload with a different digest - 252f10c8... for the Zg== value of an earlier revision - and would leave the receipt incoherent with the digest it retains.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "edit",
+        "attempt_id": "att_0004",
+        "step_key": "8d4795ebe39ff1d09812a77f451c992b7ed0223c9b1ae7e1b5db3be04c184824",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": "grant_7f21",
+        "slot_id": "slot_desk_a",
+        "binding_generation": "2",
+        "checkpoint_ref": "ckpt_0a1b",
+        "status": "done",
+        "answer": {
+          "type": "text",
+          "value": "notes.txt now contains the approved line"
+        },
+        "delivery": "delivered",
+        "evidence": [
+          {
+            "kind": "effect",
+            "sha256": "1f2099420bdcd28efd60c4d4ed31c27062e7b136d406e986f91ba4efd9aee033",
+            "bytes_base64": "eyJleGl0X2NvZGUiOjAsImVkaXQiOiJub3Rlcy50eHQiLCJ3aXRuZXNzIjoic2NyZWVuc2hvdCJ9\n"
+          }
+        ]
+      }
+    },
+    {
+      "case": "valid/receipt-page-final",
+      "target": "ReceiptPage",
+      "expect": "valid",
+      "why": "The final page of a run's receipts: an empty page with next_cursor null. Cursors are opaque and scoped to caller and query; null marks the end.",
+      "instance": {
+        "items": [],
+        "next_cursor": null
+      }
+    },
+    {
+      "case": "valid/reply-uncertain-outcome",
+      "target": "Reply",
+      "expect": "valid",
+      "expected_op": "run_decide",
+      "expected_request_id": "req_01j9f6aa",
+      "why": "A typed refusal for an unresolved effect: no result, the specification's UNCERTAIN_OUTCOME code, retry_after null because no repeat is qualified as safe, no next_command because no remedy is verified, and the synthetic native_refusal bytes preserved with their digest. op is run_decide because that is the mutation whose reply was lost: the decision was consumed and the verified edit reached the protected sender, so a second call cannot tell from its own reply whether the effect happened. The refusal applies only while reconciliation stays inconclusive: the claim is first reconciled under the original step_key, and only when that reconciliation cannot prove the effect does the caller receive UNCERTAIN_OUTCOME, exit 3 and isError:true over MCP. A reconciliation that proves the effect instead returns the recorded outcome for the identical request_id; this fixture does not claim that a repeat is refused outright.",
+      "instance": {
+        "schema": "viewpoint.sdk.slice1.reply/v1",
+        "op": "run_decide",
+        "request_id": "req_01j9f6aa",
+        "ok": false,
+        "result": null,
+        "error": {
+          "code": "UNCERTAIN_OUTCOME",
+          "reason": "reply lost after the approval decision was consumed and the verified edit reached the protected sender",
+          "retry_after": null,
+          "next_command": null
+        },
+        "evidence": [
+          {
+            "kind": "native_refusal",
+            "sha256": "4f8748d68e391dc56a65daf1a82fc42be2c1e781b83d7b25aa2932030adad755",
+            "bytes_base64": "eyJzdGF0dXMiOiJlcnJvciIsInJlYXNvbiI6IkVUSU1FRE9VVCJ9"
+          }
+        ]
+      }
+    },
+    {
+      "case": "invalid/reply-retry-hint-on-uncertain-outcome",
+      "target": "Reply",
+      "expect": "invalid",
+      "expected_op": "run_decide",
+      "expected_request_id": "req_01j9f6aa",
+      "expected_path": "/error/retry_after",
+      "expected_keyword": "const",
+      "repair": {
+        "set": "/error/retry_after",
+        "value": null
+      },
+      "why": "Derived from valid/reply-uncertain-outcome by changing exactly one value: retry_after becomes 500. The pack qualifies no repeat as safe for any Slice 1 code, so a non-null interval asserts a proof that does not exist and must be refused; repairing that one value makes the reply valid again. next_command stays null so the interval is the only defect.",
+      "instance": {
+        "schema": "viewpoint.sdk.slice1.reply/v1",
+        "op": "run_decide",
+        "request_id": "req_01j9f6aa",
+        "ok": false,
+        "result": null,
+        "error": {
+          "code": "UNCERTAIN_OUTCOME",
+          "reason": "reply lost after the approval decision was consumed and the verified edit reached the protected sender",
+          "retry_after": 500,
+          "next_command": null
+        },
+        "evidence": [
+          {
+            "kind": "native_refusal",
+            "sha256": "4f8748d68e391dc56a65daf1a82fc42be2c1e781b83d7b25aa2932030adad755",
+            "bytes_base64": "eyJzdGF0dXMiOiJlcnJvciIsInJlYXNvbiI6IkVUSU1FRE9VVCJ9"
+          }
+        ]
+      }
+    },
+    {
+      "case": "invalid/reply-next-command-unverified",
+      "target": "Reply",
+      "expect": "invalid",
+      "expected_op": "run_decide",
+      "expected_request_id": "req_01j9f6aa",
+      "expected_path": "/error/next_command",
+      "expected_keyword": "const",
+      "repair": {
+        "set": "/error/next_command",
+        "value": null
+      },
+      "why": "Derived from valid/reply-uncertain-outcome by changing exactly one value: next_command carries an SDK expression although no remedy is verified. next_command defaults to null in the absence of a verified remedy, and an adapter must not derive permission to act from a hint, so the unverified expression is refused; repairing it to null makes the reply valid again.",
+      "instance": {
+        "schema": "viewpoint.sdk.slice1.reply/v1",
+        "op": "run_decide",
+        "request_id": "req_01j9f6aa",
+        "ok": false,
+        "result": null,
+        "error": {
+          "code": "UNCERTAIN_OUTCOME",
+          "reason": "reply lost after the approval decision was consumed and the verified edit reached the protected sender",
+          "retry_after": null,
+          "next_command": "mvctl run decide --json-arg decide.json"
+        },
+        "evidence": [
+          {
+            "kind": "native_refusal",
+            "sha256": "4f8748d68e391dc56a65daf1a82fc42be2c1e781b83d7b25aa2932030adad755",
+            "bytes_base64": "eyJzdGF0dXMiOiJlcnJvciIsInJlYXNvbiI6IkVUSU1FRE9VVCJ9"
+          }
+        ]
+      }
+    },
+    {
+      "case": "invalid/reply-success-with-refusal",
+      "target": "Reply",
+      "expect": "invalid",
+      "expected_op": "run_get",
+      "expected_request_id": "req_01j9f6aa",
+      "expected_path": "/error",
+      "expected_keyword": "type",
+      "repair": {
+        "set": "/error",
+        "value": null
+      },
+      "why": "Defect: ok is true and error is a Refusal. A successful reply carries a result object and a null error; the discriminator is the ok flag, not the presence of a result. The result is the complete Run that run_get returns, not a stub record: a reply's success result must validate against the operation's own result definition, so `{run_id}` alone would leave the repaired reply as invalid as the defect it repairs.",
+      "instance": {
+        "schema": "viewpoint.sdk.slice1.reply/v1",
+        "op": "run_get",
+        "request_id": "req_01j9f6aa",
+        "ok": true,
+        "result": {
+          "run_id": "run_01j9f4k2",
+          "revision": {
+            "workflow_id": "build-test-approve-edit",
+            "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f"
+          },
+          "state": "approval",
+          "reconciliation_required": false,
+          "approvals": [
+            {
+              "approval_id": "apr_0001",
+              "step_id": "ask",
+              "effect_sha256": "0f559bcd44be5339193095e02e3534e889d42f0fff17e1d4923f15adc8124086"
+            }
+          ],
+          "outputs": {}
+        },
+        "error": {
+          "code": "HOLD",
+          "reason": "binding not qualified",
+          "retry_after": null,
+          "next_command": null
+        },
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/reply-op-not-published",
+      "target": "Reply",
+      "expect": "invalid",
+      "expected_op": "run_decide",
+      "expected_request_id": "req_01j9f6ab",
+      "expected_path": "/op",
+      "expected_keyword": "enum",
+      "repair": {
+        "set": "/op",
+        "value": "run_decide"
+      },
+      "why": "Defect: op is `run_fetch`, a verb the Slice 1 table does not publish. The envelope's op is an Id, so its shape alone cannot refuse one, which is why the operation-bound check requires op to equal one of the fourteen published tool names: an unlisted verb is not an operation whatever result it carries, and a caller that dispatched it would be reading a reply no adapter owes. The record keeps its explicit request identity, so repairing the op to run_decide - a mutation whose result is the Run this reply already carries - makes every part of the binding agree at once.",
+      "instance": {
+        "schema": "viewpoint.sdk.slice1.reply/v1",
+        "op": "run_fetch",
+        "request_id": "req_01j9f6ab",
+        "ok": true,
+        "result": {
+          "run_id": "run_01j9f4k2",
+          "revision": {
+            "workflow_id": "build-test-approve-edit",
+            "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f"
+          },
+          "state": "approval",
+          "reconciliation_required": false,
+          "approvals": [
+            {
+              "approval_id": "apr_0001",
+              "step_id": "ask",
+              "effect_sha256": "0f559bcd44be5339193095e02e3534e889d42f0fff17e1d4923f15adc8124086"
+            }
+          ],
+          "outputs": {}
+        },
+        "error": null,
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/reply-mutation-without-request-id",
+      "target": "Reply",
+      "expect": "invalid",
+      "expected_op": "run_decide",
+      "expected_request_id": "req_01j9f6ab",
+      "expected_path": "/request_id",
+      "expected_keyword": "type",
+      "repair": {
+        "set": "/request_id",
+        "value": "req_01j9f6ab"
+      },
+      "why": "Defect: a successful run_decide reply whose request_id is null. Every mutation carries an explicit request_id: CLI and MCP share the claim, an identical repeat returns the recorded outcome or reconciles the existing claim, and a changed payload returns REQUEST_ID_CONFLICT. Without one the operator decision has no claim to reconcile and could not be replayed safely, so the null is legal only for the list and read operations - agent_list, profile_list, profile_select, slot_list, workflow_validate, run_get and run_receipts. The result is the complete Run, so the missing request identity is the only defect; repairing it makes the reply valid.",
+      "instance": {
+        "schema": "viewpoint.sdk.slice1.reply/v1",
+        "op": "run_decide",
+        "request_id": null,
+        "ok": true,
+        "result": {
+          "run_id": "run_01j9f4k2",
+          "revision": {
+            "workflow_id": "build-test-approve-edit",
+            "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f"
+          },
+          "state": "approval",
+          "reconciliation_required": false,
+          "approvals": [
+            {
+              "approval_id": "apr_0001",
+              "step_id": "ask",
+              "effect_sha256": "0f559bcd44be5339193095e02e3534e889d42f0fff17e1d4923f15adc8124086"
+            }
+          ],
+          "outputs": {}
+        },
+        "error": null,
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/reply-slot-focus-result-wrong-shape",
+      "target": "Reply",
+      "expect": "invalid",
+      "expected_op": "slot_focus",
+      "expected_request_id": "req_01j9f6ac",
+      "expected_path": "/result/slot/state",
+      "expected_keyword": "const",
+      "repair": [
+        {
+          "set": "/result/slot/state",
+          "value": "ready"
+        },
+        {
+          "set": "/result/slot/focus",
+          "value": "held"
+        }
+      ],
+      "why": "Defect: a successful slot_focus reply whose result reports a retired binding with a Core lease. The envelope leaves result an open object, so the operation-bound check is what validates it against the operation's own result definition: $defs/Focus requires the nested record to read state ready and focus held for the current assignee, and a closed lifetime cannot acquire a new lease. The nested record is a retired projection that keeps its charge retained, its custody references, its last assignee and its pinned generation, so the retirement is the only thing that makes the claim impossible. Repairing those two fields yields exactly valid/slot-focus-result.",
+      "instance": {
+        "schema": "viewpoint.sdk.slice1.reply/v1",
+        "op": "slot_focus",
+        "request_id": "req_01j9f6ac",
+        "ok": true,
+        "result": {
+          "slot": {
+            "slot_id": "slot-0007",
+            "kind": "vm",
+            "creator_agent_id": "agent-harness-01",
+            "assignee_agent_id": "agent-harness-02",
+            "profile_id": "perfil2-qemu",
+            "resource_ref": "capsule-qemu-014",
+            "desk_id": "desk-qemu-014",
+            "grant_ref": "grant-tools-0f3c",
+            "binding_generation": "2",
+            "state": "retired",
+            "charge": "retained",
+            "focus": "unavailable"
+          },
+          "lease_ref": "lease-core-7f21"
+        },
+        "error": null,
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/reconciliation-without-attempt-id",
+      "target": "Receipt",
+      "expect": "invalid",
+      "expected_path": "/attempt_id",
+      "expected_keyword": "type",
+      "repair": {
+        "set": "/attempt_id",
+        "value": "att_0005"
+      },
+      "why": "Defect: an attempt is marked reconciliation_required while attempt_id is null. The record is a coherent script dispatch - node build is the pinned graph's registered script, it carries the grant its run_workspace executes under, and its retained bytes are the synthetic ETIMEDOUT native refusal - so the only thing out of step is the identity: the evidence describes a lost dispatch reply, an effect may have happened, and no record names the attempt that produced it, so the reconciliation cannot run under the original step_key and a repeat would be indistinguishable from the first effect. Reference presence alone cannot establish dispatch history, which is why reconciliation_required requires the persisted attempt identity on its own. The repair restores valid/script-lost-reply-withheld exactly; an earlier revision left the grant null, which described a script dispatch the contract cannot support.",
+      "instance": {
+        "run_id": "run_01j9f5za",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "build",
+        "attempt_id": null,
+        "step_key": "c548027d73b7fe39ad759ce9c12a3b9e9e7dc7f6daf23e7f6b8118d7df471b6d",
+        "agent_id": "agent_builder",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": "grant_7f21",
+        "slot_id": null,
+        "binding_generation": null,
+        "checkpoint_ref": null,
+        "status": "reconciliation_required",
+        "answer": null,
+        "delivery": "withheld",
+        "evidence": [
+          {
+            "kind": "native_refusal",
+            "sha256": "4f8748d68e391dc56a65daf1a82fc42be2c1e781b83d7b25aa2932030adad755",
+            "bytes_base64": "eyJzdGF0dXMiOiJlcnJvciIsInJlYXNvbiI6IkVUSU1FRE9VVCJ9"
+          }
+        ]
+      }
+    },
+    {
+      "case": "invalid/failed-effectful-attempt-without-attempt-id",
+      "target": "Receipt",
+      "expect": "invalid",
+      "expected_path": "/attempt_id",
+      "expected_keyword": "type",
+      "repair": {
+        "set": "/attempt_id",
+        "value": "att_0006"
+      },
+      "why": "Defect: a dispatched verified_edit attempt is marked failed with attempt_id null. The record is an authorized edit dispatch - it names the borrowed slot, the pinned binding generation 2, the Tools grant and the approved checkpoint - so the attempt was persisted before the effect and the failure follows it; without the identity the failure cannot be attributed to the dispatch whose references it retains. The retained executor bytes establish a definitive refusal at the delivery fence before delivery: delivered is false and guest_effect is none, so no guest input was dispatched and nothing is left to reconcile. The fifth review measured that the earlier payload described a guest command that had exited non-zero after a refusal, which left open whether an effect landed while the fixture called the evidence definitive; the payload now states the negative it relies on. Repairing the attempt id makes the record valid, and the pre-dispatch control stays probe/pre-dispatch-failure, which carries no grant, slot or checkpoint.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "edit",
+        "attempt_id": null,
+        "step_key": "8d4795ebe39ff1d09812a77f451c992b7ed0223c9b1ae7e1b5db3be04c184824",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": "grant_7f21",
+        "slot_id": "slot_desk_a",
+        "binding_generation": "2",
+        "checkpoint_ref": "ckpt_0a1b",
+        "status": "failed",
+        "answer": null,
+        "delivery": "none",
+        "evidence": [
+          {
+            "kind": "executor",
+            "sha256": "8b03eb9538a3db3d784c604d4e35fd5eed17faecbc522559a60c1ef2fc3ef026",
+            "bytes_base64": "eyJzdGF0dXMiOiJlcnJvciIsInJlYXNvbiI6IkVYRUNVVE9SX0ZBSUxFRCIsImRldGFpbCI6InByb3RlY3RlZCBzZW5kZXIgcmVmdXNlZCB0aGUgZWRpdCBhdCB0aGUgZGVsaXZlcnkgZmVuY2UgYmVmb3JlIGRlbGl2ZXJ5OyBubyBndWVzdCBpbnB1dCB3YXMgZGlzcGF0Y2hlZCIsImRlbGl2ZXJlZCI6ZmFsc2UsImd1ZXN0X2VmZmVjdCI6Im5vbmUifQ=="
+          }
+        ]
+      }
+    },
+    {
+      "case": "invalid/stopped-receipt-retains-dispatch",
+      "target": "Receipt",
+      "expect": "invalid",
+      "expected_path": "/attempt_id",
+      "expected_keyword": "type",
+      "repair": {
+        "set": "/attempt_id",
+        "value": "att_0004"
+      },
+      "why": "Defect, and the counterexample the fifth review measured: the receipt names slot_desk_a, pins binding_generation 2, retains grant_7f21, ckpt_0a1b and the effect the witness produced, and reports status stopped with attempt_id null. Run stop fences new dispatch and reconciles in-flight effects, so a stop that lands after an effectful dispatch cannot erase the attempt: that attempt is what the reconciliation names, and the references the receipt still carries can only be reconciled against it. The equivalent running, failed and reconciliation_required projections were already refused; stopped was wrongly read as pre-dispatch. Repairing the attempt yields the coherent post-dispatch stop projection valid/stopped-post-dispatch-reconciled, while valid/stopped-pre-dispatch-cancelled keeps its null attempt because it carries no effect reference.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "edit",
+        "attempt_id": null,
+        "step_key": "8d4795ebe39ff1d09812a77f451c992b7ed0223c9b1ae7e1b5db3be04c184824",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": "grant_7f21",
+        "slot_id": "slot_desk_a",
+        "binding_generation": "2",
+        "checkpoint_ref": "ckpt_0a1b",
+        "status": "stopped",
+        "answer": null,
+        "delivery": "none",
+        "evidence": [
+          {
+            "kind": "effect",
+            "sha256": "1f2099420bdcd28efd60c4d4ed31c27062e7b136d406e986f91ba4efd9aee033",
+            "bytes_base64": "eyJleGl0X2NvZGUiOjAsImVkaXQiOiJub3Rlcy50eHQiLCJ3aXRuZXNzIjoic2NyZWVuc2hvdCJ9"
+          }
+        ]
+      }
+    },
+    {
+      "case": "invalid/delivery-without-answer",
+      "target": "Receipt",
+      "expect": "invalid",
+      "expected_path": "/answer",
+      "expected_keyword": "type",
+      "repair": {
+        "set": "/answer",
+        "value": {
+          "type": "text",
+          "value": "notes.txt now contains the approved line"
+        }
+      },
+      "why": "Defect: a done receipt for the answer-bearing output node out reports the answer delivered while carrying answer: null. Delivery is the downstream state of the answer, so a delivery with no answer advertises a delivery with nothing to deliver. The record borrows nothing, so a null attempt_id is legal and the missing answer is the only defect; repairing it yields the coherent done out receipt.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "out",
+        "attempt_id": null,
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": null,
+        "slot_id": null,
+        "binding_generation": null,
+        "checkpoint_ref": null,
+        "status": "done",
+        "answer": null,
+        "delivery": "delivered",
+        "evidence": []
+      }
+    },
+    {
+      "case": "valid/reply-agent-page-empty-final",
+      "target": "Reply",
+      "expect": "valid",
+      "expected_op": "agent_list",
+      "expected_request_id": null,
+      "why": "An empty final page: the AgentPage definition the specification names, with items [] and next_cursor null. The fifth review measured that a successful agent_list reply accepted result {} and result {\"items\":[{}],\"next_cursor\":null} because AgentPage was absent from the result registry, so nothing was validated at all. The page definition is now published and checked, and this is the ordinary end of a scan: the cursor is opaque and null at the end, so an empty page is the last one, not a malformed one.",
+      "instance": {
+        "schema": "viewpoint.sdk.slice1.reply/v1",
+        "op": "agent_list",
+        "request_id": null,
+        "ok": true,
+        "result": {
+          "items": [],
+          "next_cursor": null
+        },
+        "error": null,
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/reply-agent-page-empty-result",
+      "target": "Reply",
+      "expect": "invalid",
+      "expected_op": "agent_list",
+      "expected_request_id": null,
+      "expected_path": "/result",
+      "expected_keyword": "required",
+      "repair": {
+        "set": "/result",
+        "value": {
+          "items": [],
+          "next_cursor": null
+        }
+      },
+      "why": "Defect: the measured counterexample - a successful agent_list reply whose result is the open object {}. The envelope leaves result an open object by design, so only the operation binding can refuse it, and it does: AgentPage requires items and next_cursor, and the page is what the caller asked for. Repairing the result to an empty final page makes the reply valid.",
+      "instance": {
+        "schema": "viewpoint.sdk.slice1.reply/v1",
+        "op": "agent_list",
+        "request_id": null,
+        "ok": true,
+        "result": {},
+        "error": null,
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/reply-agent-page-without-cursor",
+      "target": "Reply",
+      "expect": "invalid",
+      "expected_op": "agent_list",
+      "expected_request_id": null,
+      "expected_path": "/result",
+      "expected_keyword": "required",
+      "repair": {
+        "set": "/result/next_cursor",
+        "value": null
+      },
+      "why": "Defect: the same page with next_cursor removed, so the reply never says whether more records follow. A cursor is opaque, scoped to caller and query and null at the end; a page that omits the field leaves an adapter unable to tell the end of a scan from a truncated reply. Repairing the cursor to null makes the reply valid, and items [] is legal on its own.",
+      "instance": {
+        "schema": "viewpoint.sdk.slice1.reply/v1",
+        "op": "agent_list",
+        "request_id": null,
+        "ok": true,
+        "result": {
+          "items": []
+        },
+        "error": null,
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/reply-agent-page-malformed-item",
+      "target": "Reply",
+      "expect": "invalid",
+      "expected_op": "agent_list",
+      "expected_request_id": null,
+      "expected_path": "/result/items/0",
+      "expected_keyword": "required",
+      "repair": {
+        "set": "/result/items/0",
+        "value": {
+          "agent_id": "agent-harness-01",
+          "harness_ref": "harness-mv-run",
+          "model_ref": "model-ref-large-01",
+          "capabilities": [
+            "agent"
+          ]
+        }
+      },
+      "why": "Defect: the second measured counterexample - result {\"items\":[{}],\"next_cursor\":null}. The page shape is right and the item is an empty object, which is exactly what an unvalidated items array accepts. Each item must be a Agent record, and the schema names the missing fields. Supplying a complete Agent makes the reply valid: a page whose items are Agent records: identity, harness reference, model reference and capability classes.",
+      "instance": {
+        "schema": "viewpoint.sdk.slice1.reply/v1",
+        "op": "agent_list",
+        "request_id": null,
+        "ok": true,
+        "result": {
+          "items": [
+            {}
+          ],
+          "next_cursor": null
+        },
+        "error": null,
+        "evidence": []
+      }
+    },
+    {
+      "case": "valid/reply-profile-page-empty-final",
+      "target": "Reply",
+      "expect": "valid",
+      "expected_op": "profile_list",
+      "expected_request_id": null,
+      "why": "An empty final page: the ProfilePage definition the specification names, with items [] and next_cursor null. The fifth review measured that a successful profile_list reply accepted result {} and result {\"items\":[{}],\"next_cursor\":null} because ProfilePage was absent from the result registry, so nothing was validated at all. The page definition is now published and checked, and this is the ordinary end of a scan: the cursor is opaque and null at the end, so an empty page is the last one, not a malformed one.",
+      "instance": {
+        "schema": "viewpoint.sdk.slice1.reply/v1",
+        "op": "profile_list",
+        "request_id": null,
+        "ok": true,
+        "result": {
+          "items": [],
+          "next_cursor": null
+        },
+        "error": null,
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/reply-profile-page-empty-result",
+      "target": "Reply",
+      "expect": "invalid",
+      "expected_op": "profile_list",
+      "expected_request_id": null,
+      "expected_path": "/result",
+      "expected_keyword": "required",
+      "repair": {
+        "set": "/result",
+        "value": {
+          "items": [],
+          "next_cursor": null
+        }
+      },
+      "why": "Defect: the measured counterexample - a successful profile_list reply whose result is the open object {}. The envelope leaves result an open object by design, so only the operation binding can refuse it, and it does: ProfilePage requires items and next_cursor, and the page is what the caller asked for. Repairing the result to an empty final page makes the reply valid.",
+      "instance": {
+        "schema": "viewpoint.sdk.slice1.reply/v1",
+        "op": "profile_list",
+        "request_id": null,
+        "ok": true,
+        "result": {},
+        "error": null,
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/reply-profile-page-without-cursor",
+      "target": "Reply",
+      "expect": "invalid",
+      "expected_op": "profile_list",
+      "expected_request_id": null,
+      "expected_path": "/result",
+      "expected_keyword": "required",
+      "repair": {
+        "set": "/result/next_cursor",
+        "value": null
+      },
+      "why": "Defect: the same page with next_cursor removed, so the reply never says whether more records follow. A cursor is opaque, scoped to caller and query and null at the end; a page that omits the field leaves an adapter unable to tell the end of a scan from a truncated reply. Repairing the cursor to null makes the reply valid, and items [] is legal on its own.",
+      "instance": {
+        "schema": "viewpoint.sdk.slice1.reply/v1",
+        "op": "profile_list",
+        "request_id": null,
+        "ok": true,
+        "result": {
+          "items": []
+        },
+        "error": null,
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/reply-profile-page-malformed-item",
+      "target": "Reply",
+      "expect": "invalid",
+      "expected_op": "profile_list",
+      "expected_request_id": null,
+      "expected_path": "/result/items/0",
+      "expected_keyword": "required",
+      "repair": {
+        "set": "/result/items/0",
+        "value": {
+          "profile_id": "perfil2-qemu",
+          "display_name": "Perfil2 (QEMU desk)",
+          "kind": "vm",
+          "availability": "available"
+        }
+      },
+      "why": "Defect: the second measured counterexample - result {\"items\":[{}],\"next_cursor\":null}. The page shape is right and the item is an empty object, which is exactly what an unvalidated items array accepts. Each item must be a Profile record, and the schema names the missing fields. Supplying a complete Profile makes the reply valid: a page whose items are Profile records: identifier, label, slot kind and availability, and no credential reference.",
+      "instance": {
+        "schema": "viewpoint.sdk.slice1.reply/v1",
+        "op": "profile_list",
+        "request_id": null,
+        "ok": true,
+        "result": {
+          "items": [
+            {}
+          ],
+          "next_cursor": null
+        },
+        "error": null,
+        "evidence": []
+      }
+    },
+    {
+      "case": "valid/reply-slot-page-empty-final",
+      "target": "Reply",
+      "expect": "valid",
+      "expected_op": "slot_list",
+      "expected_request_id": null,
+      "why": "An empty final page: the SlotPage definition the specification names, with items [] and next_cursor null. The fifth review measured that a successful slot_list reply accepted result {} and result {\"items\":[{}],\"next_cursor\":null} because SlotPage was absent from the result registry, so nothing was validated at all. The page definition is now published and checked, and this is the ordinary end of a scan: the cursor is opaque and null at the end, so an empty page is the last one, not a malformed one.",
+      "instance": {
+        "schema": "viewpoint.sdk.slice1.reply/v1",
+        "op": "slot_list",
+        "request_id": null,
+        "ok": true,
+        "result": {
+          "items": [],
+          "next_cursor": null
+        },
+        "error": null,
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/reply-slot-page-empty-result",
+      "target": "Reply",
+      "expect": "invalid",
+      "expected_op": "slot_list",
+      "expected_request_id": null,
+      "expected_path": "/result",
+      "expected_keyword": "required",
+      "repair": {
+        "set": "/result",
+        "value": {
+          "items": [],
+          "next_cursor": null
+        }
+      },
+      "why": "Defect: the measured counterexample - a successful slot_list reply whose result is the open object {}. The envelope leaves result an open object by design, so only the operation binding can refuse it, and it does: SlotPage requires items and next_cursor, and the page is what the caller asked for. Repairing the result to an empty final page makes the reply valid.",
+      "instance": {
+        "schema": "viewpoint.sdk.slice1.reply/v1",
+        "op": "slot_list",
+        "request_id": null,
+        "ok": true,
+        "result": {},
+        "error": null,
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/reply-slot-page-without-cursor",
+      "target": "Reply",
+      "expect": "invalid",
+      "expected_op": "slot_list",
+      "expected_request_id": null,
+      "expected_path": "/result",
+      "expected_keyword": "required",
+      "repair": {
+        "set": "/result/next_cursor",
+        "value": null
+      },
+      "why": "Defect: the same page with next_cursor removed, so the reply never says whether more records follow. A cursor is opaque, scoped to caller and query and null at the end; a page that omits the field leaves an adapter unable to tell the end of a scan from a truncated reply. Repairing the cursor to null makes the reply valid, and items [] is legal on its own.",
+      "instance": {
+        "schema": "viewpoint.sdk.slice1.reply/v1",
+        "op": "slot_list",
+        "request_id": null,
+        "ok": true,
+        "result": {
+          "items": []
+        },
+        "error": null,
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/reply-slot-page-malformed-item",
+      "target": "Reply",
+      "expect": "invalid",
+      "expected_op": "slot_list",
+      "expected_request_id": null,
+      "expected_path": "/result/items/0",
+      "expected_keyword": "required",
+      "repair": {
+        "set": "/result/items/0",
+        "value": {
+          "slot_id": "slot-0007",
+          "kind": "vm",
+          "creator_agent_id": "agent-harness-01",
+          "assignee_agent_id": "agent-harness-02",
+          "profile_id": "perfil2-qemu",
+          "resource_ref": "capsule-qemu-014",
+          "desk_id": "desk-qemu-014",
+          "grant_ref": "grant-tools-0f3c",
+          "binding_generation": "2",
+          "state": "ready",
+          "charge": "retained",
+          "focus": "held"
+        }
+      },
+      "why": "Defect: the second measured counterexample - result {\"items\":[{}],\"next_cursor\":null}. The page shape is right and the item is an empty object, which is exactly what an unvalidated items array accepts. Each item must be a Slot record, and the schema names the missing fields. Supplying a complete Slot makes the reply valid: a page whose items are Slot records, so a listed record is bound by the same record-local guards as one read back from create, attach, focus or stop.",
+      "instance": {
+        "schema": "viewpoint.sdk.slice1.reply/v1",
+        "op": "slot_list",
+        "request_id": null,
+        "ok": true,
+        "result": {
+          "items": [
+            {}
+          ],
+          "next_cursor": null
+        },
+        "error": null,
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/reply-op-dispatch-mismatch",
+      "target": "Reply",
+      "expect": "invalid",
+      "expected_op": "run_decide",
+      "expected_request_id": "req_01j9f6ad",
+      "expected_path": "/op",
+      "expected_keyword": "x-dispatched-operation",
+      "repair": {
+        "set": "/op",
+        "value": "run_decide"
+      },
+      "why": "Defect: a successful reply that names run_stop, while the caller dispatched run_decide. Both are published mutations and both return the same Run, so the result validates under either name and the shared envelope cannot separate them - the reply's own op must not choose the rules it is judged by. The fifth review measured exactly that: renaming the uncertain-outcome reply from run_decide to run_stop still passed the envelope and the operation-bound checks. The fixture states the dispatched operation independently, the comparison is refused at /op, and renaming the reply back to the dispatched operation makes it valid.",
+      "instance": {
+        "schema": "viewpoint.sdk.slice1.reply/v1",
+        "op": "run_stop",
+        "request_id": "req_01j9f6ad",
+        "ok": true,
+        "result": {
+          "run_id": "run_01j9f4k2",
+          "revision": {
+            "workflow_id": "build-test-approve-edit",
+            "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f"
+          },
+          "state": "approval",
+          "reconciliation_required": false,
+          "approvals": [
+            {
+              "approval_id": "apr_0001",
+              "step_id": "ask",
+              "effect_sha256": "0f559bcd44be5339193095e02e3534e889d42f0fff17e1d4923f15adc8124086"
+            }
+          ],
+          "outputs": {}
+        },
+        "error": null,
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/reply-op-array",
+      "target": "Reply",
+      "expect": "invalid",
+      "expected_op": "run_decide",
+      "expected_request_id": "req_01j9f6ae",
+      "expected_path": "/op",
+      "expected_keyword": "type",
+      "repair": {
+        "set": "/op",
+        "value": "run_decide"
+      },
+      "why": "Defect: op is a JSON array. The envelope's op is an Id, so the shape is refused at /op [type]; the operation-bound helper must keep that diagnostic rather than raise on an unhashable value, which is what the fifth review measured. Repairing the op to the dispatched operation makes the reply valid.",
+      "instance": {
+        "schema": "viewpoint.sdk.slice1.reply/v1",
+        "op": [
+          "run_decide"
+        ],
+        "request_id": "req_01j9f6ae",
+        "ok": true,
+        "result": {
+          "run_id": "run_01j9f4k2",
+          "revision": {
+            "workflow_id": "build-test-approve-edit",
+            "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f"
+          },
+          "state": "approval",
+          "reconciliation_required": false,
+          "approvals": [
+            {
+              "approval_id": "apr_0001",
+              "step_id": "ask",
+              "effect_sha256": "0f559bcd44be5339193095e02e3534e889d42f0fff17e1d4923f15adc8124086"
+            }
+          ],
+          "outputs": {}
+        },
+        "error": null,
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/reply-op-object",
+      "target": "Reply",
+      "expect": "invalid",
+      "expected_op": "run_decide",
+      "expected_request_id": "req_01j9f6ae",
+      "expected_path": "/op",
+      "expected_keyword": "type",
+      "repair": {
+        "set": "/op",
+        "value": "run_decide"
+      },
+      "why": "Defect: op is a JSON object. Same defect class as the array: the envelope reports /op [type], the helper preserves it, and only a published operation name can be dispatched. Repairing the op to the dispatched operation makes the reply valid.",
+      "instance": {
+        "schema": "viewpoint.sdk.slice1.reply/v1",
+        "op": {
+          "op": "run_decide"
+        },
+        "request_id": "req_01j9f6ae",
+        "ok": true,
+        "result": {
+          "run_id": "run_01j9f4k2",
+          "revision": {
+            "workflow_id": "build-test-approve-edit",
+            "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f"
+          },
+          "state": "approval",
+          "reconciliation_required": false,
+          "approvals": [
+            {
+              "approval_id": "apr_0001",
+              "step_id": "ask",
+              "effect_sha256": "0f559bcd44be5339193095e02e3534e889d42f0fff17e1d4923f15adc8124086"
+            }
+          ],
+          "outputs": {}
+        },
+        "error": null,
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/failed-with-unresolved-effect",
+      "expect": "invalid",
+      "expected_path": "/reconciliation_required",
+      "expected_keyword": "const",
+      "repair": {
+        "set": "/reconciliation_required",
+        "value": false
+      },
+      "why": "Defect: a run is terminal `failed` while reconciliation_required is true. The Q2 table admits failed only after outstanding effects and scopes are accounted for, and the contract requires the flag to be false in every terminal run state - done, failed and stopped - because it clears only once every unresolved attempt and uncertain cleanup has been reconciled. A failed run that still carries an unresolved attempt would publish a definitive verdict over work that may have landed. Repairing the flag to false yields the ordinary reconciled failure, which keeps its recorded outputs. The sibling counterexample invalid/stopped-with-unresolved-effect is the same guard on the third terminal state.",
+      "instance": {
+        "run_id": "run_01j9f5za",
+        "revision": {
+          "workflow_id": "build-test-approve-edit",
+          "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f"
+        },
+        "state": "failed",
+        "reconciliation_required": true,
+        "approvals": [],
+        "outputs": {}
+      }
+    },
+    {
+      "case": "invalid/stopped-with-unresolved-effect",
+      "expect": "invalid",
+      "expected_path": "/reconciliation_required",
+      "expected_keyword": "const",
+      "repair": {
+        "set": "/reconciliation_required",
+        "value": false
+      },
+      "why": "Defect: a run reports `stopped` while reconciliation_required is true. Q2 reaches stopped only after withdrawal, reconciliation, scope cleanup and the release of the run's focus claim and borrow, so the flag cannot still be open: an unresolved attempt would mean the stop released a claim over an effect nobody reconciled. Before this round the terminal guard named `done` alone and both this record and failed-with-unresolved-effect passed. Repairing the flag restores the accounted-for stop.",
+      "instance": {
+        "run_id": "run_01j9f5za",
+        "revision": {
+          "workflow_id": "build-test-approve-edit",
+          "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f"
+        },
+        "state": "stopped",
+        "reconciliation_required": true,
+        "approvals": [],
+        "outputs": {}
+      }
+    },
+    {
+      "case": "valid/commit-pending-destination",
+      "target": "Commit",
+      "expect": "valid",
+      "why": "A journal commit of the verified edit before its successors are exposed: version v1, the full receipt of the activation - including the verified typed answer and the original effect evidence - the chosen control edge snap.done -> edit.start, and the one eligible data destination edit.answer -> out.value under the destination activation's own step_key. The receipt reports delivery pending because that destination is still outstanding; the contract commits the receipt, the chosen control edges and the outstanding destinations atomically before any successor is scheduled. Judged against the pinned graph the receipt names and against the run it is a projection of, so the control edge, the destination and the publication are checked as the activation's own.",
+      "instance": {
+        "version": "v1",
+        "receipt": {
+          "run_id": "run_01j9f4k2",
+          "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+          "node_id": "edit",
+          "attempt_id": "att_0004",
+          "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+          "agent_id": "agent_editor",
+          "profile_id": "perfil2-qemu",
+          "grant_ref": "grant_7f21",
+          "slot_id": "slot_desk_a",
+          "binding_generation": "2",
+          "checkpoint_ref": "ckpt_0a1b",
+          "status": "done",
+          "answer": {
+            "type": "text",
+            "value": "notes.txt now contains the approved line"
+          },
+          "delivery": "pending",
+          "evidence": [
+            {
+              "kind": "effect",
+              "sha256": "1f2099420bdcd28efd60c4d4ed31c27062e7b136d406e986f91ba4efd9aee033",
+              "bytes_base64": "eyJleGl0X2NvZGUiOjAsImVkaXQiOiJub3Rlcy50eHQiLCJ3aXRuZXNzIjoic2NyZWVuc2hvdCJ9"
+            }
+          ]
+        },
+        "control_edges": [
+          {
+            "from": "edit.done",
+            "to": "out.start"
+          }
+        ],
+        "deliveries": [
+          {
+            "source_port": "edit.answer",
+            "destination_port": "out.value",
+            "destination_step_key": "9a3c1f0d2b7e4a6c8d0f1e2a3b4c5d6e7f809102132435465768798a9b0c1d2e"
+          }
+        ]
+      },
+      "graph": "valid/build-test-approve-verified-edit",
+      "run": "valid/approval-pending"
+    },
+    {
+      "case": "valid/commit-delivered-final",
+      "target": "Commit",
+      "expect": "valid",
+      "why": "The same commit after every eligible destination was acknowledged with its durable insertion: the receipt reads delivered and the delivery list is empty, while the control edge and the retained evidence stay. This is the record a recovery reads to know that nothing is left to finish, and it is why a delivered projection may not carry an outstanding destination. Judged against the pinned graph the receipt names and against the run it is a projection of, so the control edge, the destination and the publication are checked as the activation's own.",
+      "instance": {
+        "version": "v1",
+        "receipt": {
+          "run_id": "run_01j9f4k2",
+          "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+          "node_id": "edit",
+          "attempt_id": "att_0004",
+          "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+          "agent_id": "agent_editor",
+          "profile_id": "perfil2-qemu",
+          "grant_ref": "grant_7f21",
+          "slot_id": "slot_desk_a",
+          "binding_generation": "2",
+          "checkpoint_ref": "ckpt_0a1b",
+          "status": "done",
+          "answer": {
+            "type": "text",
+            "value": "notes.txt now contains the approved line"
+          },
+          "delivery": "delivered",
+          "evidence": [
+            {
+              "kind": "effect",
+              "sha256": "1f2099420bdcd28efd60c4d4ed31c27062e7b136d406e986f91ba4efd9aee033",
+              "bytes_base64": "eyJleGl0X2NvZGUiOjAsImVkaXQiOiJub3Rlcy50eHQiLCJ3aXRuZXNzIjoic2NyZWVuc2hvdCJ9"
+            }
+          ]
+        },
+        "control_edges": [
+          {
+            "from": "edit.done",
+            "to": "out.start"
+          }
+        ],
+        "deliveries": []
+      },
+      "graph": "valid/build-test-approve-verified-edit",
+      "run": "valid/approval-pending"
+    },
+    {
+      "case": "invalid/commit-delivered-with-outstanding",
+      "target": "Commit",
+      "expect": "invalid",
+      "expected_path": "/deliveries",
+      "expected_keyword": "maxItems",
+      "repair": {
+        "set": "/deliveries",
+        "value": []
+      },
+      "why": "Defect: the receipt reads delivered while one destination is still listed as outstanding. `delivered` means every eligible destination was acknowledged atomically with its durable input or output insertion, so a delivered commit that still carries a destination is a fabricated completion: recovery would either lose the insertion or repeat the producer. The record is valid/commit-pending-destination with the delivery flipped and nothing else changed, which isolates the pair. Judged against the pinned graph the receipt names and against the run it is a projection of, so the control edge, the destination and the publication are checked as the activation's own.",
+      "instance": {
+        "version": "v1",
+        "receipt": {
+          "run_id": "run_01j9f4k2",
+          "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+          "node_id": "edit",
+          "attempt_id": "att_0004",
+          "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+          "agent_id": "agent_editor",
+          "profile_id": "perfil2-qemu",
+          "grant_ref": "grant_7f21",
+          "slot_id": "slot_desk_a",
+          "binding_generation": "2",
+          "checkpoint_ref": "ckpt_0a1b",
+          "status": "done",
+          "answer": {
+            "type": "text",
+            "value": "notes.txt now contains the approved line"
+          },
+          "delivery": "delivered",
+          "evidence": [
+            {
+              "kind": "effect",
+              "sha256": "1f2099420bdcd28efd60c4d4ed31c27062e7b136d406e986f91ba4efd9aee033",
+              "bytes_base64": "eyJleGl0X2NvZGUiOjAsImVkaXQiOiJub3Rlcy50eHQiLCJ3aXRuZXNzIjoic2NyZWVuc2hvdCJ9"
+            }
+          ]
+        },
+        "control_edges": [
+          {
+            "from": "edit.done",
+            "to": "out.start"
+          }
+        ],
+        "deliveries": [
+          {
+            "source_port": "edit.answer",
+            "destination_port": "out.value",
+            "destination_step_key": "9a3c1f0d2b7e4a6c8d0f1e2a3b4c5d6e7f809102132435465768798a9b0c1d2e"
+          }
+        ]
+      },
+      "graph": "valid/build-test-approve-verified-edit",
+      "run": "valid/approval-pending"
+    },
+    {
+      "case": "invalid/commit-version-not-v1",
+      "target": "Commit",
+      "expect": "invalid",
+      "expected_path": "/version",
+      "expected_keyword": "const",
+      "repair": {
+        "set": "/version",
+        "value": "v1"
+      },
+      "why": "Defect: the commit names version v2. The contract writes `version` as \"v1\" and names no other, and a reader that had to guess a version could not decide which commit rules apply to the receipt beside it. The rest of the record is valid/commit-delivered-final, so the version is the only defect. Judged against the pinned graph the receipt names and against the run it is a projection of, so the control edge, the destination and the publication are checked as the activation's own.",
+      "instance": {
+        "version": "v2",
+        "receipt": {
+          "run_id": "run_01j9f4k2",
+          "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+          "node_id": "edit",
+          "attempt_id": "att_0004",
+          "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+          "agent_id": "agent_editor",
+          "profile_id": "perfil2-qemu",
+          "grant_ref": "grant_7f21",
+          "slot_id": "slot_desk_a",
+          "binding_generation": "2",
+          "checkpoint_ref": "ckpt_0a1b",
+          "status": "done",
+          "answer": {
+            "type": "text",
+            "value": "notes.txt now contains the approved line"
+          },
+          "delivery": "delivered",
+          "evidence": [
+            {
+              "kind": "effect",
+              "sha256": "1f2099420bdcd28efd60c4d4ed31c27062e7b136d406e986f91ba4efd9aee033",
+              "bytes_base64": "eyJleGl0X2NvZGUiOjAsImVkaXQiOiJub3Rlcy50eHQiLCJ3aXRuZXNzIjoic2NyZWVuc2hvdCJ9"
+            }
+          ]
+        },
+        "control_edges": [
+          {
+            "from": "edit.done",
+            "to": "out.start"
+          }
+        ],
+        "deliveries": []
+      },
+      "graph": "valid/build-test-approve-verified-edit",
+      "run": "valid/approval-pending"
+    },
+    {
+      "case": "invalid/commit-destination-other-activation",
+      "target": "Commit",
+      "expect": "invalid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "run": "valid/approval-pending",
+      "expected_path": "/deliveries",
+      "expected_keyword": "delivery-source",
+      "repair": {
+        "set": "/deliveries/0/source_port",
+        "value": "edit.answer"
+      },
+      "why": "Defect: the delivered answer is recorded as coming from plan.answer instead of edit.answer. The commit is one activation's - edit's receipt, edit's chosen edges and edit's eligible destinations - so a destination sourced by another activation is that activation's record replayed into this one, and recovery would look for an answer under a producer that never produced it. plan.answer and out.value are both text, so the port types agree and only the activation refuses it. Restoring the source restores valid/commit-pending-destination.",
+      "instance": {
+        "version": "v1",
+        "receipt": {
+          "run_id": "run_01j9f4k2",
+          "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+          "node_id": "edit",
+          "attempt_id": "att_0004",
+          "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+          "agent_id": "agent_editor",
+          "profile_id": "perfil2-qemu",
+          "grant_ref": "grant_7f21",
+          "slot_id": "slot_desk_a",
+          "binding_generation": "2",
+          "checkpoint_ref": "ckpt_0a1b",
+          "status": "done",
+          "answer": {
+            "type": "text",
+            "value": "notes.txt now contains the approved line"
+          },
+          "delivery": "pending",
+          "evidence": [
+            {
+              "kind": "effect",
+              "sha256": "1f2099420bdcd28efd60c4d4ed31c27062e7b136d406e986f91ba4efd9aee033",
+              "bytes_base64": "eyJleGl0X2NvZGUiOjAsImVkaXQiOiJub3Rlcy50eHQiLCJ3aXRuZXNzIjoic2NyZWVuc2hvdCJ9"
+            }
+          ]
+        },
+        "control_edges": [
+          {
+            "from": "edit.done",
+            "to": "out.start"
+          }
+        ],
+        "deliveries": [
+          {
+            "source_port": "plan.answer",
+            "destination_port": "out.value",
+            "destination_step_key": "9a3c1f0d2b7e4a6c8d0f1e2a3b4c5d6e7f809102132435465768798a9b0c1d2e"
+          }
+        ]
+      }
+    },
+    {
+      "case": "invalid/commit-destination-not-an-edge",
+      "target": "Commit",
+      "expect": "invalid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "run": "valid/approval-pending",
+      "expected_path": "/deliveries",
+      "expected_keyword": "delivery-edge",
+      "repair": {
+        "set": "/deliveries/0/destination_port",
+        "value": "out.value"
+      },
+      "why": "Defect: the destination is edit.answer -> ask.text. Both ends exist, both ports carry text, and the pair is still not a delivery: the pinned graph has no such edge, so no port model authorized the activation to hand this answer to that input. Agreeing types are not the same as a committed edge, and a commit that records the pair would schedule an activation the graph never connected. Restoring the destination restores valid/commit-pending-destination.",
+      "instance": {
+        "version": "v1",
+        "receipt": {
+          "run_id": "run_01j9f4k2",
+          "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+          "node_id": "edit",
+          "attempt_id": "att_0004",
+          "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+          "agent_id": "agent_editor",
+          "profile_id": "perfil2-qemu",
+          "grant_ref": "grant_7f21",
+          "slot_id": "slot_desk_a",
+          "binding_generation": "2",
+          "checkpoint_ref": "ckpt_0a1b",
+          "status": "done",
+          "answer": {
+            "type": "text",
+            "value": "notes.txt now contains the approved line"
+          },
+          "delivery": "pending",
+          "evidence": [
+            {
+              "kind": "effect",
+              "sha256": "1f2099420bdcd28efd60c4d4ed31c27062e7b136d406e986f91ba4efd9aee033",
+              "bytes_base64": "eyJleGl0X2NvZGUiOjAsImVkaXQiOiJub3Rlcy50eHQiLCJ3aXRuZXNzIjoic2NyZWVuc2hvdCJ9"
+            }
+          ]
+        },
+        "control_edges": [
+          {
+            "from": "edit.done",
+            "to": "out.start"
+          }
+        ],
+        "deliveries": [
+          {
+            "source_port": "edit.answer",
+            "destination_port": "ask.text",
+            "destination_step_key": "9a3c1f0d2b7e4a6c8d0f1e2a3b4c5d6e7f809102132435465768798a9b0c1d2e"
+          }
+        ]
+      }
+    },
+    {
+      "case": "invalid/commit-duplicate-destination",
+      "target": "Commit",
+      "expect": "invalid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "run": "valid/approval-pending",
+      "expected_path": "/deliveries",
+      "expected_keyword": "duplicate-delivery",
+      "repair": {
+        "set": "/deliveries",
+        "value": [
+          {
+            "source_port": "edit.answer",
+            "destination_port": "out.value",
+            "destination_step_key": "9a3c1f0d2b7e4a6c8d0f1e2a3b4c5d6e7f809102132435465768798a9b0c1d2e"
+          }
+        ]
+      },
+      "why": "Defect: the same destination is recorded twice. The acknowledgement is keyed by producer step_key and destination, so one insertion can only be acknowledged once; a repeated entry would ask recovery to finish a destination that is already recorded, and the second acknowledgement would either be refused or insert the value again. The list is otherwise the one valid/commit-pending-destination carries.",
+      "instance": {
+        "version": "v1",
+        "receipt": {
+          "run_id": "run_01j9f4k2",
+          "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+          "node_id": "edit",
+          "attempt_id": "att_0004",
+          "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+          "agent_id": "agent_editor",
+          "profile_id": "perfil2-qemu",
+          "grant_ref": "grant_7f21",
+          "slot_id": "slot_desk_a",
+          "binding_generation": "2",
+          "checkpoint_ref": "ckpt_0a1b",
+          "status": "done",
+          "answer": {
+            "type": "text",
+            "value": "notes.txt now contains the approved line"
+          },
+          "delivery": "pending",
+          "evidence": [
+            {
+              "kind": "effect",
+              "sha256": "1f2099420bdcd28efd60c4d4ed31c27062e7b136d406e986f91ba4efd9aee033",
+              "bytes_base64": "eyJleGl0X2NvZGUiOjAsImVkaXQiOiJub3Rlcy50eHQiLCJ3aXRuZXNzIjoic2NyZWVuc2hvdCJ9"
+            }
+          ]
+        },
+        "control_edges": [
+          {
+            "from": "edit.done",
+            "to": "out.start"
+          }
+        ],
+        "deliveries": [
+          {
+            "source_port": "edit.answer",
+            "destination_port": "out.value",
+            "destination_step_key": "9a3c1f0d2b7e4a6c8d0f1e2a3b4c5d6e7f809102132435465768798a9b0c1d2e"
+          },
+          {
+            "source_port": "edit.answer",
+            "destination_port": "out.value",
+            "destination_step_key": "9a3c1f0d2b7e4a6c8d0f1e2a3b4c5d6e7f809102132435465768798a9b0c1d2e"
+          }
+        ]
+      }
+    },
+    {
+      "case": "invalid/commit-publication-from-edit",
+      "target": "Commit",
+      "expect": "invalid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "run": "valid/approval-pending",
+      "expected_path": "/deliveries",
+      "expected_keyword": "output-delivery",
+      "repair": {
+        "set": "/deliveries",
+        "value": [
+          {
+            "source_port": "edit.answer",
+            "destination_port": "out.value",
+            "destination_step_key": "9a3c1f0d2b7e4a6c8d0f1e2a3b4c5d6e7f809102132435465768798a9b0c1d2e"
+          }
+        ]
+      },
+      "why": "Defect: an edit receipt records the publication of Run.outputs[out] as its own destination. A publication comes from the output activation that publishes it, in the run it belongs to; the edit activation has no such destination, and accepting it would let any activation claim another node's output entry and acknowledge an insertion it never made. The output row has its own commit and its own publication. Removing the entry restores valid/commit-pending-destination.",
+      "instance": {
+        "version": "v1",
+        "receipt": {
+          "run_id": "run_01j9f4k2",
+          "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+          "node_id": "edit",
+          "attempt_id": "att_0004",
+          "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+          "agent_id": "agent_editor",
+          "profile_id": "perfil2-qemu",
+          "grant_ref": "grant_7f21",
+          "slot_id": "slot_desk_a",
+          "binding_generation": "2",
+          "checkpoint_ref": "ckpt_0a1b",
+          "status": "done",
+          "answer": {
+            "type": "text",
+            "value": "notes.txt now contains the approved line"
+          },
+          "delivery": "pending",
+          "evidence": [
+            {
+              "kind": "effect",
+              "sha256": "1f2099420bdcd28efd60c4d4ed31c27062e7b136d406e986f91ba4efd9aee033",
+              "bytes_base64": "eyJleGl0X2NvZGUiOjAsImVkaXQiOiJub3Rlcy50eHQiLCJ3aXRuZXNzIjoic2NyZWVuc2hvdCJ9"
+            }
+          ]
+        },
+        "control_edges": [
+          {
+            "from": "edit.done",
+            "to": "out.start"
+          }
+        ],
+        "deliveries": [
+          {
+            "source_port": "edit.answer",
+            "destination_port": "out.value",
+            "destination_step_key": "9a3c1f0d2b7e4a6c8d0f1e2a3b4c5d6e7f809102132435465768798a9b0c1d2e"
+          },
+          {
+            "run_id": "run_01j9f4k2",
+            "output_node_id": "out"
+          }
+        ]
+      }
+    },
+    {
+      "case": "invalid/commit-answer-not-the-row",
+      "target": "Commit",
+      "expect": "invalid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "run": "valid/approval-pending",
+      "expected_path": "/receipt/answer/type",
+      "expected_keyword": "answer-type",
+      "repair": {
+        "set": "/receipt/answer",
+        "value": {
+          "type": "text",
+          "value": "notes.txt now contains the approved line"
+        }
+      },
+      "why": "Defect: the verified edit's commit carries a Boolean answer where the row answers text. The journal is where a typed answer stops being a shape and becomes what a successor reads, so the answer committed for an activation must be the type its Q14 row names - otherwise out.value would receive a Boolean under a text port, or the destination would refuse a delivery the journal had already recorded. Restoring the text answer restores valid/commit-pending-destination.",
+      "instance": {
+        "version": "v1",
+        "receipt": {
+          "run_id": "run_01j9f4k2",
+          "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+          "node_id": "edit",
+          "attempt_id": "att_0004",
+          "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+          "agent_id": "agent_editor",
+          "profile_id": "perfil2-qemu",
+          "grant_ref": "grant_7f21",
+          "slot_id": "slot_desk_a",
+          "binding_generation": "2",
+          "checkpoint_ref": "ckpt_0a1b",
+          "status": "done",
+          "answer": {
+            "type": "boolean",
+            "value": true
+          },
+          "delivery": "pending",
+          "evidence": [
+            {
+              "kind": "effect",
+              "sha256": "1f2099420bdcd28efd60c4d4ed31c27062e7b136d406e986f91ba4efd9aee033",
+              "bytes_base64": "eyJleGl0X2NvZGUiOjAsImVkaXQiOiJub3Rlcy50eHQiLCJ3aXRuZXNzIjoic2NyZWVuc2hvdCJ9"
+            }
+          ]
+        },
+        "control_edges": [
+          {
+            "from": "edit.done",
+            "to": "out.start"
+          }
+        ],
+        "deliveries": [
+          {
+            "source_port": "edit.answer",
+            "destination_port": "out.value",
+            "destination_step_key": "9a3c1f0d2b7e4a6c8d0f1e2a3b4c5d6e7f809102132435465768798a9b0c1d2e"
+          }
+        ]
+      }
+    },
+    {
+      "case": "valid/preimage-verified-edit",
+      "target": "ApprovalPreimage",
+      "expect": "valid",
+      "text": "notes.txt now contains the approved line",
+      "effect_sha256": "0f559bcd44be5339193095e02e3534e889d42f0fff17e1d4923f15adc8124086",
+      "approval_id": "apr_0001",
+      "why": "The exact approval preimage of the acceptance run, with every member substituted by its protocol string: the approval node ask, the reserved checkpoint ckpt_0a1b, the edit node edit, the pinned generation 2, the edit fixture, the pinned revision, the run, the borrowed slot and the digest of the exact text supplied to both the approval and the edit. The case carries the text itself and the effect digest, and the runner recomputes both: text_sha256 over the UTF-8 bytes of the text, effect_sha256 over the UTF-8 bytes of the RFC 8785 JCS serialization of this object. The digest is also the effect_sha256 the run fixture valid/approval-pending publishes, which is what binds the wire record to the preimage instead of leaving it an opaque handle. The checkpoint_ref and fixture_ref stay opaque identifiers: the production reservation mapping and the qualified checkpoint receipt format are AUSENTE - no inventar.",
+      "instance": {
+        "approval_node_id": "ask",
+        "checkpoint_ref": "ckpt_0a1b",
+        "edit_node_id": "edit",
+        "expected_binding_generation": "2",
+        "fixture_ref": "fixture-note-editor",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "run_id": "run_01j9f4k2",
+        "slot_id": "slot_desk_a",
+        "text_sha256": "3a98906af9e941f077add372dfbf2e87e9cb748bf172c7ba3a94e1e29c0f2667"
+      },
+      "raw": "{\"approval_node_id\": \"ask\", \"checkpoint_ref\": \"ckpt_0a1b\", \"edit_node_id\": \"edit\", \"expected_binding_generation\": \"2\", \"fixture_ref\": \"fixture-note-editor\", \"revision_sha256\": \"df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f\", \"run_id\": \"run_01j9f4k2\", \"slot_id\": \"slot_desk_a\", \"text_sha256\": \"3a98906af9e941f077add372dfbf2e87e9cb748bf172c7ba3a94e1e29c0f2667\"}",
+      "graph": "valid/build-test-approve-verified-edit"
+    },
+    {
+      "case": "valid/preimage-second-generation",
+      "target": "ApprovalPreimage",
+      "expect": "valid",
+      "text": "notes.txt contains the second approved line",
+      "effect_sha256": "49213a51a4f7d56b6b0c22d931a2bd7e2663f6f8c8792f6ea441eac35712b3c9",
+      "why": "A second preimage, derived the same way, for a different run, slot, generation (10, two digits and no leading zero) and reserved checkpoint. Two derivations under the same rules are what shows the digest is a function of these nine members and of nothing else: a substituted run, slot, generation or text changes it, and the pair also fixes the noncanonical-Generation rule the negative fixture isolates. It names no stored Approval, so the runner checks its derivation only. The run it names carries no stored Approval, so this vector is bound to serialization and to the pinned graph - the edit node, the fixture it runs and the checkpoint activation that feeds it - and not to a token; a bound vector is invalid/preimage-wrong-edit-node's subject.",
+      "instance": {
+        "approval_node_id": "ask",
+        "checkpoint_ref": "ckpt_0a1c",
+        "edit_node_id": "edit",
+        "expected_binding_generation": "10",
+        "fixture_ref": "fixture-note-editor",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "run_id": "run_01j9f5za",
+        "slot_id": "slot_desk_b",
+        "text_sha256": "3536abec365ec83dfad32475c5250e56d7d8f41551743c64dbb6f472db5b2aed"
+      },
+      "raw": "{\"approval_node_id\": \"ask\", \"checkpoint_ref\": \"ckpt_0a1c\", \"edit_node_id\": \"edit\", \"expected_binding_generation\": \"10\", \"fixture_ref\": \"fixture-note-editor\", \"revision_sha256\": \"df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f\", \"run_id\": \"run_01j9f5za\", \"slot_id\": \"slot_desk_b\", \"text_sha256\": \"3536abec365ec83dfad32475c5250e56d7d8f41551743c64dbb6f472db5b2aed\"}",
+      "graph": "valid/build-test-approve-verified-edit"
+    },
+    {
+      "case": "invalid/preimage-extra-key",
+      "target": "ApprovalPreimage",
+      "expect": "invalid",
+      "expected_path": "/",
+      "expected_keyword": "additionalProperties",
+      "repair": {
+        "delete": "/approval_reason"
+      },
+      "why": "Defect: the preimage carries a tenth member. The contract's object is closed - \"the closed object below defines every member\" - and effect_sha256 is taken over its JCS serialization, so an extra key would either change the digest or, if dropped before hashing, let two different authorized effects share one digest. Deleting it restores the derived object exactly.",
+      "instance": {
+        "approval_node_id": "ask",
+        "checkpoint_ref": "ckpt_0a1b",
+        "edit_node_id": "edit",
+        "expected_binding_generation": "2",
+        "fixture_ref": "fixture-note-editor",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "run_id": "run_01j9f4k2",
+        "slot_id": "slot_desk_a",
+        "text_sha256": "3a98906af9e941f077add372dfbf2e87e9cb748bf172c7ba3a94e1e29c0f2667",
+        "approval_reason": "operator approved the note edit"
+      }
+    },
+    {
+      "case": "invalid/preimage-noncanonical-generation",
+      "target": "ApprovalPreimage",
+      "expect": "invalid",
+      "expected_path": "/expected_binding_generation",
+      "expected_keyword": "pattern",
+      "repair": {
+        "set": "/expected_binding_generation",
+        "value": "2"
+      },
+      "why": "Defect: the generation reads 02. The contract refuses noncanonical Generation strings, and JCS serializes each member as the string it is, so 02 and 2 would be two different preimages for one binding while the protected sender compares one number. Repairing it to the canonical form restores valid/preimage-verified-edit.",
+      "instance": {
+        "approval_node_id": "ask",
+        "checkpoint_ref": "ckpt_0a1b",
+        "edit_node_id": "edit",
+        "expected_binding_generation": "02",
+        "fixture_ref": "fixture-note-editor",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "run_id": "run_01j9f4k2",
+        "slot_id": "slot_desk_a",
+        "text_sha256": "3a98906af9e941f077add372dfbf2e87e9cb748bf172c7ba3a94e1e29c0f2667"
+      }
+    },
+    {
+      "case": "invalid/preimage-duplicate-key",
+      "target": "ApprovalPreimage",
+      "expect": "invalid",
+      "text": "notes.txt now contains the approved line",
+      "effect_sha256": "0f559bcd44be5339193095e02e3534e889d42f0fff17e1d4923f15adc8124086",
+      "approval_id": "apr_0001",
+      "expected_path": "/raw",
+      "expected_keyword": "duplicate-key",
+      "repair": {
+        "case": "raw",
+        "value": "{\"approval_node_id\": \"ask\", \"checkpoint_ref\": \"ckpt_0a1b\", \"edit_node_id\": \"edit\", \"expected_binding_generation\": \"2\", \"fixture_ref\": \"fixture-note-editor\", \"revision_sha256\": \"df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f\", \"run_id\": \"run_01j9f4k2\", \"slot_id\": \"slot_desk_a\", \"text_sha256\": \"3a98906af9e941f077add372dfbf2e87e9cb748bf172c7ba3a94e1e29c0f2667\"}"
+      },
+      "why": "Defect: the supplied preimage text names approval_node_id twice, the second value being the approval node the digest was taken over. RFC 8785 forbids a repeated member and RFC 8259 leaves it undefined, so the object that is hashed is not the object the text states: a service reading the text and a service reading the parsed record would authorize two different effects under one digest. The instance beside the text is the object json reads, and it is well shaped on purpose - only the source shows the repeat. Replacing the text with the canonical one restores valid/preimage-verified-edit.",
+      "raw": "{\"approval_node_id\": \"plan\", \"approval_node_id\": \"ask\", \"checkpoint_ref\": \"ckpt_0a1b\", \"edit_node_id\": \"edit\", \"expected_binding_generation\": \"2\", \"fixture_ref\": \"fixture-note-editor\", \"revision_sha256\": \"df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f\", \"run_id\": \"run_01j9f4k2\", \"slot_id\": \"slot_desk_a\", \"text_sha256\": \"3a98906af9e941f077add372dfbf2e87e9cb748bf172c7ba3a94e1e29c0f2667\"}",
+      "instance": {
+        "approval_node_id": "ask",
+        "checkpoint_ref": "ckpt_0a1b",
+        "edit_node_id": "edit",
+        "expected_binding_generation": "2",
+        "fixture_ref": "fixture-note-editor",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "run_id": "run_01j9f4k2",
+        "slot_id": "slot_desk_a",
+        "text_sha256": "3a98906af9e941f077add372dfbf2e87e9cb748bf172c7ba3a94e1e29c0f2667"
+      }
+    },
+    {
+      "case": "invalid/preimage-invalid-unicode",
+      "target": "ApprovalPreimage",
+      "expect": "invalid",
+      "text": "notes.txt now contains the approved line",
+      "effect_sha256": "0f559bcd44be5339193095e02e3534e889d42f0fff17e1d4923f15adc8124086",
+      "approval_id": "apr_0001",
+      "expected_path": "/raw",
+      "expected_keyword": "invalid-unicode",
+      "repair": {
+        "case": "raw",
+        "value": "{\"approval_node_id\": \"ask\", \"checkpoint_ref\": \"ckpt_0a1b\", \"edit_node_id\": \"edit\", \"expected_binding_generation\": \"2\", \"fixture_ref\": \"fixture-note-editor\", \"revision_sha256\": \"df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f\", \"run_id\": \"run_01j9f4k2\", \"slot_id\": \"slot_desk_a\", \"text_sha256\": \"3a98906af9e941f077add372dfbf2e87e9cb748bf172c7ba3a94e1e29c0f2667\"}"
+      },
+      "why": "Defect: the preimage text encodes a string with an unpaired UTF-16 surrogate. The contract refuses invalid Unicode before the digest is computed, and it has to: the effect digest is taken over the UTF-8 bytes of the JCS serialization, and a lone surrogate has no UTF-8 form, so the record would either fail at the encoder or, worse, be canonicalized differently by two encoders that each chose a replacement. The instance is the parsed object and stays well shaped, which is why the defect is stated on the source. Restoring the canonical text restores valid/preimage-verified-edit.",
+      "raw": "{\"approval_node_id\": \"ask\", \"checkpoint_ref\": \"ckpt_0a1b\", \"edit_node_id\": \"edit\", \"expected_binding_generation\": \"2\", \"fixture_ref\": \"fixture-note-editor\", \"revision_sha256\": \"df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f\", \"run_id\": \"run_01j9f4k\\ud800\", \"slot_id\": \"slot_desk_a\", \"text_sha256\": \"3a98906af9e941f077add372dfbf2e87e9cb748bf172c7ba3a94e1e29c0f2667\"}",
+      "instance": {
+        "approval_node_id": "ask",
+        "checkpoint_ref": "ckpt_0a1b",
+        "edit_node_id": "edit",
+        "expected_binding_generation": "2",
+        "fixture_ref": "fixture-note-editor",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "run_id": "run_01j9f4k2",
+        "slot_id": "slot_desk_a",
+        "text_sha256": "3a98906af9e941f077add372dfbf2e87e9cb748bf172c7ba3a94e1e29c0f2667"
+      }
+    },
+    {
+      "case": "invalid/preimage-another-run",
+      "target": "ApprovalPreimage",
+      "expect": "invalid",
+      "text": "notes.txt now contains the approved line",
+      "effect_sha256": "57bb544a8ff1dccdb3c2e3579dd8c9f4bd95246e8bc33b08a80b9e1f0fafac5b",
+      "approval_id": "apr_0001",
+      "expected_path": "/run_id",
+      "expected_keyword": "preimage-binding",
+      "repair": [
+        {
+          "set": "/run_id",
+          "value": "run_01j9f4k2"
+        },
+        {
+          "case": "effect_sha256",
+          "value": "0f559bcd44be5339193095e02e3534e889d42f0fff17e1d4923f15adc8124086"
+        }
+      ],
+      "why": "Defect: the preimage names run_01j9f5za while the Approval it publishes belongs to run_01j9f4k2. The effect digest is recomputed over this object, so the digest agrees with the text and the shape is untouched; only the containing run disagrees. Binding the digest alone would therefore accept an approval granted in one run as the preimage of an edit in another. Repairing the run restores valid/preimage-verified-edit. The stored preimage rides with the case so the derivation can be recomputed.",
+      "instance": {
+        "approval_node_id": "ask",
+        "checkpoint_ref": "ckpt_0a1b",
+        "edit_node_id": "edit",
+        "expected_binding_generation": "2",
+        "fixture_ref": "fixture-note-editor",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "run_id": "run_01j9f5za",
+        "slot_id": "slot_desk_a",
+        "text_sha256": "3a98906af9e941f077add372dfbf2e87e9cb748bf172c7ba3a94e1e29c0f2667"
+      }
+    },
+    {
+      "case": "invalid/preimage-another-revision",
+      "target": "ApprovalPreimage",
+      "expect": "invalid",
+      "text": "notes.txt now contains the approved line",
+      "effect_sha256": "62e965bb38444a68da26f2c200c1a9d74ae32d3c7c297a3323c86adb048b5e15",
+      "approval_id": "apr_0001",
+      "expected_path": "/revision_sha256",
+      "expected_keyword": "preimage-binding",
+      "repair": [
+        {
+          "set": "/revision_sha256",
+          "value": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f"
+        },
+        {
+          "case": "effect_sha256",
+          "value": "0f559bcd44be5339193095e02e3534e889d42f0fff17e1d4923f15adc8124086"
+        }
+      ],
+      "why": "Defect: the preimage pins a revision the run does not carry. The run pins one revision and the edit is authorized against that pinning, so a preimage naming another digest describes an edit of another graph under this run's approval. The effect digest is recomputed so the derivation is sound and the revision is the only disagreement. Repairing it restores valid/preimage-verified-edit. The stored preimage rides with the case so the derivation can be recomputed.",
+      "instance": {
+        "approval_node_id": "ask",
+        "checkpoint_ref": "ckpt_0a1b",
+        "edit_node_id": "edit",
+        "expected_binding_generation": "2",
+        "fixture_ref": "fixture-note-editor",
+        "revision_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "run_id": "run_01j9f4k2",
+        "slot_id": "slot_desk_a",
+        "text_sha256": "3a98906af9e941f077add372dfbf2e87e9cb748bf172c7ba3a94e1e29c0f2667"
+      }
+    },
+    {
+      "case": "invalid/preimage-another-approval-node",
+      "target": "ApprovalPreimage",
+      "expect": "invalid",
+      "text": "notes.txt now contains the approved line",
+      "effect_sha256": "5ca403a38f622e5044758b43893a41b3d4ef63a1a61789f857dbeb1c0623897a",
+      "approval_id": "apr_0001",
+      "expected_path": "/approval_node_id",
+      "expected_keyword": "preimage-binding",
+      "repair": [
+        {
+          "set": "/approval_node_id",
+          "value": "ask"
+        },
+        {
+          "case": "effect_sha256",
+          "value": "0f559bcd44be5339193095e02e3534e889d42f0fff17e1d4923f15adc8124086"
+        }
+      ],
+      "why": "Defect: the preimage names plan as the approval node while Approval apr_0001 is published for step ask. An approval authorizes the edit through the node the operator decided on, so a preimage naming another node would let the decision on one step stand for a decision the operator never took on another. The effect digest is recomputed, so the node is the only disagreement. Repairing it restores valid/preimage-verified-edit. The stored preimage rides with the case so the derivation can be recomputed.",
+      "instance": {
+        "approval_node_id": "plan",
+        "checkpoint_ref": "ckpt_0a1b",
+        "edit_node_id": "edit",
+        "expected_binding_generation": "2",
+        "fixture_ref": "fixture-note-editor",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "run_id": "run_01j9f4k2",
+        "slot_id": "slot_desk_a",
+        "text_sha256": "3a98906af9e941f077add372dfbf2e87e9cb748bf172c7ba3a94e1e29c0f2667"
+      }
+    },
+    {
+      "case": "valid/authorization-pending",
+      "target": "ApprovalAuthorization",
+      "expect": "valid",
+      "why": "The service-held single-use token before any decision, keyed by its run, approval and effect digest: state pending, and both dispatch members null because nothing entered the sender yet. The token is what makes consumption atomic and replay detectable - a second decision, a mismatched payload or a withdrawn authorization all resolve against this record rather than against the reply the caller happens to hold.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "approval_id": "apr_0001",
+        "effect_sha256": "0f559bcd44be5339193095e02e3534e889d42f0fff17e1d4923f15adc8124086",
+        "state": "pending",
+        "step_key": null,
+        "attempt_id": null
+      }
+    },
+    {
+      "case": "valid/authorization-consumed",
+      "target": "ApprovalAuthorization",
+      "expect": "valid",
+      "why": "The same token after the checkpoint was verified and the digest recomputed from the resolved inputs: state consumed, carrying the edit dispatch claim it won - the original step_key and the attempt_id that entered the protected sender. Those two members are what lets Q2's recovery look the commit up under the original step_key and reconcile the recorded attempt instead of dispatching the edit a second time.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "approval_id": "apr_0001",
+        "effect_sha256": "0f559bcd44be5339193095e02e3534e889d42f0fff17e1d4923f15adc8124086",
+        "state": "consumed",
+        "step_key": "8d4795ebe39ff1d09812a77f451c992b7ed0223c9b1ae7e1b5db3be04c184824",
+        "attempt_id": "att_0004"
+      }
+    },
+    {
+      "case": "invalid/authorization-consumed-without-claim",
+      "target": "ApprovalAuthorization",
+      "expect": "invalid",
+      "expected_path": "/step_key",
+      "expected_keyword": "type",
+      "repair": {
+        "set": "/step_key",
+        "value": "8d4795ebe39ff1d09812a77f451c992b7ed0223c9b1ae7e1b5db3be04c184824"
+      },
+      "why": "Defect: the token reads consumed while carrying no dispatch claim. Q3 makes consumption atomic with persisting the edit dispatch claim, and only the winning claim may enter the sender, so a consumed token that names no step_key could not be reconciled under the original key: the attempt beside it would name work with no committed destination. Repairing the step_key with the edit's own key restores valid/authorization-consumed exactly.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "approval_id": "apr_0001",
+        "effect_sha256": "0f559bcd44be5339193095e02e3534e889d42f0fff17e1d4923f15adc8124086",
+        "state": "consumed",
+        "step_key": null,
+        "attempt_id": "att_0004"
+      }
+    },
+    {
+      "case": "invalid/authorization-pending-with-claim",
+      "target": "ApprovalAuthorization",
+      "expect": "invalid",
+      "expected_path": "/step_key",
+      "expected_keyword": "type",
+      "repair": {
+        "set": "/step_key",
+        "value": null
+      },
+      "why": "Defect: a pending token already carries a step_key. Nothing is dispatched before the decision and the checkpoint verification, so a claim beside a pending state describes an edit no state authorized - and if a sender acted on it, the approval would have authorized an effect without the operator. Repairing the claim to null restores valid/authorization-pending.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "approval_id": "apr_0001",
+        "effect_sha256": "0f559bcd44be5339193095e02e3534e889d42f0fff17e1d4923f15adc8124086",
+        "state": "pending",
+        "step_key": "8d4795ebe39ff1d09812a77f451c992b7ed0223c9b1ae7e1b5db3be04c184824",
+        "attempt_id": null
+      }
+    },
+    {
+      "case": "valid/node-trigger-done",
+      "target": "Receipt",
+      "expect": "valid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "why": "The trigger row: a local activation, done, with a null answer, delivery none and no attempt. The trigger registers the manual activation and dispatches nothing, so it has no attempt to persist and no destination to feed; none of its ports is a data port.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "start",
+        "attempt_id": null,
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": null,
+        "slot_id": null,
+        "binding_generation": null,
+        "checkpoint_ref": null,
+        "status": "done",
+        "answer": null,
+        "delivery": "none",
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/node-trigger-answer",
+      "target": "Receipt",
+      "expect": "invalid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "expected_path": "/answer",
+      "expected_keyword": "answer-unexpected",
+      "repair": {
+        "set": "/answer",
+        "value": null
+      },
+      "why": "Defect: the trigger row answers. The Q14 table names a null answer for a trigger, and its ready port is control, so a typed answer here would be a data port the graph does not have - and, since control edges contribute zero answer destinations, an answer with nowhere to go. The schema admits any typed Answer on a receipt, which is why this is the per-node rule and not a schema keyword. Repairing the answer to null restores the row.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "start",
+        "attempt_id": null,
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": null,
+        "slot_id": null,
+        "binding_generation": null,
+        "checkpoint_ref": null,
+        "status": "done",
+        "answer": {
+          "type": "text",
+          "value": "notes.txt now contains the approved line"
+        },
+        "delivery": "none",
+        "evidence": []
+      }
+    },
+    {
+      "case": "valid/node-condition-done",
+      "target": "Receipt",
+      "expect": "valid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "why": "The condition row: local, done, a null answer, delivery none, no attempt. The condition selects the yes or no control edge and produces no value, and the selected edge is scheduled through the journal, not delivered as an answer.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "gate",
+        "attempt_id": null,
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": null,
+        "slot_id": null,
+        "binding_generation": null,
+        "checkpoint_ref": null,
+        "status": "done",
+        "answer": null,
+        "delivery": "none",
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/node-condition-attempt",
+      "target": "Receipt",
+      "expect": "invalid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "expected_path": "/attempt_id",
+      "expected_keyword": "local-attempt",
+      "repair": {
+        "set": "/attempt_id",
+        "value": null
+      },
+      "why": "Defect: the condition row names an attempt. A condition is local - nothing is handed to an executor, a protected sender or a harness - so it never persists one, and an attempt here would describe a dispatch that does not exist. Repairing it to null restores the row.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "gate",
+        "attempt_id": "att_0200",
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": null,
+        "slot_id": null,
+        "binding_generation": null,
+        "checkpoint_ref": null,
+        "status": "done",
+        "answer": null,
+        "delivery": "none",
+        "evidence": []
+      }
+    },
+    {
+      "case": "valid/node-output-done",
+      "target": "Receipt",
+      "expect": "valid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "why": "The output row: local, done, the typed value the node accepts, and delivery delivered once Run.outputs[out] holds it. Publication is the output's delivery; the node itself dispatches nothing, so it keeps attempt_id null. The run is joined because `delivered` is a claim about that entry: pending is the record committed before the insertion, delivered is the acknowledged insertion, and the join is what separates the two.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "out",
+        "attempt_id": null,
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": null,
+        "slot_id": null,
+        "binding_generation": null,
+        "checkpoint_ref": null,
+        "status": "done",
+        "answer": {
+          "type": "text",
+          "value": "notes.txt now contains the approved line"
+        },
+        "delivery": "delivered",
+        "evidence": []
+      },
+      "run": "valid/run-output-published"
+    },
+    {
+      "case": "valid/node-output-published",
+      "target": "Receipt",
+      "expect": "valid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "run": "valid/run-output-published",
+      "why": "The output row joined to the run it publishes into: delivered, and Run.outputs[out] holds exactly the answer the node accepted. Publication is this row's only destination, so `delivered` is the claim that the entry was inserted with the acknowledgement, and the pair is what makes the claim checkable.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "out",
+        "attempt_id": null,
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": null,
+        "slot_id": null,
+        "binding_generation": null,
+        "checkpoint_ref": null,
+        "status": "done",
+        "answer": {
+          "type": "text",
+          "value": "notes.txt now contains the approved line"
+        },
+        "delivery": "delivered",
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/node-output-publication-missing",
+      "target": "Receipt",
+      "expect": "invalid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "run": "valid/approval-pending",
+      "expected_path": "/delivery",
+      "expected_keyword": "publication-missing",
+      "repair": {
+        "set": "/delivery",
+        "value": "pending"
+      },
+      "why": "Defect: the output receipt reports delivered while Run.outputs carries no entry for it. `delivered` means every eligible destination was acknowledged with its durable insertion, and this row has exactly one destination - its own publication - so a delivered projection with no entry is a completion recovery cannot find. Reporting pending instead is the honest record of a publication still outstanding, which is why that is the repair: a pending output receipt may be committed before the insertion.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "out",
+        "attempt_id": null,
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": null,
+        "slot_id": null,
+        "binding_generation": null,
+        "checkpoint_ref": null,
+        "status": "done",
+        "answer": {
+          "type": "text",
+          "value": "notes.txt now contains the approved line"
+        },
+        "delivery": "delivered",
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/node-output-done-without-publication",
+      "target": "Receipt",
+      "expect": "invalid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "run": "valid/approval-pending",
+      "expected_path": "/delivery",
+      "expected_keyword": "publication-owed",
+      "repair": {
+        "set": "/delivery",
+        "value": "pending"
+      },
+      "why": "Defect: a done output node reports `none`, meaning no eligible destination, while the only destination it has - its own publication - is still owed. `none` is for a row with nothing to deliver, and an output node that completed always has one; accepting it here would let a done run lose the value the node accepted without any record of an outstanding insertion. Reporting pending is what the row can honestly say before the entry lands.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "out",
+        "attempt_id": null,
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": null,
+        "slot_id": null,
+        "binding_generation": null,
+        "checkpoint_ref": null,
+        "status": "done",
+        "answer": {
+          "type": "text",
+          "value": "notes.txt now contains the approved line"
+        },
+        "delivery": "none",
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/node-output-answer-type",
+      "target": "Receipt",
+      "expect": "invalid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "expected_path": "/answer/type",
+      "expected_keyword": "answer-type",
+      "repair": {
+        "set": "/answer",
+        "value": {
+          "type": "text",
+          "value": "notes.txt now contains the approved line"
+        }
+      },
+      "why": "Defect: an output that accepts text publishes a Boolean. The output row's answer is its accepts value, so a Boolean here would publish a type the graph's own value port does not carry and the destination port would refuse it. Repairing the answer to the accepted text type restores the row.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "out",
+        "attempt_id": null,
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": null,
+        "slot_id": null,
+        "binding_generation": null,
+        "checkpoint_ref": null,
+        "status": "done",
+        "answer": {
+          "type": "boolean",
+          "value": true
+        },
+        "delivery": "delivered",
+        "evidence": []
+      },
+      "run": "valid/run-output-published"
+    },
+    {
+      "case": "valid/node-slot-open-done",
+      "target": "Receipt",
+      "expect": "valid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "why": "The slot-open attach row: dispatched at the borrow, so it names its attempt beside the borrowed slot and the pinned generation, and its done answer is the slot_id it established - the value the ask, snap and edit slot ports consume.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "desk",
+        "attempt_id": "att_0100",
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": null,
+        "slot_id": "slot_desk_a",
+        "binding_generation": "2",
+        "checkpoint_ref": null,
+        "status": "done",
+        "answer": {
+          "type": "slot_id",
+          "value": "slot_desk_a"
+        },
+        "delivery": "delivered",
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/node-slot-open-other-slot",
+      "target": "Receipt",
+      "expect": "invalid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "expected_path": "/answer/value",
+      "expected_keyword": "slot-answer",
+      "repair": {
+        "set": "/answer/value",
+        "value": "slot_desk_a"
+      },
+      "why": "Defect: the slot-open receipt borrows slot_desk_a and returns slot_desk_b as its answer. Q14 makes the row's done answer the borrowed slot_id, and that value is what the ask, checkpoint and edit slot ports consume; an answer naming another slot would hand the next activation a binding this borrow never established, and the protected sender would recheck the wrong slot. Both values are well shaped, so only the row refuses the pair. Repairing the answer restores valid/node-slot-open-done.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "desk",
+        "attempt_id": "att_0100",
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": null,
+        "slot_id": "slot_desk_a",
+        "binding_generation": "2",
+        "checkpoint_ref": null,
+        "status": "done",
+        "answer": {
+          "type": "slot_id",
+          "value": "slot_desk_b"
+        },
+        "delivery": "delivered",
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/node-slot-open-answer-type",
+      "target": "Receipt",
+      "expect": "invalid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "expected_path": "/answer/type",
+      "expected_keyword": "answer-type",
+      "repair": {
+        "set": "/answer",
+        "value": {
+          "type": "slot_id",
+          "value": "slot_desk_a"
+        }
+      },
+      "why": "Defect: the attach row answers text. Its done answer is the slot_id, and every consumer of desk.slot expects a slot_id value port, so a text answer would be refused by the graph's own typing. Repairing it restores the row, which also shows the answer and the record's slot_id field are two statements of one borrow.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "desk",
+        "attempt_id": "att_0100",
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": null,
+        "slot_id": "slot_desk_a",
+        "binding_generation": "2",
+        "checkpoint_ref": null,
+        "status": "done",
+        "answer": {
+          "type": "text",
+          "value": "notes.txt now contains the approved line"
+        },
+        "delivery": "delivered",
+        "evidence": []
+      }
+    },
+    {
+      "case": "valid/node-agent-done",
+      "target": "Receipt",
+      "expect": "valid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "why": "The agent row: dispatched at the harness invocation, so the attempt is persisted before the harness runs and kept after it; its done answer is the text the agent returned, under the Tools grant its workspace needed.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "plan",
+        "attempt_id": "att_0100",
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": "grant_7f21",
+        "slot_id": null,
+        "binding_generation": null,
+        "checkpoint_ref": null,
+        "status": "done",
+        "answer": {
+          "type": "text",
+          "value": "notes.txt now contains the approved line"
+        },
+        "delivery": "delivered",
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/node-agent-without-attempt",
+      "target": "Receipt",
+      "expect": "invalid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "expected_path": "/attempt_id",
+      "expected_keyword": "dispatch-attempt",
+      "repair": {
+        "set": "/attempt_id",
+        "value": "att_0100"
+      },
+      "why": "Defect: a completed agent activation names no attempt, although it names the Tools grant its workspace was opened under. Q14 dispatches the agent at the harness invocation, so the attempt exists before the harness scope is opened and a done receipt must name it; without it the harness scope cannot be reconciled and a lost reply could not be told from an unstarted agent. The defect is stated twice - the schema's effect-reference guard and the per-node rule both refuse the pair - and the case names the per-node diagnostic, which is the one that survives if the grant is dropped. Repairing the attempt restores valid/node-agent-done exactly: same grant, same answer, same delivery.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "plan",
+        "attempt_id": null,
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": "grant_7f21",
+        "slot_id": null,
+        "binding_generation": null,
+        "checkpoint_ref": null,
+        "status": "done",
+        "answer": {
+          "type": "text",
+          "value": "notes.txt now contains the approved line"
+        },
+        "delivery": "delivered",
+        "evidence": []
+      }
+    },
+    {
+      "case": "valid/node-script-done-witnessed-false",
+      "target": "Receipt",
+      "expect": "valid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "why": "The script row with a witnessed false: dispatched at the pinned asset execution, done, and its answer is the Boolean it produced - including false, which is a result and not a failure. A script that observed a failing test therefore completes; only the executor refusing is a failed receipt.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "build",
+        "attempt_id": "att_0101",
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": "grant_7f21",
+        "slot_id": null,
+        "binding_generation": null,
+        "checkpoint_ref": null,
+        "status": "done",
+        "answer": {
+          "type": "boolean",
+          "value": false
+        },
+        "delivery": "delivered",
+        "evidence": [
+          {
+            "kind": "executor",
+            "sha256": "8b426b6591294845cd8c9c04b31f19debcd3a5f9164d453012e48ab49ef45c55",
+            "bytes_base64": "eyJleGl0X2NvZGUiOjAsInBhc3NlZCI6ZmFsc2UsImFzc2V0IjoiYnVpbGQuc2gifQ=="
+          }
+        ]
+      }
+    },
+    {
+      "case": "invalid/node-script-answer-type",
+      "target": "Receipt",
+      "expect": "invalid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "expected_path": "/answer/type",
+      "expected_keyword": "answer-type",
+      "repair": {
+        "set": "/answer",
+        "value": {
+          "type": "boolean",
+          "value": false
+        }
+      },
+      "why": "Defect: the script row answers text. A script's done answer is its Boolean pass/fail, and the condition that consumes build.passed has a Boolean value port; a text answer would be refused by the graph's typing and the witnessed false would be lost. Repairing the answer restores the row.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "build",
+        "attempt_id": "att_0101",
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": "grant_7f21",
+        "slot_id": null,
+        "binding_generation": null,
+        "checkpoint_ref": null,
+        "status": "done",
+        "answer": {
+          "type": "text",
+          "value": "notes.txt now contains the approved line"
+        },
+        "delivery": "delivered",
+        "evidence": [
+          {
+            "kind": "executor",
+            "sha256": "8b426b6591294845cd8c9c04b31f19debcd3a5f9164d453012e48ab49ef45c55",
+            "bytes_base64": "eyJleGl0X2NvZGUiOjAsInBhc3NlZCI6ZmFsc2UsImFzc2V0IjoiYnVpbGQuc2gifQ=="
+          }
+        ]
+      }
+    },
+    {
+      "case": "valid/node-observe-done",
+      "target": "Receipt",
+      "expect": "valid",
+      "graph": "valid/observe-status-strip",
+      "why": "The read-only observe row: dispatched at the protected read, so it names its attempt and the slot it read through, and its done answer is the text it observed. It changes no guest byte, and Q14 still counts it as dispatched because it passes the protected sender - which is exactly why a receipt for it cannot be read as a pure activation.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "look",
+        "attempt_id": "att_0102",
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": null,
+        "slot_id": "slot_desk_a",
+        "binding_generation": "2",
+        "checkpoint_ref": null,
+        "status": "done",
+        "answer": {
+          "type": "text",
+          "value": "status strip: ready"
+        },
+        "delivery": "delivered",
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/node-observe-without-attempt",
+      "target": "Receipt",
+      "expect": "invalid",
+      "graph": "valid/observe-status-strip",
+      "expected_path": "/attempt_id",
+      "expected_keyword": "dispatch-attempt",
+      "repair": {
+        "set": "/attempt_id",
+        "value": "att_0102"
+      },
+      "why": "Defect: a completed observe names no attempt. The row is dispatched at the protected read, and the protected read rechecks the slot, the assignee, the generation, the desk, the live lease and a fresh bound frame for one attempt; a receipt that drops the identity leaves the read unreconcilable. The schema's effect-reference guard also fires on the borrowed slot, so the fixture names the per-node rule by keyword to show the record fails for both reasons. Repairing the attempt restores the row.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "look",
+        "attempt_id": null,
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": null,
+        "slot_id": "slot_desk_a",
+        "binding_generation": "2",
+        "checkpoint_ref": null,
+        "status": "done",
+        "answer": {
+          "type": "text",
+          "value": "status strip: ready"
+        },
+        "delivery": "delivered",
+        "evidence": []
+      }
+    },
+    {
+      "case": "valid/node-approval-done",
+      "target": "Receipt",
+      "expect": "valid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "why": "The approval row: local, and the only node kind that enters receipt status approval while it waits. A completed approval - an accepted approve or deny - is done with a null answer and delivery none: it selects a control edge, and the decision itself is the run's recorded Approval, not an answer.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "ask",
+        "attempt_id": null,
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": null,
+        "slot_id": null,
+        "binding_generation": null,
+        "checkpoint_ref": null,
+        "status": "done",
+        "answer": null,
+        "delivery": "none",
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/node-approval-answer",
+      "target": "Receipt",
+      "expect": "invalid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "expected_path": "/answer",
+      "expected_keyword": "answer-unexpected",
+      "repair": {
+        "set": "/answer",
+        "value": null
+      },
+      "why": "Defect: the approval row carries a typed answer. The decision travels as an Approval record and a control edge, so an answer here would advertise a data delivery the table does not name for this node. Repairing it to null restores the row.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "ask",
+        "attempt_id": null,
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": null,
+        "slot_id": null,
+        "binding_generation": null,
+        "checkpoint_ref": null,
+        "status": "done",
+        "answer": {
+          "type": "boolean",
+          "value": true
+        },
+        "delivery": "none",
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/node-agent-approval-status",
+      "target": "Receipt",
+      "expect": "invalid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "expected_path": "/status",
+      "expected_keyword": "approval-status",
+      "repair": {
+        "set": "/status",
+        "value": "waiting"
+      },
+      "why": "Defect: an agent activation reports receipt status approval. Only the approval node enters that status: an agent waits on status running, and a record that paused the harness under the approval literal would tell the run journal an operator decision gate exists where the pinned graph has none. Repairing the status to waiting restores a coherent pre-dispatch record for a dispatched node.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "plan",
+        "attempt_id": null,
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": null,
+        "slot_id": null,
+        "binding_generation": null,
+        "checkpoint_ref": null,
+        "status": "approval",
+        "answer": null,
+        "delivery": "none",
+        "evidence": []
+      }
+    },
+    {
+      "case": "valid/node-checkpoint-done",
+      "target": "Receipt",
+      "expect": "valid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "why": "The checkpoint row: dispatched at the checkpoint request, so the attempt is named; the done answer is the checkpoint_ref it reserved, equal to the record's own checkpoint_ref, and the receipt retains the qualified checkpoint evidence the table requires before the data port is emitted. The production receipt format is AUSENTE, so the fixture carries the evidence kind and makes no claim about its bytes.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "snap",
+        "attempt_id": "att_0103",
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": null,
+        "slot_id": "slot_desk_a",
+        "binding_generation": "2",
+        "checkpoint_ref": "ckpt_0a1b",
+        "status": "done",
+        "answer": {
+          "type": "checkpoint_ref",
+          "value": "ckpt_0a1b"
+        },
+        "delivery": "delivered",
+        "evidence": [
+          {
+            "kind": "checkpoint",
+            "sha256": "5bab3123d4d92ba4f7afd3116b72f11c24b3fc92fef3c10200ce4f707a4dd2df",
+            "bytes_base64": "eyJyZXNlcnZhdGlvbiI6ImNrcHRfMGExYiIsInZlcmlmaWVkIjp0cnVlfQ=="
+          }
+        ]
+      }
+    },
+    {
+      "case": "invalid/node-checkpoint-answer-type",
+      "target": "Receipt",
+      "expect": "invalid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "expected_path": "/answer/type",
+      "expected_keyword": "answer-type",
+      "repair": {
+        "set": "/answer",
+        "value": {
+          "type": "checkpoint_ref",
+          "value": "ckpt_0a1b"
+        }
+      },
+      "why": "Defect: a completed checkpoint answers text. Its done answer is the checkpoint_ref the edit consumes, and edit.checkpoint is a checkpoint_ref port, so a text answer could not feed it. The value is the right checkpoint - only the type is out of step - so the answer type is the single defect. Repairing the type to checkpoint_ref restores valid/node-checkpoint-done.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "snap",
+        "attempt_id": "att_0103",
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": null,
+        "slot_id": "slot_desk_a",
+        "binding_generation": "2",
+        "checkpoint_ref": "ckpt_0a1b",
+        "status": "done",
+        "answer": {
+          "type": "text",
+          "value": "ckpt_0a1b"
+        },
+        "delivery": "delivered",
+        "evidence": [
+          {
+            "kind": "checkpoint",
+            "sha256": "5bab3123d4d92ba4f7afd3116b72f11c24b3fc92fef3c10200ce4f707a4dd2df",
+            "bytes_base64": "eyJyZXNlcnZhdGlvbiI6ImNrcHRfMGExYiIsInZlcmlmaWVkIjp0cnVlfQ=="
+          }
+        ]
+      }
+    },
+    {
+      "case": "invalid/node-checkpoint-without-receipt",
+      "target": "Receipt",
+      "expect": "invalid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "expected_path": "/evidence",
+      "expected_keyword": "checkpoint-evidence",
+      "repair": {
+        "set": "/evidence",
+        "value": [
+          {
+            "kind": "checkpoint",
+            "sha256": "5bab3123d4d92ba4f7afd3116b72f11c24b3fc92fef3c10200ce4f707a4dd2df",
+            "bytes_base64": "eyJyZXNlcnZhdGlvbiI6ImNrcHRfMGExYiIsInZlcmlmaWVkIjp0cnVlfQ=="
+          }
+        ]
+      },
+      "why": "Defect: a done checkpoint retains no checkpoint evidence. Q2 requires the matching checkpoint to persist a qualified direct-QEMU receipt bound to the reservation before it emits done or its data port; without it the edit would consume a checkpoint nobody can verify. Repairing the evidence restores valid/node-checkpoint-done.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "snap",
+        "attempt_id": "att_0103",
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": null,
+        "slot_id": "slot_desk_a",
+        "binding_generation": "2",
+        "checkpoint_ref": "ckpt_0a1b",
+        "status": "done",
+        "answer": {
+          "type": "checkpoint_ref",
+          "value": "ckpt_0a1b"
+        },
+        "delivery": "delivered",
+        "evidence": []
+      }
+    },
+    {
+      "case": "valid/node-verified-edit-witness-withheld",
+      "target": "Receipt",
+      "expect": "valid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "why": "The verified_edit row with its witness withheld: the dispatch happened - the original attempt, the borrowed slot, the pinned generation, the grant and the checkpoint are all still named - and no effect evidence was retained, so the answer is never verified and the record is reconciliation_required/withheld rather than a done receipt carrying a typed answer. This is the record the acceptance gate names - withhold the witness and the receipt must stay withheld - and it is the inconclusive state, distinct from valid/node-verified-edit-answer-fenced-by-stop where a verified answer was permanently fenced by stop.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "edit",
+        "attempt_id": "att_0004",
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": "grant_7f21",
+        "slot_id": "slot_desk_a",
+        "binding_generation": "2",
+        "checkpoint_ref": "ckpt_0a1b",
+        "status": "reconciliation_required",
+        "answer": null,
+        "delivery": "withheld",
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/node-verified-edit-witness-delivered",
+      "target": "Receipt",
+      "expect": "invalid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "expected_path": "/evidence",
+      "expected_keyword": "witness-missing",
+      "repair": {
+        "set": "/evidence",
+        "value": [
+          {
+            "kind": "effect",
+            "sha256": "1f2099420bdcd28efd60c4d4ed31c27062e7b136d406e986f91ba4efd9aee033",
+            "bytes_base64": "eyJleGl0X2NvZGUiOjAsImVkaXQiOiJub3Rlcy50eHQiLCJ3aXRuZXNzIjoic2NyZWVuc2hvdCJ9"
+          }
+        ]
+      },
+      "why": "Defect: a done verified edit carries a typed answer and reports it delivered while retaining no effect evidence. The witness is what makes the edit an effect rather than a claim: with no evidence the answer is unverified, so the record is the inconclusive reconciliation_required/withheld state and may report neither done nor a delivery. The instance is valid/node-verified-edit-witness-withheld with the status and delivery flipped, so the pair isolates the rule. Repairing the evidence restores it.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "edit",
+        "attempt_id": "att_0004",
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": "grant_7f21",
+        "slot_id": "slot_desk_a",
+        "binding_generation": "2",
+        "checkpoint_ref": "ckpt_0a1b",
+        "status": "done",
+        "answer": {
+          "type": "text",
+          "value": "notes.txt now contains the approved line"
+        },
+        "delivery": "delivered",
+        "evidence": []
+      }
+    },
+    {
+      "case": "valid/reply-slot-stop-retired",
+      "target": "Reply",
+      "expect": "valid",
+      "expected_op": "slot_stop",
+      "expected_request_id": "req_01j9f6ad",
+      "why": "A successful stop of a verified retirement: the record reads retired with its charge released, and the reply retains the signed release evidence REL3 requires. The operation-bound check judges slot_stop on this outcome rather than on the record's shape, because a custody-hold record is a perfectly valid Slot that must not be handed back as a success.",
+      "instance": {
+        "schema": "viewpoint.sdk.slice1.reply/v1",
+        "op": "slot_stop",
+        "request_id": "req_01j9f6ad",
+        "ok": true,
+        "result": {
+          "slot_id": "slot-0007",
+          "kind": "vm",
+          "creator_agent_id": "agent-harness-01",
+          "assignee_agent_id": "agent-harness-02",
+          "profile_id": "perfil2-qemu",
+          "resource_ref": "capsule-qemu-014",
+          "desk_id": "desk-qemu-014",
+          "grant_ref": "grant-tools-0f3c",
+          "binding_generation": "2",
+          "state": "retired",
+          "charge": "released",
+          "focus": "unavailable"
+        },
+        "error": null,
+        "evidence": [
+          {
+            "kind": "release",
+            "sha256": "a26f435e18131045a246af30dee72ec04cc619ac937b983b4178ab0487a1e0d6",
+            "bytes_base64": "eyJyZWwzIjoic2lnbmVkIHJlbGVhc2UgcmVjZWlwdCIsInNsb3RfaWQiOiJzbG90LTAwMDciLCJ2ZXJpZmllZCI6dHJ1ZX0="
+          }
+        ]
+      }
+    },
+    {
+      "case": "valid/reply-slot-stop-custody-unproved",
+      "target": "Reply",
+      "expect": "valid",
+      "expected_op": "slot_stop",
+      "expected_request_id": "req_01j9f6ae",
+      "why": "The other half of the pair: the same stop where custody verification failed is the typed CUSTODY_UNPROVED refusal - null result, null retry hint, null next command - and the charge stays retained on the hold record the slot list still exposes. A refusal is the only correct answer here; a success would report the release that never happened.",
+      "instance": {
+        "schema": "viewpoint.sdk.slice1.reply/v1",
+        "op": "slot_stop",
+        "request_id": "req_01j9f6ae",
+        "ok": false,
+        "result": null,
+        "error": {
+          "code": "CUSTODY_UNPROVED",
+          "reason": "custody verification failed; the charge stays retained",
+          "retry_after": null,
+          "next_command": null
+        },
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/reply-slot-stop-accepts-custody-hold",
+      "target": "Reply",
+      "expect": "invalid",
+      "expected_op": "slot_stop",
+      "expected_request_id": "req_01j9f6af",
+      "expected_path": "/result/state",
+      "expected_keyword": "x-slot-stop-outcome",
+      "repair": [
+        {
+          "set": "/ok",
+          "value": false
+        },
+        {
+          "set": "/result",
+          "value": null
+        },
+        {
+          "set": "/error",
+          "value": {
+            "code": "CUSTODY_UNPROVED",
+            "reason": "custody verification failed; the charge stays retained",
+            "retry_after": null,
+            "next_command": null
+          }
+        }
+      ],
+      "why": "Defect, and the counterexample the fifth review measured: slot_stop succeeds with the custody_hold record as its result. That record is valid as a stored Slot and as a slot_list item, which is exactly why the operation binding needs an outcome check: reporting it as the result of a stop tells the operator the slot was released while the custody hold and its retained charge are still there. Repairing the reply to the typed CUSTODY_UNPROVED refusal - null result, error carrying the code - restores valid/reply-slot-stop-custody-unproved and leaves the hold record untouched.",
+      "instance": {
+        "schema": "viewpoint.sdk.slice1.reply/v1",
+        "op": "slot_stop",
+        "request_id": "req_01j9f6af",
+        "ok": true,
+        "result": {
+          "slot_id": "slot-0011",
+          "kind": "vm",
+          "creator_agent_id": "agent-script-07",
+          "assignee_agent_id": null,
+          "profile_id": "nuevo-perfil",
+          "resource_ref": "capsule-qemu-014",
+          "desk_id": "desk-qemu-014",
+          "grant_ref": "grant-tools-1a44",
+          "binding_generation": "2",
+          "state": "custody_hold",
+          "charge": "retained",
+          "focus": "unavailable"
+        },
+        "error": null,
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/reply-slot-stop-without-release",
+      "target": "Reply",
+      "expect": "invalid",
+      "expected_op": "slot_stop",
+      "expected_request_id": "req_01j9f6b1",
+      "expected_path": "/evidence",
+      "expected_keyword": "x-slot-stop-outcome",
+      "repair": {
+        "set": "/evidence",
+        "value": [
+          {
+            "kind": "release",
+            "sha256": "a26f435e18131045a246af30dee72ec04cc619ac937b983b4178ab0487a1e0d6",
+            "bytes_base64": "eyJyZWwzIjoic2lnbmVkIHJlbGVhc2UgcmVjZWlwdCIsInNsb3RfaWQiOiJzbG90LTAwMDciLCJ2ZXJpZmllZCI6dHJ1ZX0="
+          }
+        ]
+      },
+      "why": "Defect: a successful retirement retains no release evidence. Terminal release stays subject to custody verification and to the signed release receipt REL3 names, so a stop that reports released without the receipt proves neither. Repairing the evidence restores valid/reply-slot-stop-retired.",
+      "instance": {
+        "schema": "viewpoint.sdk.slice1.reply/v1",
+        "op": "slot_stop",
+        "request_id": "req_01j9f6b1",
+        "ok": true,
+        "result": {
+          "slot_id": "slot-0007",
+          "kind": "vm",
+          "creator_agent_id": "agent-harness-01",
+          "assignee_agent_id": "agent-harness-02",
+          "profile_id": "perfil2-qemu",
+          "resource_ref": "capsule-qemu-014",
+          "desk_id": "desk-qemu-014",
+          "grant_ref": "grant-tools-0f3c",
+          "binding_generation": "2",
+          "state": "retired",
+          "charge": "released",
+          "focus": "unavailable"
+        },
+        "error": null,
+        "evidence": []
+      }
+    },
+    {
+      "case": "valid/reply-slot-list-custody-hold-retained",
+      "target": "Reply",
+      "expect": "valid",
+      "expected_op": "slot_list",
+      "expected_request_id": null,
+      "why": "The third half of the blocker: slot_list still exposes the custody_hold record with its retained charge. The hold is not hidden by the refusal - the operator has to see the record, its resource, its grant and its charge to know what is still owed, and a stop that failed custody leaves exactly this item in the list.",
+      "instance": {
+        "schema": "viewpoint.sdk.slice1.reply/v1",
+        "op": "slot_list",
+        "request_id": null,
+        "ok": true,
+        "result": {
+          "items": [
+            {
+              "slot_id": "slot-0011",
+              "kind": "vm",
+              "creator_agent_id": "agent-script-07",
+              "assignee_agent_id": null,
+              "profile_id": "nuevo-perfil",
+              "resource_ref": "capsule-qemu-014",
+              "desk_id": "desk-qemu-014",
+              "grant_ref": "grant-tools-1a44",
+              "binding_generation": "2",
+              "state": "custody_hold",
+              "charge": "retained",
+              "focus": "unavailable"
+            }
+          ],
+          "next_cursor": null
+        },
+        "error": null,
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/withheld-without-attempt",
+      "target": "Receipt",
+      "expect": "invalid",
+      "expected_path": "/attempt_id",
+      "expected_keyword": "type",
+      "repair": {
+        "set": "/attempt_id",
+        "value": "att_0004"
+      },
+      "why": "Defect: the verified-edit receipt reports a verified answer withheld while naming no attempt. Q14 admits reconciliation_required and withheld only for dispatched operations, and `dispatched` means the original non-null attempt thereafter whatever the later status - so a receipt that keeps the borrowed slot, the pinned generation, the grant and the checkpoint but drops the attempt has nothing that could have withheld and no identity to reconcile against. The record keeps its effect witness, so the witness rule is satisfied and the only defect is the identity; repairing the attempt restores a valid done/withheld edit.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "edit",
+        "attempt_id": null,
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": "grant_7f21",
+        "slot_id": "slot_desk_a",
+        "binding_generation": "2",
+        "checkpoint_ref": "ckpt_0a1b",
+        "status": "done",
+        "answer": {
+          "type": "text",
+          "value": "notes.txt now contains the approved line"
+        },
+        "delivery": "withheld",
+        "evidence": [
+          {
+            "kind": "effect",
+            "sha256": "1f2099420bdcd28efd60c4d4ed31c27062e7b136d406e986f91ba4efd9aee033",
+            "bytes_base64": "eyJleGl0X2NvZGUiOjAsImVkaXQiOiJub3Rlcy50eHQiLCJ3aXRuZXNzIjoic2NyZWVuc2hvdCJ9"
+          }
+        ]
+      },
+      "graph": "valid/build-test-approve-verified-edit"
+    },
+    {
+      "case": "invalid/stopped-withheld-without-answer",
+      "target": "Receipt",
+      "expect": "invalid",
+      "expected_path": "/answer",
+      "expected_keyword": "type",
+      "repair": {
+        "set": "/answer",
+        "value": {
+          "type": "text",
+          "value": "notes.txt now contains the approved line"
+        }
+      },
+      "why": "Defect: a stopped receipt withholds a delivery and carries no answer. A stop suppresses exactly one thing - a verified answer it permanently fenced - so `withheld` after stop presupposes the answer that was fenced; with answer null the record reports suppressing nothing, which is what `none` states for a stop that precedes completion. Repairing the answer restores a reconciled post-dispatch stop that keeps its attempt and the value stop fenced.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "edit",
+        "attempt_id": "att_0004",
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": "grant_7f21",
+        "slot_id": "slot_desk_a",
+        "binding_generation": "2",
+        "checkpoint_ref": "ckpt_0a1b",
+        "status": "stopped",
+        "answer": null,
+        "delivery": "withheld",
+        "evidence": [
+          {
+            "kind": "effect",
+            "sha256": "1f2099420bdcd28efd60c4d4ed31c27062e7b136d406e986f91ba4efd9aee033",
+            "bytes_base64": "eyJleGl0X2NvZGUiOjAsImVkaXQiOiJub3Rlcy50eHQiLCJ3aXRuZXNzIjoic2NyZWVuc2hvdCJ9"
+          }
+        ]
+      }
+    },
+    {
+      "case": "invalid/running-withheld",
+      "target": "Receipt",
+      "expect": "invalid",
+      "expected_path": "/status",
+      "expected_keyword": "enum",
+      "repair": {
+        "set": "/delivery",
+        "value": "none"
+      },
+      "why": "Defect: a running agent activation reports its answer withheld. Q14's legal pairs give `none` to waiting, running, approval, failed and skipped, and admit withheld only for a typed done whose remainder stop fenced, a reconciled post-dispatch stopped receipt whose verified answer stop suppressed, and reconciliation_required, where an inconclusive dispatch persists it. A running receipt that withheld would claim a suppression that has not happened, and a failed one would hide a definitive failure behind an unresolved state. The record borrows nothing but its grant and keeps its attempt, so the delivery is the single defect; repairing it to none restores the running record the agent produces at its harness invocation.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "plan",
+        "attempt_id": "att_0100",
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": "grant_7f21",
+        "slot_id": null,
+        "binding_generation": null,
+        "checkpoint_ref": null,
+        "status": "running",
+        "answer": null,
+        "delivery": "withheld",
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/commit-pending-without-destination",
+      "target": "Commit",
+      "expect": "invalid",
+      "expected_path": "/deliveries",
+      "expected_keyword": "minItems",
+      "repair": {
+        "set": "/deliveries",
+        "value": [
+          {
+            "source_port": "edit.answer",
+            "destination_port": "out.value",
+            "destination_step_key": "9a3c1f0d2b7e4a6c8d0f1e2a3b4c5d6e7f809102132435465768798a9b0c1d2e"
+          }
+        ]
+      },
+      "why": "Defect: the receipt reports its answer pending while the commit lists no destination. `pending` means acknowledgements are outstanding, so a pending projection names at least one: with an empty list the record advertises a delivery it cannot identify, and a recovery that reads it finds nothing to finish while the receipt still reads unresolved - which is the mirror of the delivered projection that keeps an outstanding destination. `withheld` is deliberately outside both guards, because stop may suppress one destination or several. Repairing the destination restores valid/commit-pending-destination. Judged against the pinned graph the receipt names and against the run it is a projection of, so the control edge, the destination and the publication are checked as the activation's own.",
+      "instance": {
+        "version": "v1",
+        "receipt": {
+          "run_id": "run_01j9f4k2",
+          "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+          "node_id": "edit",
+          "attempt_id": "att_0004",
+          "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+          "agent_id": "agent_editor",
+          "profile_id": "perfil2-qemu",
+          "grant_ref": "grant_7f21",
+          "slot_id": "slot_desk_a",
+          "binding_generation": "2",
+          "checkpoint_ref": "ckpt_0a1b",
+          "status": "done",
+          "answer": {
+            "type": "text",
+            "value": "notes.txt now contains the approved line"
+          },
+          "delivery": "pending",
+          "evidence": [
+            {
+              "kind": "effect",
+              "sha256": "1f2099420bdcd28efd60c4d4ed31c27062e7b136d406e986f91ba4efd9aee033",
+              "bytes_base64": "eyJleGl0X2NvZGUiOjAsImVkaXQiOiJub3Rlcy50eHQiLCJ3aXRuZXNzIjoic2NyZWVuc2hvdCJ9"
+            }
+          ]
+        },
+        "control_edges": [
+          {
+            "from": "edit.done",
+            "to": "out.start"
+          }
+        ],
+        "deliveries": []
+      },
+      "graph": "valid/build-test-approve-verified-edit",
+      "run": "valid/approval-pending"
+    },
+    {
+      "case": "valid/node-output-pending",
+      "target": "Receipt",
+      "expect": "valid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "run": "valid/approval-pending",
+      "why": "The output row before its publication lands: the record is committed with its destination outstanding, so delivery is pending and Run.outputs carries no entry yet. Insertion and acknowledgement are one act in the journal, so a pending projection whose entry is already there would describe an insertion that acknowledged itself. The node is local and keeps attempt_id null.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "out",
+        "attempt_id": null,
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": null,
+        "slot_id": null,
+        "binding_generation": null,
+        "checkpoint_ref": null,
+        "status": "done",
+        "answer": {
+          "type": "text",
+          "value": "notes.txt now contains the approved line"
+        },
+        "delivery": "pending",
+        "evidence": []
+      }
+    },
+    {
+      "case": "valid/node-output-withheld",
+      "target": "Receipt",
+      "expect": "valid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "run": "valid/approval-pending",
+      "why": "The output row after stop fenced its publication: the typed value was accepted and is the answer, the publication never landed, and no entry may exist. This is the one local row the contract lets withhold - its stop column is `Fence publication` - and the record keeps attempt_id null because the output activation dispatches nothing. The schema's dispatched-only guard is narrowed to the two statuses where withholding means a suppressed dispatched answer (stopped, reconciliation_required), so the local pair is admitted here.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "out",
+        "attempt_id": null,
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": null,
+        "slot_id": null,
+        "binding_generation": null,
+        "checkpoint_ref": null,
+        "status": "done",
+        "answer": {
+          "type": "text",
+          "value": "notes.txt now contains the approved line"
+        },
+        "delivery": "withheld",
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/node-output-pending-published",
+      "target": "Receipt",
+      "expect": "invalid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "run": "valid/run-output-published",
+      "expected_path": "/answer",
+      "expected_keyword": "publication-inserted",
+      "repair": {
+        "set": "/delivery",
+        "value": "delivered"
+      },
+      "why": "Defect: the output reports its publication pending while Run.outputs[out] already holds the entry. Insertion and acknowledgement are atomic in the journal, so an entry that is present is the acknowledged insertion: a pending projection beside it asks recovery to finish a destination that is already finished. Repairing the delivery to delivered restores the row, which is the record valid/node-output-published states.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "out",
+        "attempt_id": null,
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": null,
+        "slot_id": null,
+        "binding_generation": null,
+        "checkpoint_ref": null,
+        "status": "done",
+        "answer": {
+          "type": "text",
+          "value": "notes.txt now contains the approved line"
+        },
+        "delivery": "pending",
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/node-output-done-unjoined",
+      "target": "Receipt",
+      "expect": "invalid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "expected_path": "/delivery",
+      "expected_keyword": "publication-owed",
+      "repair": [
+        {
+          "set": "/delivery",
+          "value": "pending"
+        },
+        {
+          "case": "run",
+          "value": "valid/approval-pending"
+        }
+      ],
+      "why": "Defect: a done output node reports `none`, meaning no eligible destination, while the only destination it has - its own publication - is still owed, and the fixture names no run at all. The row states the obligation and the join only states which entry would satisfy it, so publication-owed is decided from the output row: an earlier revision read it inside the optional run join, and the same instance without a join passed every check. Repairing the delivery to pending, with the run the pending record belongs to, restores it.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "out",
+        "attempt_id": null,
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": null,
+        "slot_id": null,
+        "binding_generation": null,
+        "checkpoint_ref": null,
+        "status": "done",
+        "answer": {
+          "type": "text",
+          "value": "notes.txt now contains the approved line"
+        },
+        "delivery": "none",
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/commit-unresolved-destination",
+      "target": "Commit",
+      "expect": "invalid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "run": "valid/reconciliation-required",
+      "expected_path": "/deliveries",
+      "expected_keyword": "maxItems",
+      "repair": {
+        "set": "/deliveries",
+        "value": []
+      },
+      "why": "Defect: the commit of an unresolved attempt records an outstanding data destination. The answer is not verified yet - a later authoritative resolution may reverse it - so the commit exposes neither a control edge nor a destination: `withheld` is the suppressed answer, not an outstanding acknowledgement. The record is otherwise the shape Q2 names, and the run it belongs to is the one whose unresolved receipt set the flag. Repairing the delivery list restores it.",
+      "instance": {
+        "version": "v1",
+        "receipt": {
+          "run_id": "run_01j9f5za",
+          "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+          "node_id": "edit",
+          "attempt_id": "att_0004",
+          "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+          "agent_id": "agent_editor",
+          "profile_id": "perfil2-qemu",
+          "grant_ref": "grant_7f21",
+          "slot_id": "slot_desk_a",
+          "binding_generation": "2",
+          "checkpoint_ref": "ckpt_0a1b",
+          "status": "reconciliation_required",
+          "answer": null,
+          "delivery": "withheld",
+          "evidence": []
+        },
+        "control_edges": [],
+        "deliveries": [
+          {
+            "source_port": "edit.answer",
+            "destination_port": "out.value",
+            "destination_step_key": "9a3c1f0d2b7e4a6c8d0f1e2a3b4c5d6e7f809102132435465768798a9b0c1d2e"
+          }
+        ]
+      }
+    },
+    {
+      "case": "invalid/commit-unwitnessed-destination",
+      "target": "Commit",
+      "expect": "invalid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "run": "valid/approval-pending",
+      "expected_path": "/control_edges",
+      "expected_keyword": "unwitnessed-successor",
+      "repair": {
+        "set": "/receipt/evidence",
+        "value": [
+          {
+            "kind": "effect",
+            "sha256": "1f2099420bdcd28efd60c4d4ed31c27062e7b136d406e986f91ba4efd9aee033",
+            "bytes_base64": "eyJleGl0X2NvZGUiOjAsImVkaXQiOiJub3Rlcy50eHQiLCJ3aXRuZXNzIjoic2NyZWVuc2hvdCJ9"
+          }
+        ]
+      },
+      "why": "Defect: the verified edit commits its data destination while its effect evidence is absent. This is the data half of the witness rule the control-edge negative states: removing the evidence and the edges from a stored commit and keeping the outstanding destination left every check passing, because the guard read `control_edges` only. Both members read the same answer, so both are refused. Repairing the evidence restores a witnessed done edit that hands the destination on.",
+      "instance": {
+        "version": "v1",
+        "receipt": {
+          "run_id": "run_01j9f4k2",
+          "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+          "node_id": "edit",
+          "attempt_id": "att_0004",
+          "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+          "agent_id": "agent_editor",
+          "profile_id": "perfil2-qemu",
+          "grant_ref": "grant_7f21",
+          "slot_id": "slot_desk_a",
+          "binding_generation": "2",
+          "checkpoint_ref": "ckpt_0a1b",
+          "status": "done",
+          "answer": {
+            "type": "text",
+            "value": "notes.txt now contains the approved line"
+          },
+          "delivery": "withheld",
+          "evidence": []
+        },
+        "control_edges": [
+          {
+            "from": "edit.done",
+            "to": "out.start"
+          }
+        ],
+        "deliveries": [
+          {
+            "source_port": "edit.answer",
+            "destination_port": "out.value",
+            "destination_step_key": "9a3c1f0d2b7e4a6c8d0f1e2a3b4c5d6e7f809102132435465768798a9b0c1d2e"
+          }
+        ]
+      }
+    },
+    {
+      "case": "invalid/commit-incoming-pinned-edge",
+      "target": "Commit",
+      "expect": "invalid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "run": "valid/approval-pending",
+      "expected_path": "/control_edges",
+      "expected_keyword": "control-edge-source",
+      "repair": {
+        "set": "/control_edges",
+        "value": [
+          {
+            "from": "edit.done",
+            "to": "out.start"
+          }
+        ]
+      },
+      "why": "Defect: the edit's commit records snap.done -> edit.start, the edge the checkpoint activation chose to activate the edit with. A commit records the edges its own activation chose, so its incoming edge is another activation's record: accepting it lets a failed activation claim the success of its predecessor's choice. The edge is pinned and control-typed, so only the origin separates it from a real one. Repairing the edge to the one the edit chose restores it.",
+      "instance": {
+        "version": "v1",
+        "receipt": {
+          "run_id": "run_01j9f4k2",
+          "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+          "node_id": "edit",
+          "attempt_id": "att_0004",
+          "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+          "agent_id": "agent_editor",
+          "profile_id": "perfil2-qemu",
+          "grant_ref": "grant_7f21",
+          "slot_id": "slot_desk_a",
+          "binding_generation": "2",
+          "checkpoint_ref": "ckpt_0a1b",
+          "status": "done",
+          "answer": {
+            "type": "text",
+            "value": "notes.txt now contains the approved line"
+          },
+          "delivery": "pending",
+          "evidence": [
+            {
+              "kind": "effect",
+              "sha256": "1f2099420bdcd28efd60c4d4ed31c27062e7b136d406e986f91ba4efd9aee033",
+              "bytes_base64": "eyJleGl0X2NvZGUiOjAsImVkaXQiOiJub3Rlcy50eHQiLCJ3aXRuZXNzIjoic2NyZWVuc2hvdCJ9"
+            }
+          ]
+        },
+        "control_edges": [
+          {
+            "from": "snap.done",
+            "to": "edit.start"
+          }
+        ],
+        "deliveries": [
+          {
+            "source_port": "edit.answer",
+            "destination_port": "out.value",
+            "destination_step_key": "9a3c1f0d2b7e4a6c8d0f1e2a3b4c5d6e7f809102132435465768798a9b0c1d2e"
+          }
+        ]
+      }
+    },
+    {
+      "case": "invalid/commit-success-edge-from-failed-activation",
+      "target": "Commit",
+      "expect": "invalid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "run": "valid/approval-pending",
+      "expected_path": "/control_edges",
+      "expected_keyword": "control-edge-outcome",
+      "repair": [
+        {
+          "set": "/receipt/status",
+          "value": "done"
+        },
+        {
+          "set": "/receipt/answer",
+          "value": {
+            "type": "text",
+            "value": "notes.txt now contains the approved line"
+          }
+        },
+        {
+          "set": "/receipt/delivery",
+          "value": "pending"
+        },
+        {
+          "set": "/deliveries",
+          "value": [
+            {
+              "source_port": "edit.answer",
+              "destination_port": "out.value",
+              "destination_step_key": "9a3c1f0d2b7e4a6c8d0f1e2a3b4c5d6e7f809102132435465768798a9b0c1d2e"
+            }
+          ]
+        }
+      ],
+      "why": "Defect: a failed activation commits edit.done -> out.start, the success edge. Only a done receipt has an outcome at all, and a failed one exposes no successor: the edge says the activation completed while the receipt says it did not, and a successor scheduled from it would run on an answer that does not exist. The edge is pinned, control-typed and sourced by the activation, so only the outcome separates it from a real one. Repairing the receipt to done and restoring its destination restores the commit.",
+      "instance": {
+        "version": "v1",
+        "receipt": {
+          "run_id": "run_01j9f4k2",
+          "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+          "node_id": "edit",
+          "attempt_id": "att_0004",
+          "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+          "agent_id": "agent_editor",
+          "profile_id": "perfil2-qemu",
+          "grant_ref": "grant_7f21",
+          "slot_id": "slot_desk_a",
+          "binding_generation": "2",
+          "checkpoint_ref": "ckpt_0a1b",
+          "status": "failed",
+          "answer": null,
+          "delivery": "none",
+          "evidence": [
+            {
+              "kind": "effect",
+              "sha256": "1f2099420bdcd28efd60c4d4ed31c27062e7b136d406e986f91ba4efd9aee033",
+              "bytes_base64": "eyJleGl0X2NvZGUiOjAsImVkaXQiOiJub3Rlcy50eHQiLCJ3aXRuZXNzIjoic2NyZWVuc2hvdCJ9"
+            }
+          ]
+        },
+        "control_edges": [
+          {
+            "from": "edit.done",
+            "to": "out.start"
+          }
+        ],
+        "deliveries": []
+      }
+    },
+    {
+      "case": "invalid/node-stopped-withheld-script-text",
+      "target": "Receipt",
+      "expect": "invalid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "expected_path": "/answer/type",
+      "expected_keyword": "answer-type",
+      "repair": {
+        "set": "/answer",
+        "value": {
+          "type": "boolean",
+          "value": false
+        }
+      },
+      "why": "Defect: a stopped script that withholds its answer carries a text answer. A stopped receipt withholds exactly the verified answer stop suppressed, and a script's verified answer is the Boolean its pinned asset produced - so the row's type applies to the suppressed answer exactly as it does to a done one. Repairing the answer to the witnessed Boolean restores it.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "build",
+        "attempt_id": "att_0101",
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": "grant_7f21",
+        "slot_id": null,
+        "binding_generation": null,
+        "checkpoint_ref": null,
+        "status": "stopped",
+        "answer": {
+          "type": "text",
+          "value": "notes.txt now contains the approved line"
+        },
+        "delivery": "withheld",
+        "evidence": [
+          {
+            "kind": "executor",
+            "sha256": "8b426b6591294845cd8c9c04b31f19debcd3a5f9164d453012e48ab49ef45c55",
+            "bytes_base64": "eyJleGl0X2NvZGUiOjAsInBhc3NlZCI6ZmFsc2UsImFzc2V0IjoiYnVpbGQuc2gifQ=="
+          }
+        ]
+      }
+    },
+    {
+      "case": "invalid/node-script-done-without-evidence",
+      "target": "Receipt",
+      "expect": "invalid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "expected_path": "/evidence",
+      "expected_keyword": "script-evidence",
+      "repair": {
+        "set": "/evidence",
+        "value": [
+          {
+            "kind": "executor",
+            "sha256": "8b426b6591294845cd8c9c04b31f19debcd3a5f9164d453012e48ab49ef45c55",
+            "bytes_base64": "eyJleGl0X2NvZGUiOjAsInBhc3NlZCI6ZmFsc2UsImFzc2V0IjoiYnVpbGQuc2gifQ=="
+          }
+        ]
+      },
+      "why": "Defect: a done script answers with a Boolean - `including witnessed false` - and retains nothing that could have witnessed it. The row says the result is witnessed, so the executor's record is retained beside the answer; what that record must contain, and whether it qualifies the Boolean, is the service's (Q13), while that one is retained is the row's. Repairing the evidence restores valid/node-script-done-witnessed-false.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "build",
+        "attempt_id": "att_0101",
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": "grant_7f21",
+        "slot_id": null,
+        "binding_generation": null,
+        "checkpoint_ref": null,
+        "status": "done",
+        "answer": {
+          "type": "boolean",
+          "value": false
+        },
+        "delivery": "delivered",
+        "evidence": []
+      }
+    },
+    {
+      "case": "invalid/preimage-wrong-edit-node",
+      "target": "ApprovalPreimage",
+      "expect": "invalid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "expected_path": "/edit_node_id",
+      "expected_keyword": "preimage-graph",
+      "repair": [
+        {
+          "set": "/edit_node_id",
+          "value": "edit"
+        },
+        {
+          "case": "raw",
+          "value": "{\"approval_node_id\": \"ask\", \"checkpoint_ref\": \"ckpt_0a1b\", \"edit_node_id\": \"edit\", \"expected_binding_generation\": \"2\", \"fixture_ref\": \"fixture-note-editor\", \"revision_sha256\": \"df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f\", \"run_id\": \"run_01j9f4k2\", \"slot_id\": \"slot_desk_a\", \"text_sha256\": \"3a98906af9e941f077add372dfbf2e87e9cb748bf172c7ba3a94e1e29c0f2667\"}"
+        },
+        {
+          "case": "effect_sha256",
+          "value": "0f559bcd44be5339193095e02e3534e889d42f0fff17e1d4923f15adc8124086"
+        }
+      ],
+      "why": "Defect: the preimage names plan - an agent - as the edit node, with a digest recomputed so the object is self-consistent. The digest only says what the operator signed; the pinned graph says which activation that text can authorize, so edit_node_id must be the verified_edit activation and a recomputed digest cannot move it. Repairing the node and the digest restores the binding.",
+      "effect_sha256": "c552bfaf62cbe590122237f5399b6af668af502d4741a1a79beb26438447c7d4",
+      "raw": "{\"approval_node_id\": \"ask\", \"checkpoint_ref\": \"ckpt_0a1b\", \"edit_node_id\": \"plan\", \"expected_binding_generation\": \"2\", \"fixture_ref\": \"fixture-note-editor\", \"revision_sha256\": \"df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f\", \"run_id\": \"run_01j9f4k2\", \"slot_id\": \"slot_desk_a\", \"text_sha256\": \"3a98906af9e941f077add372dfbf2e87e9cb748bf172c7ba3a94e1e29c0f2667\"}",
+      "instance": {
+        "approval_node_id": "ask",
+        "checkpoint_ref": "ckpt_0a1b",
+        "edit_node_id": "plan",
+        "expected_binding_generation": "2",
+        "fixture_ref": "fixture-note-editor",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "run_id": "run_01j9f4k2",
+        "slot_id": "slot_desk_a",
+        "text_sha256": "3a98906af9e941f077add372dfbf2e87e9cb748bf172c7ba3a94e1e29c0f2667"
+      }
+    },
+    {
+      "case": "invalid/preimage-wrong-fixture",
+      "target": "ApprovalPreimage",
+      "expect": "invalid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "expected_path": "/fixture_ref",
+      "expected_keyword": "preimage-graph",
+      "repair": [
+        {
+          "set": "/fixture_ref",
+          "value": "fixture-note-editor"
+        },
+        {
+          "case": "raw",
+          "value": "{\"approval_node_id\": \"ask\", \"checkpoint_ref\": \"ckpt_0a1b\", \"edit_node_id\": \"edit\", \"expected_binding_generation\": \"2\", \"fixture_ref\": \"fixture-note-editor\", \"revision_sha256\": \"df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f\", \"run_id\": \"run_01j9f4k2\", \"slot_id\": \"slot_desk_a\", \"text_sha256\": \"3a98906af9e941f077add372dfbf2e87e9cb748bf172c7ba3a94e1e29c0f2667\"}"
+        },
+        {
+          "case": "effect_sha256",
+          "value": "0f559bcd44be5339193095e02e3534e889d42f0fff17e1d4923f15adc8124086"
+        }
+      ],
+      "why": "Defect: the preimage names another fixture than the one the pinned edit activation runs, with a digest recomputed over the substituted object. The fixture is what the approved text is applied by, so a digest that covers a fixture the graph does not run authorizes an edit at another station. Repairing the fixture and the digest restores the binding.",
+      "effect_sha256": "fd8debca68c05682852b3a8ec94f228811bb68e3d68a64f1624eaccc380e2380",
+      "raw": "{\"approval_node_id\": \"ask\", \"checkpoint_ref\": \"ckpt_0a1b\", \"edit_node_id\": \"edit\", \"expected_binding_generation\": \"2\", \"fixture_ref\": \"fixture-other-editor\", \"revision_sha256\": \"df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f\", \"run_id\": \"run_01j9f4k2\", \"slot_id\": \"slot_desk_a\", \"text_sha256\": \"3a98906af9e941f077add372dfbf2e87e9cb748bf172c7ba3a94e1e29c0f2667\"}",
+      "instance": {
+        "approval_node_id": "ask",
+        "checkpoint_ref": "ckpt_0a1b",
+        "edit_node_id": "edit",
+        "expected_binding_generation": "2",
+        "fixture_ref": "fixture-other-editor",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "run_id": "run_01j9f4k2",
+        "slot_id": "slot_desk_a",
+        "text_sha256": "3a98906af9e941f077add372dfbf2e87e9cb748bf172c7ba3a94e1e29c0f2667"
+      }
+    },
+    {
+      "case": "valid/node-verified-edit-answer-fenced-by-stop",
+      "target": "Receipt",
+      "expect": "valid",
+      "graph": "valid/build-test-approve-verified-edit",
+      "why": "The other withheld edit, and the one the inconclusive fixture is distinguished from: the answer *was* verified - the effect evidence that qualified it is retained - and stop then permanently fenced its remaining deliveries, so the receipt is done with delivery withheld. Withholding is the fence here, not a missing witness, and the difference is exactly the retained effect evidence.",
+      "instance": {
+        "run_id": "run_01j9f4k2",
+        "revision_sha256": "df709ae6e3c56fd34a0b16b73ba90b0dfd3af3a5d0cc21053c37d488a33dd37f",
+        "node_id": "edit",
+        "attempt_id": "att_0004",
+        "step_key": "b2f1e0d4b9a3c77e5c0f21a6d8e94b3a5c6d7e8f9012345678abcdef01234567",
+        "agent_id": "agent_editor",
+        "profile_id": "perfil2-qemu",
+        "grant_ref": "grant_7f21",
+        "slot_id": "slot_desk_a",
+        "binding_generation": "2",
+        "checkpoint_ref": "ckpt_0a1b",
+        "status": "done",
+        "answer": {
+          "type": "text",
+          "value": "notes.txt now contains the approved line"
+        },
+        "delivery": "withheld",
+        "evidence": [
+          {
+            "kind": "effect",
+            "sha256": "1f2099420bdcd28efd60c4d4ed31c27062e7b136d406e986f91ba4efd9aee033",
+            "bytes_base64": "eyJleGl0X2NvZGUiOjAsImVkaXQiOiJub3Rlcy50eHQiLCJ3aXRuZXNzIjoic2NyZWVuc2hvdCJ9"
+          }
+        ]
+      }
+    }
+  ]
+}

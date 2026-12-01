@@ -1,0 +1,3 @@
+- Translate every unexpected exception at the offline `workflow validate` and `workflow_validate` validation boundaries into the closed refusal record, so no interpreter traceback reaches a caller and no refusal exits without a verdict.
+- Answer a failure outside the SDK tool boundary with the same closed `-32603` record and keep the stdio session open, with the process status the session delivered.
+- Add the zero-trigger contrast for the exactly-one-trigger rule and make the schema keyword sweep traverse `if`, so an assertion nested inside it cannot be ignored.

@@ -1,0 +1,2 @@
+- Rebuild the docs index, the router catalogue and the checksum manifest after the cancellation and delivery boundaries changed, so the committed digests match the tracked sources and the route check reports `ROUTE_OK`.
+- Keep the index manifest's build commit reachable: the refresh is recorded on the commit that actually carries the rebuilt bytes, instead of on a commit an amend orphaned.

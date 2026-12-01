@@ -1,0 +1,366 @@
+{
+  "schema_id": "https://viewpoint.local/schemas/vp.slot/v1",
+  "schema_file": "vp.slot.v1.schema.json",
+  "record": "vp.slot/v1",
+  "note": "Example instances for the vp.slot/v1 surface: Slot records, plus the specification's Focus result that carries one. Each case validates against the schema root or against the $defs entry its `target` names. Every invalid case names the failing path and keyword and carries a `repair` that the runner applies to prove the named defect is the only one; a repair is either one {set|delete} operation or a list of them, applied in order, because a nested success projection can have more than one field out of step with the claim it makes. These are fixtures, not protocol artefacts.",
+  "cases": [
+    {
+      "case": "valid/ready-reassigned-desk",
+      "expect": "valid",
+      "why": "Admitted direct QEMU desk that has been reassigned once. The slot_id is unchanged, binding_generation advanced to 2, the profile is unchanged by reassignment, and the assignee holds focus on the bound desk.",
+      "instance": {
+        "slot_id": "slot-0007",
+        "kind": "vm",
+        "creator_agent_id": "agent-harness-01",
+        "assignee_agent_id": "agent-harness-02",
+        "profile_id": "perfil2-qemu",
+        "resource_ref": "capsule-qemu-014",
+        "desk_id": "desk-qemu-014",
+        "grant_ref": "grant-tools-0f3c",
+        "binding_generation": "2",
+        "state": "ready",
+        "charge": "retained",
+        "focus": "held"
+      }
+    },
+    {
+      "case": "valid/custody-hold-retained",
+      "expect": "valid",
+      "why": "Stop of a previously ready desk could not prove custody: the descendant scan or the custodian provenance was inconclusive. The slot rests in custody_hold with the charge retained and focus unavailable, and this fixture records a null assignee. The null is fixture data, not a transition rule: the specification names no field that entering a hold clears, so a hold that keeps the last assignee is also expressible, and the record-local guard only requires an assignee when focus is held. The resource and desk the slot already owned are preserved: a failed custody verification does not erase references that were established at readiness, so the hold can be recovered or released against that exact resource, and the original signed release receipt is preserved under REL3. A missing launch reply is a different history, exercised as a probe in validate_examples.py (QUESTIONS.md Q9, Q10).",
+      "instance": {
+        "slot_id": "slot-0011",
+        "kind": "vm",
+        "creator_agent_id": "agent-script-07",
+        "assignee_agent_id": null,
+        "profile_id": "nuevo-perfil",
+        "resource_ref": "capsule-qemu-014",
+        "desk_id": "desk-qemu-014",
+        "grant_ref": "grant-tools-1a44",
+        "binding_generation": "2",
+        "state": "custody_hold",
+        "charge": "retained",
+        "focus": "unavailable"
+      }
+    },
+    {
+      "case": "valid/retired-released",
+      "expect": "valid",
+      "why": "The terminal record after verified retirement: the charge is released, the lifetime is closed, and focus is no longer live. The last assignee is retained because the specification names no field that stop clears. Relative to the earlier ready record, exactly three fields differ: state (ready -> retired), charge (retained -> released) and focus (held -> unavailable), because a verified terminal retirement releases the Core lease. binding_generation stays at the generation the ready record pinned: the contract advances the generation on reassignment, and no stop transition that advances it is specified, so this fixture does not invent one (QUESTIONS.md Q9). The signed release receipt stays in original evidence bytes under REL3 and is not carried here.",
+      "instance": {
+        "slot_id": "slot-0007",
+        "kind": "vm",
+        "creator_agent_id": "agent-harness-01",
+        "assignee_agent_id": "agent-harness-02",
+        "profile_id": "perfil2-qemu",
+        "resource_ref": "capsule-qemu-014",
+        "desk_id": "desk-qemu-014",
+        "grant_ref": "grant-tools-0f3c",
+        "binding_generation": "2",
+        "state": "retired",
+        "charge": "released",
+        "focus": "unavailable"
+      }
+    },
+    {
+      "case": "valid/slot-focus-result",
+      "target": "Focus",
+      "expect": "valid",
+      "why": "The slot focus success result: the observable slot record plus the Core lease acquired for the current assignee. The lease reference lives here and not on the Slot record, which is why the local focus projection enum is FocusState. The mapping from lease_ref to a Core surface_id, frame_ref and ui_intent handoff remains an integration gate (QUESTIONS.md Q8).",
+      "instance": {
+        "slot": {
+          "slot_id": "slot-0007",
+          "kind": "vm",
+          "creator_agent_id": "agent-harness-01",
+          "assignee_agent_id": "agent-harness-02",
+          "profile_id": "perfil2-qemu",
+          "resource_ref": "capsule-qemu-014",
+          "desk_id": "desk-qemu-014",
+          "grant_ref": "grant-tools-0f3c",
+          "binding_generation": "2",
+          "state": "ready",
+          "charge": "retained",
+          "focus": "held"
+        },
+        "lease_ref": "lease-core-7f21"
+      }
+    },
+    {
+      "case": "invalid/state-not-a-slot-state",
+      "expect": "invalid",
+      "expected_path": "/state",
+      "expected_keyword": "enum",
+      "repair": {
+        "set": "/state",
+        "value": "ready"
+      },
+      "why": "Defect: state is \"stopped\". The Slot lifecycle names provisioning, ready, stopping, retired and custody_hold only. \"stopped\" is a Run.state literal, not a Slot.state literal, and must not be copied across records. Repairing the state to a named literal makes the record valid, which proves the enum is the only defect.",
+      "instance": {
+        "slot_id": "slot-0007",
+        "kind": "vm",
+        "creator_agent_id": "agent-harness-01",
+        "assignee_agent_id": "agent-harness-02",
+        "profile_id": "perfil2-qemu",
+        "resource_ref": "capsule-qemu-014",
+        "desk_id": "desk-qemu-014",
+        "grant_ref": "grant-tools-0f3c",
+        "binding_generation": "2",
+        "state": "stopped",
+        "charge": "retained",
+        "focus": "held"
+      }
+    },
+    {
+      "case": "invalid/unknown-field-lease-ref",
+      "expect": "invalid",
+      "expected_path": "/",
+      "expected_keyword": "additionalProperties",
+      "repair": {
+        "delete": "/lease_ref"
+      },
+      "why": "Defect: an extra lease_ref field. The slot record names grant_ref only; the focus lease reference belongs to the Focus result, not to the Slot record. additionalProperties:false rejects the field rather than silently accepting an authority reference the contract does not define, and deleting it makes the record valid.",
+      "instance": {
+        "slot_id": "slot-0007",
+        "kind": "vm",
+        "creator_agent_id": "agent-harness-01",
+        "assignee_agent_id": "agent-harness-02",
+        "profile_id": "perfil2-qemu",
+        "resource_ref": "capsule-qemu-014",
+        "desk_id": "desk-qemu-014",
+        "grant_ref": "grant-tools-0f3c",
+        "lease_ref": "lease-core-7f21",
+        "binding_generation": "2",
+        "state": "ready",
+        "charge": "retained",
+        "focus": "held"
+      }
+    },
+    {
+      "case": "invalid/focus-held-after-retirement",
+      "expect": "invalid",
+      "expected_path": "/focus",
+      "expected_keyword": "enum",
+      "repair": {
+        "set": "/focus",
+        "value": "available"
+      },
+      "why": "Defect: a retired slot whose focus projection is still held, derived from valid/retired-released by changing only focus (unavailable -> held). A verified terminal retirement closes the owned lifetime: the resource is retired, the run's borrow is revoked and the Core lease is released, so a live focus projection at that point describes an authority the slot no longer owns. The record keeps the last assignee (the specification names no field that stop clears) and the generation it pinned, so the stale projection is the only defect; the runner repairs it to a non-live value and requires the record to become valid.",
+      "instance": {
+        "slot_id": "slot-0007",
+        "kind": "vm",
+        "creator_agent_id": "agent-harness-01",
+        "assignee_agent_id": "agent-harness-02",
+        "profile_id": "perfil2-qemu",
+        "resource_ref": "capsule-qemu-014",
+        "desk_id": "desk-qemu-014",
+        "grant_ref": "grant-tools-0f3c",
+        "binding_generation": "2",
+        "state": "retired",
+        "charge": "released",
+        "focus": "held"
+      }
+    },
+    {
+      "case": "invalid/focus-held-without-resource",
+      "expect": "invalid",
+      "expected_path": "/resource_ref",
+      "expected_keyword": "type",
+      "repair": {
+        "set": "/resource_ref",
+        "value": "capsule-qemu-014"
+      },
+      "why": "Defect: a held focus on a coherent held binding whose recorded resource is null. The binding is a stopping record that names its assignee, its desk, its grant and its pinned generation, and reports charge retained - a projection the guard admits while the pack leaves the stop focus rule open, which is probe/focus-held-while-stopping - so the readiness guard cannot fire and the resource is the only reference out of step. slot focus acquires the Core lease for the current assignee over the resource the launcher recorded, so a held projection with no resource_ref claims a lease on a launch whose reply was never recorded. The fifth review measured that the earlier guard required the desk and the grant but not the resource, and that a ready-based negative could not isolate this field; anchoring it on a binding that has left provisioning does. Repairing the resource alone makes the record valid.",
+      "instance": {
+        "slot_id": "slot-0007",
+        "kind": "vm",
+        "creator_agent_id": "agent-harness-01",
+        "assignee_agent_id": "agent-harness-02",
+        "profile_id": "perfil2-qemu",
+        "resource_ref": null,
+        "desk_id": "desk-qemu-014",
+        "grant_ref": "grant-tools-0f3c",
+        "binding_generation": "2",
+        "state": "stopping",
+        "charge": "retained",
+        "focus": "held"
+      }
+    },
+    {
+      "case": "invalid/focus-held-without-desk",
+      "expect": "invalid",
+      "expected_path": "/desk_id",
+      "expected_keyword": "type",
+      "repair": {
+        "set": "/desk_id",
+        "value": "desk-qemu-014"
+      },
+      "why": "Defect: the same coherent held binding with the bound desk null, so focus held names a resource and an admission but no graphical binding. slot focus acquires the Core lease on the slot's own desk and the protected sender rechecks desk_id at delivery, so a held projection with a null desk_id describes a lease over nothing the record can name. The binding is stopping and every other reference is present, so the readiness guard does not apply and the desk is the only defect: measured, this record is refused at /desk_id [type] alone and accepted once that reference is restored. The fifth review measured that the earlier provisioning-based negative changed two fields and that a ready-based one failed twice at the same path, so neither isolated the desk.",
+      "instance": {
+        "slot_id": "slot-0007",
+        "kind": "vm",
+        "creator_agent_id": "agent-harness-01",
+        "assignee_agent_id": "agent-harness-02",
+        "profile_id": "perfil2-qemu",
+        "resource_ref": "capsule-qemu-014",
+        "desk_id": null,
+        "grant_ref": "grant-tools-0f3c",
+        "binding_generation": "2",
+        "state": "stopping",
+        "charge": "retained",
+        "focus": "held"
+      }
+    },
+    {
+      "case": "invalid/focus-held-without-grant",
+      "expect": "invalid",
+      "expected_path": "/grant_ref",
+      "expected_keyword": "type",
+      "repair": {
+        "set": "/grant_ref",
+        "value": "grant-tools-0f3c"
+      },
+      "why": "Defect: a held focus on a custody_hold binding whose Tools grant is null, so the projection names a resource and a desk the slot was never admitted to operate. Tools owns admission, debit and release: without a grant_ref the slot holds no authority the Core lease could attach to, and the protected sender could not recheck the admission that lets the assignee act. The hold keeps its charge retained, as the custody guard requires, and the pack leaves the hold's focus projection open (QUESTIONS.md Q9), so the grant is the only reference out of step - measured, one error at /grant_ref [type], gone once the grant is restored. The second state is deliberate: it shows the guard's reference rule holds on both admitted non-ready states.",
+      "instance": {
+        "slot_id": "slot-0007",
+        "kind": "vm",
+        "creator_agent_id": "agent-harness-01",
+        "assignee_agent_id": "agent-harness-02",
+        "profile_id": "perfil2-qemu",
+        "resource_ref": "capsule-qemu-014",
+        "desk_id": "desk-qemu-014",
+        "grant_ref": null,
+        "binding_generation": "2",
+        "state": "custody_hold",
+        "charge": "retained",
+        "focus": "held"
+      }
+    },
+    {
+      "case": "invalid/focus-held-on-unrecorded-launch",
+      "expect": "invalid",
+      "expected_path": "/resource_ref",
+      "expected_keyword": "type",
+      "repair": [
+        {
+          "set": "/resource_ref",
+          "value": "capsule-qemu-047"
+        },
+        {
+          "set": "/state",
+          "value": "ready"
+        },
+        {
+          "set": "/charge",
+          "value": "retained"
+        }
+      ],
+      "why": "Defect: the fifth review's measured record, verbatim - assignee agent-harness-02, desk desk-qemu-047 and grant grant-tools-0f3c are all present, while state is provisioning, charge is pending and resource_ref is null, and focus reads held. Two record-local rules refuse it: the held projection must name the resource it is a lease over, and it is admitted only once the binding has left provisioning, because slot focus acquires the lease for a ready binding and provisioning is the only pre-ready state. The record cannot be repaired into coherence by one field, because the claim it makes - a live Core lease - presupposes a launch the record never recorded: the repair records that launch, naming the resource, admitting the binding and retaining the charge. The isolated negatives are invalid/focus-held-without-resource (resource only), invalid/focus-held-without-desk and invalid/focus-held-without-grant; the isolated state negative is probe/focus-held-while-provisioning in validate_examples.py.",
+      "instance": {
+        "slot_id": "slot-0047",
+        "kind": "vm",
+        "creator_agent_id": "agent-harness-01",
+        "assignee_agent_id": "agent-harness-02",
+        "profile_id": "perfil2-qemu",
+        "resource_ref": null,
+        "desk_id": "desk-qemu-047",
+        "grant_ref": "grant-tools-0f3c",
+        "binding_generation": "1",
+        "state": "provisioning",
+        "charge": "pending",
+        "focus": "held"
+      }
+    },
+    {
+      "case": "invalid/focus-result-retired-binding",
+      "target": "Focus",
+      "expect": "invalid",
+      "expected_path": "/slot/state",
+      "expected_keyword": "const",
+      "repair": [
+        {
+          "set": "/slot/state",
+          "value": "ready"
+        },
+        {
+          "set": "/slot/focus",
+          "value": "held"
+        }
+      ],
+      "why": "Defect: the slot_focus success result names a retired binding with lease_ref lease-core-7f21. A closed lifetime cannot acquire a new Core lease, and a retired record cannot report focus held either, so the success projection has to read state ready and focus held for the current assignee. The nested record is its own retired projection: it keeps charge retained, which the one-way release rule admits because only a released charge forces retirement and the release projection may still read pending at the instant of retirement, and it keeps the custody references, the last assignee and the pinned generation as fixture data. The retirement is what makes the lease impossible, so the runner applies both corrections to reach a valid success projection (QUESTIONS.md Q9).",
+      "instance": {
+        "slot": {
+          "slot_id": "slot-0007",
+          "kind": "vm",
+          "creator_agent_id": "agent-harness-01",
+          "assignee_agent_id": "agent-harness-02",
+          "profile_id": "perfil2-qemu",
+          "resource_ref": "capsule-qemu-014",
+          "desk_id": "desk-qemu-014",
+          "grant_ref": "grant-tools-0f3c",
+          "binding_generation": "2",
+          "state": "retired",
+          "charge": "retained",
+          "focus": "unavailable"
+        },
+        "lease_ref": "lease-core-7f21"
+      }
+    },
+    {
+      "case": "invalid/focus-result-custody-hold",
+      "target": "Focus",
+      "expect": "invalid",
+      "expected_path": "/slot/state",
+      "expected_keyword": "const",
+      "repair": {
+        "set": "/slot/state",
+        "value": "ready"
+      },
+      "why": "Defect: the slot_focus success result names a custody_hold binding with lease_ref lease-core-7f21. This is the state rejection the fifth review asked to keep: a hold whose custody is unproved is not a binding to focus, and the success projection must read state ready, so the record is refused at the state alone while its assignee, resource, desk, grant, generation and retained charge are all in order. The nested record is a coherent held projection in its own right - the held-focus guard admits a custody_hold binding because the pack states neither that the hold keeps the lease nor that it drops it (QUESTIONS.md Q9) - which is why the repair changes only the state and yields a valid success result. The earlier version of this fixture also nulled the assignee, so the record failed three paths and its repair changed three fields; the missing assignee is now its own negative, invalid/focus-result-without-assignee.",
+      "instance": {
+        "slot": {
+          "slot_id": "slot-0011",
+          "kind": "vm",
+          "creator_agent_id": "agent-script-07",
+          "assignee_agent_id": "agent-script-07",
+          "profile_id": "nuevo-perfil",
+          "resource_ref": "capsule-qemu-014",
+          "desk_id": "desk-qemu-014",
+          "grant_ref": "grant-tools-1a44",
+          "binding_generation": "2",
+          "state": "custody_hold",
+          "charge": "retained",
+          "focus": "held"
+        },
+        "lease_ref": "lease-core-7f21"
+      }
+    },
+    {
+      "case": "invalid/focus-result-without-assignee",
+      "target": "Focus",
+      "expect": "invalid",
+      "expected_path": "/slot/assignee_agent_id",
+      "expected_keyword": "type",
+      "repair": {
+        "set": "/slot/assignee_agent_id",
+        "value": "agent-harness-02"
+      },
+      "why": "Defect: derived from valid/slot-focus-result by nulling exactly one field, so the reply claims a Core lease for a slot that has no current assignee. Focus is acquired for the current assignee: without one there is nobody the lease could have been acquired for, and the protected sender could not recheck the assignee at delivery. Both record-local halves refuse it at the same path and keyword - the stored Slot's held-focus guard and the success projection's own assignee requirement - and supplying the assignee restores valid/slot-focus-result exactly.",
+      "instance": {
+        "slot": {
+          "slot_id": "slot-0007",
+          "kind": "vm",
+          "creator_agent_id": "agent-harness-01",
+          "assignee_agent_id": null,
+          "profile_id": "perfil2-qemu",
+          "resource_ref": "capsule-qemu-014",
+          "desk_id": "desk-qemu-014",
+          "grant_ref": "grant-tools-0f3c",
+          "binding_generation": "2",
+          "state": "ready",
+          "charge": "retained",
+          "focus": "held"
+        },
+        "lease_ref": "lease-core-7f21"
+      }
+    }
+  ]
+}

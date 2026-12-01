@@ -1,0 +1,56 @@
+{
+  "files": [
+    {
+      "bytes": 3461,
+      "name": "vp.agent.v1.examples.json",
+      "sha256": "48d06650f07a8323a93511142f20acf1e996822268d16f72c8dfbf6d1a9ef227"
+    },
+    {
+      "bytes": 5324,
+      "name": "vp.agent.v1.schema.json",
+      "sha256": "ff5d2049da95b1b2c02ee43206639ba53e96de1c44a44ad12a1473473816688e"
+    },
+    {
+      "bytes": 3322,
+      "name": "vp.profile.v1.examples.json",
+      "sha256": "cb8ac683a2afa11dcdd15738eb1fc03a9158ae1178ef07f6e64828704244cefe"
+    },
+    {
+      "bytes": 5858,
+      "name": "vp.profile.v1.schema.json",
+      "sha256": "2cbb7323229e8dd3d1a35f8e1899f77f42c99ccbb3a2dda5087881948e3d980e"
+    },
+    {
+      "bytes": 20043,
+      "name": "vp.slot.v1.examples.json",
+      "sha256": "92ccb4faad223561676071a77e1f447608c32086d9ce396dabe63043cbb138ce"
+    },
+    {
+      "bytes": 18896,
+      "name": "vp.slot.v1.schema.json",
+      "sha256": "ef875797408cd3206eaa3b88ff7869389b0070c131476264b9dab48c307a9237"
+    },
+    {
+      "bytes": 8744,
+      "name": "vp.workflow.v1.examples.json",
+      "sha256": "7c6da77bd029e9f71fe21436149aaf39f7906c2119e385a379d5b020885457b2"
+    },
+    {
+      "bytes": 16949,
+      "name": "vp.workflow.v1.schema.json",
+      "sha256": "87a417ff2c1f06d65952accdc219990d9996fc82a54b3e2dca6a5ab4fda09072"
+    },
+    {
+      "bytes": 188944,
+      "name": "vp.workflow_run.v1.examples.json",
+      "sha256": "43cb2d24e42bd5dd83bafd1e23323bba0fdddda29b518876567add57c601e7a8"
+    },
+    {
+      "bytes": 54579,
+      "name": "vp.workflow_run.v1.schema.json",
+      "sha256": "766a7f08d892bd973d3fccc573e22ca704db305f0c2c9319977bc37a4544e0a3"
+    }
+  ],
+  "note": "Byte-identical copies of the Slice 1 published schemas and example files. Source: ctx/sdk/schemas of the ViewPoint SDK campaign pack. The production canonical validator and graph digest remain absent from that corpus (QUESTIONS.md Q4); this directory vendors the artefacts the offline verb reads. The two vp.workflow_run.v1 files were re-copied byte for byte after the source surface advanced past the first vendor: the pins now record the current source bytes, vp.workflow_run.v1.schema.json 766a7f08d892bd973d3fccc573e22ca704db305f0c2c9319977bc37a4544e0a3 and vp.workflow_run.v1.examples.json 43cb2d24e42bd5dd83bafd1e23323bba0fdddda29b518876567add57c601e7a8, so a re-vendor of those two files is a no-op while the source keeps those bytes. The copies keep the upstream wording, including 12 occurrences of the upstream word for absent in four files (vp.slot.v1.schema.json 1, vp.workflow.v1.schema.json 3, vp.workflow_run.v1.examples.json 5, vp.workflow_run.v1.schema.json 3): that word is data about the source corpus, not project prose, and tracked prose here says ABSENT \u2014 do not invent. The source owner has to re-issue those descriptions in English before a re-vendor can change them without breaking byte fidelity and these pins.",
+  "schema": "viewpoint.sdk.schema-manifest/v1"
+}

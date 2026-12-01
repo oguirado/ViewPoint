@@ -1,0 +1,7 @@
+- Preserve binary workflow verdicts under backpressure and report a delivery failure when cancellation leaves a stalled partial verdict.
+- Require an explicit handoff for shared buffered workflow MCP input and bound writes to stalled reply readers.
+- Answer a reply that cannot fit one frame with the closed `-32603` record, so a wide result no longer leaves the caller with no record at all and the `reason`, `retry_after` and `next_command` fields stay on every transport path.
+- Bound a reply write by its stall instead of its total time: every accepted byte restarts the deadline, so a reader that keeps draining receives the whole frame instead of a record cut off on the wire.
+- Report a stream the caller already closed as the transport failure status that `serve()` returns, never as an exception raised inside the host process.
+- Keep the `SIGINT` contract in the module text and in the published engine facts to the windows that produce it: 130 before any reply byte, the transport failure inside a partial frame, and an absent stdin as an empty session.
+- Pin each guard with its own single-variable negative control: the replacement record, the stall reset, the cancellation split, the unsupported input object and the closed stream object each turn only their own assertion red.

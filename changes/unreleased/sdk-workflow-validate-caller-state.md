@@ -1,0 +1,7 @@
+- Keep `SIGINT` ignored once a run is cancelled, so a repeated cancel during teardown leaves the documented status 130 and one closed record instead of a signal death with a raw `KeyboardInterrupt` beside it; only a caller that armed a handler of its own gets that handler back.
+- Install the cancellation handler inside the guarded region, so a `SIGINT` that lands while the disposition is being set is answered with the `cancelled` refusal instead of escaping as a traceback with the handler already ignoring it.
+- Restore the importing host's `SIGINT` disposition when an imported `sdk_mcp_server.main()` returns, so one cancelled session no longer leaves the host unable to interrupt itself or the children it starts.
+- Give the caller's stdin back on an MCP cancellation: the frame reader polls the descriptor for a stop flag and is joined before `main` returns, so it cannot consume the next frame the host writes to its own stdin.
+- Retire a stdout that cannot take a flush on every returning path, not only inside the delivery guard, so a usage, input or cancellation refusal keeps its documented status instead of an interpreter trace and status 120.
+- Leave a stdout that takes its flush untouched, so the retirement probe never redirects a stream the caller can still use.
+- Gate each fix with its own regression and negative control: the repeated cancel, the install window, the launcher disposition and reaped reader, the four refusal paths over an unflushable stream, and the pending-signal poll that a writer thread inside the test child used to hide.

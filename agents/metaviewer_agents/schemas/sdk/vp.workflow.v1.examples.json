@@ -1,0 +1,154 @@
+{
+  "schema_id": "https://viewpoint.local/schemas/vp.workflow/v1",
+  "schema_file": "vp.workflow.v1.schema.json",
+  "note": "Example instances for vp.workflow/v1. Instances are pure JSON graph documents; the case label and the expectation live beside the instance so the instance carries no extra field. Every `valid` case must validate against the schema; every `invalid` case must fail at the path and keyword it names, inside the intended branch of the Node union, and its `repair` must restore a valid graph. The reference checker in validate_examples.py additionally enforces the semantic rules the schema cannot express, and it is applied to every repaired negative fixture as well: a repair that satisfies the schema but leaves an impassable graph is refused.",
+  "cases": [
+    {
+      "case": "valid/build-test-approve-verified-edit",
+      "expect": "valid",
+      "note": "Acceptance-shaped graph: manual trigger, borrowed vm desk, admitted agent, digest-pinned build/test script, Boolean branch, operator approval, QEMU checkpoint, a Computer Use verified_edit under Core focus, and a typed text output. The approved text comes from one source: plan.answer feeds both ask.text and edit.text, so the approval and the verified edit bind the same text. plan only proposes that exact text and is forbidden to build or to touch the guest: the registered, digest-pinned build node is the single producer of the build and test result, through build.passed, so no step is executed twice and no summary is approved instead of the effect. No declared text input exists, because the specification names no node kind that materialises a declared input onto a port (QUESTIONS.md Q5).",
+      "instance": {
+        "workflow_id": "build-test-approve-edit",
+        "baseRevision": null,
+        "inputs": {
+          "agent": "agent_id",
+          "profile": "profile_id",
+          "desk": "slot_id"
+        },
+        "defaults": {
+          "agent_id": {"input": "agent"},
+          "profile_id": {"input": "profile"}
+        },
+        "nodes": [
+          {"id": "start", "kind": "trigger", "event": "manual"},
+          {"id": "desk", "kind": "slot-open", "backend": "vm", "mode": "attach", "slot_id": {"input": "desk"}},
+          {"id": "plan", "kind": "agent", "instruction": "Read the run workspace and answer with the exact single line to write into notes.txt. Do not build, run tests, or change the guest: the pinned build node supplies the test result and your answer is the text the operator approves and the edit applies."},
+          {"id": "build", "kind": "script", "asset_id": "asset-build-test", "sha256": "04978732258be2d5ca80e5746f2c8ede4418d6859c5ebb4497c0b855a64743f1", "args": ["--workspace", "."], "target": "run_workspace"},
+          {"id": "gate", "kind": "condition"},
+          {"id": "ask", "kind": "approval"},
+          {"id": "snap", "kind": "checkpoint"},
+          {"id": "edit", "kind": "computer-use", "operation": "verified_edit", "fixture_ref": "fixture-note-editor"},
+          {"id": "out", "kind": "output", "accepts": "text"}
+        ],
+        "edges": [
+          {"from": "start.ready", "to": "desk.start"},
+          {"from": "desk.ready", "to": "plan.start"},
+          {"from": "desk.ready", "to": "build.start"},
+          {"from": "desk.slot", "to": "ask.slot"},
+          {"from": "desk.slot", "to": "snap.slot"},
+          {"from": "desk.slot", "to": "edit.slot"},
+          {"from": "plan.done", "to": "gate.start"},
+          {"from": "build.passed", "to": "gate.value"},
+          {"from": "gate.yes", "to": "ask.start"},
+          {"from": "plan.answer", "to": "ask.text"},
+          {"from": "ask.approved", "to": "snap.start"},
+          {"from": "snap.done", "to": "edit.start"},
+          {"from": "snap.checkpoint", "to": "edit.checkpoint"},
+          {"from": "plan.answer", "to": "edit.text"},
+          {"from": "edit.answer", "to": "out.value"},
+          {"from": "edit.done", "to": "out.start"}
+        ]
+      }
+    },
+    {
+      "case": "valid/observe-status-strip",
+      "expect": "valid",
+      "note": "Smallest runnable shape: manual trigger, borrowed vm desk, a read-only Computer Use observe on a named fixture, and a text output. No script, branch, approval or checkpoint.",
+      "instance": {
+        "workflow_id": "observe-status-strip",
+        "baseRevision": null,
+        "inputs": {
+          "agent": "agent_id",
+          "profile": "profile_id",
+          "desk": "slot_id"
+        },
+        "defaults": {
+          "agent_id": {"input": "agent"},
+          "profile_id": {"input": "profile"}
+        },
+        "nodes": [
+          {"id": "start", "kind": "trigger", "event": "manual"},
+          {"id": "desk", "kind": "slot-open", "backend": "vm", "mode": "attach", "slot_id": {"input": "desk"}},
+          {"id": "look", "kind": "computer-use", "operation": "observe", "fixture_ref": "fixture-status-strip"},
+          {"id": "answer", "kind": "output", "accepts": "text"}
+        ],
+        "edges": [
+          {"from": "start.ready", "to": "desk.start"},
+          {"from": "desk.ready", "to": "look.start"},
+          {"from": "desk.slot", "to": "look.slot"},
+          {"from": "look.answer", "to": "answer.value"},
+          {"from": "look.done", "to": "answer.start"}
+        ]
+      }
+    },
+    {
+      "case": "invalid/script-node-undeclared-field",
+      "expect": "invalid",
+      "expected_path": "/nodes/1",
+      "expected_keyword": "additionalProperties",
+      "repair": {
+        "delete": "/nodes/1/env"
+      },
+      "note": "Defect: the script node at nodes/1 adds an `env` object, while the spec names only id, kind, asset_id, sha256, args and target and nodes are closed. The failure is reached inside the Node union: the ScriptNode branch reports the unexpected property at the node itself. Deleting `env` makes the graph valid.",
+      "instance": {
+        "workflow_id": "script-node-undeclared-field",
+        "baseRevision": null,
+        "inputs": {
+          "agent": "agent_id",
+          "profile": "profile_id"
+        },
+        "defaults": {
+          "agent_id": {"input": "agent"},
+          "profile_id": {"input": "profile"}
+        },
+        "nodes": [
+          {"id": "start", "kind": "trigger", "event": "manual"},
+          {"id": "build", "kind": "script", "asset_id": "asset-build-test", "sha256": "04978732258be2d5ca80e5746f2c8ede4418d6859c5ebb4497c0b855a64743f1", "args": [], "target": "run_workspace", "env": {"CI": "1"}},
+          {"id": "out", "kind": "output", "accepts": "boolean"}
+        ],
+        "edges": [
+          {"from": "start.ready", "to": "build.start"},
+          {"from": "build.passed", "to": "out.value"},
+          {"from": "build.done", "to": "out.start"}
+        ]
+      }
+    },
+    {
+      "case": "invalid/computer-use-operation-outside-enum",
+      "expect": "invalid",
+      "expected_path": "/nodes/2/operation",
+      "expected_keyword": "enum",
+      "repair": {
+        "set": "/nodes/2/operation",
+        "value": "observe"
+      },
+      "why": "Defect: the Computer Use node asks for `operation: click`, which the spec does not name. Slice 1 admits only observe and verified_edit; a bare click is not a typed step. The failure is the ComputerUseNode branch of the Node union at /nodes/2, so the runner follows the discriminator into that branch rather than reporting the top-level oneOf. The graph around it is the complete observe fixture valid/observe-status-strip, so repairing the operation to `observe` yields a graph that also satisfies the reference checker: an operation repaired to `verified_edit` would still lack edit.checkpoint and edit.text and would not start from checkpoint.done.",
+      "instance": {
+        "workflow_id": "computer-use-operation-outside-enum",
+        "baseRevision": null,
+        "inputs": {
+          "agent": "agent_id",
+          "profile": "profile_id",
+          "desk": "slot_id"
+        },
+        "defaults": {
+          "agent_id": {"input": "agent"},
+          "profile_id": {"input": "profile"}
+        },
+        "nodes": [
+          {"id": "start", "kind": "trigger", "event": "manual"},
+          {"id": "desk", "kind": "slot-open", "backend": "vm", "mode": "attach", "slot_id": {"input": "desk"}},
+          {"id": "look", "kind": "computer-use", "operation": "click", "fixture_ref": "fixture-status-strip"},
+          {"id": "answer", "kind": "output", "accepts": "text"}
+        ],
+        "edges": [
+          {"from": "start.ready", "to": "desk.start"},
+          {"from": "desk.ready", "to": "look.start"},
+          {"from": "desk.slot", "to": "look.slot"},
+          {"from": "look.answer", "to": "answer.value"},
+          {"from": "look.done", "to": "answer.start"}
+        ]
+      }
+    }
+  ]
+}

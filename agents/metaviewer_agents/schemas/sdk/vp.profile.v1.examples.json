@@ -1,0 +1,64 @@
+{
+  "schema_id": "https://viewpoint.local/schemas/vp.profile/v1",
+  "schema_file": "vp.profile.v1.schema.json",
+  "record": "vp.profile/v1",
+  "note": "Example instances for the vp.profile/v1 Profile record: one `profile list` entry each. Two valid and two invalid cases. The profile identifiers perfil2-qemu, compartido and nuevo-perfil are fixture identifiers standing for the directories the Slots design names; they qualify no production profile, and the actor/profile/kind tuple that profile select returns is a separate Selection record, not these instances. Each invalid case carries exactly one defect, names the failing path and keyword, and carries a `repair` the runner applies to prove that defect is the only one. These are fixtures, not protocol artefacts.",
+  "cases": [
+    {
+      "case": "valid/available-perfil2",
+      "expect": "valid",
+      "why": "A list entry whose user-data directory is free, so it may be admitted for create. The identifier is a fixture identifier for the Perfil2 directory; eligibility is decided by profile select and revalidated by slot create, not by this record.",
+      "instance": {
+        "profile_id": "perfil2-qemu",
+        "display_name": "Perfil2 (QEMU desk)",
+        "kind": "vm",
+        "availability": "available"
+      }
+    },
+    {
+      "case": "valid/held-compartido",
+      "expect": "valid",
+      "why": "The Compartido entry exists but is held, for example while the interactive browser owns the Chrome SingletonLock on that exact user-data directory. It is a valid metadata record and is not eligible for create. Any Compartido qualification remains conditional on the adapter proving exclusive access to the exact user-data directory; this fixture asserts metadata only, not that qualification.",
+      "instance": {
+        "profile_id": "compartido",
+        "display_name": "Compartido",
+        "kind": "vm",
+        "availability": "held"
+      }
+    },
+    {
+      "case": "invalid/kind-browser",
+      "expect": "invalid",
+      "expected_path": "/kind",
+      "expected_keyword": "const",
+      "repair": {
+        "set": "/kind",
+        "value": "vm"
+      },
+      "why": "Defect: kind is \"browser\". Slice 1 offers the vm kind only; Docker browser and program lanes remain extension points and are not admitted into this record. Repairing the kind to the named literal makes the entry valid, which proves the const is the only defect.",
+      "instance": {
+        "profile_id": "perfil2-qemu",
+        "display_name": "Perfil2 (QEMU desk)",
+        "kind": "browser",
+        "availability": "available"
+      }
+    },
+    {
+      "case": "invalid/unknown-field-credentials-ref",
+      "expect": "invalid",
+      "expected_path": "/",
+      "expected_keyword": "additionalProperties",
+      "repair": {
+        "delete": "/credentials_ref"
+      },
+      "why": "Defect: an extra credentials_ref field. Profile responses expose no credentials, keyrings, cookies, tokens or raw profile paths; the record carries references only, and additionalProperties:false rejects the field. Deleting it makes the entry valid.",
+      "instance": {
+        "profile_id": "compartido",
+        "display_name": "Compartido",
+        "kind": "vm",
+        "availability": "available",
+        "credentials_ref": "keyring-default"
+      }
+    }
+  ]
+}

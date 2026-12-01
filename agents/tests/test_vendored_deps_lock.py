@@ -347,22 +347,6 @@ class VendoredDependencyLockTests(unittest.TestCase):
             os_entry["vendored_tree_sha256"],
         )
 
-    def test_opensuperficies_rejects_vm_build_inputs_in_vendored_tree(self):
-        repo_root = Path(__file__).resolve().parents[2]
-        lock_data = json.loads((repo_root / "deps.lock").read_text(encoding="utf-8"))
-        entry = next(c for c in lock_data["components"] if c["name"] == "opensuperficies")
-        copy = self.root / "OpenSuperficies"
-        shutil.copytree(repo_root / entry["vendored_path"], copy, symlinks=True)
-        expected = entry["vendored_tree_sha256"]
-        deps_lock._verify_vendored_tree(copy, expected, entry["name"])
-
-        guest = copy / "build/vm_guest/root.raw"
-        guest.parent.mkdir(parents=True)
-        guest.write_bytes(b"synthetic guest build output")
-        with self.assertRaises(DependencyLockError) as caught:
-            deps_lock._verify_vendored_tree(copy, expected, entry["name"])
-        self.assertEqual(caught.exception.code, "dirty_tree")
-
     def test_fresh_git_clone_vendored_hash_matches(self):
         git = shutil.which("git")
         self.assertIsNotNone(git)

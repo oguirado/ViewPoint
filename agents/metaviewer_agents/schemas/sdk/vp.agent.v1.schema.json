@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://viewpoint.local/schemas/vp.agent/v1",
+  "title": "vp.agent/v1",
+  "description": "Agent registry entry for a Slice 1 Agent Slot: one entry of the `agent list` / `agent_list` result, mirroring $defs.Agent of urn:viewpoint:sdk:slice1 in ctx/sdk/SDK_GAPS_AND_SLICE1.md without adding, renaming or omitting any field. The record names an admitted agent identity, the harness it runs under, the model reference it was admitted with and the capability classes it may be scheduled for. It carries no credential, no executor budget and no authority: agent and caller roles come from authenticated host context, and a caller-supplied JSON agent_id selects a target actor and grants nothing. Enums are exactly the literals the specification names, and objects are closed, so an unknown field is a schema violation. $defs.AgentPage is the `agent list` / agent_list success result the specification defines, so a list reply validates its items against this exact record instead of an open object.",
+  "$comment": "Design artefact (TARGET). Describes the proposed record only; no production binding is claimed. Local $defs mirror the primitives of urn:viewpoint:sdk:slice1 so this document validates standalone. The registry that publishes these entries is operator-provisioned; the specification names no persistence format for it, so none is invented here (QUESTIONS.md Q12).",
+  "$ref": "#/$defs/Agent",
+  "$defs": {
+    "Id": {
+      "description": "Opaque identifier. Must start with an alphanumeric character; no whitespace, dot or separating punctuation. The pattern closes with an end-of-input assertion instead of a bare end anchor: the accepted set is unchanged in ECMAScript, where the anchor is end-of-input already, and a trailing newline is refused in engines that also match the anchor before a final newline, so both engines agree (QUESTIONS.md Q6).",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$(?![\\s\\S])"
+    },
+    "NullableId": {
+      "description": "An identifier, or null when the referenced record does not exist or none was admitted.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Id"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Capability": {
+      "description": "The capability classes the specification names. agent is a bounded harness invocation, script a digest-pinned registered asset, computer_use a Computer Use call under Core focus. Catalog discovery alone does not establish any of them (QUESTIONS.md Q13).",
+      "enum": [
+        "agent",
+        "script",
+        "computer_use"
+      ]
+    },
+    "Agent": {
+      "title": "Agent",
+      "description": "The specification's Agent record: the metadata entry `agent list` returns. harness_ref names the admitted harness the agent runs under, model_ref names the admitted model reference or is null when the harness brings its own, and capabilities is a set, so a duplicate entry would claim the same class twice and is refused. Nothing here grants a Tools admission, a slot binding or an executor budget; those are the slot and run records' business.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent_id",
+        "harness_ref",
+        "model_ref",
+        "capabilities"
+      ],
+      "properties": {
+        "agent_id": {
+          "$ref": "#/$defs/Id",
+          "description": "Agent identity the registry admits. A caller-supplied actor selects a target and grants no authority; the authenticated host context decides who is calling."
+        },
+        "harness_ref": {
+          "$ref": "#/$defs/Id",
+          "description": "Harness reference the agent is registered under. The harness is resolved from the operator registry, never from the request payload."
+        },
+        "model_ref": {
+          "$ref": "#/$defs/NullableId",
+          "description": "Admitted model reference, or null when the harness supplies its own backend. A reference, never a credential handle or a redacted key."
+        },
+        "capabilities": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/Capability"
+          },
+          "description": "Capability classes the agent may be scheduled for. A workflow node may only be dispatched to an agent whose capabilities admit that node kind."
+        }
+      }
+    },
+    "AgentPage": {
+      "title": "AgentPage",
+      "description": "The specification's AgentPage: the `agent list` / agent_list success result. The items are Agent records and nothing else, so a page cannot smuggle a selection, a credential reference or an open object into a list result. Cursors are opaque, scoped to caller and query, and `next_cursor` is null at the end, which makes an empty final page `{items: [], next_cursor: null}` the ordinary end of a scan.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Agent"
+          }
+        },
+        "next_cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

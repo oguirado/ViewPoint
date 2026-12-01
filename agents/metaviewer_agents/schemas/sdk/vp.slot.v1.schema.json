@@ -1,0 +1,306 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://viewpoint.local/schemas/vp.slot/v1",
+  "title": "vp.slot/v1",
+  "description": "Slot record for a Slice 1 Agent Slot: one durable resource lifetime identified by slot_id, which survives reassignment to another agent. Mirrors $defs.Slot of urn:viewpoint:sdk:slice1 in ctx/sdk/SDK_GAPS_AND_SLICE1.md without adding, renaming or omitting any field. The record carries the slot kind, creator and current assignee, the selected profile, the capsule or job reference, the desk_id, the Tools grant reference, the resource charge, the focus projection and the binding generation used to fence stale senders. It holds no credentials, cookies, tokens, keyrings or raw profile paths. Objects are closed: an unknown field is a schema violation, so a proven caller cannot pass a field this contract does not define. States and enums are exactly the literals named by the Slice 1 specification; the focus projection enum is called FocusState here and $defs.Focus is the specification's slot_focus result object Focus{slot, lease_ref}, so the two names no longer collide. The record-local invariants the contract states are encoded: a custody hold retains its charge, readiness names a verified resource, a live grant and a bound desk, a held focus names its assignee together with the recorded resource, the bound desk and the live grant on a binding that has left provisioning, a released charge implies retirement, and a retired slot holds no live focus. The slot_focus success result adds the nested projection the call claims: focus held for the current assignee on a ready binding, so a closed lifetime or a custody hold cannot report a newly acquired lease. $defs.SlotPage is the `slot list` / slot_list page result the specification defines, so the list reply validates its items against this exact record instead of an open object. Transition guards across time and the qualification of the resource/desk/grant mapping are service and integration rules, not schema constraints (QUESTIONS.md Q8, Q9).",
+  "$comment": "Design artefact (TARGET). Describes the proposed record only; no production binding is claimed. Local $defs mirror the primitives of urn:viewpoint:sdk:slice1 so this document validates standalone. The instance is $defs.Slot; $defs.Focus is the slot_focus result the same file types, which is why the record lives under $defs instead of at the root.",
+  "$ref": "#/$defs/Slot",
+  "$defs": {
+    "Id": {
+      "description": "Opaque identifier. Must start with an alphanumeric character; no whitespace, dot or separating punctuation. The pattern closes with an end-of-input assertion instead of a bare end anchor: the accepted set is unchanged in ECMAScript, where the anchor is end-of-input already, and a trailing newline is refused in engines that also match the anchor before a final newline, so both engines agree (QUESTIONS.md Q6).",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$(?![\\s\\S])"
+    },
+    "NullableId": {
+      "description": "An identifier, or null when the referenced resource does not exist yet or has been forgotten.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Id"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Generation": {
+      "description": "Non-negative decimal counter without leading zeros, carried as a string so it never loses precision.",
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$(?![\\s\\S])"
+    },
+    "Kind": {
+      "description": "The only slot kind Slice 1 offers. Docker browser/program, graphical VM beyond the direct QEMU desk, private-display host app and light sandbox remain extension points and are not admitted here.",
+      "const": "vm"
+    },
+    "State": {
+      "description": "Lifecycle states named by the Slice 1 contract. This is Slot.state; the run record's states are a different set and must not be copied across.",
+      "enum": [
+        "provisioning",
+        "ready",
+        "stopping",
+        "retired",
+        "custody_hold"
+      ]
+    },
+    "Charge": {
+      "description": "Resource charge states named by the Slice 1 contract.",
+      "enum": [
+        "pending",
+        "retained",
+        "released"
+      ]
+    },
+    "FocusState": {
+      "description": "The Slot record's focus availability projection, named by the Slice 1 contract. This is not $defs.Focus: that definition is the slot_focus result object Focus{slot, lease_ref}, which is a different record. Core owns the graphical lease; slot focus acquires it for the current assignee. A held projection is therefore also a statement about the binding the lease hangs on: it requires the assignee, the recorded resource, the bound desk and the live grant, because a Core lease on the slot is a lease over a verified resource on a bound desk admitted under an existing grant, and a lease acquired only once that binding was ready.",
+      "enum": [
+        "available",
+        "held",
+        "unavailable"
+      ]
+    },
+    "Slot": {
+      "title": "Slot",
+      "description": "The specification's Slot record, verbatim: identity, kind, creator and current assignee, the profile selected at create, the recorded resource, the bound desk, the Tools grant, the binding generation, the lifecycle state, the charge and the focus projection. Enforced here are the five record-local invariants the contract states directly, each annotated in place. A held focus is one of them and it now names everything the lease rests on - the assignee, the recorded resource, the bound desk and the live grant - on a binding that has left provisioning, because a live Core lease is a lease over a verified resource on a bound desk admitted under an existing grant. Not enforceable in one document: the transition order, the qualification of the resource/desk/grant/lease mapping, the signed debit and release receipts, and the recheck of slot_id, assignee, generation, desk and fresh frame at the protected sender (QUESTIONS.md Q8, Q9).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot_id",
+        "kind",
+        "creator_agent_id",
+        "assignee_agent_id",
+        "profile_id",
+        "resource_ref",
+        "desk_id",
+        "grant_ref",
+        "binding_generation",
+        "state",
+        "charge",
+        "focus"
+      ],
+      "properties": {
+        "slot_id": {
+          "$ref": "#/$defs/Id",
+          "description": "Stable identifier of one resource lifetime. Survives reassignment; stop closes the lifetime."
+        },
+        "kind": {
+          "$ref": "#/$defs/Kind",
+          "description": "Offered slot kind. Slice 1 offers exactly one kind, qualified as the existing direct QEMU desk."
+        },
+        "creator_agent_id": {
+          "$ref": "#/$defs/Id",
+          "description": "Agent that created the slot. Not rewritten by attach or focus."
+        },
+        "assignee_agent_id": {
+          "$ref": "#/$defs/NullableId",
+          "description": "Current assignee. null before the first attach. Attach publishes the new assignee and advances binding_generation; assignment conveys no input authority. A held focus requires this field to be set."
+        },
+        "profile_id": {
+          "$ref": "#/$defs/Id",
+          "description": "Profile selected and validated at create. Attach and focus keep the resource's existing profile."
+        },
+        "resource_ref": {
+          "$ref": "#/$defs/NullableId",
+          "description": "Capsule or job reference of the recorded launcher. null only while the launch reply is missing and the attempt is held for reconciliation, or before a launch attempt exists; a ready slot always names a verified resource, and so does any slot that reports focus held, because the Core lease is a lease over that resource. A lost launch reply is reconciled under its original request and never relaunched under the same claim."
+        },
+        "desk_id": {
+          "$ref": "#/$defs/NullableId",
+          "description": "Graphical desk bound to this slot. Slice 1 offers the vm kind, qualified as the direct QEMU desk, so a ready slot carries one. null before a desk binding exists, or where no graphical focus is involved."
+        },
+        "grant_ref": {
+          "$ref": "#/$defs/NullableId",
+          "description": "Tools grant reference admitted for this slot. Tools owns admission, debit and release; a grant is neither manufactured by the graph nor transferable by reassignment."
+        },
+        "binding_generation": {
+          "$ref": "#/$defs/Generation",
+          "description": "Monotonic decimal binding generation. A caller passes the expected value; the protected sender rechecks it at delivery and refuses a stale generation."
+        },
+        "state": {
+          "$ref": "#/$defs/State",
+          "description": "Lifecycle state. provisioning -> ready on an admitted launch; stop fences, reconciles and moves through stopping to retired; CUSTODY_UNPROVED moves the slot to custody_hold."
+        },
+        "charge": {
+          "$ref": "#/$defs/Charge",
+          "description": "Resource charge projected by Tools. pending before admission settles, retained while the charge is held, released only after verified retirement."
+        },
+        "focus": {
+          "$ref": "#/$defs/FocusState",
+          "description": "Focus availability projection. Core owns the graphical lease; slot focus acquires it for the current assignee and returns the lease reference in the Focus result, not in this record. A held projection names the assignee and the whole binding the lease hangs on - the recorded resource, the bound desk and the live grant - and it is admitted only once that binding has been admitted, so no record claims a live focus over a launch, a desk or an admission it cannot name."
+        }
+      },
+      "allOf": [
+        {
+          "$comment": "Slice 1 contract: CUSTODY_UNPROVED moves the slot to custody_hold and retains the charge. A custody hold with a released charge would claim retirement that was never proved.",
+          "if": {
+            "required": ["state"],
+            "properties": {
+              "state": {
+                "const": "custody_hold"
+              }
+            }
+          },
+          "then": {
+            "required": ["charge"],
+            "properties": {
+              "charge": {
+                "const": "retained"
+              }
+            }
+          }
+        },
+        {
+          "$comment": "Readiness rests on a verified resource, a live Tools grant and a qualified desk binding. A ready record with any of the three null would claim an admitted desk whose provenance was never established; such an attempt belongs in provisioning or custody_hold instead.",
+          "if": {
+            "required": ["state"],
+            "properties": {
+              "state": {
+                "const": "ready"
+              }
+            }
+          },
+          "then": {
+            "required": ["resource_ref", "desk_id", "grant_ref"],
+            "properties": {
+              "resource_ref": {
+                "$ref": "#/$defs/Id"
+              },
+              "desk_id": {
+                "$ref": "#/$defs/Id"
+              },
+              "grant_ref": {
+                "$ref": "#/$defs/Id"
+              }
+            }
+          }
+        },
+        {
+          "$comment": "Focus is held by the current assignee on the binding the slot names: the recorded resource of the launcher, the desk it is bound to and the Tools grant it was admitted for. Attach publishes the assignee and advances the generation; focus without an assignee would be a claim on a desk no actor owns, and the protected sender could not recheck assignee, desk and generation at delivery. The Core lease named by the slot_focus result is a lease on this slot, so a held projection also requires the recorded resource, the bound desk and the live grant: a held focus with a null resource_ref describes a lease over a launch whose reply was never recorded, one with a null desk_id a lease over no graphical binding, and one with a null grant_ref an authority the slot was never admitted for. The four references travel together, which is why this guard is stated once. The state enum admits ready, stopping and custody_hold and refuses provisioning: slot focus acquires the lease for a ready binding, and provisioning is the only pre-ready state, so no observation can report a held focus before the launch was admitted. Whether a stopping or a custody_hold binding still reads held is deliberately not fixed here; the pack states neither that the lease is released at stop entry nor that it survives (QUESTIONS.md Q9).",
+          "if": {
+            "required": ["focus"],
+            "properties": {
+              "focus": {
+                "const": "held"
+              }
+            }
+          },
+          "then": {
+            "required": ["assignee_agent_id", "resource_ref", "desk_id", "grant_ref", "state"],
+            "properties": {
+              "assignee_agent_id": {
+                "$ref": "#/$defs/Id"
+              },
+              "resource_ref": {
+                "$ref": "#/$defs/Id"
+              },
+              "desk_id": {
+                "$ref": "#/$defs/Id"
+              },
+              "grant_ref": {
+                "$ref": "#/$defs/Id"
+              },
+              "state": {
+                "enum": [
+                  "ready",
+                  "stopping",
+                  "custody_hold"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "$comment": "A charge is released only after verified retirement, so a released charge implies the retired state. The converse is deliberately not enforced: retirement settles the charge and preserves the signed release receipt, and the release projection may still read pending at that instant (QUESTIONS.md Q9).",
+          "if": {
+            "required": ["charge"],
+            "properties": {
+              "charge": {
+                "const": "released"
+              }
+            }
+          },
+          "then": {
+            "required": ["state"],
+            "properties": {
+              "state": {
+                "const": "retired"
+              }
+            }
+          }
+        },
+        {
+          "$comment": "Stop closes an owned lifetime: a verified terminal retirement retires the resource, revokes the run's borrow and releases the Core lease, so a live focus projection at that point describes an authority the slot no longer owns. The permitted values are the two non-live projections. This is the record-local half; revoking the lease and then re-reading the terminal projection is a service obligation (QUESTIONS.md Q9).",
+          "if": {
+            "required": ["state"],
+            "properties": {
+              "state": {
+                "const": "retired"
+              }
+            }
+          },
+          "then": {
+            "required": ["focus"],
+            "properties": {
+              "focus": {
+                "enum": [
+                  "available",
+                  "unavailable"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Focus": {
+      "title": "Focus",
+      "description": "The specification's Focus: the slot_focus success result, carried by `slot focus` (Bound -> Focus). It names the slot record as observed at that moment and the Core lease that the call acquired for the current assignee. The lease reference belongs here and not in the Slot record, because Core owns the graphical focus and the slot owns lifetime, identity and binding. A success result is a claim that focus was acquired for a named assignee on an eligible binding, so the nested projection must read focus: held with a non-null assignee, and the slot must still be in its ready state: a closed lifetime cannot acquire a new lease, and a custody hold has no proved custody to hand focus over from. Readiness itself already requires the recorded resource, the bound desk and the live grant, so the lease this result reports always hangs on a binding that names its desk and its admission. Focus during stopping is AUSENTE in the pack - the contract states neither that the lease is released at stop entry nor that it survives - so a stopping binding is not admitted here until the stop focus rule is specified (QUESTIONS.md Q9). The mapping from lease_ref to the Core surface_id, frame_ref and ui_intent handoff evidence, and the protected sender's recheck of slot_id, assignee, generation, desk, lease and fresh frame, are integration gates (QUESTIONS.md Q8).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["slot", "lease_ref"],
+      "properties": {
+        "slot": {
+          "description": "The slot record as observed by the successful focus call. The success projection is narrower than the stored record: the current assignee holds the focus, and the binding is ready to be focused.",
+          "allOf": [
+            {
+              "$ref": "#/$defs/Slot"
+            },
+            {
+              "required": ["state", "assignee_agent_id", "focus"],
+              "properties": {
+                "state": {
+                  "const": "ready"
+                },
+                "assignee_agent_id": {
+                  "$ref": "#/$defs/Id"
+                },
+                "focus": {
+                  "const": "held"
+                }
+              }
+            }
+          ]
+        },
+        "lease_ref": {
+          "$ref": "#/$defs/Id",
+          "description": "Core focus lease acquired for the current assignee. Not stored on the slot, not transferable by reassignment, and rechecked at delivery."
+        }
+      }
+    },
+    "SlotPage": {
+      "title": "SlotPage",
+      "description": "The specification's SlotPage: the `slot list` / slot_list success result. `slot list exposes provisioning, holds and retired records to authorized callers as well as ready records`, so the items are the full Slot record and not a ready-only projection. Cursors are opaque, scoped to caller and query, and `next_cursor` is null at the end, which makes an empty final page `{items: [], next_cursor: null}` the ordinary end of a scan. Nothing here is invented: the page shape, the item type and the null-terminated cursor are the specification's, and the item schema is this file's own Slot, so a listed record is bound by the same record-local guards as one read back from create, attach, focus or stop.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["items", "next_cursor"],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Slot"
+          }
+        },
+        "next_cursor": {
+          "type": ["string", "null"]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1 @@
+- Regenerate the documentation and catalogue indexes for this round, so the documented tree and the contributor catalogue index the delivered sources and the router check reports full coverage.

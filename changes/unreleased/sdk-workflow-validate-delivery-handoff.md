@@ -1,0 +1,9 @@
+- Recheck the pending `SIGINT` once the delivery wait reports readiness, so a cancel that lands between readiness and the first verdict byte leaves the documented status 130 instead of publishing a Revision.
+- Commit each verdict with a non-blocking push that reports a full outlet instead of parking, so the held cancellation mask can no longer wait on a write that cannot finish.
+- Keep the record offset across retries, so a push retried after a full outlet never repeats a byte, and write the caller's own buffered output first so its order is unchanged.
+- Distinguish EOF, a cancelled wait and a failed descriptor in the MCP frame reader: an unusable input descriptor now reports the transport failure status 1 instead of an empty session that exits 0.
+- Poll for readiness with `select.poll` on the CLI delivery wait and the MCP frame reader, so a standard stream above `FD_SETSIZE` is waited on like any other instead of reading as writable or as an end of input.
+- Serve frames the importing host already prefetched into `sys.stdin.buffer` before waiting on the descriptor, so a host that peeked before `main()` keeps its requests.
+- Scope shutdown stream retirement to the executable: an imported call leaves a full caller outlet and the bytes it still holds in place, while the process that owns its streams retires an outlet it can no longer drain.
+- Probe the retired stream in non-blocking mode and put the descriptor flags back, so retirement neither parks on a full pipe nor replaces the caller's descriptor.
+- Gate each fix with its own regression and single-variable negative control: the post-readiness cancel, the masked blocking commit, the closed and high descriptors, the prefetched frame, and the imported outlet on blocking and non-blocking pipes.

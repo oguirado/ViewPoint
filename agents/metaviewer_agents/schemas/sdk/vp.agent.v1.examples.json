@@ -1,0 +1,77 @@
+{
+  "schema_id": "https://viewpoint.local/schemas/vp.agent/v1",
+  "schema_file": "vp.agent.v1.schema.json",
+  "record": "vp.agent/v1",
+  "note": "Example instances for the vp.agent/v1 Agent record: one `agent list` entry each. Two valid and two invalid cases. The agent, harness and model identifiers are fixture identifiers standing for operator-provisioned entries; they qualify no live harness and grant no authority. Each invalid case carries exactly one defect, names the failing path and keyword, and carries a `repair` the runner applies to prove that defect is the only one. These are fixtures, not protocol artefacts.",
+  "cases": [
+    {
+      "case": "valid/harness-agent",
+      "expect": "valid",
+      "why": "A registered harness agent with an admitted model reference, able to run an `agent` node and a Computer Use call. The entry is metadata: the harness is resolved from the operator registry, and the capabilities only say which node kinds the scheduler may dispatch to this agent.",
+      "instance": {
+        "agent_id": "agent-harness-01",
+        "harness_ref": "harness-mv-run",
+        "model_ref": "model-ref-large-01",
+        "capabilities": [
+          "agent",
+          "computer_use"
+        ]
+      }
+    },
+    {
+      "case": "valid/script-agent",
+      "expect": "valid",
+      "why": "A script agent with no model of its own: model_ref is null because the runner executes a registered digest-pinned asset and calls no model. Only the script capability is claimed, so this agent is not a target for an `agent` node or for Computer Use.",
+      "instance": {
+        "agent_id": "agent-script-07",
+        "harness_ref": "harness-script-run",
+        "model_ref": null,
+        "capabilities": [
+          "script"
+        ]
+      }
+    },
+    {
+      "case": "invalid/capability-not-named",
+      "expect": "invalid",
+      "expected_path": "/capabilities/1",
+      "expected_keyword": "enum",
+      "repair": {
+        "set": "/capabilities/1",
+        "value": "script"
+      },
+      "why": "Defect: the second capability is `vision`, a class the specification does not name. The three literals are agent, script and computer_use; perception is a policy the run grants, not an agent capability, so an unnamed class must not be advertised. Repairing that one entry to a named literal makes the record valid, which proves the enum is the only defect.",
+      "instance": {
+        "agent_id": "agent-harness-01",
+        "harness_ref": "harness-mv-run",
+        "model_ref": "model-ref-large-01",
+        "capabilities": [
+          "agent",
+          "vision"
+        ]
+      }
+    },
+    {
+      "case": "invalid/duplicate-capability",
+      "expect": "invalid",
+      "expected_path": "/capabilities",
+      "expected_keyword": "uniqueItems",
+      "repair": {
+        "set": "/capabilities",
+        "value": [
+          "agent"
+        ]
+      },
+      "why": "Defect: the capabilities array lists `agent` twice. The field is a set of admitted classes, and a duplicate entry claims the same class twice, which would make a capability filter's result depend on how many times it was written. uniqueItems refuses the repetition; collapsing it to one entry makes the record valid.",
+      "instance": {
+        "agent_id": "agent-harness-01",
+        "harness_ref": "harness-mv-run",
+        "model_ref": "model-ref-large-01",
+        "capabilities": [
+          "agent",
+          "agent"
+        ]
+      }
+    }
+  ]
+}

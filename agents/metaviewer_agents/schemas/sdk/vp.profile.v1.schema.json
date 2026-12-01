@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://viewpoint.local/schemas/vp.profile/v1",
+  "title": "vp.profile/v1",
+  "description": "Profile metadata for a Slice 1 Agent Slot: one entry of the `profile list` / `profile_list` result, mirroring $defs.Profile of urn:viewpoint:sdk:slice1 in ctx/sdk/SDK_GAPS_AND_SLICE1.md without adding, renaming or omitting any field. This record is metadata, not an authorization: it names a profile, its label, its slot kind and its availability, and it exposes no credentials, keyrings, cookies, tokens or raw profile paths. The actor binding lives in $defs.Selection, the tuple `profile select` returns and `slot create` repeats and revalidates at admission, which is a separate record (QUESTIONS.md Q12). Neither record writes a global default. Enums are exactly the literals named by the Slice 1 specification, and objects are closed so an unknown field is a schema violation. $defs.ProfilePage is the `profile list` / profile_list success result the specification defines; its items are this same Profile record, so a listed entry is bound by the same closed record `profile list` returns. It is not the Selection `profile select` returns, which carries the actor/profile/kind tuple and no label or availability.",
+  "$comment": "Design artefact (TARGET). Describes the proposed record only; no production binding is claimed. Local $defs mirror the primitives of urn:viewpoint:sdk:slice1 so this document validates standalone. Profile identifiers used in the examples are fixture identifiers, not qualifications of a production profile.",
+  "$ref": "#/$defs/Profile",
+  "$defs": {
+    "Id": {
+      "description": "Opaque identifier. Must start with an alphanumeric character; no whitespace, dot or separating punctuation. The pattern closes with an end-of-input assertion instead of a bare end anchor: the accepted set is unchanged in ECMAScript, where the anchor is end-of-input already, and a trailing newline is refused in engines that also match the anchor before a final newline, so both engines agree (QUESTIONS.md Q6).",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$(?![\\s\\S])"
+    },
+    "Kind": {
+      "description": "The only slot kind Slice 1 offers. Docker browser/program, graphical VM beyond the direct QEMU desk, private-display host app and light sandbox remain extension points and are not admitted here.",
+      "const": "vm"
+    },
+    "Availability": {
+      "description": "Availability states named by the Slice 1 contract. held means the resource is occupied by another owner or session; available and held are metadata, and only availability:available is admitted for create at the moment of admission.",
+      "enum": [
+        "available",
+        "held",
+        "unavailable"
+      ]
+    },
+    "Profile": {
+      "title": "Profile",
+      "description": "The specification's Profile record: the metadata entry `profile list` returns. It carries no availability decision by itself - profile select validates the actor/profile/kind tuple and slot create revalidates it - and it names no credential material and no raw directory path.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "display_name",
+        "kind",
+        "availability"
+      ],
+      "properties": {
+        "profile_id": {
+          "$ref": "#/$defs/Id",
+          "description": "Identifier of the profile. Slice 1 keeps Perfil2 and Nuevo perfil as separate user-data directories; the identifier is a reference, never a path."
+        },
+        "display_name": {
+          "type": "string",
+          "description": "Operator-facing label. Carries no authority and no credential material."
+        },
+        "kind": {
+          "$ref": "#/$defs/Kind",
+          "description": "Slot kind this profile is compatible with. Selection validates actor, kind and profile together."
+        },
+        "availability": {
+          "$ref": "#/$defs/Availability",
+          "description": "Current eligibility. held means another owner holds the resource, for example a Chrome SingletonLock on the exact user-data directory; an unavailable or held profile is not admitted for create."
+        }
+      }
+    },
+    "Selection": {
+      "title": "Selection",
+      "description": "The specification's Selection: the validated actor/profile/kind tuple returned by `profile select` and repeated by `slot create`. It is not part of the Profile record and carries no availability; create revalidates the tuple at admission to handle intervening contention. A caller-supplied agent_id selects a target actor and grants no authority.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agent_id", "profile_id", "kind"],
+      "properties": {
+        "agent_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "profile_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "$ref": "#/$defs/Kind"
+        }
+      }
+    },
+    "ProfilePage": {
+      "title": "ProfilePage",
+      "description": "The specification's ProfilePage: the `profile list` / profile_list success result. The items are Profile records and nothing else, so a page cannot smuggle a Selection, a credential reference or an open object into a list result. Cursors are opaque, scoped to caller and query, and `next_cursor` is null at the end, which makes an empty final page `{items: [], next_cursor: null}` the ordinary end of a scan.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["items", "next_cursor"],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Profile"
+          }
+        },
+        "next_cursor": {
+          "type": ["string", "null"]
+        }
+      }
+    }
+  }
+}

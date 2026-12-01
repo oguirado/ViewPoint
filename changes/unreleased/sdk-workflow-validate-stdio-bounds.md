@@ -1,0 +1,2 @@
+- Refresh the repository indexes for the workflow stdio reply-bound and refusal-record fixes, so the committed digests match the tracked sources and the route check reports `ROUTE_OK`.
+- Record the refresh on the commit that carries the rebuilt bytes, and keep the docs index and the router catalogue in the same tree so neither check is left stale.
