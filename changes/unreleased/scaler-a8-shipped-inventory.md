@@ -1,0 +1,2 @@
+- Validate the shipped source archive against its pinned Git tree, required notices and byte-bound privacy exceptions. Reject persisted prompts and reuse clean inventory receipts by digest.
+- Run G09 on the source-release archive in required Secrets CI. Verify the published regression fixture against its signed release tag and report actionable refusals without echoing archive paths.

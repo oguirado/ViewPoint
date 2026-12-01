@@ -18,20 +18,17 @@ python3 tools/arm64_capsules.py status
 
 The descriptor is a regular owner-private JSON file. Configuration verifies every pin, the real ARM64 KVM API and the local Docker image, then publishes an atomic, non-replacing registry at `$XDG_DATA_HOME/metaviewer/capsules/arm64/setup.json` (base `~/.local/share` when unset). An existing registry is never silently overwritten. A missing or invalid prerequisite refuses configuration.
 
-## How do I build the brokers for local registration?
+## How do I build the broker for local registration?
 
-Answers: how to build the ARM64 guest-command and Rewind brokers and pin them in one descriptor.
+Answers: which build produces the ARM64 command broker; which artifact to pin in the descriptor.
 
 From the same reviewed source revision used to build the production app and adapter, run the broker build with an absolute output directory:
 
 ```sh
 daemon-adapter/guest-command-broker/build-arm64.sh /absolute/broker-target
-daemon-adapter/guest-command-broker/build-arm64.sh --rewind /absolute/broker-target
 ```
 
-Set `MV_ARM64_BROKER_TARGET_DIR` to that absolute directory when running `scripts/bootstrap.sh` to build both brokers and the package. The static executables are under `aarch64-unknown-linux-gnu/release/` in that directory. Pin `guest-command-broker` as `artifacts.broker` and `rewind-command-broker` as `artifacts.rewind_broker`. The Rewind executable must match the reviewed digest in `daemon-adapter/rewind_runtime/config.py` and `daemon-adapter/internal/guestcommand/rewind_profile.go`. Both runtime validators reject `PT_DYNAMIC` and `PT_INTERP` [CITED: `daemon-adapter/guest_command_runtime/native_checks.py`, `daemon-adapter/guest_command_runtime/image.py`].
-
-To generate a reproducible Rewind artifact for review, invoke `build-arm64.sh --rewind-remapped` with the same output directory. The review artifact is under `remapped/aarch64-unknown-linux-gnu/release/`. Its digest requires review before registration.
+To build the package and its separately registered broker together, set `MV_ARM64_BROKER_TARGET_DIR` to that absolute directory when running `scripts/bootstrap.sh`. The broker build uses `-C target-feature=+crt-static -C relocation-model=static` and produces `/absolute/broker-target/aarch64-unknown-linux-gnu/release/guest-command-broker`. Use that file and its SHA-256 for `artifacts.broker`. Both runtime validators reject `PT_DYNAMIC` and `PT_INTERP` [CITED: `daemon-adapter/guest_command_runtime/native_checks.py`, `daemon-adapter/guest_command_runtime/image.py`].
 
 ## What does the descriptor contain?
 
@@ -45,7 +42,7 @@ Answers: which fields the descriptor requires; what `legal` must say; what optio
 | `source_commit`, `source_root` | Reviewed commit and installed controller source root. A supplied commit is a provenance assertion, not a signature. |
 | `package` | `app` and `asar` pins; the ASAR must be the app's sibling `resources/app.asar`. |
 | `python`, `python_prefix` | Interpreter pin and canonical installed prefix directory. |
-| `artifacts` | Pins `engine`, `kernel`, `broker`, `busybox` and, for Rewind, the distinct `rewind_broker` (ARM64 ELF, or raw ARM64 kernel). |
+| `artifacts` | Pins `engine`, `kernel`, `broker`, `busybox` (ARM64 ELF, or raw ARM64 kernel). |
 | `native` | Pins `srf-identity-admin`, `srf-identity-surface`, in one binary directory. |
 | `runner` | Pin of `daemon-adapter/tools/guest_command_runner.py` under `source_root`. |
 | `files` | The module closure below; each entry has `relative`, `path`, `sha256`. |
@@ -59,7 +56,7 @@ Answers: which fields the descriptor requires; what `legal` must say; what optio
 
 Module closure, relative to `source_root/daemon-adapter`: `guest_command_runtime/` files `__init__.py`, `_schemas.py`, `wire.py`, `schema.py`, `config.py`, `image.py`, `native_checks.py`, `native.py`, `protocol.py`, `storage.py`, `controller.py`.
 
-`legal` is closed: `scope: "operator-provided-local-only"`, `operator_local_use_confirmed: true`, `redistribute: false`, and `assets` with `engine`, `kernel`, `broker`, `busybox`, `vm_image`, `native`. Include `legal.assets.rewind_broker` whenever `artifacts.rewind_broker` is present. Each asset has nonempty `license`, `source`, `evidence` strings stating actual facts; unknown rights stay explicitly unknown. Operator confirmation does not authenticate licences or authorize redistribution. Keep private source, credentials and personal descriptors out of the public repository. See [ARM64_CAPSULE_ASSET_NOTICES.md](ARM64_CAPSULE_ASSET_NOTICES.md).
+`legal` is closed: `scope: "operator-provided-local-only"`, `operator_local_use_confirmed: true`, `redistribute: false`, and `assets` with `engine`, `kernel`, `broker`, `busybox`, `vm_image`, `native`. Each asset has nonempty `license`, `source`, `evidence` strings stating actual facts; unknown rights stay explicitly unknown. Operator confirmation does not authenticate licences or authorize redistribution. Keep private source, credentials and personal descriptors out of the public repository. See [ARM64_CAPSULE_ASSET_NOTICES.md](ARM64_CAPSULE_ASSET_NOTICES.md).
 
 `normal_profiles` holds only `browser` and `program`. `browser` has `image_id`, sorted unique `domains` and `legal` facts. `program` has `image_id` and `legal` facts and requires a Browser recipe. Image IDs must be exact, locally present ARM64 images. Each recipe creates a fresh owned identity and provisions only its own empty payload. Only the Browser template is published as a static native profile; the existing dynamic Program route uses it. Recipes create no Docker networks, and an image being present does not mean a browser or program runtime was tested.
 
@@ -86,13 +83,12 @@ python3 tools/arm64_capsule_session.py --app /absolute/package/metaviewer --sour
 
 ### Rewind in the normal wall
 
-Pass `--rewind` to `arm64_capsule_session.py` to open the wall in exclusive MicroVM Rewind mode. Select MicroVM in Add capsule to start the guest. Launch a session without `--rewind` to create a graphical capsule.
+Pass `--rewind` to `arm64_capsule_session.py` to enable Rewind for MicroVMs in the normal wall. VM and MicroVM stay selectable in Add capsule; nothing is created automatically.
 
-Answers: how to open the wall in Rewind mode, which capsules it supports, and what setup it requires.
+Answers: how to turn on Rewind in a normal session; what it still requires; how it differs from the developer mode.
 
-- Rewind needs the full protected ARM64 registry, the exact package commit and the UI transport above. The launcher sets both `MV_REWIND_ENABLED=1` and `MV_REWIND_ONLY=1` for the core and adapter.
-- The helper takes the Rewind runner and module hashes from the verified package manifest and supplies the admitted `rewind_broker` as the runtime's `broker` pin. It records the mode in the private session plan. The resource inventory and held-session fence stay active.
-- An existing registration with only `artifacts.broker` still supports ordinary sessions. A Rewind launch without `artifacts.rewind_broker` refuses before taking session custody. To register a reviewed descriptor for both modes, use the same local team principal and keep the existing non-replacing registration policy.
+- It still needs the full protected ARM64 registry, the exact package commit and the UI transport above. It is not the exclusive developer `MV_REWIND_ONLY` mode.
+- The helper takes the Rewind runner and module hashes from the verified package manifest, reuses the admitted artifact pins and records the mode in the private session plan. The resource inventory and held-session fence stay active.
 - A shorter, exclusively created runtime path avoids Unix socket path limits; a colliding directory is refused.
 - What Rewind restores and what it cannot undo: [ARM64_MICROVM_REWIND.md](ARM64_MICROVM_REWIND.md).
 

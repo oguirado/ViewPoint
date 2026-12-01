@@ -162,8 +162,7 @@ testws3-5a6f7cc82936	agents/tests/test_ws3_wheel_record.py
 updateh-db8505f33fcd	agents/tools/update_headless_mirror.py
 protocol.json	catalogue/protocol.json
 changes-README.md	changes/README.md
-studio-pipeline.md	changes/unreleased/studio-pipeline.md
-vp3d-mesh-pack.md	changes/unreleased/vp3d-mesh-pack.md
+scalera-b79f72022523	changes/unreleased/scaler-a8-shipped-inventory.md
 actionp-0ef0ddb499b4	contracts/examples/action_proposal.invalid.schema.json
 actionp-215c1416bbcf	contracts/examples/action_proposal.valid.json
 actionr-3778f6831d07	contracts/examples/action_receipt.invalid.schema.json
@@ -1803,7 +1802,6 @@ receipt-86c2be55964c	daemon-adapter/internal/daemon/receipt_evidence_test.go
 record_wire_test.go	daemon-adapter/internal/daemon/record_wire_test.go
 revision_test.go	daemon-adapter/internal/daemon/revision_test.go
 rewinde-a1eb0dbfdaa6	daemon-adapter/internal/daemon/rewind_environment_test.go
-rewindi-85dbf70cd880	daemon-adapter/internal/daemon/rewind_inventory_integration_test.go
 rewinds-ee27c2e95410	daemon-adapter/internal/daemon/rewind_stream_hello_test.go
 daemon-role_switch.go	daemon-adapter/internal/daemon/role_switch.go
 roleswi-affc7816f905	daemon-adapter/internal/daemon/role_switch_test.go
@@ -1820,7 +1818,6 @@ streamk-bc181826c3fe	daemon-adapter/internal/daemon/stream_keepalive_test.go
 subscriptions.go	daemon-adapter/internal/daemon/subscriptions.go
 subscri-0459b581f5af	daemon-adapter/internal/daemon/subscriptions_dynamic_program_test.go
 subscriptions_test.go	daemon-adapter/internal/daemon/subscriptions_test.go
-rewind_inventory.py	daemon-adapter/internal/daemon/testdata/rewind_inventory.py
 v027tri-8719847b9ad2	daemon-adapter/internal/daemon/v027_triage_test.go
 verdict-14622cfe90c9	daemon-adapter/internal/daemon/verdict_parity_test.go
 view_wire_test.go	daemon-adapter/internal/daemon/view_wire_test.go
@@ -1945,7 +1942,6 @@ record.go	daemon-adapter/internal/record/record.go
 record_test.go	daemon-adapter/internal/record/record_test.go
 release-a6f568fd66b9	daemon-adapter/internal/record/release_test.go
 setting-003db8e816e1	daemon-adapter/internal/record/settings_parity_test.go
-capsule-4f65f5fd5d35	daemon-adapter/internal/resourceinventory/capsule_binding_test.go
 config-9aa9815e3eeb	daemon-adapter/internal/resourceinventory/config.go
 ledger.go	daemon-adapter/internal/resourceinventory/ledger.go
 ledger_test.go	daemon-adapter/internal/resourceinventory/ledger_test.go
@@ -2012,7 +2008,6 @@ PREEXISTING.md	docs/PREEXISTING.md
 PUBLICP-3c847b2d7233	docs/PUBLIC_PRIVACY_ALLOWLIST.md
 docs-README.md	docs/README.md
 REFERENCE.md	docs/REFERENCE.md
-RELEASE-80d70d6ced02	docs/RELEASE_LICENCE_RECEIPTS.md
 RESEARCH_LOG.md	docs/RESEARCH_LOG.md
 ROADMAP.md	docs/ROADMAP.md
 ROUTER_BOOTSTRAP.md	docs/ROUTER_BOOTSTRAP.md
@@ -2290,7 +2285,6 @@ swarm-.gitignore	hackathon/swarm/.gitignore
 CONTRACT.md	hackathon/swarm/CONTRACT.md
 README-f3b28ce48857	hackathon/swarm/agents/README.md
 agents-__init__.py	hackathon/swarm/agents/__init__.py
-harnesses.py	hackathon/swarm/agents/harnesses.py
 intent_cli.py	hackathon/swarm/agents/intent_cli.py
 prompts.py	hackathon/swarm/agents/prompts.py
 runner.py	hackathon/swarm/agents/runner.py
@@ -2819,8 +2813,10 @@ sections.json	site/data/sections.json
 videos.json	site/data/videos.json
 site-index.html	site/index.html
 site.js	site/js/site.js
+checksh-59f9a872c7ef	tests/ci/check_shipped_inventory.py
 install-dcff74b4a1e8	tests/ci/install_electron.test.cjs
 install-d80e15635c74	tests/ci/install_electron_mutation.test.cjs
+shipped-d1e610ba15d9	tests/ci/shipped_inventory_release.json
 test_ci_counts.py	tests/ci/test_ci_counts.py
 test_ci_next_gates.py	tests/ci/test_ci_next_gates.py
 testciw-2f1dba9fc3e5	tests/ci/test_ci_wender_agents.py
@@ -3024,7 +3020,6 @@ testarm-eed64c3a9150	tests/test_arm64_capsule_reconcile.py
 testarm-adb7e46ad774	tests/test_arm64_capsules.py
 testarm-f2264bc6e1e5	tests/test_arm64_capsules_session.py
 testarm-537ede4d3196	tests/test_arm64_crash_recovery.py
-testarm-5d66c0c0d123	tests/test_arm64_guest_command_smoke.py
 testarm-ea505d3348b6	tests/test_arm64_multi_launch.py
 testass-670edc3dc170	tests/test_assembly_smoke.py
 test_budget_basis.py	tests/test_budget_basis.py
@@ -3132,7 +3127,6 @@ test_vqa3d_core.py	tests/test_vqa3d_core.py
 arm64ca-0180da54b701	tools/arm64_capsule_reconcile.py
 arm64ca-dc53fac64547	tools/arm64_capsule_session.py
 arm64_capsules.py	tools/arm64_capsules.py
-arm64gu-abfd104882e3	tools/arm64_guest_command_smoke.py
 assembly_smoke.py	tools/assembly_smoke.py
 budget_gate.py	tools/budget_gate.py
 buildre-b34d07c4a287	tools/build_release_assets.py
@@ -3184,6 +3178,9 @@ rebuild-63a3b02e83d0	tools/rebuild_monorepo_indexes.py
 route_docs.py	tools/route_docs.py
 route_eval.py	tools/route_eval.py
 router_index.py	tools/router_index.py
+shipped_inventory.py	tools/shipped_inventory.py
+shipped-12899887ecad	tools/shipped_inventory_policy.json
+shipped-f49d335fcae9	tools/shipped_inventory_signers
 sync_kit.mjs	tools/sync_kit.mjs
 testmwp-634df91267ab	tools/test_mw_program_client.py
 testmwr-97e5dae3f229	tools/test_mw_run_program.py
