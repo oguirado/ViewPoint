@@ -38,8 +38,6 @@ Paired captures use the T2 arm wrapper for provenance, placement, timing and hos
 
 ## LIVE private fixture
 
-The linked historical summaries retain capture digests and outcome counts. Local source revisions and host cgroup coordinates are redacted.
-
 `LIVE_t1.py` uses the existing Chrome/Xvfb timer fixture and P4/P7 capture ports. Supply a local manifest for one scenario. Its `ring_bytes` must match the P3 fixture ring geometry. `fixture_cgroups` lists the distinct cgroup paths covering the pre-existing private fixture processes, outside the runner scope. Each entry of `surfaces` provides a unique `surface_id` and its requested `state`. Each entry that can be admitted also supplies:
 
 - `session`, `binding` and `agent_demand`, paths to the frozen `vp.session/v1`, `vp.surface_binding/v1` and `vp.demand/v1` records.

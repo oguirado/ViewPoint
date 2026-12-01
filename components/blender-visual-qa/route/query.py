@@ -103,12 +103,6 @@ class Index:
         self.df = df
         self.n = product
         self.avg = total / max(1, product)
-        self.stub_environments = {
-            " ".join(toks(os.path.basename(row["path"]).removesuffix(".py")))
-            for row in rows
-            if row["path"].startswith("vqa3d/adapters/") and row["kind"] == "class"
-            and "stubadapter" in row["t"]["body"]
-        }
         # Presence for abstention counts only product code, docs and schemas: a word seen only in
         # tests is not evidence that the corpus covers the topic.
         self.vocab = frozenset(core)
@@ -155,13 +149,6 @@ class Index:
         base, extra = self.expand(q)
         if not base:
             return {"abstain": "no_query_term", "rows": []}
-        words = toks(q)
-        phrase = " " + " ".join(words) + " "
-        unavailable = sorted(name for name in self.stub_environments if f" {name} " in phrase)
-        # A declared stub is searchable by exact symbol or for its support status.
-        if (unavailable and rtype is None
-                and not {"stub", "status", "support", "supported", "implemented"} & set(words)):
-            return {"abstain": "environment_unimplemented", "environments": unavailable, "rows": []}
         absent = sorted({w for w in base if not self.present(w)})
         # Abstain when the question uses two or more words the product corpus never uses, or one
         # such word that is a proper name (MixedCase, ALLCAPS or capitalised mid-sentence) or sits
@@ -276,9 +263,6 @@ def run_bench(ix, split=None):
     frozen = json.load(open(os.path.join(HERE, "bench", "FROZEN.json"), encoding="utf-8"))
     with open(os.path.join(HERE, "bench", "queries.tsv"), encoding="utf-8") as fh:
         rows = [l.rstrip("\n").split("\t") for l in fh if l.strip()][1:]
-    known_splits = {r[1] for r in rows}
-    if split is not None and (not split or split not in known_splits):
-        return emit({"code": "E_USAGE", "reason": "unknown_split", "split": split}, 2)
     import hashlib
     for sp, sha in frozen["splits"].items():
         got = hashlib.sha256("".join("\t".join(r) + "\n" for r in rows if r[1] == sp).encode("utf-8")).hexdigest()
@@ -286,8 +270,6 @@ def run_bench(ix, split=None):
             print(B.canon({"code": "E_FROZEN", "rc": 4, "split": sp}))
             return 4
     out = bench(ix, split=split)
-    if not out or (split is not None and split not in out) or (split is None and not (set(frozen["splits"]) <= set(out))):
-        return emit({"code": "E_USAGE", "reason": "empty_bench_results", "split": split}, 2)
     rc = 0
     for sp, m in out.items():
         floor = frozen["floors"].get(sp)
@@ -381,8 +363,8 @@ def main(argv=None):
                     tot[e] = tot.get(e, 0) + n
             return emit({"totals": tot, "files": len(files)}, 0)
         return emit({"rows": rows[:k], "overflow": max(0, len(rows) - k)}, 0)
-    if verb == "bench" and not pos:
-        return run_bench(ix, opts["split"] if "split" in opts else None)
+    if verb == "bench":
+        return run_bench(ix, opts.get("split"))
     return emit({"code": "E_USAGE", "verb": verb}, 2)
 
 

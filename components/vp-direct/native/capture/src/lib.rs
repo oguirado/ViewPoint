@@ -1,12 +1,13 @@
+mod bulk;
+
 use std::{
     ffi::{c_int, c_void},
-    fs, mem,
+    fs,
     net::Shutdown,
     os::{
         fd::{FromRawFd, IntoRawFd},
         unix::net::UnixStream,
     },
-    panic::{self, AssertUnwindSafe},
     ptr, slice,
     sync::mpsc::{self, Receiver, SyncSender},
     thread::{self, JoinHandle},
@@ -216,16 +217,6 @@ impl Drop for Session {
     }
 }
 
-fn caught<T>(action: impl FnOnce() -> T) -> Result<T, i32> {
-    panic::catch_unwind(AssertUnwindSafe(action)).map_err(|payload| {
-        // A custom panic payload can itself panic from Drop.
-        if let Err(nested) = panic::catch_unwind(AssertUnwindSafe(|| drop(payload))) {
-            mem::forget(nested);
-        }
-        RESOURCE_ERROR
-    })
-}
-
 /// # Safety
 /// Outputs are valid, non-overlapping writable objects. The handle slot is initialized to null.
 #[no_mangle]
@@ -235,7 +226,7 @@ pub unsafe extern "C" fn vp_capture_start(
     out: *mut *mut Session,
     info: *mut FrameInfo,
 ) -> i32 {
-    caught(|| {
+    bulk::caught(|| {
         if out.is_null() || info.is_null() || !(*out).is_null() {
             return INVALID_ARGUMENT;
         }
@@ -283,7 +274,7 @@ pub unsafe extern "C" fn vp_capture_next_frame(
     if dst_addr < digest_end && digest_addr < dst_end {
         return INVALID_ARGUMENT;
     }
-    match caught(|| {
+    match bulk::caught(|| {
         session.next(FrameTarget {
             pixels: dst,
             digest,
@@ -307,7 +298,7 @@ pub unsafe extern "C" fn vp_capture_stop(capture: *mut *mut Session) -> i32 {
     };
     let handle = std::mem::replace(slot, ptr::null_mut());
     if !handle.is_null() {
-        let _ = caught(|| drop(Box::from_raw(handle)));
+        let _ = bulk::caught(|| drop(Box::from_raw(handle)));
     }
     OK
 }

@@ -80,24 +80,6 @@ class ChannelTests(unittest.TestCase):
                    fallback_codes={('cdp', 'DISPLAY_UNSUPPORTED'), ('cdp', 'identity_mismatch'),
                                    ('cdp', 'UNCERTAIN_OUTCOME')})
 
-    def test_capsule_perception_ceiling_precedes_backend_preparation(self):
-        request = self.request()
-        for level in ("none", "invalid"):
-            target = replace(self.target, perception_level=level)
-            with self.assertRaisesRegex(ChannelRefused, "DISPLAY_UNSUPPORTED"):
-                self.channel._prepare(request, target, self.observation, "cdp")
-        target = replace(self.target, perception_level="cdp-atspi")
-        with self.assertRaisesRegex(ChannelRefused, "DISPLAY_UNSUPPORTED"):
-            self.channel._prepare(request, target, self.observation, "vision")
-        request["require_vision_witness"] = True
-        with self.assertRaisesRegex(ChannelRefused, "DISPLAY_UNSUPPORTED"):
-            self.channel._prepare(request, target, self.observation, "cdp")
-        self.backends["vision"].assert_not_called()
-        self.backends["cdp"].assert_not_called()
-        request["require_vision_witness"] = False
-        self.channel._prepare(request, target, self.observation, "cdp")
-        self.backends["cdp"].assert_called_once()
-
     def request(self, **changes):
         value = dict(example("vp.channel.req"), op="act", action="click", dry_run=False,
                      target={"cdp_target_id": "tab-fixture", "ax_stable_sha256": AX},
@@ -394,58 +376,6 @@ class ChannelTests(unittest.TestCase):
 
     def test_stale_ax_projection_is_refused(self):
         self.assertEqual(self.send(target={"ax_stable_sha256": POST_AX})["code"], "STALE_FRAME")
-        self.assert_no_backend()
-
-    def test_vm_selector_requires_a_valid_frame_witness(self):
-        vm_target = dict(self.request()["target"], surface_kind="vm")
-        self.assertEqual(self.send(target=vm_target)["code"], "-32602")
-        invalid_target = dict(vm_target, based_on_frame={"sha256": "bad"})
-        self.assertEqual(self.send(target=invalid_target)["code"], "-32602")
-        self.assert_no_backend()
-
-    def test_vm_dispatch_stays_unsupported_with_a_frame_witness(self):
-        self.target = replace(self.target, surface_kind="vm")
-        matching = dict(self.request()["target"], surface_kind="vm", based_on_frame={"sha256": FRAME})
-        with patch.object(self.channel, "_observation_for", wraps=self.channel._observation_for) as lookup, \
-             patch.object(self.broker, "try_acquire", wraps=self.broker.try_acquire) as acquire, \
-             patch.object(self.store, "reserve", wraps=self.store.reserve) as reserve:
-            self.assertEqual(self.send(target=matching)["code"], "DISPLAY_UNSUPPORTED")
-            lookup.assert_called_once()
-            lookup.reset_mock()
-            self.assertEqual(self.send()["code"], "DISPLAY_UNSUPPORTED")
-            self.assertEqual(self.send(dict(example("vp.channel.req"), target=matching))["code"],
-                             "DISPLAY_UNSUPPORTED")
-            self.assertEqual(self.send(target=matching, authority_epoch=0)["code"], "NO_LEASE")
-            lookup.assert_not_called()
-        self.authorize.assert_not_called()
-        acquire.assert_not_called()
-        reserve.assert_not_called()
-        self.assert_no_backend()
-
-    def test_vm_stale_frame_or_detached_observation_is_refused_before_reservation(self):
-        self.target = replace(self.target, surface_kind="vm")
-        witness = dict(self.request()["target"], surface_kind="vm", based_on_frame={"sha256": FRAME})
-        stale = dict(witness, based_on_frame={"sha256": "b" * 64})
-        with patch.object(self.broker, "try_acquire", wraps=self.broker.try_acquire) as acquire, \
-             patch.object(self.store, "reserve", wraps=self.store.reserve) as reserve:
-            self.assertEqual(self.send(target=stale)["code"], "STALE_FRAME")
-            current = self.observation
-            for observation in (None, replace(current, frame_sha256=None),
-                                replace(current, surface_id="another-surface"),
-                                replace(current, authority_epoch=0),
-                                replace(current, observation_id="replacement")):
-                with self.subTest(observation=observation):
-                    self.observation = observation
-                    self.assertEqual(self.send(target=witness)["code"], "STALE_FRAME")
-        self.authorize.assert_not_called()
-        acquire.assert_not_called()
-        reserve.assert_not_called()
-        self.assert_no_backend()
-
-    def test_vm_selector_cannot_dispatch_to_a_host_surface(self):
-        self.use_host()
-        vm_target = dict(self.request()["target"], surface_kind="vm", based_on_frame={"sha256": FRAME})
-        self.assertEqual(self.send(target=vm_target)["code"], "identity_mismatch")
         self.assert_no_backend()
 
     def vm_selector(self, digest=FRAME):

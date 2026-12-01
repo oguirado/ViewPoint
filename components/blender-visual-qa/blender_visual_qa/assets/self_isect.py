@@ -14,12 +14,12 @@ import hashlib
 import json
 import math
 import os
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 from blender_visual_qa.assets import glb_core, limits
-from blender_visual_qa.drive import worker
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = "bvqa.asset-self-isect/v1"
@@ -86,7 +86,20 @@ def slivers(verts, tris, min_ppm):
 
 
 def default_runner(argv, timeout):
-    return worker.asset(argv, timeout, input_flags=("--mesh",))
+    import signal
+    proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+    try:
+        out, err = proc.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        os.killpg(proc.pid, signal.SIGKILL)
+        proc.communicate()
+        raise IsectError(limits.RC_BUDGET, "E_TIMEOUT", "blender worker")
+    except BaseException:
+        if proc.poll() is None:
+            os.killpg(proc.pid, signal.SIGKILL)
+        proc.communicate()
+        raise
+    return proc.returncode, out, err
 
 
 def worker_argv(blender, mesh_json, max_pairs):

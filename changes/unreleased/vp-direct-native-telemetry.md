@@ -1,0 +1,1 @@
+- Add the native vp-direct telemetry recorder with per-producer rings, the offline qualification and the calm-window timed harness (timed arm still unmeasured).
