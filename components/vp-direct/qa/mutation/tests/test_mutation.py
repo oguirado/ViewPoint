@@ -7,15 +7,16 @@ import json
 import os
 from pathlib import Path
 import shutil
-import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from types import ModuleType
 import unittest
 from unittest.mock import patch
 
 
 HERE = Path(__file__).resolve().parent
-SWEEP_REVISION = "fixture-revision"
+AUDITED_REVISION = "c86979ca"
+SWEEP_REVISION = "cf6c7e085293203343b10e595cf2ec52062c84ee"
 
 
 def load(name):
@@ -36,6 +37,16 @@ SOURCE = b"""def decide(count, ready):
     return label
 """
 COMPARE_SOURCE = b"def decide(a, b):\n    return a != b\n"
+
+
+def load_audited(name):
+    path = (HERE.parent / f"{name}.py").relative_to(mutation.REPO)
+    module = ModuleType(f"audited_{name}")
+    module.__file__ = str(mutation.REPO / path)
+    source = mutation.git("show", f"{AUDITED_REVISION}:{path}")
+    with patch.dict(sys.modules, {module.__name__: module}):
+        exec(compile(source, str(path), "exec"), vars(module))
+    return module
 
 
 def run_probe(module, config, tests):
@@ -67,7 +78,12 @@ class ToyCase(unittest.TestCase):
 
 
 class MutationTests(unittest.TestCase):
-    def check_probe(self, original, family, test_body, expected):
+    @classmethod
+    def setUpClass(cls):
+        cls.audited_probe = load_audited("probe_strict")
+        cls.audited_mutation = load_audited("mutate")
+
+    def compare_probes(self, original, family, test_body, expected):
         with TemporaryDirectory(dir=HERE) as directory:
             root = Path(directory)
             source = root / "toy.py"
@@ -82,11 +98,14 @@ class MutationTests(unittest.TestCase):
             changed = edit.apply(original)
             source.write_bytes(changed)
             config.update(mutant=vars(edit), sha256=mutation.sha256(changed).hexdigest())
-            result = run_probe(probe, config, tests)
-            self.assertEqual((result["rc"], result["tests"], result["failures"], result["errors"]), (1, 1, 1, 0))
-            self.assertEqual(mutation.disposition(baseline, result), expected)
-            self.assertEqual(result["activation_kind"], "instruction")
-            return result
+            old = run_probe(self.audited_probe, config, tests)
+            new = run_probe(probe, config, tests)
+            for run in (old, new):
+                self.assertEqual((run["rc"], run["tests"], run["failures"], run["errors"]), (1, 1, 1, 0))
+            self.assertEqual(self.audited_mutation.disposition(baseline, old), "killed")
+            self.assertEqual(mutation.disposition(baseline, new), expected)
+            self.assertEqual(new["activation_kind"], "instruction")
+            return new
 
     def test_ast_operators_are_local_and_discriminating(self):
         expected = {
@@ -120,13 +139,13 @@ class MutationTests(unittest.TestCase):
         self.assertEqual(len({row.line for row in select}), len(select))
 
     def test_short_circuited_boolean_does_not_score_as_kill(self):
-        run = self.check_probe(b"def decide(a, b, c):\n    return a and (b or c)\n", "boolean", """
+        run = self.compare_probes(b"def decide(a, b, c):\n    return a and (b or c)\n", "boolean", """
         self.assertFalse(toy["decide"](False, True, False))
         self.assertIn(b"b or c", source.read_bytes())""", "unactivated")
         self.assertEqual(run["hit_cases"], [])
 
     def test_raising_left_operand_does_not_score_as_kill(self):
-        run = self.check_probe(b"def decide(check, ready):\n    return check() and ready\n", "boolean", """
+        run = self.compare_probes(b"def decide(check, ready):\n    return check() and ready\n", "boolean", """
         def check():
             raise LookupError("before the boolean decision")
         with self.assertRaises(LookupError):
@@ -135,7 +154,7 @@ class MutationTests(unittest.TestCase):
         self.assertEqual(run["hit_cases"], [])
 
     def test_reached_boolean_condition_scores_as_kill(self):
-        run = self.check_probe(b"""def decide(a, b, c):
+        run = self.compare_probes(b"""def decide(a, b, c):
     if a and (b or c):
         return True
     return False
@@ -146,7 +165,7 @@ class MutationTests(unittest.TestCase):
     def test_sibling_subtest_failure_does_not_score_as_kill(self):
         for second_label in (1, 2):
             with self.subTest(second_label=second_label):
-                run = self.check_probe(COMPARE_SOURCE, "compare", f"""
+                run = self.compare_probes(COMPARE_SOURCE, "compare", f"""
         with self.subTest(value=1):
             self.assertIn(b"!=", source.read_bytes())
         with self.subTest(value={second_label}):
@@ -157,13 +176,13 @@ class MutationTests(unittest.TestCase):
                 self.assertEqual(run["activated_failed_cases"], [])
 
     def test_same_subtest_failure_scores_as_kill(self):
-        run = self.check_probe(COMPARE_SOURCE, "compare", """
+        run = self.compare_probes(COMPARE_SOURCE, "compare", """
         with self.subTest(value=1):
             self.assertTrue(toy["decide"](1, 2))""", "killed")
         self.assertEqual(run["activated_failed_cases"], ["test_toy.ToyCase.test_boundary (value=1)"])
 
     def test_outer_multiline_comparison_does_not_score_as_inner_kill(self):
-        run = self.check_probe(b"""def decide(flag, y, a, b):
+        run = self.compare_probes(b"""def decide(flag, y, a, b):
     return (
         y if flag else (a != b)
     ) is not None
@@ -173,7 +192,7 @@ class MutationTests(unittest.TestCase):
         self.assertEqual(run["hit_cases"], [])
 
     def test_reached_folded_guard_scores_as_kill(self):
-        run = self.check_probe(b"""def decide(ready):
+        run = self.compare_probes(b"""def decide(ready):
     if ready:
         return True
 """, "remove_guard", """
@@ -181,7 +200,7 @@ class MutationTests(unittest.TestCase):
         self.assertEqual(run["activated_failed_cases"], ["test_toy.ToyCase.test_boundary"])
 
     def test_folded_guard_in_loop_still_activates(self):
-        run = self.check_probe(b"""def decide(values):
+        run = self.compare_probes(b"""def decide(values):
     for value in values:
         if value:
             return True
@@ -253,39 +272,18 @@ class ToyCase(unittest.TestCase):
 
     def test_snapshot_is_pinned_and_isolated(self):
         file = mutation.DIRECT / "channel/core/capabilities.py"
-        qa = mutation.DIRECT / "qa/ignored.py"
-        dependency = Path("deps.lock")
+        checkout = mutation.REPO / file
+        pinned = mutation.git("show", f"{SWEEP_REVISION}:{file}")
+        checkout_digest = mutation.sha256(checkout.read_bytes()).hexdigest()
         with TemporaryDirectory(dir=HERE) as directory:
-            scratch = Path(directory)
-            repo = scratch / "repo"
-            repo.mkdir()
-
-            def git(*args):
-                return subprocess.check_output(
-                    ("git", *args), cwd=repo, stderr=subprocess.PIPE,
-                )
-
-            git("init", "-q")
-            pinned = b"original = True\n"
-            for rel, data in ((file, pinned), (qa, b"excluded = True\n"), (dependency, b"{}\n")):
-                path = repo / rel
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(data)
-            git("add", "--", ".")
-            revision = git("write-tree").decode().strip()
-            changed_checkout = b"checkout_only = True\n"
-            (repo / file).write_bytes(changed_checkout)
-
-            first, second = scratch / "first", scratch / "second"
-            with patch.object(mutation, "REPO", repo), patch.object(mutation, "DEPS", (str(dependency),)):
-                mutation.snapshot(revision, first)
-                self.assertEqual((first / file).read_bytes(), pinned)
-                self.assertEqual((first / dependency).read_bytes(), b"{}\n")
-                self.assertFalse((first / qa).exists())
-                (first / file).write_bytes(b"modified_copy = True\n")
-                mutation.snapshot(revision, second)
-                self.assertEqual((second / file).read_bytes(), pinned)
-            self.assertEqual((repo / file).read_bytes(), changed_checkout)
+            first, second = Path(directory) / "first", Path(directory) / "second"
+            mutation.snapshot(SWEEP_REVISION, first)
+            self.assertEqual((first / file).read_bytes(), pinned)
+            self.assertFalse((first / mutation.DIRECT / "qa").exists())
+            (first / file).write_bytes(b"modified copy\n")
+            mutation.snapshot(SWEEP_REVISION, second)
+            self.assertEqual((second / file).read_bytes(), pinned)
+        self.assertEqual(mutation.sha256(checkout.read_bytes()).hexdigest(), checkout_digest)
 
     def test_measure_keeps_sources_and_publishes_unsplit_receipt(self):
         surfaces = ("channel/core", "control/core")

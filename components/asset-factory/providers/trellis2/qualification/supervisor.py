@@ -25,7 +25,7 @@ from tools.qualification import offline
 from tools.qualification.sandbox import GPU_DEVICE_PATHS, device_identity
 from tools.scheduler import scheduler
 
-MODEL_LEASE = admission.APPROVAL_PATH.with_name("model-execution.lock")
+MODEL_LEASE = Path("/home/OPERATOR/Documentos/construct-rescate/build/f1run/model-execution.lock")
 APPROVAL = admission.APPROVAL_PATH.with_name("RUNTIME_APPROVAL_1117.json")
 DOCKER_SOCKET = "/run/docker.sock"
 NVIDIA_SMI = Path("/usr/bin/nvidia-smi")

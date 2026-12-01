@@ -1,6 +1,6 @@
 # Visual QA for 3D environments
 
-Status: The Blender Visual QA integration candidate is under review. The sections below record its implementation and trial evidence.
+Status: branch `feat/visual-qa-3d`. Nothing here is on `main`.
 
 vqa3d is a visual-QA layer that lets AI agents work reliably in 3D environments. Each step is checked against a fresh frame
 and the environment's integer state, and gets a typed verdict and a receipt.
@@ -17,7 +17,7 @@ It started from the maintainer's Blender bench, imported as
 | R | Import the Blender bench as a component; route index v2 over its code and documents | done |
 | P | Cited context from PapersHub (PapersFast and PapersVideojuegos first) | done |
 | C | Generic core: `EnvAdapter`, obligations, worst-wins verdicts, `vqa3d.receipt/v1`; Blender and MuJoCo simulation adapters | done |
-| Round 2 | Feedback from takes 1631, 1827, 0448 and the nightclub take, plus PapersHub pack, gave: world state and parenting, `set_frame` and batched sampling, tolerances, framing, camera provenance, frame noise and blank checks, render capability probe, typed errors, light state, `blender_live` adapter for the live GUI | done |
+| Round 2 | Feedback from the Gemini takes 1631, 1827, 0448 and the nightclub take, plus PapersHub pack, gave: world state and parenting, `set_frame` and batched sampling, tolerances, framing, camera provenance, frame noise and blank checks, render capability probe, typed errors, light state, `blender_live` adapter for the live GUI | done |
 | Profiles | `vqa3d.profile/v1` with `film-animation`, `game-realtime`, `hyperreal-still` and `simulation` | first edition done |
 | Round 4 | Nightclub take (722k triangles, 4 rigs, 1112 frames): floor resolved under each foot by a 3x3 raycast footprint, `rigid_follow` vs `in_grip` props, one Blender process per profile with frame sampling plus contact gap filling, `--gates-only`, `--nice`/`--cpus`, declared Blender environment, `--capture-engine`, `allow_derived`, typed killed/timeout/dead-GUI reasons | done |
 
@@ -44,12 +44,10 @@ then goes through these steps:
 
 | Environment | Status | Evidence |
 |---|---|---|
-| Blender (headless scratch copy) | implemented | Live runs, including nightclub runs, are logged in campaign benchmark reports. The shipped `vqa3d/traces/` include procedural Blender replay fixtures. The film goldens under `tests/golden/` include procedural fixtures and the operator-owned take 0448 AstroScout samples. |
+| Blender (headless scratch copy) | implemented | Live runs logged in the campaign. Recorded traces cover take 1827 (98 objects, rig, bone-parented prop) and the nightclub take (159 objects). |
 | Blender live GUI (`blender_live`) | implemented | Inbox/outbox bridge in the running GUI. A capture waits for the draw counter to advance, so a stale frame gives CANNOT_SEE. Checked on an owned Xvfb GUI; capture p50 217 ms over 10 samples, Workbench, software GL. |
 | MuJoCo | implemented; always called a simulation | Two independent runs gave identical receipts |
 | AutoCAD, Omniverse, Isaac Sim | `not_implemented` | Every call except `probe` raises `AdapterNotImplemented`; probes report CANNOT_SEE |
-
-The optional headless CUDA worker permits an enrolled worker to name its own threads. CPU is the routine mode. A separate private X11 run used a disposable fixture and establishes behavior for that fixture. Display-backed GPU qualification remains open.
 
 ## Profiles
 
@@ -69,7 +67,12 @@ Every number in a profile declares where it comes from: `measured:<log>`, `cited
 | `hyperreal-still` | Physical fidelity: scale, explicit lights, colour management, noise | Memory and render time |
 | `simulation` | Reproducibility | Identical replay receipts |
 
-The shipped `film-animation` replay fixtures cover ground penetration, stable planted feet, a slide above the floor, and a bone-parented prop moving with its grip. The procedural samples exercise the offline oracles. Historical take 1827 benchmarks are recorded separately in the campaign report `live/F3_report.md`.
+`film-animation` on the real scenes of take 1827 [MEASURED, campaign `live/F3_report.md`]:
+- `motion.blend` FAILs. The feet go 36.1 mm and 6.9 mm below the floor and slide while planted.
+- `motion_v2.blend` passes the feet, slide and bone checks. It fails only as a shot: it has no camera and renders with EEVEE.
+- `final_scene_v2.blend` FAILs on one check. The right shoe drifts 267.8 mm over frames 9–18 while planted.
+
+That last one is a real geometric defect. Whether it reads as a slide on screen has not been checked.
 
 On the nightclub take (`final_scene_v3.blend`, 722k triangles, 1112 frames) [MEASURED, campaign `live/C4_report.md`,
 `live/F4_report.md`, re-run by the integrator]:
@@ -80,8 +83,8 @@ On the nightclub take (`final_scene_v3.blend`, 722k triangles, 1112 frames) [MEA
   still fall between samples at the default stride; `--frames 1,N,1` checks every frame.
 
 The film thresholds are targets bounded by measured anchors from approved scenes, not universal rules. PapersHub has no
-film-production corpus. The GB10 film runs used a build that could not compile the CUDA sm_121 kernel and had no
-OIDN in the Blender 4.0.2 build used for those measurements, so those runs do not establish production-pixel quality.
+film-production corpus. GPU and OIDN capture are not available on the GB10 host (CUDA sm_121 kernel fails to compile, no
+OIDN in this Blender 4.0.2 build), so production-pixel quality is AUSENTE.
 
 ## Component boundary
 
@@ -96,23 +99,12 @@ python3 -B -m unittest discover -s tests -p "test_vqa3d*.py"
 [tests/test_vqa3d_core.py](../tests/test_vqa3d_core.py) runs that suite in hosted CI, and
 [tests/test_bvqa_route.py](../tests/test_bvqa_route.py) checks the route index freshness, abstention and bench floors.
 
-For Vision-backed commands from a standalone Blender Visual QA wheel, set
-`BVQA_VISION_WHEEL` to the absolute local path of the separately provisioned,
-read-only `vision_engine-1.1.1-py3-none-any.whl`. Supply the exact artifact
-required by the packaged Vision config. A pin mismatch refuses Vision admission
-with `E_PIN` (reported in the error detail by the Vision stage).
-Checkout and editable commands use the pinned wheel in the source tree.
-Existing explicit config overrides take precedence over the standalone selector.
-
-The offline package and read-only site checks cover W10 TRUTH dry-run, asset RAM
-workspace admission and Vision parent/worker agreement on synthetic frames.
-Live Blender rendering and capture require separate runtime qualification. The project reviews publication through its release process. See the [repository notice](../NOTICE-EVALUATION.md) for the component and wheel licence terms.
-
 Edits made while importing are listed in [PROVENANCE.md](../PROVENANCE.md#blender-visual-qa-import-15-nov-2026).
 
-The component uses [AGPL-3.0-only](../components/blender-visual-qa/LICENSE). The repository omits the upstream licence placeholder. It retains `tools/build_catalogue.py` as an exact copy and adapts `tools/route_code.py` and `tools/build_code_index.py` from `components/vision-engine` at [`8dec8e83768afef63445b03476c6ed673f04c5bc`](https://github.com/oguirado/ViewPoint/commit/8dec8e83768afef63445b03476c6ed673f04c5bc), an ancestor of the public ViewPoint baseline. The [vendoring manifest](../components/blender-visual-qa/tools/VENDORED.json) records their source and staged digests. The [repository notice](../NOTICE-EVALUATION.md#blender-visual-qa-and-its-pinned-vision-engine-wheel) records the scope of the pinned Vision Engine package and its embedded notices. These tools are present in the repository and excluded from the Blender Visual QA source distribution and wheel.
-
-The [Vision wheel](../components/blender-visual-qa/tools/wheels/vision_engine-1.1.1-py3-none-any.whl) is a separate, pinned artifact. The wheel uses `AGPL-3.0-only` and includes its licence and notice. [The build recipe](../components/blender-visual-qa/tools/build_engine_wheel.py) builds it from the [pinned public source](https://github.com/oguirado/ViewPoint/tree/c3b0f53560dcb45e6c503d95e2e848cd3b8f16b7/components/vision-engine). The [repository notice](../NOTICE-EVALUATION.md#blender-visual-qa-and-its-pinned-vision-engine-wheel) records the wheel and embedded notice digests. See [DRIVE provenance](../components/blender-visual-qa/blender_visual_qa/drive/PROVENANCE.md) for the clean-room replacements of `png.py` and `launch.py`. The `examples/cube3.blend` fixture was regenerated via `bpy_side/scene_example.py`.
+Licence: the upstream repository has no licence file, so the component falls under this repository's default
+`AGPL-3.0-only` ([NOTICE-EVALUATION.md](../NOTICE-EVALUATION.md)). It has no row in that notice yet. The notice's component
+table is pinned byte for byte by `route/study/agents.jsonl`, so adding the row needs a study re-pin, which is the
+maintainer's call.
 
 ## Route index v2
 
