@@ -17,4 +17,4 @@ class BuildPy(build_py):
             (destination / name).write_bytes((source / name).read_bytes())
 
 
-setup(license="AGPL-3.0-only", cmdclass={"build_py": BuildPy})
+setup(cmdclass={"build_py": BuildPy})

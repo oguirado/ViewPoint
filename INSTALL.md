@@ -9,7 +9,7 @@ licence notice. The Claude reference stack (the repository-root `product/`) that
 carried is not needed to run ViewPoint and now lives on the `claude-reference` branch
 (see [PROVENANCE.md](PROVENANCE.md)).
 
-These instructions build the ViewPoint `0.3.4-rc.2` source candidate [CITED: `VERSION`]. See the [changelog](CHANGELOG.md) for the changes in this source release. Use [deps.lock](deps.lock) for the component commits and vendored tree digests.
+These instructions build the ViewPoint `0.3.2` source candidate [CITED: `VERSION`]. See the [release notes](RELEASE_NOTES_v0.3.2.md) for verification and package availability. Use [deps.lock](deps.lock) for the component commits and vendored tree digests.
 
 All paths below are relative to the repository root. No step needs a host-specific path:
 where a tool lives outside this repository, an environment variable names it.
@@ -231,7 +231,7 @@ branch, not on `main`.
 | Feature | Needs |
 |---|---|
 | `hackathon/gateway` planner (Cloud Run) | `GEMINI_API_KEY` (from Secret Manager in Cloud Run). Without it the gateway answers `GEMINI_KEY_MISSING`. |
-| Real swarm agents (`hackathon/swarm/agents`) | Any supported harness installed and signed in on the machine, such as OpenAI Codex (`codex`), Claude Code (`claude`), or Antigravity for Gemini (`agy`). No key is read by this repository. |
+| Real Gemini agents (`hackathon/swarm/agents`) | an Antigravity CLI (`agy`) login on the machine; no key is read by this repository |
 | Everything else (core, UI, engines, vision CLI, `viewpoint-agent` MCP server, swarm viewer replays) | nothing |
 
 Never put a key in the repository. Pre-push checks: `gitleaks` (config in `.gitleaks.toml`)
