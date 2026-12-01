@@ -9,8 +9,6 @@ licence notice. The Claude reference stack (the repository-root `product/`) that
 carried is not needed to run ViewPoint and now lives on the `claude-reference` branch
 (see [PROVENANCE.md](PROVENANCE.md)).
 
-These instructions build the ViewPoint `0.3.4-rc.2` source candidate [CITED: `VERSION`]. See the [changelog](CHANGELOG.md) for the changes in this source release. Use [deps.lock](deps.lock) for the component commits and vendored tree digests.
-
 All paths below are relative to the repository root. No step needs a host-specific path:
 where a tool lives outside this repository, an environment variable names it.
 
@@ -25,8 +23,8 @@ where a tool lives outside this repository, an environment variable names it.
 | Node.js | 24 or newer, with `npm` (`ui/package.json` engines; Node 18 fails the build) | `ui/` (Electron + Vite), parts of `components/` |
 | capsule-ui-kit | public repository `https://github.com/oguirado/capsule-ui-kit` at the commit pinned in `ui/kit.lock.json`, staged into `ui/.kit/` (section 3) | `ui/` build and tests |
 | Blender | 4.0.2 (the version the demos were measured with) | hackathon swarm |
-| Docker | daemon reachable by your user; on DGX Spark use the shipped `docker-ce`, never `docker.io` (see root prerequisites below) | `hackathon/gateway` image, capsules |
-| X tools | `Xvfb` (`xvfb-run`), `xauth`, `xdotool`, `ffmpeg`, `openbox`, `xprop`, `dbus-run-session` (+ `python3-venv`) | vision CLI private displays, recording, headless UI tests |
+| Docker | daemon reachable by your user | `hackathon/gateway` image, capsules |
+| X tools | `Xvfb`, `xdotool`, `ffmpeg`, `openbox`, `xprop`, `dbus-run-session` | vision CLI private displays, recording |
 | Tesseract data | optional; `TESSDATA_PREFIX` (default `~/.local/share/tessdata`) | OCR in the vision engine |
 | Agent host | Antigravity CLI (`agy`) or another MCP-capable agent host (Claude Code, Codex) | real (non-stub) agents |
 | Optional | `pytest` (the suites also run with `python3 -m unittest`) | tests |
@@ -38,54 +36,6 @@ python3 -I tools/vis-skill/vision doctor
 ```
 
 It lists missing tools per surface (`desktop`, `web`) and the engines it found.
-
-Keep the checkout path short. One gate-plan test asserts an AF_UNIX socket path stays under 108 bytes (`tests/test_vp_gate_plan.py`); a deep clone path (for example under `~/Documentos/publish/wave-gold/...`) can push it over the limit before the test even runs. Clone under a short parent such as `~/ViewPoint`. Verified on Linux aarch64 (DGX Spark, Ubuntu 24.04) by the clean-install audit; on Ubuntu 24.04 x86_64 the same steps are expected but were not checked beyond hosted CI (see section 7).
-
-### Toolchain recipes (non-root, Ubuntu 24.04)
-
-Ubuntu 24.04 `apt` ships Node 18, Go 1.22 and a Rust older than the pins above; use these non-root recipes for the language toolchains (no `sudo` — `apt` packages, `docker-ce` and the `docker` group are root steps under Root prerequisites below). The build, test, package and launch steps below were verified on aarch64 (DGX Spark); the root provisioning steps (Docker, system packages, the user-namespace `sysctl`) were **not** exercised on a fresh host — the audit host was already provisioned — and are expected-but-unchecked on x86_64.
-
-- **Node 24 via `nvm`** (do not use the system Node 18):
-
-  ```sh
-  # install nvm once (https://github.com/nvm-sh/nvm), then:
-  nvm install 24
-  nvm use 24
-  node --version   # expect v24.x
-  ```
-
-- **Go 1.26 from the official tarball** (never the Ubuntu 1.22 package):
-
-  ```sh
-  # download go1.26.4.linux-arm64.tar.gz (or go1.26.4.linux-amd64.tar.gz on x86_64)
-  # from https://go.dev/dl and unpack to $HOME/go-1.26, then:
-  export PATH="$HOME/go-1.26/bin:$PATH"
-  go version       # expect go1.26.x
-  ```
-
-- **Rust stable via `rustup` plus the `1.92.0` rustfmt toolchain the gate uses:**
-
-  ```sh
-  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
-  export PATH="$HOME/.cargo/bin:$PATH"
-  rustup toolchain install stable
-  rustup toolchain install 1.92.0 --profile minimal --component rustfmt
-  rustup run 1.92.0 cargo fmt --version
-  ```
-
-**Root prerequisites (needs root).** The steps in this block need `sudo` and are not part of the non-root recipes above.
-
-- **Docker on DGX Spark:** the machine ships NVIDIA's `docker-ce` (`29.6.2`). Do **not** run `sudo apt-get install docker.io` there; it attempts to remove `docker-ce`. Just ensure the daemon is reachable (`docker ps`) and your user is in the `docker` group (`sudo usermod -aG docker "$USER"`, then log in again). On a plain Ubuntu host without `docker-ce`, install the `docker-ce` engine instead of `docker.io` (with `sudo`).
-- **System packages:** also install `python3-venv` and `ffmpeg` with `sudo apt-get install python3-venv ffmpeg` (needed by the venv step and by `hackathon/swarm/tools/compose.sh` `ffprobe`); the vision-CLI / swarm steps below need them. Headless UI tests (section 4) additionally need `xvfb` and `xauth`: `sudo apt-get install xvfb xauth` (this step was not exercised by the no-`sudo` audit).
-
-**AppArmor unprivileged user-namespaces (Ubuntu 24.04, needs root).** A fresh Ubuntu 24.04 defaults to `kernel.apparmor_restrict_unprivileged_userns=1`, which blocks Electron's Chromium user-namespace sandbox. On the audit host it was already `0`; on a brand-new machine, run once with `sudo` (a root prerequisite, like the Docker and `apt` steps above):
-
-```sh
-sysctl -n kernel.apparmor_restrict_unprivileged_userns   # check: 1 means restricted
-sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-```
-
-Persist it across reboots with a `sysctl.d` entry or install the AppArmor profile instead (`sudo sysctl --system`). Verified on aarch64 (DGX Spark, audit host already at `0`); on x86_64 the same system knob applies but was not checked.
 
 ## 2. Environment variables
 
@@ -117,26 +67,7 @@ cargo build --workspace -j 4
 git clone https://github.com/oguirado/capsule-ui-kit.git ../capsule-ui-kit
 git -C ../capsule-ui-kit checkout -q aaada9dedc177b096e8b4764959e258e76c1ef02   # commit in ui/kit.lock.json
 (cd ui && node ../tools/sync_kit.mjs ../../capsule-ui-kit && npm ci && npm run build)
-# First install uses online `npm ci` (above). Once the npm cache is filled and
-# verified, later file-locked installs may repeat offline from that cache alone:
-#   (cd ui && npm ci --offline && npm run build)
-# Never use `npm ci --offline` for a cold install: an empty cache fails there.
 # sync_kit.mjs refuses a kit checkout whose HEAD or content differs from ui/kit.lock.json
-# Electron 44.9.2: `npm ci` does NOT download the Electron binary
-# (electron@44.9.2 ships no postinstall script, so ui/node_modules/electron/dist
-# stays empty and ~/.cache/electron stays absent until you install explicitly).
-# Run the repository's checksum-verifying installer immediately after `npm ci`
-# and BEFORE `npm test`, `npm run smoke` and scripts/bootstrap.sh.
-# The installer needs network access (or a pre-filled ~/.cache/electron) and
-# ELECTRON_SKIP_BINARY_DOWNLOAD unset, so run it with that variable cleared:
-(cd ui && env -u ELECTRON_SKIP_BINARY_DOWNLOAD node node_modules/electron/install.js)
-# The installer downloads the matching zip from GitHub Releases at
-# https://github.com/electron/electron/releases/download/v44.9.2/electron-v44.9.2-linux-arm64.zip
-# on aarch64 (DGX Spark) or .../electron-v44.9.2-linux-x64.zip on x86_64,
-# verifies the SHA-256 against ui/node_modules/electron/checksums.json,
-# populates ~/.cache/electron/be022f5c.../ and extracts
-# ui/node_modules/electron/dist. The CI wrapper .github/workflows/install_electron.cjs
-# does the same check and is an equivalent entry point.
 # Engines: see each component's README / QUICKSTART
 #   components/vision-engine/QUICKSTART.md, components/wender-agent/README.md,
 #   components/OpenSuperficies/README.md
@@ -160,39 +91,14 @@ cap() { systemd-run --user --scope -q -p MemoryHigh=6G -p MemoryMax=8G -p Memory
 export PYTHONDONTWRITEBYTECODE=1
 PY="$PWD/.venv/bin/python"   # the numpy/Pillow venv of the README Quickstart, step 3
 "$PY" -m pip install opencv-python-headless   # cv2, needed by swarm.overlay
-# hackathon/swarm/tools/compose.sh spawns plain `python3`, so the venv must be
-# first on PATH or test_overlay fails with `No module named 'cv2'`:
-export PATH="$PWD/.venv/bin:$PATH"
 
 # Rust core (needs Go on PATH; bounded test threads avoid timing failures on busy hosts)
 cargo test --workspace -j 4 -- --test-threads=4
-# UI (after the kit staging of section 3 and the Electron install above). The UI
-# tests need a display and a local Electron distribution. Set
-# ELECTRON_OVERRIDE_DIST_PATH to the installed package dist directory
-# `ui/node_modules/electron/dist` (created by the install.js step of section 3)
-# and run headless under `xvfb-run -a` (`Xvfb` and `xauth` from the X tools row
-# above). Full headless invocation, from the repository root:
-# Two tests, test/v028-fit-render.test.js and test/floating-constraints-render.test.js,
-# fail without the dist or the display (measured on aarch64: 4580 tests, 4579 pass,
-# 0 fail, 1 skipped with Electron installed; without an Electron dist 4576 pass, 2 fail, 2 skipped).
-(cd ui && ELECTRON_OVERRIDE_DIST_PATH="$PWD/node_modules/electron/dist" xvfb-run -a npm test)
-
-# Packaged app (scripts/bootstrap.sh output): the retail launcher refuses to start
-# with `RETAIL_ENV: retail launch refused` (exit 1) whenever any forbidden
-# variable is still exported. The forbidden set is every `PYTHON*`, `ELECTRON_*`,
-# `NODE_*`, `LD_*`, `DYLD_*` variable, plus `BASH_ENV`, `ENV`, `GCONV_PATH`,
-# `HOSTALIASES` and `ZDOTDIR` (see ui/electron/coreLauncher.js). Unsetting only
-# the variables you remember is not enough: an unlisted leftover (for example
-# `ELECTRON_SKIP_BINARY_DOWNLOAD`) still refuses the launch. Launch from a
-# shell where the build variables were never exported (for example a new login
-# shell), or rebuild a minimal environment with `env -i` and only the display
-# variables. The audit used a clean environment for its 60 s private-Xvfb launch
-# on aarch64; the `env -i` reconstruction below was not separately measured.
-# From the packaged output directory:
-#   env -i PATH="$PATH" HOME="$HOME" DISPLAY="$DISPLAY" \
-#       XAUTHORITY="$XAUTHORITY" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" \
-#       DBUS_SESSION_BUS_ADDRESS="$DBUS_SESSION_BUS_ADDRESS" ./metaviewer
-# x86_64 launch unchecked.
+# UI (after the kit staging of section 3). Two tests, test/v028-fit-render.test.js and
+# test/floating-constraints-render.test.js, need a local Electron dist in
+# ELECTRON_OVERRIDE_DIST_PATH and xvfb-run; without them they fail
+# (measured: 4580 tests, 4576 pass, these 2 fail, 2 skipped).
+(cd ui && npm test)
 
 # Hackathon layer (run from hackathon/)
 (cd hackathon && for m in swarm.broker.test_broker swarm.agents.test_agents swarm.overlay.test_overlay \
@@ -231,7 +137,7 @@ branch, not on `main`.
 | Feature | Needs |
 |---|---|
 | `hackathon/gateway` planner (Cloud Run) | `GEMINI_API_KEY` (from Secret Manager in Cloud Run). Without it the gateway answers `GEMINI_KEY_MISSING`. |
-| Real swarm agents (`hackathon/swarm/agents`) | Any supported harness installed and signed in on the machine, such as OpenAI Codex (`codex`), Claude Code (`claude`), or Antigravity for Gemini (`agy`). No key is read by this repository. |
+| Real Gemini agents (`hackathon/swarm/agents`) | an Antigravity CLI (`agy`) login on the machine; no key is read by this repository |
 | Everything else (core, UI, engines, vision CLI, `viewpoint-agent` MCP server, swarm viewer replays) | nothing |
 
 Never put a key in the repository. Pre-push checks: `gitleaks` (config in `.gitleaks.toml`)
@@ -241,21 +147,7 @@ canaries (exit 1); review its `SECRET` and `PATH` lines rather than the exit cod
 
 ## 7. Honest limits
 
-- Checked on a clean clone on Linux aarch64 (DGX Spark, Ubuntu 24.04, Python 3.12, Rust 1.99.1, Go 1.26.4, Node 24.14) by literal execution of this guide
-  under an 8 GB cap, on a pre-provisioned host: the audit ran without `sudo`,
-  `kernel.apparmor_restrict_unprivileged_userns` was already `0`, and `docker-ce`
-  was already installed, so it covers the build, tests, package
-  (`MetaViewer-linux-arm64.tar`, 328,581,120 B, `--verify-install` and `--smoke`)
-  and the 60 s private-Xvfb retail launch — not fresh-host provisioning (system
-  packages, Docker access, the user-namespace `sysctl`), which the guide
-  documents but the audit did not exercise. Rust workspace 593 tests pass,
-  `agents/` 916 pass, `hackathon` broker/agents/viewer 55 pass,
-  UI 4579/4580 with Electron 44.9.2 installed. On Ubuntu 24.04 x86_64 the same steps
-  are expected to work; the hosted `Quickstart` workflow ran the README Quickstart
-  literally on clean `ubuntu-24.04` (x86_64) and `ubuntu-24.04-arm` runners and
-  passed (run 43672054400), together with the full hosted CI (run 43672054373).
-  The desktop launch and packaging on a physical x86_64 machine remain unchecked. The live Electron dist still needs `ELECTRON_OVERRIDE_DIST_PATH` or the `ui/node_modules/electron/dist`
-  install above.
+- Measured on one Linux aarch64 host; x86_64 was not checked for this release.
 - The Blender swarm and the demo run agents as host processes in memory-capped scopes under
   one UID on a private Xvfb display. Nonces and write-set claims catch accidental
   cross-writes; they are not an OS security boundary against a hostile same-UID process.
