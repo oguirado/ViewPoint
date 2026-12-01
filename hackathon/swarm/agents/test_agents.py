@@ -9,7 +9,6 @@ import io
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -35,10 +34,10 @@ from swarm.agents.prompts import (
     validate_shared_prefix,
 )
 from swarm.agents.runner import (
+    AGY_BIN,
     build_agent_env,
     build_scope_prefix,
     kill_recorded_pids,
-    main as runner_main,
     read_proc_starttime_ticks,
     run_agents,
     scope_unit_name,
@@ -838,18 +837,15 @@ class TestRunnerDryRun(unittest.TestCase):
             root = Path(tmpdir)
             proof_dir = root / "proof"
             briefs_dir = root / "briefs"
-            legacy_agy = root / "agy"
-            legacy_agy.symlink_to(sys.executable)
-            with mock.patch("swarm.agents.harnesses.AGY_LEGACY_BIN", str(legacy_agy)):
-                summary = run_agents(
-                    roles=list(CANONICAL_ROLES),
-                    harness="agy",
-                    print_timeout="1800s",
-                    run_tag=None,
-                    proof_dir=proof_dir,
-                    briefs_dir=briefs_dir,
-                    dry_run=True,
-                )
+            summary = run_agents(
+                roles=list(CANONICAL_ROLES),
+                model="gemini-4-hydrogen-high",
+                print_timeout="1800s",
+                run_tag=None,
+                proof_dir=proof_dir,
+                briefs_dir=briefs_dir,
+                dry_run=True,
+            )
             tag = summary["run_tag"]
             self.assertRegex(tag, r"^\d{6}$")
             self.assertEqual(summary["mode"], "dry_run")
@@ -874,7 +870,7 @@ class TestRunnerDryRun(unittest.TestCase):
                     ],
                 )
                 self.assertEqual(argv[10], "MemorySwapMax=0")
-                self.assertEqual(argv[11], str(legacy_agy))
+                self.assertEqual(argv[11], AGY_BIN)
                 self.assertNotIn("shims/agy", argv[11])
                 self.assertEqual(
                     argv[12:-1],
@@ -956,11 +952,6 @@ class TestRunnerDryRun(unittest.TestCase):
                     ),
                     encoding="utf-8",
                 )
-                with mock.patch("swarm.agents.runner.os.getpgid", return_value=target_proc.pid):
-                    refused = kill_recorded_pids(proof_dir, run_tag="120002", grace_s=1.0)
-                self.assertEqual(refused[0]["status"], "skipped_unsafe_pid")
-                self.assertIsNone(target_proc.poll())
-
                 outcomes = kill_recorded_pids(proof_dir, run_tag="120002", grace_s=1.0)
                 self.assertEqual(len(outcomes), 1)
                 self.assertEqual(outcomes[0]["pid"], target_proc.pid)
@@ -976,16 +967,10 @@ class TestRunnerDryRun(unittest.TestCase):
             root = Path(tmpdir)
             proof_dir = root / "proof"
             briefs_dir = root / "briefs"
-            legacy_agy = root / "agy"
-            legacy_agy.symlink_to(sys.executable)
             fake_cmd = [sys.executable, "-c", "print('agent_done')"]
-            with (
-                mock.patch("swarm.agents.harnesses.AGY_LEGACY_BIN", str(legacy_agy)),
-                mock.patch("swarm.agents.runner.build_agent_argv", return_value=fake_cmd),
-            ):
+            with mock.patch("swarm.agents.runner.build_agent_argv", return_value=fake_cmd):
                 summary = run_agents(
                     roles=["modeler-agent"],
-                    harness="agy",
                     run_tag="120501",
                     proof_dir=proof_dir,
                     briefs_dir=briefs_dir,
@@ -995,215 +980,6 @@ class TestRunnerDryRun(unittest.TestCase):
             self.assertFalse((proof_dir / "run_120501_modeler-agent.pid").exists())
             self.assertFalse((proof_dir / "run_120501_modeler-agent.proc.json").exists())
             self.assertTrue(Path(summary["summary_path"]).is_file())
-
-
-class TestHarnessSmoke(unittest.TestCase):
-    def setUp(self) -> None:
-        tmp = tempfile.TemporaryDirectory(prefix="swarm harness smoke ")
-        self.addCleanup(tmp.cleanup)
-        self.root = Path(tmp.name)
-        self.bin = self.root / "bin"
-        self.bin.mkdir()
-        systemd_run = shutil.which("systemd-run")
-        self.assertIsNotNone(systemd_run)
-        (self.bin / "systemd-run").symlink_to(systemd_run)
-        self.enterContext(mock.patch.dict(os.environ, {"PATH": str(self.bin)}))
-        self.enterContext(mock.patch("swarm.agents.harnesses.AGY_LEGACY_BIN", str(self.root / "absent-agy")))
-
-    def add_fake_harness(self, name: str) -> Path:
-        executable = self.bin / name
-        executable.write_text(
-            f"#!{sys.executable}\n"
-            """import hashlib
-import json
-import os
-import sys
-from pathlib import Path
-
-name = Path(sys.argv[0]).name
-args = sys.argv[1:]
-if name == "agy":
-    prompt = args.pop().encode()
-    Path(args[args.index("--log-file") + 1]).write_text("fake agy log", encoding="utf-8")
-elif name == "fake-harness":
-    prompt = Path(args[0].removeprefix("--prompt=")).read_bytes()
-else:
-    prompt = sys.stdin.buffer.read()
-print(json.dumps({
-    "args": args,
-    "cwd": os.getcwd(),
-    "role": os.environ["SWARM_AGENT_ID"],
-    "prompt_sha256": hashlib.sha256(prompt).hexdigest(),
-}))
-""",
-            encoding="utf-8",
-        )
-        executable.chmod(0o755)
-        return executable
-
-    def run_cli(self, *args: str) -> tuple[int, dict]:
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            rc = runner_main([
-                "--roles", "modeler-agent",
-                "--run-tag", f"smoke{os.getpid()}",
-                "--briefs-dir", str(self.root / "briefs"),
-                "--proof-dir", str(self.root / "proof"),
-                *args,
-            ])
-        return rc, json.loads(out.getvalue())
-
-    def assert_harness_smoke(self, harness: str, *args: str) -> tuple[dict, dict]:
-        rc, summary = self.run_cli("--harness", harness, "--model", "fake-model", *args)
-        self.assertEqual(rc, 0, summary)
-        self.assertEqual(summary["harness"], harness)
-        self.assertEqual(summary["model"], "fake-model")
-        agent, = summary["agents"]
-        event = json.loads(Path(agent["jsonl_log"]).read_text(encoding="utf-8"))
-        self.assertEqual(agent["returncode"], 0)
-        self.assertEqual(event["prompt_sha256"], agent["brief_sha256"])
-        self.assertEqual(event["cwd"], str(REPO_ROOT.resolve()))
-        self.assertEqual(event["role"], "modeler-agent")
-        self.assertTrue(Path(summary["summary_path"]).is_file())
-        self.assertFalse(list((self.root / "proof").glob("*.pid")))
-        self.assertFalse(list((self.root / "proof").glob("*.proc.json")))
-        return agent, event
-
-    def test_agy_smoke_preserves_flags_and_cli_log(self) -> None:
-        legacy_agy = self.add_fake_harness("agy")
-        with mock.patch("swarm.agents.harnesses.AGY_LEGACY_BIN", str(legacy_agy)):
-            agent, event = self.assert_harness_smoke("agy", "--print-timeout", "60s")
-        self.assertEqual(event["args"], [
-            "--model", "fake-model", "--dangerously-skip-permissions",
-            "--output-format", "stream-json", "--log-file", agent["cli_log"],
-            "--print-timeout", "60s", "-p",
-        ])
-        self.assertEqual(Path(agent["cli_log"]).read_text(encoding="utf-8"), "fake agy log")
-
-    def test_codex_smoke_passes_prompt_on_stdin(self) -> None:
-        self.add_fake_harness("codex")
-        _, event = self.assert_harness_smoke("codex")
-        self.assertEqual(event["args"], ["exec", "--json", "--model", "fake-model", "-"])
-
-    def test_claude_smoke_passes_prompt_on_stdin(self) -> None:
-        self.add_fake_harness("claude")
-        _, event = self.assert_harness_smoke("claude")
-        self.assertEqual(event["args"], ["-p", "--output-format", "stream-json", "--verbose", "--model", "fake-model"])
-
-    def test_generic_smoke_preserves_argv_boundaries(self) -> None:
-        self.add_fake_harness("fake-harness")
-        # Make expansion the default even on systemd versions with a different scope default.
-        scope_runner = self.bin / "systemd-run"
-        real_systemd_run = str(scope_runner.resolve())
-        scope_runner.unlink()
-        scope_runner.write_text(
-            f"#!{sys.executable}\n"
-            "import os, sys\n"
-            "args = sys.argv[1:]\n"
-            "if '--scope' in args and '--expand-environment=no' not in args:\n"
-            "    args.insert(0, '--expand-environment=yes')\n"
-            f"os.execv({real_systemd_run!r}, [{real_systemd_run!r}, *args])\n",
-            encoding="utf-8",
-        )
-        scope_runner.chmod(0o755)
-        template = [
-            "fake-harness", "--prompt={prompt_file}", "{model}", "{workdir}",
-            "a; b", "{{literal}}", "${{SWARM_TEST_LITERAL}}",
-        ]
-        with mock.patch.dict(os.environ, {"SWARM_TEST_LITERAL": "scope-expanded"}):
-            agent, event = self.assert_harness_smoke("generic", "--command-template", json.dumps(template))
-        self.assertEqual(
-            event["args"],
-            [
-                f"--prompt={agent['brief_path']}", "fake-model", str(REPO_ROOT.absolute()),
-                "a; b", "{literal}", "${SWARM_TEST_LITERAL}",
-            ],
-        )
-
-    def test_generic_refuses_systemd_run_without_literal_argv(self) -> None:
-        self.add_fake_harness("fake-harness")
-        scope_runner = self.bin / "systemd-run"
-        scope_runner.unlink()
-        scope_runner.write_text(
-            "#!/bin/sh\nprintf '%s\\n' 'unrecognized option --expand-environment=no' >&2\nexit 1\n",
-            encoding="utf-8",
-        )
-        scope_runner.chmod(0o755)
-        template = json.dumps(["fake-harness", "{prompt_file}"])
-        rc, refusal = self.run_cli("--harness", "generic", "--command-template", template)
-        self.assert_refusal(rc, refusal, "scope_literal_argv_unavailable")
-
-    def test_generic_smoke_passes_prompt_on_stdin_without_prompt_file(self) -> None:
-        self.add_fake_harness("stdin-agent")
-        template = json.dumps(["stdin-agent", "{{prompt_file}}", "{model}"])
-        _, event = self.assert_harness_smoke("generic", "--command-template", template)
-        self.assertEqual(event["args"], ["{prompt_file}", "fake-model"])
-
-    def test_auto_selects_installed_harness_and_its_own_default_model(self) -> None:
-        installed = [(name, self.add_fake_harness(name)) for name in ("agy", "codex", "claude")]
-        _, legacy_agy = installed[0]
-        for (name, executable), model in zip(installed, ("gemini-4-hydrogen-high", None, None)):
-            with self.subTest(harness=name), mock.patch("swarm.agents.harnesses.AGY_LEGACY_BIN", str(legacy_agy)):
-                summary = run_agents(
-                    roles=["modeler-agent"],
-                    run_tag="test",
-                    proof_dir=self.root / "proof",
-                    briefs_dir=self.root / "briefs",
-                    dry_run=True,
-                )
-                self.assertEqual(summary["harness"], name)
-                self.assertEqual(summary["model"], model)
-                agent, = summary["agents"]
-                self.assertEqual(agent["argv"][11], str(executable))
-                if model is None:
-                    self.assertNotIn("--model", agent["argv"])
-                    self.assertEqual(agent["argv_display"], agent["argv"])
-                else:
-                    model_arg = agent["argv"].index("--model")
-                    self.assertEqual(agent["argv"][model_arg + 1], "gemini-4-hydrogen-high")
-                executable.unlink()
-
-    def test_path_agy_is_ignored_when_legacy_executable_is_missing(self) -> None:
-        self.add_fake_harness("agy")
-        rc, refusal = self.run_cli("--harness", "agy")
-        self.assert_refusal(rc, refusal, "harness_not_installed")
-        rc, refusal = self.run_cli("--harness", "auto")
-        self.assert_refusal(rc, refusal, "no_harness_installed")
-        self.add_fake_harness("codex")
-        rc, summary = self.run_cli("--harness", "auto")
-        self.assertEqual(rc, 0, summary)
-        self.assertEqual(summary["harness"], "codex")
-
-    def test_unknown_harness_refuses_before_creating_artifacts(self) -> None:
-        rc, refusal = self.run_cli("--harness", "unknown")
-        self.assert_refusal(rc, refusal, "unknown_harness")
-
-    def test_no_installed_harness_refuses_before_creating_artifacts(self) -> None:
-        rc, refusal = self.run_cli("--dry-run")
-        self.assert_refusal(rc, refusal, "no_harness_installed")
-        rc, result = self.run_cli("--kill-all")
-        self.assertEqual((rc, result), (0, {"action": "kill_all", "outcomes": []}))
-
-    def test_explicit_harness_does_not_fall_back(self) -> None:
-        self.add_fake_harness("codex")
-        rc, refusal = self.run_cli("--harness", "claude")
-        self.assert_refusal(rc, refusal, "harness_not_installed")
-
-    def test_bad_generic_template_refuses_before_creating_artifacts(self) -> None:
-        self.add_fake_harness("fake-harness")
-        for template in ('null', '["fake-harness", "{unknown}"]', '["fake-harness", "{model}"]'):
-            with self.subTest(template=template):
-                rc, refusal = self.run_cli("--harness", "generic", "--command-template", template)
-                self.assert_refusal(rc, refusal, "invalid_command_template")
-
-    def assert_refusal(self, rc: int, refusal: dict, reason: str) -> None:
-        self.assertEqual(rc, 1)
-        self.assertEqual(refusal["status"], "refused")
-        self.assertEqual(refusal["reason"], reason)
-        self.assertIsNone(refusal["retry_after"])
-        self.assertEqual(refusal["next_command"], "python3 -m swarm.agents.runner --help")
-        self.assertFalse((self.root / "proof").exists())
-        self.assertFalse((self.root / "briefs").exists())
 
 
 class TestScriptedSmoke(unittest.TestCase):

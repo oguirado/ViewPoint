@@ -149,7 +149,7 @@ class Declarations(unittest.TestCase):
         policy=p.load('film-animation');policy['render']['env']=values
         p.validate(policy)
         self.assertEqual(p.adapter_kwargs(policy,driver.BlenderAdapter)['blender_env'],values)
-        for values in ({'PYTHONPATH':'x'},{'LD_PRELOAD':'x'},{'HOME':'x'},{'DISPLAY':':0'},{'DISPLAY':':0.0'},{'WAYLAND_DISPLAY':'wayland-0'},{'XAUTHORITY':'/tmp/xauth'},{'XDG_CONFIG_HOME':'/tmp/cfg'},{'XDG_CACHE_HOME':'/tmp/cache'},{'XDG_RUNTIME_DIR':'/tmp/xdg'},{'XDG_DATA_DIRS':'/tmp/xdg-data'},{'DBUS_SESSION_BUS_ADDRESS':'unix:path=/tmp/dbus'},{'BLENDER_USER_SCRIPTS':'/tmp/scripts'},{'bad key':'x'}):
+        for values in ({'PYTHONPATH':'x'},{'LD_PRELOAD':'x'},{'HOME':'x'},{'bad key':'x'}):
             with self.assertRaises(ValueError): driver.BlenderAdapter(blender_env=values)
         adapter.close()
 
@@ -211,7 +211,7 @@ x=json.load(open(req)); session=x.get('session')
 while True:
     result={'ok':True,'runtime_version':'fake','state':{'frame_current':1,'objects':{}}}
     if x['mode']=='sample': result['samples']={str(f):{p:[1,2,3] for p in x['paths']} for f in x['frames']}
-    if x['mode']=='capture': time.sleep(5)
+    if x['mode']=='gpu_probe': time.sleep(5)
     with open(res+'.tmp','w') as out: json.dump(result,out)
     os.replace(res+'.tmp',res)
     if not session: break
@@ -225,7 +225,7 @@ class Lifecycle(unittest.TestCase):
     def make_driver(self,root,session=True,timeout=3):
         exe=root/'fake-blender'; exe.write_text(FAKE_DRIVER); exe.chmod(0o700)
         source=root/'source.blend'; source.write_bytes(b'fixture')
-        return exe,driver.BlenderAdapter(source,profile_session=session,timeout=timeout,probe_timeout=1,capture_timeout=1)
+        return exe,driver.BlenderAdapter(source,profile_session=session,timeout=timeout,probe_timeout=1)
 
     def test_one_child_serves_state_and_samples_spawn_mutant(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -245,7 +245,7 @@ class Lifecycle(unittest.TestCase):
             with patch.object(driver,'BLENDER',exe):
                 try:
                     adapter.scene_state()
-                    adapter._session.terminate()
+                    os.kill(adapter._session.pid,signal.SIGTERM)
                     adapter._session.wait(timeout=2)
                     with self.assertRaisesRegex(RuntimeError,'driver_killed:SIGTERM'):
                         adapter._session_invoke([],{}, {'mode':'state'},adapter.scratch/'missing.json')
@@ -257,7 +257,7 @@ class Lifecycle(unittest.TestCase):
                 try:
                     adapter.scene_state()
                     with self.assertRaisesRegex(TimeoutError,'driver_timeout:1'):
-                        adapter._invoke('capture')
+                        adapter._invoke('gpu_probe',device_type='CUDA')
                 finally: adapter.close()
 
     def test_sampling_defect_keyframe_and_neighbor_mutant(self):

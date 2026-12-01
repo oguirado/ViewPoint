@@ -13,16 +13,15 @@ clipped to the full frame), beauty_views_distinct, passes_distinct, rerender_ide
 lod<N>_complete, lod<N>_not_copy, lod<N>_iou.
 """
 import argparse
-from functools import partial
 import json
 from pathlib import Path
 import sys
 
 from blender_visual_qa.assets import glb_core, limits
-from blender_visual_qa.assets.turntable import (TurntableError, canonical, default_runner, keep_frames, load_protocol_with_sha256,
+from blender_visual_qa.assets.turntable import (TurntableError, canonical, default_runner, keep_frames, load_protocol,
                                                 open_workspace, persist_evidence, png_pixel_sha, ram_account, sha256_file,
                                                 write_ram_receipt)
-from blender_visual_qa.drive import png, worker
+from blender_visual_qa.drive import png
 from blender_visual_qa.drive.journal import DriveError
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -137,9 +136,7 @@ def run(glb, out, *, ws=None, ram_root=None, ram_config=None, keep_mb=0, **kw):
 
 def _run(glb, out, work, ws, mod, *, lods=(), views=None, res=None, spp=None, threads=4, prev=None, protocol=None, blender=BLENDER,
          timeout=None, selfchecks=True, sheets=True, runner=default_runner):
-    if runner is default_runner:
-        runner = partial(default_runner, work=work)
-    proto, protocol_sha = load_protocol_with_sha256(protocol)
+    proto = load_protocol(protocol)
     tt = proto["turntable"]
     glb = Path(glb)
     lods = [Path(x) for x in lods]
@@ -177,9 +174,14 @@ def _run(glb, out, work, ws, mod, *, lods=(), views=None, res=None, spp=None, th
     def check(name, ok, detail):
         checks.append({"check": name, "ok": bool(ok), "detail": detail})
 
+    out.mkdir(parents=True, exist_ok=True)
     rp = out / "render_receipt.json"
+    if rp.exists():
+        rp.unlink()
+    for old in list(out.glob("lod*/*.png")) + list(out.glob("sheet_*.png")):  # stale pre-LAW frames
+        old.unlink()
     base = {"schema": SCHEMA, "input_sha256": input_sha, "prev_receipt_sha256": prev_sha, "params": p,
-            "protocol_sha256": protocol_sha, "preview_reasons": reasons,
+            "protocol_sha256": sha256_file(protocol or ROOT / "config/render_protocol_v1.json"), "preview_reasons": reasons,
             "views": [v[0] for v in sel], "passes": list(PASSES),
             "lods": [{"lod": n + 1, "input_sha256": sha256_file(f)} for n, f in enumerate(lods)]}
 
@@ -206,7 +208,7 @@ def _run(glb, out, work, ws, mod, *, lods=(), views=None, res=None, spp=None, th
     def finish(rc, verdict):
         rec = dict(base, **extra)
         rec.update({"checks": checks, "failed": [c["check"] for c in checks if not c["ok"]], "rc": rc, "verdict": verdict})
-        worker.publish(rp, canonical(rec).encode())
+        rp.write_text(canonical(rec))
         return rc, rec
 
     if not lod0 or missing or sizes != {(p["res"], p["res"])}:
