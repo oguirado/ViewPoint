@@ -730,7 +730,9 @@ def blender_metadata(adapter):
     if getattr(adapter, "profile_metadata", None) is not None:
         return copy.deepcopy(adapter.profile_metadata)
     import hashlib
-    from blender_visual_qa.drive import containment, worker
+    import subprocess
+    import tempfile
+    from blender_visual_qa.drive.launch import declared_env, _owned_process
     from .adapters.blender import BLENDER
     expression = (
         "import bpy,json; s=bpy.context.scene; "
@@ -747,16 +749,16 @@ def blender_metadata(adapter):
         "'resolution_px':[s.render.resolution_x,s.render.resolution_y],'fps':s.render.fps}},sort_keys=True))")
     source = Path(adapter.source)
     before = hashlib.sha256(source.read_bytes()).hexdigest()
-    with containment.workspace() as scratch:
+    with tempfile.TemporaryDirectory(prefix="vqa3d-profile-meta-") as scratch:
         argv = [str(BLENDER), "-b", "--factory-startup", "-noaudio", "--disable-autoexec", str(source),
                 "--python-exit-code", "9", "--python-expr", expression]
-        rc, output, stderr, evidence = worker.run(argv, scratch, 90, inputs=(source,))
+        with _owned_process(argv, env=declared_env(Path(scratch), 1), stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT) as process:
+            output, _ = process.communicate(timeout=90)
         text = output.decode("utf-8", "replace")
-        adapter.process_logs.append({"mode": "profile_metadata", "rc": rc, "output": text[-12000:],
-                                     "stderr_tail": stderr.decode(errors="replace")[-4096:],
-                                     "containment": evidence})
+        adapter.process_logs.append({"mode": "profile_metadata", "rc": process.returncode, "output": text[-12000:]})
         rows = [line.split("=", 1)[1] for line in text.splitlines() if line.startswith("VQA3D_PROFILE_METADATA=")]
-        if rc != 0 or len(rows) != 1:
+        if process.returncode != 0 or len(rows) != 1:
             raise CannotSee("source_metadata_unavailable")
         if hashlib.sha256(source.read_bytes()).hexdigest() != before:
             raise CannotSee("source_changed_during_metadata")
