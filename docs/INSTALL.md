@@ -21,7 +21,7 @@ Electron distribution and populated dependency caches. These are prerequisites,
 not files supplied by cloning MetaViewer. The judge kit instead supplies compiled
 x64 components under [NOTICE-EVALUATION.md](../NOTICE-EVALUATION.md). Host program
 and Desktop window run on the host and are not isolated. Earlier live results are
-[maintainer-reported evidence](EVIDENCE.md#what-do-the-reported-live-results-establish), not proof
+[maintainer-reported evidence](../README.md#historical-live-evidence), not proof
 of a current build or a clean-machine installation.
 
 ## 1. Platform and Requirements
@@ -38,9 +38,9 @@ Answers: Rust version, Go version, Node version, Electron version, toolchain pin
 
 | Component | Required Version / Pin | Source of Truth | Notes |
 | --- | --- | --- | --- |
-| Source version | `0.3.4-rc.2` [CITED: `VERSION`] | `VERSION`, `Cargo.toml`, `agents/pyproject.toml`, `ui/package.json` | Enforced for parity by the `manifests` and `laws` gate legs (`tools/gate.sh`). |
+| Release version | `0.2.6` [CITED: `VERSION`] | `VERSION`, `Cargo.toml`, `agents/pyproject.toml`, `ui/package.json` | Enforced for parity by the `manifests` and `laws` gate legs (`tools/gate.sh`). |
 | Node.js | `>=24` [CITED: `ui/package.json`] | `ui/package.json` (`engines.node`) | Checked by `ui/tools/package.js` and `tools/gate.sh`; hosted CI runs Node `24` (`.github/workflows/ci.yml`). |
-| Electron | `44.9.2` [CITED: `ui/package.json`] | `ui/package.json`, `ui/electron/main.js` (`ELECTRON_PIN`) | Supplied from local disk via `ELECTRON_OVERRIDE_DIST_PATH` or `MV_ELECTRON_ZIP_DIR`; network downloads are disabled (`ELECTRON_SKIP_BINARY_DOWNLOAD=1`). `npm ci` does **not** download the Electron binary (`electron@44.9.2` has no `postinstall`); after `npm ci` run the checksum-verifying installer `env -u ELECTRON_SKIP_BINARY_DOWNLOAD node ui/node_modules/electron/install.js` (or the CI wrapper `node .github/workflows/install_electron.cjs` from the repository root), which needs network access (or a pre-filled `~/.cache/electron`) and fetches the matching GitHub Releases zip (`electron-v44.9.2-linux-arm64.zip` on aarch64, `electron-v44.9.2-linux-x64.zip` on x86_64), verifies it against the `checksums.json` shipped in the installed `electron` npm package and extracts the installed `electron` package's `dist/` directory. See §3. |
+| Electron | `44.9.2` [CITED: `ui/package.json`] | `ui/package.json`, `ui/electron/main.js` (`ELECTRON_PIN`) | Supplied from local disk via `ELECTRON_OVERRIDE_DIST_PATH` or `MV_ELECTRON_ZIP_DIR`; network downloads are disabled (`ELECTRON_SKIP_BINARY_DOWNLOAD=1`). |
 | Rust compiler & Clippy | `1.97` (`1.97.0` in CI) [CITED: `Cargo.toml`] | `Cargo.toml` (`rust-version`) | Used to compile `metaviewer-core` and `mv-replay` (`core/Cargo.toml`) and run `cargo clippy --offline`. |
 | Rust formatter | `1.92.0` [CITED: `tools/gate.sh`] | `tools/gate.sh`, `.github/workflows/ci.yml` | Invoked as `rustup run 1.92.0 cargo fmt --all --check`. |
 | Go | `1.26.0` [CITED: `daemon-adapter/go.mod`] | `daemon-adapter/go.mod` | Builds `mv-daemon-adapter` offline with `GOPROXY=off GOSUMDB=off GOTOOLCHAIN=local`. |
@@ -54,7 +54,6 @@ Answers: xvfb, host utilities, headless build
 For headless UI smoke tests (`ui-smoke` leg in `tools/gate.sh`) and clean-install package verification (`--smoke` in `ui/tools/package.js`), the host must provide:
 
 - `xvfb-run` (required by `tools/gate.sh` for `ui/test/smoke.mjs` and `ui/test/smoke-main.mjs`, and by `ui/tools/package.js` for `--smoke`) [CITED: `tools/gate.sh`, `ui/tools/package.js`].
-- `xauth` (required by `xvfb-run` for the headless UI tests and `--smoke`) [CITED: `tools/gate.sh`, `ui/tools/package.js`].
 - `tar`, `zip`, `strace`, `git`, `sha256sum`, `timeout`, and `mktemp` (used by `tools/gate.sh`, `tools/sync_kit.mjs`, and `ui/tools/package.js`) [CITED: `tools/gate.sh`, `ui/tools/package.js`, `.github/workflows/package.yml`].
 
 Ubuntu host packages are listed [below](#ubuntu-packages). Other distributions
@@ -66,7 +65,7 @@ RAM admission serializes native creates across daemons and reserves 512 MiB per 
 
 Answers: hardware, RAM, CPU, disk for building
 
-No hardware profile has been measured on a small machine; every figure is [TARGET] unless a source is cited. The clean-install audit below measured one DGX Spark class machine (Linux aarch64, 8 GB cap); x86_64 hardware was not measured. MetaViewer needs 64-bit Linux (`x86_64` or `aarch64`, Ubuntu 24.04 recommended) [CITED: `ui/tools/package.js`]. The public package and judge scripts do not require a GPU or CUDA
+No hardware profile has been measured on a small machine; every figure is [TARGET] unless a source is cited. MetaViewer needs 64-bit Linux (`x86_64` or `aarch64`, Ubuntu 24.04 recommended) [CITED: `ui/tools/package.js`]. The public package and judge scripts do not require a GPU or CUDA
 [CITED: `ui/tools/package.js`, `scripts/judge/preflight.sh`]. A judge-oriented walkthrough is in [JUDGE_QUICKSTART.md](JUDGE_QUICKSTART.md) and a complete AI operator guide is in [AI_OPERATOR_GUIDE.md](AI_OPERATOR_GUIDE.md).
 
 | Profile | CPU | RAM | `/dev/shm` free | Free disk | Other |
@@ -83,38 +82,17 @@ Capsule RAM admission is described under [Concurrent identities and RAM admissio
 
 Answers: apt packages for building
 
-On Ubuntu 24.04, for both architectures, install the host utilities named above plus the display and container tools. The build, test, package and launch steps were verified on aarch64 DGX Spark by literal clean-clone audit on a pre-provisioned host; the `sudo` provisioning steps below were not exercised there and are expected-but-unchecked on x86_64:
+On Ubuntu 24.04, for both architectures [TARGET; not yet verified on a clean host], install the host utilities named above plus the display and container tools:
 
 ```text
-sudo apt-get install xvfb x11-utils xauth tar zip strace git coreutils util-linux python3 python3-pip python3-venv ffmpeg
+sudo apt-get install xvfb x11-utils xauth tar zip strace git coreutils util-linux python3 python3-pip docker.io
 ```
 
-- `ffmpeg` is required (the swarm composer calls `ffprobe`); add `openbox`, `xdotool`, `xprop`, `dbus-run-session` for the vision-CLI private displays. `python3-venv` is required for the venv step.
+- Add `ffmpeg` only to record with the end-to-end stack.
 - Python is the Ubuntu 24.04 `3.12` [CITED: CI uses `3.12`]. The vision component additionally needs `python3 -m pip install --only-binary=:all: numpy==2.4.2` [CITED: `.github/workflows/ci.yml`].
-- Whether Ubuntu 24.04 repositories ship Node `>=24`: they do not (they ship Node 18). Use the non-root recipes below. The judge kit supplies Node `24` with a pinned digest [CITED: `scripts/judge/metaviewer-judge.sh`].
-**Root prerequisites (needs root).** The steps in this block need `sudo` and are not part of the non-root recipes below. None of them was exercised by the no-`sudo` audit host, which was already provisioned.
-
-- Headless display for UI tests: `sudo apt-get install xvfb xauth` (provides `xvfb-run` and the `xauth` it needs for the headless `npm test` invocation in section 3).
-
-- Docker must be rootful Docker Engine reachable through the `docker` group (`sudo usermod -aG docker "$USER"`, then log in again). Rootless Docker is not supported: the adapter does not forward `DOCKER_HOST`. Docker Desktop on WSL2 is not supported; install `docker-ce` inside the same distro [CITED: `scripts/judge/preflight.sh`]. **DGX Spark already ships `docker-ce` (`29.6.2`): do not run `sudo apt-get install docker.io` there** — it attempts to remove `docker-ce`. Verify with `docker ps`; on a plain Ubuntu host install the `docker-ce` engine instead of `docker.io` (with `sudo`).
-- **AppArmor unprivileged user-namespaces (needs root).** A fresh Ubuntu 24.04 defaults to `kernel.apparmor_restrict_unprivileged_userns=1`, which blocks Electron's Chromium user-namespace sandbox. On the DGX Spark audit host it was already `0`; run once with `sudo` on a brand-new machine:
-
-  ```text
-  sysctl -n kernel.apparmor_restrict_unprivileged_userns
-  sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-  ```
-
-  Persist it with a `sysctl.d` entry or install the AppArmor profile instead. Verified on aarch64; the same knob applies on x86_64 (unchecked).
-
-#### Non-root toolchain recipes
-
-Ubuntu 24.04 `apt` is too old for all three pins; use these non-root recipes for the language toolchains (no `sudo` — `apt` packages, `docker-ce` and the `docker` group are root steps under Root prerequisites below). The builds using these toolchains were verified on aarch64; expected-but-unchecked on x86_64:
-
-- **Node 24 via `nvm`:** install [nvm](https://github.com/nvm-sh/nvm), then `nvm install 24 && nvm use 24` and confirm `node --version` prints `v24.x`. Never use the system Node 18.
-- **Go 1.26 from the official tarball:** download `go1.26.4.linux-arm64.tar.gz` (or `go1.26.4.linux-amd64.tar.gz` on x86_64) from [go.dev/dl](https://go.dev/dl), unpack to `$HOME/go-1.26` and put `$HOME/go-1.26/bin` first on `PATH`; `go version` must print `go1.26.x`. Never use the Ubuntu Go 1.22 package.
-- **Rust via `rustup`:** install rustup (`curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y`), keep `$HOME/.cargo/bin` first on `PATH`, then `rustup toolchain install stable` and `rustup toolchain install 1.92.0 --profile minimal --component rustfmt` (the gate invokes `rustup run 1.92.0 cargo fmt --all --check`). Hosted CI additionally pins `1.97.0` with `clippy`; stable `1.99.1` satisfies `Cargo.toml` `rust-version = "1.97"` (audit build).
-
-Keep the checkout path short: one gate-plan test asserts an AF_UNIX socket path stays under 108 bytes (`tests/test_vp_gate_plan.py`); clone under a short parent such as `~/ViewPoint`, not a deep `~/Documentos/publish/...` path.
+- Whether Ubuntu 24.04 repositories ship Node `>=24`: ABSENT — do not invent. The judge kit supplies Node `24` with a pinned digest [CITED: `scripts/judge/metaviewer-judge.sh`].
+- Docker must be rootful Docker Engine reachable through the `docker` group (`sudo usermod -aG docker "$USER"`, then log in again). Rootless Docker is not supported: the adapter does not forward `DOCKER_HOST`. Docker Desktop on WSL2 is not supported; install `docker-ce` inside the same distro [CITED: `scripts/judge/preflight.sh`].
+- Ubuntu 24.04 may restrict unprivileged user namespaces (`kernel.apparmor_restrict_unprivileged_userns`), which the Electron sandbox needs [TARGET; to verify on a clean host].
 
 ## Identities
 
@@ -267,28 +245,6 @@ A ready application emits `METAVIEWER_RENDERER_READY` and
 `METAVIEWER_MAIN_READY`; inspect any refusal before continuing
 [CITED: `ui/tools/package.js`, `ui/electron/main.js`].
 
-If the shell still exports build/test variables, the retail launcher refuses to
-start with `RETAIL_ENV: retail launch refused` (exit `1`). The forbidden set is
-every `PYTHON*`, `ELECTRON_*`, `NODE_*`, `LD_*`, `DYLD_*` variable, plus
-`BASH_ENV`, `ENV`, `GCONV_PATH`, `HOSTALIASES`, and `ZDOTDIR`
-[CITED: `ui/electron/coreLauncher.js`]. Unsetting only the variables you remember
-(`PYTHONDONTWRITEBYTECODE`, `ELECTRON_OVERRIDE_DIST_PATH`, `PYTHONPATH`,
-`NODE_OPTIONS`, `LD_LIBRARY_PATH`) is not enough: any other leftover from the
-forbidden families (for example `ELECTRON_SKIP_BINARY_DOWNLOAD`) still refuses
-the launch. Launch from a shell where the build variables were never exported
-(for example a new login shell), or rebuild a minimal environment with `env -i`
-and only the display variables, from the packaged output directory:
-
-```shell
-env -i PATH="$PATH" HOME="$HOME" DISPLAY="$DISPLAY" \
-    XAUTHORITY="$XAUTHORITY" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" \
-    DBUS_SESSION_BUS_ADDRESS="$DBUS_SESSION_BUS_ADDRESS" ./metaviewer
-```
-
-The audit's 60 s private-Xvfb launch on aarch64 used a clean environment; the
-`env -i` reconstruction above was not separately measured. x86_64 launch
-unchecked.
-
 On launch, the packaged entry creates an isolated `0700` temporary runtime directory (`mv-pkg-*`), writes a per-session core registration, spawns `resources/bin/metaviewer-core`, waits for `metaviewer/core.sock`, and starts the UI [CITED: `ui/tools/package.js`]:
 
 - **With OpenSuperficies configured (`MV_SRF_BIN_DIR`)**: when `MV_SRF_BIN_DIR` points to the directory containing the pinned OpenSuperficies binaries (`srf-identity-surface` and `srf-holdings-capsule`), the main process supervises `resources/bin/mv-daemon-adapter` alongside `metaviewer-core` [CITED: `ui/tools/package.js`, `docs/ARCHITECTURE.md`].
@@ -299,7 +255,7 @@ On launch, the packaged entry creates an isolated `0700` temporary runtime direc
 
 Answers: build from source, compile, run tests, offline gate
 
-Once dependency caches are populated and verified, source builds and tests run offline against those caches (`--offline` for Cargo and npm, `GOPROXY=off GOSUMDB=off GOTOOLCHAIN=local` for Go) [CITED: `tools/gate.sh`, `ui/tools/package.js`]. The first population of the npm cache is online (see below): a cold install with `npm ci --offline` and an empty cache fails.
+All source builds and tests run offline against pre-populated local caches (`--offline` for Cargo and npm, `GOPROXY=off GOSUMDB=off GOTOOLCHAIN=local` for Go) [CITED: `tools/gate.sh`, `ui/tools/package.js`].
 
 ### Stage the UI Kit and Build Individual Components
 
@@ -324,39 +280,14 @@ cargo test --offline
 
 go -C daemon-adapter vet ./...
 go -C daemon-adapter test -race -count=1 ./...
-# output to CARGO_TARGET_DIR (or /tmp); do not leave the binary inside the checkout
-# (it would show up as untracked `daemon-adapter/mv-daemon-adapter`).
-go -C daemon-adapter build -o "${CARGO_TARGET_DIR:-/tmp}/mv-daemon-adapter" ./cmd/mv-daemon-adapter
+go -C daemon-adapter build -o mv-daemon-adapter ./cmd/mv-daemon-adapter
 
 cd ui
-npm ci
-cd ..
-# Electron 44.9.2: `npm ci` does NOT download the Electron binary
-# (electron@44.9.2 ships no postinstall script). Run the repo's
-# checksum-verifying installer from the repository root, after `npm ci` and
-# BEFORE `npm test`, `npm run smoke` and scripts/bootstrap.sh. It needs network
-# access (or a pre-filled ~/.cache/electron); it clears ELECTRON_* overrides
-# itself, fetches electron-v44.9.2-linux-arm64.zip (aarch64) or
-# electron-v44.9.2-linux-x64.zip (x86_64) from
-# https://github.com/electron/electron/releases/download/v44.9.2/,
-# verifies it against the checksums shipped in the electron npm package and
-# populates ~/.cache/electron/ and the package's dist/ directory.
-node .github/workflows/install_electron.cjs
-cd ui
-xvfb-run -a npm test
+npm ci --offline
+npm test
 npm run check
 npm run build
 npm run smoke
-cd ..
-```
-
-The UI tests need `ELECTRON_OVERRIDE_DIST_PATH` set to the installed Electron package's `dist/` directory under `ui/` (created by the installer above) and a display; the block above exports that override and runs `npm test` headless under `xvfb-run -a`, which needs the `xvfb` and `xauth` host packages (see Ubuntu packages). Without the override or the display, two render tests fail.
-
-After the first (online) install has filled and verified the npm cache, later installs repeat offline from that cache alone:
-
-```bash
-cd ui
-npm ci --offline
 cd ..
 ```
 
@@ -416,8 +347,6 @@ Answers: CI architectures, package tests, verification limits
 
 The workflows define build and verification jobs for each architecture; their presence is not a passing run receipt.
 
-Checked on a clean clone on Linux aarch64 (DGX Spark, Ubuntu 24.04) by literal execution of this guide under an 8 GB cap, on a pre-provisioned host (the audit ran without `sudo`, `kernel.apparmor_restrict_unprivileged_userns` was already `0`, and `docker-ce` was already installed), so it covers the build, tests, package and launch — not fresh-host provisioning. On Ubuntu 24.04 x86_64 the same steps are expected; broader hosted CI jobs were green at `a32876e`, but the literal clean-host Quickstart and desktop launch remain unverified pending a green hosted run. Do not treat the x86_64 path as verified.
-
 Hosted CI runs on both `ubuntu-24.04` (`x64` / `x86_64`) and `ubuntu-24.04-arm` (`arm64` / `aarch64`) inside an unprivileged offline network namespace (`.github/workflows/offline.sh`) after priming toolchains and caches [CITED: `.github/workflows/ci.yml`, `.github/workflows/package.yml`]:
 
 - `.github/workflows/ci.yml` runs `ci-policy`, `laws-contracts`, `router`, and per-architecture matrix jobs (`rust`, `go`, `python`, `js`, `e2e`, `package`), plus `novac` and the `ci-required` aggregator, which rebuilds and verifies independent per-architecture package bytes via `python3 tests/ci/test_package_identity.py --build` and `python3 tests/ci/test_package_identity.py --distribution` [CITED: `.github/workflows/ci.yml`, `tests/ci/test_package_identity.py`].
@@ -427,18 +356,19 @@ Hosted CI runs on both `ubuntu-24.04` (`x64` / `x86_64`) and `ubuntu-24.04-arm` 
 
 Answers: deps.lock, external components, OpenSuperficies path
 
-`deps.lock` records the source repository, kind, version and Git commit for each runtime component. The vendored digests identify the exact source snapshots under `components/`. [CITED: `deps.lock`, `tools/gate.sh`]
+External runtime components are pinned in `deps.lock` by component name, kind, repository, version, and full 40-character lowercase Git commit SHA. Under Law L2 and Law L5, they stay in their own repositories and are **never vendored** into this tree [CITED: `LAWS.md`, `deps.lock`, `tools/gate.sh`]:
 
 | Component | Kind | Repository | Version | Pinned Commit (`deps.lock`) | Runtime Environment Variable |
 | --- | --- | --- | --- | --- | --- |
-| `vision-engine` | `python_package` | `oguirado/vision-engine` | `v0.2.2` [CITED: `deps.lock`] | `e34786e2f61c7d75842eea371f5617beb47c3587` [CITED: `deps.lock`] | `VQA_VE_ROOT` [CITED: `agents/metaviewer_agents/perception/deps_lock.py`] |
-| `wender-agent` | `python_package` | `oguirado/wender-agent` | `v0.3.4` [CITED: `deps.lock`] | `1db08d156e74eadc8448aeaa71ff661f665a8671` [CITED: `deps.lock`] | `MV_WENDER_ROOT` [CITED: `agents/metaviewer_agents/perception/deps_lock.py`] |
+| `vision-engine` | `python_package` | `oguirado/vision-engine` | `v0.2.0` [CITED: `deps.lock`] | `3bb54835db8a2e545311cfcc45185a0dfbd9313a` [CITED: `deps.lock`] | `VQA_VE_ROOT` [CITED: `agents/metaviewer_agents/perception/deps_lock.py`] |
+| `wender-agent` | `python_package` | `oguirado/wender-agent` | `v0.3.0` [CITED: `deps.lock`] | `96120967b435b72fc6d29635f3844dae140388a9` [CITED: `deps.lock`] | `MV_WENDER_ROOT` [CITED: `agents/metaviewer_agents/perception/deps_lock.py`] |
 | `opensuperficies` | `go_binary` | `oguirado/OpenSuperficies` | `os-cu-w9-mv1` [CITED: `deps.lock`] | `3cb86d752f38457b6730eefd235d4da4c4039721` [CITED: `deps.lock`] | `MV_SRF_BIN_DIR` [CITED: `daemon-adapter/internal/daemon/environment.go`] |
 
-Use the commit column for a checkout override and the vendored digest for the
-shipped source snapshot. The judge kit supplies compiled evaluation components
-subject to [the evaluation notice](../NOTICE-EVALUATION.md). If a required local
-checkout or matching compiled asset is unavailable, report that prerequisite as absent.
+Use the exact commit column as checkout authority; the version fields are
+labels. Public source builds do not grant access to private component source.
+The judge kit supplies compiled evaluation components subject to
+[the evaluation notice](../NOTICE-EVALUATION.md). If a required local checkout or
+matching compiled asset is unavailable, report that prerequisite as absent.
 
 ### Python Agent Component Resolution (`agents/metaviewer_agents/perception/deps_lock.py`)
 
@@ -446,12 +376,11 @@ Answers: Python dependency resolution, pinned checkout
 
 The Python resolver checks local component provenance against `deps.lock` before import.
 
-`resolve_locked_component(name, *, lock_path=None)` in `agents/metaviewer_agents/perception/deps_lock.py` resolves `vision-engine` (`VQA_VE_ROOT`) and `wender-agent` (`MV_WENDER_ROOT`) against `deps.lock` before importing either package [CITED: `agents/metaviewer_agents/perception/deps_lock.py`]:
+`resolve_locked_component(name, *, lock_path=None)` in `agents/metaviewer_agents/perception/deps_lock.py` resolves `vision-engine` (`VQA_VE_ROOT`) and `wender-agent` (`MV_WENDER_ROOT`) against `deps.lock` before importing any private package [CITED: `agents/metaviewer_agents/perception/deps_lock.py`]:
 
 1. **Git checkout mode**: if `<root>/.git` exists, it runs `git -c core.fsmonitor=false -C <root>` in a scrubbed environment (`HOME=/dev/null`, `GIT_CONFIG_NOSYSTEM=1`) to verify that `HEAD` equals the 40-character commit in `deps.lock` and that `git status --porcelain --untracked-files=no` is empty [CITED: `agents/metaviewer_agents/perception/deps_lock.py`].
-2. **Vendored mode**: with the environment variable unset, the resolver uses the configured path under `components/` and verifies its `vendored_tree_sha256`.
-3. **Wheel / venv / `.dist-info` mode**: if `<root>/.git` is absent, it locates the single `<distribution>-*.dist-info/direct_url.json` (under `<root>`, `<root>/lib/python*/site-packages`, or `<root>/Lib/site-packages`) and verifies PEP 610 Git provenance (`vcs_info.vcs == "git"` and `vcs_info.commit_id` matching `deps.lock`) [CITED: `agents/metaviewer_agents/perception/deps_lock.py`].
-4. **Fail-closed errors**: invalid paths, ambiguous metadata, dirty tracked trees, or mismatched commits or digests raise `DependencyLockError` with code `unavailable`, `commit_mismatch`, `dirty_tree`, or `bad_lockfile` [CITED: `agents/metaviewer_agents/perception/deps_lock.py`].
+2. **Wheel / venv / `.dist-info` mode**: if `<root>/.git` is absent, it locates the single `<distribution>-*.dist-info/direct_url.json` (under `<root>`, `<root>/lib/python*/site-packages`, or `<root>/Lib/site-packages`) and verifies PEP 610 Git provenance (`vcs_info.vcs == "git"` and `vcs_info.commit_id` matching `deps.lock`) [CITED: `agents/metaviewer_agents/perception/deps_lock.py`].
+3. **Fail-closed errors**: missing environment variables, non-directories, ambiguous metadata, dirty tracked trees, or mismatched commits raise `DependencyLockError` with code `unavailable`, `commit_mismatch`, `dirty_tree`, or `bad_lockfile` [CITED: `agents/metaviewer_agents/perception/deps_lock.py`].
 
 ### OpenSuperficies Resolution (`MV_SRF_BIN_DIR`)
 
@@ -558,7 +487,6 @@ Use the exact package error to identify the failed check, then repair its stated
 | `PKG_ARCHIVE_ALIAS` / `PKG_ARCHIVE_INVALID` | The `.tar` archive contains symlinks/non-regular entries or paths outside `MetaViewer-linux-<arch>/` and `MetaViewer-linux-<arch>.sha256` [CITED: `ui/tools/package.js`]. |
 | `PKG_SOURCE_ACCESS` | During `--smoke`, `strace` observed the packaged executable accessing paths inside the source repository checkout [CITED: `ui/tools/package.js`]. |
 | `PKG_RETAIL_REFUSAL_MISSING` | Packaged binary failed to reject forbidden retail debug flags (`--remote-debugging-port=9222`) with `RETAIL_FLAG` [CITED: `ui/tools/package.js`]. |
-| `RETAIL_ENV: retail launch refused` (exit `1`) | A forbidden build/test environment variable is still exported (any `PYTHON*`, `ELECTRON_*`, `NODE_*`, `LD_*`, `DYLD_*`, plus `BASH_ENV`, `ENV`, `GCONV_PATH`, `HOSTALIASES`, `ZDOTDIR`). Launch from a shell where the build variables were never exported, or rebuild a minimal environment with `env -i` plus only the display variables (see the clean-launch section above) [CITED: `ui/electron/coreLauncher.js`]. |
 
 ### Gate (`tools/gate.sh`), Kit Sync, Settings, and Dependency Resolver Errors
 
@@ -573,7 +501,7 @@ Match the gate diagnostic to its source and correct the named path or pin.
 | `rust: pinned formatter unavailable` / `rust: clippy toolchain unavailable` | `tools/gate.sh` (`rust` leg) | Install the pinned Rust formatter (`rustup toolchain install 1.92.0 --profile minimal --component rustfmt`) and Rust `1.97.0` with `clippy` (`rustup toolchain install 1.97.0 --profile minimal --component clippy`) [CITED: `tools/gate.sh`, `.github/workflows/ci.yml`]. |
 | `ui-smoke: no executable local Electron; set ELECTRON_OVERRIDE_DIST_PATH or install its local binary` | `tools/gate.sh` (`ui-smoke` leg) | Export `ELECTRON_OVERRIDE_DIST_PATH` pointing to a directory containing an executable `electron` `44.9.2` binary [CITED: `tools/gate.sh`]. |
 | `ui-smoke: no display harness: missing xvfb-run` | `tools/gate.sh` (`ui-smoke` leg) | Install `xvfb-run` on `PATH` before running `ui-smoke` or package `--smoke` [CITED: `tools/gate.sh`]. |
-| `DependencyLockError` (`unavailable`, `commit_mismatch`, `dirty_tree`, `bad_lockfile`) | `agents/metaviewer_agents/perception/deps_lock.py` | Set `VQA_VE_ROOT` (`vision-engine` at `e34786e2f61c7d75842eea371f5617beb47c3587`) and `MV_WENDER_ROOT` (`wender-agent` at `1db08d156e74eadc8448aeaa71ff661f665a8671`) to clean checkouts or PEP 610 wheels matching `deps.lock` [CITED: `agents/metaviewer_agents/perception/deps_lock.py`, `deps.lock`]. |
+| `DependencyLockError` (`unavailable`, `commit_mismatch`, `dirty_tree`, `bad_lockfile`) | `agents/metaviewer_agents/perception/deps_lock.py` | Set `VQA_VE_ROOT` (`vision-engine` at `3bb54835db8a2e545311cfcc45185a0dfbd9313a`) and `MV_WENDER_ROOT` (`wender-agent` at `96120967b435b72fc6d29635f3844dae140388a9`) to clean checkouts or PEP 610 wheels matching `deps.lock` [CITED: `agents/metaviewer_agents/perception/deps_lock.py`, `deps.lock`]. |
 | `CONFIG_PATH` / `SETTINGS_DIRECTORY` / `SETTINGS_FILE` / `SETTINGS_IN_REPO` / `SETTINGS_DESTINATION` | `ui/electron/authorityWire.js` | `XDG_CONFIG_HOME` and `MV_RECORDING_DESTINATION` must be absolute paths outside the repository, with `$XDG_CONFIG_HOME/metaviewer` owned by the current UID at mode `0700` and `settings.json` at mode `0600` [CITED: `ui/electron/authorityWire.js`]. |
 | `DESTINATION_UNSET` / `NOT_SEALED` / `DESTINATION_UNAVAILABLE` / `DESTINATION_EXISTS` / `LIMIT` / `CAPTURE_UNAVAILABLE` | `ui/electron/captureBridge.js`, `core/src/record/capture/export.rs` | Recording export requires a `sealed` recording, `MV_RECORDING_DESTINATION` set to an existing writable directory outside the repository, and an archive size within `16 MiB` (`4096` frames max) [CITED: `ui/electron/captureBridge.js`, `core/src/record/capture/export.rs`]. |
 

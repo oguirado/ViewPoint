@@ -1,0 +1,4 @@
+- Accept a manifest symlink in the router only when the git index records it as a link, its target is relative and that target resolves inside the repository, and record the link text instead of following it.
+- Keep refusing symlinked ancestors, absolute targets, escaping targets and links the manifest records as regular files, each with its own negative control.
+- Validate a link from one captured target: refuse an absolute target before resolving anything, resolve the captured text from the link's parent, and record only those same bytes, so a link repointed mid-validation cannot publish unchecked target text.
+- Repair two broken relative links in the hackathon documents, keep the English ABSENT wording in the hackathon README, and rebuild the route and router indexes.

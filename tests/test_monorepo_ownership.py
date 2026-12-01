@@ -1,7 +1,9 @@
 """Ownership changes must preserve root refusals and delegate only declared trees."""
 import json
+import os
 from pathlib import Path
 import tempfile
+import threading
 import unittest
 from unittest.mock import patch
 
@@ -69,3 +71,127 @@ class OwnershipTests(unittest.TestCase):
             (root / 'owned.py').symlink_to('OWNERSHIP.json')
             with self.assertRaisesRegex(router_index.RouterError, 'symlink refused'):
                 router_index._safe_read(root, 'owned.py')
+
+    def test_tracked_relative_symlink_is_recorded_as_its_link(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            _fixture_git_index(root, {'owned.py': 'pass\n'}, {'alias.py': 'owned.py'})
+            links = router_index.tracked_symlinks(root)
+            self.assertEqual(links, frozenset({'alias.py'}))
+            # The link text is routed; the target's bytes are never opened.
+            self.assertEqual(router_index._safe_read(root, 'alias.py', links=links), b'owned.py')
+
+    def test_absolute_symlink_target_is_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            # The target resolves inside the repository, so only the absolute
+            # target itself can refuse this link.
+            _fixture_git_index(root, {'owned.py': 'pass\n'},
+                               {'abs.py': str(root / 'owned.py')})
+            links = router_index.tracked_symlinks(root)
+            self.assertEqual(links, frozenset({'abs.py'}))
+            with self.assertRaisesRegex(router_index.RouterError, 'symlink refused'):
+                router_index._safe_read(root, 'abs.py', links=links)
+
+    def test_escaping_symlink_target_is_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            outside = root.parent / (root.name + '-outside.py')
+            outside.write_text('pass\n')
+            try:
+                _fixture_git_index(root, {}, {'escape.py': '../' + outside.name})
+                links = router_index.tracked_symlinks(root)
+                self.assertEqual(links, frozenset({'escape.py'}))
+                # The target exists, so containment is what refuses it.
+                with self.assertRaisesRegex(router_index.RouterError, 'symlink refused'):
+                    router_index._safe_read(root, 'escape.py', links=links)
+            finally:
+                outside.unlink()
+
+    def test_symlink_the_manifest_records_as_a_regular_file_is_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            _fixture_git_index(root, {'owned.py': 'pass\n', 'alias.py': 'pass\n'})
+            (root / 'alias.py').unlink()
+            (root / 'alias.py').symlink_to('owned.py')
+            links = router_index.tracked_symlinks(root)
+            self.assertEqual(links, frozenset())
+            with self.assertRaisesRegex(router_index.RouterError, 'symlink refused'):
+                router_index._safe_read(root, 'alias.py', links=links)
+
+    def test_symlinked_ancestor_is_refused_for_a_leaf_that_git_records_as_a_link(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            _fixture_git_index(root, {'real/leaf.py': 'pass\n', 'link/leaf.py': 'pass\n'})
+            (root / 'link' / 'leaf.py').unlink()
+            (root / 'link').rmdir()
+            (root / 'link').symlink_to('real')
+            links = frozenset({'link/leaf.py'})
+            with self.assertRaisesRegex(router_index.RouterError, 'symlink refused'):
+                router_index._safe_read(root, 'link/leaf.py', links=links)
+
+    def test_link_repointed_during_validation_cannot_publish_escaping_text(self):
+        """A link swapped mid-validation may refuse; it may never publish unchecked text.
+
+        One variable: the link target alternates between the in-root file and a
+        relative target that escapes. The link sits under a deep directory chain
+        so a second, path-walking read of it stays inside the swap window long
+        enough to be observed. Containment must be decided from the bytes that
+        are recorded, so an accepted read always resolves inside the repository.
+        """
+        depth = 20
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            outside = root.parent / (root.name + '-outside.py')
+            outside.write_bytes(b'pass\n')
+            nest = '/'.join('d%d' % index for index in range(depth))
+            rel = nest + '/alias.py'
+            try:
+                _fixture_git_index(root, {nest + '/owned.py': 'pass\n'}, {rel: 'owned.py'})
+                links = frozenset({rel})
+                link = root / rel
+                safe, escape = 'owned.py', '../' * (depth + 1) + outside.name
+                stop = threading.Event()
+                failures = []
+
+                def repoint():
+                    index = 0
+                    try:
+                        while not stop.is_set():
+                            staging = link.parent / ('.alias-%d' % index)
+                            staging.symlink_to(safe if index % 2 else escape)
+                            os.replace(staging, link)
+                            index += 1
+                    except OSError as exc:
+                        failures.append(exc)
+
+                worker = threading.Thread(target=repoint, daemon=True)
+                worker.start()
+                accepted, refused = [], 0
+                try:
+                    for _ in range(200):
+                        try:
+                            accepted.append(router_index._safe_read(root, rel, links=links))
+                        except router_index.RouterError:
+                            refused += 1
+                finally:
+                    stop.set()
+                    worker.join(timeout=30)
+                self.assertEqual(failures, [])
+                self.assertFalse(worker.is_alive())
+                self.assertTrue(accepted, 'the race control observed no accepted read')
+                self.assertGreater(refused, 0, 'the race control observed no refusal')
+                root_real = root.resolve()
+                for text in accepted:
+                    target = os.fsdecode(text)
+                    self.assertFalse(os.path.isabs(target), target)
+                    self.assertTrue(link.parent.joinpath(target).resolve().is_relative_to(root_real),
+                                    target)
+            finally:
+                outside.unlink()
+
+    def test_repository_vision_entry_point_routes_as_a_link(self):
+        links = router_index.tracked_symlinks(ROOT)
+        self.assertIn('tools/vis-skill/vision', links)
+        self.assertEqual(router_index._safe_read(ROOT, 'tools/vis-skill/vision', links=links),
+                         b'vis')
