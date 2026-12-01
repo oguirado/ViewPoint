@@ -20,12 +20,12 @@ import json
 import math
 import os
 import re
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 from blender_visual_qa.assets import glb_core, limits, ortho4
-from blender_visual_qa.drive import worker
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = "bvqa.asset-hull-gen/v1"
@@ -217,7 +217,21 @@ def containment_ppm(src_parts, hull_scene, res=ortho4.RES):
 
 
 def default_runner(argv, timeout):
-    return worker.asset(argv, timeout, input_flags=("--points",))
+    """Run one Blender subprocess -> (rc, stdout, stderr). Own process group, killed on timeout."""
+    import signal
+    proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+    try:
+        out, err = proc.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        os.killpg(proc.pid, signal.SIGKILL)
+        proc.communicate()
+        raise HullError(limits.RC_BUDGET, "E_TIMEOUT", "blender worker")
+    except BaseException:
+        if proc.poll() is None:
+            os.killpg(proc.pid, signal.SIGKILL)
+        proc.communicate()
+        raise
+    return proc.returncode, out, err
 
 
 def worker_argv(blender, points_json, max_verts, max_faces):
@@ -367,8 +381,10 @@ def run(argv, runner=None):
     rec = _receipt(rc, body, input_sha, prev)
     dest = a.receipt or (os.path.join(os.path.dirname(os.path.abspath(a.out)), "hull_receipt.json")
                          if a.out and not a.verify_only else None)
-    if dest and "containment:" not in (body.get("reason") or ""):
-        worker.publish(dest, canon(rec).encode())
+    if dest:
+        os.makedirs(os.path.dirname(os.path.abspath(dest)), exist_ok=True)
+        with open(dest, "w") as fh:
+            fh.write(canon(rec))
     return rc, rec
 
 
