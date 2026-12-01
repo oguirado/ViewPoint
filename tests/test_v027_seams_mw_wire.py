@@ -118,8 +118,6 @@ class MemoryWebWireSeams(unittest.TestCase):
                         backend.program_binding = dict(surface_id='surface-seams',host_xpra=True)
                         if kind == 'program':
                             backend.state = root
-                            backend.evidence = allocation / 'evidence'
-                            backend.evidence.mkdir(mode=0o700)
                             backend.program_binding.update(profile_id='seams', container='srf-pg-hx-seams',
                                                            run_id='run-hw-seams')
                             policy_dir = root / 'program-perception'
@@ -136,7 +134,7 @@ class MemoryWebWireSeams(unittest.TestCase):
                         result = backend.wait_verify(dict(proposal_id=proposal['proposal_id']),1000)
                         self.assertFalse(stale, 'SEAM_STALE_RECEIPT_ACCEPTED')
                         self.assertEqual(result['status'],'verified')
-                        self.assertEqual((backend.evidence / (frames[1]['sha256']+'.rgb')).read_bytes(), b'b'*12)
+                        self.assertEqual(Path(root / (frames[1]['sha256']+'.rgb')).read_bytes(), b'b'*12)
                         self.assertEqual(backend.pending,{})
                         self.assertEqual(order,['hello','observe','propose','wait_verify','wait_verify'])
                 finally:
