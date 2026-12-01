@@ -1,7 +1,6 @@
 """Explicit C5 host acceptance runs; discovery launches no Blender processes."""
 import argparse
 import json
-import os
 from pathlib import Path
 import time
 
@@ -11,9 +10,9 @@ from vqa3d.check import verify_step, path_parts
 from vqa3d.fakes import RecordingAdapter
 from tests.test_vqa3d_profiles import selected
 
-CAMPAIGN = Path(os.environ.get("VQA3D_CAMPAIGN_DIR", str(Path(__file__).resolve().parents[1] / "build" / "campaign")))
-EVIDENCE = Path(os.environ.get("VQA3D_EVIDENCE_DIR", str(Path(__file__).resolve().parents[1] / "build" / "evidence")))
-KERNEL = os.environ.get("VQA3D_KERNEL_PATH", str(Path(__file__).resolve().parents[1] / "build" / "cycles_kernel"))
+CAMPAIGN = Path("/home/OPERATOR/Documentos/publish/vqa3d-campaign")
+EVIDENCE = Path("/home/OPERATOR/Documentos/ViewPoint/hackathon/evidence/1115_2250_nightclub2blender")
+KERNEL = "/home/OPERATOR/.local/share/viewpoint-v2b/cycles_source_gb10"
 
 
 def write(label, obj):
