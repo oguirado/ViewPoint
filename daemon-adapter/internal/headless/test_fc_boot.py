@@ -12,6 +12,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
@@ -324,6 +325,42 @@ class BootTest(unittest.TestCase):
         self.assertTrue((boot.root / "witness.json").is_file())
         self.assertFalse((boot.root / "release.json").exists())
         self.assertFalse(runtime.scope.exists())
+
+    def test_remaining_runtime_evidence_blocks_release(self):
+        for scope_gone, surviving_pids in ((False, []), (True, [2])):
+            with self.subTest(scope_gone=scope_gone, surviving_pids=surviving_pids):
+                boot, tools, runtime = self.setup_attempt()
+                retire = runtime.retire
+
+                def retire_with_unsettled_evidence():
+                    proof, evidence = retire()
+                    return proof, {**evidence, "scope_gone": scope_gone,
+                                   "surviving_pids": surviving_pids}
+
+                with (patch.object(runtime, "retire", side_effect=retire_with_unsettled_evidence),
+                      patch.object(tools, "release", wraps=tools.release) as release):
+                    response, value, receipt = boot.run(canonical(tools.create()))
+                self.assertEqual((response["outcome"], value, receipt), ("unknown", None, None))
+                self.assertTrue((boot.root / "recovery-required.json").is_file())
+                self.assertFalse((boot.root / "release.json").exists())
+                release.assert_not_called()
+
+    def test_invalid_release_signature_cannot_settle_retirement(self):
+        boot, tools, _ = self.setup_attempt()
+        release = tools.release
+
+        def corrupt_signature(witness):
+            receipt = release(witness)
+            signer = receipt["signer"]
+            signature = signer["sig"]
+            first = "B" if signature.startswith("A") else "A"
+            return {**receipt, "signer": {**signer, "sig": first + signature[1:]}}
+
+        with patch.object(tools, "release", side_effect=corrupt_signature):
+            response, value, receipt = boot.run(canonical(tools.create()))
+        self.assertEqual((response["outcome"], value, receipt), ("unknown", None, None))
+        self.assertTrue((boot.root / "witness.json").is_file())
+        self.assertFalse((boot.root / "release.json").exists())
 
     def test_q2_kill_points(self):
         for cut, proof in (("before_boot", "never_started"), ("after_api_ready", "reaped"),

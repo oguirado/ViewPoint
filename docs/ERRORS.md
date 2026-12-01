@@ -14,14 +14,14 @@ Search the exact code. Every discovered code has a compact row with source coord
 
 Coordinates use path:line [CITED: named source]. If a line moved, search the literal. The scan reads tracked non-test source under core, daemon-adapter, ui, agents, tools, scripts/judge; tests and inline Rust test modules are excluded. It is a lexical inventory, so it can include internal status labels and cannot discover every dynamically built code.
 
-Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection covers judge prerequisites, admission, capsule/profile selection, runner outcomes, ARM setup, journal and replay.
+Reviewed codes: 60 [MEASURED]; lookup rows: 1004 [MEASURED]. Review selection covers judge prerequisites, admission, capsule/profile selection, runner outcomes, ARM setup, journal and replay.
 
 | Family | Lookup rows [MEASURED] |
 |---|---|
 | [Journal replay diagnostics](#family-replay-journal-replay-diagnostics) | 15 |
 | [Core action verdict refusals](#family-core-verdict-core-action-verdict-refusals) | 6 |
 | [Core reply and session codes](#family-core-reply-core-reply-and-session-codes) | 33 |
-| [Daemon adapter codes](#family-adapter-code-daemon-adapter-codes) | 82 |
+| [Daemon adapter codes](#family-adapter-code-daemon-adapter-codes) | 83 |
 | [Adapter faults shown as ADAPTER_* in the UI](#family-adapter-fault-adapter-faults-shown-as-adapter_-in-the-ui) | 25 |
 | [Capsule create refusals in the UI](#family-ui-create-capsule-create-refusals-in-the-ui) | 18 |
 | [mw_run refusals (agent runner)](#family-mw-run-mw_run-refusals-agent-runner) | 117 |
@@ -119,7 +119,7 @@ Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection co
 | <a id="foreign_identity"></a>`FOREIGN_IDENTITY` | `daemon-adapter/internal/capsule/slots/store.go:297`, `daemon-adapter/internal/capsule/slots_bridge.go:293`, `daemon-adapter/internal/capsule/slots_bridge.go:301` | unreviewed | — |
 | <a id="foreign_slot"></a>`FOREIGN_SLOT` | `daemon-adapter/internal/capsule/slots/store.go:472`, `daemon-adapter/internal/capsule/slots/store.go:645`, `daemon-adapter/internal/capsule/slots/store.go:1028`, `daemon-adapter/internal/capsule/slots_bridge.go:228`, `daemon-adapter/internal/capsule/slots_bridge.go:251` | unreviewed | — |
 | <a id="grant_expired"></a>`GRANT_EXPIRED` | `daemon-adapter/internal/headless/fc_boot.py:313` | unreviewed | — |
-| <a id="grant_invalid"></a>`GRANT_INVALID` | `daemon-adapter/internal/headless/fc_boot.py:267`, `daemon-adapter/internal/headless/fc_boot.py:300`, `daemon-adapter/internal/headless/fc_boot.py:304`, `daemon-adapter/internal/headless/fc_boot.py:311`, `daemon-adapter/internal/headless/fc_boot_owner.py:313` | unreviewed | — |
+| <a id="grant_invalid"></a>`GRANT_INVALID` | `daemon-adapter/internal/headless/fc_boot.py:267`, `daemon-adapter/internal/headless/fc_boot.py:300`, `daemon-adapter/internal/headless/fc_boot.py:304`, `daemon-adapter/internal/headless/fc_boot.py:311`, `daemon-adapter/internal/headless/fc_boot_owner.py:313`, `daemon-adapter/internal/headless/fc_boot_owner.py:718` | unreviewed | — |
 | <a id="grant_mismatch"></a>`GRANT_MISMATCH` | `daemon-adapter/internal/headless/fc_boot.py:291`, `daemon-adapter/internal/headless/fc_boot_owner.py:318`, `daemon-adapter/internal/headless/fc_boot_owner.py:344`, `daemon-adapter/internal/headless/fc_boot_owner.py:474`, `daemon-adapter/internal/headless/fc_boot_owner.py:497`, `daemon-adapter/internal/headless/fc_boot_owner.py:516` | unreviewed | — |
 | <a id="grant_required"></a>`GRANT_REQUIRED` | `daemon-adapter/internal/headless/fc_boot.py:262` | unreviewed | — |
 | <a id="grant_unavailable"></a>`GRANT_UNAVAILABLE` | `daemon-adapter/internal/headless/fc_boot.py:324`, `daemon-adapter/internal/headless/fc_boot_owner.py:261`, `daemon-adapter/internal/headless/fc_boot_owner.py:328` | unreviewed | — |
@@ -146,6 +146,7 @@ Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection co
 | <a id="occupancy_conflict"></a>`OCCUPANCY_CONFLICT` | `daemon-adapter/internal/headless/scoped_attempt.go:89` | unreviewed | — |
 | <a id="output_loss"></a>`OUTPUT_LOSS` | `daemon-adapter/guest_command_runtime/_schemas.py:252`, `agents/metaviewer_agents/_contracts_v02.py:1589`, `ui/electron/guestCommandValues.js:3`, `ui/electron/preload.js:3` | unreviewed | — |
 | <a id="ownership_refused"></a>`OWNERSHIP_REFUSED` | `daemon-adapter/internal/headless/fc_boot_owner.py:229` | unreviewed | — |
+| <a id="owner_error"></a>`OWNER_ERROR` | `daemon-adapter/internal/headless/fc_boot_owner.py:725` | unreviewed | — |
 | <a id="preflight_refused"></a>`PREFLIGHT_REFUSED` | `daemon-adapter/internal/headless/scoped_attempt.go:499` | unreviewed | — |
 | <a id="process_identity"></a>`PROCESS_IDENTITY` | `daemon-adapter/guest_command_runtime/_schemas.py:250`, `daemon-adapter/tools/rewind_runner.py:230`, `agents/metaviewer_agents/_contracts_v02.py:1587`, `ui/electron/guestCommandValues.js:3`, `ui/electron/preload.js:3` | unreviewed | — |
 | <a id="profile_already_bound"></a>`PROFILE_ALREADY_BOUND` | `daemon-adapter/internal/capsule/manager.go:299`, `daemon-adapter/internal/capsule/slots/store.go:1212`, `tools/mv_identity.py:376`, `tools/p18_exercise.py:71`, `tools/p18_r2_live.py:92`, `tools/p18_switch_check.py:34` | unreviewed | — |

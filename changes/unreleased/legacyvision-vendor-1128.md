@@ -1,0 +1,5 @@
+- Vendor Vision Engine v0.2.3-rc8 and Wender v0.3.6-rc3 with verified tree pins.
+- Exercise frame custody and bounded fallback in the default release test suite.
+- Keep subprocess diagnostics out of Vision and Tier 1 operator errors.
+- Verify memory admission and signed retirement custody with offline fixtures.
+- Return structured owner errors and terminal invalid-grant refusals from native and replay commands.

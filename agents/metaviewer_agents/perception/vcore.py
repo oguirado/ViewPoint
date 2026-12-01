@@ -147,7 +147,6 @@ _PROC_FD_PREFIX = "/proc/self/fd/"
 _RAMWS_PREFIX = "/dev/shm/"
 _NUL = chr(0)
 _HEXDIGITS = frozenset("0123456789abcdef")
-_STDERR_CAP = 1000
 _STDOUT_CAP = 1024 * 1024
 _STDERR_RAW_CAP = 1024 * 1024
 _VSERVE_MAX_CONTROL_BYTES = 65536
@@ -1176,7 +1175,7 @@ def _parse_vserve_reply(
     schema = payload.get("schema")
     if schema != VSERVE_REPLY_SCHEMA:
         if isinstance(schema, str) and schema:
-            _fail("unknown_version", "unknown vserve schema %r" % (schema,))
+            _fail("unknown_version", "unknown vserve schema")
         _fail("bad_shape", "vserve schema malformed")
 
     req_id = payload.get("request_id")
@@ -1208,7 +1207,7 @@ def _parse_vserve_reply(
 
     rc = payload.get("rc")
     if not _is_int(rc) or rc not in _VSERVE_VALID_RCS:
-        _fail("bad_shape", "vserve rc invalid: %r" % (rc,))
+        _fail("bad_shape", "vserve rc invalid")
 
     code = payload.get("code")
     if not isinstance(code, str) or not code:
@@ -1230,20 +1229,15 @@ def _parse_vserve_reply(
 
     if rc == 0 or code == "OK" or result is not None:
         _fail("bad_shape", "vserve error reply fields inconsistent")
-    if isinstance(detail, dict):
-        reason = detail.get("reason")
-        detail_text = (reason if isinstance(reason, str) and reason
-                       else json.dumps(detail, sort_keys=True))
-    else:
-        detail_text = detail
-    short_detail = detail_text[:_STDERR_CAP]
+    # Peer-supplied detail can contain runtime credentials. Emit local
+    # diagnostic text selected from the wire status.
     if rc == 4 or code == "E_STALE":
-        _fail("STALE_FRAME", short_detail or "vserve reported stale input")
+        _fail("STALE_FRAME", "vserve reported stale input")
     if rc == 5:
-        _fail("unavailable", short_detail or "vserve gate failed")
+        _fail("unavailable", "vserve gate failed")
     if rc == 6 or code == "E_BUDGET":
-        _fail("BUDGET_EXCEEDED", short_detail or "vserve reported budget exhausted")
-    _fail("bad_shape", short_detail or ("vserve refused (rc=%d)" % rc))
+        _fail("BUDGET_EXCEEDED", "vserve reported budget exhausted")
+    _fail("bad_shape", "vserve refused (rc=%d)" % rc)
     raise AssertionError("unreachable")
 
 
@@ -1253,7 +1247,7 @@ def _validate_hello_result(result: object) -> dict[str, Any]:
     schema = result.get("schema")
     if schema != VSERVE_HELLO_SCHEMA:
         if isinstance(schema, str) and schema:
-            _fail("unknown_version", "unknown vserve hello schema %r" % (schema,))
+            _fail("unknown_version", "unknown vserve hello schema")
         _fail("bad_shape", "vserve hello schema malformed")
     caps = result.get("capabilities")
     if (not isinstance(caps, list)
@@ -1838,21 +1832,8 @@ class VCorePerceptionAdapter(PerceptionAdapter):
                             raise PerceptionError(
                                 "unavailable", "vserve stdout read failed") from exc
                         if not chunk:
-                            stderr_detail = ""
-                            if proc.stderr is not None:
-                                try:
-                                    os.set_blocking(proc.stderr.fileno(), False)
-                                    stderr_detail = os.read(
-                                        proc.stderr.fileno(), _STDERR_CAP
-                                    ).decode("utf-8", errors="replace")[:_STDERR_CAP]
-                                except OSError:
-                                    stderr_detail = ""
                             self._vserve_close_proc()
-                            _fail(
-                                "unavailable",
-                                "vserve process closed stdout (EOF)%s"
-                                % (": " + stderr_detail if stderr_detail else ""),
-                            )
+                            _fail("unavailable", "vserve process closed stdout (EOF)")
                         self._vserve_rx_buf.extend(chunk)
                         if len(self._vserve_rx_buf) > _STDOUT_CAP:
                             self._vserve_close_proc()
@@ -2149,27 +2130,24 @@ class VCorePerceptionAdapter(PerceptionAdapter):
                         "unavailable",
                         "C2 subprocess could not execute") from exc
             if result.returncode != 0:
-                detail = result.stderr.decode("utf-8",
-                                              errors="replace")[:_STDERR_CAP]
                 if vserve_error is not None:
                     if result.returncode == 4:
                         raise PerceptionError(
                             "STALE_FRAME",
-                            "C2 fallback reported stale input: %s" % detail)
+                            "C2 fallback reported stale input")
                     if result.returncode == 5:
                         raise PerceptionError(
                             "unavailable",
-                            "C2 fallback gate failed: %s" % detail)
+                            "C2 fallback gate failed")
                     if result.returncode == 6:
                         raise PerceptionError(
                             "BUDGET_EXCEEDED",
-                            "C2 fallback reported budget exhausted: %s" % detail)
+                            "C2 fallback reported budget exhausted")
                 if result.returncode == 2:
                     raise PerceptionError(
-                        "bad_shape", "C2 subprocess refused: %s" % detail)
+                        "bad_shape", "C2 subprocess refused (rc=2)")
                 raise PerceptionError(
-                    "bad_shape", "C2 subprocess exited with code %d: %s"
-                    % (result.returncode, detail))
+                    "bad_shape", "C2 subprocess exited with code %d" % result.returncode)
             parsed = _parse_c2_payload(
                 result.stdout, width=width, height=height,
                 prev_given=prev is not None, marks_out=self.marks_out,
@@ -2230,24 +2208,19 @@ class VCorePerceptionAdapter(PerceptionAdapter):
             raise PerceptionError(
                 "unavailable", "vcore subprocess could not execute") from exc
         if result.returncode != 0:
-            detail = result.stderr.decode("utf-8",
-                                          errors="replace")[:_STDERR_CAP]
             if result.returncode in (2, 3):
                 raise PerceptionError(
-                    "bad_shape", "vcore refused (rc=%d): %s"
-                    % (result.returncode, detail))
+                    "bad_shape", "vcore refused (rc=%d)" % result.returncode)
             if result.returncode == 4:
                 raise PerceptionError("STALE_FRAME",
                                       "vcore reported stale input")
             if result.returncode == 5:
-                raise PerceptionError(
-                    "unavailable", "vcore gate failed: %s" % detail)
+                raise PerceptionError("unavailable", "vcore gate failed")
             if result.returncode == 6:
                 raise PerceptionError("BUDGET_EXCEEDED",
                                       "vcore reported budget exhausted")
             raise PerceptionError(
-                "bad_shape", "vcore exited with code %d: %s"
-                % (result.returncode, detail))
+                "bad_shape", "vcore exited with code %d" % result.returncode)
         payload = _parse_json_object(result.stdout, what="vcore")
         if "schema" in payload:
             schema = payload["schema"]

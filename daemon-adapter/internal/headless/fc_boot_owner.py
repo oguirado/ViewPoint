@@ -714,12 +714,18 @@ def main(argv=None, *, offline_fixture=False):
         print(canonical(error.reply).decode())
         return 1
     except Refusal as error:
-        print(canonical({"outcome": "refused", "code": str(error),
-                         **getattr(error, "action", {})}).decode())
+        code = str(error)
+        reason = "Tools grant is invalid" if code == "GRANT_INVALID" else code
+        action = {"reason": reason, "retry_after": None, "next_command": None}
+        action.update(getattr(error, "action", {}))
+        print(canonical({"outcome": "refused", "code": code, **action}).decode())
         return 1
     except (OSError, ValueError, KeyError, ValidationError, InvalidSignature, RuntimeFailure,
-            subprocess.SubprocessError) as error:
-        print(str(error), file=sys.stderr)
+            subprocess.SubprocessError):
+        print(canonical({"outcome": "error", "code": "OWNER_ERROR",
+                         "reason": "Owner could not complete the command",
+                         "retry_after": None, "next_command": None}).decode(),
+              file=sys.stderr)
         return 3
 
 

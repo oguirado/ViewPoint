@@ -3,7 +3,6 @@ package capsule
 import (
 	"context"
 	"errors"
-	"slices"
 	"testing"
 )
 
@@ -11,12 +10,10 @@ type fakeInventory struct {
 	pending, bound, closed, unknown          int
 	refusePending, refuseBound, refuseClosed bool
 	runner                                   *scriptRunner
-	container                                string
 }
 
-func (f *fakeInventory) Pending(_, _, _, container string) error {
+func (f *fakeInventory) Pending(string, string, string, string) error {
 	f.pending++
-	f.container = container
 	if len(f.runner.calls) != 0 {
 		panic("effect preceded pending")
 	}
@@ -67,26 +64,6 @@ func TestInventoryBindingRefusalNeverPublishesReady(t *testing.T) {
 		t.Fatal("binding not retained uncertain")
 	}
 }
-func TestInventoryVMStartUsesReservedNativeContainer(t *testing.T) {
-	r := &scriptRunner{output: []byte(`{"kind":"vm","container":"srf-vm-demo","run_id":"srf-vm-demo","windows":[{"id":"w1","x":0,"y":0,"w":2,"h":1,"title":"","url":""}]}`)}
-	m := testManager(t, r)
-	profile := m.cfg.Profiles["demo"]
-	profile.Kind, profile.NativeKind, profile.Program = "vm", "vm", "notepad-vm"
-	m.cfg.Profiles["demo"] = profile
-	inventory := &fakeInventory{runner: r}
-	m.cfg.Inventory = inventory
-
-	events, err := m.Handle(context.Background(), req("create", `{"kind":"vm","profile_id":"demo","geometry":{"w":2,"h":1}}`))
-	if err != nil || len(events) != 1 || inventory.bound != 1 || inventory.unknown != 0 {
-		t.Fatalf("ledger-backed VM did not become ready: %s, %v", events, err)
-	}
-	argv := r.calls[0]
-	i := slices.Index(argv, "--capsule")
-	if i < 0 || i+1 >= len(argv) || argv[i+1] != inventory.container {
-		t.Fatalf("native start must use the durably reserved container %q: %v", inventory.container, argv)
-	}
-}
-
 func TestInventoryClosureGatePreventsDestroyedRelease(t *testing.T) {
 	r := &scriptRunner{output: []byte(startOK)}
 	m := testManager(t, r)

@@ -1,6 +1,6 @@
 """Offline Tier 1 refusal, closure and kernel boundary controls."""
 
-from contextlib import ExitStack, contextmanager, redirect_stdout
+from contextlib import ExitStack, contextmanager, redirect_stderr, redirect_stdout
 import copy
 import fcntl
 from io import StringIO
@@ -14,11 +14,58 @@ import unittest
 from unittest.mock import Mock, patch
 
 import fc_boot_tier1 as tier1
-from fc_boot import Contract, FixtureBoot, IsolationUnverified, UnsupportedProfile, canonical, decode, digest, hash_bytes
+from fc_boot import Contract, FixtureBoot, IsolationUnverified, Refusal, UnsupportedProfile, canonical, decode, digest, hash_bytes
 from fc_boot_owner import authorize_job, main
 from fc_boot_tier1 import (CELL_IMAGE, LIMIT_FILES, NativeTier1, Tier1Policy, identity, read_caps,
                            read_pin, sandbox_args, sealed, verify_mounts)
 from test_fc_boot import ToolsFixture
+
+
+class OwnerCLI(unittest.TestCase):
+    def invoke(self, error, *, native):
+        args = ["--inside-owner", "--config", "/unused"]
+        if native:
+            args = ["fcbootl", *args, "--socket", "/fixture"]
+        else:
+            args.append("--replay-pending")
+        with (patch("fc_boot_owner.private_read", return_value=b'{"socket_path":"/fixture"}'),
+              patch("fc_boot_owner.run_config", side_effect=error) as run_config,
+              redirect_stdout(StringIO()) as output, redirect_stderr(StringIO()) as errors):
+            rc = main(args)
+        run_config.assert_called_once()
+        return rc, output.getvalue(), errors.getvalue()
+
+    def test_cli_returns_r34_fields_for_generic_refusal(self):
+        rc, output, errors = self.invoke(Refusal("INVALID_REQUEST"), native=False)
+        self.assertEqual((rc, errors), (1, ""))
+        self.assertEqual(decode(output.encode()), {
+            "outcome": "refused", "code": "INVALID_REQUEST", "reason": "INVALID_REQUEST",
+            "retry_after": None, "next_command": None,
+        })
+
+    def test_cli_refuses_invalid_grant_without_suggesting_a_retry(self):
+        for native in (False, True):
+            with self.subTest(native=native):
+                rc, output, errors = self.invoke(Refusal("GRANT_INVALID"), native=native)
+                self.assertEqual((rc, errors), (1, ""))
+                self.assertEqual(decode(output.encode()), {
+                    "outcome": "refused", "code": "GRANT_INVALID",
+                    "reason": "Tools grant is invalid",
+                    "retry_after": None, "next_command": None,
+                })
+
+    def test_cli_does_not_echo_runtime_credential_on_owner_error(self):
+        marker = "synthetic runtime credential " + os.urandom(12).hex()
+        for native in (False, True):
+            with self.subTest(native=native):
+                rc, output, errors = self.invoke(ValueError(marker), native=native)
+                self.assertEqual((rc, output), (3, ""))
+                self.assertNotIn(marker, errors, "runtime marker reached operator stderr")
+                self.assertEqual(decode(errors.encode()), {
+                    "outcome": "error", "code": "OWNER_ERROR",
+                    "reason": "Owner could not complete the command",
+                    "retry_after": None, "next_command": None,
+                })
 
 
 class Tier1(unittest.TestCase):
@@ -128,13 +175,19 @@ class Tier1(unittest.TestCase):
         exchange.assert_not_called()
 
     def test_missing_cap_refuses_before_spawn_and_proves_zero_spawn(self):
+        self.check_missing_cap_refuses_before_spawn("cpu.max")
+
+    def test_missing_memory_cap_refuses_before_spawn_and_proves_zero_spawn(self):
+        self.check_missing_cap_refuses_before_spawn("memory.max")
+
+    def check_missing_cap_refuses_before_spawn(self, missing_cap):
         cgroup = self.root / "cap-readback"
         cgroup.mkdir()
         caps = dict.fromkeys(LIMIT_FILES, "1")
         for name in (*LIMIT_FILES, "cpuset.cpus.effective", "cpuset.mems.effective"):
             (cgroup / name).write_text("1\n")
         read_caps(cgroup, caps)
-        (cgroup / "cpu.max").unlink()
+        (cgroup / missing_cap).unlink()
         request = self.tools.create()
         boot = self.boot("missing-cap")
         runtime = NativeTier1(self.policy, request["grant"], boot.root)

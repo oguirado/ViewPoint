@@ -121,7 +121,7 @@ _FAKE_VSERVE_SOURCE = textwrap.dedent(
             if cfg.get("crash_on_first_describe") and boots == 1:
                 sys.exit(1)
             if cfg.get("crash_always_describe"):
-                sys.stderr.write("vserve fatal crash\\n")
+                sys.stderr.write(cfg.get("crash_stderr", "vserve fatal crash") + "\\n")
                 sys.stderr.flush()
                 sys.exit(1)
             if cfg.get("describe_error_rc"):
@@ -645,8 +645,7 @@ class RawShmQueueLifecycleAndFallbackTests(unittest.TestCase):
         self.assertIsNotNone(adapter.last_latency_us)
         self.assertTrue((crash_root / "cu_called.txt").exists())
 
-        # 2. Persistent server crashes AND fallback exits rc=2 with 5000-byte stderr ->
-        # stderr is truncated to <=1000 chars (_STDERR_CAP).
+        # 2. A crashing server and a failing fallback keep local diagnostics.
         trunc_root = _setup_fake_ve_root(
             self,
             vserve_mode={"crash_always_describe": True},
@@ -659,7 +658,7 @@ class RawShmQueueLifecycleAndFallbackTests(unittest.TestCase):
         with self.assertRaises(PerceptionError) as trunc_ctx:
             trunc_adapter.perceive(ref, frame)
         self.assertEqual(trunc_ctx.exception.code, "bad_shape")
-        self.assertLessEqual(len(str(trunc_ctx.exception)), 1100)
+        self.assertEqual(str(trunc_ctx.exception), "C2 subprocess refused (rc=2)")
 
         # 3. Digest mismatch on vserve or fallback stays identity_mismatch (never swallowed).
         mismatch_root = _setup_fake_ve_root(
@@ -699,7 +698,33 @@ class RawShmQueueLifecycleAndFallbackTests(unittest.TestCase):
                 with self.assertRaises(PerceptionError) as sw_ctx:
                     swallow_adapter.perceive(ref, frame)
                 self.assertEqual(sw_ctx.exception.code, expected_code)
-                self.assertIn(f"persistent {expected_code}", str(sw_ctx.exception))
+                self.assertIn("vserve reported", str(sw_ctx.exception))
+
+    def test_runtime_credential_is_not_exposed_by_refusal_or_fallback_diagnostics(self):
+        ref, frame = _make_frame()
+        marker = "synthetic runtime credential " + os.urandom(12).hex()
+        cases = (
+            ({"describe_error_rc": 4, "describe_error_code": "E_STALE",
+              "describe_error_detail": {"reason": marker}}, None, False, "STALE_FRAME"),
+            ({"crash_always_describe": True, "crash_stderr": marker},
+             {"exit_rc": 2, "stderr": marker}, True, "bad_shape"),
+        )
+        for serve_mode, c2_mode, fallback, expected in cases:
+            with self.subTest(code=expected):
+                root = _setup_fake_ve_root(self, vserve_mode=serve_mode, cu_mode=c2_mode)
+                adapter = VCorePerceptionAdapter(
+                    root, python=sys.executable, max_restarts=0, fallback_oneshot=fallback,
+                )
+                self.addCleanup(adapter.close)
+                with self.assertRaises(PerceptionError) as refused:
+                    adapter.perceive(ref, frame)
+                self.assertEqual(refused.exception.code, expected)
+                self.assertIsNotNone(adapter.last_vserve_error)
+                self.assertEqual((root / "cu_called.txt").exists(), fallback)
+                self.assertEqual(adapter.last_fallback_error is not None, fallback)
+                for error in (refused.exception, adapter.last_vserve_error,
+                              adapter.last_fallback_error):
+                    self.assertFalse(marker in str(error), "runtime marker reached an error or diagnostic")
 
 
 class OptInRealVServeBenchmarkTests(unittest.TestCase):

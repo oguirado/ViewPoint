@@ -448,9 +448,9 @@ def run_ax_action(cdp, session_id, nodes, action, read_nodes,
         if _node_states(matched_node).get("disabled") == "true":
             raise ActionError("fresh irreversible target is disabled")
         target_node = matched_node
+        return fresh_for_gate
 
-    if irreversible:
-        _run_fresh_irreversible_gate()
+    expect_nodes = _run_fresh_irreversible_gate() if irreversible else nodes
 
     if target_node.get("backend_id") is None and not (
         (allow_coordinates and op == "click" and not irreversible)
@@ -478,11 +478,11 @@ def run_ax_action(cdp, session_id, nodes, action, read_nodes,
     dispatch_cdp = cdp if readiness is None else readiness
     for _ in range(retries):
         if irreversible and attempts > 0:
-            _run_fresh_irreversible_gate()
+            expect_nodes = _run_fresh_irreversible_gate()
         elif attempts > 0:
-            target_node = _fresh_legacy_retry_target(nodes, read_nodes, action)
+            target_node, expect_nodes = _fresh_legacy_retry_target(nodes, read_nodes, action)
         if readiness is not None:
-            readiness.check_expect(target_node, expect)
+            readiness.check_expect(expect_nodes, target_node, expect)
             sleep = readiness.wait
         attempts += 1
         try:
@@ -521,9 +521,9 @@ def run_ax_action(cdp, session_id, nodes, action, read_nodes,
 
     if (allow_coordinates and op == "click" and not irreversible
             and (readiness is None or not readiness.action_sent)):
-        target_node = _fresh_legacy_retry_target(nodes, read_nodes, action, coordinates=True)
+        target_node, expect_nodes = _fresh_legacy_retry_target(nodes, read_nodes, action, coordinates=True)
         if readiness is not None:
-            readiness.check_expect(target_node, expect)
+            readiness.check_expect(expect_nodes, target_node, expect)
             sleep = readiness.wait
         attempts += 1
         try:
@@ -601,11 +601,11 @@ def _fresh_legacy_retry_target(nodes, read_nodes, action, *, coordinates=False):
     # Legacy callers have no TARGET authority.  Do not invent one, or permit a
     # same-id post-state node to replace the original role/fingerprint contract.
     require_backend = not (coordinates or action["op"] in ("press", "hover", "lpath_click"))
-    target, _ = _fresh_authorized_target(nodes, read_nodes, action,
-                                         require_backend=require_backend)
+    target, snapshot = _fresh_authorized_target(nodes, read_nodes, action,
+                                                require_backend=require_backend)
     if action["op"] == "insert_text" and target.get("role") not in EDITABLE_ROLES:
         raise ActionError("fresh insert_text target is not editable")
-    return target
+    return target, snapshot
 
 
 def _validate_authorized_observation(registry, lease, observation, session_id):
@@ -852,7 +852,7 @@ def _run_authorized_ax_action(cdp, session_id, nodes, action, read_nodes,
         _validate_authorized_action(action, lease, observation)
         _validate_authorized_target(action, target, state)
         if readiness is not None:
-            readiness.check_expect(target, action.get("expect"))
+            readiness.check_expect(fresh_nodes, target, action.get("expect"))
             sleep = readiness.wait
         if mode == "coordinates" or op in ("hover", "lpath_click"):
             commands = _authorized_input_events(action, target, state)
@@ -929,12 +929,12 @@ class _ReadinessWait:
 
     def send(self, method, params, *, session_id):
         # A transport failure may leave a DOM action or native input forwarded.
-        if method == "Runtime.callFunctionOn" or method.startswith("Input."):
+        if method in ("DOM.focus", "Runtime.callFunctionOn") or method.startswith("Input."):
             self.action_sent = True
         return self.cdp.send(method, params, session_id=session_id)
 
-    def check_expect(self, target, expect):
-        if expect is None or _verify_expect([target], target, expect):
+    def check_expect(self, nodes, target, expect):
+        if expect is None or _verify_expect(nodes, target, expect):
             raise ActionError("readiness requires an unmet AX expectation")
 
     def wait(self, seconds):

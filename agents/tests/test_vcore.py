@@ -703,16 +703,16 @@ class C2MappingTests(_CodeMixin, unittest.TestCase):
                                    2, stderr=b"bad png")):
             exc = self.assertCode("bad_shape", adapter.perceive,
                                   _frame_ref(), _frame())
-        self.assertIn("bad png", str(exc))
+        self.assertEqual(str(exc), "C2 subprocess refused (rc=2)")
 
-    def test_exit_2_stderr_truncated(self):
+    def test_exit_2_stderr_is_not_exposed(self):
         adapter = _adapter(self)
         with mock.patch.object(subprocess, "run",
                                return_value=_completed(
                                    2, stderr=b"x" * 5000)):
             exc = self.assertCode("bad_shape", adapter.perceive,
                                   _frame_ref(), _frame())
-        self.assertLessEqual(len(str(exc)), 1100)
+        self.assertEqual(str(exc), "C2 subprocess refused (rc=2)")
 
     def test_unexpected_exits_bad_shape(self):
         adapter = _adapter(self)
