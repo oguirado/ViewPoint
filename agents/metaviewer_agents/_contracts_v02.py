@@ -24,6 +24,7 @@
 # hello.schema.json SHA256 e3099628720ebf4260528ff809f74d08a2da8a762339d2fdbaaca097f2a0d13c
 # mv_tool_call.schema.json SHA256 7da7513b1b457dfeb08689c0ae70b2b950a2e093dab8706d99267acbd868cd5f
 # mv_tool_result.schema.json SHA256 f70eca64419f98375bb01259c4bb0cdd9cc64de1bb9158561ba5c32480fa3faa
+# mw_program_observe.schema.json SHA256 3752cdb6a00396b12d2da332be52f193de23b0a57367bbdac301b4f911db9d5a
 # observation.schema.json SHA256 65ccb926746357fa88d0dad628199b3a27a51b5722201c1eb22e34059d761ead
 # record_event.schema.json SHA256 4a18f9c8d32b43ad43a6f194717d977f786531fc7e9049ab0369951d37619fe8
 # record_request.schema.json SHA256 4c781ef8e0807aa36d3b1abf87eff7f0ca943676626342bdc7f40ba8b6eb2a22
@@ -3143,6 +3144,20 @@ FILES = {'action_proposal.schema.json': {'additionalProperties': False,
                                                         'code',
                                                         'detail'],
                                            'type': 'object'}]},
+ 'mw_program_observe.schema.json': {'additionalProperties': False,
+                                    'properties': {'identity': {'pattern': '^[a-z0-9][a-z0-9-]{0,63}$',
+                                                                'type': 'string'},
+                                                   'mode': {'enum': ['vision',
+                                                                     'auto',
+                                                                     'cdp-atspi']},
+                                                   'schema': {'const': 'mw_program_observe/v0.2'},
+                                                   'surface_id': {'pattern': '^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$',
+                                                                  'type': 'string'},
+                                                   'timeout_ms': {'maximum': 30000,
+                                                                  'minimum': 1,
+                                                                  'type': 'integer'}},
+                                    'required': ['schema', 'identity'],
+                                    'type': 'object'},
  'observation.schema.json': {'additionalProperties': False,
                              'maxProperties': 256,
                              'properties': {'frame_ref': {'$ref': 'frame_ref.schema.json'},

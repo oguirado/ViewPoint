@@ -38,7 +38,7 @@ spec = importlib.util.spec_from_file_location("shared_pool", {str(shared)!r})
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 pool = module.Pool
-module.Pool = lambda unused: pool({str(root / 'state')!r})
+module.Pool = lambda unused, **options: pool({str(root / 'state')!r}, **options)
 raise SystemExit(module.main())
 ''')
         self.helper.chmod(0o600)

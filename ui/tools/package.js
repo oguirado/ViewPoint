@@ -594,7 +594,7 @@ export function validateAttachRecord(value) {
   const SESSION = /^pkg-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
   const PATHS = ['XDG_RUNTIME_DIR', 'MV_CORE_CONFIG', 'MV_SRF_BIN_DIR', 'MV_SRF_STATE_DIR',
     'SRF_IDENTITY_STORE_ROOT', 'SRF_PROXY_REGISTRY', 'MV_WENDER_ROOT', 'MV_WENDER_EXECUTABLE', 'MV_VISION_EXECUTABLE', 'VQA_VE_ROOT', 'MV_MW_HOME', 'MV_OPERATOR_REPO',
-    'MV_MEMORYWEB_REPO'];
+    'MV_MEMORYWEB_REPO', 'MV_VISION_POOL_HELPER'];
   const isPath = (/** @type {unknown} */ v) => typeof v === 'string' && v.length > 1 && v.length <= 4096 &&
     v.startsWith('/') && !/[\0\r\n]/.test(v);
   const keys = (/** @type {any} */ o, /** @type {string[]} */ want) => o !== null && typeof o === 'object' &&
@@ -624,7 +624,8 @@ export function validateAttachRecord(value) {
  * @param {{sessionId: string, pid: number, runtime: string, configPath: string, env: NodeJS.ProcessEnv}} input */
 export function buildAttachRecord({sessionId, pid, runtime, configPath, env}) {
   const optional = ['MV_SRF_BIN_DIR', 'MV_SRF_STATE_DIR', 'SRF_IDENTITY_STORE_ROOT', 'SRF_PROXY_REGISTRY',
-    'MV_WENDER_ROOT', 'MV_WENDER_EXECUTABLE', 'MV_VISION_EXECUTABLE', 'VQA_VE_ROOT', 'MV_MW_HOME', 'MV_OPERATOR_REPO', 'MV_MEMORYWEB_REPO'];
+    'MV_WENDER_ROOT', 'MV_WENDER_EXECUTABLE', 'MV_VISION_EXECUTABLE', 'VQA_VE_ROOT', 'MV_MW_HOME', 'MV_OPERATOR_REPO', 'MV_MEMORYWEB_REPO',
+    'MV_VISION_POOL_HELPER'];
   /** @type {Record<string, string>} */
   const out = {XDG_RUNTIME_DIR: runtime, MV_CORE_CONFIG: configPath, MV_SESSION_ID: sessionId};
   for (const name of optional) {
@@ -749,7 +750,8 @@ not an identity id. mw_run requires an identity-store id shown in Identities
 The env block carries MV_CORE_CONFIG and XDG_RUNTIME_DIR (the private runtime
 holding metaviewer/core.sock) plus, when the operator set them, MV_SRF_BIN_DIR,
 MV_SRF_STATE_DIR, SRF_IDENTITY_STORE_ROOT, SRF_PROXY_REGISTRY, MV_SRF_LIVE_PROFILE,
-MV_WENDER_ROOT, MV_MW_HOME, MV_OPERATOR_REPO and MV_MEMORYWEB_REPO. It holds paths
+MV_WENDER_ROOT, MV_MW_HOME, MV_OPERATOR_REPO, MV_MEMORYWEB_REPO and the Tools
+vision lease helper MV_VISION_POOL_HELPER. It holds paths
 and identifiers only, never credentials or identity-store contents.
 
 Source it in a subshell, because it points XDG_RUNTIME_DIR at the private runtime:
@@ -1031,8 +1033,8 @@ export async function createPackagedBootLifecycle(options = {}) {
       await fs.mkdir(dir, { recursive: true, mode: 0o700 });
       await fs.chmod(dir, 0o700);
     }
+    const rewindCoreEnabled = env.MV_REWIND_ENABLED === '1';
     const agentInstance = await headlessAgentInstance(env);
-    const rewindEnv = packagedRewindCoreEnv(env, agentInstance);
     const registration = (component) => ({
       endpoint: { component, instance: component === 'agent' && agentInstance ? agentInstance : `${component}-${randomUUID()}` },
       hello: {
@@ -1068,7 +1070,7 @@ export async function createPackagedBootLifecycle(options = {}) {
     delete env.MV_CORE_BOOTSTRAP;
     const coreEnv = {
       ...scrubFn(env, runtime),
-      ...rewindEnv,
+      ...(rewindCoreEnabled && agentInstance ? { MV_REWIND_ENABLED: '1' } : {}),
       XDG_STATE_HOME: stateHome,
       MV_CORE_CONFIG: configPath,
     };
@@ -1156,20 +1158,6 @@ export async function headlessAgentInstance(env) {
   } finally {await f.close();}
 }
 
-/** Only the exclusive, host-bound Rewind mode may extend the scrubbed core environment.
- * @param {NodeJS.ProcessEnv} env
- * @param {string|null} agentInstance
- */
-function packagedRewindCoreEnv(env, agentInstance) {
-  const {MV_REWIND_ENABLED: enabled, MV_REWIND_ONLY: only} = env;
-  if (enabled === undefined && only === undefined) return {};
-  if (enabled !== '1' || only !== '1' || !agentInstance ||
-      env.MV_GUEST_COMMAND_ONLY !== undefined || env.MV_HEADLESS_ONLY !== undefined) {
-    throw new Error('REWIND_PROFILE_INVALID');
-  }
-  return {MV_REWIND_ENABLED: '1', MV_REWIND_ONLY: '1'};
-}
-
 /** Plan an optional configured ARM session before starting any owned core.
  * The registry is never used to choose a host executable by this wrapper.
  * @param {NodeJS.ProcessEnv} env @param {string} arch @param {string} appPath
@@ -1213,7 +1201,6 @@ import { fileURLToPath } from 'node:url';
 import { createHash, randomUUID } from 'node:crypto';
 import { format } from 'node:util';
 ${headlessAgentInstance.toString().replace('export ', '')}
-${packagedRewindCoreEnv.toString()}
 ${arm64CapsuleSessionPlan.toString().replace('export ', '')}
 ${preparePackagedAdmission.toString().replace('export ', '')}
 ${museRuntimeParent.toString().replace('export ', '')}
@@ -1505,8 +1492,8 @@ try {
     }
     // [TARGET, unit decision] mv-daemon-adapter pins hello/v0.2 component_version
     // to 0.1.1 in daemon/environment.go; core pins pin.version from VERSION.
+    const rewindCoreEnabled = process.env.MV_REWIND_ENABLED === '1';
     const agentInstance = await headlessAgentInstance(process.env);
-    const rewindEnv = packagedRewindCoreEnv(process.env, agentInstance);
     const registration = component => ({endpoint:{component,instance:component==='agent'&&agentInstance?agentInstance:component+'-'+randomUUID()},hello:{
       schema:'hello/v0.2',contract_version:'v0.2',component,component_version:component==='daemon'?'0.1.1':pin.version,
       component_commit:pin.commit,dependencies:[]}});
@@ -1536,7 +1523,7 @@ try {
       if(captureEnv.MV_RECORDING_DESTINATION!==undefined) process.env.MV_RECORDING_DESTINATION=captureEnv.MV_RECORDING_DESTINATION;
       if(captureEnv.MV_CAPTURE_PREFERENCES_ERROR) process.env.MV_CAPTURE_PREFERENCES_ERROR=captureEnv.MV_CAPTURE_PREFERENCES_ERROR;
     }
-    const coreEnv = {...scrubChildEnv(process.env, runtime), ...rewindEnv, XDG_STATE_HOME:stateHome, MV_CORE_CONFIG:configPath};
+    const coreEnv = {...scrubChildEnv(process.env, runtime), ...(rewindCoreEnabled && agentInstance ? {MV_REWIND_ENABLED:'1'} : {}), XDG_STATE_HOME:stateHome, MV_CORE_CONFIG:configPath};
     core = spawn(join(resourcesPath,'bin/metaviewer-core'), [], {env:coreEnv,stdio:['pipe','pipe','pipe'],shell:false});
     let failure;
     core.on('error', error => {failure=error;});

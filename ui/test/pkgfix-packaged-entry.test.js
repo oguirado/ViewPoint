@@ -5,7 +5,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { chmod, mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -30,6 +29,7 @@ function validRecord(runtime = '/run/user/1000/mv-pkg-abc') {
   return buildAttachRecord({sessionId: SESSION, pid: 4242, runtime, configPath: join(runtime, 'config.json'), env: {
     MV_SRF_BIN_DIR: '/opt/srf/bin', MV_SRF_STATE_DIR: '/dev/shm/state', SRF_IDENTITY_STORE_ROOT: "/home/o'p/Música/ids",
     MV_SRF_LIVE_PROFILE: 'mv-live-1', MV_WENDER_ROOT: '/srv/wender', MV_OPERATOR_REPO: '/srv/mv',
+    MV_VISION_POOL_HELPER: '/opt/viewpoint-tools/vision_pool.py',
     MV_SRF_LIVE_RAM_ROOT: '/dev/shm/ram', HOME: '/home/o', OPERATOR_TOKEN: '/not/exported', MV_MW_HOME: 'relative/refused',
   }});
 }
@@ -41,7 +41,9 @@ test('PKG-FIX UM-02 attach record: valid example, closed env, invalid examples r
   assert.equal(Object.hasOwn(record, 'live_identity'), false);
   assert.equal(record.core_socket, '/run/user/1000/mv-pkg-abc/metaviewer/core.sock');
   assert.deepEqual(Object.keys(record.env).sort(), ['MV_CORE_CONFIG', 'MV_OPERATOR_REPO', 'MV_SESSION_ID', 'MV_SRF_BIN_DIR',
-    'MV_SRF_LIVE_PROFILE', 'MV_SRF_STATE_DIR', 'MV_WENDER_ROOT', 'SRF_IDENTITY_STORE_ROOT', 'XDG_RUNTIME_DIR']);
+    'MV_SRF_LIVE_PROFILE', 'MV_SRF_STATE_DIR', 'MV_VISION_POOL_HELPER', 'MV_WENDER_ROOT',
+    'SRF_IDENTITY_STORE_ROOT', 'XDG_RUNTIME_DIR']);
+  assert.equal(record.env.MV_VISION_POOL_HELPER, '/opt/viewpoint-tools/vision_pool.py');
   const invalid = [
     {...record, extra: 1},
     {...record, live_identity: record.boot_profile},
@@ -53,6 +55,7 @@ test('PKG-FIX UM-02 attach record: valid example, closed env, invalid examples r
     {...record, boot_profile: 'Bad Id'},
     {...record, boot_profile: null},
     {...record, env: {...record.env, MV_CORE_CONFIG: 'relative.json'}},
+    {...record, env: {...record.env, MV_VISION_POOL_HELPER: 'relative/vision_pool.py'}},
     {...record, env: {...record.env, MV_SRF_BIN_DIR: '/a\nexport EVIL=1'}},
     {...record, env: {...record.env, OPERATOR_TOKEN: '/x'}},
     {...record, env: {...record.env, MV_SESSION_ID: 'pkg-other'}},
@@ -177,8 +180,7 @@ async function runEntry(o) {
   await writeFile(join(root, 'package-pin.json'), JSON.stringify({version: '0.2.0', commit: '0'.repeat(40)}));
   await writeFile(join(root, 'main.js'), `export const validateRetailLaunch=()=>({ok:true}); export const registerPrivilegedScheme=()=>{};
 export const mainDirectEntry=async()=>{setInterval(()=>{},1000);return {dispose:async()=>{process.stdout.write('DISPOSED\\n');}};};`);
-  await writeFile(join(root, 'coreLauncher.js'), `export const scrubChildEnv=({PATH,XDG_RUNTIME_DIR})=>({PATH,XDG_RUNTIME_DIR});
-export const validateKillTarget=()=>false;`);
+  await writeFile(join(root, 'coreLauncher.js'), 'export const scrubChildEnv=e=>({...e}); export const validateKillTarget=()=>false;');
   await writeFile(join(root, 'entry.js'), o.source);
   const lock = o.lock === false ? 'false' : 'true';
   const electron = `export const app={handlers:{},on(e,f){if(e==='second-instance')f();},removeAllListeners(){},exit:code=>process.exit(code),
@@ -186,9 +188,7 @@ whenReady:async()=>{},requestSingleInstanceLock:()=>${lock}};
 export const BrowserWindow={getAllWindows:()=>[{isDestroyed:()=>false,isMinimized:()=>false,show(){},focus(){process.stdout.write('FOCUSED\\n');}}]};
 export const protocol={};`;
   const children = `import {writeFileSync} from 'node:fs'; import {join} from 'node:path'; import {EventEmitter} from 'node:events';
-export function spawn(cmd,args,opts){process.stdout.write('CORE_SPAWN\\n');
-process.stdout.write('CORE_REWIND ' + JSON.stringify([opts.env.MV_REWIND_ENABLED, opts.env.MV_REWIND_ONLY, opts.env.MV_REWIND_PROFILE]) + '\\n');
-writeFileSync(join(opts.env.XDG_RUNTIME_DIR,'metaviewer/core.sock'),'');
+export function spawn(cmd,args,opts){process.stdout.write('CORE_SPAWN\\n');writeFileSync(join(opts.env.XDG_RUNTIME_DIR,'metaviewer/core.sock'),'');
 const c=new EventEmitter();c.pid=999999;c.exitCode=null;c.signalCode=null;c.stdout=new EventEmitter();c.stderr=new EventEmitter();return c;}`;
   const bootstrap = `import {registerHooks} from 'node:module'; registerHooks({resolve(s,c,next){
     const stub=s==='electron'?${JSON.stringify(electron)}:s==='node:child_process'?${JSON.stringify(children)}:null;
@@ -218,46 +218,6 @@ async function hostEnv() {
   return {host, env: {XDG_RUNTIME_DIR: host, HOME: home, PATH: process.env.PATH ?? '/usr/bin:/bin', MV_PKG_BOOT_BUDGET_MS: '8000',
     MV_SRF_LIVE_PROFILE: 'mv-live-1', MV_WENDER_ROOT: '/srv/wender'}};
 }
-
-test('packaged core starts with both Rewind flags only after exclusive host admission', async () => {
-  const {host, env} = await hostEnv();
-  const profile = join(host, 'rewind-profile.json');
-  const instance = 'rewind-test-agent';
-  const owner = 'actor-' + createHash('sha256').update('agent:' + instance).digest('hex');
-  await writeFile(profile, JSON.stringify({
-    schema: 'mv-rewind-host/v1',
-    config_template: {schema: 'rewind-host-config/v1', runtime_admitted: true, owner_id: owner},
-    owner_id: owner, python_prefix: host, python: '', runtime_root: '', state_root: '',
-    files: [], guardian_unit: '', runner: '', controller_relative: '',
-  }), {mode: 0o600});
-  const admitted = {
-    ...env, MV_REWIND_ENABLED: '1', MV_REWIND_ONLY: '1',
-    MV_REWIND_PROFILE: profile, MV_REWIND_AGENT_INSTANCE: instance,
-  };
-  const launch = (launchEnv) => runEntry({source: seamless, env: launchEnv, onLine: (line, child) => {
-    if (line.startsWith('METAVIEWER_ATTACH ')) child.kill('SIGHUP');
-  }});
-  try {
-    const rewind = await launch(admitted);
-    assert.equal(rewind.code, 0, rewind.stderr);
-    assert.ok(rewind.stdout.includes('CORE_REWIND ["1","1",null]'));
-    const normal = await launch(env);
-    assert.equal(normal.code, 0, normal.stderr);
-    assert.ok(normal.stdout.includes('CORE_REWIND [null,null,null]'));
-    for (const invalid of [
-      {...admitted, MV_REWIND_ONLY: undefined},
-      {...admitted, MV_REWIND_ENABLED: undefined},
-      {...admitted, MV_GUEST_COMMAND_ONLY: '1'},
-      {...admitted, MV_REWIND_AGENT_INSTANCE: 'wrong-owner'},
-    ]) {
-      const refused = await launch(invalid);
-      assert.equal(refused.code, 1, refused.stdout);
-      assert.doesNotMatch(refused.stdout, /CORE_SPAWN/);
-    }
-  } finally {
-    await rm(host, {recursive: true, force: true});
-  }
-});
 
 test('PKG-FIX QC-02 + UM-02 entry: attach pointer published when live, SIGHUP disposes and retracts it (with mutants)',
   {timeout: 120000}, async () => {

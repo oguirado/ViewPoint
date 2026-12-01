@@ -5,12 +5,10 @@ it never claims that the requested goal or game has been completed. Program
 capsules use the frozen desktop_capsule wire kind and native program custody.
 Visual actions require the capsule's host-side vision ceiling and a pool lease.
 Read-only observation can use the capsule's existing native AX route.
-Provision each capsule's policy in the private host state directory
-`MV_SRF_STATE_DIR/program-perception/<surface_id>.json` (read-only to the owner).
-Copy surface_id, profile_id, container and run_id from the adapter binding.
-Set level, agent_location to host, and pid_namespace and mnt_namespace to the
-host agent's /proc namespace link values. Export MV_VISION_POOL_HELPER as the
-canonical path to the shared ViewPoint Tools vision_pool.py.
+Tools provisions `MV_SRF_STATE_DIR/program-perception/<surface_id>.json`
+with the adapter binding, perception level and host namespace identity.
+The host attachment carries `MV_VISION_POOL_HELPER`, the canonical path of
+the Tools vision_pool.py helper.
 [TARGET, unit decision] Click effects use the whole surface, excluding clock
 marks identified before dispatch. Text uses a verified field focus click or
 explicit operator-asserted current focus; OCR absence is explicitly uncertified.
@@ -43,6 +41,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import mw_run_backend as host
 from metaviewer_agents.mw_refusals import refusal_sentence
 from metaviewer_agents.observe import build_observation
+from metaviewer_agents.export import scrub_metadata
 from metaviewer_agents.perception import vcore
 from metaviewer_agents.perception.vcore import project_element_table
 from metaviewer_agents.wender_bridge import WenderSubprocessAdapter
@@ -661,12 +660,17 @@ def visible_effect(backend, before, after, table, *, before_witness=None, return
     return [left, top, right - left + 1, bottom - top + 1]
 
 
-def refuse_known_password(target):
+def is_password_target(target):
     states = target.get('states', {})
-    label = (target.get('role', '') + ' ' + target.get('name', '')).casefold()
-    host.need(not any(word in label for word in ('password', 'passwd', 'passphrase', 'contraseña')) and
-              not any(states.get(key) for key in ('password', 'protected', 'secret')) and
-              states.get('type') != 'password', 'MW_PROGRAM_PASSWORD')
+    label = f"{target.get('role', '')} {target.get('name', '')}".casefold()
+    return (any(word in label for word in ('password', 'passwd', 'passphrase', 'contraseña'))
+            or isinstance(states, dict) and (
+                any(states.get(key) for key in ('password', 'protected', 'secret'))
+                or states.get('type') == 'password'))
+
+
+def refuse_known_password(target):
+    host.need(not is_password_target(target), 'MW_PROGRAM_PASSWORD')
 
 
 def require_text_field(target):
@@ -1401,8 +1405,36 @@ def observe_program(backend, env, mode, timeout_ms):
             return dict(level='cdp-atspi', surface_id=backend.surface_id, ax_snapshot=tree)
     with pooled_program_vision(backend, env, timeout_ms):
         sensed = backend.perceive(backend.observe(remaining_budget(backend, timeout_ms)), allow_empty=True)
+        backend.ownership()
+        backend.require_pixel_lease()
         return dict(level='vision', surface_id=backend.surface_id,
-                    observation=sensed['observation'], table=sensed['table'])
+                    frame=sensed['frame'], observation=sensed['observation'], table=sensed['table'])
+
+
+def scrub_program_observation(observed):
+    """Scrub display content before returning or saving the observation."""
+    credential_keys = {'credential', 'credentials', 'token', 'operator_token', 'auth_token',
+                       'bearer_token', 'session_token', 'client_secret', 'secret_key'}
+
+    def redact(value):
+        if isinstance(value, dict):
+            if 'role' in value and is_password_target(value):
+                return {key: redact(item) for key, item in value.items()
+                        if key in ('bbox', 'confidence', 'id', 'role', 'score_ppm')} | {'name': '[redacted]'}
+            return {key: redact(item) for key, item in value.items() if key.casefold() not in credential_keys}
+        if isinstance(value, list):
+            return [redact(item) for item in value]
+        return value
+
+    scrubbed = dict(observed)
+    display = 'table' if observed['level'] == 'vision' else 'ax_snapshot'
+    scrubbed[display] = scrub_metadata(redact(observed[display]))
+    if 'observation' in observed:
+        payload = dict(observed['observation'])
+        if 'vision' in payload:
+            payload['vision'] = scrub_metadata(redact(payload['vision']))
+        scrubbed['observation'] = payload
+    return scrubbed
 
 
 def run_visual_program(backend, env, args, text, key):
@@ -1429,13 +1461,14 @@ def run_visual_program(backend, env, args, text, key):
             backend.subscription['status'] = 'retained_for_surface_lifecycle'
 
 
-def run_entry(args):
+def run_result(args, *, diagnostic=None):
     result = dict(schema='metaviewer.mw_run/v1', rc=6, verdict_code='MW_PROGRAM_CONFIG',
                   receipt=None, report=None)
     backend, evidence, message = None, None, None
     text = getattr(args, 'text', None)
     check_custody = getattr(args, 'check_custody', False)
     observation_mode = getattr(args, 'observe', None)
+    check_observation = getattr(args, 'check_observation', False)
     read_only = check_custody or observation_mode is not None
     try:
         key = getattr(args, 'key', None)
@@ -1466,6 +1499,8 @@ def run_entry(args):
         with host.connect(os.environ) as client:
             env = client.host_env if isinstance(getattr(client, 'host_env', None), dict) else os.environ
             backend = ProgramBackend(client, args.identity, evidence, env)
+            surface_id = getattr(args, 'surface_id', None)
+            host.need(surface_id is None or backend.surface_id == surface_id, 'MW_PROGRAM_SURFACE')
             from metaviewer_agents.mw_run import resolve_wall_deadline_s
             budget_s = resolve_wall_deadline_s(args)
             host.need(budget_s > 5, 'MW_PROGRAM_DEADLINE')
@@ -1475,11 +1510,17 @@ def run_entry(args):
             if check_custody:
                 backend.require_perception('none')
                 result.update(rc=0, verdict_code='PROGRAM_CUSTODY_VERIFIED')
+            elif check_observation:
+                level = backend.require_perception('cdp-atspi' if observation_mode == 'auto' else observation_mode)
+                if observation_mode == 'vision' or (observation_mode == 'auto' and level == 'vision'):
+                    ProgramVisionPool(env)
+                result.update(rc=0, verdict_code='PROGRAM_OBSERVATION_READY')
             elif observation_mode is not None:
-                observed = observe_program(backend, env, observation_mode, args.timeout_ms)
+                receipt = scrub_program_observation(observe_program(backend, env, observation_mode, args.timeout_ms))
                 result.update(rc=0, verdict_code='PROGRAM_OBSERVATION_VERIFIED',
                               receipt=str(evidence / 'observation.json'))
-                host.ReplayOwner.write(Path(result['receipt']), (json.dumps(observed) + '\n').encode())
+                host.ReplayOwner.write(Path(result['receipt']), (json.dumps(receipt) + '\n').encode())
+                result['observation'] = {key: value for key, value in receipt.items() if key != 'observation'}
             else:
                 moves = run_visual_program(backend, env, args, text, key)
                 result.update(rc=0, verdict_code='PROGRAM_BOUNDED_ACTIONS_VERIFIED',
@@ -1511,19 +1552,24 @@ def run_entry(args):
                 ('input_uncertain','dispatch_or_settlement_pending','settlement_pending')
                 for a in attempts)):
             result.update(rc=5, verdict_code='INPUT_UNCERTAIN')
-        message = str(error)[:4096]
-        print('mw_run_program: ' + str(error), file=sys.stderr)
+        message = (refusal_sentence(result['verdict_code']) if observation_mode is not None else str(error)[:4096])
+        if diagnostic is not None:
+            diagnostic(message)
     if callable(getattr(args, 'finish_wall_deadline', None)):
         args.finish_wall_deadline()
     if evidence is not None and evidence.is_dir():
-        # [TARGET, unit decision] C2 marks belong to the removed RAM workspace.
-        # Keep semantic observations without publishing a dangling file reference.
-        observations = copy.deepcopy(getattr(backend, 'program_observations', []))
-        for observation in observations:
-            c2 = observation.get('c2')
-            if isinstance(c2, dict) and 'marks_png' in c2:
-                c2.pop('marks_png')
-                c2['marks_png_lifetime'] = 'ephemeral_workspace_removed'
+        observations = getattr(backend, 'program_observations', [])
+        if observation_mode is not None:
+            observations = [{key: observation[key] for key in ('frame', 'frame_witness', 'status')
+                             if key in observation} for observation in observations]
+        else:
+            # C2 marks belong to the removed RAM workspace.
+            observations = copy.deepcopy(observations)
+            for observation in observations:
+                c2 = observation.get('c2')
+                if isinstance(c2, dict) and 'marks_png' in c2:
+                    c2.pop('marks_png')
+                    c2['marks_png_lifetime'] = 'ephemeral_workspace_removed'
         report = dict(result, status=(('read_only' if read_only else 'bounded_actions') if result['rc'] == 0 else
                                     'input_uncertain' if result['rc'] == 5 else 'refused'),
                       goal_completed=None, moves=getattr(backend, 'program_moves', []),
@@ -1542,6 +1588,12 @@ def run_entry(args):
             uncertain = bool(getattr(backend, 'program_moves', [])) or result['rc'] == 5
             result.update(rc=5 if uncertain else 6,
                           verdict_code='INPUT_UNCERTAIN' if uncertain else 'MW_PRIVATE_OUTPUT', receipt=None)
+            result.pop('observation', None)
+    return result
+
+
+def run_entry(args):
+    result = run_result(args, diagnostic=lambda message: print('mw_run_program: ' + message, file=sys.stderr))
     print(json.dumps(result))
     return result['rc']
 
