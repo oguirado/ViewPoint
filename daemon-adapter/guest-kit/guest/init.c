@@ -18,6 +18,12 @@
 #define LIMIT 256
 #define MAX_N 10000
 
+#ifdef FC_BOOT_BATCH
+#define SUMSQ_AVAILABLE(used) ((used) < 3)
+#else
+#define SUMSQ_AVAILABLE(used) (!(used))
+#endif
+
 static int64_t millis(void)
 {
     struct timespec now;
@@ -119,8 +125,12 @@ static int serve_connection(int fd, const char *nonce, int *used_job)
                 break;
             length = snprintf(out, sizeof out, "UNAME %s %s %s %s\n",
                               nonce, host.sysname, host.release, host.machine);
-        } else if (strcmp(line, "SUMSQ") == 0 && arg != NULL && !*used_job && valid_n(arg)) {
+        } else if (strcmp(line, "SUMSQ") == 0 && arg != NULL && SUMSQ_AVAILABLE(*used_job) && valid_n(arg)) {
+#ifdef FC_BOOT_BATCH
+            ++*used_job;
+#else
             *used_job = 1;
+#endif
             unsigned long n = strtoul(arg, NULL, 10);
             uint64_t sum = 0;
             for (uint64_t i = 1; i <= n; i++)

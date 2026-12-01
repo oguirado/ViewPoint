@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import re
 import secrets
+import shlex
 import socket
 import stat
 import struct
@@ -22,7 +23,8 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey,
 from cryptography.hazmat.primitives.serialization import load_pem_private_key, load_pem_public_key
 from jsonschema import ValidationError
 
-from fc_boot import (BINDING, BOOT_ID, Boot, Contract, GRANT_BINDING, Refusal, RuntimeFailure, UnsupportedProfile, WITNESS_BINDING,
+from fc_boot import (BATCH_IMAGE_NAME, BATCH_INPUTS, BINDING, BOOT_ID, Boot, Contract, GRANT_BINDING,
+                     Refusal, RuntimeFailure, UnsupportedProfile, WITNESS_BINDING,
                      canonical, decode, digest, hash_bytes, make_witness, reject, selected,
                      signing_bytes, sync_directory, verify_release, verify_signature, write_record)
 
@@ -581,13 +583,28 @@ def run_config(config, *, replay_pending=False, live_lines=None, native=False):
             pair = config["pair"]
             contract.validate_pair(pair["reservation"])
             jobs = [config["single"], *pair["jobs"]]
-            if len(jobs) != 3 or len({job["admission"]["request_id"] for job in jobs}) != 3:
+            if (len(jobs) != 3 or len({job["admission"]["request_id"] for job in jobs}) != 3
+                    or len({job["create_request_id"] for job in jobs}) != 3
+                    or len({job["stage_identity"]["run_id"] for job in jobs}) != 3):
                 reject("INVALID_REQUEST")
             for job in jobs:
                 authorize_job(contract, job, policy)
-            with live_markers(live_lines, jobs) as marker:
+            admission = jobs[0]["admission"]
+            batch_profile = (admission["profile_sha256"]
+                             if admission["profile"]["image"]["name"] == BATCH_IMAGE_NAME else None)
+            with live_markers(live_lines, jobs, batch_profile=batch_profile) as marker:
                 result = run_jobs(config, root, contract, client, policy=policy)
-                marker["status"] = "completed" if native_complete(result) else "failed"
+                refusals = isolation_refusals(result, root)
+                if refusals:
+                    result["refusals"] = refusals
+                if native_complete(result, jobs):
+                    if batch_profile is not None:
+                        attempts = boot_attempts(result)
+                        marker["release_receipt_ids"] = {receipt["attempt_id"]: receipt["receipt_id"]
+                                                         for _, _, receipt in attempts}
+                        marker["measurements"] = {receipt["attempt_id"]: measurement
+                                                  for _, measurement, receipt in attempts}
+                    marker["status"] = "completed"
                 return result
         return run_jobs(config, root, contract, client)
 
@@ -601,15 +618,61 @@ def authorize_job(contract, job, policy):
     policy.authorize(admission["profile_sha256"], profile)
 
 
-def native_complete(result):
+def boot_attempts(result):
+    return [result["single"], *result.get("pair", {}).get("attempts", ())]
+
+
+def isolation_refusals(result, root):
+    # Keep recovery data adjacent to the frozen vp.boot_response/v1 records.
+    actions = {}
+    for response, _, receipt in boot_attempts(result):
+        if response.get("code") == "ISOLATION_UNVERIFIED":
+            terminal = root / receipt["attempt_id"] / "terminal.json"
+            actions[response["request_id"]] = {
+                "reason": read_record(terminal)["reason"],
+                "retry_after": None,
+                "next_command": shlex.join(["cat", "--", str(terminal)]),
+            }
+    return actions
+
+
+def native_complete(result, jobs):
+    from fc_boot_tier1 import CELL_IMAGE
+
     pair = result.get("pair", {})
-    attempts = [result["single"], *pair.get("attempts", [])]
-    return (len(attempts) == 3 and pair.get("pair_state") == "closed"
-            and all(attempt[1] == 385 and attempt[2] is not None for attempt in attempts))
+    attempts = boot_attempts(result)
+    if len(jobs) != 3 or len(attempts) != len(jobs) or pair.get("pair_state") != "closed":
+        return False
+
+    first_admission = jobs[0]["admission"]
+    if first_admission["profile"]["image"]["name"] == BATCH_IMAGE_NAME and any(
+            job["admission"]["profile_sha256"] != first_admission["profile_sha256"] for job in jobs[1:]):
+        return False
+
+    batch = {"commands": [{"n": n, "sum": sum(i * i for i in range(1, n + 1))} for n in BATCH_INPUTS],
+             "authenticated_boots": 1, "verified_commands": len(BATCH_INPUTS),
+             "verified_commands_per_boot": len(BATCH_INPUTS)}
+    workloads = {CELL_IMAGE["name"]: 385, BATCH_IMAGE_NAME: batch}
+    attempt_ids, receipt_ids = set(), set()
+    for job, (response, value, receipt) in zip(jobs, attempts, strict=True):
+        admission = job["admission"]
+        expected = workloads.get(admission["profile"]["image"]["name"])
+        if (expected is None or value != expected or receipt is None
+                or response.get("request_id") != job["create_request_id"]
+                or response.get("outcome") != "known" or response.get("state") != "reaped"
+                or response.get("operation_state") != "completed"
+                or response.get("binding") != selected(receipt, BINDING)
+                or selected(receipt, ("host_id", "boot_id", "backend", "profile_sha256"))
+                != selected(admission, ("host_id", "boot_id", "backend", "profile_sha256"))
+                or receipt["release_basis"] != "reaped" or receipt["disposition"] != "released"):
+            return False
+        attempt_ids.add(receipt["attempt_id"])
+        receipt_ids.add(receipt["receipt_id"])
+    return len(attempt_ids) == len(receipt_ids) == len(jobs)
 
 
 @contextmanager
-def live_markers(path, jobs):
+def live_markers(path, jobs, *, batch_profile=None):
     if path is None:
         raise ValueError("The R7 live output path is required")
     path = Path(path)
@@ -626,6 +689,8 @@ def live_markers(path, jobs):
         def emit(event, **fields):
             record = {"event": event, "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                       "front": "MAIN", "what": "FC-BOOT-L", "run": run, **fields}
+            if batch_profile is not None:
+                record.update(what="SCALER-B9", resource="fc", profile_sha256=batch_profile)
             row = canonical(record) + b"\n"
             if log.write(row) != len(row):
                 raise OSError("Short R7 live record")
@@ -661,7 +726,7 @@ def run_jobs(config, root, contract, client, *, policy=None):
     return result
 
 
-def main(argv=None, *, offline_fixture=False):
+def main(argv=None, *, offline_fixture=False, report_failure=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     native = bool(argv and argv[0] == "fcbootl")
     if native:
@@ -703,23 +768,42 @@ def main(argv=None, *, offline_fixture=False):
         if args.replay_pending:
             return 0
         if native:
-            return int(not native_complete(result))
-        attempts = [result["single"], *result.get("pair", {}).get("attempts", [])]
-        return int(any("code" in attempt[0] for attempt in attempts)
+            jobs = [config["single"], *config["pair"]["jobs"]]
+            complete = native_complete(result, jobs)
+            if not complete and report_failure is not None:
+                error = RuntimeFailure("Firecracker qualification did not complete")
+                error.reason = str(error)
+                report_failure(error)
+            return int(not complete)
+        return int(any("code" in attempt[0] for attempt in boot_attempts(result))
                    or ("pair" in result and result["pair"]["pair_state"] != "closed"))
     except OutcomeUnknown as error:
-        print(canonical(error.reply).decode(), file=sys.stderr)
+        if report_failure is None:
+            print(canonical(error.reply).decode(), file=sys.stderr)
+        else:
+            report_failure(error)
         return 4
-    except ReconciliationRequired as error:
-        print(canonical(error.reply).decode())
-        return 1
-    except Refusal as error:
-        print(canonical({"outcome": "refused", "code": str(error),
-                         **getattr(error, "action", {})}).decode())
+    except (ReconciliationRequired, Refusal) as error:
+        if report_failure is not None:
+            report_failure(error)
+            return 1
+        if isinstance(error, ReconciliationRequired):
+            reply = error.reply
+            reason = f"Tools requires reconciliation of the recorded transaction ({reply['code']})"
+        else:
+            reply = {"outcome": "refused", "code": str(error), **getattr(error, "action", {})}
+            reason = f"The boot owner refused the request ({reply['code']})"
+        if native:
+            diagnostic = shlex.join([sys.executable, "-B", str(Path(__file__).resolve()), "fcbootl", "--help"])
+            reply = {"reason": reason, "retry_after": None, "next_command": diagnostic, **reply}
+        print(canonical(reply).decode())
         return 1
     except (OSError, ValueError, KeyError, ValidationError, InvalidSignature, RuntimeFailure,
             subprocess.SubprocessError) as error:
-        print(str(error), file=sys.stderr)
+        if report_failure is None:
+            print(str(error), file=sys.stderr)
+        else:
+            report_failure(error)
         return 3
 
 

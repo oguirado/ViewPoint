@@ -1,0 +1,1 @@
+- Verify the B9 batch registration and the accepted R7 release digest during offline preflight. Report a reason, retry condition and recovery command for B9 refusals.

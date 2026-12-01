@@ -1,0 +1,1 @@
+- Run a bounded batch of independently verified SUMSQ commands on one Firecracker boot with a separately approved Tier 1 guest image and signed cleanup.

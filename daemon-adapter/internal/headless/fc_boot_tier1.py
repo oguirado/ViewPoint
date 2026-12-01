@@ -19,7 +19,7 @@ import subprocess
 import sys
 import time
 
-from fc_boot import (BOOT_ID, IsolationUnverified, RuntimeFailure, UnsupportedProfile, canonical,
+from fc_boot import (BATCH_IMAGE_NAME, BOOT_ID, IsolationUnverified, RuntimeFailure, UnsupportedProfile, canonical,
                      decode, digest, hash_bytes, sync_directory, write_record)
 
 
@@ -31,6 +31,14 @@ CELL_IMAGE = {
     "image_sha256": "2c9605ec9ce7aa5be24ea1e3c97f329115db2a2bfa0c800764272983f1838980",
     "config_sha256": "c36113e9927ced5328dccbd35242f7623e7829b4f88fd1acce7a1b70c2c3b4b0",
 }
+# Build guest/init.c with the guest kit's static AArch64 flags and -DFC_BOOT_BATCH.
+BATCH_IMAGE = {
+    **CELL_IMAGE,
+    "name": BATCH_IMAGE_NAME,
+    "guest_init_sha256": "bc3508b415b46a9e32d93cc1e4ea4669fb72f5cf384adc56bd4b2f52bea1a923",
+    "image_sha256": "9733a947f337f0d1ad68d90e5598a18db04506678e3b37f0f7e64f56f7960aa1",
+}
+BATCH_PROFILE_SHA256 = "858d3dae5576a01e178140c6aa37a74a582565c09b51afeeb3e1051f854289e0"
 LIMIT_FILES = ("memory.high", "memory.max", "memory.swap.max", "cpu.max", "pids.max", "cpuset.cpus")
 CGROUP = Path("/sys/fs/cgroup")
 PROC = Path("/proc")
@@ -88,8 +96,11 @@ class Tier1Policy:
                 resources["pids_max"], resources["swap_max_bytes"], resources["disk_bytes"]) != (
                 "headless", "firecracker", "vm", {"mode": "none"}, 256, 1, 512 << 20, 64, 0, 0):
             raise UnsupportedProfile("The profile does not match the fixed R7 cell")
-        if profile["image"] != CELL_IMAGE or entry.get("image") != CELL_IMAGE:
-            raise UnsupportedProfile("The approved R7 artifact digests differ from the profile")
+        image = profile["image"]
+        if image not in (CELL_IMAGE, BATCH_IMAGE) or entry.get("image") != image:
+            raise UnsupportedProfile("The approved Tier 1 artifact digests differ from the profile")
+        if image == BATCH_IMAGE and profile_sha256 != BATCH_PROFILE_SHA256:
+            raise UnsupportedProfile("The approved batch profile must pin batch credential provenance")
         if profile["guardian_policy_sha256"] != self.value["guardian"]["sha256"]:
             raise UnsupportedProfile("The profile does not pin the provisioned guardian")
         return entry
@@ -99,12 +110,13 @@ class Tier1Policy:
         if self.held is None:
             try:
                 pins = entry["artifacts"]
-                engine = read_pin(pins["firecracker"], CELL_IMAGE["runtime_sha256"])
-                kernel = read_pin(pins["kernel"], CELL_IMAGE["kernel_sha256"])
-                init = read_pin(pins["init"], CELL_IMAGE["guest_init_sha256"])
+                image = entry["image"]
+                engine = read_pin(pins["firecracker"], image["runtime_sha256"])
+                kernel = read_pin(pins["kernel"], image["kernel_sha256"])
+                init = read_pin(pins["init"], image["guest_init_sha256"])
                 initrd = self.harness.initramfs(init)
-                require(hash_bytes(initrd) == CELL_IMAGE["image_sha256"], "Derived boot image digest differs")
-                read_pin(pins["config"], CELL_IMAGE["config_sha256"], 1 << 20)
+                require(hash_bytes(initrd) == image["image_sha256"], "Derived boot image digest differs")
+                read_pin(pins["config"], image["config_sha256"], 1 << 20)
                 guardian = self.value["guardian"]
                 policy = decode(read_pin(guardian["path"], guardian["file_sha256"], 1 << 20))
                 # The registered R7 profile pins the raw file. Earlier profiles
@@ -589,10 +601,13 @@ class NativeTier1:
 
     def sumsq(self, n):
         deadline = time.monotonic() + JOB
-        with self.guest(deadline) as channel:
-            require(time.monotonic_ns() < int(self.grant["expires_mono_ns"]),
-                    "Grant expired before SUMSQ dispatch")
-            result = self.harness.exchange(channel, f"SUMSQ {self.nonce} {n}", deadline)
+        try:
+            with self.guest(deadline) as channel:
+                expires = int(self.grant["expires_mono_ns"])
+                require(time.monotonic_ns() < expires, "Grant expired before SUMSQ dispatch")
+                result = self.harness.exchange(channel, f"SUMSQ {self.nonce} {n}", min(deadline, expires / 1e9))
+        except RuntimeError as error:
+            raise RuntimeFailure("Guest SUMSQ exchange failed") from error
         match = re.fullmatch(rf"SUMSQ {self.nonce} {n} ([0-9]+)", result)
         if match is None:
             raise RuntimeFailure("Guest SUMSQ proof failed")

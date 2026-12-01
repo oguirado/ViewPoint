@@ -20,6 +20,8 @@ BINDING = ("slot_id", "lease_id", "epoch", "attempt_id")
 WITNESS_BINDING = ("host_id", "boot_id", *BINDING, "profile_sha256", "backend")
 GRANT_BINDING = ("host_id", "boot_id", "principal_id", *BINDING, "admission_request_id")
 BOOT_ID = Path("/proc/sys/kernel/random/boot_id")
+BATCH_IMAGE_NAME = "guest-command-arm64-batch-v1"
+BATCH_INPUTS = (10, 11, 12)
 
 
 class Refusal(ValueError):
@@ -196,7 +198,7 @@ class Contract:
 
 
 class Boot:
-    """One create and SUMSQ effect with an exclusive, durable attempt journal."""
+    """One create and its profile-bound SUMSQ workload with an exclusive journal."""
 
     def __init__(self, contract, tools, runtime, root, observer, verify_keys,
                  sign_witness, *, authority, psi_mode, accepted_ttl_ns,
@@ -378,7 +380,9 @@ class Boot:
             self.terminal("refused", {"code": str(error)})
             raise
 
-        result = None
+        batch = self.authorize_profile is not None and request["profile"]["image"]["name"] == BATCH_IMAGE_NAME
+        verified = []
+        ready = False
         dispatched = False
         failure = None
         try:
@@ -392,20 +396,30 @@ class Boot:
             self.stage("create_request")
             self.runtime.launch(request["profile"], self.stage)
             self.stage("ready", "observer")
-            self.require_fresh(grant)
-            if self.authorize_profile is not None:
-                self.runtime.verify_dispatch()
+            ready = True
+            for n in BATCH_INPUTS if batch else (10,):
                 self.require_fresh(grant)
-            self.stage("work_start")
-            dispatched = True
-            result = self.runtime.sumsq(10)
-            if type(result) is not int or result != sum(n * n for n in range(1, 11)):
-                raise RuntimeFailure("SUMSQ oracle disagrees")
-            self.require_fresh(grant)
+                if self.authorize_profile is not None:
+                    self.runtime.verify_dispatch()
+                    self.require_fresh(grant)
+                if not dispatched:
+                    self.stage("work_start")
+                    dispatched = True
+                result = self.runtime.sumsq(n)
+                if type(result) is not int or result != sum(i * i for i in range(1, n + 1)):
+                    raise RuntimeFailure("SUMSQ oracle disagrees")
+                self.require_fresh(grant)
+                verified.append({"n": n, "sum": result})
             self.stage("work_end")
         except (Refusal, RuntimeFailure, OSError) as error:
             failure = error
 
+        details = {}
+        if batch:
+            measurement = {"commands": verified, "authenticated_boots": int(ready),
+                           "verified_commands": len(verified),
+                           "verified_commands_per_boot": len(verified) if ready else None}
+            details["measurement"] = measurement
         try:
             receipt = self.retire(grant)
         except (RuntimeFailure, OSError, ValueError, ValidationError, InvalidSignature):
@@ -417,17 +431,18 @@ class Boot:
             evidence = self.write("recovery-required.json", {
                 "authority": self.authority, **selected(grant, WITNESS_BINDING), **status,
             })
-            self.terminal("outcome_unknown", {**status, "recovery_ref": evidence})
+            self.terminal("outcome_unknown", {**status, **details, "recovery_ref": evidence})
             return self.response(request, outcome="unknown", code="OUTCOME_UNKNOWN",
                                  binding=selected(grant, BINDING)), None, None
         if failure is not None:
             outcome = "outcome_unknown" if dispatched else "failed"
             if isinstance(failure, IsolationUnverified) and not dispatched:
-                self.terminal(outcome, {"code": str(failure), "reason": failure.reason})
+                self.terminal(outcome, {"code": str(failure), "reason": failure.reason, **details})
                 return self.response(request, outcome="refused", code=str(failure)), None, receipt
-            self.terminal(outcome, {"code": str(failure)})
+            self.terminal(outcome, {"code": str(failure), **details})
             return self.response(request, outcome="unknown", code="OUTCOME_UNKNOWN",
                                  binding=selected(grant, BINDING)), None, receipt
+        result = details["measurement"] if batch else verified[0]["sum"]
         self.terminal("succeeded", {"result": result})
         return self.response(request, outcome="known", binding=selected(grant, BINDING),
                              state="reaped", operation_state="completed"), result, receipt
