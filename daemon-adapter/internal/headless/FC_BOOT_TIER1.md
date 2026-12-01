@@ -17,3 +17,20 @@ The policy needs these entries before provisioning the command.
 The fixed R7 cell uses explicit network mode `none`. The execution identity must have KVM access and the approved local primary and KVM groups. The owner checks the VMM's credentials, mounts, API/vsock peers and Firecracker seccomp readback before guest work. The VMM sees a private root with read-only held artifacts, the KVM device and the per-attempt RAM directory.
 
 If the CLI exits with `OUTCOME_UNKNOWN`, replay with `daemon-adapter/tools/fcbootl --config "$MAIN_CONFIG" --socket "$TOOLS_SOCKET" --replay-pending`. This reuses the persisted Tools transaction and fences a claim whose launch has uncertain custody. A later attempt requires its own fresh identifiers and authorization.
+
+## Atalaya B4 custody
+
+Answers: How do I validate and run the registered Atalaya B4 lane fixture?
+
+Use the registered `atalaya-lanes-arm64-v1` profile for all attempts. Its artifact map also pins the `initrd`. Add `lane_custody` to the private Tier 1 policy with the canonical `path` of `tools/vp_fc_custody.py` in the approved Tools installation and its raw `sha256`. The same installation supplies the observer's Python dependencies. Recompute the outer Tier 1 policy digest after adding the pin.
+
+MAIN owns the `api.sock` and `vsock.sock` listeners that relay traffic to the authenticated VMM peer. The VMM sees only its private subdirectory. MAIN calls the pinned Tools capture before VMM start and records the bindings in the signed reap evidence. The owner and Tools service need the same user and network namespaces and authority to reopen file handles on the registered tmpfs mount. Failed capture fences guest launch. Tools retains the charge if its independent inventory cannot prove that both captured sockets and the runtime directory retired.
+
+Use `daemon-adapter/tools/fcbootl --check-config "$MAIN_CONFIG"` to validate the local Tier 1 policy without a socket exchange. Run the command above with the registered B4 configuration and a valid, exclusive live ledger. The gate requires guest `mount03` success, refusal of both cross-lane probes, clean independent lanes and the matching Tools-signed release on every attempt.
+
+For the offline integration, set `FC_BOOT_TOOLS_ROOT` to the clean Tools checkout at `9373c8f30c126c7967e01d72702af17a4b5a2bee` and `FC_BOOT_CONTRACT_ROOT` to the accepted FC-BOOT-L contract directory. Run:
+
+```sh
+systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G \
+  env -u DISPLAY taskset -c 0-15 python3 -B daemon-adapter/internal/headless/fc_boot_tools_lanes_tests.py
+```

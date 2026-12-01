@@ -89,6 +89,11 @@ static int valid_n(const char *arg)
            (length == 1 || arg[0] != '0') && strtoul(arg, NULL, 10) <= MAX_N;
 }
 
+#ifdef ATALAYA_LANES
+#include "live_relay.h"
+static struct lanes lanes;
+#endif
+
 /* Return 1 only after acknowledging a valid STOP on a nonce-bound connection. */
 static int serve_connection(int fd, const char *nonce, int *used_job)
 {
@@ -127,6 +132,10 @@ static int serve_connection(int fd, const char *nonce, int *used_job)
                 sum += i * i;
             length = snprintf(out, sizeof out, "SUMSQ %s %lu %llu\n",
                               nonce, n, (unsigned long long)sum);
+#ifdef ATALAYA_LANES
+        } else if (strcmp(line, "FINISH") == 0 && arg == NULL && *used_job) {
+            length = snprintf(out, sizeof out, "LANES %s %s\n", nonce, finish_lanes(&lanes));
+#endif
         } else if (strcmp(line, "STOP") == 0 && arg == NULL) {
             length = snprintf(out, sizeof out, "STOPPING %s\n", nonce);
             return length > 0 && length < LIMIT && reply(fd, out) == 0;
@@ -145,6 +154,20 @@ static void halt_guest(void)
     for (;;)
         pause();
 }
+
+#ifdef ATALAYA_LANES
+static int listen_lane(unsigned int port)
+{
+    int server = socket(AF_VSOCK, SOCK_STREAM | SOCK_CLOEXEC, 0);
+    struct sockaddr_vm address = {
+        .svm_family = AF_VSOCK, .svm_cid = VMADDR_CID_ANY, .svm_port = port,
+    };
+    if (server < 0 || bind(server, (struct sockaddr *)&address, sizeof address) != 0 ||
+        listen(server, 1) != 0)
+        halt_guest();
+    return server;
+}
+#endif
 
 int main(void)
 {
@@ -165,7 +188,30 @@ int main(void)
         halt_guest();
 
     int used_job = 0;
+#ifdef ATALAYA_LANES
+    struct pollfd listeners[1 + LANE_COUNT] = {{.fd = server, .events = POLLIN}};
+    for (unsigned int lane = 0; lane < LANE_COUNT; lane++)
+        listeners[lane + 1] = (struct pollfd){.fd = listen_lane(PORT + lane + 1), .events = POLLIN};
+#endif
     for (;;) {
+#ifdef ATALAYA_LANES
+        if (poll(listeners, 1 + LANE_COUNT, -1) < 0) {
+            if (errno == EINTR)
+                continue;
+            halt_guest();
+        }
+        for (unsigned int lane = 0; lane < LANE_COUNT; lane++) {
+            if (!(listeners[lane + 1].revents & POLLIN))
+                continue;
+            int peer = accept4(listeners[lane + 1].fd, NULL, NULL, SOCK_CLOEXEC);
+            if (peer >= 0) {
+                serve_lane(peer, nonce, lane, used_job, &lanes);
+                close(peer);
+            }
+        }
+        if (!(listeners[0].revents & POLLIN))
+            continue;
+#endif
         int guest = accept4(server, NULL, NULL, SOCK_CLOEXEC);
         if (guest < 0) {
             if (errno == EINTR)

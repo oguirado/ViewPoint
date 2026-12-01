@@ -39,6 +39,11 @@ class IsolationUnverified(Refusal):
         self.reason = reason
 
 
+class LaneDenied(Refusal):
+    def __init__(self):
+        super().__init__("LANE_DENIED")
+
+
 class RuntimeFailure(RuntimeError):
     """A backend failure that requires an owned teardown."""
 
@@ -219,6 +224,7 @@ class Boot:
         self.sequence = 0
         self.used = False
         self.claim_call = None
+        self.lane_refusal = None
         self.root.mkdir(mode=0o700, exist_ok=False)
         sync_directory(self.root.parent)
 
@@ -335,6 +341,18 @@ class Boot:
         evidence = self.write("terminal.json", {"authority": self.authority, **status})
         self.stage("terminal", "observer", outcome=outcome, evidence_ref=evidence)
 
+    def record_unverified_retirement(self, grant, failure):
+        status = {"code": "TEARDOWN_UNVERIFIED", "recovery_required": True}
+        if isinstance(failure, Refusal):
+            status["cause"] = str(failure)
+        if isinstance(failure, IsolationUnverified):
+            status["reason"] = failure.reason
+        evidence = self.write("recovery-required.json", {
+            "authority": self.authority, **selected(grant, WITNESS_BINDING), **status,
+        })
+        self.terminal("outcome_unknown", {**status, "recovery_ref": evidence})
+        return status
+
     def retire(self, grant):
         if self.runtime is None or (self.prepare_runtime is not None and not callable(self.observe_custody)):
             raise RuntimeFailure("custody observer unavailable")
@@ -356,7 +374,7 @@ class Boot:
         try:
             reply = self.tools.release(witness)
         except Refusal as error:
-            self.write("release-refusal.json", {"code": str(error)})
+            self.write("release-refusal.json", {"code": str(error), **getattr(error, "action", {})})
             raise
         receipt = verify_release(self.contract, reply, grant, witness, self.verify_keys["tools"])
         self.write("release.json", receipt)
@@ -405,19 +423,13 @@ class Boot:
             self.stage("work_end")
         except (Refusal, RuntimeFailure, OSError) as error:
             failure = error
+            if isinstance(error, LaneDenied):
+                self.lane_refusal = error
 
         try:
             receipt = self.retire(grant)
-        except (RuntimeFailure, OSError, ValueError, ValidationError, InvalidSignature):
-            status = {"code": "TEARDOWN_UNVERIFIED", "recovery_required": True}
-            if isinstance(failure, Refusal):
-                status["cause"] = str(failure)
-            if isinstance(failure, IsolationUnverified):
-                status["reason"] = failure.reason
-            evidence = self.write("recovery-required.json", {
-                "authority": self.authority, **selected(grant, WITNESS_BINDING), **status,
-            })
-            self.terminal("outcome_unknown", {**status, "recovery_ref": evidence})
+        except (RuntimeFailure, OSError, ValueError, ValidationError, InvalidSignature) as error:
+            self.record_unverified_retirement(grant, failure or error)
             return self.response(request, outcome="unknown", code="OUTCOME_UNKNOWN",
                                  binding=selected(grant, BINDING)), None, None
         if failure is not None:

@@ -1,0 +1,8 @@
+- Add a pinned Tier 1 Atalaya lane fixture that verifies cross-lane refusal, per-boot cleanup and the guest-only mount03 check.
+- Enforce live ledger exclusion and uniform batch profiles, and return recovery actions for busy ledgers and lane refusals.
+- Preserve lane denial after a lost release reply and report missing lane evidence as incomplete.
+- Return a machine-readable refusal when an invalid live ledger blocks Tier 1 lane admission.
+- Bind the Atalaya host relays to the pinned Tools custody observer and retain typed grant, claim and release refusals.
+- Include recovery actions in native Tier 1 refusals and report fenced Tools transactions through read-only journal inspection.
+- Check local Atalaya socket handle capture before requesting admission and provide a standalone custody probe for recovery.
+- Bind each completed Atalaya live run to its lane witnesses, captured-handle custody artifacts and signed Tools release receipts.

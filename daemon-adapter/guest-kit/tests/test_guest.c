@@ -72,6 +72,27 @@ static void reject(int *used, int greet, const char *frame)
     close_pair(&c, 0);
 }
 
+#ifdef ATALAYA_LANES
+static void reject_lane(unsigned int lane, int ready, const char *argument)
+{
+    int sockets[2];
+    struct lanes state = {0};
+    char frame[LIMIT], result[LIMIT], expected[LIMIT];
+    assert(socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, sockets) == 0);
+    snprintf(frame, sizeof frame, "HELLO %s\nRUN %s%s\n", nonce, nonce, argument);
+    assert(reply(sockets[0], frame) == 0);
+    serve_lane(sockets[1], nonce, lane, ready, &state);
+    assert(close(sockets[1]) == 0);
+    snprintf(expected, sizeof expected, "HELLO %s", nonce);
+    assert(read_line(sockets[0], result) == 0 && strcmp(result, expected) == 0);
+    snprintf(expected, sizeof expected, "LANE_DENIED %s %u", nonce, lane);
+    assert(read_line(sockets[0], result) == 0 && strcmp(result, expected) == 0);
+    assert(read(sockets[0], result, 1) == 0);
+    assert(close(sockets[0]) == 0);
+    assert(!state.prepared && !state.finished && !state.worker[0] && !state.worker[1]);
+}
+#endif
+
 int main(void)
 {
     assert(guest_pid_one() == 70);
@@ -122,6 +143,14 @@ int main(void)
     command(&c, "HELLO", "HELLO", "");
     command(&c, "STOP", "STOPPING", "");
     close_pair(&c, 1);
+#ifdef ATALAYA_LANES
+    reject_lane(0, 1, " 1");
+    reject_lane(1, 1, " 0");
+    reject_lane(0, 0, "");
+    reject_lane(1, 0, "");
+    assert(strcmp(finish_lanes(&lanes), "FAILED") == 0);
+    puts("C guest lane refusal and closed relay PASS");
+#endif
     puts("C guest protocol PASS");
     return 0;
 }

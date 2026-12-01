@@ -15,7 +15,7 @@ import unittest
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from fc_boot import (BOOT_ID, WITNESS_BINDING, Contract, FixtureBoot,
+from fc_boot import (BOOT_ID, WITNESS_BINDING, Contract, FixtureBoot, LaneDenied,
                      Refusal, RuntimeFailure, canonical, decode, digest, selected,
                      signing_bytes, verify_signature)
 
@@ -289,6 +289,20 @@ class BootTest(unittest.TestCase):
         boot, tools, runtime = self.setup_attempt()
         response, value, receipt = boot.run(canonical(tools.create()))
         self.assertEqual((response["state"], value), ("reaped", 385))
+        self.check_settled(boot, tools, runtime, receipt)
+
+    def test_bound_lane_denial_still_requires_signed_retirement(self):
+        boot, tools, runtime = self.setup_attempt()
+
+        def refuse(_):
+            raise LaneDenied()
+
+        runtime.sumsq = refuse
+        response, result, receipt = boot.run(canonical(tools.create()))
+        self.assertIsInstance(boot.lane_refusal, LaneDenied)
+        self.assertEqual(response["code"], "OUTCOME_UNKNOWN")
+        self.assertIsNone(result)
+        self.assertEqual(decode((boot.root / "terminal.json").read_bytes())["code"], "LANE_DENIED")
         self.check_settled(boot, tools, runtime, receipt)
 
     def test_refusals_zero_effect(self):
