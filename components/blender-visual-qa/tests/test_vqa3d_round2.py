@@ -506,15 +506,14 @@ class SideFields(unittest.TestCase):
         with self.assertRaises(RuntimeError): blender_side.gpu_probe(bpy, "OPTIX")
 
 
-class Round2Replay(unittest.TestCase):
-    def test_retained_round2_traces(self):
+class Round2LiveReplay(unittest.TestCase):
+    def test_retained_round2_live_traces(self):
         root = Path(__file__).resolve().parents[1] / "vqa3d/traces/round2"
         traces = sorted(root.glob("*.json"))
-        self.assertTrue(traces, "round2_traces_required")
+        self.assertTrue(traces, "round2_live_traces_required")
         for path in traces:
             trace = json.loads(path.read_text())
             adapter = ReplayAdapter(trace)
-            expected_recording = "synthetic" if path.name.startswith("s") else "live"
-            self.assertEqual(trace["provenance"]["recording"], expected_recording)
+            self.assertEqual(trace["provenance"]["recording"], "live")
             self.assertEqual([verify_step(adapter, **step) for step in trace["scenario"]], trace["receipts"], path.name)
             self.assertEqual(adapter._cursor, len(trace["events"]))

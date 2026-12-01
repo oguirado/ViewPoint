@@ -9,9 +9,7 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
 import stat
-import tempfile
 
 
 def private_directory(path):
@@ -66,7 +64,7 @@ def namespace_key(version, source_sha256):
 
 def file_evidence(path):
     info = path.lstat()
-    if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_nlink != 1
+    if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid()
             or info.st_mode & 0o022 or not info.st_size):
         raise ValueError("unsafe_kernel_cache_cubin:" + str(path))
     return {"sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
@@ -89,7 +87,7 @@ class KernelCache:
         self.directory = None
         self.uses = []
 
-    def bind(self, version, source, scratch, *, managed=False):
+    def bind(self, version, source, scratch):
         self.source = Path(source).resolve(strict=True)
         self.source_sha256 = source_identity(self.source)
         self.version = version
@@ -102,14 +100,7 @@ class KernelCache:
         link = cycles / "kernels"
         if link.exists() or link.is_symlink():
             raise ValueError("kernel_cache_scratch_link_exists")
-        self.managed = managed
-        if managed:
-            self._check_entries(self.kernels)
-            private_directory(link)
-            for item in self.kernels.iterdir():
-                shutil.copy2(item, link / item.name)
-        else:
-            link.symlink_to(self.kernels, target_is_directory=True)
+        link.symlink_to(self.kernels, target_is_directory=True)
         self.link = link
         self.check()
 
@@ -117,29 +108,19 @@ class KernelCache:
         private_directory(self.root)
         private_directory(self.directory)
         private_directory(self.kernels)
-        if not self.managed and self.link.resolve(strict=True) != self.kernels:
+        if self.link.resolve(strict=True) != self.kernels:
             raise ValueError("kernel_cache_link_changed")
         if source_identity(self.source) != self.source_sha256:
             raise ValueError("kernel_source_changed_during_session")
         # Validate existing entries before allowing Blender to read any of them.
-        self._check_entries(self.kernels)
-        if self.managed:
-            if self.link.resolve(strict=True) != self.link:
-                raise ValueError("kernel_cache_workspace_changed")
-            private_directory(self.link)
-            self._check_entries(self.link)
-
-    @staticmethod
-    def _check_entries(directory):
-        for path in directory.iterdir():
+        for path in self.kernels.iterdir():
             if not re.fullmatch(r"cycles_.*_(?:sm|compute)_\d+_[0-9a-fA-F]+\.(?:cubin|ptx)", path.name):
                 raise ValueError("unexpected_kernel_cache_entry:" + str(path))
             file_evidence(path)
 
     def snapshot(self):
         self.check()
-        directory = self.link if self.managed else self.kernels
-        return {p.name: file_evidence(p) for p in directory.glob("*.cubin")}
+        return {p.name: file_evidence(p) for p in self.kernels.glob("*.cubin")}
 
     def finish(self, mode, before, lines, success):
         self.check()
@@ -150,7 +131,7 @@ class KernelCache:
                     selected.append(name)
         cubins = []
         for name in selected:
-            path = (self.link if self.managed else self.kernels) / name
+            path = self.kernels / name
             if not path.is_file():
                 continue
             after = file_evidence(path)
@@ -161,20 +142,7 @@ class KernelCache:
             hit = unchanged and any("Using locally compiled kernel." in line for line in lines)
             compiled = any("Compiling CUDA" in line for line in lines)
             outcome = "hit" if hit else "miss" if compiled and not unchanged else "unverified"
-            published = self.kernels / name
-            if self.managed and success and outcome == "miss":
-                with tempfile.TemporaryDirectory(dir=self.directory) as staging:
-                    staged = Path(staging) / name
-                    shutil.copy2(path, staged)
-                    if file_evidence(staged) != after:
-                        raise ValueError("kernel_cache_copy_changed")
-                    try:
-                        os.link(staged, published)
-                    except FileExistsError:
-                        if file_evidence(published)["sha256"] != after["sha256"]:
-                            raise ValueError("kernel_cache_publication_conflict")
-            cubins.append({"path": str(published if not self.managed or (success and outcome in {"hit", "miss"}) else path),
-                           "arch": arch[1], **after,
+            cubins.append({"path": str(path), "arch": arch[1], **after,
                            "before": before.get(name), "outcome": outcome})
         outcome = ("hit" if cubins and all(c["outcome"] == "hit" for c in cubins) else
                    "miss" if cubins and any(c["outcome"] == "miss" for c in cubins) else "unverified")
