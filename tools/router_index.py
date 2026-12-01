@@ -19,10 +19,32 @@ Generated set (hashed node coverage would be circular for these):
   catalogue/routes.tsv   proven reachable by the check-mode byte compare
   router/index/**        derived builder output, proven by the check leg
   catalogue/router/**    derived builder output, proven by the check leg
-Only these paths are excluded; every other tracked path needs a node.
+Only these paths are excluded; every other tracked path needs a node. A path
+git records as a symlink is routed as a link: its node hashes the link target
+text, and only relative targets resolving inside the repository are accepted.
+
+A refusal is typed. The boundary prints the human line, then one
+ctx.router-refusal.v1 JSON line carrying reason, nullable retry_after,
+next_command and run_id (null while the manifest has not been read yet), and
+exits non-zero without a traceback. Every stdout line the boundary writes is
+flushed inside that guard: the interpreter retries a buffered flush at shutdown,
+where the failure would escape as exit 120 and its own stderr traceback instead
+of a refusal. The report never falls back to stdout when stderr is absent, and a
+stream whose sink cannot be allocated is detached rather than reopened, so the
+exit code is the refusal class's whether or not the two streams survive.
+next_command is the repair whenever a class has one — the build for
+a stale compiler artifact, the index-owner publisher for a stale published mount,
+the read-only check for an unwritable stdout. Every other class escalates through
+--explain, which names the owner-level repair instead of repeating the failed
+check.
+
+--identity answers the run identity alone: one read-only line carrying the same
+run_id a refusal reports, so a tool that publishes this universe can name the run
+it is repairing instead of re-deriving the identity under a second policy.
 
 Stdlib only. Importing this module performs no I/O and starts no process.
 """
+import errno
 import hashlib
 import importlib.util
 import json
@@ -31,13 +53,11 @@ import re
 import stat
 import subprocess
 import sys
-import tempfile
 from dataclasses import dataclass
-from functools import lru_cache
 from pathlib import Path
 import sys as _ownership_sys
 _ownership_sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from tools.ownership import root_owned_paths
+from tools.ownership import external_scratch, root_owned_paths
 from typing import Callable
 from urllib.parse import unquote
 
@@ -57,6 +77,10 @@ LLMS_REL = "llms.txt"
 MOUNT_PATH = "catalogue/router"
 MOUNT_DOCS_DIR = "catalogue/router/docs"
 INDEX_SHA_REL = "router/index/SHA256SUMS"
+# The size contract both sides read: the publisher refuses to build a set larger
+# than this and reads its staged copy back under it, and this check refuses a
+# published file larger than this instead of reading it whole.
+MAX_SHA_BYTES = 4 * 1024 * 1024
 GENERATED_EXACT = frozenset({NODES_REL, ROUTES_REL})
 GENERATED_PREFIXES = ("router/index/", "catalogue/router/")
 PROHIBITED_BASENAMES = frozenset({"operator.token", "launch.token", "auth.json", ".env"})
@@ -73,25 +97,171 @@ HTML_RE = re.compile(
     r"<(a|img)\b[^<>]*?(href|src)\s*=\s*(\"([^\"]*)\"|'([^']*)'|([^\s<>]+))",
     re.IGNORECASE,
 )
-CONTACT_ADDRESS = re.compile(
-    r"[A-Za-z0-9.!#$%&'*+=?^_`{|}~/-]+(?:@|%40)"
-    r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+", re.IGNORECASE,
-)
-# Keep the public privacy gate's personal-term policy in hash form.
-PERSONAL_TERM_SHA256 = frozenset({
-    "4993307a750a8e1b8dd0422ffbadb44374f495cd7dcc5872c3a54e1291388968",
-    "7ce0f9407761ba96dc7c2858345c2899fd20077dce2c5806dd2669edf78e42e5",
-    "1b870d82f148593497625396af86c2be2c4947524960ee781fdc8ed76f2b30eb",
-    "8b87b8115fafea33762256a1f3e8ceec87e3a29da7574aa55a6a4a949cf00bc4",
-})
-IDENTIFIER_PART = re.compile(r"[A-Za-z0-9]+")
-CAMEL_BOUNDARY = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
 
 Validator = Callable[[object, object], list]
+
+REFUSAL_SCHEMA = "ctx.router-refusal.v1"
+REASON_SCHEMA = "ctx.router-reason.v1"
+IDENTITY_SCHEMA = "ctx.router-identity.v1"
+BUILD_COMMAND = "python3 -B tools/router_index.py"
+CHECK_COMMAND = BUILD_COMMAND + " --check"
+EXPLAIN_COMMAND = "python3 -B tools/router_index.py --explain %s"
+PUBLISH_COMMAND = "python3 -B tools/rebuild_monorepo_indexes.py"
+
+# Ordered refusal classes. A marker is the fixed phrase one raise family in this
+# module emits, so a refusal never leaves the boundary without a typed reason and
+# a follow-up command that terminates. A class a command can repair declares that
+# command in REPAIR_COMMANDS; every other class escalates through --explain, which
+# names the owner-level repair and never repeats the failed check.
+REFUSALS = (
+    ("E_STALE_MOUNT",
+     ("Stale or incomplete router: published mount ",),
+     "The published mount or its SHA256 evidence disagrees with the compiled nodes.",
+     "The index owner runs " + PUBLISH_COMMAND + " to republish the mount and regenerate its checksums."),
+    ("E_BROKEN_DOC_LINK",
+     ("Stale or incomplete router: broken doc link",
+      "Router error: non-UTF-8 document"),
+     "A routed document links to a missing, escaping or ambiguous local destination.",
+     "Repair the link in the named document; routed documents may only link to tracked paths."),
+    ("E_MISSING_SOURCE",
+     ("Stale or incomplete router: missing source",),
+     "A tracked path exists in the manifest but not on disk.",
+     "Restore the file or stop tracking the path."),
+    ("E_STALE_INDEX",
+     ("Stale or incomplete router: compiler artifact ",),
+     "A committed compiler artifact is missing or differs from the recompiled bytes.",
+     "Run " + BUILD_COMMAND + " to rewrite catalogue/nodes.jsonl and catalogue/routes.tsv."),
+    ("E_SYMLINK_REFUSED",
+     ("Router error: symlink refused",),
+     "A tracked path is a link the acceptance policy does not allow.",
+     "Record the link with a relative target that resolves inside the repository, or stop tracking it."),
+    ("E_NOT_A_FILE",
+     ("Router error: not a regular file",),
+     "A manifest path is neither a regular file nor an accepted tracked link.",
+     "Restore the regular file or stop tracking the path."),
+    ("E_PROHIBITED_PATH",
+     ("Router error: prohibited path",),
+     "A manifest path names a prohibited basename, secret or key file.",
+     "Remove the path from the index; the compiler never publishes those bytes."),
+    ("E_MANIFEST",
+     ("Router error: non-canonical manifest path",
+      "Router error: git manifest",
+      "Router error: undeclared component path",
+      "Router error: non-UTF-8 manifest entry",
+      "Router error: duplicate manifest entry",
+      "Router error: unparsable git manifest entry",
+      "Router error: empty source universe"),
+     "The tracked manifest or the ownership boundary could not be read or is not canonical.",
+     "Repair the Git index or OWNERSHIP.json; the source universe is the manifest, never the disk."),
+    ("E_KIT_INPUT",
+     ("Router error: missing kit input",
+      "Router error: invalid kit input",
+      "Router error: kit builder"),
+     "A pinned kit input is missing, malformed or non-deterministic.",
+     "Restore the tracked kit input, or set TMPDIR to a writable directory outside "
+     "the repository if kit scratch could not be created."),
+    ("E_PROTOCOL",
+     ("Router error: unreadable catalogue/protocol.json",
+      "Router error: unreadable ",
+      "Router error: invalid protocol",
+      "Router error: protocol mount path",
+      "Router error: protocol must declare",
+      "Router error: corpus mismatch",
+      "Router error: dangling ",
+      "Router error: dangling path_rule",
+      "Router error: dangling params"),
+     "The published protocol or one of its declared paths disagrees with the tree.",
+     "Repair catalogue/protocol.json or restore the path it declares."),
+    ("E_NODE_CONTRACT",
+     ("Router error: node id collision",
+      "Router error: invalid node",
+      "Router error: bad node id",
+      "Router error: id width overflow",
+      "Router error: bad title length",
+      "Router error: purpose overflow",
+      "Router error: empty trigger",
+      "Router error: id map keys must equal",
+      "Router error: duplicate node id",
+      "Router error: validator contract violated",
+      "Router error: bad corpus"),
+     "A compiled node violates the width, identity or schema contract.",
+     "Repair the node identity derivation; ids are never clipped or renumbered."),
+    ("E_ROUTER_USAGE",
+     ("Router error: unknown option",
+      "Router error: unknown reason",
+      "Router error: --check cannot be combined with --explain",
+      "Router error: --identity cannot be combined with"),
+     "The command line contains an unknown option, an unknown reason or conflicting modes.",
+     "Run " + BUILD_COMMAND + " --check, or " + BUILD_COMMAND + " --explain E_ROUTER_USAGE."),
+    ("E_OUTPUT_UNWRITABLE",
+     ("Router error: unwritable stdout",),
+     "stdout refused the bytes the boundary wrote; the consumer closed the pipe or the sink is full.",
+     "Write the report to a writable sink; a dead pipe or a full filesystem is not a router defect."),
+    ("E_ROUTER_INTERNAL",
+     ("Router error: unexpected failure",),
+     "The compiler reached a state its own checks do not classify.",
+     "Fix the defect named in the detail; the refusal carries no traceback by design."),
+)
+# The follow-up each repairable class emits. E_STALE_INDEX is repaired by the
+# build that rewrites the pair; a published mount can only be settled by the
+# index owner's publisher, which also republishes the mount and its checksums;
+# an unwritable stdout is settled by re-running the read-only check.
+REPAIR_COMMANDS = {
+    "E_STALE_INDEX": BUILD_COMMAND,
+    "E_STALE_MOUNT": PUBLISH_COMMAND,
+    "E_OUTPUT_UNWRITABLE": CHECK_COMMAND,
+}
 
 
 class RouterError(ValueError):
     """Fail-closed router failure; message already carries its prefix."""
+
+
+def refusal_reason(message):
+    """Return the declared refusal class for a router failure message."""
+    text = str(message)
+    for reason, markers, _meaning, _repair in REFUSALS:
+        if text.startswith(markers):
+            return reason
+    return "E_ROUTER_INTERNAL"
+
+
+def next_command(reason):
+    """Return the declared follow-up: the repair, or the explanation that escalates."""
+    command = REPAIR_COMMANDS.get(reason)
+    return command if command is not None else EXPLAIN_COMMAND % reason
+
+
+def run_id(manifest):
+    """Stable identity of the routed universe; a generated rebuild does not change it."""
+    joined = "\n".join(manifest)
+    return hashlib.sha256(joined.encode("utf-8")).hexdigest()[:16]
+
+
+def refusal_payload(reason, detail, run):
+    """Machine-readable refusal body; retry_after is null because refusals are deterministic."""
+    return {
+        "schema": REFUSAL_SCHEMA,
+        "reason": reason,
+        "retry_after": None,
+        "next_command": next_command(reason),
+        "run_id": run,
+        "detail": _short(detail),
+    }
+
+
+def reason_document(reason):
+    """Return the declared meaning and owner-level repair for one refusal class."""
+    for name, _markers, meaning, repair in REFUSALS:
+        if name == reason:
+            return {
+                "schema": REASON_SCHEMA,
+                "reason": name,
+                "meaning": meaning,
+                "repair": repair,
+                "next_command": next_command(name),
+            }
+    raise RouterError("Router error: unknown reason %r" % str(reason)[:40])
 
 
 @dataclass(frozen=True)
@@ -102,7 +272,7 @@ class Material:
 
 
 def _short(exc):
-    return str(exc)[:160]
+    return "".join(char if char.isprintable() else " " for char in str(exc)[:160])
 
 
 def _check_canonical(rel):
@@ -117,22 +287,25 @@ def _check_canonical(rel):
         raise RouterError("Router error: non-canonical manifest path %r" % rel[:160])
 
 
-def tracked_paths(root):
-    """Return the sorted git tracked manifest for root (UTF-8, canonical)."""
+def _git_manifest(root, *extra):
+    """Return raw NUL-separated git ls-files output for root."""
     try:
         proc = subprocess.run(
-            ["git", "-C", str(root), "ls-files", "-z", "--cached"],
-            capture_output=True, timeout=GIT_TIMEOUT_S, check=False)
+            ["git", "-C", str(root), "ls-files", "-z", "--cached", *extra],
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=GIT_TIMEOUT_S, check=False)
     except subprocess.TimeoutExpired as exc:
         raise RouterError("Router error: git manifest timed out") from exc
     except OSError as exc:
-        raise RouterError("Router error: git manifest failed: %s" % _short(exc)) from exc
+        raise RouterError("Router error: git manifest could not start") from exc
     if proc.returncode != 0:
-        detail = proc.stderr.decode("utf-8", "replace")[:200]
-        raise RouterError(
-            "Router error: git manifest failed rc=%d: %s" % (proc.returncode, detail))
+        raise RouterError("Router error: git manifest failed rc=%d" % proc.returncode)
+    return proc.stdout
+
+
+def tracked_paths(root):
+    """Return the sorted git tracked manifest for root (UTF-8, canonical)."""
     paths = []
-    for chunk in proc.stdout.split(b"\0"):
+    for chunk in _git_manifest(root).split(b"\0"):
         if not chunk:
             continue
         try:
@@ -153,64 +326,99 @@ def tracked_paths(root):
     return tuple(paths)
 
 
-def _tracked_symlink_mode(root, rel):
-    """Git mode for rel if it is tracked as a symlink, else None. Best-effort."""
+def tracked_symlinks(root):
+    """Return the manifest paths git records as symlinks (index mode 120000).
+
+    The recorded index mode is the only authority for a tracked link. A tree
+    entry git records as a regular file stays refused, because following it
+    would publish bytes the manifest never declared.
+    """
+    links = set()
+    for chunk in _git_manifest(root, "-s").split(b"\0"):
+        if not chunk:
+            continue
+        meta, sep, raw = chunk.partition(b"\t")
+        if not sep:
+            raise RouterError("Router error: unparsable git manifest entry")
+        if meta.split(b" ", 1)[0] != b"120000":
+            continue
+        try:
+            links.add(raw.decode("utf-8"))
+        except UnicodeDecodeError as exc:
+            raise RouterError("Router error: non-UTF-8 manifest entry") from exc
+    return frozenset(links)
+
+
+class _LinkSet:
+    """Resolve the manifest symlink set on first use, then reuse it.
+
+    A tree without symlinks never pays for the second git read, so the
+    manifest read stays the router's only git interaction in that case.
+    """
+
+    def __init__(self, root):
+        self._root = root
+        self._paths = None
+
+    def __contains__(self, rel):
+        if self._paths is None:
+            self._paths = tracked_symlinks(self._root)
+        return rel in self._paths
+
+
+def _link_text(root, rel, node):
+    """Return a tracked relative symlink's target text after containment.
+
+    Recording the link itself keeps the reader inside the tree: git stores a
+    symlink's blob as its target path, so these are the tracked bytes and the
+    target itself is never opened. The target is captured once and refused
+    before anything is resolved; containment is then decided from those same
+    captured bytes, resolved from the link's parent. A link repointed between
+    the read and the check therefore cannot publish target text whose
+    containment was never verified.
+    """
     try:
-        proc = subprocess.run(
-            ["git", "-C", str(root), "ls-files", "-s", "--", rel],
-            capture_output=True, timeout=GIT_TIMEOUT_S, check=False)
-    except (OSError, subprocess.TimeoutExpired):
-        return None
-    if proc.returncode != 0:
-        return None
-    out = proc.stdout.decode("utf-8", "replace").strip()
-    if not out:
-        return None
-    # "120000 <sha> 0\t<path>"
-    mode = out.split()[0]
-    return mode
+        target = os.readlink(node)
+    except OSError as exc:
+        raise RouterError("Router error: symlink refused %s" % rel) from exc
+    if not target or os.path.isabs(target) or "\\" in target:
+        raise RouterError("Router error: symlink refused %s" % rel)
+    try:
+        root_real = Path(root).resolve(strict=True)
+        resolved = node.parent.joinpath(target).resolve(strict=True)
+    except (OSError, RuntimeError) as exc:
+        raise RouterError("Router error: symlink refused %s" % rel) from exc
+    if not resolved.is_relative_to(root_real):
+        raise RouterError("Router error: symlink refused %s" % rel)
+    return os.fsencode(target)
 
 
-def _safe_read(root, rel):
-    """Read a manifest path after inspecting it and every ancestor."""
+def _safe_read(root, rel, *, links=frozenset()):
+    """Read a manifest path after inspecting it and every ancestor.
+
+    A leaf link is accepted only when the manifest records it as a symlink,
+    its target is relative and that target resolves inside the repository; it
+    is then recorded as its link text and never followed. Symlinked ancestors,
+    absolute targets, escaping targets and links git did not record are all
+    refused.
+    """
     _check_canonical(rel)
     base = rel.rsplit("/", 1)[-1]
     if base in PROHIBITED_BASENAMES or base.endswith(".key"):
         raise RouterError("Router error: prohibited path %s" % rel)
+    parts = rel.split("/")
     node = root
     fstat = None
-    parts = rel.split("/")
-    for index, part in enumerate(parts):
+    for depth, part in enumerate(parts):
         node = node / part
         try:
             fstat = os.lstat(node)
         except OSError as exc:
             raise RouterError("Stale or incomplete router: missing source %s" % rel) from exc
         if stat.S_ISLNK(fstat.st_mode):
-            # Allow only a tracked in-repo relative symlink (e.g.
-            # tools/vis-skill/vision -> vis). Absolute or escaping
-            # links stay refused; untracked or non-git symlinks stay
-            # refused so the default remains fail-closed.
-            mode = _tracked_symlink_mode(root, rel)
-            if mode != "120000":
-                raise RouterError("Router error: symlink refused %s" % rel)
-            try:
-                target = os.readlink(node)
-            except OSError as exc:
-                raise RouterError("Router error: symlink refused %s" % rel) from exc
-            if os.path.isabs(target) or Path(target).is_absolute():
-                raise RouterError("Router error: symlink refused %s" % rel)
-            try:
-                resolved_parent = node.parent.resolve()
-                candidate = (resolved_parent / target).resolve()
-                abs_root = Path(root).resolve()
-                candidate.relative_to(abs_root)
-            except (OSError, ValueError) as exc:
-                raise RouterError("Router error: symlink refused %s" % rel) from exc
-            try:
-                fstat = os.stat(node)
-            except OSError as exc:
-                raise RouterError("Stale or incomplete router: missing source %s" % rel) from exc
+            if depth == len(parts) - 1 and rel in links:
+                return _link_text(root, rel, node)
+            raise RouterError("Router error: symlink refused %s" % rel)
     if fstat is None or not stat.S_ISREG(fstat.st_mode):
         raise RouterError("Router error: not a regular file %s" % rel)
     try:
@@ -224,7 +432,7 @@ def _is_generated(rel):
 
 
 def _sanitize_id_part(part):
-    return re.sub(r"[^A-Za-z0-9._:-]", "-", _public_search_text(part)) or "-"
+    return re.sub(r"[^A-Za-z0-9._:-]", "-", part) or "-"
 
 
 def _ascii_alpha(char):
@@ -360,22 +568,6 @@ def _ident_tokens(text):
         if len(low) >= 2 and low not in _STOPWORDS and low not in out:
             out.append(low)
     return out
-
-
-@lru_cache(maxsize=4096)
-def _is_personal_term(token):
-    return any(
-        hashlib.sha256(part.lower().encode("ascii")).hexdigest() in PERSONAL_TERM_SHA256
-        for part in (token, *CAMEL_BOUNDARY.split(token))
-    )
-
-
-def _public_search_text(text):
-    """Discard contact addresses and personal identifiers before tokenization."""
-    text = CONTACT_ADDRESS.sub(" ", text)
-    return IDENTIFIER_PART.sub(
-        lambda match: " " if _is_personal_term(match[0]) else match[0], text
-    )
 
 
 def _is_test_token(tok):
@@ -601,17 +793,12 @@ def _extract_symbols_and_docs(rel, suffix, raw):
                         doc_lines.append(val)
         except ValueError:
             pass
-    doc_tokens = _ident_tokens(_public_search_text(" ".join(doc_lines)))
-    return [sym for sym in syms if _public_search_text(sym) == sym], doc_tokens
+    doc_tokens = _ident_tokens(" ".join(doc_lines))
+    return syms, doc_tokens
 
 
 def _build_search(rel, name, stem, trigger, suffix, raw):
     is_test = _is_test_path(rel)
-    rel = _public_search_text(rel)
-    name = _public_search_text(name)
-    stem = _public_search_text(stem)
-    trigger = _public_search_text(trigger).strip() or "file"
-    suffix = _public_search_text(suffix).strip()
     parts = [p for p in rel.split("/") if p]
     dir_parts = parts[:-1]
     if is_test:
@@ -802,8 +989,10 @@ def _build_search(rel, name, stem, trigger, suffix, raw):
     return search
 
 
-def compile_material(root, paths, *, corpus, ids, schema, validate):
+def compile_material(root, paths, *, corpus, ids, schema, validate, links=None):
     """Compile validated canonical nodes plus the in-memory lookup."""
+    if links is None:
+        links = _LinkSet(root)
     if CORPUS_PATTERN.fullmatch(corpus) is None:
         raise RouterError("Router error: bad corpus %r" % corpus[:64])
     if set(ids) != set(paths):
@@ -823,17 +1012,16 @@ def compile_material(root, paths, *, corpus, ids, schema, validate):
         width = len(corpus.encode("utf-8")) + 1 + len(ident.encode("utf-8"))
         if width > MAX_COMPOSITE:
             raise RouterError("Router error: id width overflow for %s" % rel)
-        raw = _safe_read(root, rel)
+        raw = _safe_read(root, rel, links=links)
         digest = hashlib.sha256(raw).hexdigest()
         name = rel.rsplit("/", 1)[-1]
         if not 1 <= len(name) <= 240:
             raise RouterError("Router error: bad title length for %s" % rel)
-        title = _public_search_text(name).strip() or "Repository file"
-        purpose = "Routed repository file %s" % _public_search_text(rel).strip()
+        purpose = "Routed repository file %s" % rel
         if len(purpose) > 600:
             raise RouterError("Router error: purpose overflow for %s" % rel)
         stem = name.rsplit(".", 1)[0] if "." in name else name
-        trigger = stem or name
+        trigger = (stem or name)[:64]
         if not trigger:
             raise RouterError("Router error: empty trigger for %s" % rel)
         suffix = name.rsplit(".", 1)[1] if "." in name else ""
@@ -843,7 +1031,7 @@ def compile_material(root, paths, *, corpus, ids, schema, validate):
             "id": ident,
             "corpus": corpus,
             "kind": "asset",
-            "title": title,
+            "title": name,
             "purpose": purpose,
             "anchors": [{"a": "file", "role": "section"}],
             "search": search,
@@ -1015,24 +1203,13 @@ def _check_dest(root, rel, lineno, dest):
         "Stale or incomplete router: broken doc link %s: missing %r" % (where, dest[:96]))
 
 
-# Immutable hackathon records (agent briefs and proof logs). Their relative links
-# point at the layout of the original hackathon repository, before it moved under
-# hackathon/; they are evidence and are not edited, so their links are not checked.
-HISTORICAL_LINK_EXEMPT_PREFIXES = (
-    "hackathon/swarm/briefs/", "hackathon/swarm/proof/",
-    "hackathon/product/briefs/", "hackathon/product/proof/",
-)
-
-
-def check_doc_links(root, paths):
+def check_doc_links(root, paths, links=frozenset()):
     """Refuse when a routed document links to a missing local path."""
     for rel in sorted(paths, key=lambda item: item.encode("utf-8")):
         if not rel.lower().endswith(MD_SUFFIXES):
             continue
-        if rel.startswith(HISTORICAL_LINK_EXEMPT_PREFIXES):
-            continue
         try:
-            text = _safe_read(root, rel).decode("utf-8")
+            text = _safe_read(root, rel, links=links).decode("utf-8")
         except UnicodeDecodeError as exc:
             raise RouterError("Router error: non-UTF-8 document %s" % rel) from exc
         stripped = _strip_md_code(text)
@@ -1062,15 +1239,21 @@ def check_doc_links(root, paths):
                 _check_dest(root, rel, lineno, dest)
 
 
+def _index_error(detail):
+    return RouterError("Stale or incomplete router: compiler artifact " + detail)
+
+
 def check_nodes(path, expected):
     """Byte-compare the committed artifact; never writes."""
-    display = path.as_posix()
     try:
         actual = path.read_bytes()
+    except FileNotFoundError as exc:
+        raise _index_error(path.name) from exc
     except OSError as exc:
-        raise RouterError("Stale or incomplete router: %s" % display) from exc
+        raise RouterError("Router error: unexpected failure reading compiler artifact %s (%s)"
+                          % (path.name, type(exc).__name__)) from exc
     if actual != expected:
-        raise RouterError("Stale or incomplete router: %s" % display)
+        raise _index_error(path.name)
 
 
 def _coverage_diagnostic(path, material):
@@ -1130,7 +1313,12 @@ def verify_kit(root, material, *, corpus, timeout_s):
     _read_kit_file(builder, KIT_BUILDER.as_posix())
     _read_kit_file(root / KIT_SCHEMA, KIT_SCHEMA.as_posix())
     _read_kit_file(thesaurus, KIT_THESAURUS.as_posix())
-    with tempfile.TemporaryDirectory(prefix="mv-router-kit-") as tmp:
+    try:
+        scratch = external_scratch(root, prefix="mv-router-kit-")
+    except (OSError, ValueError, RuntimeError) as exc:
+        raise RouterError("Router error: kit builder scratch requires TMPDIR to point "
+                          "to a writable directory outside the repository") from exc
+    with scratch as tmp:
         nodes = Path(tmp) / "nodes.jsonl"
         out = Path(tmp) / "index"
         nodes.write_bytes(material.nodes_jsonl)
@@ -1139,16 +1327,13 @@ def verify_kit(root, material, *, corpus, timeout_s):
         for argv in (base, base + ["--check"]):
             try:
                 subprocess.run(argv, check=True, timeout=timeout_s,
-                               stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             except subprocess.TimeoutExpired as exc:
                 raise RouterError("Router error: kit builder timeout") from exc
             except subprocess.CalledProcessError as exc:
-                detail = (exc.stderr or b"").decode("utf-8", "replace")[-200:]
-                raise RouterError(
-                    "Router error: kit builder failed rc=%d: %s" % (exc.returncode, detail)
-                ) from exc
+                raise RouterError("Router error: kit builder failed rc=%d" % exc.returncode) from exc
             except OSError as exc:
-                raise RouterError("Router error: kit builder failed: %s" % _short(exc)) from exc
+                raise RouterError("Router error: kit builder could not start") from exc
 
 
 def _check_regular_target(root, rel, label, raw_value):
@@ -1256,52 +1441,86 @@ def _read_routes_lookup(root, material):
     if routes_path.is_file() and not routes_path.is_symlink():
         try:
             raw = routes_path.read_bytes().decode("utf-8")
-        except (OSError, ValueError) as exc:
-            raise RouterError("Stale or incomplete router: unreadable %s" % ROUTES_REL) from exc
+        except OSError as exc:
+            raise RouterError("Router error: unexpected failure reading compiler artifact %s (%s)"
+                              % (ROUTES_REL, type(exc).__name__)) from exc
+        except UnicodeDecodeError as exc:
+            raise _index_error("unparsable %s" % ROUTES_REL) from exc
     else:
         raw = material.routes_tsv.decode("utf-8")
     lines = [line for line in raw.split("\n") if line]
     if not lines or lines[0] != "id\tpath":
-        raise RouterError("Stale or incomplete router: unparsable %s header" % ROUTES_REL)
+        raise _index_error("unparsable %s header" % ROUTES_REL)
     lookup = {}
     valid_paths = set(material.source_paths)
     for lineno, line in enumerate(lines[1:], 2):
         parts = line.split("\t")
         if len(parts) != 2 or not parts[0] or not parts[1]:
-            raise RouterError("Stale or incomplete router: unparsable %s line %d"
-                              % (ROUTES_REL, lineno))
+            raise _index_error("unparsable %s line %d" % (ROUTES_REL, lineno))
         ident, rel = parts
-        _check_canonical(rel)
+        try:
+            _check_canonical(rel)
+        except RouterError as exc:
+            raise _index_error("non-canonical %s line %d" % (ROUTES_REL, lineno)) from exc
         if ident in lookup:
-            raise RouterError("Stale or incomplete router: duplicate id in %s" % ROUTES_REL)
+            raise _index_error("duplicate id in %s" % ROUTES_REL)
         if rel not in valid_paths:
-            raise RouterError("Stale or incomplete router: unknown path in %s: %s"
-                              % (ROUTES_REL, rel))
+            raise _index_error("unknown path in %s line %d" % (ROUTES_REL, lineno))
         lookup[ident] = rel
     return lookup
+
+
+def _mount_error(detail):
+    return RouterError("Stale or incomplete router: published mount " + detail)
 
 
 def _read_id_set(path, display):
     try:
         raw = path.read_bytes().decode("utf-8")
     except (OSError, ValueError) as exc:
-        raise RouterError("Stale or incomplete router: unreadable %s" % display) from exc
+        raise _mount_error("unreadable %s" % display) from exc
     ids = set()
     for lineno, line in enumerate(raw.split("\n"), 1):
         if not line.strip():
             continue
         try:
             row = json.loads(line)
-        except ValueError as exc:
-            raise RouterError("Stale or incomplete router: unparsable %s line %d"
-                              % (display, lineno)) from exc
+        except (ValueError, RecursionError) as exc:
+            raise _mount_error("unparsable %s line %d" % (display, lineno)) from exc
         if not isinstance(row, dict) or not isinstance(row.get("id"), str):
-            raise RouterError("Stale or incomplete router: unparsable %s line %d"
-                              % (display, lineno))
+            raise _mount_error("unparsable %s line %d" % (display, lineno))
         if row["id"] in ids:
-            raise RouterError("Stale or incomplete router: duplicate id in %s" % display)
+            raise _mount_error("duplicate id in %s" % display)
         ids.add(row["id"])
     return ids
+
+
+def _read_bounded(path, limit):
+    """Return at most `limit` bytes of one regular file, or raise OSError.
+
+    The descriptor is checked after it is opened, so the bytes returned are the
+    bytes that were verified: a link at the name is refused instead of followed,
+    and a file that keeps growing cannot be read past the cap the caller
+    declared. errno.EFBIG is the bound, which is a different answer from a file
+    that cannot be read at all.
+    """
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    handle = os.open(str(path), flags)
+    try:
+        if not stat.S_ISREG(os.fstat(handle).st_mode):
+            raise OSError(errno.EINVAL, "not a regular file", str(path))
+        chunks, total = [], 0
+        while total <= limit:
+            chunk = os.read(handle, min(65536, limit + 1 - total))
+            if not chunk:
+                break
+            chunks.append(chunk)
+            total += len(chunk)
+        if total > limit:
+            raise OSError(errno.EFBIG, "over the %d-byte bound" % limit, str(path))
+        return b"".join(chunks)
+    finally:
+        os.close(handle)
 
 
 def check_mount_freshness(root, material):
@@ -1312,19 +1531,29 @@ def check_mount_freshness(root, material):
     """
     docs_dir = root / MOUNT_DOCS_DIR
     sha_path = root / INDEX_SHA_REL
-    if not any((root / rel).exists() for rel in (PROTOCOL_REL, MOUNT_PATH, INDEX_SHA_REL)):
-        return
     try:
+        if not any((root / rel).exists() for rel in (PROTOCOL_REL, MOUNT_PATH, INDEX_SHA_REL)):
+            return
         shards = sorted(path for path in docs_dir.iterdir()
                         if path.is_file() and path.suffix == ".jsonl")
+        have_sums = sha_path.is_file()
     except OSError as exc:
-        raise RouterError("Stale or incomplete router: missing mount docs") from exc
-    if not shards or not sha_path.is_file():
-        raise RouterError("Stale or incomplete router: missing mount or SHA256SUMS")
+        raise _mount_error("missing or inaccessible mount docs or SHA256SUMS") from exc
+    if not shards or not have_sums:
+        raise _mount_error("missing mount or SHA256SUMS")
+    # One read under the declared bound, through the descriptor whose size was
+    # checked: a separate stat and read would let a replacement or a growing file
+    # put bytes of any size into memory after the check that refused them.
     try:
-        sha_text = sha_path.read_bytes().decode("utf-8")
-    except (OSError, ValueError) as exc:
-        raise RouterError("Stale or incomplete router: unreadable %s" % INDEX_SHA_REL) from exc
+        data = _read_bounded(sha_path, MAX_SHA_BYTES)
+    except OSError as exc:
+        if exc.errno == errno.EFBIG:
+            raise _mount_error("missing mount or SHA256SUMS") from exc
+        raise _mount_error("unreadable %s" % INDEX_SHA_REL) from exc
+    try:
+        sha_text = data.decode("utf-8")
+    except ValueError as exc:
+        raise _mount_error("unreadable %s" % INDEX_SHA_REL) from exc
     covered = set()
     for lineno, line in enumerate(sha_text.split("\n"), 1):
         if not line.strip():
@@ -1332,22 +1561,27 @@ def check_mount_freshness(root, material):
         digest, sep, rel = line.partition("  ")
         if (not sep or len(digest) != 64
                 or any(char not in "0123456789abcdef" for char in digest)):
-            raise RouterError("Stale or incomplete router: unparsable %s line %d"
-                              % (INDEX_SHA_REL, lineno))
-        _check_canonical(rel)
+            raise _mount_error("unparsable %s line %d" % (INDEX_SHA_REL, lineno))
+        try:
+            _check_canonical(rel)
+        except RouterError as exc:
+            raise _mount_error("non-canonical %s line %d" % (INDEX_SHA_REL, lineno)) from exc
         if rel in covered:
-            raise RouterError("Stale or incomplete router: duplicate SHA256SUMS entry")
+            raise _mount_error("duplicate SHA256SUMS entry")
         covered.add(rel)
         try:
             actual = hashlib.sha256((root / rel).read_bytes()).hexdigest()
         except OSError as exc:
-            raise RouterError("Stale or incomplete router: SHA256SUMS mismatch for %s" % rel) from exc
+            raise _mount_error("SHA256SUMS mismatch for %s" % rel) from exc
         if actual != digest:
-            raise RouterError("Stale or incomplete router: SHA256SUMS mismatch for %s" % rel)
-    required = {NODES_REL} | {p.relative_to(root).as_posix()
-                                 for p in (root / MOUNT_PATH).rglob("*") if p.is_file()}
+            raise _mount_error("SHA256SUMS mismatch for %s" % rel)
+    try:
+        required = {NODES_REL} | {p.relative_to(root).as_posix()
+                                  for p in (root / MOUNT_PATH).rglob("*") if p.is_file()}
+    except OSError as exc:
+        raise _mount_error("inaccessible mount files") from exc
     if not required <= covered:
-        raise RouterError("Stale or incomplete router: incomplete SHA256SUMS")
+        raise _mount_error("incomplete SHA256SUMS")
     want = set()
     for line in material.nodes_jsonl.decode("utf-8").split("\n"):
         if line.strip():
@@ -1356,29 +1590,119 @@ def check_mount_freshness(root, material):
     for shard in shards:
         ids = _read_id_set(shard, "%s/%s" % (MOUNT_DOCS_DIR, shard.name))
         if got & ids:
-            raise RouterError("Stale or incomplete router: duplicate mount ids")
+            raise _mount_error("duplicate mount ids")
         got |= ids
     if got != want:
-        raise RouterError("Stale or incomplete router: mount ids != nodes ids "
-                          "(%d mount vs %d nodes)" % (len(got), len(want)))
+        raise _mount_error("mount ids != nodes ids (%d mount vs %d nodes)" % (len(got), len(want)))
     lookup = _read_routes_lookup(root, material)
     unresolved = sorted(got - set(lookup))
     if unresolved:
-        raise RouterError("Stale or incomplete router: mount id unresolved in %s: %s"
-                          % (ROUTES_REL, unresolved[0]))
+        raise _mount_error("mount id unresolved in %s: %s" % (ROUTES_REL, unresolved[0]))
+
+
+def _write_stdout(text):
+    """Write the one stdout line the boundary owns, still inside the guard.
+
+    A buffered print leaves its write to interpreter shutdown, where a closed
+    pipe or a full filesystem escapes as exit 120 plus the interpreter's own
+    stderr traceback and no refusal line at all. Flushing here turns that into
+    a typed refusal; the caller then drops the stream so nothing retries it.
+    A process that started without a stdout descriptor has no stream to flush,
+    and an absent stream is the same defect as a closed one.
+    """
+    stream = sys.stdout
+    try:
+        if stream is None:
+            raise ValueError("stdout is absent")
+        print(text, file=stream)
+        stream.flush()
+    except (OSError, ValueError) as exc:
+        raise RouterError("Router error: unwritable stdout") from exc
+
+
+def _detach_stream(name):
+    """Replace one boundary stream with a sink, or drop it when none can be allocated.
+
+    The bytes already buffered on a closed pipe are retried by the interpreter's
+    shutdown flush, where the failure escapes as exit 120 plus its own traceback
+    instead of the refusal's code. Detaching the stream removes that retry. A
+    None stream is what is left when the descriptor table is exhausted too; the
+    interpreter skips a None stream at shutdown, so the exit code still stands.
+    """
+    try:
+        setattr(sys, name, open(os.devnull, "w"))
+    except OSError:
+        setattr(sys, name, None)
+
+
+def _emit_refusal(exc, run):
+    """Write the human line and one typed refusal line; never a traceback.
+
+    The report goes to stderr alone: print(file=None) writes to stdout, so a
+    process that started without a stderr descriptor must not be handed one by
+    falling back to the default stream. Neither a missing nor a closed stream can
+    change the exit code, which belongs to the refusal class.
+    """
+    reason = refusal_reason(exc)
+    payload = refusal_payload(reason, exc, run)
+    report = (payload["detail"],
+              json.dumps(payload, sort_keys=True, separators=(",", ":")))
+    stream = sys.stderr
+    if stream is None:
+        _detach_stream("stderr")
+    else:
+        try:
+            for line in report:
+                print(line, file=stream)
+            stream.flush()
+        except (OSError, ValueError):
+            # The report channel is gone with the consumer. Nothing is left to
+            # say, but the exit code still has to be the class's.
+            _detach_stream("stderr")
+    if reason == "E_OUTPUT_UNWRITABLE":
+        _detach_stream("stdout")
+    return 2 if reason == "E_ROUTER_USAGE" else 1
 
 
 def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
     check = False
-    for arg in args:
-        if arg == "--check":
-            check = True
-        else:
-            print("Router error: unknown option %r" % arg[:64], file=sys.stderr)
-            return 2
-    root = Path(__file__).resolve().parent.parent
+    explain = None
+    identity = False
+    state = {"run_id": None}
     try:
+        while args:
+            arg = args.pop(0)
+            if arg == "--check":
+                check = True
+            elif arg == "--explain" and args:
+                explain = args.pop(0)
+            elif arg == "--identity":
+                identity = True
+            else:
+                raise RouterError("Router error: unknown option %r" % arg[:64])
+        if identity:
+            if check or explain is not None:
+                raise RouterError("Router error: --identity cannot be combined with "
+                                  + ("--check" if check else "--explain"))
+            root = Path(__file__).resolve().parent.parent
+            manifest = tracked_paths(root)
+            # The identity is recorded before the answer is written: a sink that
+            # refuses those bytes must still name the run whose answer it lost,
+            # and the manifest was already read to compute it.
+            state["run_id"] = run_id(manifest)
+            _write_stdout(json.dumps({"schema": IDENTITY_SCHEMA,
+                                      "run_id": state["run_id"],
+                                      "files": len(manifest)},
+                                     sort_keys=True, separators=(",", ":")))
+            return 0
+        if explain is not None:
+            if check:
+                raise RouterError("Router error: --check cannot be combined with --explain")
+            _write_stdout(json.dumps(reason_document(explain), sort_keys=True,
+                                     separators=(",", ":")))
+            return 0
+        root = Path(__file__).resolve().parent.parent
         _check_corpus_agreement(root)
         try:
             schema = json.loads(_read_kit_file(root / KIT_SCHEMA, KIT_SCHEMA.as_posix()))
@@ -1387,12 +1711,14 @@ def main(argv=None):
                 "Router error: invalid kit input %s" % KIT_SCHEMA.as_posix()) from exc
         validate = _load_validator(root / KIT_VALIDATOR)
         manifest = tracked_paths(root)
+        state["run_id"] = run_id(manifest)
         sources = tuple(path for path in manifest if not _is_generated(path))
         if not sources:
             raise RouterError("Router error: empty source universe")
         ids = _derive_ids(sources, CORPUS)
+        links = _LinkSet(root)
         material = compile_material(root, sources, corpus=CORPUS, ids=ids,
-                                    schema=schema, validate=validate)
+                                    schema=schema, validate=validate, links=links)
         nodes_path = root / NODES_REL
         routes_path = root / ROUTES_REL
         verify_kit(root, material, corpus=CORPUS, timeout_s=KIT_TIMEOUT_S)
@@ -1405,21 +1731,25 @@ def main(argv=None):
             try:
                 check_nodes(nodes_path, material.nodes_jsonl)
             except RouterError as exc:
+                if refusal_reason(exc) != "E_STALE_INDEX":
+                    raise
                 raise RouterError(
                     str(exc) + _coverage_diagnostic(nodes_path, material)) from exc
             if not untracked_mirror_routes:
                 check_nodes(routes_path, material.routes_tsv)
             check_mount_freshness(root, material)
-            check_doc_links(root, sources)
+            check_doc_links(root, sources, links)
         else:
             nodes_path.parent.mkdir(parents=True, exist_ok=True)
             nodes_path.write_bytes(material.nodes_jsonl)
             routes_path.write_bytes(material.routes_tsv)
-        print("METAVIEWER_ROUTER_COVERAGE 100%% %d files" % len(material.source_paths))
+        _write_stdout("METAVIEWER_ROUTER_COVERAGE 100%% %d files" % len(material.source_paths))
         return 0
     except RouterError as exc:
-        print(str(exc), file=sys.stderr)
-        return 1
+        return _emit_refusal(exc, state["run_id"])
+    except Exception as exc:  # noqa: BLE001 - the boundary never prints a traceback
+        return _emit_refusal(
+            RouterError("Router error: unexpected failure %s" % type(exc).__name__), state["run_id"])
 
 
 if __name__ == "__main__":

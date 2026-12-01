@@ -1,6 +1,18 @@
 """One declared source boundary for root scanners; component suites are mandatory."""
 import json
+import os
 from pathlib import Path, PurePosixPath
+import tempfile
+
+
+def external_scratch(root, *, prefix):
+    """Create temporary scratch under a resolved parent outside the repository."""
+    configured = next((os.environ[key] for key in ('TMPDIR', 'TEMP', 'TMP')
+                       if os.environ.get(key)), None)
+    parent = Path(configured or tempfile.gettempdir()).resolve(strict=True)
+    if parent.is_relative_to(Path(root).resolve()):
+        raise ValueError('scratch parent is inside the repository')
+    return tempfile.TemporaryDirectory(prefix=prefix, dir=parent)
 
 
 def root_owned_paths(root, names):
