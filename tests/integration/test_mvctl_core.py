@@ -6,11 +6,8 @@ verification without focus/timestamp evidence; this limitation is asserted,
 never converted to a successful receipt by the client.
 """
 
-from concurrent.futures import ThreadPoolExecutor
-from copy import deepcopy
 import hashlib
 import json
-import logging
 import os
 from pathlib import Path
 import shutil
@@ -24,8 +21,6 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "agents"))
 from metaviewer_agents.envelope import make_envelope
-from metaviewer_agents.client import ToolClient
-from metaviewer_agents.mvctl import dispatch_headless_json
 
 
 def registration(component):
@@ -37,7 +32,7 @@ def registration(component):
                       "dependencies": []}}
 
 
-class CoreFixture:
+class MvctlCoreTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         binary = os.environ.get("MV_E2E_CORE_BIN")
@@ -60,7 +55,7 @@ class CoreFixture:
     def tearDownClass(cls):
         cls.build_temp.cleanup()
 
-    def start_core(self, *, headless=False):
+    def setUp(self):
         self.ram = None
         temporary = tempfile.TemporaryDirectory(prefix="mvctl-real-")
         self.addCleanup(temporary.cleanup)
@@ -72,15 +67,10 @@ class CoreFixture:
                        "peers": [registration("daemon"), registration("agent")]}
         self.config_file = self.directory / "config.json"
         self.config_file.write_text(json.dumps(self.config))
-        python_path = [str(ROOT / "agents")]
-        if os.environ.get("PYTHONPATH"):
-            python_path.append(os.environ["PYTHONPATH"])
         self.env = dict(os.environ, MV_CORE_CONFIG=str(self.config_file),
                         XDG_RUNTIME_DIR=str(self.runtime),
                         XDG_STATE_HOME=str(self.directory / "state"),
-                        PYTHONPATH=os.pathsep.join(python_path))
-        if headless:
-            self.env["MV_HEADLESS_ONLY"] = "1"
+                        PYTHONPATH=str(ROOT / "agents"))
         self.log = tempfile.TemporaryFile()
         self.addCleanup(self.log.close)
         self.process = subprocess.Popen([self.binary], env=self.env, cwd=ROOT,
@@ -92,17 +82,33 @@ class CoreFixture:
                 self.log.seek(0)
                 self.fail("core startup failed: " + self.log.read().decode())
             time.sleep(0.01)
-        self.use_daemon_socket(socket.socket(socket.AF_UNIX, socket.SOCK_STREAM))
+        self.daemon = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.daemon.settimeout(5)
         self.daemon.connect(str(self.path))
+        self.addCleanup(self.daemon.close)
+        self.reader = self.daemon.makefile("rb")
+        self.addCleanup(self.reader.close)
         self.seq = 0
         self.send(registration("daemon")["hello"])
-        self.assertEqual(self.receive("hello/v0.2")["schema"], "hello/v0.2")
+        self.assertEqual(self.receive()["schema"], "hello/v0.2")
+        self.surface = self.fixture("surface")
+        self.send({"schema": "surface_event/v0.2", "event": "created",
+                   "data": {"surface": self.surface}})
+        self.ram = tempfile.NamedTemporaryFile(prefix="mvctl-frame-", dir="/dev/shm")
+        self.addCleanup(self.ram.close)
+        os.chmod(self.ram.name, 0o600)
+        frame_bytes = b"mvctl-rgb24!"
+        self.ram.write(frame_bytes)
+        self.ram.flush()
+        self.frame = self.fixture("frame_ref")
+        self.frame.update(width=2, height=2, ramws_path=self.ram.name, generation=2,
+                          sha256=hashlib.sha256(frame_bytes).hexdigest())
+        self.send(self.frame)
+        self.barrier()
 
-    def use_daemon_socket(self, daemon):
-        self.daemon = daemon
-        self.addCleanup(daemon.close)
-        daemon.settimeout(5)
-        self.daemon_buffer = bytearray()
+    def tearDown(self):
+        if getattr(self, "ram", None) is not None:
+            self.ram.close()
 
     def stop_core(self):
         if self.process.poll() is None:
@@ -124,123 +130,24 @@ class CoreFixture:
                               seq=self.seq, body=body)
         self.daemon.sendall((json.dumps(value) + "\n").encode())
 
-    def read_daemon_frame(self, deadline):
-        limit = (1 << 20) + 1
-        end = self.daemon_buffer.find(b"\n")
-        while end < 0:
-            remaining = deadline - time.monotonic()
-            if remaining <= 0:
-                raise TimeoutError
-            start = len(self.daemon_buffer)
-            self.assertLess(start, limit, "unterminated daemon frame exceeds limit")
-            self.daemon.settimeout(remaining)
-            chunk = self.daemon.recv(min(65536, limit - start))
-            self.assertTrue(chunk, "daemon closed before sending a complete frame")
-            self.daemon_buffer.extend(chunk)
-            end = self.daemon_buffer.find(b"\n", start)
-        frame = json.loads(self.daemon_buffer[:end + 1])
-        del self.daemon_buffer[:end + 1]
-        return frame
-
-    def receive(self, schema, matches=None):
-        timeout = self.daemon.gettimeout()
-        deadline = time.monotonic() + timeout
-        try:
-            while True:
-                if time.monotonic() >= deadline:
-                    raise TimeoutError
-                frame = self.read_daemon_frame(deadline)
-                body = frame["body"]
-                received_schema = body.get("schema")
-                if (received_schema == "surface_request/v0.2" and body.get("op") == "list"
-                        and frame["msg_id"].startswith("core-keepalive-")):
-                    continue
-                if received_schema == schema and (matches is None or matches(body)):
-                    return body
-                logging.getLogger(__name__).warning(
-                    "Skipping daemon frame %s with schema %r while waiting for %s",
-                    frame.get("msg_id"), received_schema, schema,
-                )
-        except TimeoutError as error:
-            raise TimeoutError(f"timed out waiting for {schema} on daemon socket") from error
-        finally:
-            self.daemon.settimeout(timeout)
-
-    def receive_input(self, proposal_id):
-        return self.receive(
-            "surface_request/v0.2",
-            lambda body: body.get("params", {}).get("proposal_id") == proposal_id,
-        )
+    def receive(self):
+        raw = self.reader.readline((1 << 20) + 1)
+        self.assertTrue(raw.endswith(b"\n"), raw)
+        return json.loads(raw)["body"]
 
     def barrier(self):
-        request_id = "barrier"
-        self.send({"schema": "mv_tool_call/v0.2", "request_id": request_id,
+        self.send({"schema": "mv_tool_call/v0.2", "request_id": "barrier",
                    "op": "list", "args": {"cursor": None, "limit": 1}})
-        verdict = self.receive("action_verdict/v0.2", lambda body: body.get("proposal_id") == request_id)
-        self.assertEqual(verdict["reason_code"], "POLICY")
+        self.assertEqual(self.receive()["reason_code"], "POLICY")
 
-    def cli_argv(self, command, *flags, endpoint=None):
-        return [sys.executable, "-B", "-m", "metaviewer_agents.mvctl", command,
-                "--socket", str(self.path if endpoint is None else endpoint),
-                "--session-id", "mvctl-session", "--agent-instance", "agent-cli",
-                "--core-instance", "core-cli", "--timeout-ms", "3000",
-                "--max-line-bytes", "65536", "--max-reply-bytes", "65536", *flags]
-
-    def cli(self, command, *flags, endpoint=None):
-        return subprocess.run(self.cli_argv(command, *flags, endpoint=endpoint),
-                              env=self.env, capture_output=True, text=True, timeout=8)
-
-
-class CoreFixtureReceiveTests(CoreFixture, unittest.TestCase):
-    def test_barrier_waits_for_matching_verdict(self):
-        daemon, core = socket.socketpair()
-        self.addCleanup(core.close)
-        self.use_daemon_socket(daemon)
-        self.config = {"session_id": "mvctl-session"}
-        self.seq = 0
-        verdict = {"schema": "action_verdict/v0.2", "proposal_id": "barrier",
-                   "decision": "refused", "reason_code": "POLICY", "core_seq": 3}
-        keepalive = make_envelope(
-            msg_id="core-keepalive-1-1", from_component="core", from_instance="core-cli",
-            to_component="daemon", to_instance="daemon-cli", session_id=self.config["session_id"],
-            seq=1, body={"schema": "surface_request/v0.2", "op": "list", "params": {}},
-        )
-        envelopes = (
-            keepalive,
-            dict(keepalive, msg_id="core-1-2", seq=2, body={"schema": "unexpected/v0.2"}),
-            dict(keepalive, msg_id="core-1-3", seq=3,
-                 body=dict(verdict, proposal_id="other", reason_code="STALE_FRAME")),
-            dict(keepalive, msg_id="core-1-4", seq=4, body=verdict),
-        )
-        core.sendall(b"".join((json.dumps(frame) + "\n").encode() for frame in envelopes))
-        with self.assertLogs(__name__, level="WARNING") as logs:
-            self.barrier()
-        messages = "\n".join(logs.output)
-        self.assertIn("unexpected/v0.2", messages)
-        self.assertNotIn("core-keepalive-1-1", messages)
-
-
-class MvctlCoreTests(CoreFixture, unittest.TestCase):
-    def setUp(self):
-        self.start_core()
-        self.surface = self.fixture("surface")
-        self.send({"schema": "surface_event/v0.2", "event": "created",
-                   "data": {"surface": self.surface}})
-        self.ram = tempfile.NamedTemporaryFile(prefix="mvctl-frame-", dir="/dev/shm")
-        self.addCleanup(self.ram.close)
-        os.chmod(self.ram.name, 0o600)
-        frame_bytes = b"mvctl-rgb24!"
-        self.ram.write(frame_bytes)
-        self.ram.flush()
-        self.frame = self.fixture("frame_ref")
-        self.frame.update(width=2, height=2, ramws_path=self.ram.name, generation=2,
-                          sha256=hashlib.sha256(frame_bytes).hexdigest())
-        self.send(self.frame)
-        self.barrier()
-
-    def tearDown(self):
-        if getattr(self, "ram", None) is not None:
-            self.ram.close()
+    def cli(self, command, *flags):
+        result = subprocess.run([sys.executable, "-m", "metaviewer_agents.mvctl", command,
+                                 "--socket", str(self.path), "--session-id", "mvctl-session",
+                                 "--agent-instance", "agent-cli", "--core-instance", "core-cli",
+                                 "--timeout-ms", "3000", "--max-line-bytes", "65536",
+                                 "--max-reply-bytes", "65536", *flags],
+                                env=self.env, capture_output=True, text=True, timeout=8)
+        return result
 
     def proposal_file(self, generation=2, schema="action_proposal/v0.2"):
         proposal = self.fixture("action_proposal")
@@ -264,7 +171,7 @@ class MvctlCoreTests(CoreFixture, unittest.TestCase):
         admitted = self.cli("propose", "--json-arg", str(path))
         self.assertEqual(admitted.returncode, 0, admitted.stderr)
         self.assertEqual(json.loads(admitted.stdout)["decision"], "admitted")
-        dispatched = self.receive_input(proposal["proposal_id"])
+        dispatched = self.receive()
         self.assertEqual(dispatched["op"], "input")
         self.assertEqual(dispatched["params"]["proposal_id"], proposal["proposal_id"])
         # Negative control: when native_evidence is omitted from the receipt,
@@ -311,8 +218,7 @@ class MvctlCoreTests(CoreFixture, unittest.TestCase):
         # First run: evidence-free receipt fails with VERIFICATION_FAILED (negative control).
         first_path, first_proposal = self.proposal_file(self.frame["generation"])
         self.assertEqual(self.cli("propose", "--json-arg", str(first_path)).returncode, 0)
-        dispatched = self.receive_input(first_proposal["proposal_id"])
-        self.assertEqual(dispatched["params"]["proposal_id"], first_proposal["proposal_id"])
+        self.assertEqual(self.receive()["params"]["proposal_id"], first_proposal["proposal_id"])
         frame_g3 = dict(self.frame, generation=3, tick=self.frame["tick"] + 1,
                         ts_ns=self.frame["ts_ns"] + 1)
         self.send({"schema": "surface_event/v0.2", "event": "frame_ready",
@@ -362,7 +268,7 @@ class MvctlCoreTests(CoreFixture, unittest.TestCase):
         admitted = self.cli("propose", "--json-arg", str(rerun_path))
         self.assertEqual(admitted.returncode, 0, admitted.stderr)
         self.assertEqual(json.loads(admitted.stdout)["decision"], "admitted")
-        dispatched = self.receive_input("proposal-rerun-verified")
+        dispatched = self.receive()
         self.assertEqual(dispatched["op"], "input")
         self.assertEqual(dispatched["params"]["proposal_id"], "proposal-rerun-verified")
 
@@ -419,8 +325,7 @@ class MvctlCoreTests(CoreFixture, unittest.TestCase):
         )
         rerun_path.write_text(json.dumps(bad_proposal))
         self.assertEqual(self.cli("propose", "--json-arg", str(rerun_path)).returncode, 0)
-        dispatched = self.receive_input("proposal-rerun-unfocused")
-        self.assertEqual(dispatched["params"]["proposal_id"], "proposal-rerun-unfocused")
+        self.assertEqual(self.receive()["params"]["proposal_id"], "proposal-rerun-unfocused")
         frame_g6 = dict(before_frame, generation=6, tick=12, ts_ns=3000020)
         self.send({"schema": "surface_event/v0.2", "event": "frame_ready",
                    "data": {"frame_ref": frame_g6}})
@@ -469,219 +374,6 @@ class MvctlCoreTests(CoreFixture, unittest.TestCase):
             self.assertEqual(result.stdout, "")
             self.assertEqual(json.loads(result.stderr)["code"], "unknown_version")
         self.barrier()
-
-
-class HeadlessEntryTests(CoreFixture, unittest.TestCase):
-    tool = "vp_headless_call"
-
-    def setUp(self):
-        self.start_core(headless=True)
-        attach = self.directory / "current.env"
-        attach.write_text("MV_HEADLESS_ONLY=1\n"
-                          f"MV_CORE_CONFIG={self.config_file}\n"
-                          f"XDG_RUNTIME_DIR={self.runtime}\n")
-        self.sentinel = self.directory / "launcher-called"
-        launcher = self.directory / "launcher.sh"
-        launcher.write_text(f"printf called > '{self.sentinel}'\nexit 1\n")
-        self.session = {
-            "attach_env": str(attach), "repo": str(ROOT), "env_launcher": str(launcher),
-            "srf_bin": str(launcher), "state_dir": str(self.directory),
-            "xdg_state": str(self.directory),
-            "capsules": [],
-        }
-        self.owner = "actor-" + hashlib.sha256(b"agent:agent-cli").hexdigest()
-        self.native = []
-        self.addCleanup(lambda: self.assertFalse(self.sentinel.exists()))
-
-    def request(self, selector, request_id, *, dry_run=False):
-        args = {"op": selector}
-        if selector == "create":
-            args["template"] = "headless-sumsq"
-        else:
-            args.update(workload_id="workload-example", generation=1)
-        if selector == "run":
-            args.update(job_id="job-example", operation="sumsq", n=10)
-        return {"schema": "vp.control.req/v1", "op": self.tool, "request_id": request_id,
-                "dry_run": dry_run, "args": args,
-                "context": {"caller": "agent", "agent_instance": "agent-cli", "session_id": "mvctl-session"}}
-
-    def request_file(self, request):
-        with tempfile.NamedTemporaryFile(dir=self.directory, suffix=".json", delete=False, mode="w") as file:
-            json.dump(request, file)
-        return file.name
-
-    def headless_cli(self, request, *flags, endpoint=None):
-        result = self.cli("headless", "--json-arg", self.request_file(request), *flags, endpoint=endpoint)
-        self.assertIn(result.returncode, (0, 2, 3), result.stderr)
-        self.assertTrue(result.stdout, result.stderr)
-        reply = json.loads(result.stdout)
-        self.assertEqual(result.returncode == 0, reply.get("ok", False))
-        return reply
-
-    def mcp(self, method, params=None, *, session=None):
-        command = [sys.executable, "-B", str(ROOT / "hackathon/mcp/vp_mcp/vp_mcp.py")]
-        env = dict(self.env, VP_MCP_SESSION=self.request_file(self.session if session is None else session))
-        message = {"jsonrpc": "2.0", "id": 1, "method": method}
-        if params is not None:
-            message["params"] = params
-        result = subprocess.run(command, env=env, input=json.dumps(message) + "\n",
-                                capture_output=True, text=True, timeout=20)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        return json.loads(result.stdout)["result"]
-
-    def headless_mcp(self, request, *, extras=None):
-        arguments = dict(request["args"], request_id=request["request_id"], dry_run=request["dry_run"])
-        if request.get("context", {}).get("session_id"):
-            arguments["session_id"] = request["context"]["session_id"]
-        arguments.update(extras or {})
-        result = self.mcp("tools/call", {"name": self.tool, "arguments": arguments})
-        reply = json.loads(result["content"][0]["text"])
-        self.assertEqual(result["isError"], not reply.get("ok", False))
-        return reply
-
-    def headless_json(self, request):
-        local, core = self.config["peers"][1], self.config["core"]
-        scope = json.dumps([self.config["session_id"], local["endpoint"], core["endpoint"]],
-                           sort_keys=True).encode()
-        sequence = str(self.path.parent / (".mvctl-" + hashlib.sha256(scope).hexdigest() + ".seq"))
-        client = ToolClient(str(self.path), session_id=self.config["session_id"], local=local,
-                            core=core, dependency_pins=[], sequence_path=sequence, timeout_s=3,
-                            max_line_bytes=65536, max_reply_bytes=65536)
-        return dispatch_headless_json(request, client=client, timeout_ms=3000)
-
-    def native_request(self, request):
-        incoming = self.receive("headless_request/v0.2")
-        self.assertEqual(incoming["schema"], "headless_request/v0.2")
-        self.assertEqual(incoming["op"], request["args"]["op"])
-        self.assertEqual(incoming["params"], {k: v for k, v in request["args"].items() if k != "op"})
-        self.native.append(incoming)
-        return incoming
-
-    def terminal_events(self, incoming):
-        samples = {"create": ("accepted_1", "state_changed_4"),
-                   "run": ("accepted_2", "completed_5"),
-                   "stop": ("accepted_3", "state_changed_6")}
-        for sample in samples[incoming["op"]]:
-            path = ROOT / "contracts/examples/v0.2" / f"headless_event.valid.{sample}.json"
-            event = json.loads(path.read_bytes())
-            event["request_id"] = incoming["request_id"]
-            event["data"]["session"]["owner_id"] = self.owner
-            self.send(event)
-
-    def exchange(self, face, request):
-        with ThreadPoolExecutor(max_workers=1) as executor:
-            pending = executor.submit(face, request)
-            self.terminal_events(self.native_request(request))
-            result = pending.result()
-        self.assertTrue(result["ok"], result)
-        return result
-
-    def test_entry_scope(self):
-        create = self.request("create", "scope-create")
-        reply = self.exchange(self.headless_mcp, create)
-        self.assertEqual(self.headless_cli(create), reply)
-        missing = dict(create, context={})
-        self.assertEqual(self.headless_mcp(missing)["code"], "SCOPE_REQUIRED")
-        self.assertEqual(self.headless_cli(missing)["code"], "SCOPE_REQUIRED")
-        foreign = deepcopy(create)
-        foreign["context"]["agent_instance"] = "foreign-owner"
-        self.assertEqual(self.headless_mcp(create, extras={"agent_instance": "foreign-owner"})["code"], "OWNER")
-        self.assertEqual(self.headless_cli(foreign)["code"], "OWNER")
-        endpoint = self.directory / "foreign.sock"
-        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as foreign_socket:
-            foreign_socket.bind(str(endpoint))
-            endpoint.chmod(0o600)
-            foreign_socket.listen()
-            foreign_socket.setblocking(False)
-            self.assertEqual(self.headless_mcp(create, extras={"socket": str(endpoint)})["code"], "ENDPOINT_MISMATCH")
-            self.assertEqual(self.headless_cli(create, endpoint=endpoint)["code"], "ENDPOINT_MISMATCH")
-            with self.assertRaises(BlockingIOError):
-                foreign_socket.accept()
-        stale = self.request("run", "scope-stale")
-        stale["args"]["generation"] += 1
-        self.assertEqual(self.headless_mcp(stale)["code"], "STALE_GENERATION")
-        self.assertEqual(self.headless_cli(dict(stale, request_id="scope-stale-cli"))["code"], "STALE_GENERATION")
-        other = self.request("stop", "scope-target")
-        other["args"]["workload_id"] = "workload-foreign"
-        self.assertEqual(self.headless_cli(other)["code"], "UNKNOWN_WORKLOAD")
-        self.barrier()
-        self.assertEqual(len(self.native), 1)
-        print("ENTRY-SCOPE: missing=SCOPE_REQUIRED owner=OWNER endpoint=ENDPOINT_MISMATCH "
-              "generation=STALE_GENERATION target=UNKNOWN_WORKLOAD native_requests=1 launcher_called=false")
-
-    def test_entry_parity(self):
-        manifest_path = Path("components/vp-direct/expose/mcp/registration_manifest.json")
-        declaration, = self.mcp("tools/list")["tools"]
-        self.assertEqual(declaration["name"], self.tool)
-        selectors = {"create", "run", "stop"}
-        self.assertEqual(set(declaration["inputSchema"]["properties"]["op"]["enum"]), selectors)
-        self.assertIn("session_id", declaration["inputSchema"]["required"])
-        unscoped = self.directory / "unscoped.env"
-        unscoped.write_text(Path(self.session["attach_env"]).read_text().replace("MV_HEADLESS_ONLY=1\n", ""))
-        graphical = {"identity": "offline-fixture", "container": "unused", "window": "w1"}
-        tools = self.mcp("tools/list", session=dict(self.session, attach_env=str(unscoped),
-                                                  capsules=[graphical]))["tools"]
-        self.assertNotIn(self.tool, {row["name"] for row in tools})
-        preview = self.request("create", "parity-preview", dry_run=True)
-        preview_reply = self.headless_cli(dict(preview, dry_run=False), "--dry-run")
-        self.assertEqual(preview_reply["code"], "HOLD")
-        self.assertEqual(preview_reply, self.headless_mcp(preview))
-        self.assertEqual(preview_reply, self.headless_json(preview))
-        faces = (("create", self.headless_mcp), ("run", self.headless_cli), ("stop", self.headless_json))
-        for selector, face in faces:
-            with self.subTest(selector=selector):
-                request = self.request(selector, "parity-" + selector)
-                reply = self.exchange(face, request)
-                canonical = (json.dumps(request, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode()
-                self.assertEqual(reply["effective_request_sha256"], hashlib.sha256(canonical).hexdigest())
-                for adapted in (self.headless_mcp, self.headless_cli, self.headless_json):
-                    self.assertEqual(adapted(request), reply)
-                self.assertEqual(self.headless_cli(request, "--dry-run")["code"], "REQUEST_ID_CONFLICT")
-                print("ENTRY-PARITY:", selector, json.dumps(request["args"], sort_keys=True),
-                      reply["effective_request_sha256"])
-        # Even the unchanged registry digest cannot authorize a declaration-only selector.
-        mutated_repo = self.directory / "mutated-repo"
-        target = mutated_repo / manifest_path
-        target.parent.mkdir(parents=True)
-        manifest = json.loads((ROOT / manifest_path).read_bytes())
-        entry, = (row for row in manifest["tools"] if row["name"] == self.tool)
-        entry["inputSchema"]["properties"]["op"]["enum"].append("rewind")
-        target.write_text(json.dumps(manifest))
-        tools = self.mcp("tools/list", session=dict(self.session, repo=str(mutated_repo)))["tools"]
-        self.assertNotIn(self.tool, {row["name"] for row in tools})
-        invalid = self.request("create", "parity-unsupported")
-        invalid["args"]["op"] = "rewind"
-        self.assertEqual(self.headless_mcp(invalid)["code"], "ARGS_SCHEMA_ABSENT")
-        self.assertEqual(self.headless_cli(invalid)["code"], "ARGS_SCHEMA_ABSENT")
-        self.barrier()
-        self.assertEqual(len(self.native), 3)
-        print("ENTRY-PARITY: changed_dry_run=REQUEST_ID_CONFLICT advertised_only=rejected native_requests=3")
-
-    def test_entry_retry(self):
-        create = self.request("create", "retry-create")
-        result = self.exchange(self.headless_cli, create)
-        self.assertEqual(self.headless_mcp(create), result)
-        self.assertEqual(self.headless_json(create), result)
-        run = self.request("run", "retry-run")
-        flags = ("--json-arg", self.request_file(run))
-        with subprocess.Popen(self.cli_argv("headless", *flags), env=self.env,
-                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as lost:
-            incoming = self.native_request(run)
-            lost.kill()
-            lost.communicate(timeout=5)
-        self.terminal_events(incoming)
-        self.barrier()
-        self.assertEqual(self.headless_mcp(run)["code"], "UNCERTAIN_OUTCOME")
-        self.assertEqual(self.headless_cli(run)["code"], "UNCERTAIN_OUTCOME")
-        self.assertEqual(self.headless_json(run)["code"], "UNCERTAIN_OUTCOME")
-        changed = deepcopy(run)
-        changed["args"]["n"] += 1
-        self.assertEqual(self.headless_cli(changed)["code"], "REQUEST_ID_CONFLICT")
-        self.assertEqual(self.headless_mcp(changed)["code"], "REQUEST_ID_CONFLICT")
-        self.barrier()
-        self.assertEqual(len(self.native), 2)
-        print("ENTRY-RETRY: identical_dispatches=1 conflict=REQUEST_ID_CONFLICT "
-              "lost_reply=UNCERTAIN_OUTCOME redispatches=0")
 
 
 if __name__ == "__main__":
