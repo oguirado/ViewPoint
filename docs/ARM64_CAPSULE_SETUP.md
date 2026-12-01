@@ -18,21 +18,6 @@ python3 tools/arm64_capsules.py status
 
 The descriptor is a regular owner-private JSON file. Configuration verifies every pin, the real ARM64 KVM API and the local Docker image, then publishes an atomic, non-replacing registry at `$XDG_DATA_HOME/metaviewer/capsules/arm64/setup.json` (base `~/.local/share` when unset). An existing registry is never silently overwritten. A missing or invalid prerequisite refuses configuration.
 
-## How do I build the brokers for local registration?
-
-Answers: how to build the ARM64 guest-command and Rewind brokers and pin them in one descriptor.
-
-From the same reviewed source revision used to build the production app and adapter, run the broker build with an absolute output directory:
-
-```sh
-daemon-adapter/guest-command-broker/build-arm64.sh /absolute/broker-target
-daemon-adapter/guest-command-broker/build-arm64.sh --rewind /absolute/broker-target
-```
-
-Set `MV_ARM64_BROKER_TARGET_DIR` to that absolute directory when running `scripts/bootstrap.sh` to build both brokers and the package. The static executables are under `aarch64-unknown-linux-gnu/release/` in that directory. Pin `guest-command-broker` as `artifacts.broker` and `rewind-command-broker` as `artifacts.rewind_broker`. The Rewind executable must match the reviewed digest in `daemon-adapter/rewind_runtime/config.py` and `daemon-adapter/internal/guestcommand/rewind_profile.go`. Both runtime validators reject `PT_DYNAMIC` and `PT_INTERP` [CITED: `daemon-adapter/guest_command_runtime/native_checks.py`, `daemon-adapter/guest_command_runtime/image.py`].
-
-To generate a reproducible Rewind artifact for review, invoke `build-arm64.sh --rewind-remapped` with the same output directory. The review artifact is under `remapped/aarch64-unknown-linux-gnu/release/`. Its digest requires review before registration.
-
 ## What does the descriptor contain?
 
 A closed JSON object, format `metaviewer-arm64-setup/v1`. Paths are canonical absolute paths with no symlink components. A pin has exactly `path` and lowercase `sha256`.
@@ -45,7 +30,7 @@ Answers: which fields the descriptor requires; what `legal` must say; what optio
 | `source_commit`, `source_root` | Reviewed commit and installed controller source root. A supplied commit is a provenance assertion, not a signature. |
 | `package` | `app` and `asar` pins; the ASAR must be the app's sibling `resources/app.asar`. |
 | `python`, `python_prefix` | Interpreter pin and canonical installed prefix directory. |
-| `artifacts` | Pins `engine`, `kernel`, `broker`, `busybox` and, for Rewind, the distinct `rewind_broker` (ARM64 ELF, or raw ARM64 kernel). |
+| `artifacts` | Pins `engine`, `kernel`, `broker`, `busybox` (ARM64 ELF, or raw ARM64 kernel). |
 | `native` | Pins `srf-identity-admin`, `srf-identity-surface`, in one binary directory. |
 | `runner` | Pin of `daemon-adapter/tools/guest_command_runner.py` under `source_root`. |
 | `files` | The module closure below; each entry has `relative`, `path`, `sha256`. |
@@ -59,7 +44,7 @@ Answers: which fields the descriptor requires; what `legal` must say; what optio
 
 Module closure, relative to `source_root/daemon-adapter`: `guest_command_runtime/` files `__init__.py`, `_schemas.py`, `wire.py`, `schema.py`, `config.py`, `image.py`, `native_checks.py`, `native.py`, `protocol.py`, `storage.py`, `controller.py`.
 
-`legal` is closed: `scope: "operator-provided-local-only"`, `operator_local_use_confirmed: true`, `redistribute: false`, and `assets` with `engine`, `kernel`, `broker`, `busybox`, `vm_image`, `native`. Include `legal.assets.rewind_broker` whenever `artifacts.rewind_broker` is present. Each asset has nonempty `license`, `source`, `evidence` strings stating actual facts; unknown rights stay explicitly unknown. Operator confirmation does not authenticate licences or authorize redistribution. Keep private source, credentials and personal descriptors out of the public repository. See [ARM64_CAPSULE_ASSET_NOTICES.md](ARM64_CAPSULE_ASSET_NOTICES.md).
+`legal` is closed: `scope: "operator-provided-local-only"`, `operator_local_use_confirmed: true`, `redistribute: false`, and `assets` with `engine`, `kernel`, `broker`, `busybox`, `vm_image`, `native`. Each asset has nonempty `license`, `source`, `evidence` strings stating actual facts; unknown rights stay explicitly unknown. Operator confirmation does not authenticate licences or authorize redistribution. Keep private source, credentials and personal descriptors out of the public repository. See [ARM64_CAPSULE_ASSET_NOTICES.md](ARM64_CAPSULE_ASSET_NOTICES.md).
 
 `normal_profiles` holds only `browser` and `program`. `browser` has `image_id`, sorted unique `domains` and `legal` facts. `program` has `image_id` and `legal` facts and requires a Browser recipe. Image IDs must be exact, locally present ARM64 images. Each recipe creates a fresh owned identity and provisions only its own empty payload. Only the Browser template is published as a static native profile; the existing dynamic Program route uses it. Recipes create no Docker networks, and an image being present does not mean a browser or program runtime was tested.
 
@@ -86,13 +71,12 @@ python3 tools/arm64_capsule_session.py --app /absolute/package/metaviewer --sour
 
 ### Rewind in the normal wall
 
-Pass `--rewind` to `arm64_capsule_session.py` to open the wall in exclusive MicroVM Rewind mode. Select MicroVM in Add capsule to start the guest. Launch a session without `--rewind` to create a graphical capsule.
+Pass `--rewind` to `arm64_capsule_session.py` to enable Rewind for MicroVMs in the normal wall. VM and MicroVM stay selectable in Add capsule; nothing is created automatically.
 
-Answers: how to open the wall in Rewind mode, which capsules it supports, and what setup it requires.
+Answers: how to turn on Rewind in a normal session; what it still requires; how it differs from the developer mode.
 
-- Rewind needs the full protected ARM64 registry, the exact package commit and the UI transport above. The launcher sets both `MV_REWIND_ENABLED=1` and `MV_REWIND_ONLY=1` for the core and adapter.
-- The helper takes the Rewind runner and module hashes from the verified package manifest and supplies the admitted `rewind_broker` as the runtime's `broker` pin. It records the mode in the private session plan. The resource inventory and held-session fence stay active.
-- An existing registration with only `artifacts.broker` still supports ordinary sessions. A Rewind launch without `artifacts.rewind_broker` refuses before taking session custody. To register a reviewed descriptor for both modes, use the same local team principal and keep the existing non-replacing registration policy.
+- It still needs the full protected ARM64 registry, the exact package commit and the UI transport above. It is not the exclusive developer `MV_REWIND_ONLY` mode.
+- The helper takes the Rewind runner and module hashes from the verified package manifest, reuses the admitted artifact pins and records the mode in the private session plan. The resource inventory and held-session fence stay active.
 - A shorter, exclusively created runtime path avoids Unix socket path limits; a colliding directory is refused.
 - What Rewind restores and what it cannot undo: [ARM64_MICROVM_REWIND.md](ARM64_MICROVM_REWIND.md).
 
@@ -120,7 +104,7 @@ Answers: which files record allocations; who writes them; what happens on write 
 - The protected config binds registry, package manifest, ASAR, helpers and all producer pins. It reaches the adapter as `MV_ARM64_INVENTORY_CONFIG`. Native and guest-command producers must use the same journal.
 - The setup producer records the session header, guardian invocation and cgroup, CHOWN helper pending/bound/removed transitions, and app intent before `Popen`, then its PID/start/cgroup. A helper counts as removed only after verified exit, payload ownership, removal and current absence.
 - Write failures keep responsibility and are never replayed automatically.
-- The setup producer seals after app exit. The outer helper releases its lock, requests the coordinator seal and runs the trusted reconciler. The marker stays during lock reacquisition. For normal and Rewind desktop launches, the outer helper removes its private RAM root after the reconciler saves the proof and releases custody. Cleanup errors produce a failure status and the proof remains in the registry directory.
+- After app exit the setup producer seals; the outer helper then releases its lock, requests the coordinator seal and runs the trusted reconciler. The marker stays during lock reacquisition.
 - Dynamic identity provisioning through `tools/mv_identity.py` also creates Docker payload helpers. In normal mode the pinned hook writes pending before Docker, binds the protected CID file and verifies absence before `removed`. It uses only the protected browser-image ID, never a mutable tag. A sealed or invalid inventory refuses before helper execution.
 - Known limitation: direct identity-tool surface login/release outside the Go manager write a permanent global unknown before their effect, and direct profile deletion also keeps unknown. These block automatic session release. Metadata-only admin create/show is exempt. This is not exhaustive native lifecycle coverage.
 
@@ -139,7 +123,7 @@ A root-owned, non-writable `xdg-dbus-proxy` in `/usr/bin`. The helper refuses be
 
 Answers: which host prerequisite the desktop session needs; what the app can reach through it.
 
-The app receives a filtered bus endpoint. The allowlist includes notifications, accessibility, settings and GTK file services. It excludes the user manager and desktop portal [CITED: `tools/arm64_capsule_session.py:770`]. This is the configured access policy, not proof that each desktop service works on every host. The proxy is tied to app cleanup, and release still requires evidence that the original guardian cgroup is absent.
+The app receives a filtered bus endpoint. The allowlist includes notifications, accessibility, settings and GTK file services; it excludes the user manager and desktop portal [CITED: `tools/arm64_capsule_session.py:752`]. This is the configured access policy, not proof that each desktop service works on every host. The proxy is tied to app cleanup, and release still requires evidence that the original guardian cgroup is absent.
 
 ## How does a host agent work with a MicroVM tile?
 
