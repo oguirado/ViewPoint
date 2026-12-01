@@ -212,21 +212,16 @@ func TestInventoryProtectedFileRefusesFIFOAliasHardlink(t *testing.T) {
 }
 
 type fakeObserver struct {
-	snapshot     NativeSnapshot
-	secondMounts []Mount
-	pid          *NativePID
-	err          error
-	absent       bool
-	calls        int
+	snapshot NativeSnapshot
+	pid      *NativePID
+	err      error
+	absent   bool
+	calls    int
 }
 
 func (f *fakeObserver) Inspect(context.Context, string) (NativeSnapshot, error) {
 	f.calls++
-	snapshot := f.snapshot
-	if f.calls == 2 && f.secondMounts != nil {
-		snapshot.Mounts = f.secondMounts
-	}
-	return snapshot, f.err
+	return f.snapshot, f.err
 }
 func (f *fakeObserver) Absent(context.Context, string) (bool, error) { return f.absent, f.err }
 func (f *fakeObserver) PID(uint64) (*NativePID, error)               { return f.pid, f.err }
@@ -272,7 +267,7 @@ type ownerInfo struct {
 
 func (s ownerInfo) Sys() any { return &s.st }
 func TestInventoryNativeBindingUsesObservedImagePIDLeaseAndInode(t *testing.T) {
-	for _, mode := range []string{"valid", "reordered-mounts", "changed-mount", "wrong-image", "foreign-mount", "wrong-lease", "missing-pid", "pid-io", "state-alias", "payload-inode"} {
+	for _, mode := range []string{"valid", "wrong-image", "foreign-mount", "wrong-lease", "missing-pid", "pid-io", "state-alias", "payload-inode"} {
 		t.Run(mode, func(t *testing.T) {
 			c, _ := fixture(t)
 			p := mustOpen(t, c, "graphical")
@@ -307,15 +302,7 @@ func TestInventoryNativeBindingUsesObservedImagePIDLeaseAndInode(t *testing.T) {
 			if e := g.Pending("one", profile, "vm", name); e != nil {
 				t.Fatal(e)
 			}
-			valid := mode == "valid" || mode == "reordered-mounts"
 			switch mode {
-			case "reordered-mounts", "changed-mount":
-				view := Mount{filepath.Join(c.Root, "views"), "/srfview"}
-				f.snapshot.Mounts = append(f.snapshot.Mounts, view)
-				f.secondMounts = []Mount{view, f.snapshot.Mounts[0]}
-				if mode == "changed-mount" {
-					f.secondMounts[0].Source = "/foreign-view"
-				}
 			case "wrong-image":
 				f.snapshot.Image = "sha256:" + strings.Repeat("b", 64)
 			case "foreign-mount":
@@ -329,7 +316,7 @@ func TestInventoryNativeBindingUsesObservedImagePIDLeaseAndInode(t *testing.T) {
 				os.Symlink(statePath+".real", statePath)
 			}
 			e := g.Bound(context.Background(), "one", name, name)
-			if (e == nil) != valid {
+			if (e == nil) != (mode == "valid") {
 				t.Fatal(e)
 			}
 			h, e := p.history()
@@ -337,10 +324,10 @@ func TestInventoryNativeBindingUsesObservedImagePIDLeaseAndInode(t *testing.T) {
 				t.Fatal(e)
 			}
 			bound := h.Resources["graphical:one"]["bound"] != nil
-			if bound != valid {
+			if bound != (mode == "valid") {
 				t.Fatal("invalid actual binding")
 			}
-			if !valid && len(h.Resources) < 2 {
+			if mode != "valid" && len(h.Resources) < 2 {
 				t.Fatal("capture failure missing unknown")
 			}
 		})

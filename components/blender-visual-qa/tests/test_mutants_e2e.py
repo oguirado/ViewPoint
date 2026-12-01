@@ -15,9 +15,6 @@ import time
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if ROOT not in sys.path:
-    sys.path.insert(0, ROOT)
-from bpy_side.canon import RAMWS_ROOT  # noqa: E402
 AD = os.path.join(ROOT, "adapters", "example_scene")
 BLENDER = "/usr/bin/blender"
 CONFIG = os.path.join(ROOT, "config", "vision.json")
@@ -80,7 +77,7 @@ class EndToEndKillTests(unittest.TestCase):
     def test_storage_law_no_frames_under_build_mid_run(self):
         self.assertGreater(len(self.mid_run), 10)
         self.assertEqual([m for m in self.mid_run if m[1]], [])
-        self.assertTrue(str(self.bench.tmp).startswith(f"{RAMWS_ROOT}/blender-visual-qa/tests/"))
+        self.assertTrue(str(self.bench.tmp).startswith("/dev/shm/vqa-ramws/blender-visual-qa/tests/"))
 
     def test_clean_controls_pass_with_evidence(self):
         self.assertEqual((self.clean["verdict"], self.clean["rc"]), ("PASS", 0))
