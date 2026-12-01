@@ -4,7 +4,7 @@
 set -euo pipefail
 export LC_ALL=C
 
-SBD_BIN="/home/user/Documentos/OpenSwitchboard/bin/sbd"
+SBD_BIN="/home/OPERATOR/Documentos/OpenSwitchboard/bin/sbd"
 ACTIVE_FILE="/tmp/srf-sbd-u17.active"
 HTTP_PORT="10025"
 

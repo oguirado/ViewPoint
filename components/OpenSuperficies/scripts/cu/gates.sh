@@ -20,7 +20,7 @@ mkdir -p build/gate_disk/peer
 if [ -n "${VE_PEER_WHL:-}" ]; then
   if [ -f "$VE_PEER_WHL" ] && [ ! -L "$VE_PEER_WHL" ]; then PEER_WHL="$VE_PEER_WHL"; else PEER_WHL=""; fi
 else
-  PEER_LINE="$(timeout 300 taskset -c "${CU_CPUSET:-10-14}" python3 -B /home/user/Documentos/vision-engine/tools/build_wheel.py ve-sealed-1-law4 --out build/gate_disk/peer 2>/dev/null | tail -n 1)"
+  PEER_LINE="$(timeout 300 taskset -c "${CU_CPUSET:-10-14}" python3 -B /home/OPERATOR/Documentos/vision-engine/tools/build_wheel.py ve-sealed-1-law4 --out build/gate_disk/peer 2>/dev/null | tail -n 1)"
   PEER_WHL="${PEER_LINE#*  }"
 fi
 [ -f "$PEER_WHL" ] && PEER_ARGS=(--peer "$PEER_WHL")

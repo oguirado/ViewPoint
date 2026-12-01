@@ -1,0 +1,331 @@
+{
+  "schema": "newton-sello-fase0/v2",
+  "campana": "opensuperficies-nextgen",
+  "fase": "FASE 0 · COLD AUDIT AND SEAL",
+  "revision": 34,
+  "supersede": {
+    "sha256": "326125af1016c36522496438ecdf9965dcc7e79061eddc2a8e3f04350d8def1e"
+  },
+  "motivo": "operator-authorized amendment: U-21 writes gain cockpit/frontend/package.json and package-lock.json so xterm.js 5.5.0 (spec stack, DEC-5) can be pinned; nothing else changes",
+  "emitido": "2026-09-20T00:10:44+02:00",
+  "emisor": "opus5-estratega",
+  "veredicto": "RATIFIED_FOR_WAVE0_AFTER_CORRECTION",
+  "plan": {
+    "version": "5.1",
+    "unidades": 25,
+    "olas": 9,
+    "k_max": 4,
+    "artefactos_ssa": 197,
+    "gates": 37,
+    "verificador_fallos": 0,
+    "techo_del_plan": 33950
+  },
+  "checkpoint_fase0": {
+    "checkpoint": "78a9ff849ad6da1663ca87b6486263e0e5fe78352069754aeff8bedd3359faed",
+    "ficheros": 199,
+    "raices": "go.mod go.sum Makefile cmd src cockpit scripts/ng docker/ng fixture/ng guias contexto",
+    "orden": "cd REPO && find RAICES -type f ! -path */node_modules/* ! -path */dist/* ! -path */wailsjs/* ! -path */build/bin/* ! -name *.pyc -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum | sha256sum"
+  },
+  "entorno_medido": {
+    "newton_version": "3.9.1",
+    "newton_sha256": "78d3c0926942c0dbf95ba59624ff22151bfa060b0203c3aa4cea76248d7bed48",
+    "frontera_ranura": "7fba44e2394c06520f5325be3de1e48a55cfe87db6f2ffcd74ae757778f005fe",
+    "dentro": true,
+    "x925": "5-9,15-19",
+    "a725": "0-4,10-14",
+    "pantalla": "3840x2160@119.88",
+    "qemu": "8.2.2",
+    "go": "1.26.4",
+    "wails": "v2.12.0",
+    "webkit2gtk_4_1": "2.52.3",
+    "node": "24.14.0"
+  },
+  "turno_siguiente": 122,
+  "preguntas_abiertas": [
+    "OQ-1",
+    "OQ-2",
+    "OQ-4"
+  ],
+  "artefactos": [
+    {
+      "ruta": "PLAN-CAMPANA-OPENSUPERFICIES-V2-NEXTGEN.md",
+      "rol": "plan v5.1",
+      "sha256": "c31b59f4f2f4879290214073c85636f82790f1878557f89d8867a0d938cdc37c",
+      "bytes": 164506,
+      "tok_o200k": 49337
+    },
+    {
+      "ruta": "ESPEC-FRONTEND-COCKPIT-CLAUDE-DESIGN.md",
+      "rol": "frontend spec v1.1",
+      "sha256": "8f7e6a470567e79d42ef538cdac401f33b0d2d5cdd54771759e618c47db72b23",
+      "bytes": 24811,
+      "tok_o200k": 7076
+    },
+    {
+      "ruta": "RELEVO-METAORQUESTACION-PLAZA-NEXTGEN.md",
+      "rol": "handover v1.1",
+      "sha256": "30dadffce458b79d6d4d12e53e8894fa216c8b2bfe21ffda5d01af621938464d",
+      "bytes": 5122,
+      "tok_o200k": 1567
+    },
+    {
+      "ruta": "PROTOCOLO-PLAZA-VIVO-NEXTGEN.md",
+      "rol": "live protocol",
+      "sha256": "1d6b1611f02f0e46d200fbf876689f200ea09ac4ad00086340053552dc59c09a",
+      "bytes": 38222,
+      "tok_o200k": 10685
+    },
+    {
+      "ruta": "AUDITORIA-PREPARACION-NEXTGEN.md",
+      "rol": "FASE 0 audit record",
+      "sha256": "0958f5df39beb4acbb45268b3bb6b075112bd56abeaf147e9ba186a4b57834c4",
+      "bytes": 8860,
+      "tok_o200k": 2838
+    },
+    {
+      "ruta": "adaptador/ADAPTADOR-ENTORNO-CAMPANA.json",
+      "rol": "adapter v2.1.0",
+      "sha256": "ff22d1e2f5d5891f4b25babeb92c4d3ad8d3938d7a5252dcd3fba2a2c2ae5ead",
+      "bytes": 16443,
+      "tok_o200k": 5275
+    },
+    {
+      "ruta": "contexto/PAQUETE-ENRIQUECIMIENTO-CATALOGOS-OPENSUPERFICIES-V2.md",
+      "rol": "pack:enrich v2",
+      "sha256": "ffbfb9fefe8da864832558148fd2cbdae680b3b06f42d9dd36db85de190600d6",
+      "bytes": 14169,
+      "tok_o200k": 4524
+    },
+    {
+      "ruta": "contexto/PAQUETE_ENRIQUECIMIENTO_CATALOGOS_OPENSUPERFICIES.md",
+      "rol": "pack:enrich v1 (superseded, retained)",
+      "sha256": "67a6f19d1504ece879335270a12c43ff7d0da30d378c3fe34faeb81befb03de2",
+      "bytes": 8885,
+      "tok_o200k": 2904
+    },
+    {
+      "ruta": "contexto/LINEA-BASE-V1.sha256",
+      "rol": "frozen v1 set manifest",
+      "sha256": "b92bcaac2a828095ad55da036e2f0f3064179f0a946b516ccb0b9bb229ee012b",
+      "bytes": 2086
+    },
+    {
+      "ruta": "go.mod",
+      "rol": "module skeleton",
+      "sha256": "fc1cff9b62683f3c9887417555e5ce7d9e9b9d5039f9a5fa5c17b9b1add183e2",
+      "bytes": 356
+    },
+    {
+      "ruta": "scripts/ng/campana.sh",
+      "rol": "campaign instrument",
+      "sha256": "dd30b63697b09d9f9c42605218df0c2a9cd9013afdddfaf0976bb8dd90f94f6a",
+      "bytes": 14521
+    },
+    {
+      "ruta": "scripts/ng/verificar-plan.py",
+      "rol": "plan checker",
+      "sha256": "bb3345e12fc7eeabb2636226d8b163c2bc2ff3aa763fa1c5735fca210fd0ee42",
+      "bytes": 4367
+    },
+    {
+      "ruta": "scripts/ng/sellar-fase0.py",
+      "rol": "seal instrument",
+      "sha256": "135d15a8b8821944d934e65e2b2e78dd7fc66a83bc3a0c9b8eef4deb79b6b395",
+      "bytes": 8967
+    },
+    {
+      "ruta": "scripts/ng/prevuelo-oraculos.py",
+      "rol": "oracle pre-flight instrument (A-23)",
+      "sha256": "cc2f13ae1c701f6a28fc03e12a0905f0c6f8f099abf053c434408994eb390a4e",
+      "bytes": 7361
+    },
+    {
+      "ruta": "scripts/ng/obrero.sh",
+      "rol": "worker dispatch instrument (A-28, A-31)",
+      "sha256": "e325b108f4a6789d90582588e9b1a395803e3e44df3243a115d902de3fd489e2",
+      "bytes": 6889
+    },
+    {
+      "ruta": "scripts/ng/display-alcance.sh",
+      "rol": "campaign-scoped display invariant instrument (A-35, DEC-20)",
+      "sha256": "7f10405b693bdb491b28bd9d01a6e23f4c6cf7a052d7e1f8b3c251d9c86bac3c",
+      "bytes": 8766
+    },
+    {
+      "ruta": "scripts/ng/investigar.sh",
+      "rol": "external research instrument (A-38)",
+      "sha256": "acb327f6d50dd1ceff48f9b39105a8fb48f8a849c59cbe1e34859160f03a971b",
+      "bytes": 8567
+    },
+    {
+      "ruta": "scripts/ng/dopar.sh",
+      "rol": "context doping pipeline (A-61, INV-19)",
+      "sha256": "4ed9a7f2ae88f1f9111b2465fedd3f2d38ffca278cf38922bae2d005271f82a4",
+      "bytes": 17484
+    },
+    {
+      "ruta": "contexto/ANTIPATRONES.md",
+      "rol": "measured anti-pattern list injected into every doping package (A-61)",
+      "sha256": "b84bbe468b6ed36b4751b1826c6b021022423a3903f4d6342ab0d9b1c5fdc36b",
+      "bytes": 4946,
+      "tok_o200k": 1227
+    },
+    {
+      "ruta": "contexto/prevuelo/ola-1.stubs.json",
+      "rol": "wave-1 pre-flight stubs",
+      "sha256": "256818c8db318d8526e43b63e2157e890108c87d65f679114ab22e5503d0e591",
+      "bytes": 1812
+    },
+    {
+      "ruta": "PAQUETE_CONTEXTO_DESTILADO_OPENSUPERFICIES_NEXT_GEN.md",
+      "rol": "pack:surface",
+      "sha256": "ebe5d56c8ab88c39609b7d6a41f8fcef12c89cb42fdb9417e1c38de854da1f44",
+      "bytes": 372702
+    },
+    {
+      "ruta": "INVESTIGACION_MICROVM_ARQUITECTURA_PERPLEXITY.md",
+      "rol": "pack:microvm",
+      "sha256": "db4efe99984235b27cfb672fe45096247f64649daab8bad0f688fbcd0a116579",
+      "bytes": 49545,
+      "tok_o200k": 12140
+    },
+    {
+      "ruta": "PROMPT_SOBERANO_CLAUDE_OPUS_ESTRATEGIA_CAMPANA_OPENSUPERFICIES_V2.xml",
+      "rol": "strategy mandate",
+      "sha256": "38d6742d919e1c101f5044c0e4b5b57b309b64c30e5532e2f6a9ba3e3e89f886",
+      "bytes": 376770
+    },
+    {
+      "ruta": "PROMPT_SOBERANO_CLAUDE_OPUS_AUDITORIA_Y_SELLADO_FINAL.xml",
+      "rol": "audit mandate",
+      "sha256": "3a37afa5f69ebb17025ee94f0387e800788a47dbb75bba35636e091b2739e5f9",
+      "bytes": 11022
+    },
+    {
+      "ruta": "PROMPT_PERPLEXITY_IMAGEN_INVITADO_MICROVM.xml",
+      "rol": "optional research prompt",
+      "sha256": "aa2641429bbe6c0ac29b3877abe4ba9b0fbad0a70f9a743946b612ca0db32efe",
+      "bytes": 6729,
+      "tok_o200k": 1793
+    },
+    {
+      "ruta": "DOSSIER-CIERRE-OPENSUPERFICIES-V1.md",
+      "rol": "v1 closure dossier",
+      "sha256": "1828137a77c9685829e5c76a072608fc38fc9ceb5243c459f8c6557918cd836c",
+      "bytes": 10836
+    },
+    {
+      "ruta": "INVENTARIO-ARTEFACTOS.json",
+      "rol": "v1 inventory",
+      "sha256": "34febb47dda187c752eca4508c81a61eb316e1123f50f3c35c714f491ee0da03",
+      "bytes": 10494
+    },
+    {
+      "ruta": "historico/2026-09-16-plan-v3.0/MANIFIESTO.sha256",
+      "rol": "archived prior versions",
+      "sha256": "ca92366dcfb262b74d858e4ba6cc8776cebe8ba4203fb386646374147e0f2917",
+      "bytes": 441
+    },
+    {
+      "ruta": "historico/2026-09-17-plan-v3.1/MANIFIESTO.sha256",
+      "rol": "archived plan v3.1 (superseded by v3.2, BLQ-NG-01)",
+      "sha256": "2dbf739fad7ab14a122ea136b68469e6eac44442a9612c8e987f1b1aeb97c399",
+      "bytes": 114
+    },
+    {
+      "ruta": "historico/2026-09-17-plan-v3.2/MANIFIESTO.sha256",
+      "rol": "archived plan v3.2 (superseded by v3.3, A-20 BLQ-NG-04)",
+      "sha256": "d8783a036b3a172abde208d935d2346b5d2c5591302119adb565fd9bc46b8d6d",
+      "bytes": 114
+    },
+    {
+      "ruta": "historico/2026-09-17-plan-v3.3/MANIFIESTO.sha256",
+      "rol": "archived plan v3.3, protocol v1.0 and pre-v3.4 system prompts",
+      "sha256": "c71f924d42c2462b253b2a3cd4e4955720e3b5045058d11613e759ed69d58240",
+      "bytes": 448
+    },
+    {
+      "ruta": "historico/2026-09-17-plan-v3.4/MANIFIESTO.sha256",
+      "rol": "archived plan v3.4 and protocol v1.1",
+      "sha256": "f3bf96d36e0cad30bef949d3ac1a1e1c7ab3e83bd7494d4de1bfc6f8bbacbe31",
+      "bytes": 217
+    },
+    {
+      "ruta": "historico/2026-09-17-plan-v3.5/MANIFIESTO.sha256",
+      "rol": "archived plan v3.5",
+      "sha256": "15bd74ad89cf8ebaf3557b7c94e38583504bb148c3418481289c7206145a0378",
+      "bytes": 114
+    },
+    {
+      "ruta": "/home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen/prompts/PROMPT_SISTEMA_METAORQUESTADOR_OPUS5.xml",
+      "rol": "MO system prompt",
+      "sha256": "b25bd425854a259b0f2f5ad9c116c00171a49930f1b6ebea6b43a7d99dc7e6dc",
+      "bytes": 16264,
+      "tok_o200k": 4421
+    },
+    {
+      "ruta": "/home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen/prompts/PROMPT_SISTEMA_FABRICA_ANTIGRAVITY2.xml",
+      "rol": "FO system prompt",
+      "sha256": "b4bfbbee21dfec32557a4d3818fe7c8aece58e096d645f539a7569fe6f33889a",
+      "bytes": 15296,
+      "tok_o200k": 4097
+    },
+    {
+      "ruta": "/home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen/prompts/ARRANQUE-METAORQUESTADOR-V35.txt",
+      "rol": "MO launch prompt (v3.5, points at PROTOCOLO section 9)",
+      "sha256": "06bf51a9ebf9a69f89ccc080dd60109e8e8faae8f7ef363cd44bbef68990d8af",
+      "bytes": 2629,
+      "tok_o200k": 680
+    },
+    {
+      "ruta": "/home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen/prompts/ARRANQUE-ANTIGRAVITY2-INFORMADOR-V35.txt",
+      "rol": "Antigravity 2 progress-reporter launch prompt (v3.5, A-34)",
+      "sha256": "3a6adb5ddfc965ff19e952841a46c7203c967a74ab6f44b17a2c85ebe8f6c4db",
+      "bytes": 2486,
+      "tok_o200k": 657
+    },
+    {
+      "ruta": "/home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen/prompts/RELEVO-METAORQUESTADOR-V38.txt",
+      "rol": "MO handover launch prompt (v3.8)",
+      "sha256": "6237cb9fe5c1767cb20dfb31c7fa766b6d3198430a3ea2a77e51bf5587b3eac9",
+      "bytes": 4423,
+      "tok_o200k": 1131
+    },
+    {
+      "ruta": "/home/OPERATOR/.openfresnel/plaza/apendar.py",
+      "rol": "Plaza append transport",
+      "sha256": "bac4151369e25bb20204660e23f528d835b0f629f95ef59fc87e3e017dc28f04",
+      "bytes": 2780
+    },
+    {
+      "ruta": "/home/OPERATOR/Documentos/AaArquitectura/ARQUITECTURA_FINAL_OPENSUPERFICIES_V2_SEALED.md",
+      "rol": "sealed architecture",
+      "sha256": "072e0afc76fc464d9cb0c16e5068e27f300a77cd8da63c52dedac0846e6cb47f",
+      "bytes": 114305
+    },
+    {
+      "ruta": "/home/OPERATOR/Documentos/newton-shell/docs/plantillas/PLANTILLA-PLAN-CAMPANA.v3.en.md",
+      "rol": "plan template",
+      "sha256": "ce6c91b63917f0d03f1f9b282938ff153532e21ddf08fff65dc58aec2391be4e",
+      "bytes": 86316
+    },
+    {
+      "ruta": "/home/OPERATOR/Documentos/newton-shell/docs/plantillas/GUIA-PREPLAN-CAMPANA.v1.en.md",
+      "rol": "pre-plan bridge guide",
+      "sha256": "0633f0507f9c16c10203da2785bfe9c6caeec6287702baf5fd1f0decb50e61c5",
+      "bytes": 67219
+    },
+    {
+      "ruta": "/home/OPERATOR/Documentos/newton-shell/docs/plantillas/Workflows_Guia/GUIA_WORKFLOW_METAORQUESTACION_OPUS_FABLE_ANTIGRAVITY.md",
+      "rol": "workflow doctrine",
+      "sha256": "2db3447ffefe2812fef6969ee4b19d5d2bddf81ba272a3b9c0e69350e768b026",
+      "bytes": 15495
+    },
+    {
+      "ruta": "/home/OPERATOR/.local/bin/newton-shell",
+      "rol": "Newton binary (environment pin; a mismatch requires an operator-approved re-pin)",
+      "sha256": "78d3c0926942c0dbf95ba59624ff22151bfa060b0203c3aa4cea76248d7bed48",
+      "bytes": 16318590
+    }
+  ]
+}

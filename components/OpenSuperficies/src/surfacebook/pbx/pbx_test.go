@@ -15,9 +15,6 @@ import (
 
 func arrancarDaemonPrueba(t *testing.T) (func(), string) {
 	t.Helper()
-	if _, err := exec.LookPath(DefaultSbdPath); err != nil {
-		t.Skipf("OpenSwitchboard sbd binary not available (set SRF_SBD_BIN): %v", err)
-	}
 	tempDir := t.TempDir()
 	baseDir := filepath.Join(tempDir, "openswitchboard")
 	udsPath := filepath.Join(tempDir, "sbd.sock")
@@ -264,9 +261,6 @@ func TestSrfdSideHoldSnoopWhisper(t *testing.T) {
 // TestSbdCLIBindingLive verifies the live sbd binary discovery, version check,
 // and that invalid subcommands are rejected fail-closed via SubcomandoValido.
 func TestSbdCLIBindingLive(t *testing.T) {
-	if _, err := exec.LookPath(DefaultSbdPath); err != nil {
-		t.Skipf("OpenSwitchboard sbd binary not available at %s: %v", DefaultSbdPath, err)
-	}
 	t.Setenv("XDG_RUNTIME_DIR", t.TempDir())
 	ctx := context.Background()
 	out, err := EjecutarSBD(ctx, "version")

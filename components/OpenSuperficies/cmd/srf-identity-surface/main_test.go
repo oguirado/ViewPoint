@@ -72,6 +72,10 @@ func TestCLIAXFlags(t *testing.T) {
 		code int
 	}{
 		{[]string{"ax", "--container", "srf-id-test", "--window", "w1"}, 3},
+		{[]string{"ax", "--container", "srf-id-test", "--window", "w1", "--text-of", "ab12"}, 3},
+		{[]string{"ax", "--container", "srf-id-test", "--window", "w1", "--text-of", ""}, 2},
+		{[]string{"ax", "--container", "srf-id-test", "--window", "w1", "--text-of", "ab12", "--text-container", "ab12"}, 2},
+		{[]string{"frame", "--container", "srf-id-test", "--window", "w1", "--text-of", "ab12"}, 2},
 		{[]string{"ax", "--container", "srf-id-test", "--window", "w1", "--text-container", "ab12"}, 3},
 		{[]string{"ax", "--container", "srf-id-test"}, 2},
 		{[]string{"ax", "--window", "w1"}, 2},
@@ -274,7 +278,7 @@ func TestCapabilitiesContractV1(t *testing.T) {
 	if rc := run([]string{"capabilities"}, &out, &errOut, surface.Tool{}); rc != 0 || errOut.Len() != 0 {
 		t.Fatal(rc, errOut.String())
 	}
-	if out.String() != "srf-identity-surface capabilities v1\n--paste --type-stdin --scroll --drag downloads net_modes=legacy,open,proxied\n" {
+	if out.String() != "srf-identity-surface capabilities v1\n--paste --type-stdin --scroll --drag downloads net_modes=legacy,proxied release-all\n" {
 		t.Fatalf("%q", out.String())
 	}
 	out.Reset()
@@ -356,5 +360,128 @@ func TestCLIRuntimeKindMismatch(t *testing.T) {
 		if rc != 2 || len(runner.calls) != 0 {
 			t.Fatal(tc, rc, out.String())
 		}
+	}
+}
+
+func TestCLIReleaseAllFlags(t *testing.T) {
+	for _, tc := range []struct {
+		args []string
+		code int
+	}{
+		{[]string{"release-all"}, 2},
+		{[]string{"xtest-probe"}, 2},
+		{[]string{"release-all", "--container", "srf-id-test", "--window", "w1"}, 2},
+		{[]string{"release-all", "--container", "srf-id-test", "--key", "Shift_L"}, 2},
+		{[]string{"xtest-probe", "--container", "srf-id-test", "--type", "secret"}, 2},
+		{[]string{"release-all", "--container", "srf-id-test", "extra"}, 2},
+		{[]string{"release-all", "--container", "srf-id-test"}, 3},
+		{[]string{"xtest-probe", "--container", "srf-id-test"}, 3},
+	} {
+		t.Setenv("SRF_IDENTITY_STORE_ROOT", "")
+		t.Setenv("SRF_PROXY_REGISTRY", "")
+		r := &commandFake{}
+		var out, errs bytes.Buffer
+		if rc := run(tc.args, &out, &errs, surface.Tool{R: r}); rc != tc.code {
+			t.Fatalf("%v: rc %d expected %d: %s", tc.args, rc, tc.code, out.String())
+		}
+		if len(r.calls) != 0 || errs.Len() != 0 || !json.Valid(out.Bytes()) || bytes.Count(out.Bytes(), []byte("\n")) != 1 || bytes.Contains(out.Bytes(), []byte("secret")) {
+			t.Fatal("invalid CLI refusal", tc.args, out.String())
+		}
+	}
+}
+
+// xinputRunner answers the in-capsule XTest helper like a display holding Shift_L and Caps_Lock.
+type xinputRunner struct {
+	wireRunner
+	held    map[int]string
+	noXTest bool
+	plans   []string
+}
+
+func (r *xinputRunner) Run(ctx context.Context, a []string, in []byte) ([]byte, error) {
+	if len(a) == 0 || !strings.Contains(a[len(a)-1], "XTestFakeKeyEvent") {
+		return r.wireRunner.Run(ctx, a, in)
+	}
+	r.plans = append(r.plans, string(in))
+	key := func(kc int) map[string]any {
+		return map[string]any{"keycode": kc, "keysyms": []string{r.held[kc]}, "modifier": true, "lock_row": r.held[kc] == "Caps_Lock"}
+	}
+	st := map[string]any{"display": true, "xtest": !r.noXTest, "xtest_version": "2.2", "xdotool": true, "buttons": []int{}}
+	if r.noXTest {
+		st["xtest_version"] = ""
+	}
+	if len(in) != 0 {
+		var p struct{ Keys, Buttons []int }
+		if e := json.Unmarshal(in, &p); e != nil {
+			return nil, e
+		}
+		released := []int{}
+		for _, kc := range p.Keys {
+			if r.held[kc] != "" && r.held[kc] != "Caps_Lock" {
+				delete(r.held, kc)
+				released = append(released, kc)
+			}
+		}
+		st["released_keys"], st["released_buttons"] = released, []int{}
+	}
+	keys := []map[string]any{}
+	for _, kc := range []int{50, 66} {
+		if r.held[kc] != "" {
+			keys = append(keys, key(kc))
+		}
+	}
+	st["keys"] = keys
+	return json.Marshal(st)
+}
+
+func TestCLIReleaseAllAndProbeWire(t *testing.T) {
+	root := t.TempDir()
+	if e := os.Chmod(root, 0700); e != nil {
+		t.Fatal(e)
+	}
+	st, e := store.New(filepath.Join(root, "store"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = st.Create(store.Identity{ProfileID: "identity-a", Browser: "chromium", AccountLabel: "fixture", AllowedDomains: []string{"example.org"}}); e != nil {
+		t.Fatal(e)
+	}
+	runner := &xinputRunner{held: map[int]string{50: "Shift_L", 66: "Caps_Lock"}}
+	tool := surface.Tool{R: runner, Clock: func() uint64 { return 42 }, Root: filepath.Join(root, "state"), Store: st, StoreRoot: filepath.Join(root, "store"), Registry: filepath.Join(root, "registry.json"), Proxy: surface.ProxyURL, Launcher: wireLaunch{}, ProfileCheck: func(string) error { return nil }}
+	var out, errs bytes.Buffer
+	if rc := run([]string{"start", "--identity", "identity-a", "--capsule", "srf-id-test"}, &out, &errs, tool); rc != 0 {
+		t.Fatal(rc, out.String())
+	}
+	shift := `{"keycode":50,"keysyms":["Shift_L"],"modifier":true,"lock_row":false}`
+	caps := `{"keycode":66,"keysyms":["Caps_Lock"],"modifier":true,"lock_row":true}`
+	for _, tc := range []struct {
+		args []string
+		rc   int
+		want string
+	}{
+		{[]string{"xtest-probe", "--container", "srf-id-test"}, 0, `{"container":"srf-id-test","display":":100","x_display":true,"xtest":true,"xtest_version":"2.2","xdotool":true,"held_keys":[` + shift + `,` + caps + `],"held_buttons":[]}`},
+		{[]string{"release-all", "--container", "srf-id-test"}, 0, `{"container":"srf-id-test","released_keys":[` + shift + `],"released_buttons":[],"skipped_locks":[` + caps + `],"still_held_keys":[],"still_held_buttons":[]}`},
+		{[]string{"release-all", "--container", "srf-id-test", "--timeout", "5s"}, 0, `{"container":"srf-id-test","released_keys":[],"released_buttons":[],"skipped_locks":[` + caps + `],"still_held_keys":[],"still_held_buttons":[]}`},
+	} {
+		out.Reset()
+		if rc := run(tc.args, &out, &errs, tool); rc != tc.rc || out.String() != tc.want+"\n" {
+			t.Fatalf("%v: rc %d\n got %s\nwant %s", tc.args, rc, out.String(), tc.want)
+		}
+	}
+	if len(runner.plans) != 4 || runner.plans[2] != `{"keys":[50],"buttons":[]}` || runner.plans[0] != "" || runner.plans[1] != "" || runner.plans[3] != "" {
+		t.Fatalf("helper stdin %q", runner.plans)
+	}
+	runner.noXTest = true
+	out.Reset()
+	if rc := run([]string{"xtest-probe", "--container", "srf-id-test"}, &out, &errs, tool); rc != 4 ||
+		out.String() != `{"error":{"code":4,"detail":"xtest unavailable"},"result":{"container":"srf-id-test","display":":100","x_display":true,"xtest":false,"xtest_version":"","xdotool":true,"held_keys":[`+caps+`],"held_buttons":[]}}`+"\n" {
+		t.Fatal(rc, out.String())
+	}
+	out.Reset()
+	if rc := run([]string{"release-all", "--container", "srf-id-test"}, &out, &errs, tool); rc != 4 || !strings.HasPrefix(out.String(), `{"error":{"code":4,"detail":"xtest unavailable"},"result":{"container":"srf-id-test",`) {
+		t.Fatal(rc, out.String())
+	}
+	if errs.Len() != 0 {
+		t.Fatal("stderr", errs.String())
 	}
 }

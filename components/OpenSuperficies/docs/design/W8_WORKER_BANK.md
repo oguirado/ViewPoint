@@ -5,8 +5,8 @@ Status: amended design proposal and contract fixtures. No worker runtime, image 
 Hypotheses declared:
 - Repository citations use `60dc0b1` (the checkout); the prefix's `c0787db` is an ancestor without the W8 files, as AW8 and JW8 found.
 - The guides are cited as **GC** and **GO**:
-  - **GC** = `/home/user/Documentos/newton-shell/docs/plantillas/docker/GUIA_CONSTRUCCION_Y_REPRODUCCION_ENCLAVE_DOCKER.md` (329 lines).
-  - **GO** = `/home/user/Documentos/newton-shell/docs/plantillas/docker/GUIA_OPERACION_DOCKER_PIPELINE_DESTILADO.md` (377 lines).
+  - **GC** = `/home/OPERATOR/Documentos/newton-shell/docs/plantillas/docker/GUIA_CONSTRUCCION_Y_REPRODUCCION_ENCLAVE_DOCKER.md` (329 lines).
+  - **GO** = `/home/OPERATOR/Documentos/newton-shell/docs/plantillas/docker/GUIA_OPERACION_DOCKER_PIPELINE_DESTILADO.md` (377 lines).
 - Guide measurements describe `distil-box:1.1`; W8 numbers stay **targets** until a W8 card measures them.
 
 ## 0. What A4 changes, in one table
@@ -47,7 +47,7 @@ The portable task is unchanged. Its nine shared fields are `task_id`, `repo`, `o
 | Missing gitignored oracle shim, missing wheel path, image without numpy or the engine wheel | **v3:** satisfied by the base image toolchains plus the warm cache, **not** by per-commit images | `docs/CU_KNOWN_LIMITATIONS.md:34`, `:46`, `:52` |
 | Bridge rule 5 lists **9** copied identifiers | Codec copies those 9 plus `role`. `surface` is never copied (JW8-01) | `.wavemind/bridge/PROTOCOL.md:23` |
 | Existing Go lease and admission components | Reconcile before Phase 2 (JW8-03, §12.9) | `src/orchestratorbook/arrendador/arrendador.go:28-29`; `src/orchestratorbook/gobernador/gobernador.go:16`, `:24`; `cmd/srf-arriendo/main.go:1`; `cmd/srf-capsula-microvm/main.go:1` |
-| The reference enclave exposes a `shell` verb | W8's allowlist **excludes** an interactive shell | `/home/user/Documentos/AaHerramientas/distil_box/distil-box.sh:233`, `:239-246` |
+| The reference enclave exposes a `shell` verb | W8's allowlist **excludes** an interactive shell | `/home/OPERATOR/Documentos/AaHerramientas/distil_box/distil-box.sh:233`, `:239-246` |
 
 `AGENTS.md:14-16` still applies (frames never on disk; rc 0 and 2..7, never 1). `auto_ingest` stays AUSENTE in `bridge_core.py`. The guide's default retention (`GO:202`) is **not** inherited: A4.1 purges at task end.
 
@@ -243,7 +243,7 @@ Trusted: operator policy, approval file, host seat, collector, kernel and daemon
 | Threat/failure | Required defense and observable outcome |
 |---|---|
 | Per-commit image sprawl and repo code persisted on disk (A1 residue) | Superseded. One base image, `repo_code_in_image 0` (const), and code only in tmpfs, purged at task end. The checks are `docker images` showing ≤ 2 `os-worker-base` digests and no `<repo>@<sha>` tag. |
-| Untrusted code reaches the host filesystem | Zero bind mounts (const), read-only root and tmpfs only. Probes `ls /home/user` → absent and `touch /etc/probe` → read-only (GC `GC:171`, `GC:247`). |
+| Untrusted code reaches the host filesystem | Zero bind mounts (const), read-only root and tmpfs only. Probes `ls /home/OPERATOR` → absent and `touch /etc/probe` → read-only (GC `GC:171`, `GC:247`). |
 | Credential introduced by env or file | Env names come from a closed enum, `env_file` is const null, the scan `env_secret_names 0` (GC `GC:248`), and the seat never passes `-e` through. |
 | Docker socket gives the capsule host control | No field can mount it. Probe `runtime_socket_visible false`. Rootless or dedicated daemon, so even a leaked socket is not host root. |
 | Inference or model client inside the capsule | No inference verb, `runtime.inference: host` (const), probe `inference_processes 0`, and no network. |
@@ -265,7 +265,7 @@ Trusted: operator policy, approval file, host seat, collector, kernel and daemon
 |---|---|---|---|
 | C1 | `docker inspect <c>`: `HostConfig.ReadonlyRootfs=true`, `CapDrop=[ALL]`, `SecurityOpt` ∋ `no-new-privileges:true`, `Privileged=false`, `NetworkMode=none` (or `br-osw` with a rules record), `Binds=null`, `Mounts` = tmpfs plus `os_worker_cache` ro only, `Devices=[]` (microVM phase: exactly `/dev/kvm`), `Memory == MemorySwap`, `PidsLimit`, `Ulimits nofile`, `CpusetCpus` ∩ interactive = ∅, `OomScoreAdj` ≥ 500, `Config.User=10001:10001`, `Init`/tini, `Config.Env` names ⊆ allowlist | all hold; the inspect JSON is digested into `probes.inspect_sha256` | GC `GC:154`, `GC:253`; GO `GO:57-60` |
 | C2 | `docker exec … touch /etc/probe` | `Read-only file system` → `etc_write: read_only` | GC `GC:171`, `GC:252` |
-| C3 | `docker exec … ls /home/user` | `No such file or directory` → `home_admin: absent` | GC `GC:247`; GO `GO:251` |
+| C3 | `docker exec … ls /home/OPERATOR` | `No such file or directory` → `home_admin: absent` | GC `GC:247`; GO `GO:251` |
 | C4 | Egress probe to an off-list target and to the host gateway `:22` | `expect=BLOCKED got=BLOCKED` → `egress_probe: BLOCKED` | GC `GC:233-234`; GO `GO:286-291` |
 | C5 | Env scan for `key\|token\|secret\|passwd\|anthropic\|gemini\|openai`; socket and daemon check (`docker info` security options ∋ rootless, or the daemon user ≠ root) | `env_secret_names 0`, `runtime_socket_visible false`, `daemon` rootless\|dedicated_user | GC `GC:248` |
 | C6 | After purge: `ps -eo stat=` in the capsule before removal, then `docker ps -a --filter label=w8.lease=<id>` and the RAM roots | `orphans_after_task 0`, 0 containers, 0 tmpfs bytes | GC `GC:112`; GO `GO:250` |

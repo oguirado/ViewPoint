@@ -24,6 +24,7 @@ import (
 	"strings"
 	"time"
 
+	"opensuperficies.local/srf/src/internal/hostres"
 	"opensuperficies.local/srf/src/ramcap"
 )
 
@@ -88,7 +89,7 @@ type StartSpec struct {
 	AppDir   string // host folder of the Holdings linux-arm64 build, readable by uid 10001
 	Scenario string
 	Seed     int64
-	CPUs     string // docker --cpuset-cpus, default 10-14
+	CPUs     string // docker --cpuset-cpus; "" uses SRF_CPUSET, unset means no pinning (W-J1)
 	UI       string // "" (app default, lit) or the app's closed --ui set: "lit" or "v2"
 }
 
@@ -137,13 +138,14 @@ func newRunID() (string, error) {
 }
 
 // RunArgs is the fixed docker run argv for one capsule (no network, 4 GiB, read-only app).
+// cpus "" means no CPU pinning; Start validates a non-empty value against the host.
 func RunArgs(container, appDir, cpus string) []string {
-	return []string{"docker", "run", "-d", "--name", container, "--label", "srf.holdingscap=1",
-		"--user", "10001:0", "--memory", "4g", "--memory-swap", "4g", "--cpuset-cpus", cpus,
+	return append(append([]string{"docker", "run", "-d", "--name", container, "--label", "srf.holdingscap=1",
+		"--user", "10001:0", "--memory", "4g", "--memory-swap", "4g"}, hostres.DockerArgs(cpus)...),
 		"--network", "none", "--shm-size", "2g",
 		"--tmpfs", "/run/vqa/fb:rw,nosuid,nodev,noexec,mode=0700,uid=10001,size=5656576",
 		"--tmpfs", "/workspace:rw,exec,nosuid,nodev,mode=0770,uid=10001,size=1g",
-		"-v", appDir + ":/opt/holdings:ro", Image}
+		"-v", appDir+":/opt/holdings:ro", Image)
 }
 
 // LaunchCommand starts Holdings inside the capsule. --no-sandbox is allowed only in
@@ -170,9 +172,16 @@ func (t Tool) Start(ctx context.Context, spec StartSpec) (caps []Capsule, err er
 	if !scenarioRe.MatchString(spec.Scenario) || spec.Seed < 0 {
 		return nil, fail(2, "scenario or seed")
 	}
+	// No CPU pinning by default; an explicit spec.CPUs or SRF_CPUSET is validated against this host (W-J1).
 	if spec.CPUs == "" {
-		spec.CPUs = "10-14"
+		spec.CPUs = os.Getenv(hostres.EnvCPUSet)
 	}
+	cpus, ce := hostres.Resolve(spec.CPUs)
+	if ce != nil {
+		he, _ := hostres.IsError(ce)
+		return nil, fail(he.Exit, "%v", ce)
+	}
+	spec.CPUs = cpus
 	st, e := os.Stat(filepath.Join(spec.AppDir, "holdings-h2l"))
 	dir, de := os.Stat(spec.AppDir)
 	if e != nil || st.Mode().Perm()&0o005 != 0o005 || de != nil || dir.Mode().Perm()&0o005 != 0o005 {

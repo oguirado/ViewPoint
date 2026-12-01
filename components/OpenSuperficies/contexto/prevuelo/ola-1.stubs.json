@@ -1,0 +1,18 @@
+{
+ "U-03": {
+  "pos": {"ficheros": {"bin/srf-docker": "echo '{\"Size\":1116628779}'"}, "go_list": "printf 'fmt\\nnet/http\\n'"},
+  "neg": {"ficheros": {"bin/srf-docker": "echo '{\"Size\":1116628779}'"}, "go_list": "printf 'fmt\\nos/exec\\n'"}
+ },
+ "U-04": {
+  "pos": {"ficheros": {"bin/srf-wal-verify": "case \"$*\" in *doble*) echo '{\"violaciones\":1}';; *rc-map*) echo '{\"0\":\"a\",\"1\":\"b\",\"2\":\"c\",\"3\":\"d\",\"4\":\"e\",\"5\":\"f\",\"6\":\"EN_DUDA\",\"7\":\"NO_ENVIADO\",\"8\":\"g\",\"9\":\"h\"}';; *) echo '{\"violaciones\":0}';; esac"}},
+  "neg": {"ficheros": {"bin/srf-wal-verify": "case \"$*\" in *rc-map*) echo '{\"6\":\"EN_DUDA\"}';; *) echo '{\"violaciones\":0}';; esac"}}
+ },
+ "U-05": {
+  "pos": {"ficheros": {"bin/srf-gobernador": "case \"$*\" in *80400*) echo '{\"admitidas\":24,\"desbordamiento\":false}';; *60000*) echo '{\"admitidas\":16,\"desbordamiento\":false}';; *) echo '{\"origen_mem\":\"/proc/meminfo\",\"mem_disponible_bytes\":1,\"microvm_activas_max\":2}';; esac"}},
+  "neg": {"ficheros": {"bin/srf-gobernador": "case \"$*\" in *60000*) echo '{\"admitidas\":24,\"desbordamiento\":true}';; *80400*) echo '{\"admitidas\":24,\"desbordamiento\":false}';; *) echo '{\"origen_mem\":\"/proc/meminfo\",\"mem_disponible_bytes\":1,\"microvm_activas_max\":2}';; esac"}}
+ },
+ "U-06": {
+  "pos": {"ficheros": {"scripts/ng/censo-antievasion.sh": "case \"$*\" in *extra*) echo '{\"ocurrencias\":1,\"ficheros_escaneados\":6,\"ficheros_md_escaneados\":0,\"patron_literal_en_arbol\":0}';; *) echo '{\"ocurrencias\":0,\"ficheros_escaneados\":5,\"ficheros_md_escaneados\":0,\"patron_literal_en_arbol\":0}';; esac"}},
+  "neg": {"ficheros": {"scripts/ng/censo-antievasion.sh": "echo '{\"ocurrencias\":1,\"ficheros_escaneados\":5,\"ficheros_md_escaneados\":0,\"patron_literal_en_arbol\":0}'"}}
+ }
+}

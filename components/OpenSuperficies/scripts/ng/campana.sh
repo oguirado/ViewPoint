@@ -22,11 +22,11 @@
 set -euo pipefail
 export LC_ALL=C
 
-REPO=${SRF_REPO:-/home/user/OpenSuperficies}
-SALA=${SRF_SALA:-/home/user/.openfresnel/plaza/sala-opensuperficies-nextgen}
-APENDAR=${SRF_APENDAR:-/home/user/.openfresnel/plaza/apendar.py}
+REPO=${SRF_REPO:-/home/OPERATOR/Documentos/OpenSuperficies}
+SALA=${SRF_SALA:-/home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen}
+APENDAR=${SRF_APENDAR:-/home/OPERATOR/.openfresnel/plaza/apendar.py}
 DIARIO=${SRF_DIARIO:-$REPO/LOG-CAMPANA.md}
-IA_SLICE=${SRF_IA_SLICE:-/sys/fs/cgroup/user.slice/user-$(id -u).slice/user@$(id -u).service/ia.slice}
+IA_SLICE=${SRF_IA_SLICE:-/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/ia.slice}
 PIPE_BUF=4096
 
 die() { printf '{"ok":false,"rc":%s,"causa":"%s"}\n' "$1" "$2"; exit "$1"; }

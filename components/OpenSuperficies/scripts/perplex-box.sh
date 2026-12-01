@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# [CANONICAL]: /home/user/OpenSuperficies/scripts/perplex-box.sh
+# [CANONICAL]: /home/OPERATOR/Documentos/OpenSuperficies/scripts/perplex-box.sh
 # Protocolo de sitio sobre una superficie aislada ya viva. Delega el ciclo de
 # vida en docker-xpra-surface.sh y la semantica en cdp_runner.py.
 set -euo pipefail
 export LC_ALL=C
 
-RAIZ="/home/user/OpenSuperficies"
+RAIZ="/home/OPERATOR/Documentos/OpenSuperficies"
 SURFACE="${RAIZ}/scripts/docker-xpra-surface.sh"
 RUNNER="${RAIZ}/motor/cdp_runner.py"
 ADMISION_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/newton-surface"

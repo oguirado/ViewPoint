@@ -678,7 +678,7 @@ func (o *Oracle) evaluarPuertaG(insp *ContainerInspect) PuertaResultado {
 		"/dev",
 		"/run/user",
 		"/tmp/.X11-unix",
-		"/home/user/.Xauthority",
+		"/home/OPERATOR/.Xauthority",
 	}
 
 	for _, m := range insp.Mounts {

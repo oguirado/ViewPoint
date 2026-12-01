@@ -12,7 +12,7 @@
 import argparse, json, os, re, shutil, subprocess, sys, tempfile
 import yaml
 
-R = "/home/user/OpenSuperficies"
+R = "/home/OPERATOR/Documentos/OpenSuperficies"
 PLAN = "PLAN-CAMPANA-OPENSUPERFICIES-V2-NEXTGEN.md"
 GRANDE = "seq 1 200000 | sed 's/^/l/'; "
 

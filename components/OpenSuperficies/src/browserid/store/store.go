@@ -214,7 +214,7 @@ func validateIdentity(id Identity) error {
 			return fmt.Errorf("%w: account_label", ErrInvalid)
 		}
 	}
-	if len(id.AllowedDomains) < 1 || len(id.AllowedDomains) > 16 || !sort.StringsAreSorted(id.AllowedDomains) {
+	if id.AllowedDomains == nil || (id.Browser != "program" && len(id.AllowedDomains) == 0) || len(id.AllowedDomains) > 16 || !sort.StringsAreSorted(id.AllowedDomains) {
 		return fmt.Errorf("%w: allowed_domains", ErrInvalid)
 	}
 	for i, d := range id.AllowedDomains {

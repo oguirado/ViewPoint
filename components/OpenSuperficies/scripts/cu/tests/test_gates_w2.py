@@ -61,7 +61,7 @@ class GatesW2(unittest.TestCase):
         self.assertFalse(w.startswith("equal:5e2395d5"), w)  # no peer wheel: not equal, so gates.sh must fail on it
 
     def test_wheel_check_witness_equal(self):
-        tool = "/home/user/Documentos/vision-engine/tools/build_wheel.py"
+        tool = "/home/OPERATOR/Documentos/vision-engine/tools/build_wheel.py"
         if not os.path.exists(tool):
             self.skipTest("vision-engine tag tool absent")
         with tempfile.TemporaryDirectory(dir=os.path.join(REPO, "build")) as d:

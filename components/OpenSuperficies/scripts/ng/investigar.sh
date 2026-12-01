@@ -17,7 +17,7 @@
 set -euo pipefail
 export LC_ALL=C
 
-R=/home/user/OpenSuperficies
+R=/home/OPERATOR/Documentos/OpenSuperficies
 E=$R/_estado/investigacion
 REG=$E/registro.jsonl
 TOPE=${SRF_TOPE_CONSULTAS:-0}   # A-42: 0 = no cap. Research is expected, not rationed.

@@ -25,6 +25,7 @@ import (
 // [TARGET, unit decision] Executables and environment are configured at the
 // trusted seam; no request may add an executable, environment key or shell text.
 type ProcessRunner struct {
+	persistCapture bool
 	// Native identity commands share a control lock. Keep our probe and the
 	// following command in one cancellable lane so our own captures cannot be
 	// mistaken for an external recorder holding that lock.
@@ -41,7 +42,7 @@ func NewProcessRunner(binDir string, environment []string, maxOutput int, timeou
 	if !filepath.IsAbs(binDir) || maxOutput < 1 || maxOutput > 1<<20 || timeout <= 0 || timeout > 3*time.Minute {
 		return nil, fault("configuration", "bounded process configuration required")
 	}
-	allowed := map[string]bool{"PATH": true, "HOME": true, "XDG_RUNTIME_DIR": true, "MV_SRF_STATE_DIR": true, "SRF_IDENTITY_STORE_ROOT": true, "SRF_IDENTITY_FRAME_ROOT": true, "SRF_PROXY_REGISTRY": true, "SRF_EGRESS_PROXY": true}
+	allowed := map[string]bool{"PATH": true, "HOME": true, "XDG_RUNTIME_DIR": true, "MV_SRF_STATE_DIR": true, "SRF_IDENTITY_STORE_ROOT": true, "SRF_PROXY_REGISTRY": true, "SRF_EGRESS_PROXY": true}
 	var stateDir string
 	var childEnv []string
 	seen := map[string]bool{}
@@ -60,7 +61,7 @@ func NewProcessRunner(binDir string, environment []string, maxOutput int, timeou
 	if !seen["PATH"] {
 		return nil, fault("configuration", "explicit process search path required")
 	}
-	return &ProcessRunner{nativeGate: make(chan struct{}, 1), env: childEnv, stateDir: stateDir, stat: stateDirInfo, limit: maxOutput, timeout: timeout, root: filepath.Clean(binDir)}, nil
+	return &ProcessRunner{persistCapture: os.Getenv("MV_CAPTURE_PERSIST") == "1" && os.Getenv("MV_CAPTURE_RING") != "1", nativeGate: make(chan struct{}, 1), env: childEnv, stateDir: stateDir, stat: stateDirInfo, limit: maxOutput, timeout: timeout, root: filepath.Clean(binDir)}, nil
 }
 
 // [TARGET, unit decision] State configuration is captured with the trusted
@@ -88,26 +89,46 @@ func (r *ProcessRunner) validateStateDir() error {
 // contention without waiting or changing that owner's lock. Never infer absence
 // from this condition or launch frame commands that block behind the recorder.
 func (r *ProcessRunner) deferBusyFrame() error {
-	fd, err := syscall.Open(filepath.Join(r.stateDir, "control.lock"), syscall.O_RDONLY|syscall.O_CLOEXEC|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
-	if errors.Is(err, syscall.ENOENT) {
-		return nil
+	release, err := r.openFrameControl(r.persistCapture)
+	if err != nil {
+		return err
+	}
+	return release()
+}
+
+func (r *ProcessRunner) lockFrameControl() (func() error, error) {
+	return r.openFrameControl(true)
+}
+
+func (r *ProcessRunner) openFrameControl(create bool) (func() error, error) {
+	flags := syscall.O_RDONLY | syscall.O_CLOEXEC | syscall.O_NOFOLLOW | syscall.O_NONBLOCK
+	if create {
+		flags |= syscall.O_CREAT
+	}
+	fd, err := syscall.Open(filepath.Join(r.stateDir, "control.lock"), flags, 0600)
+	if !create && errors.Is(err, syscall.ENOENT) {
+		return func() error { return nil }, nil
 	}
 	if err != nil {
-		return &preSpawnRefusal{fault("configuration", "native control lock unavailable")}
+		return nil, &preSpawnRefusal{fault("configuration", "native control lock unavailable")}
 	}
-	defer syscall.Close(fd)
 	var st syscall.Stat_t
-	if syscall.Fstat(fd, &st) != nil || st.Mode&syscall.S_IFMT != syscall.S_IFREG || st.Uid != uint32(os.Getuid()) || st.Mode&0777 != 0600 {
-		return &preSpawnRefusal{fault("configuration", "native control lock invalid")}
+	if syscall.Fstat(fd, &st) != nil || st.Mode&syscall.S_IFMT != syscall.S_IFREG || st.Uid != uint32(os.Getuid()) || st.Mode&0777 != 0600 || (create && st.Nlink != 1) {
+		_ = syscall.Close(fd)
+		return nil, &preSpawnRefusal{fault("configuration", "native control lock invalid")}
 	}
 	err = syscall.Flock(fd, syscall.LOCK_SH|syscall.LOCK_NB)
-	if errors.Is(err, syscall.EWOULDBLOCK) || errors.Is(err, syscall.EAGAIN) {
-		return &preSpawnRefusal{fault("native_busy", "native control lock held")}
-	}
 	if err != nil {
-		return &preSpawnRefusal{fault("configuration", "native control lock probe failed")}
+		_ = syscall.Close(fd)
+		if errors.Is(err, syscall.EWOULDBLOCK) || errors.Is(err, syscall.EAGAIN) {
+			return nil, &preSpawnRefusal{fault("native_busy", "native control lock held")}
+		}
+		return nil, &preSpawnRefusal{fault("configuration", "native control lock probe failed")}
 	}
-	return syscall.Flock(fd, syscall.LOCK_UN)
+	return func() error {
+		defer syscall.Close(fd)
+		return syscall.Flock(fd, syscall.LOCK_UN)
+	}, nil
 }
 
 // preSpawnRefusal is evidence produced only before exec. A generic configuration
@@ -393,21 +414,6 @@ func NewRuntime(cfg Config, clock cli.Clock) (*Manager, error) {
 		if value, ok := os.LookupEnv(key); ok {
 			environment = append(environment, key+"="+value)
 		}
-	}
-	// Normal graphical sessions already supply one private RAM root in their
-	// trusted profile map. Use that same root for the identity frame writer.
-	if cfg.Inventory != nil {
-		stateDir := os.Getenv("MV_SRF_STATE_DIR")
-		frameRoot := filepath.Join(filepath.Dir(stateDir), "frames")
-		for _, profile := range cfg.Profiles {
-			if profile.NativeKind == "holdings" || profile.NativeKind == "host-window" {
-				continue
-			}
-			if filepath.Base(stateDir) != "native-state" || !withinRAM(frameRoot) || profile.RAMRoot != frameRoot {
-				return nil, fault("configuration", "graphical profile frame root must belong to the private session")
-			}
-		}
-		environment = append(environment, "SRF_IDENTITY_FRAME_ROOT="+frameRoot)
 	}
 	runner, e := NewProcessRunner(cfg.BinDir, environment, cfg.MaxOutputBytes, cfg.Timeout)
 	if e != nil {

@@ -47,9 +47,130 @@ def fixture(count=1):
     return window, tree, snap, metrics
 
 
+def composer_fixture(text):
+    """Contenteditable with an empty wrapper and no StaticText projection."""
+    w, tree, snap, metrics = fixture()
+    w['id'] = 'w1'
+    strings = snap['strings']
+    strings += ['DIV', 'contenteditable', 'true']
+    nodes = snap['documents'][0]['nodes']
+    nodes['nodeName'][2] = len(strings) - 3
+    nodes['attributes'][2] = [len(strings) - 2, len(strings) - 1]
+    tree[1]['value']['value'] = text
+    tree[1]['properties'].append({'name': 'editable', 'value': {'value': 'richtext'}})
+    return w, tree, snap, metrics
+
+
 class Tests(unittest.TestCase):
     def policy(self):
         return ax.Policy(json.loads((ROOT / 'docker/identity/ax-allowlist.json').read_text()))
+
+    def test_editable_exact_snapshot_and_legacy_empty(self):
+        value = 'first line\n  second 😀é\n'
+        w, tree, snap, metrics = composer_fixture(value)
+        selector = ax.node_id(w['id'], 3)
+        old = ax.map_snapshot(w, 7, tree, snap, metrics, ax.node_id(w['id'], 2))
+        self.assertEqual(old['text']['text'], '')
+        self.assertEqual(old['elements'][1]['value_len'], len(value))
+        result = ax.map_snapshot(w, 7, tree, snap, metrics, text_of=selector)
+        self.assertEqual(result['editable_text'], dict(id=selector, text=value,
+            bytes=len(value.encode()), value_len=len(value), length_unit='unicode_code_points', truncated=False))
+        self.assertEqual(result['elements'][1]['value_len'], result['editable_text']['value_len'])
+        tree[1]['value']['value'] = 'changed'
+        self.assertEqual(result['editable_text']['text'], value)
+        self.assertEqual(result['editable_text']['value_len'], len(value))
+
+    def test_editable_refusals(self):
+        for mode in ('absent', 'wrapper', 'static', 'readonly', 'disabled', 'sensitive', 'hidden', 'missing-value', 'not-editable'):
+            with self.subTest(mode=mode):
+                w, tree, snap, metrics = composer_fixture('own text')
+                selector = ax.node_id(w['id'], 3)
+                if mode == 'absent': selector = 'abcd'
+                if mode == 'wrapper': selector = ax.node_id(w['id'], 2)
+                if mode == 'static': tree[1]['role']['value'] = 'StaticText'
+                if mode in ('readonly', 'disabled'):
+                    tree[1]['properties'].append({'name': mode, 'value': {'value': True}})
+                if mode == 'sensitive': snap['documents'][0]['nodes']['attributes'][2] = [2, 10]
+                if mode == 'hidden': snap['documents'][0]['layout']['styles'][1] = [7, 0, 9]
+                if mode == 'missing-value': tree[1].pop('value')
+                if mode == 'not-editable':
+                    snap['documents'][0]['nodes']['attributes'][2] = []
+                    tree[1]['properties'] = []
+                with self.assertRaises(ax.Refused) as caught:
+                    ax.map_snapshot(w, 7, tree, snap, metrics, text_of=selector)
+                self.assertEqual(caught.exception.code, 6)
+
+    def test_editable_complete_request(self):
+        from unittest.mock import Mock
+        w, tree, snap, metrics = composer_fixture('first\nsecond 😀')
+        pipe = Mock()
+        pipe.policy = self.policy()
+        # Mock fabricates arbitrary attributes; snapshot must create its own cache.
+        del pipe.attached
+        replies = {'Target.getTargets': {'targetInfos': [{'targetId': 'page', 'type': 'page',
+                       'title': w['title'], 'url': w['url']}]},
+                   'Target.attachToTarget': {'sessionId': 'session'},
+                   'Accessibility.enable': {}, 'Accessibility.getFullAXTree': {'nodes': tree},
+                   'DOMSnapshot.captureSnapshot': snap, 'Page.getLayoutMetrics': metrics}
+        pipe.call.side_effect = lambda method, *args, **kwargs: replies[method]
+        selector = ax.node_id(w['id'], 3)
+        with patch.object(ax, 'resolve_window', side_effect=lambda _: dict(w, url='')):
+            result = ax.snapshot(pipe, dict(op='ax', window_title_or_index='w1', frame_seq=7,
+                                           text_of=selector))
+        self.assertEqual(result['editable_text']['text'], 'first\nsecond 😀')
+        self.assertEqual([call.args[0] for call in pipe.call.call_args_list], list(replies))
+        self.assertEqual(result['editable_text']['value_len'], result['elements'][1]['value_len'])
+
+    def test_editable_value_is_read_once(self):
+        class Once(dict):
+            reads = 0
+            def get(self, *args):
+                self.reads += 1
+                if self.reads > 1:
+                    raise AssertionError('value read from another observation')
+                return super().get(*args)
+        w, tree, snap, metrics = composer_fixture('first\nsecond 😀')
+        value = Once(tree[1]['value'])
+        tree[1]['value'] = value
+        result = ax.map_snapshot(w, 7, tree, snap, metrics, text_of=ax.node_id(w['id'], 3))
+        self.assertEqual(value.reads, 1)
+        self.assertEqual(result['editable_text']['value_len'], len(result['editable_text']['text']))
+
+    def test_editable_source_mutants(self):
+        import types
+        source = (ROOT / 'docker/identity/ax-shim.py').read_text()
+        mutations = [("text = raw[:65536].decode('utf-8', errors='ignore')", "text = ''"),
+                     ("'value_len': length, 'length_unit'", "'value_len': length + 1, 'length_unit'")]
+        for old, new in mutations:
+            with self.subTest(mutation=old):
+                self.assertEqual(source.count(old), 1, 'dead mutation anchor')
+                mutant = types.ModuleType('ax_mutant')
+                mutant.__file__ = str(ROOT / 'docker/identity/ax-shim.py')
+                exec(compile(source.replace(old, new), mutant.__file__, 'exec'), mutant.__dict__)
+                w, tree, snap, metrics = composer_fixture('first\nsecond 😀')
+                result = mutant.map_snapshot(w, 7, tree, snap, metrics, text_of=ax.node_id(w['id'], 3))
+                with self.assertRaises(AssertionError):
+                    self.assertEqual((result['editable_text']['text'], result['editable_text']['value_len']),
+                                     ('first\nsecond 😀', len('first\nsecond 😀')))
+
+    def test_editable_byte_cap(self):
+        for value in ('x' * 65536, 'x' * 65537, '€' * 22000, ''):
+            w, tree, snap, metrics = composer_fixture(value)
+            result = ax.map_snapshot(w, 7, tree, snap, metrics, text_of=ax.node_id(w['id'], 3))
+            text = result['editable_text']
+            self.assertEqual(text['text'], value.encode()[:65536].decode('utf-8', errors='ignore'))
+            self.assertEqual(text['truncated'], len(value.encode()) > 65536)
+            self.assertEqual(text['value_len'], len(value))
+            self.assertEqual(text['bytes'], len(text['text'].encode()))
+
+    def test_editable_request_closed(self):
+        from unittest.mock import Mock
+        for request in ({'text_of': 'abcd', 'text_container': 'abcd'}, {'text_of': ''},
+                        {'text_of': None}, {'text_of': 'not-an-id'}):
+            pipe = Mock()
+            with self.assertRaises(ax.Refused):
+                ax.snapshot(pipe, dict(op='ax', window_title_or_index='w1', frame_seq=7, **request))
+            pipe.call.assert_not_called()
 
     def test_closed_policy(self):
         for method in ['Runtime.evaluate', 'Network.getCookies', 'Browser.getVersion',

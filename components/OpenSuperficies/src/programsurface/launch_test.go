@@ -7,6 +7,7 @@ import (
 )
 
 func TestRunArgsGolden(t *testing.T) {
+	largeHostProfile(t)
 	p := Program{ID: "notepad", Image: "opensuperficies-program-gtk-arm64:0.1.0", Network: NetNone, MinWidth: 400, MinHeight: 300, MaxWindows: 4, ExchangeDir: ExchangeDir, A11y: true, Enabled: true}
 	tiles := []Tile{{"w1", 0, 0, 640, 900}, {"w2", 640, 0, 640, 900}}
 	for _, network := range []Network{NetNone, NetProxy} {
@@ -48,6 +49,7 @@ func TestRunArgsGolden(t *testing.T) {
 }
 
 func TestMetaviewerRunArgsGolden(t *testing.T) {
+	largeHostProfile(t)
 	p, err := Lookup("metaviewer-nested")
 	if err != nil {
 		t.Fatal(err)
@@ -97,6 +99,7 @@ func TestParseReady(t *testing.T) {
 }
 
 func TestVMRunArgsGolden(t *testing.T) {
+	largeHostProfile(t)
 	t.Setenv("SRF_KVM_GID", "109")
 	p := vmProgram()
 	want := []string{"docker", "run", "-d", "--name", "srf-vm-test", "--user", "10001:10001", "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--network", "none",
@@ -198,7 +201,7 @@ func TestRunArgsMountPathValidation(t *testing.T) {
 					})
 				}
 			}
-			for _, path := range []string{"/", "/profiles/a-b_1.ext", "/home/user/Música/TeamWork_Antigravity2/campaigns/os-vm-0/state/identities/profiles/notepad-1", "/p with spaces/{view}=value", "/p..v", "/p=v", t.TempDir()} {
+			for _, path := range []string{"/", "/profiles/a-b_1.ext", "/home/OPERATOR/Música/TeamWork_Antigravity2/campaigns/os-vm-0/state/identities/profiles/notepad-1", "/p with spaces/{view}=value", "/p..v", "/p=v", t.TempDir()} {
 				for _, field := range []string{"profile", "view"} {
 					t.Run("accept_"+field+"_"+path, func(t *testing.T) {
 						profile, view, dst := path, "/views/test", "/profile"

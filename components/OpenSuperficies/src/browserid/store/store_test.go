@@ -433,3 +433,22 @@ func TestProgramIdentityRetainsDomainRules(t *testing.T) {
 		t.Fatal("domain rules bypassed", e)
 	}
 }
+
+func TestProgramEmptyDomainListIsExplicit(t *testing.T) {
+	s := bidStore(t)
+	id := bidIdentity("program-local")
+	id.Browser = "program"
+	id.AllowedDomains = []string{}
+	if err := s.Create(id); err != nil {
+		t.Fatal(err)
+	}
+	got, err := s.Get(id.ProfileID)
+	if err != nil || got.AllowedDomains == nil || len(got.AllowedDomains) != 0 {
+		t.Fatalf("empty array was not preserved: %#v, %v", got.AllowedDomains, err)
+	}
+	id.ProfileID = "absent-domains"
+	id.AllowedDomains = nil
+	if err := s.Create(id); !errors.Is(err, ErrInvalid) {
+		t.Fatalf("absent domain list must be refused: %v", err)
+	}
+}

@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt_envelope version="2.1.0" schema="antigravity/orchestrator-task">
+  <metadata>
+    <task_id>OPENSUPERFICIES-SINGLE-VIEW-SIMPLIFICATION-001</task_id>
+    <timestamp>2026-09-23T06:50:00+02:00</timestamp>
+    <author>Antigravity 2 — Chief Systems Engineer</author>
+    <target_builder>Claude Code / Frontier Builder</target_builder>
+    <context_manifest_ref>/home/OPERATOR/Documentos/AarnesPrompts/00_PACK_INICIO_CONVERSACION/21_MANIFIESTO_ARNES_HARNESSOS_V4.json</context_manifest_ref>
+    <context_package_ref>/home/OPERATOR/Documentos/OpenSuperficies/PAQUETE_CONTEXTO_CLAUDE_DESIGN_Y_STITCH.md</context_package_ref>
+    <exported_mockup_ref>/home/OPERATOR/Documentos/OpenSuperficies/pipeline/claude_design_export/OpenSuperficies Cockpit.html</exported_mockup_ref>
+    <unpacked_mockup_ref>/home/OPERATOR/Documentos/OpenSuperficies/pipeline/claude_design_export/unpacked_template.html</unpacked_mockup_ref>
+    <execution_boundary>K-6 Newton Mechanical Frontier (perfil obrero, techo 0, mem 96G)</execution_boundary>
+  </metadata>
+
+  <trusted_orchestration>
+    <system_directives>
+      <directive id="SUBSTRATE-K6">
+        Execute directly inside the host bash shell. Do NOT wrap commands with 'newton jaula': you are already caged at the root process boundary (NEWTON_JAULA=1, NEWTON_JAULA_PERFIL=obrero). Any nested invocation emits redundant notices and degrades telemetry.
+      </directive>
+      <directive id="FAIL-CLOSED">
+        Zero tolerance for regressions. Every modification must be validated against the test suite (300+ vitest tests across cockpit/frontend) and verified with 'vite build' (rc=0, zero warnings).
+      </directive>
+      <directive id="SVELTE5-RUNES-ONLY">
+        Strict adherence to Svelte 5 runes ($state, $derived, $props, $effect). No legacy Svelte 3/4 stores, no writable/readable, no reactive $: statements.
+      </directive>
+      <directive id="SINGLE-WEBGL2-BROKER">
+        The shell maintains exactly ONE WebGL2 context managed through MasterWebGL2Broker.getInstance().bindContext(lienzo). CockpitMasterView scissoring remains strictly bound.
+      </directive>
+      <directive id="FORENSIC-RECORDING-INTEGRITY">
+        The forensic recording pipeline (srf-grabar via Go bridge IniciarGrabacion / DetenerGrabacion) must remain functional, keeping the 800ms phosphor red pulse (@keyframes rec-phosphor-pulse) and the target window selector.
+      </directive>
+    </system_directives>
+
+    <mandate>
+      <summary>
+        Decommission extraneous views (View 02 TelemetryMasterView and View 04 WorkspaceMatrix) and simplify the OpenSuperficies Cockpit into a single, high-performance, focused master view. The application shell must center entirely on running and viewing Docker + Xpra graphical capsules, switching/cycling smoothly between active containers, launching workloads (Browser, Desktop/Tools, MicroVM, or custom Docker capsules), forensic session recording, and enabling AI agents to take custody of Xpra for end-to-end task automation.
+      </summary>
+      <operator_directive>
+        "Actualmente considero que tenemos demasiadas vistas, estas dos sobran completamente (TelemetryMasterView y WorkspaceMatrix). Necesito una vista solo, la principal, todas las demas son innecesarias. Necesito la capacidad de:
+        1. Ver el Docker + Xpra (superficie gráfica con canvas WebGL2 y macrobloques 16px).
+        2. Abrir un navegador o programa o VM, o poder pedirle a una IA que lo haga.
+        3. Poder desplazarme entre Dockers abiertos para ver que trabajan simultáneamente.
+        4. Poder grabarlo (grabador forense srf-grabar con botón REC y sellado de manifiesto).
+        5. Que una IA sea capaz de tomar el control del Xpra para usar la automatización (conmutación de custodia OPERATOR-CONTROL / AGENT-HELD y hold de aborto de 1.5s).
+        Añadir más sería tontería, así que necesito descablear las demás vistas y centrarnos en esta función esencial."
+      </operator_directive>
+    </mandate>
+
+    <architectural_simplification_plan>
+      <step id="DECOUPLE-SECONDARY-VIEWS">
+        <description>Un-wire TelemetryMasterView and WorkspaceMatrix from App.svelte</description>
+        <actions>
+          <action file="cockpit/frontend/src/App.svelte">
+            Remove imports of TelemetryMasterView and WorkspaceMatrix.
+            Remove imports of View 04 helpers: capsulaWorkspaceDeSuperficie, Pantalla.
+            Remove View 04 matrix state and persistence logic: CLAVE_MATRIZ, MatrizGuardada, leerMatriz, pantallasMatriz, asignaciones, guardarMatriz, alReubicar, alCambiarPantalla, alCerrarPantalla, and derived 'cartas'.
+            Remove host containers: &lt;div class="anfitrion" data-anfitrion="telemetry"&gt; and &lt;div class="anfitrion" data-anfitrion="matrix"&gt;.
+            CockpitMasterView becomes the sole primary mounted view under the 40px master header.
+          </action>
+          <action file="cockpit/frontend/src/App.svelte">
+            Header Simplification:
+            Remove the segmented tab bar (&lt;div class="segmentos" role="tablist"&gt; with Alt+C, Alt+T, Alt+M buttons).
+            Repurpose header space to highlight the multi-container slot bar, workload quick launch affordance, active AI custody badge, and REC controls.
+          </action>
+          <action file="cockpit/frontend/src/lib/shell.ts">
+            Simplify routing and keyboard navigation:
+            Deprecate or fix VistaMaestra to 'cockpit'.
+            Remove multi-view tab references (VISTAS).
+            Update hotkeys: replace Alt+T / Alt+M with container slot navigation shortcuts (e.g., Alt+1..9 or Ctrl+PageUp/Ctrl+PageDown to cycle slots).
+          </action>
+        </actions>
+      </step>
+
+      <step id="CONSOLIDATE-UNIFIED-MASTER-VIEW">
+        <description>Enrich CockpitMasterView and App.svelte for seamless Docker+Xpra operations</description>
+        <specifications>
+          <spec id="DOCKER-XPRA-SURFACE">
+            Maintain the 1264x1024 px WebGL2 canvas (16-pixel macroblock aligned) scissored to the active capsule viewport. Single context via MasterWebGL2Broker.
+          </spec>
+          <spec id="MULTI-CONTAINER-CYCLING">
+            Implement clean, accessible container switcher tabs in the header and within CockpitMasterView:
+            - Render active slots: [Slot 0: Perplexity Core (L2)] [Slot 1: Browser (L2)] [Slot 2: MicroVM (KVM)] ...
+            - Health badges (● HEALTHY, ▲ WARN, ■ CRIT, ○ OFFLINE), isolation tier badges, and live resource metrics (CPU%, Mem MiB).
+            - Hotkeys to cycle between running containers: Alt+1..9 for direct jump; Ctrl+PageUp / Ctrl+PageDown (or Ctrl+Left / Ctrl+Right) for sequential cycling.
+            - Allows the operator to effortlessly observe multiple containers working concurrently without UI lag.
+          </spec>
+          <spec id="WORKLOAD-LAUNCHING">
+            Provide a dedicated [+ WORKLOAD] / [+ INICIAR] trigger:
+            - Quick options to launch: 'browser' (srfd.iniciar('browser', slot)), 'desktop' (srfd.iniciar('desktop', slot)), or 'microvm' (srfd.iniciar('microvm', slot)).
+            - AI Agent Delegation: Button / action to invoke CajonAgentes with pre-filled directive (e.g., "claude: launch and configure a sandbox container for task X").
+          </spec>
+          <spec id="FORENSIC-RECORDING">
+            Preserve full fidelity of the 6-state REC button in the header:
+            - States: idle ('● REC'), starting ('REC · T0…'), recording ('REC mm:ss'), stopping ('SEALING…'), sealed ('REC ✓ SEALED'), no target.
+            - Visual pulse: 800ms red phosphor pulse (@keyframes rec-phosphor-pulse in app.css).
+            - Target window picker modal (&lt;div class="selector-rec"&gt;) linked to bridge candidatosGrabacion() and iniciarGrabacion(slot, xid).
+          </spec>
+          <spec id="AI-CUSTODY-AND-AUTOMATION">
+            Enforce explicit custody transition between Operator and AI Agent:
+            - Modes: 'OPERATOR-CONTROL' vs 'AGENT-HELD'.
+            - When 'AGENT-HELD': AI agent holds lease (PBX / PTY broker), sending automated keyboard/pointer events into Xpra. Visual indicator: cyan halo around viewport and 'AGENT-HELD' custody chip.
+            - Emergency Abort: Continuous 1.5s pointer hold on the ABORT button (ABORT_HOLD_MS = 1500) or pressing Escape instantly revokes agent custody, reverting the capsule to OPERATOR-CONTROL and stopping automated input injection.
+          </spec>
+          <spec id="AGENT-DRAWER">
+            Keep CajonAgentes.svelte docked at the bottom of the canvas (ALTURA_CAJON = 240px, ALTURA_ASA = 12px), toggled with Ctrl+` or the header button.
+            Provides real xterm.js terminals connected via Wails bridge PTY broker (puente.ptyUrl) to Claude Code, Gemini CLI, or custom autonomous workers.
+          </spec>
+        </specifications>
+      </step>
+
+      <step id="TEST-SUITE-ADAPTATION">
+        <description>Update tests to match the single-view architecture and guarantee 100% green pass</description>
+        <actions>
+          <action file="cockpit/frontend/tests/shell.test.ts">
+            Update permanent mounting tests:
+            - Verify CockpitMasterView and CajonAgentes are mounted once without {#if}.
+            - Verify TelemetryMasterView and WorkspaceMatrix are NOT in App.svelte DOM.
+            - Remove tests asserting display toggling for 'telemetry' and 'matrix'.
+            - Update hotkey tests: verify slot cycling hotkeys (Alt+1..9 / Ctrl+PageUp/Down) and drawer hotkey (Ctrl+`).
+            - Verify geometry, WebGL2 broker, and srfd pipeline tests continue to pass.
+          </action>
+          <action file="cockpit/frontend/tests/wiring.test.ts">
+            Verify bridge method mappings, REC pulse invariants, and PTY agent wiring remain 100% intact.
+          </action>
+          <action file="cockpit/frontend/tests/view01.test.ts">
+            Ensure all View 01 tests pass against CockpitMasterView.svelte.
+          </action>
+        </actions>
+      </step>
+    </architectural_simplification_plan>
+
+    <execution_protocol>
+      <command_sequence>
+        <step_1>Read cockpit/frontend/src/App.svelte and cockpit/frontend/src/lib/shell.ts.</step_1>
+        <step_2>Edit cockpit/frontend/src/App.svelte: remove TelemetryMasterView and WorkspaceMatrix, remove segmented view tabs, enhance container slot cycling nav and workload launcher.</step_2>
+        <step_3>Edit cockpit/frontend/src/lib/shell.ts: update VISTAS / VistaMaestra and hotkey helpers to focus on slot cycling.</step_3>
+        <step_4>Edit cockpit/frontend/tests/shell.test.ts: update mounting and hotkey assertions.</step_4>
+        <step_5>Run test validation: './node_modules/.bin/vitest run' inside cockpit/frontend.</step_5>
+        <step_6>Run production build: 'pnpm --dir cockpit/frontend run build' or 'npx vite build'.</step_6>
+        <step_7>Verify exit status rc=0 and generate report.</step_7>
+      </command_sequence>
+    </execution_protocol>
+
+    <verification_criteria>
+      <criterion id="V-01">App.svelte contains 0 references to TelemetryMasterView and WorkspaceMatrix.</criterion>
+      <criterion id="V-02">CockpitMasterView is permanently mounted without {#if} and scissored to the single WebGL2 broker.</criterion>
+      <criterion id="V-03">Slot cycling functions smoothly via UI tabs and hotkeys (Alt+1..9 / Ctrl+PageUp/Down).</criterion>
+      <criterion id="V-04">Workload launch trigger is functional (initiating browser/desktop/microvm or PTY agent).</criterion>
+      <criterion id="V-05">AI custody lease toggle ('OPERATOR-CONTROL' / 'AGENT-HELD') and 1.5s abort hold are operative.</criterion>
+      <criterion id="V-06">Forensic recording button with 800ms red pulse and target selector remain fully functional.</criterion>
+      <criterion id="V-07">All vitest tests pass (100% green).</criterion>
+      <criterion id="V-08">Vite build completes with zero errors and zero warnings.</criterion>
+    </verification_criteria>
+  </trusted_orchestration>
+
+  <untrusted_content>
+    <reference_files>
+      <file path="cockpit/frontend/src/App.svelte" role="Main Shell Component" />
+      <file path="cockpit/frontend/src/lib/shell.ts" role="Shell Pure Logic and Navigation" />
+      <file path="cockpit/frontend/src/lib/components/CockpitMasterView.svelte" role="Primary Cockpit View" />
+      <file path="cockpit/frontend/tests/shell.test.ts" role="Shell Test Suite" />
+      <file path="cockpit/frontend/tests/wiring.test.ts" role="Bridge and REC Wiring Tests" />
+      <file path="pipeline/claude_design_export/OpenSuperficies Cockpit.html" role="Exported Design Mockup" />
+      <file path="pipeline/claude_design_export/unpacked_template.html" role="Unpacked HTML Template" />
+    </reference_files>
+    <design_notes>
+      The exported Claude Design template demonstrates a cyber-industrial dark aesthetic (Cyberpunk Obsidian, #07090e base, #161d2e surface, #00e5ff cyan accent). The single view must keep this high-contrast palette, crisp typography (JetBrains Mono tabular figures), and minimal cognitive load, prioritizing container execution visibility above all else.
+    </design_notes>
+  </untrusted_content>
+</prompt_envelope>

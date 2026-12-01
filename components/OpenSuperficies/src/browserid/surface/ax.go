@@ -40,6 +40,19 @@ except Exception:
 // AX reads the current frame's accessibility metadata through the capsule-owned
 // socket. It never accepts a CDP method or allocates a new frame sequence.
 func (t Tool) AX(ctx context.Context, c, id, textContainer string) (json.RawMessage, error) {
+	return t.axRead(ctx, c, id, textContainer, "")
+}
+
+// AXTextOf reads one editable AX row's exact value and code-point length from
+// the same AX tree. It performs no input or navigation.
+func (t Tool) AXTextOf(ctx context.Context, c, id, textOf string) (json.RawMessage, error) {
+	if !axID.MatchString(textOf) {
+		return nil, fail(2, "invalid AX editable selector")
+	}
+	return t.axRead(ctx, c, id, "", textOf)
+}
+
+func (t Tool) axRead(ctx context.Context, c, id, textContainer, textOf string) (json.RawMessage, error) {
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
 	if !capsuleRE.MatchString(c) || !windowRE.MatchString(id) || (textContainer != "" && !axID.MatchString(textContainer)) {
@@ -97,13 +110,16 @@ func (t Tool) AX(ctx context.Context, c, id, textContainer string) (json.RawMess
 	if textContainer != "" {
 		q["text_container"] = textContainer
 	}
+	if textOf != "" {
+		q["text_of"] = textOf
+	}
 	request, _ := json.Marshal(q)
 	request = append(request, '\n')
 	raw, e := t.R.Run(ctx, []string{"docker", "exec", "-i", "-u", "10001:10001", c, "python3", "-I", "-c", axPython}, request)
 	if e != nil {
 		return nil, fail(4, "AX shim unavailable")
 	}
-	result, e := validateAX(raw, w, seq, textContainer)
+	result, e := validateAXRead(raw, w, seq, textContainer, textOf)
 	if e != nil {
 		return nil, e
 	}
@@ -229,6 +245,10 @@ func axNumber(v any) bool {
 func axInteger(v any) int     { n, _ := v.(json.Number).Int64(); return int(n) }
 func axIdentifier(v any) bool { s, ok := v.(string); return ok && axID.MatchString(s) }
 func validateAX(raw []byte, w Window, seq int, textContainer string) (json.RawMessage, error) {
+	return validateAXRead(raw, w, seq, textContainer, "")
+}
+
+func validateAXRead(raw []byte, w Window, seq int, textContainer, textOf string) (json.RawMessage, error) {
 	bad := func() (json.RawMessage, error) { return nil, fail(5, "malformed AX reply") }
 	if len(raw) == 0 || len(raw) > axMaxReply || !utf8.Valid(raw) {
 		return bad()
@@ -251,6 +271,9 @@ func validateAX(raw []byte, w Window, seq int, textContainer string) (json.RawMe
 	keys := []string{"window", "frame_seq", "scroll", "elements", "truncated", "skipped_frames"}
 	if textContainer != "" {
 		keys = append(keys, "text")
+	}
+	if textOf != "" {
+		keys = append(keys, "editable_text")
 	}
 	m, ok := axObj(v, keys...)
 	if !ok || !axInt(m["frame_seq"], seq, seq) || !axBool(m["truncated"]) || !axInt(m["skipped_frames"], 0, 100000) {
@@ -333,6 +356,40 @@ func validateAX(raw []byte, w Window, seq int, textContainer string) (json.RawMe
 			return bad()
 		}
 		if len(text["text"].(string)) != axInteger(text["bytes"]) {
+			return bad()
+		}
+	}
+	if textOf != "" {
+		text, ok := axObj(m["editable_text"], "id", "bytes", "text", "value_len", "length_unit", "truncated")
+		if !ok || text["id"] != textOf || text["length_unit"] != "unicode_code_points" ||
+			!axString(text["text"], 65536) || !axInt(text["bytes"], 0, 65536) ||
+			!axInt(text["value_len"], 0, 1<<31-1) || !axBool(text["truncated"]) {
+			return bad()
+		}
+		value := text["text"].(string)
+		length := axInteger(text["value_len"])
+		if len(value) != axInteger(text["bytes"]) {
+			return bad()
+		}
+		if text["truncated"].(bool) {
+			if len(value) < 65533 || length <= utf8.RuneCountInString(value) {
+				return bad()
+			}
+		} else if length != utf8.RuneCountInString(value) {
+			return bad()
+		}
+		matched := false
+		for _, item := range elements {
+			el := item.(map[string]any)
+			if el["id"] == textOf {
+				if (el["role"] != "textbox" && el["role"] != "combobox") ||
+					!axInt(el["value_len"], length, length) {
+					return bad()
+				}
+				matched = true
+			}
+		}
+		if !matched {
 			return bad()
 		}
 	}

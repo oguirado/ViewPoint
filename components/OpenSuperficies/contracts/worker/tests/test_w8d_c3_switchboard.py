@@ -1392,7 +1392,7 @@ class C3ContractTests(unittest.TestCase):
         self.assertEqual(validate_a4(good), "allowed")
         microvm = dict(good, phase="microvm", devices=["/dev/kvm"])
         self.assertEqual(validate_a4(microvm), "allowed")
-        for key, value in {"per_commit_image": True, "workspace": "/tmp/task", "bind_mounts": ["/home/user"],
+        for key, value in {"per_commit_image": True, "workspace": "/tmp/task", "bind_mounts": ["/home/OPERATOR"],
             "env_file": "secrets.env", "runtime_socket": True, "inference_inside": True,
             "rootless": False, "rootfs_read_only": False, "cap_drop": [],
             "no_new_privileges": False, "devices": ["/dev/kvm"], "egress": "all",

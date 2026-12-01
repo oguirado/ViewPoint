@@ -6,32 +6,32 @@ La operación de una cápsula de superficie aislada sigue una secuencia determin
 
 1. **Captura de Línea Base**: Antes de levantar cualquier cápsula, se sondea el display `:1` del operador para registrar su estado libre de contaminación:
    ```bash
-   /home/user/OpenSuperficies/scripts/docker-xpra-surface.sh estado srf-operacion
+   /home/OPERATOR/Documentos/OpenSuperficies/scripts/docker-xpra-surface.sh estado srf-operacion
    ```
 2. **Inicio de Cápsula (`iniciar`)**: Crea el contenedor Docker `newton-srf-<instancia>`, su red bridge privada `newton-srf-<instancia>`, su display Xvfb interno y el servidor Xpra:
    ```bash
-   /home/user/OpenSuperficies/scripts/docker-xpra-surface.sh iniciar srf-operacion
+   /home/OPERATOR/Documentos/OpenSuperficies/scripts/docker-xpra-surface.sh iniciar srf-operacion
    ```
 3. **Verificación de Cuarentena (`verificar`)**: Ejecuta las 14 puertas de cuarentena (A..N) del estándar G-QUARANTINE-14, re-ancladas por R-24: **11 con veredicto** (A, E..N) y **3 informativas** (B, C, D). La puerta A prueba el mecanismo desde dentro de la cápsula —`DISPLAY=:1 xdpyinfo` debe fallar, `/tmp/.X11-unix` ausente o vacío y cero montajes `.X11-unix`— y cae en `[FAIL]` si la cápsula no está viva o la sonda no puede correr. B, C y D publican con prefijo `[INFO]` su cifra (clientes nuevos, cambio de foco, portales nuevos) pero no emiten veredicto: observan el display `:1` que el operador usa en vivo y se pondrían rojas por su trabajo normal. El `VEREDICTO` y el código de salida se calculan solo con las 11 de veredicto:
    ```bash
-   /home/user/OpenSuperficies/scripts/docker-xpra-surface.sh verificar srf-operacion
+   /home/OPERATOR/Documentos/OpenSuperficies/scripts/docker-xpra-surface.sh verificar srf-operacion
    ```
 4. **Intervención del Operador (`intervenir`)**: Expone el visor HTML5 en el puerto asignado para resolver desafíos interactivos (Cloudflare/Turnstile) o autenticación de sesión:
    ```bash
-   /home/user/OpenSuperficies/scripts/docker-xpra-surface.sh intervenir srf-operacion
+   /home/OPERATOR/Documentos/OpenSuperficies/scripts/docker-xpra-surface.sh intervenir srf-operacion
    ```
 5. **Blindaje Post-Intervención (`blindar`)**: Cierra la exposición del visor tras la resolución humana, restituyendo el aislamiento estricto:
    ```bash
-   /home/user/OpenSuperficies/scripts/docker-xpra-surface.sh blindar srf-operacion
+   /home/OPERATOR/Documentos/OpenSuperficies/scripts/docker-xpra-surface.sh blindar srf-operacion
    ```
 6. **Consulta Automatizada (`consultar`)**: El motor CDP interactúa con el navegador dentro del contenedor enviando el prompt y cosechando los resultados:
    ```bash
-   NEWTON_SELECTORS=contrato/adaptador.<sitio>.json python3 /home/user/OpenSuperficies/motor/cdp_runner.py consultar --puerto 9222 --url "https://<sitio>" --prompt "Consulta de produccion" --destino /tmp/cosecha-operacion.md
+   NEWTON_SELECTORS=contrato/adaptador.<sitio>.json python3 /home/OPERATOR/Documentos/OpenSuperficies/motor/cdp_runner.py consultar --puerto 9222 --url "https://<sitio>" --prompt "Consulta de produccion" --destino /tmp/cosecha-operacion.md
    ```
    La variable de entorno `NEWTON_SELECTORS` especifica la ruta al archivo del adaptador de selectores de la superficie objetivo, y la bandera `--url` define la dirección web de destino a consultar.
 7. **Detención Limpia (`detener`)**: Desmonta los procesos, elimina el contenedor y destruye la red privada:
    ```bash
-   /home/user/OpenSuperficies/scripts/docker-xpra-surface.sh detener srf-operacion
+   /home/OPERATOR/Documentos/OpenSuperficies/scripts/docker-xpra-surface.sh detener srf-operacion
    ```
 
 Los siete verbos canónicos implementados en `scripts/docker-xpra-surface.sh` son: `iniciar`, `intervenir`, `blindar`, `estado`, `verificar`, `purgar`, `detener` [MEASURED].
@@ -81,7 +81,7 @@ Cuando el motor emite `rc 6` (envío ambiguo) o `rc 7` (desafío interactivo), e
 Si una sesión termina de forma anómala (e.g., interrupción abrupta de energía o muerte de proceso sin teardown), los recursos huérfanos pueden bloquear ejecuciones posteriores (e.g., colisión de lock o error `rc 69`):
 1. **Ejecutar Purga de Instancia**:
    ```bash
-   /home/user/OpenSuperficies/scripts/docker-xpra-surface.sh purgar srf-operacion
+   /home/OPERATOR/Documentos/OpenSuperficies/scripts/docker-xpra-surface.sh purgar srf-operacion
    ```
 2. **Verificar Ausencia de Residuos**:
    ```bash

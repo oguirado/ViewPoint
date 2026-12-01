@@ -18,27 +18,27 @@ import jsonschema
 ENCODING_NAME = "o200k_base"
 enc = tiktoken.get_encoding(ENCODING_NAME)
 
-BASE_DIR = "/home/user/OpenSuperficies"
+BASE_DIR = "/home/OPERATOR/Documentos/OpenSuperficies"
 DESTILADO_DIR = os.path.join(BASE_DIR, ".destilado")
-SCHEMA_PATH = "/home/user/Documentos/AarnesPrompts/00_PACK_INICIO_CONVERSACION/CONTRATOS/schema.predigest_briefing.json"
+SCHEMA_PATH = "/home/OPERATOR/Documentos/AarnesPrompts/00_PACK_INICIO_CONVERSACION/CONTRATOS/schema.predigest_briefing.json"
 
 INPUT_FILES = [
-    "/home/user/OpenSuperficies/DOSSIER-CIERRE-OPENSUPERFICIES-V1.md",
-    "/home/user/OpenSuperficies/motor/cdp_runner.py",
-    "/home/user/OpenSuperficies/scripts/docker-xpra-surface.sh",
-    "/home/user/OpenSuperficies/docker/Dockerfile.browser-arm64",
-    "/home/user/OpenSuperficies/docker/verify-quarantine.sh",
-    "/home/user/Documentos/AaArquitectura/ARQUITECTURA_FINAL_OPENSUPERFICIES_V2_SEALED.md",
-    "/home/user/Documentos/OpenSwitchboard/01_IDEA_DEL_PROYECTO.md",
-    "/home/user/Documentos/OpenSwitchboard/02_ARQUITECTURA_V1.md",
-    "/home/user/Documentos/OpenFresnel/internal/app/grabador_bindings.go",
-    "/home/user/Documentos/OpenNewton/frontend/src/components/MultiSlotCanonico.svelte",
-    "/home/user/Documentos/AaHerramientas/estrategia_campana/GUIA_OPERACION_DOCKER_PIPELINE_DESTILADO.md",
-    "/home/user/Documentos/newton-shell/docs/plantillas/GUIA_COSECHA_DESTILADO_UNIVERSAL_DEFINITIVA.md",
-    "/home/user/Documentos/newton-shell/docs/plantillas/GUIA-PREPLAN-CAMPANA.v1.en.md",
-    "/home/user/Documentos/newton-shell/docs/plantillas/PLANTILLA-PLAN-CAMPANA.v3.en.md",
-    "/home/user/Documentos/newton-shell/docs/plantillas/Workflows_Guia/GUIA_WORKFLOW_METAORQUESTACION_OPUS_FABLE_ANTIGRAVITY.md",
-    "/home/user/Documentos/newton-shell/docs/plantillas/GUIA_INTEGRACION_DINAMICA_CATALOGOS_Y_PAPERS.md"
+    "/home/OPERATOR/Documentos/OpenSuperficies/DOSSIER-CIERRE-OPENSUPERFICIES-V1.md",
+    "/home/OPERATOR/Documentos/OpenSuperficies/motor/cdp_runner.py",
+    "/home/OPERATOR/Documentos/OpenSuperficies/scripts/docker-xpra-surface.sh",
+    "/home/OPERATOR/Documentos/OpenSuperficies/docker/Dockerfile.browser-arm64",
+    "/home/OPERATOR/Documentos/OpenSuperficies/docker/verify-quarantine.sh",
+    "/home/OPERATOR/Documentos/AaArquitectura/ARQUITECTURA_FINAL_OPENSUPERFICIES_V2_SEALED.md",
+    "/home/OPERATOR/Documentos/OpenSwitchboard/01_IDEA_DEL_PROYECTO.md",
+    "/home/OPERATOR/Documentos/OpenSwitchboard/02_ARQUITECTURA_V1.md",
+    "/home/OPERATOR/Documentos/OpenFresnel/internal/app/grabador_bindings.go",
+    "/home/OPERATOR/Documentos/OpenNewton/frontend/src/components/MultiSlotCanonico.svelte",
+    "/home/OPERATOR/Documentos/AaHerramientas/estrategia_campana/GUIA_OPERACION_DOCKER_PIPELINE_DESTILADO.md",
+    "/home/OPERATOR/Documentos/newton-shell/docs/plantillas/GUIA_COSECHA_DESTILADO_UNIVERSAL_DEFINITIVA.md",
+    "/home/OPERATOR/Documentos/newton-shell/docs/plantillas/GUIA-PREPLAN-CAMPANA.v1.en.md",
+    "/home/OPERATOR/Documentos/newton-shell/docs/plantillas/PLANTILLA-PLAN-CAMPANA.v3.en.md",
+    "/home/OPERATOR/Documentos/newton-shell/docs/plantillas/Workflows_Guia/GUIA_WORKFLOW_METAORQUESTACION_OPUS_FABLE_ANTIGRAVITY.md",
+    "/home/OPERATOR/Documentos/newton-shell/docs/plantillas/GUIA_INTEGRACION_DINAMICA_CATALOGOS_Y_PAPERS.md"
 ]
 
 def hash_file(path):
@@ -158,9 +158,9 @@ def compile_all():
         {"key": "host_kernel", "value": "Linux aarch64 6.17.0-1018-nvidia", "state": "MEASURED", "origin": "uname -a", "command": "uname -a"},
         {"key": "host_hardware", "value": "NVIDIA GB10 (20 ARM cores, 121 GiB RAM total, 78 GiB available)", "state": "MEASURED", "origin": "free -m", "command": "free -m"},
         {"key": "newton_version", "value": "3.9.1", "state": "MEASURED", "origin": "newton --version", "command": "newton --version"},
-        {"key": "newton_binary_sha256", "value": "061c335a2f8ebf80aa9ce17ec62cf6b3808c9558578cdb5e73eac1076bf1f84e", "state": "MEASURED", "origin": "sha256sum /home/user/.local/bin/newton-shell", "command": "sha256sum /home/user/.local/bin/newton-shell"},
-        {"key": "frontera_slot_estable", "value": "7fba44e2394c06520f5325be3de1e48a55cfe87db6f2ffcd74ae757778f005fe", "state": "MEASURED", "origin": "/home/user/.local/lib/newton/newton-frontera estado", "command": "/home/user/.local/lib/newton/newton-frontera estado"},
-        {"key": "frontera_nivel_jaula", "value": "2", "state": "MEASURED", "origin": "/home/user/.local/lib/newton/newton-frontera estado", "command": "/home/user/.local/lib/newton/newton-frontera estado"},
+        {"key": "newton_binary_sha256", "value": "061c335a2f8ebf80aa9ce17ec62cf6b3808c9558578cdb5e73eac1076bf1f84e", "state": "MEASURED", "origin": "sha256sum /home/OPERATOR/.local/bin/newton-shell", "command": "sha256sum /home/OPERATOR/.local/bin/newton-shell"},
+        {"key": "frontera_slot_estable", "value": "7fba44e2394c06520f5325be3de1e48a55cfe87db6f2ffcd74ae757778f005fe", "state": "MEASURED", "origin": "/home/OPERATOR/.local/lib/newton/newton-frontera estado", "command": "/home/OPERATOR/.local/lib/newton/newton-frontera estado"},
+        {"key": "frontera_nivel_jaula", "value": "2", "state": "MEASURED", "origin": "/home/OPERATOR/.local/lib/newton/newton-frontera estado", "command": "/home/OPERATOR/.local/lib/newton/newton-frontera estado"},
         {"key": "srf_mpsc_queue_latency", "value": "34.18 ns/op, 0 B/op, 0 allocs/op", "state": "MEASURED", "origin": "go test BenchmarkSrfBusEmitir_1P", "command": "go test -bench=BenchmarkSrfBusEmitir_1P ./src/..."},
         {"key": "opensuperficies_v1_image_size", "value": "1.12 GB (opensuperficies-browser-arm64:1.0.0)", "state": "MEASURED", "origin": "docker images", "command": "docker images opensuperficies-browser-arm64:1.0.0"},
         {"key": "distil_box_image_size", "value": "492 MB (distil-box:1.1)", "state": "MEASURED", "origin": "docker images", "command": "docker images distil-box:1.1"},
@@ -170,20 +170,20 @@ def compile_all():
     ]
 
     entities = [
-        {"module": "srf", "symbol": "SurfaceCapsule", "signature": "type SurfaceCapsule interface { ID() string; Kind() SurfaceKind; Start(ctx context.Context) error; Stop(ctx context.Context) error; Display() *SrfDisplayRef; Events() <-chan SrfEvento }", "file_path": "/home/user/Documentos/AaArquitectura/ARQUITECTURA_FINAL_OPENSUPERFICIES_V2_SEALED.md", "line": 163},
-        {"module": "srf", "symbol": "SurfaceManager", "signature": "type SurfaceManager struct { mu sync.RWMutex; capsules map[string]SurfaceCapsule; gov *SrfGobernador; leases *SrfArrendador; wal *SrfLibroConsumo }", "file_path": "/home/user/Documentos/AaArquitectura/ARQUITECTURA_FINAL_OPENSUPERFICIES_V2_SEALED.md", "line": 163},
-        {"module": "srf", "symbol": "SrfMPSC", "signature": "type SrfMPSC struct { head unsafe.Pointer; _pad0 [128]byte; tail unsafe.Pointer; _pad1 [128]byte; stub SrfNodo; _pad2 [128]byte }", "file_path": "/home/user/Documentos/AaArquitectura/ARQUITECTURA_FINAL_OPENSUPERFICIES_V2_SEALED.md", "line": 155},
-        {"module": "srf", "symbol": "SrfGobernador", "signature": "type SrfGobernador struct { mu sync.Mutex; maxCapsulas int; memLimiteBytes int64; pidsLimite int }", "file_path": "/home/user/Documentos/AaArquitectura/ARQUITECTURA_FINAL_OPENSUPERFICIES_V2_SEALED.md", "line": 160},
-        {"module": "srf", "symbol": "SrfLibroConsumo", "signature": "type SrfLibroConsumo struct { file *os.File; mu sync.Mutex; lsn uint64 }", "file_path": "/home/user/Documentos/AaArquitectura/ARQUITECTURA_FINAL_OPENSUPERFICIES_V2_SEALED.md", "line": 162},
-        {"module": "app", "symbol": "GrabadorIniciar", "signature": "func (a *App) GrabadorIniciar(opts GrabadorOpciones) (GrabadorSesion, error)", "file_path": "/home/user/Documentos/OpenFresnel/internal/app/grabador_bindings.go", "line": 48},
-        {"module": "app", "symbol": "GrabadorParar", "signature": "func (a *App) GrabadorParar(sessionID string) (GrabadorResultado, error)", "file_path": "/home/user/Documentos/OpenFresnel/internal/app/grabador_bindings.go", "line": 53}
+        {"module": "srf", "symbol": "SurfaceCapsule", "signature": "type SurfaceCapsule interface { ID() string; Kind() SurfaceKind; Start(ctx context.Context) error; Stop(ctx context.Context) error; Display() *SrfDisplayRef; Events() <-chan SrfEvento }", "file_path": "/home/OPERATOR/Documentos/AaArquitectura/ARQUITECTURA_FINAL_OPENSUPERFICIES_V2_SEALED.md", "line": 163},
+        {"module": "srf", "symbol": "SurfaceManager", "signature": "type SurfaceManager struct { mu sync.RWMutex; capsules map[string]SurfaceCapsule; gov *SrfGobernador; leases *SrfArrendador; wal *SrfLibroConsumo }", "file_path": "/home/OPERATOR/Documentos/AaArquitectura/ARQUITECTURA_FINAL_OPENSUPERFICIES_V2_SEALED.md", "line": 163},
+        {"module": "srf", "symbol": "SrfMPSC", "signature": "type SrfMPSC struct { head unsafe.Pointer; _pad0 [128]byte; tail unsafe.Pointer; _pad1 [128]byte; stub SrfNodo; _pad2 [128]byte }", "file_path": "/home/OPERATOR/Documentos/AaArquitectura/ARQUITECTURA_FINAL_OPENSUPERFICIES_V2_SEALED.md", "line": 155},
+        {"module": "srf", "symbol": "SrfGobernador", "signature": "type SrfGobernador struct { mu sync.Mutex; maxCapsulas int; memLimiteBytes int64; pidsLimite int }", "file_path": "/home/OPERATOR/Documentos/AaArquitectura/ARQUITECTURA_FINAL_OPENSUPERFICIES_V2_SEALED.md", "line": 160},
+        {"module": "srf", "symbol": "SrfLibroConsumo", "signature": "type SrfLibroConsumo struct { file *os.File; mu sync.Mutex; lsn uint64 }", "file_path": "/home/OPERATOR/Documentos/AaArquitectura/ARQUITECTURA_FINAL_OPENSUPERFICIES_V2_SEALED.md", "line": 162},
+        {"module": "app", "symbol": "GrabadorIniciar", "signature": "func (a *App) GrabadorIniciar(opts GrabadorOpciones) (GrabadorSesion, error)", "file_path": "/home/OPERATOR/Documentos/OpenFresnel/internal/app/grabador_bindings.go", "line": 48},
+        {"module": "app", "symbol": "GrabadorParar", "signature": "func (a *App) GrabadorParar(sessionID string) (GrabadorResultado, error)", "file_path": "/home/OPERATOR/Documentos/OpenFresnel/internal/app/grabador_bindings.go", "line": 53}
     ]
 
     wiring_points = [
-        {"file_path": "/home/user/Documentos/AaArquitectura/ARQUITECTURA_FINAL_OPENSUPERFICIES_V2_SEALED.md", "line": 77, "what": "UDS socket $XDG_RUNTIME_DIR/opensuperficies/srfd.sock (mode 0600, SO_PEERCRED)", "consumers": ["srf CLI", "Wails frontend bridge", "CLI agents in PTY"]},
-        {"file_path": "/home/user/OpenSuperficies/scripts/docker-xpra-surface.sh", "line": 88, "what": "Port pair finder for Xpra (10020-10099) and CDP (9220-9299)", "consumers": ["BrowserCapsule", "DesktopCapsule"]},
-        {"file_path": "/home/user/Documentos/OpenFresnel/internal/app/grabador_bindings.go", "line": 28, "what": "OpenFresnel synchronized grabador CLI invoker for window XID recording", "consumers": ["SurfaceManager recording hooks", "Wails GrabadorButton"]},
-        {"file_path": "/home/user/Documentos/OpenSwitchboard/01_IDEA_DEL_PROYECTO.md", "line": 88, "what": "OpenSwitchboard A2A rooms directory and PBX extension routing", "consumers": ["TerminalCapsule CLI agents", "SurfaceManager event broadcaster"]}
+        {"file_path": "/home/OPERATOR/Documentos/AaArquitectura/ARQUITECTURA_FINAL_OPENSUPERFICIES_V2_SEALED.md", "line": 77, "what": "UDS socket $XDG_RUNTIME_DIR/opensuperficies/srfd.sock (mode 0600, SO_PEERCRED)", "consumers": ["srf CLI", "Wails frontend bridge", "CLI agents in PTY"]},
+        {"file_path": "/home/OPERATOR/Documentos/OpenSuperficies/scripts/docker-xpra-surface.sh", "line": 88, "what": "Port pair finder for Xpra (10020-10099) and CDP (9220-9299)", "consumers": ["BrowserCapsule", "DesktopCapsule"]},
+        {"file_path": "/home/OPERATOR/Documentos/OpenFresnel/internal/app/grabador_bindings.go", "line": 28, "what": "OpenFresnel synchronized grabador CLI invoker for window XID recording", "consumers": ["SurfaceManager recording hooks", "Wails GrabadorButton"]},
+        {"file_path": "/home/OPERATOR/Documentos/OpenSwitchboard/01_IDEA_DEL_PROYECTO.md", "line": 88, "what": "OpenSwitchboard A2A rooms directory and PBX extension routing", "consumers": ["TerminalCapsule CLI agents", "SurfaceManager event broadcaster"]}
     ]
 
     open_questions = [
@@ -237,7 +237,7 @@ def compile_all():
     print("[+] Header schema validation SUCCESSFUL (predigest-briefing/v1)!")
 
     header_json_str = json.dumps(header, indent=2)
-    anchor_sentence = "Anchor: Every architectural fact and constraint in this briefing is scoped strictly to the host substrate and the provided corpus under /home/user/Documentos/ [MEASURED]. What is not on disk is declared AUSENTE — no inventar."
+    anchor_sentence = "Anchor: Every architectural fact and constraint in this briefing is scoped strictly to the host substrate and the provided corpus under /home/OPERATOR/Documentos/ [MEASURED]. What is not on disk is declared AUSENTE — no inventar."
 
     full_briefing_md = f"```json\n{header_json_str}\n```\n\n# PRE-DIGESTED CONTEXT BRIEFING · OPENSUPERFICIES NEXT-GEN VISUAL HYPERVISOR\n## Comprehensive Multi-Domain Distillation for Claude Opus 5 & Claude Fable 5.1\n\n{combined_body}\n\n---\n\n{anchor_sentence}\n"
 

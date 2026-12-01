@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<stitch_execution_prompt version="1.0.0" harness="HarnessOS-v4" substrate="K-6">
+  <authority_precedence>
+    <rule priority="1">SAFETY &amp; PHYSICAL GEOMETRY INVARIANTS: Exact viewport dimensions (1264px x 240px), CLS = 0.000, pointer targets &gt;= 24x24px.</rule>
+    <rule priority="2">TIER 1 GLOBAL DESIGN TOKENS: Colors, typography, spacing, and border-radius must strictly resolve against defined tokens.</rule>
+    <rule priority="3">TIER 2 DOMAIN COMPONENTS: Component recipes and interaction states defined in master design system.</rule>
+    <rule priority="4">TIER 3 VIEW LOCAL ERGONOMICS: Exploratory layout within explicitly permitted degrees of freedom.</rule>
+  </authority_precedence>
+
+  <view_target id="VIEW-03" name="Collapsible Terminal Drawer &amp; PTY Agent Console">
+    <objective>Provide the supervisory operator with deterministic real-time visual custody, interactive execution, and supervisory control over sandboxed CLI autonomous agents (Claude Code, Gemini CLI, bash host PTY cages) via a collapsible overlay terminal drawer anchored to the bottom of the active surface canvas, ensuring tactile control feedback within $\le 100\text{ ms}$ [CITED], PTY input dispatch latency $\le 5\text{ ms}$ [TARGET], zero layout shift (`CLS = 0.000` [TARGET]), and non-negotiable structural protection against WebKitGTK compositing deadlocks.</objective>
+    <user_task>
+        <step>**Trigger / Open Drawer**: Operator actuates drawer toggle via keyboard shortcut `Ctrl+\``, clicks grab handle (`.asa`, $12\text{ px}$ height [CITED]), or autonomous agent raises an urgent interaction prompt or subagent handoff.</step>
+        <step>**Switch Agent Tab**: Operator visually inspects tab strip (`[Claude Code ▸ srf-ng-0] [Gemini CLI ▸ srf-ng-1] [bash ▸ host] [+]`), and navigates tabs via pointer click or `ArrowLeft`/`ArrowRight` keyboard navigation with wrap-around modulo.</step>
+        <step>**Audit Terminal Telemetry &amp; Connection**: Operator verifies connection beacon (Green `●` Connected, Amber `▲` Reconnecting, Red `■` Disconnected), active PTY status badge (`[PTY: ACTIVE]`), prompt dispatch latency (`[1.2 ms]`), and terminal stream health.</step>
+        <step>**Input CLI Directives &amp; Command Execution**: Operator inputs CLI directives into active xterm.js prompt; three-pass focus transfer ($0\text{ ms}$, $120\text{ ms}$, $400\text{ ms}$ [MEASURED]) guarantees cursor capture; IME composition listener prevents duplicate keystrokes; right-click context menu is captured and suppressed.</step>
+        <step>**Monitor Streaming Output &amp; Scrollback**: Operator audits streaming output in real-time; writes are micro-batched per `requestAnimationFrame` with backpressure control (`LOTE_MAX_BYTES = 256 KiB` [MEASURED]); inspects historical logs up to 2,000 lines scrollback ceiling (`SCROLLBACK_MAX = 2000` [MEASURED]).</step>
+        <step>**Collapse / Stash Drawer**: Operator clicks collapse button `_` (`.plegar`, $28\text{ px}$ target [CITED]) or presses `Ctrl+\``; drawer smoothly transitions to $12\text{ px}$ grab handle (`transition: height 160ms cubic-bezier(0.4, 0, 0.2, 1)`); all active PTY terminal panels remain permanently mounted in DOM (`visibility: hidden`, never `display: none` or unmounted), preserving active streams, scrollback buffers, and socket sessions.</step>
+    </user_task>
+    <functional_context>
+      <environment><![CDATA[{"environment": "Desktop Linux WebKitGTK / Wails", "description": "- **Host Substrate**: Linux aarch64, NVIDIA GB10 Superchip (20 ARM Grace cores, 121 GiB unified LPDDR5x RAM [MEASURED], kernel 6.17.0-1018-nvidia [MEASURED]).\n- **Parent Subsystems**: OpenSuperficies Wails shell (`cockpit/app.go`), WebKitGTK 4.1 (`webkit2gtk-4.1 2.52.3` [MEASURED]), Svelte 5.56.2 runes (`$state`, `$derived`, `$effect`, `untrack`), xterm.js 5.5.0 (`@xterm/xterm` DOM renderer only [MEASURED]), binary WebSocket PTY fabric (`wsstream.ts`), Termguard isolation layer (`termguard.ts`), and surface canvas broker.\n- **Operating State**: Multi-agent concurrent execution across isolated sandboxes (Docker L2, QEMU/KVM microVM, PTY cage); up to 56 interactive xterm instances (`PANELES_INTERACTIVOS_MAX = 56` [MEASURED]) with automatic degradation to plain-text streaming for instances $> 56$.\n- **Operator Authority**: Master Supervisor & Terminal Controller (direct PTY standard input injection, tab mediation, agent process interrupt `SIGINT`/`SIGTERM`, and emergency drawer collapse)."}]]></environment>
+    </functional_context>
+    <exact_geometry width="1264px" height="240px" cls_target="0.000">
+      <bounding_notes>- **Canonical Canvas Geometry**: 1264px x 240px (strictly aligned to 16px macroblocks, W, H = 0 mod 16 [TARGET]).
+- **Cumulative Layout Shift**: CLS = 0.000 strictly enforced across all open/collapsed/switching states [TARGET].
+
+| Region | Width | Height | Modulo 16 | Padding / Gutter | CLS |
+| :--- | --: | --: | :---: | :--- | :--- |
+| **Parent Surface Canvas** | $1264\text{ px}$ | $1024\text{ px}$ | $0, 0$ [TARGET] | Reference active canvas | $0.000$ |
+| **Terminal Drawer (Open)** | $1264\text{ px}$ | $240\text{ px}$ | $0, 0$ [TARGET] | Fixed height, absolute bottom overlay | $0.000$ |
+| **Control / Tab Header Bar** | $1264\text{ px}$ | $32\text{ px}$ | $0, 0$ [TARGET] | Padding: `0 10px`; Height: $32\text{ px}$ (2 mb) | $0.000$ |
+| **Terminal Valley Buffer** | $1264\text{ px}$ | $176\text{ px}$ | $0, 0$ [TARGET] | Inset: `4px 6px`; Usable $1252 \times 168\text{ px}$ (11 mb) | $0.000$ |
+| **Command / Prompt Line** | $1264\text{ px}$ | $32\text{ px}$ | $0, 0$ [TARGET] | Interactive prompt input line (2 mb) | $0.000$ |
+| **Drawer Grab Handle (Collapsed)**| $1264\text{ px}$ | $12\text{ px}$ | Informative | Inset: `0`; Height: $12\text{ px}$ (`.asa`) | $0.000$ |
+| **Collapse Button (`_`)** | $28\text{ px}$ | $28\text{ px}$ | Informative | Width: $28\text{ px}$; Hit target $\ge 28 \times 28\text{ px}$ | $0.000$ |
+| **Agent Tab Item** | Variable ($\ge 80\text{ px}$) | $28\text{ px}$ | Informative | Padding: `0 10px`; Border-right 1px | $0.000$ |
+
+- Active terminal drawer geometry: $1264\text{ px} \times 240\text{ px}$ ($W \equiv 0 \pmod{16}$, $H \equiv 0 \pmod{16}$).
+- Collapsed grab handle geometry: $1264\text{ px} \times 12\text{ px}$ ($W \equiv 0 \pmod{16}$).
+- Tri-band vertical distribution: $32\text{ px} + 176\text{ px} + 32\text{ px} = 240\text{ px}$ ($2 + 11 + 2 = 15\text{ macroblocks}$ of 16px).
+- Cumulative Layout Shift strictly enforces $\text{CLS} = 0.000$ across all states [TARGET].</bounding_notes>
+    </exact_geometry>
+    <information_hierarchy>
+      <level_1_primary>Critical operational alerts and active canvas</level_1_primary>
+      <level_2_secondary>Telemetry panels and node status lists</level_2_secondary>
+      <level_3_tertiary>Session identifiers, metadata, and secondary actions</level_3_tertiary>
+    </information_hierarchy>
+    <required_content>
+        <item>`HDR-DRAWER-BAR`: Terminal Drawer Tab Bar &amp; Header (`ALTURA_CABECERA = 28px` [MEASURED], spanning $1264\text{ px}$).</item>
+        <item>`TAB-AGENT-ITEM`: Agent Terminal Tabs (`[Claude Code ▸ srf-ng-0]`, `[Gemini CLI ▸ srf-ng-1]`, `[bash ▸ host]`, `[+]` add tab).</item>
+        <item>`IND-CONN-BEACON`: Multi-modal WebSocket Liveness Beacon (Glyph `●`/`▲`/`■`, color `#00E676`/`#FFB000`/`#FF3355`, label `CONN`/`RECON`/`DISC`).</item>
+        <item>`BADGE-AGENT-LEGAL`: Agent Surface Binding Badge (`▸ srf-ng-N`, JetBrains Mono).</item>
+        <item>`BADGE-LATENCY`: Prompt Dispatch Latency Chip (`1.2 ms`, tabular numerals).</item>
+        <item>`BADGE-PTY-MODE`: Terminal Mode Chip (`[PTY: ACTIVE]`, `[TEXT: DEGRADED]`).</item>
+        <item>`BUFFER-XTERM-DOM`: Active Terminal Output Buffer ($1264 \times 176\text{ px}$ valley or $1252 \times 204\text{ px}$ usable, DOM renderer, JetBrains Mono 12px, lines up to 2000 scrollback).</item>
+        <item>`PROMPT-CLI-LINE`: Interactive Command Line Prompt (`admin@open-superficies:~$ ` or agent input affordance).</item>
+        <item>`BTN-DRAWER-COLLAPSE`: Drawer Collapse Button (`_`, $28\text{ px}$ width target, `.plegar`).</item>
+        <item>`HANDLE-GRAB-ASA`: Collapsed Grab Handle Bar ($1264 \times 12\text{ px}$, `.asa`, clickable to expand).</item>
+        <item>`PANEL-DIAGNOSTIC-EMPTY`: Minimalist Terminal Diagnostic Prompt (`srf conectar`, `claude`, `gemini`).</item>
+        <item>`BANNER-TERMGUARD-FAULT`: Structural Fault Alert Banner (`role=&quot;alert&quot;`, `.fallo`, `#FF3355` border on canvas detection or stream error).</item>
+    </required_content>
+    <component_inventory>
+        <component>`cajon-drawer`: `surface-obsidian` | Height $240\text{ px}$ (open) / $12\text{ px}$ (collapsed) | Full width ($1264\text{ px}$) | Root drawer overlay container (`CajonAgentes.svelte`)</component>
+        <component>`bar-cabecera`: `surface-cockpit` | Height $28\text{ px}$ / $32\text{ px}$, border-bottom 1px | Full width ($1264\text{ px}$) | Tab list and drawer control header bar</component>
+        <component>`tab-pestana`: `button-secondary` | Height $28\text{ px}$ / $32\text{ px}$, padding `0 10px`, cyan active underline | $\ge 32 \times 32\text{ px}$ | Agent surface selector tab (`[Claude Code ▸ srf-ng-0]`)</component>
+        <component>`btn-anadir`: `button-secondary` | Width $32\text{ px}$, height $32\text{ px}$, glyph `+` | $\ge 32 \times 32\text{ px}$ | Provision new agent tab trigger</component>
+        <component>`btn-plegar`: `button-secondary` | Width $28\text{ px}$ / $32\text{ px}$, glyph `_` | $\ge 32 \times 32\text{ px}$ | Collapse drawer toggle action button</component>
+        <component>`handle-asa`: `surface-cockpit` | Height $12\text{ px}$, clickable hit zone | Full width ($1264 \times 12\text{ px}$) | Collapsed grab handle expanding drawer</component>
+        <component>`panel-terminal`: `surface-obsidian` | Permanent DOM mount, $1264 \times 176\text{ px}$ | Full width | Active terminal instance host (`TerminalPanel.svelte`)</component>
+        <component>`buffer-xterm-dom`: `data-role` | xterm.js 5.5.0 DOM renderer, 2000 lines scrollback | $1252 \times 168\text{ px}$ viewport | Monospace terminal character grid</component>
+        <component>`pane-texto-plano`: `surface-obsidian` | `&lt;pre class=&quot;texto&quot;&gt;`, ANSI stripped | $1252 \times 168\text{ px}$ viewport | Plain-text degraded stream (instance $&gt; 56$)</component>
+        <component>`beacon-status`: `telemetry-chip` | 6px indicator dot + badge label | $\ge 24 \times 24\text{ px}$ | Connection state pill (`● CONNECTED`)</component>
+        <component>`alert-fallo`: `surface-cockpit` | Border 1px crimson (`#FF3355`), padding `2px 6px` | Full width | Termguard violation &amp; stream fault diagnostic banner</component>
+    </component_inventory>
+    <interaction_behavior>
+      <specification><![CDATA[{"description": "- **Pointer Timings**: Tab switch hover micro-transitions $\\le 50\\text{ ms}$; click tactile feedback $\\le 100\\text{ ms}$ [CITED]; drawer collapse/expand height transition $160\\text{ ms}$ `cubic-bezier(0.4, 0, 0.2, 1)` (disabled under `prefers-reduced-motion: reduce`).\n- **Keyboard Navigation**: `Ctrl+\\`` global accelerator toggles drawer open/collapsed; `ArrowLeft`/`ArrowRight` cycles through agent tabs with wrap-around modulo; `tabindex=\"0\"` on active tab, `-1` on inactive tabs (`role=\"tablist\"` / `role=\"tab\"`).\n- **Three-Pass Focus Transfer**: When a terminal panel becomes visible, focus is asserted at $0\\text{ ms}$, $120\\text{ ms}$, and $400\\text{ ms}$ (`PASOS_DE_FOCO_MS = [0, 120, 400]` [MEASURED]), verifying `sigueActivo()` at each pass to prevent focus theft across concurrent tab switches.\n- **Input Guarding & IME Protection**: Right mouse clicks (`button === 2`) swallowed at capture phase across pointer events to prevent WebKit context-menu lockups; `compositionstart` / `compositionend` event listeners clear xterm's hidden textarea after composition to prevent duplicated IME characters.\n- **Hit Target Sizing**: Tab headers and buttons satisfy $\\ge 32 \\times 32\\text{ px}$ [TARGET] (telemetry chips $\\ge 24 \\times 24\\text{ px}$ [CITED])."}]]></specification>
+    </interaction_behavior>
+    <data_states>
+      <state name="default">Nominal real-time operational stream</state>
+      <state name="loading">Skeleton screen matching exact bounding rects</state>
+      <state name="empty">Technical diagnostic message with actionable reset trigger</state>
+      <state name="error">Error banner with non-absorbing retry/reconnect recovery</state>
+      <state name="recovering">Warning-accented readout with bounded retry/reconnect counters (k&lt;=3, k&lt;=4)</state>
+      <state name="disabled">Disabled state with {text-disabled} label and 0.40 opacity</state>
+      <attribute name="data-stale">telemetry stream aging &gt; 2000ms ({telemetry-stale})</attribute>
+    </data_states>
+    <fixtures>
+      <data><![CDATA[{}]]></data>
+    </fixtures>
+    <locked_decisions>
+        <invariant>**Permanent DOM Mounting Invariant**: No terminal panel is EVER unmounted (`{#if}` prohibited for active sessions). Tab switching and drawer collapsing toggle `visibility: hidden` and CSS height, preventing loss of scrollback and stream teardown.</invariant>
+        <invariant>**Termguard Renderer Enforcement**: Canvas and WebGL renderers are STRICTLY PROHIBITED. All instances enforce xterm.js DOM renderer. `term.loadAddon` is frozen with an empty allowlist; DOM MutationObserver dismantles any injected `&lt;canvas&gt;`.</invariant>
+        <invariant>**16-Pixel Macroblock Alignment**: Drawer width ($1264\text{ px} = 16 \times 79$) and height ($240\text{ px} = 16 \times 15$) strictly satisfy $W, H \equiv 0 \pmod{16}$ [TARGET].</invariant>
+        <invariant>**Cumulative Layout Shift**: Absolute zero layout shift (`CLS = 0.000` [TARGET]) across all drawer transitions, tab switches, and resize events. Absolute positioning isolates drawer from background surface canvas.</invariant>
+        <invariant>**Scrollback &amp; Instance Ceiling**: Scrollback is strictly bounded to 2,000 lines (`SCROLLBACK_MAX = 2000` [MEASURED]). Interactive instances are capped at 56 (`PANELES_INTERACTIVOS_MAX = 56` [MEASURED]); instance 57+ automatically degrades to plain-text streaming.</invariant>
+        <invariant>**Micro-batched rAF Backpressure**: Output writes are micro-batched per `requestAnimationFrame` (`LOTE_MAX_BYTES = 256 KiB` [MEASURED]); non-visible panels queue bytes without scheduling rAF frames.</invariant>
+        <invariant>**Three-Pass Focus Transfer**: Focus is scheduled at 0, 120, and 400 ms on show (`PASOS_DE_FOCO_MS = [0, 120, 400]` [MEASURED]), guarded by active panel confirmation (`sigueActivo()`).</invariant>
+        <invariant>**Pure Flat Styling**: Box-shadows and gradients are strictly prohibited. Depth is articulated via 1px hairline solid borders (`border-subtle: #222D42`).</invariant>
+    </locked_decisions>
+    <exploratory_decisions>
+        <degree_of_freedom>**Tab Strip Overflow Compaction**: Freedom to render excess tabs ($&gt; 6$ tabs) with horizontal auto-scroll or dropdown overflow selector.</degree_of_freedom>
+        <degree_of_freedom>**Prompt Glyph Styling**: Visual styling of agent prompt prefix glyph (e.g. `claude ▸`, `gemini ❯`, `bash $`).</degree_of_freedom>
+        <degree_of_freedom>**Collapsed Handle Indicator**: Freedom to render subtle centered grip texture (e.g. `···` or 32px grip bar) within `{colors.border-strong}` on the 12px grab handle.</degree_of_freedom>
+        <degree_of_freedom>**Diagnostic Empty-State Layout**: Freedom in layout of empty-state technical prompt assistance cards within `{colors.surface-base}`.</degree_of_freedom>
+        <degree_of_freedom>**WCAG 2.2 AAA Contrast**: Primary text (`#F4F6FC`) on obsidian void (`#0E131F`) achieves $17.16:1$ [MEASURED]; secondary text (`#94A3B8`) achieves $6.56:1$ [MEASURED]; active cyan border (`#00E5FF`) achieves $12.03:1$ [MEASURED].</degree_of_freedom>
+        <degree_of_freedom>**Non-Text Focus Ring**: 2px solid cyan focus ring (`#00E5FF`) on focused tab button and terminal host container.</degree_of_freedom>
+        <degree_of_freedom>**Multimodal Status Encoding**: Every connection beacon combines color, glyph (`●`, `▲`, `■`), and alphanumeric text badge (`CONN`, `RECON`, `DISC`).</degree_of_freedom>
+        <degree_of_freedom>**Screen Reader Semantics**: Tab container binds `role=&quot;tablist&quot;` with `aria-label=&quot;Agents&quot;`; individual tabs bind `role=&quot;tab&quot;`, `aria-selected`, and `tabindex`; terminal panels bind `role=&quot;tabpanel&quot;`; error alerts bind `role=&quot;alert&quot;`.</degree_of_freedom>
+        <degree_of_freedom>**Reduced Motion**: Motion transitions on height collapse are disabled when `prefers-reduced-motion: reduce` is active (`transition: none`).</degree_of_freedom>
+    </exploratory_decisions>
+    <acceptance_criteria>
+        <criterion>[x] Drawer viewport dimensions strictly satisfy 16-pixel macroblock snapping ($1264 \times 240\text{ px}$).</criterion>
+        <criterion>[x] Collapsed grab handle height strictly satisfies $12\text{ px}$ (`ALTURA_ASA = 12` [MEASURED]).</criterion>
+        <criterion>[x] Header bar height strictly satisfies $28\text{ px}$ / $32\text{ px}$ (`ALTURA_CABECERA`).</criterion>
+        <criterion>[x] Cumulative Layout Shift verified at zero (`CLS = 0.000` [TARGET]).</criterion>
+        <criterion>[x] Permanent DOM mounting invariant enforced (`{#if}` prohibited for active terminal panels).</criterion>
+        <criterion>[x] Termguard structural deny-by-default guard active: CanvasAddon and WebGL addons rejected (`rechazosDeGuarda`).</criterion>
+        <criterion>[x] DOM MutationObserver (`vigilarCapas`) actively watching for unauthorized `&lt;canvas&gt;` elements.</criterion>
+        <criterion>[x] Mount effect wrapped in `untrack(...)` to prevent reactive remount cascade (`montajes === 1`).</criterion>
+        <criterion>[x] Scrollback capped at 2,000 lines (`SCROLLBACK_MAX = 2000` [MEASURED]).</criterion>
+        <criterion>[x] Instance threshold enforced: first 56 instances interactive xterm, subsequent instances plain text.</criterion>
+        <criterion>[x] Three-pass focus transfer $(0, 120, 400\text{ ms})$ verified.</criterion>
+        <criterion>[x] WCAG 2.2 AAA text contrast ($\ge 7.0:1$) and workstation target dimensions ($\ge 32\text{ px}$) verified.</criterion>
+        <criterion>**Out of Scope**: WebGL or Canvas terminal rendering acceleration, arbitrary third-party xterm addons, continuous full-screen terminal modal viewports, mobile responsive reflow breakpoints, light-mode color themes, unauthenticated remote PTY access over public internet.</criterion>
+    </acceptance_criteria>
+    <out_of_scope>
+
+    </out_of_scope>
+  </view_target>
+
+  <tier1_design_tokens system_name="UniversalCockpitDesignSystem" format_version="alpha">
+    <colors>
+      <color name="canvas-void" hex="#07090E"/>
+      <color name="surface-base" hex="#0E131F"/>
+      <color name="surface-raised" hex="#161D2E"/>
+      <color name="surface-overlay" hex="#1C263B"/>
+      <color name="border-subtle" hex="#222D42"/>
+      <color name="border-strong" hex="#334155"/>
+      <color name="border-focus" hex="#00E5FF"/>
+      <color name="text-primary" hex="#F4F6FC"/>
+      <color name="text-secondary" hex="#AAB6C8"/>
+      <color name="text-disabled" hex="#7F8DA3"/>
+      <color name="action-primary" hex="#00E5FF"/>
+      <color name="action-hover" hex="#33EBFF"/>
+      <color name="action-active" hex="#00B8CC"/>
+      <color name="action-destructive" hex="#991B1B"/>
+      <color name="action-destructive-hover" hex="#7F1D1D"/>
+      <color name="action-destructive-active" hex="#7F1D1D"/>
+      <color name="status-healthy" hex="#00E676"/>
+      <color name="status-warning" hex="#FFB000"/>
+      <color name="status-critical" hex="#FF3355"/>
+      <color name="status-offline" hex="#7F8DA3"/>
+      <color name="telemetry-stale" hex="#7F8DA3"/>
+      <color name="accent-cyan" hex="#00E5FF"/>
+      <color name="accent-amber" hex="#FFB000"/>
+      <color name="accent-crimson" hex="#FF3355"/>
+      <color name="accent-emerald" hex="#00E676"/>
+      <color name="accent-magenta" hex="#FF0055"/>
+    </colors>
+    <typography>
+      <type_role name="display" fontFamily="Inter" fontSize="24px" fontWeight="600" lineHeight="1.2" letterSpacing="-0.01em"/>
+      <type_role name="heading" fontFamily="Inter" fontSize="16px" fontWeight="600" lineHeight="1.35" letterSpacing="0em"/>
+      <type_role name="subheading" fontFamily="Inter" fontSize="14px" fontWeight="500" lineHeight="1.4" letterSpacing="0.01em"/>
+      <type_role name="body" fontFamily="Inter" fontSize="13px" fontWeight="400" lineHeight="1.5" letterSpacing="0em"/>
+      <type_role name="control-label" fontFamily="Inter" fontSize="12px" fontWeight="500" lineHeight="1.3" letterSpacing="0.02em"/>
+      <type_role name="data" fontFamily="JetBrains Mono" fontSize="12px" fontWeight="500" lineHeight="1.3" letterSpacing="0em" fontFeature='"tnum" 1, "zero" 1'/>
+      <type_role name="micro-data" fontFamily="JetBrains Mono" fontSize="10px" fontWeight="500" lineHeight="1.4" letterSpacing="0.03em" fontFeature='"tnum" 1, "zero" 1'/>
+    </typography>
+    <spacing>
+      <space name="none" value="0px"/>
+      <space name="hairline" value="1px"/>
+      <space name="micro" value="2px"/>
+      <space name="xs" value="4px"/>
+      <space name="sm" value="8px"/>
+      <space name="md" value="12px"/>
+      <space name="lg" value="16px"/>
+      <space name="xl" value="24px"/>
+      <space name="2xl" value="32px"/>
+      <space name="3xl" value="48px"/>
+    </spacing>
+    <rounded>
+      <radius name="none" value="0px"/>
+      <radius name="compact" value="2px"/>
+      <radius name="control" value="4px"/>
+      <radius name="overlay" value="8px"/>
+      <radius name="full" value="9999px"/>
+    </rounded>
+  </tier1_design_tokens>
+
+  <tier2_domain_components>
+      <component_recipe name="button-primary" backgroundColor="{colors.action-primary}" textColor="{colors.canvas-void}" typography="{typography.control-label}" rounded="{rounded.control}" padding="{spacing.sm}" height="32px"/>
+      <component_recipe name="button-secondary" backgroundColor="{colors.surface-raised}" textColor="{colors.text-primary}" typography="{typography.control-label}" rounded="{rounded.control}" padding="{spacing.sm}" height="32px"/>
+      <component_recipe name="button-destructive" backgroundColor="{colors.action-destructive}" textColor="{colors.text-primary}" typography="{typography.control-label}" rounded="{rounded.control}" padding="{spacing.sm}" height="32px"/>
+      <component_recipe name="panel" backgroundColor="{colors.surface-base}" textColor="{colors.text-primary}" rounded="{rounded.none}" padding="{spacing.lg}"/>
+      <component_recipe name="telemetry-chip" backgroundColor="{colors.surface-raised}" textColor="{colors.text-secondary}" typography="{typography.data}" rounded="{rounded.compact}" padding="{spacing.xs}" height="24px"/>
+      <component_recipe name="telemetry-healthy" backgroundColor="{colors.surface-raised}" textColor="{colors.status-healthy}" typography="{typography.data}" rounded="{rounded.compact}" padding="{spacing.xs}" height="24px"/>
+      <component_recipe name="telemetry-warning" backgroundColor="{colors.surface-raised}" textColor="{colors.status-warning}" typography="{typography.data}" rounded="{rounded.compact}" padding="{spacing.xs}" height="24px"/>
+      <component_recipe name="telemetry-critical" backgroundColor="{colors.surface-raised}" textColor="{colors.status-critical}" typography="{typography.data}" rounded="{rounded.compact}" padding="{spacing.xs}" height="24px"/>
+      <component_recipe name="jack-socket" backgroundColor="{colors.surface-raised}" textColor="{colors.text-primary}" typography="{typography.micro-data}" rounded="{rounded.compact}" padding="{spacing.xs}" height="40px"/>
+      <component_recipe name="trunk-room" backgroundColor="{colors.surface-base}" textColor="{colors.text-primary}" typography="{typography.control-label}" rounded="{rounded.control}" padding="{spacing.md}" height="72px"/>
+  </tier2_domain_components>
+
+  <scientific_invariants>
+<micro_dope domain="ergonomics" law="liu-2024-lost-in-middle" citations="Stanford/UC Berkeley">
+      Attention degrades monotonically toward the center of sequential visual scanpaths.
+      Critical operational telemetry and primary alerts must be anchored to peripheral extremes (top ribbon or bottom status bar).
+      Secondary navigational controls must not visually dominate primary data visualization buffers.
+    </micro_dope>
+    <micro_dope domain="motor_targeting" law="fitts-mackenzie-1992" citations="Fitts 1954">
+      Movement Time MT = a + b * log2(2D / W). Critical abort, failover, and primary commit actions
+      must enforce minimum bounding targets of >= 32x32px (AA baseline >= 24x24px) positioned against screen or panel edges.
+    </micro_dope>
+<micro_dope domain="concurrency" law="lamport-1978-causality" citations="CACM Vol. 21 No. 7">
+      Asynchronous events arriving from multi-agent streams must be causally ordered.
+      The visual surface must never invert state based on uncoordinated message arrivals.
+      State transitions must present monotonic sequence indicators.
+    </micro_dope>
+    <micro_dope domain="resilience" law="mohan-aries-1992-wal" citations="ACM TODS Vol. 17 No. 1">
+      Uncommitted operator configurations and terminal inputs must remain resilient to process restarts.
+      View components must isolate transient UI state from persistent ledger state.
+    </micro_dope>
+<micro_dope domain="flow" law="littles-law-1961" citations="Operations Research 9(3)">
+      Average items in system L = lambda * W. In high-frequency telemetry streams, display buffers must enforce
+      bounded FIFO/EMA smoothing. The UI must never unbounded-buffer incoming speech acts or frame events.
+    </micro_dope>
+    <micro_dope domain="backpressure" law="tassiulas-1992-maxweight" citations="IEEE TAC 37(12)">
+      When telemetry arrival rate exceeds render cadence (60 Hz), render loops must drop intermediate frames
+      rather than desynchronize operator controls. Backpressure indicators must signal degraded frame sampling.
+    </micro_dope>
+  </scientific_invariants>
+
+  <generation_directives>
+    <variant_mandate>
+      The visual generator must produce THREE (3) distinct, controlled architectural hypotheses:
+      1. VARIANT A (Conservative Hierarchy): Strict 1:1 adherence to standard component geometry and established visual baselines.
+      2. VARIANT B (Information Density): High-efficiency relationship clustering while maintaining exact bounding boxes and 0px margin drift.
+      3. VARIANT C (Distinctive Expression): Targeted visual exploration strictly of permitted exploratory decisions (borders, visual emphasis, telemetry groupings).
+      CRITICAL INSTRUCTION: Each variant must be delivered as a complete, independent viewport. Never concatenate or merge variants onto a single canvas.
+    </variant_mandate>
+    <forbidden_compromises>
+      - Never invent fallback compromise sizes if physical constraints feel tight; report conflicting constraints.
+      - Never insert untyped CSS layout properties (display, margin, gap, opacity, transition) into token blocks.
+      - Never alter the declared viewport width (1264px) or height (240px).
+      - Never produce text elements failing WCAG 2.2 AA contrast (minimum 4.5:1 for normal text, 3.0:1 for indicators).
+    </forbidden_compromises>
+  </generation_directives>
+</stitch_execution_prompt>

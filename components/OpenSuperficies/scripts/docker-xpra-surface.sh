@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# [CANONICAL]: /home/user/OpenSuperficies/scripts/docker-xpra-surface.sh
+# [CANONICAL]: /home/OPERATOR/Documentos/OpenSuperficies/scripts/docker-xpra-surface.sh
 # Operador universal de superficies graficas aisladas · Topologia B autonoma.
 # Ejecutable desde cualquier terminal: bash, zsh, ssh, CI. No requiere GUI.
 set -euo pipefail
 export LC_ALL=C
 
-RAIZ="/home/user/OpenSuperficies"
+RAIZ="/home/OPERATOR/Documentos/OpenSuperficies"
 IMAGEN="opensuperficies-browser-arm64:1.0.0"
 ACCION="${1:-ayuda}"
 NOMBRE="${2:-default}"

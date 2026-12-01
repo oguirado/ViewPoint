@@ -5,7 +5,7 @@
 # bumps "revision", records the superseded seal hash, and writes the seal plus its sidecar.
 import argparse, datetime, hashlib, json, os, subprocess, sys
 
-R = "/home/user/OpenSuperficies"
+R = "/home/OPERATOR/Documentos/OpenSuperficies"
 PLAN = "PLAN-CAMPANA-OPENSUPERFICIES-V2-NEXTGEN.md"
 
 
@@ -15,7 +15,7 @@ def plan_version():
     return m.group(1) if m else None
 
 
-S = "/home/user/.openfresnel/plaza/sala-opensuperficies-nextgen"
+S = "/home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen"
 ARTEFACTOS = [
     ("PLAN-CAMPANA-OPENSUPERFICIES-V2-NEXTGEN.md", "plan v{v}", True, True),
     ("ESPEC-FRONTEND-COCKPIT-CLAUDE-DESIGN.md", "frontend spec v1.1", True, True),
@@ -55,12 +55,12 @@ ARTEFACTOS = [
     (S + "/prompts/ARRANQUE-METAORQUESTADOR-V35.txt", "MO launch prompt (v3.5, points at PROTOCOLO section 9)", True, True),
     (S + "/prompts/ARRANQUE-ANTIGRAVITY2-INFORMADOR-V35.txt", "Antigravity 2 progress-reporter launch prompt (v3.5, A-34)", True, True),
     (S + "/prompts/RELEVO-METAORQUESTADOR-V38.txt", "MO handover launch prompt (v3.8)", True, True),
-    ("/home/user/.openfresnel/plaza/apendar.py", "Plaza append transport", False, False),
-    ("/home/user/Documentos/AaArquitectura/ARQUITECTURA_FINAL_OPENSUPERFICIES_V2_SEALED.md", "sealed architecture", False, False),
-    ("/home/user/Documentos/newton-shell/docs/plantillas/PLANTILLA-PLAN-CAMPANA.v3.en.md", "plan template", False, False),
-    ("/home/user/Documentos/newton-shell/docs/plantillas/GUIA-PREPLAN-CAMPANA.v1.en.md", "pre-plan bridge guide", False, False),
-    ("/home/user/Documentos/newton-shell/docs/plantillas/Workflows_Guia/GUIA_WORKFLOW_METAORQUESTACION_OPUS_FABLE_ANTIGRAVITY.md", "workflow doctrine", False, False),
-    ("/home/user/.local/bin/newton-shell", "Newton binary (environment pin; a mismatch requires an operator-approved re-pin)", False, False),
+    ("/home/OPERATOR/.openfresnel/plaza/apendar.py", "Plaza append transport", False, False),
+    ("/home/OPERATOR/Documentos/AaArquitectura/ARQUITECTURA_FINAL_OPENSUPERFICIES_V2_SEALED.md", "sealed architecture", False, False),
+    ("/home/OPERATOR/Documentos/newton-shell/docs/plantillas/PLANTILLA-PLAN-CAMPANA.v3.en.md", "plan template", False, False),
+    ("/home/OPERATOR/Documentos/newton-shell/docs/plantillas/GUIA-PREPLAN-CAMPANA.v1.en.md", "pre-plan bridge guide", False, False),
+    ("/home/OPERATOR/Documentos/newton-shell/docs/plantillas/Workflows_Guia/GUIA_WORKFLOW_METAORQUESTACION_OPUS_FABLE_ANTIGRAVITY.md", "workflow doctrine", False, False),
+    ("/home/OPERATOR/.local/bin/newton-shell", "Newton binary (environment pin; a mismatch requires an operator-approved re-pin)", False, False),
 ]
 
 
@@ -114,7 +114,7 @@ def main():
         "plan": {"version": a.plan_version, "unidades": vp["unidades"], "olas": vp["olas"], "k_max": vp["k_max"],
                  "artefactos_ssa": vp["artefactos"], "gates": 37, "verificador_fallos": 0, "techo_del_plan": 33950},
         "checkpoint_fase0": ck,
-        "entorno_medido": (previo or {}).get("entorno_medido", {}) | {"newton_sha256": sha("/home/user/.local/bin/newton-shell")},
+        "entorno_medido": (previo or {}).get("entorno_medido", {}) | {"newton_sha256": sha("/home/OPERATOR/.local/bin/newton-shell")},
         "turno_siguiente": turno,
         "preguntas_abiertas": json.loads(a.preguntas) if a.preguntas else (previo or {}).get("preguntas_abiertas", []),
         "artefactos": arts,

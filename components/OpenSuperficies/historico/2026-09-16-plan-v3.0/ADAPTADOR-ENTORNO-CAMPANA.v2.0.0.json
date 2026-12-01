@@ -1,0 +1,250 @@
+{
+  "schema": "newton-adaptador-campana/v1",
+  "id": "ADAPTADOR-ENTORNO-CAMPANA-OPENSUPERFICIES-NEXTGEN",
+  "version": "2.0.0",
+  "generado": "2026-09-16",
+  "campana": "opensuperficies-nextgen",
+  "doctrina": {
+    "workflow": "/home/OPERATOR/Documentos/newton-shell/docs/plantillas/Workflows_Guia/GUIA_WORKFLOW_METAORQUESTACION_OPUS_FABLE_ANTIGRAVITY.md",
+    "workflow_sha256": "2db3447ffefe2812fef6969ee4b19d5d2bddf81ba272a3b9c0e69350e768b026",
+    "xid": "G-WORKFLOW-METAORQUESTACION-01"
+  },
+  "familias": {
+    "claude": [
+      "opus5-estratega",
+      "opus5-metaorquestador",
+      "fable51-auditor"
+    ],
+    "gemini": [
+      "antigravity2-constructor",
+      "antigravity2-verificador"
+    ],
+    "humano": [
+      "operador-humano"
+    ]
+  },
+  "ejecutores": {
+    "opus5-estratega": {
+      "modelo": "claude-opus-5[1m]",
+      "familia": "claude",
+      "rol": "estratega",
+      "escribe_codigo": false,
+      "ejecuta_host": true,
+      "capacidad_tokens": 1000000,
+      "estado": "MEASURED 2026-09-16"
+    },
+    "opus5-metaorquestador": {
+      "modelo": "claude-opus-5[1m]",
+      "familia": "claude",
+      "rol": "metaorquestador",
+      "escribe_codigo": false,
+      "ejecuta_host": false,
+      "capacidad_tokens": 1000000,
+      "estado": "CONFIGURED 2026-09-16"
+    },
+    "fable51-auditor": {
+      "modelo": "claude-fable-5-1",
+      "familia": "claude",
+      "rol": "metaorquestador",
+      "escribe_codigo": false,
+      "ejecuta_host": false,
+      "capacidad_tokens": 1000000,
+      "estado": "MEASURED 2026-09-16"
+    },
+    "antigravity2-constructor": {
+      "modelo": "gemini-3.8-flash-high",
+      "familia": "gemini",
+      "rol": "constructor_fisico",
+      "escribe_codigo": true,
+      "ejecuta_host": true,
+      "subagentes": "invoke_subagent",
+      "primer_plano_obligatorio": true,
+      "timeout_sonda_s": 60
+    },
+    "antigravity2-verificador": {
+      "modelo": "gemini-3.8-flash-high",
+      "familia": "gemini",
+      "rol": "verificador_de_oraculo",
+      "escribe_codigo": false,
+      "ejecuta_host": true,
+      "permisos_fs": "solo_lectura_mas_evidencia",
+      "ventana_distinta_del_autor": true,
+      "nota": "instrumento distinto del autor: ejecuta el oraculo y deposita stdout crudo; NO adjudica"
+    },
+    "operador-humano": {
+      "familia": "humano",
+      "rol": "director_soberano",
+      "autoriza": [
+        "commits git",
+        "consultas de pago a terceros",
+        "intervencion en desafios",
+        "modprobe root"
+      ],
+      "transporte": "xclip -selection clipboard"
+    }
+  },
+  "roles_permisos": {
+    "opus5-estratega": [
+      "plan.emit",
+      "gate.define"
+    ],
+    "opus5-metaorquestador": [
+      "gate.audit",
+      "orden.emit"
+    ],
+    "fable51-auditor": [
+      "gate.audit",
+      "orden.emit"
+    ],
+    "antigravity2-constructor": [
+      "build",
+      "test",
+      "evidence.append"
+    ],
+    "operador-humano": [
+      "commit",
+      "modprobe",
+      "approve.paid"
+    ]
+  },
+  "toolchain": {
+    "go": "1.26.4",
+    "cgo": "0",
+    "node": "24.14.0",
+    "svelte": "5.56.2",
+    "wails": "v2"
+  },
+  "sockets": {
+    "srfd": "$XDG_RUNTIME_DIR/opensuperficies/srfd.sock",
+    "sbd": "$XDG_RUNTIME_DIR/openswitchboard/sbd.sock"
+  },
+  "plaza": {
+    "sala": "/home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen/",
+    "opus": "/home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen/opus.jsonl",
+    "fable": "/home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen/fable.jsonl",
+    "antigravity": "/home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen/antigravity.jsonl",
+    "bloqueos": "/home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen/bloqueos.jsonl",
+    "prompts": "/home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen/prompts/",
+    "evidencia": "/home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen/evidencia/",
+    "parada": "/home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen/PARADA.txt",
+    "escritura": "una linea JSON por evento, O_APPEND, PIPE_BUF 4096 bytes, un solo escritor por fichero"
+  },
+  "repositorio": {
+    "raiz": "/home/OPERATOR/Documentos/OpenSuperficies/",
+    "git": "sin inicializar hasta el sello; el commit lo autoriza operador-humano",
+    "diario": "/home/OPERATOR/Documentos/OpenSuperficies/LOG-CAMPANA.md",
+    "inventario": "/home/OPERATOR/Documentos/OpenSuperficies/INVENTARIO-ARTEFACTOS.json"
+  },
+  "jaula": {
+    "binario": "/home/OPERATOR/.local/bin/newton",
+    "version": "3.9.1",
+    "sha256": "78d3c0926942c0dbf95ba59624ff22151bfa060b0203c3aa4cea76248d7bed48",
+    "perfil_por_defecto": "obrero",
+    "invocacion": "newton jaula --perfil obrero -- CMD",
+    "memoria_max_bytes": 103079215104,
+    "pids_max": 16384,
+    "prohibido": "--jaula (3.6.0, superseded: interprete sin jaula)",
+    "frontera_ranura": "7fba44e2394c06520f5325be3de1e48a55cfe87db6f2ffcd74ae757778f005fe"
+  },
+  "limites": {
+    "techo_prompt_unidad": 12000,
+    "k_max_por_ola": 4,
+    "timeout_unidad_s": 1800,
+    "reintentos_max_unidad": 2,
+    "umbral_relevo_pct": 70,
+    "tope_duro_pct": 85
+  },
+  "puertos": {
+    "xpra": "10020-10099",
+    "cdp": "9220-9299",
+    "publicacion": "127.0.0.1 unicamente",
+    "red": "una red bridge de usuario por instancia: newton-srf-INSTANCIA"
+  },
+  "capacidad": {
+    "nucleos_fisicos": 20,
+    "slots_pintando_max": 4,
+    "slots_residentes_max": 24,
+    "cpus_por_capsula": 5,
+    "shm_size": "2gb",
+    "memory": "4g"
+  },
+  "cumplimiento": {
+    "gate": "G-COMPLIANCE",
+    "prohibido": [
+      "stealth.js",
+      "spoofing de navigator.webdriver",
+      "falsificacion de fingerprint WebGL",
+      "humanizacion sintetica de trayectorias",
+      "resolucion automatica de CAPTCHA o Turnstile"
+    ],
+    "unica_via": "Hot Intervention Switch: el operador resuelve a mano; el motor sella rc=7 needs_human",
+    "rc_ambiguo": "rc=6 pudo enviarse y cobrarse: se sella needs_human y JAMAS se reintenta"
+  },
+  "evidencia": {
+    "raiz": "/home/OPERATOR/Documentos/OpenSuperficies/evidencia/",
+    "formato": "stdout crudo en .txt mas sha256 en .sha256, y JSON para informes mecanicos",
+    "retencion_dias": 90,
+    "integridad": "sha256sum -c por fichero antes de cerrar cada ola"
+  },
+  "aprobacion": {
+    "requieren_aprobacion_humana": [
+      "consulta de pago a un tercero",
+      "registro en catalog.tier2.json",
+      "git init y primer commit"
+    ],
+    "no_requieren": [
+      "escritura de ficheros bajo OpenSuperficies",
+      "build de imagen local",
+      "arranque y parada de capsulas"
+    ]
+  },
+  "gate_mecanico": {
+    "plan": "scr-h5-plan-verify",
+    "implementa": [
+      "C0",
+      "C1",
+      "C2",
+      "C3",
+      "C6",
+      "C15",
+      "C26",
+      "C27",
+      "C29",
+      "C31",
+      "C32",
+      "C35"
+    ],
+    "manual": [
+      "C4",
+      "C5",
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11",
+      "C12",
+      "C13",
+      "C14",
+      "C16",
+      "C17",
+      "C18",
+      "C19",
+      "C20",
+      "C21",
+      "C22",
+      "C23",
+      "C24",
+      "C25",
+      "C28",
+      "C30",
+      "C33",
+      "C34",
+      "C36",
+      "C37",
+      "C38",
+      "C39",
+      "C40",
+      "C41"
+    ]
+  }
+}

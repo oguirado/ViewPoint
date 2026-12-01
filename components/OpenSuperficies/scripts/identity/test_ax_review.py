@@ -102,12 +102,25 @@ class ReviewTests(unittest.TestCase):
         a, b = socket.socketpair()
         try:
             pipe = ax.Pipe(a.fileno(), a.fileno(), self.policy())
-            with patch.object(ax.select, 'select', side_effect=[([], [a.fileno()], []), ([], [], [])]) as wait:
+            with patch.object(ax.time, 'monotonic', return_value=100.0), patch.object(
+                    ax.select, 'select', side_effect=[([], [a.fileno()], []), ([], [], [])]) as wait:
                 with self.assertRaises(ax.Refused):
                     pipe.call('Target.getTargets')
             for call in wait.call_args_list:
-                self.assertGreater(call.args[3], 0)
-                self.assertLessEqual(call.args[3], 0.5)
+                self.assertEqual(call.args[3], 2.0)
+        finally:
+            a.close(); b.close()
+
+    def test_call_deadline_exceeded_refuses(self):
+        a, b = socket.socketpair()
+        try:
+            p = self.policy()
+            pipe = ax.Pipe(a.fileno(), a.fileno(), p)
+            with patch.object(ax.time, 'monotonic', side_effect=[100.0, 100.0, 102.001]):
+                with self.assertRaises(ax.Refused) as caught:
+                    pipe.call('Target.getTargets')
+            self.assertEqual(caught.exception.code, 4)
+            self.assertFalse(p.failed)
         finally:
             a.close(); b.close()
 

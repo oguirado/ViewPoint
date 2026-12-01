@@ -213,8 +213,8 @@ func TestBeckett8770Refused(t *testing.T) {
 }
 
 func TestOZPathRefused(t *testing.T) {
-	oz := []string{"/home/user/Documentos/OZ"}
-	for _, p := range []string{"/home/user/Documentos/OZ/proj", "/home/user/Documentos/OZ", "/other/place", "/scratch/cap/../x", "relative/p", "/scratch/capx/p"} {
+	oz := []string{"/home/OPERATOR/Documentos/OZ"}
+	for _, p := range []string{"/home/OPERATOR/Documentos/OZ/proj", "/home/OPERATOR/Documentos/OZ", "/other/place", "/scratch/cap/../x", "relative/p", "/scratch/capx/p"} {
 		if err := GuardGodotProject(p, "/scratch/cap", oz); RcOf(err) != 5 {
 			t.Fatalf("%s accepted: %v", p, err)
 		}
@@ -226,7 +226,7 @@ func TestOZPathRefused(t *testing.T) {
 	a := mcpAction("godot-beckett", "inspector_edit")
 	a.Fallback = "gui"
 	a.Risk = "write"
-	a.Args.Params = json.RawMessage(`{"project_path":"/home/user/Documentos/OZ/p","property":"x","value_sha256":"` + strings.Repeat("b", 64) + `","value_len":2}`)
+	a.Args.Params = json.RawMessage(`{"project_path":"/home/OPERATOR/Documentos/OZ/p","property":"x","value_sha256":"` + strings.Repeat("b", 64) + `","value_len":2}`)
 	out, _ := d.Execute(context.Background(), a)
 	if out.Step.RC != 5 || len(g.got) != 0 {
 		t.Fatalf("%+v", out.Step)
@@ -373,7 +373,7 @@ func TestEditorFallbackPlansForThreeOps(t *testing.T) {
 			t.Fatalf("%s needs a context override", op)
 		}
 	}
-	if _, err := PlanEditorOp("godot-beckett", "inspector_edit", EditorParams{ProjectPath: "/home/user/Documentos/OZ/x", Property: "a", ValueSha256: h, ValueLen: 1}); err == nil {
+	if _, err := PlanEditorOp("godot-beckett", "inspector_edit", EditorParams{ProjectPath: "/home/OPERATOR/Documentos/OZ/x", Property: "a", ValueSha256: h, ValueLen: 1}); err == nil {
 		t.Fatal("OZ project path planned")
 	}
 	if _, err := PlanEditorOp("blender-gui", "no_such_op", EditorParams{}); err == nil {

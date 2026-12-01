@@ -18,8 +18,8 @@
 # gaps they name until it passes. No Sonnet ever audits a context package.
 set -euo pipefail
 export LC_ALL=C
-R=/home/user/OpenSuperficies
-CAT=${NEWTON_RAIZ:-/home/user/Documentos/newton-shell}/scripts/agent
+R=/home/OPERATOR/Documentos/OpenSuperficies
+CAT=${NEWTON_RAIZ:-/home/OPERATOR/Documentos/newton-shell}/scripts/agent
 PACK=$(command -v scr-ds-super-rag-pack 2>/dev/null || echo "$CAT/scr-ds-super-rag-pack")
 D=$R/_estado/dopaje
 SUELO=${SRF_DOPAJE_SUELO:-80000}
@@ -66,7 +66,7 @@ cmd_crear() {
     # the verdicts live in the Plaza stream, not only in evidencia: that is where the MO writes them
     if python3 -B -c '
 import json,sys
-S="/home/user/.openfresnel/plaza/sala-opensuperficies-nextgen/opus.jsonl"
+S="/home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen/opus.jsonl"
 u=sys.argv[1]; n=0
 for l in open(S):
     d=json.loads(l); p=d["payload"]
@@ -122,7 +122,7 @@ for b in re.findall(r"```yaml\n(id:.*?)```",t,re.S):
     # When it answers k:0 the corpus has no invariant for this domain: say so, never leave a raw error in the package.
     local pd hit=0
     for q in "${queries[@]}"; do
-      pd=$(newton-verbo scr-paper-dope "{\"prompt\":$(python3 -B -c 'import json,sys;print(json.dumps(sys.argv[1]))' "$q"),\"dut\":\"CO\",\"db\":\"${NEWTON_RAIZ:-/home/user/Documentos/newton-shell}/_cas/corteza.db\",\"techo\":250}" 2>/dev/null || true)
+      pd=$(newton-verbo scr-paper-dope "{\"prompt\":$(python3 -B -c 'import json,sys;print(json.dumps(sys.argv[1]))' "$q"),\"dut\":\"CO\",\"db\":\"${NEWTON_RAIZ:-/home/OPERATOR/Documentos/newton-shell}/_cas/corteza.db\",\"techo\":250}" 2>/dev/null || true)
       if [[ -n $pd ]] && [[ $(jq -r '.k // 0' <<<"$pd" 2>/dev/null || echo 0) -gt 0 ]]; then
         hit=1; echo; echo "query: $q"; echo '```json'; echo "$pd"; echo '```'
       fi

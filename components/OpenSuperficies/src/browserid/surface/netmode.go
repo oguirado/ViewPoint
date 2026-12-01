@@ -29,6 +29,15 @@ const (
 // the commit that pins the rebuilt identity image flips it.
 const openImageReady = false
 
+// AdvertisedNetModes is the net_modes token of `capabilities`: a client must never be offered a mode
+// that netPreflight would refuse, so open is listed only once the identity image supports it.
+func AdvertisedNetModes() string {
+	if openImageReady {
+		return NetLegacy + "," + NetOpen + "," + NetProxied
+	}
+	return NetLegacy + "," + NetProxied
+}
+
 // OpenWitness is written by deploy/firewall/apply.sh once the open-egress rules are applied.
 const OpenWitness = "/run/srf-open-egress/rules.sha256"
 

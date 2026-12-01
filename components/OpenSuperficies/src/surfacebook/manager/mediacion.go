@@ -141,7 +141,7 @@ func findRepoRoot() string {
 		}
 		dir = parent
 	}
-	return "/home/user/OpenSuperficies"
+	return "/home/OPERATOR/Documentos/OpenSuperficies"
 }
 
 // LeerDeclaraciones loads the declared surfaces. A missing file is legitimate (nothing is

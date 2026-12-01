@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<stitch_execution_prompt version="1.0.0" harness="HarnessOS-v4" substrate="K-6">
+  <authority_precedence>
+    <rule priority="1">SAFETY &amp; PHYSICAL GEOMETRY INVARIANTS: Exact viewport dimensions (1264px x 1024px), CLS = 0.000, pointer targets &gt;= 24x24px.</rule>
+    <rule priority="2">TIER 1 GLOBAL DESIGN TOKENS: Colors, typography, spacing, and border-radius must strictly resolve against defined tokens.</rule>
+    <rule priority="3">TIER 2 DOMAIN COMPONENTS: Component recipes and interaction states defined in master design system.</rule>
+    <rule priority="4">TIER 3 VIEW LOCAL ERGONOMICS: Exploratory layout within explicitly permitted degrees of freedom.</rule>
+  </authority_precedence>
+
+  <view_target id="VIEW-04" name="Multi-Screen Virtual Workspace Selector &amp; Slot Relocation Matrix">
+    <objective>Provide the supervisory operator and automated orchestrators with deterministic, low-latency visual custody, virtual workspace provisioning, and dynamic capsule slot relocation across multi-screen virtual environments (`p1`, `p2`, `p3`, ...), maintaining $O(\log N)$ Fenwick offset indexing, zero DOM unmounting to prevent the 16.2s reconnection penalty [MEASURED], update propagation and screen switching latency $\le 100\text{ ms}$ [CITED], and zero cumulative layout shift (`CLS = 0.000` [TARGET]) within a macroblock-snapped $1264 \times 1024\text{ px}$ canvas [TARGET].</objective>
+    <user_task>
+        <step>**Inspect Workspace Topology**: Operator or autonomous orchestrator navigates to `/workspace-matrix` route or invokes screen selector hotkey; visually scans active virtual screen tab, total registered screens, and allocated capsules across virtual desktop thumbnail cards.</step>
+        <step>**Switch Active Screen**: Operator clicks target virtual screen tab (`p1 DEV`, `p2 MONITOR`, `p3 STAGING`) or triggers keyboard hotkey `Alt+1`..`Alt+9`; system executes instant screen switch $\le 100\text{ ms}$ [CITED]; cards belonging to inactive screens are hidden via `display: none` (`estaOculta()`), while active cards are revealed without DOM unmounting (INV-PANTALLA-01).</step>
+        <step>**Relocate Capsule between Virtual Screens**: Operator drags capsule slot allocation pill or triggers screen reassignment dropdown (`asignarPantalla()`); system rebinds capsule to destination screen and updates Fenwick binary indexed tree heights in $O(\log N)$ time (`fijar()`).</step>
+        <step>**Provision New Virtual Screen**: Operator clicks `&quot;PROVISION SCREEN&quot;` CTA (`+` button or action bar); system generates new sequential screen identifier (e.g. `p4`), appends it to `pantallas` registry, and instantiates an empty workspace card with blueprint wireframe treatment.</step>
+        <step>**Close Screen with Heir Transfer**: Operator initiates screen closure on an active or background screen; system validates screen floor invariant (`pantallas.length &gt; 1`, INV-PANTALLA-03); operator completes hold-to-confirm gesture ($1500\text{ ms}$); system executes `cerrarPantalla()`, removing the screen and atomically migrating all hosted capsules to designated heir screen (`herederaDe()`, INV-PANTALLA-04).</step>
+        <step>**Verify Fenwick Offset Index &amp; Layout Mode**: Operator verifies recalculated scroll snap offsets, layout mode indicators (`tile_1_6` vs `column_1_3_dual` / `column_1_3_tall`), and zero layout shift (`CLS = 0.000` [TARGET]).</step>
+    </user_task>
+    <functional_context>
+      <environment><![CDATA[{"environment": "Desktop Linux WebKitGTK / Wails", "description": "- **Host Substrate**: Linux aarch64, NVIDIA GB10 Superchip (20 ARM Grace cores, 121 GiB unified LPDDR5x RAM total, 78 GiB available [MEASURED], kernel 6.17.0-1018-nvidia [MEASURED]).\n- **Parent Subsystems**: OpenSuperficies Wails v2 desktop shell (`cockpit/app.go`), WebKitGTK 4.1 (`webkit2gtk-4.1 2.52.3` [MEASURED]), Svelte 5.56.2 runes runtime (`$state`, `$derived`, `$effect`, `untrack`), `PilaMultislot.svelte`, `pantallas.ts`, `fenwick.ts` binary indexed tree, `geometria.ts`, and single `MasterCanvas.svelte` WebGL2 broker.\n- **Operating State**: Concurrent multi-screen virtual workspace execution; dynamic virtual desktop partitioning; live capsule slot routing across Docker L2, QEMU/KVM microVMs, and PTY cages; $O(\\log N)$ Fenwick offset indexing across up to 56 mounted surfaces.\n- **Operator Authority**: Master Workspace Supervisor (full authority over virtual screen lifecycle, capsule relocation, input custody, and heir screen arbitration)."}]]></environment>
+    </functional_context>
+    <exact_geometry width="1264px" height="1024px" cls_target="0.000">
+      <bounding_notes>- **Canonical Canvas Geometry**: 1264px x 1024px (strictly aligned to 16px macroblocks, W, H = 0 mod 16 [TARGET]).
+- **Cumulative Layout Shift**: CLS = 0.000 strictly enforced across all states [TARGET].
+
+| Region | Width | Height | Modulo 16 | Padding / Gutter | CLS |
+| :--- | --: | --: | :---: | :--- | :--- |
+| **Root Viewport Tile** | $1280\text{ px}$ | $1064\text{ px}$ | $0, 8$ [MEASURED] | Outer WM frame boundary | $0.000$ |
+| **DOM Usable Canvas** | $1271\text{ px}$ | $1064\text{ px}$ | Informative | $3\text{ px}$ left / $4\text{ px}$ right slack (`canvas-void`) | $0.000$ |
+| **Global Header Bar** | $1271\text{ px}$ | $40\text{ px}$ | Informative | Padding: `{spacing.sm}`; Gap: `{spacing.sm}` | $0.000$ |
+| **Active Matrix Canvas** | $1264\text{ px}$ | $1024\text{ px}$ | $0, 0$ [TARGET] | Bounded $1264 \times 1024\text{ px}$ macroblock | $0.000$ |
+| **Screen Tab Bar** | $1264\text{ px}$ | $48\text{ px}$ | $0, 0$ [TARGET] | Fixed $48\text{ px}$ height ($3\text{ macroblocks}$) | $0.000$ |
+| **Virtual Screen Grid** | $1264\text{ px}$ | $720\text{ px}$ | $0, 0$ [TARGET] | $3 \times 1$ or $2 \times 2$ grid ($45\text{ macroblocks}$) | $0.000$ |
+| **Capsule Reallocation Matrix**| $1264\text{ px}$ | $192\text{ px}$ | $0, 0$ [TARGET] | Slot allocation pills row ($12\text{ macroblocks}$) | $0.000$ |
+| **Screen Action &amp; Telemetry Bar**| $1264\text{ px}$| $64\text{ px}$ | $0, 0$ [TARGET] | Provision, close, Fenwick chip ($4\text{ macroblocks}$) | $0.000$ |
+
+- Active canvas geometry: $1264\text{ px} \times 1024\text{ px}$ ($W \equiv 0 \pmod{16}$, $H \equiv 0 \pmod{16}$).
+- Vertical macroblock partitioning: $48\text{ px} + 720\text{ px} + 192\text{ px} + 64\text{ px} = 1024\text{ px}$ ($3 + 45 + 12 + 4 = 64\text{ macroblocks}$ of 16px).
+- Cumulative Layout Shift strictly enforces $\text{CLS} = 0.000$ across all states [TARGET].</bounding_notes>
+    </exact_geometry>
+    <information_hierarchy>
+      <level_1_primary>Critical operational alerts and active canvas</level_1_primary>
+      <level_2_secondary>Telemetry panels and node status lists</level_2_secondary>
+      <level_3_tertiary>Session identifiers, metadata, and secondary actions</level_3_tertiary>
+    </information_hierarchy>
+    <required_content>
+        <item>`HDR-GLOBAL-BAR`: Cockpit Global Workspace Bar (Fixed $40\text{ px}$ height, station identifier `VIEW-04`, active screen chip, mode tag, UTC clock).</item>
+        <item>`TAB-SCREEN-BAR`: Screen Navigation Tab Bar (Tabs for `p1 [DEV]`, `p2 [MONITOR]`, `p3 [STAGING]`, `[+]` provision button, active indicator `#00E5FF`).</item>
+        <item>`GRID-THUMBNAIL-MATRIX`: Virtual Screen Card Grid ($1264 \times 720\text{ px}$ macroblock canvas containing thumbnail cards of all virtual workspaces).</item>
+        <item>`CARD-WORKSPACE-THUMB`: Individual Workspace Thumbnail Card (Screen ID, screen label, capsule count badge, thumbnail viewport preview, focus ring).</item>
+        <item>`PILL-SLOT-ALLOCATION`: Capsule Slot Allocation Pills (`srf-ng-0 Perplexity`, `srf-ng-1 Claude`, isolation badge, target screen relocation drop affordance).</item>
+        <item>`TOGGLE-WINDOW-MODE`: Window Layout Mode Toggle Switch (`1/6 tile` [1064px / 1 card] vs `1/3 dual` [2128px / 2 cards] vs `1/3 tall` [2128px / 1 card]).</item>
+        <item>`IND-HEIR-TRANSFER`: Heir Screen Transfer Preview Indicator (`herederaDe` target badge showing migration destination upon closure).</item>
+        <item>`CTA-PROVISION-SCREEN`: Provision Virtual Screen CTA Button (`+ PROVISION SCREEN`, height $32\text{ px}$, `{button-primary}`).</item>
+        <item>`ACTUATOR-CLOSE-SCREEN`: Close Virtual Screen Actuator Button (Destructive red `#991B1B`, hold-to-confirm 1.5s, disabled when single screen remains).</item>
+        <item>`PANEL-FENWICK-INDEX`: Fenwick Tree Index Telemetry Panel ($O(\log N)$ cost readout, generation counter, total height px, card offset inspect).</item>
+        <item>`STATE-BLUEPRINT-EMPTY`: Blueprint Wireframe Empty State (Technical vector grid schematic when workspace has 0 capsules assigned).</item>
+    </required_content>
+    <component_inventory>
+        <component>`bar-screen-tabs`: `surface-cockpit` | Height $48\text{ px}$, border-bottom 1px subtle | Full width ($1264\text{ px}$) | Virtual screen tab list and provision trigger (`ScreenTabBar.svelte`)</component>
+        <component>`card-screen-thumb`: `surface-raised` | $384 \times 224\text{ px}$, border 1px solid `{border-subtle}` | $\ge 32 \times 32\text{ px}$ targets | Screen preview card with live capsule mini-viewport (`WorkspaceThumbnailCard.svelte`)</component>
+        <component>`grid-matrix-slots`: `panel` | $1264 \times 192\text{ px}$, flex/grid layout | Full width ($1264\text{ px}$) | Capsule-to-screen relocation matrix container (`SlotMatrixGrid.svelte`)</component>
+        <component>`pill-capsule-slot`: `telemetry-chip` | Height $32\text{ px}$, draggable/clickable | $\ge 32 \times 32\text{ px}$ | Individual capsule allocation pill with status dot and screen assign trigger</component>
+        <component>`bar-screen-actions`: `surface-cockpit` | Height $64\text{ px}$, border-top 1px subtle | Full width ($1264\text{ px}$) | Action bar with provision, mode toggle, and close controls (`ScreenActionBar.svelte`)</component>
+        <component>`state-blueprint`: `surface-base` | Height $224\text{ px}$, dashed border `{border-subtle}` | Full card bounds | Empty workspace blueprint wireframe (`BlueprintEmptyState.svelte`)</component>
+        <component>`btn-provision`: `button-primary` | Height $32\text{ px}$, width auto, glyph `+` | $\ge 32 \times 32\text{ px}$ | Trigger to provision new virtual screen</component>
+        <component>`btn-close-hold`: `button-destructive` | Height $32\text{ px}$, destructive red, hold-to-confirm 1.5s | $\ge 32 \times 32\text{ px}$ | Trigger to close active screen with heir reallocation</component>
+        <component>`badge-fenwick`: `telemetry-chip` | Tabular font, height $24\text{ px}$ | $\ge 24 \times 24\text{ px}$ | Prefix-tree operation cost and generation readout chip</component>
+    </component_inventory>
+    <interaction_behavior>
+      <specification><![CDATA[{"description": "- **Pointer Timings**: Tab switch hover micro-transitions $\\le 50\\text{ ms}$; click tactile actuation feedback $\\le 100\\text{ ms}$ [CITED]; screen switch transition $\\le 100\\text{ ms}$ (instant snap, no crossfade animations to eliminate latency); hold-to-confirm screen closure button triggers after exactly $1500\\text{ ms}$ hold duration with radial progress feedback.\n- **Keyboard Navigation**: Roving `tabindex` across screen tabs (`role=\"tablist\"` / `role=\"tab\"`); `ArrowLeft` / `ArrowRight` cycles through screens; `Alt+1`..`Alt+9` direct-selects screen `p1`..`p9`; `PageUp` / `PageDown` executes Fenwick `paradaVecina()` card paging; `Ctrl+N` provisions new screen; `Ctrl+W` triggers hold-to-confirm closure prompt. Focus ring is $2\\text{ px}$ solid `{colors.border-focus}` (`#00E5FF`) with $2\\text{ px}$ offset.\n- **Slot Relocation Mechanics**: Drag-and-drop or click-to-reassign: clicking a capsule slot allocation pill opens an inline target picker; selecting destination screen invokes `asignarPantalla(pantallas, elementos, id, pantalla)`; immediately updates Fenwick tree heights in $O(\\log N)$ via `fijar()`; active canvas stays mounted in DOM (`display: none` when offscreen) preventing 16.2s reconnect [MEASURED].\n- **Hold-to-Confirm Screen Closure**: Guarded against accidental destruction: `cerrarPantalla()` verifies `pantallas.length > 1` (INV-PANTALLA-03); disabled state with `aria-disabled=\"true\"` and 0.40 opacity when single screen remains; 1500ms press commits closure; heir screen is selected via `herederaDe()` (INV-PANTALLA-04); all capsules atomically retargeted.\n- **Hit Target Sizing**: All interactive controls (tabs, provision CTA, close actuator, mode toggles) satisfy $\\ge 32 \\times 32\\text{ px}$ [TARGET] (telemetry chips $\\ge 24 \\times 24\\text{ px}$ [CITED])."}]]></specification>
+    </interaction_behavior>
+    <data_states>
+      <state name="default">Nominal real-time operational stream</state>
+      <state name="loading">Skeleton screen matching exact bounding rects</state>
+      <state name="empty">Technical diagnostic message with actionable reset trigger</state>
+      <state name="error">Error banner with non-absorbing retry/reconnect recovery</state>
+      <state name="recovering">Warning-accented readout with bounded retry/reconnect counters (k&lt;=3, k&lt;=4)</state>
+      <state name="disabled">Disabled state with {text-disabled} label and 0.40 opacity</state>
+      <attribute name="data-stale">telemetry stream aging &gt; 2000ms ({telemetry-stale})</attribute>
+    </data_states>
+    <fixtures>
+      <data><![CDATA[{}]]></data>
+    </fixtures>
+    <locked_decisions>
+        <invariant>**INV-PANTALLA-01 (Permanent DOM Mount)**: Inactive screen cards are hidden strictly with CSS `display: none` (`estaOculta()`), never unmounted from the DOM (`{#if}` strictly prohibited for surface viewports). Prevents the 16.2s reconnect penalty [MEASURED].</invariant>
+        <invariant>**INV-PANTALLA-02 (Fallback to First Screen)**: Any capsule slot with an undefined, empty, or unknown `pantalla` property is deterministically bound to `p1` (`PANTALLA_PRIMERA`, `pantallaEfectiva()`).</invariant>
+        <invariant>**INV-PANTALLA-03 (Minimum One Screen Ceiling)**: The workspace must never drop below 1 screen (`pantallas.length &gt;= 1`). The close actuator is strictly disabled when `pantallas.length === 1`.</invariant>
+        <invariant>**INV-PANTALLA-04 (Deterministic Heir Transfer)**: Closing a screen via `cerrarPantalla()` atomically migrates all hosted capsules to its designated heir (`herederaDe()`: previous screen index $i-1$, or next index $i+1$ if $i=0$).</invariant>
+        <invariant>**Fenwick Prefix-Tree Complexity**: Card heights and offsets are indexed in $O(\log N)$ time using `FenwickArbol` (`fenwick.ts`); height mutations via `fijar()` cost $O(\log N)$.</invariant>
+        <invariant>**16-Pixel Macroblock Alignment**: Master canvas ($1264 \times 1024\text{ px}$) and sub-regions strictly satisfy $W, H \equiv 0 \pmod{16}$ [TARGET].</invariant>
+        <invariant>**Zero Cumulative Layout Shift**: Screen switching and capsule relocation execute with pre-allocated bounding geometries; layout shift is strictly $\text{CLS} = 0.000$ [TARGET].</invariant>
+        <invariant>**Tabular Numerals**: Fenwick heights, generations, and micro-metrics enforce JetBrains Mono with `'tnum' 1, 'zero' 1`.</invariant>
+        <invariant>**Pure Flat Styling**: Box-shadows and gradients prohibited (`pure_flat`). Depth articulated via 1px hairline solid borders (`border-subtle: #222D42`).</invariant>
+    </locked_decisions>
+    <exploratory_decisions>
+        <degree_of_freedom>**Card Grid Layout Variations**: Permitted visual flexibility between a 2-column, 3-column, or auto-fit responsive grid of virtual screen thumbnail cards within the $1264\text{ px}$ width bound.</degree_of_freedom>
+        <degree_of_freedom>**Capsule Allocation Pill Density**: Option to display full metadata chips (capsule ID + isolation tier + status) or compact icon pills with tooltip readouts.</degree_of_freedom>
+        <degree_of_freedom>**Empty State Blueprint Artwork**: Permitted visual exploration of isometric vs 2D technical vector drafting line art within `{colors.surface-base}` and `{colors.border-subtle}` bounds.</degree_of_freedom>
+        <degree_of_freedom>**WCAG 2.2 AAA Contrast Ratios**: Primary text (`#F4F6FC`) on obsidian void (`#07090E`) achieves $18.43:1$ [MEASURED]; secondary text (`#AAB6C8`) achieves $9.71:1$ [MEASURED]; electric cyan focus rings and active tabs (`#00E5FF`) achieve $12.95:1$ [MEASURED]; status healthy indicators (`#00E676`) achieve $11.42:1$ [MEASURED].</degree_of_freedom>
+        <degree_of_freedom>**ARIA Semantics &amp; Tab Trapping**: Virtual screen bar binds `role=&quot;tablist&quot;` with `aria-label=&quot;Virtual Screens&quot;`; individual screens bind `role=&quot;tab&quot;`, `aria-selected=&quot;true|false&quot;`, and `aria-controls=&quot;screen-panel-{id}&quot;`; card grids bind `role=&quot;tabpanel&quot;`; destructive close actuator carries explicit `aria-describedby=&quot;close-warning&quot;`.</degree_of_freedom>
+        <degree_of_freedom>**Focus Ring Specifications**: Non-text interactive focus indicators enforce $2\text{ px}$ solid `{colors.border-focus}` (`#00E5FF`) with $2\text{ px}$ offset and zero clipping.</degree_of_freedom>
+        <degree_of_freedom>**Multimodal Status Encoding**: Every capsule status and screen health metric combines color, glyph (`●`, `▲`, `■`), and alphanumeric label (`HEALTHY`, `MIGRATING`, `EMPTY`).</degree_of_freedom>
+        <degree_of_freedom>**Reduced Motion Compliance**: Under `prefers-reduced-motion: reduce`, all screen switching transitions, drag previews, and hold-to-confirm radial animations are instant (`transition: none`, zero animation delay).</degree_of_freedom>
+    </exploratory_decisions>
+    <acceptance_criteria>
+        <criterion>[x] Viewport canvas dimensions strictly satisfy 16-pixel macroblock snapping ($1264 \times 1024\text{ px}$).</criterion>
+        <criterion>[x] Global header height strictly adheres to $40\text{ px}$ (`BARRA_H = 40` [MEASURED]).</criterion>
+        <criterion>[x] Cumulative Layout Shift verified at zero (`CLS = 0.000` [TARGET]).</criterion>
+        <criterion>[x] INV-PANTALLA-01 enforced: switching screens hides cards via `display: none` (`estaOculta()`), zero DOM unmounting.</criterion>
+        <criterion>[x] INV-PANTALLA-02 enforced: capsules with missing or unknown screens deterministically resolve to `p1` (`PANTALLA_PRIMERA`).</criterion>
+        <criterion>[x] INV-PANTALLA-03 enforced: workspace never drops below one active screen; last screen close actuator disabled (`ok: false, motivo: 'ultima_pantalla'`).</criterion>
+        <criterion>[x] INV-PANTALLA-04 enforced: screen closure reassigns all member capsules to designated heir screen (`herederaDe()`).</criterion>
+        <criterion>[x] Fenwick binary indexed tree (`FenwickArbol`) provides $O(\log N)$ offset calculation and height updates (`fijar()`).</criterion>
+        <criterion>[x] Screen switching latency verified at $\le 100\text{ ms}$ [CITED].</criterion>
+        <criterion>[x] Hold-to-confirm screen closure gesture enforced with 1500ms duration.</criterion>
+        <criterion>[x] All 8 data states codified with non-absorbing error recovery triggers.</criterion>
+        <criterion>[x] WCAG 2.2 AAA text contrast ($\ge 7.0:1$) and workstation target floor ($\ge 32 \times 32\text{ px}$) verified.</criterion>
+        <criterion>**Out of Scope**: Mobile/phone responsive breakpoints, light-mode theming, continuous 3D screen transitions, arbitrary cross-network distributed screen clustering, unauthenticated multi-tenant workspace isolation.</criterion>
+    </acceptance_criteria>
+    <out_of_scope>
+
+    </out_of_scope>
+  </view_target>
+
+  <tier1_design_tokens system_name="UniversalCockpitDesignSystem" format_version="alpha">
+    <colors>
+      <color name="canvas-void" hex="#07090E"/>
+      <color name="surface-base" hex="#0E131F"/>
+      <color name="surface-raised" hex="#161D2E"/>
+      <color name="surface-overlay" hex="#1C263B"/>
+      <color name="border-subtle" hex="#222D42"/>
+      <color name="border-strong" hex="#334155"/>
+      <color name="border-focus" hex="#00E5FF"/>
+      <color name="text-primary" hex="#F4F6FC"/>
+      <color name="text-secondary" hex="#AAB6C8"/>
+      <color name="text-disabled" hex="#7F8DA3"/>
+      <color name="action-primary" hex="#00E5FF"/>
+      <color name="action-hover" hex="#33EBFF"/>
+      <color name="action-active" hex="#00B8CC"/>
+      <color name="action-destructive" hex="#991B1B"/>
+      <color name="action-destructive-hover" hex="#7F1D1D"/>
+      <color name="action-destructive-active" hex="#7F1D1D"/>
+      <color name="status-healthy" hex="#00E676"/>
+      <color name="status-warning" hex="#FFB000"/>
+      <color name="status-critical" hex="#FF3355"/>
+      <color name="status-offline" hex="#7F8DA3"/>
+      <color name="telemetry-stale" hex="#7F8DA3"/>
+      <color name="accent-cyan" hex="#00E5FF"/>
+      <color name="accent-amber" hex="#FFB000"/>
+      <color name="accent-crimson" hex="#FF3355"/>
+      <color name="accent-emerald" hex="#00E676"/>
+      <color name="accent-magenta" hex="#FF0055"/>
+    </colors>
+    <typography>
+      <type_role name="display" fontFamily="Inter" fontSize="24px" fontWeight="600" lineHeight="1.2" letterSpacing="-0.01em"/>
+      <type_role name="heading" fontFamily="Inter" fontSize="16px" fontWeight="600" lineHeight="1.35" letterSpacing="0em"/>
+      <type_role name="subheading" fontFamily="Inter" fontSize="14px" fontWeight="500" lineHeight="1.4" letterSpacing="0.01em"/>
+      <type_role name="body" fontFamily="Inter" fontSize="13px" fontWeight="400" lineHeight="1.5" letterSpacing="0em"/>
+      <type_role name="control-label" fontFamily="Inter" fontSize="12px" fontWeight="500" lineHeight="1.3" letterSpacing="0.02em"/>
+      <type_role name="data" fontFamily="JetBrains Mono" fontSize="12px" fontWeight="500" lineHeight="1.3" letterSpacing="0em" fontFeature='"tnum" 1, "zero" 1'/>
+      <type_role name="micro-data" fontFamily="JetBrains Mono" fontSize="10px" fontWeight="500" lineHeight="1.4" letterSpacing="0.03em" fontFeature='"tnum" 1, "zero" 1'/>
+    </typography>
+    <spacing>
+      <space name="none" value="0px"/>
+      <space name="hairline" value="1px"/>
+      <space name="micro" value="2px"/>
+      <space name="xs" value="4px"/>
+      <space name="sm" value="8px"/>
+      <space name="md" value="12px"/>
+      <space name="lg" value="16px"/>
+      <space name="xl" value="24px"/>
+      <space name="2xl" value="32px"/>
+      <space name="3xl" value="48px"/>
+    </spacing>
+    <rounded>
+      <radius name="none" value="0px"/>
+      <radius name="compact" value="2px"/>
+      <radius name="control" value="4px"/>
+      <radius name="overlay" value="8px"/>
+      <radius name="full" value="9999px"/>
+    </rounded>
+  </tier1_design_tokens>
+
+  <tier2_domain_components>
+      <component_recipe name="button-primary" backgroundColor="{colors.action-primary}" textColor="{colors.canvas-void}" typography="{typography.control-label}" rounded="{rounded.control}" padding="{spacing.sm}" height="32px"/>
+      <component_recipe name="button-secondary" backgroundColor="{colors.surface-raised}" textColor="{colors.text-primary}" typography="{typography.control-label}" rounded="{rounded.control}" padding="{spacing.sm}" height="32px"/>
+      <component_recipe name="button-destructive" backgroundColor="{colors.action-destructive}" textColor="{colors.text-primary}" typography="{typography.control-label}" rounded="{rounded.control}" padding="{spacing.sm}" height="32px"/>
+      <component_recipe name="panel" backgroundColor="{colors.surface-base}" textColor="{colors.text-primary}" rounded="{rounded.none}" padding="{spacing.lg}"/>
+      <component_recipe name="telemetry-chip" backgroundColor="{colors.surface-raised}" textColor="{colors.text-secondary}" typography="{typography.data}" rounded="{rounded.compact}" padding="{spacing.xs}" height="24px"/>
+      <component_recipe name="telemetry-healthy" backgroundColor="{colors.surface-raised}" textColor="{colors.status-healthy}" typography="{typography.data}" rounded="{rounded.compact}" padding="{spacing.xs}" height="24px"/>
+      <component_recipe name="telemetry-warning" backgroundColor="{colors.surface-raised}" textColor="{colors.status-warning}" typography="{typography.data}" rounded="{rounded.compact}" padding="{spacing.xs}" height="24px"/>
+      <component_recipe name="telemetry-critical" backgroundColor="{colors.surface-raised}" textColor="{colors.status-critical}" typography="{typography.data}" rounded="{rounded.compact}" padding="{spacing.xs}" height="24px"/>
+      <component_recipe name="jack-socket" backgroundColor="{colors.surface-raised}" textColor="{colors.text-primary}" typography="{typography.micro-data}" rounded="{rounded.compact}" padding="{spacing.xs}" height="40px"/>
+      <component_recipe name="trunk-room" backgroundColor="{colors.surface-base}" textColor="{colors.text-primary}" typography="{typography.control-label}" rounded="{rounded.control}" padding="{spacing.md}" height="72px"/>
+  </tier2_domain_components>
+
+  <scientific_invariants>
+<micro_dope domain="ergonomics" law="liu-2024-lost-in-middle" citations="Stanford/UC Berkeley">
+      Attention degrades monotonically toward the center of sequential visual scanpaths.
+      Critical operational telemetry and primary alerts must be anchored to peripheral extremes (top ribbon or bottom status bar).
+      Secondary navigational controls must not visually dominate primary data visualization buffers.
+    </micro_dope>
+    <micro_dope domain="motor_targeting" law="fitts-mackenzie-1992" citations="Fitts 1954">
+      Movement Time MT = a + b * log2(2D / W). Critical abort, failover, and primary commit actions
+      must enforce minimum bounding targets of >= 32x32px (AA baseline >= 24x24px) positioned against screen or panel edges.
+    </micro_dope>
+<micro_dope domain="concurrency" law="lamport-1978-causality" citations="CACM Vol. 21 No. 7">
+      Asynchronous events arriving from multi-agent streams must be causally ordered.
+      The visual surface must never invert state based on uncoordinated message arrivals.
+      State transitions must present monotonic sequence indicators.
+    </micro_dope>
+    <micro_dope domain="resilience" law="mohan-aries-1992-wal" citations="ACM TODS Vol. 17 No. 1">
+      Uncommitted operator configurations and terminal inputs must remain resilient to process restarts.
+      View components must isolate transient UI state from persistent ledger state.
+    </micro_dope>
+<micro_dope domain="flow" law="littles-law-1961" citations="Operations Research 9(3)">
+      Average items in system L = lambda * W. In high-frequency telemetry streams, display buffers must enforce
+      bounded FIFO/EMA smoothing. The UI must never unbounded-buffer incoming speech acts or frame events.
+    </micro_dope>
+    <micro_dope domain="backpressure" law="tassiulas-1992-maxweight" citations="IEEE TAC 37(12)">
+      When telemetry arrival rate exceeds render cadence (60 Hz), render loops must drop intermediate frames
+      rather than desynchronize operator controls. Backpressure indicators must signal degraded frame sampling.
+    </micro_dope>
+  </scientific_invariants>
+
+  <generation_directives>
+    <variant_mandate>
+      The visual generator must produce THREE (3) distinct, controlled architectural hypotheses:
+      1. VARIANT A (Conservative Hierarchy): Strict 1:1 adherence to standard component geometry and established visual baselines.
+      2. VARIANT B (Information Density): High-efficiency relationship clustering while maintaining exact bounding boxes and 0px margin drift.
+      3. VARIANT C (Distinctive Expression): Targeted visual exploration strictly of permitted exploratory decisions (borders, visual emphasis, telemetry groupings).
+      CRITICAL INSTRUCTION: Each variant must be delivered as a complete, independent viewport. Never concatenate or merge variants onto a single canvas.
+    </variant_mandate>
+    <forbidden_compromises>
+      - Never invent fallback compromise sizes if physical constraints feel tight; report conflicting constraints.
+      - Never insert untyped CSS layout properties (display, margin, gap, opacity, transition) into token blocks.
+      - Never alter the declared viewport width (1264px) or height (1024px).
+      - Never produce text elements failing WCAG 2.2 AA contrast (minimum 4.5:1 for normal text, 3.0:1 for indicators).
+    </forbidden_compromises>
+  </generation_directives>
+</stitch_execution_prompt>

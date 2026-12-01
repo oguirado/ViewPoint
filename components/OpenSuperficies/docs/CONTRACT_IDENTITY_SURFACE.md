@@ -12,6 +12,7 @@ srf-identity-surface <verb> [flags]
 - One verb per process. Unknown flags, flags not allowed for the verb, positional arguments, or `--timeout` outside `(0, 3m]` give exit 2.
 - Store and registry come from flags or env: `--store-root` / `SRF_IDENTITY_STORE_ROOT`, `--registry` / `SRF_PROXY_REGISTRY`. Verbs that touch a capsule need both (exit 3 otherwise). `--proxy` / `SRF_EGRESS_PROXY` defaults to the fixed internal proxy.
 - `--state-dir` overrides the private control-state root (default under `/dev/shm`, owned by the calling campaign).
+- CPU pinning (W-J1): capsules get no `--cpuset-cpus` by default (every CPU the container runtime allows). `SRF_CPUSET` (docker cpu-list syntax, e.g. `10-14` on the GB10 host) pins `start` capsules of every kind; it is validated before any lease or docker call against `/sys/fs/cgroup/cpuset.cpus.effective` (fallback: the process affinity) and refused with exit 2 (`CPUSET_SYNTAX`, `CPUSET_NOT_ALLOWED`) or exit 3 (`CPUSET_HOST_UNKNOWN`). The same rule applies to `srf-holdings-capsule` (`StartSpec.CPUs` wins over `SRF_CPUSET`). Helper: `src/internal/hostres`.
 - Default deadline `--timeout 30s`; `start --kind vm` defaults to 60 s unless `--timeout` is given.
 
 ## Output
@@ -36,9 +37,10 @@ Exit 1 is never used.
 No flags, no side effects. Two text lines, exit 0:
 ```
 srf-identity-surface capabilities v1
---paste --type-stdin --scroll --drag downloads
+--paste --type-stdin --scroll --drag downloads net_modes=legacy,proxied release-all
 ```
 Tokens come from a closed set; a token is added only together with the feature it names.
+`net_modes=` lists only the modes `start --net` accepts: `open` appears only once the identity image supports it (`openImageReady`), because an advertised mode that start refuses makes clients fail every capsule start.
 
 ### start
 Flags: `--identity ID` (required), `--windows 1..16` (default 1), `--capsule NAME` (optional; `srf-id-*`, `srf-pg-*` or `srf-vm-*` by kind), `--kind browser|program|vm` (default browser), `--program ID` (required for program and vm).
@@ -80,6 +82,22 @@ Result:
 {"surface_id":"w1","kind":"click","input_mono_ns":0,"focus_verified":true,"result":"ok"}
 ```
 Typed text is never logged or echoed.
+
+### release-all
+`--container C` (no `--window`: it acts on the whole capsule display). Capability token `release-all` (it also covers `xtest-probe`). For control hand-over and control loss: it sends a key-up for each key held on the display now, and a button-up for each held pointer button (1..5), through XTest. It never sends a press, so Alt and other modifiers are not pressed again (no xdotool `--clearmodifiers`), and it never touches a lock key: a key on the Lock modifier row or with a `*_Lock` keysym (Caps, Shift, Num, Scroll, ISO_*_Lock) is reported in `skipped_locks` and left alone. Order: buttons, then ordinary keys, then modifiers, ascending keycode. After the release it reads the state again.
+```json
+{"container":"C","released_keys":[{"keycode":50,"keysyms":["Shift_L"],"modifier":true,"lock_row":false}],"released_buttons":[1],"skipped_locks":[{"keycode":66,"keysyms":["Caps_Lock"],"modifier":true,"lock_row":true}],"still_held_keys":[],"still_held_buttons":[]}
+```
+- If nothing is held, nothing is sent and the exit is 0. Repeated calls are safe.
+- Exit 4 with detail `x display unavailable` or `xtest unavailable` (nothing is sent). Exit 4 for `vm` capsules: their guest helper allowlist does not include this helper. Exit 5 if the in-capsule helper returns invalid data, or reports releasing a key outside the plan. Exit 6 with detail `release not confirmed` if a released key or button is still down afterwards. That can happen when another X input device holds it, or when input arrives concurrently; `still_held_*` lists what is still down.
+- Keys held by a client whose X connection has since closed are already released by the X server [MEASURED on host Xvfb 21.1.12]. A stuck key therefore comes from a client that is still connected, such as the xpra operator view.
+
+### xtest-probe
+`--container C`. Read-only: it sends no input and only reports whether the capsule display accepts XTest injection.
+```json
+{"container":"C","display":":100","x_display":true,"xtest":true,"xtest_version":"2.2","xdotool":true,"held_keys":[],"held_buttons":[]}
+```
+Exit 0 when the X display, XTest and xdotool (used by `input`) are all present. Otherwise exit 4 with the named detail `x display unavailable`, `xtest unavailable` or `xdotool unavailable`; the result is still attached.
 
 ### view / login
 `view --container C [--port P] [--login [--record DEMO_ID]]`. Serves the capsule's HTML5 viewer on `127.0.0.1:P` (a free port when P is 0). It prints one line and then blocks until SIGINT/SIGTERM (at most 24 h):

@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<stitch_execution_prompt version="1.0.0" harness="HarnessOS-v4" substrate="K-6">
+  <authority_precedence>
+    <rule priority="1">SAFETY &amp; PHYSICAL GEOMETRY INVARIANTS: Exact viewport dimensions (1264px x 1024px), CLS = 0.000, pointer targets &gt;= 24x24px.</rule>
+    <rule priority="2">TIER 1 GLOBAL DESIGN TOKENS: Colors, typography, spacing, and border-radius must strictly resolve against defined tokens.</rule>
+    <rule priority="3">TIER 2 DOMAIN COMPONENTS: Component recipes and interaction states defined in master design system.</rule>
+    <rule priority="4">TIER 3 VIEW LOCAL ERGONOMICS: Exploratory layout within explicitly permitted degrees of freedom.</rule>
+  </authority_precedence>
+
+  <view_target id="VIEW-02" name="Telemetry Strip &amp; Hardware Isolation Gauges">
+    <objective>Provide the supervisory operator and automated monitoring agents with low-latency deterministic real-time hardware telemetry, host resource budget tracking, and microVM isolation gate auditing across the host substrate and all sandboxed surfaces, ensuring update propagation latency $\le 100\text{ ms}$ [CITED] and zero layout shift (`CLS = 0.000` [TARGET]) within a bounded $1264 \times 1024\text{ px}$ canvas [TARGET].</objective>
+    <user_task>
+        <step>**Scan Host Health**: Operator or supervisor agent visually scans aggregate host health across the Grace ARM cores (20 cores [MEASURED]) and Blackwell GPU (NVIDIA GB10 [MEASURED]), checking load average, core temperature ceiling, and overall system load.</step>
+        <step>**Inspect Sovereign vs Reserved vs Available RAM**: Operator audits the three-way physical memory allocation against the $121\text{ GiB}$ host ceiling [MEASURED] (`soberana_mib`, `reservado_mib`, `disponible_mib` [CITED]), verifying that no runaway container or microVM leaks memory past sovereign thresholds.</step>
+        <step>**Verify MicroVM Gates A-I**: Operator validates the 9-point hardware isolation matrix (Gates A through I: A-Boot Integrity, B-Device Passthrough, C-Memory Isolation, D-Network Egress Cage, E-Seccomp Filter, F-Cgroup Limits, G-Shared Memory Fence, H-UDS Authentication, I-Forensic Audit Tap), confirming all nominal gates hold green (`●`) and flagging any security breaches (`■` in `{status-critical}`).</step>
+        <step>**Track PBX Leases**: Operator inspects the capsule switchboard extension block (PBX extensions 300..699 [MEASURED]), tracking extension ownership, holder agent slug, call mediation state (`on_hook`, `ringing`, `connected`, `on_hold`, `barged`), and lease epoch sequence numbers.</step>
+        <step>**Monitor Forensic Recording**: Operator audits the tamper-evident recording pipeline, inspecting active session ID, target XID window, monotonic clock elapsed time (`sinceMonoMs`), frame offset, and cryptographically attested verdict.</step>
+    </user_task>
+    <functional_context>
+      <environment><![CDATA[{"environment": "Desktop Linux WebKitGTK / Wails", "description": "- **Host Substrate**: Linux aarch64, NVIDIA GB10 Superchip (20 ARM Grace cores, 121 GiB unified LPDDR5x RAM [MEASURED], kernel 6.17.0-1018-nvidia [MEASURED]).\n- **Parent Subsystems**: OpenSuperficies Wails shell (`cockpit/app.go`), `srfd` UDS IPC broker (`/run/srfd/srfd.sock` over `SO_PEERCRED`), single `MasterCanvas.svelte` scissored viewport, and `TelemetryStrip.svelte` ($28\\text{ px}$ canvas overlay).\n- **Operating State**: Continuous real-time telemetry streaming and hardware boundary mediation across multi-capsule sandboxes (Docker L2, QEMU/KVM microVM, PTY cage).\n- **Operator Authority**: Master Hardware Supervisor & Security Auditor (full telemetry inspection, gate trip override, lease arbitration, and forensic session attestation)."}]]></environment>
+    </functional_context>
+    <exact_geometry width="1264px" height="1024px" cls_target="0.000">
+      <bounding_notes>- **Canonical Canvas Geometry**: 1264px x 1024px (strictly aligned to 16px macroblocks, W, H = 0 mod 16 [TARGET]).
+- **Cumulative Layout Shift**: CLS = 0.000 strictly enforced across all states [TARGET].
+
+| Region | Width | Height | Modulo 16 | Padding / Gutter | CLS |
+| :--- | --: | --: | :---: | :--- | :--- |
+| **Root Viewport Tile** | $1280\text{ px}$ | $1064\text{ px}$ | $0, 8$ [MEASURED] | Outer WM frame boundary | $0.000$ |
+| **DOM Usable Canvas** | $1271\text{ px}$ | $1064\text{ px}$ | Informative | $3\text{ px}$ left / $4\text{ px}$ right slack (`canvas-void`) | $0.000$ |
+| **Global Header Bar** | $1271\text{ px}$ | $40\text{ px}$ | Informative | Padding: `{spacing.sm}`; Gap: `{spacing.sm}` | $0.000$ |
+| **Telemetry Grid Canvas** | $1264\text{ px}$ | $1024\text{ px}$ | $0, 0$ [TARGET] | Bounded $1264 \times 1024\text{ px}$ macroblock | $0.000$ |
+| **Overlay Telemetry Strip** | $1264\text{ px}$ | $28\text{ px}$ | Informative | Fixed $28\text{ px}$ bottom overlay (`--overlay-foot-h`) | $0.000$ |
+| **Host Gauges Row** | $1264\text{ px}$ | $160\text{ px}$ | $0, 0$ [TARGET] | 3-column split (CPU 20-core, RAM 3-way, Net IO) | $0.000$ |
+| **MicroVM Gate Matrix Panel** | $1264\text{ px}$ | $288\text{ px}$ | $0, 0$ [TARGET] | $3 \times 3$ grid or $9 \times 1$ cluster with trip detail | $0.000$ |
+| **PBX Lease Grid Panel** | $1264\text{ px}$ | $352\text{ px}$ | $0, 0$ [TARGET] | Tabular rows for extensions 300..699, fixed row 32px | $0.000$ |
+| **Forensic &amp; UDS Status Panel** | $1264\text{ px}$ | $196\text{ px}$ | Informative | Bottom operational diagnostic block | $0.000$ |
+
+- Active canvas geometry: $1264\text{ px} \times 1024\text{ px}$ ($W \equiv 0 \pmod{16}$, $H \equiv 0 \pmod{16}$).
+- Telemetry strip geometry: $1264\text{ px} \times 28\text{ px}$ ($W \equiv 0 \pmod{16}$).
+- Cumulative Layout Shift strictly enforces $\text{CLS} = 0.000$ across all states [TARGET].</bounding_notes>
+    </exact_geometry>
+    <information_hierarchy>
+      <level_1_primary>Critical operational alerts and active canvas</level_1_primary>
+      <level_2_secondary>Telemetry panels and node status lists</level_2_secondary>
+      <level_3_tertiary>Session identifiers, metadata, and secondary actions</level_3_tertiary>
+    </information_hierarchy>
+    <required_content>
+        <item>`HDR-GLOBAL-BAR`: Global Cockpit Station Header (Fixed $40\text{ px}$ height, station identifier `VIEW-02`, UDS status, UTC clock).</item>
+        <item>`METRIC-HOST-CPU`: Host Aggregate CPU Gauge (20 Grace ARM cores, aggregate %, per-cluster load, 60-second micro-sparkline).</item>
+        <item>`METRIC-HOST-RAM`: Sovereign / Reserved / Available RAM Meter ($121\text{ GiB}$ host ceiling [MEASURED], segmented capacity bar: Sovereign MiB, Reserved MiB, Available MiB).</item>
+        <item>`METRIC-NET-IO`: Network I/O Throughput Gauges (Rx Rate Bps, Tx Rate Bps, packet drop counters, interface carrier state).</item>
+        <item>`MATRIX-GATES-9`: MicroVM 9-Gate Security Matrix (Gates A through I: boolean indicators with glyph `●` / `■`, name, and trip status).</item>
+        <item>`MATRIX-CDP-GATES`: CDP Protocol Security Gate Pills (auth, human, attach, submit, harvest boolean indicators).</item>
+        <item>`TABLE-PBX-LEASES`: PBX Capsule Switchboard Matrix (Extensions 300..699 [MEASURED], holder agent slug, role, state, epoch).</item>
+        <item>`PANEL-FORENSIC`: Forensic Audit Recording State Display (Session ID, target XID, mono-clock elapsed time `sinceMonoMs`, offset `offsetMs`, verdict).</item>
+        <item>`STRIP-TELEMETRY-FOOT`: Bottom Canvas Overlay Telemetry Strip ($28\text{ px}$ height, CPU %, RAM bytes/limit, ports, gate pills, scale factor).</item>
+        <item>`STREAM-UDS-HEARTBEAT`: `srfd` UDS Socket Stream Heartbeat (message rate, frame delta, latency bound $\le 100\text{ ms}$ [CITED]).</item>
+        <item>`ACTUATOR-GATE-ABORT`: Emergency Gate Trip &amp; Isolation Kill Switch (Destructive red, hold-to-confirm 1.5s, hardware failover).</item>
+    </required_content>
+    <component_inventory>
+        <component>`strip-telem`: `surface-raised` | Height $28\text{ px}$, 88% opacity | $\ge 24 \times 24\text{ px}$ | Bottom overlay telemetry strip (`TelemetryStrip.svelte`)</component>
+        <component>`matrix-gates`: `panel` | $3 \times 3$ or $9 \times 1$ grid | $\ge 24 \times 24\text{ px}$ | MicroVM 9-Gate security isolation matrix (A-I)</component>
+        <component>`bar-resource`: `surface-raised` | Multi-segment host resource bar | Height $24\text{ px}$ | Sovereign / Reserved / Available RAM split</component>
+        <component>`led-status`: `telemetry-chip` | 6px indicator dot + badge label | $\ge 24 \times 24\text{ px}$ | Multimodal hardware status indicator (glyph + dot + label)</component>
+        <component>`pill-sensor`: `telemetry-chip` | Tabular sensor readouts | $\ge 24 \times 24\text{ px}$ | Tabular figures (`'tnum' 1, 'zero' 1`) for CPU, RAM, Net</component>
+        <component>`panel-pbx`: `surface-base` | Tabular extension list | $\ge 32 \times 32\text{ px}$ targets | PBX extension lease management table (300..699)</component>
+        <component>`card-forensic`: `surface-raised` | Session ID chip + mono timer | $\ge 24 \times 24\text{ px}$ | Continuous audit recording session tracker</component>
+        <component>`btn-abort`: `button-destructive` | Destructive red, hold-to-confirm 1.5s | $\ge 32 \times 32\text{ px}$ | Emergency gate trip and process isolation kill switch</component>
+    </component_inventory>
+    <interaction_behavior>
+      <specification><![CDATA[{"description": "- **Pointer Timings**: Hover micro-transitions $\\le 50\\text{ ms}$; click tactile feedback $\\le 100\\text{ ms}$ [CITED]; tooltip readout delay $\\le 120\\text{ ms}$.\n- **Tabular Number Stability**: All numerical readouts enforce JetBrains Mono with `'tnum' 1, 'zero' 1` and upfront `ch` capacity reservations (e.g. `width: 7ch` for CPU percent `100.00%`, `width: 10ch` for memory `123,456 MB`). Numerical updates at 60Hz or 10Hz produce zero horizontal layout jitter.\n- **Keyboard Navigation**: Roving `tabindex` across gate pills and PBX extension rows. Focus rings $2\\text{ px}$ solid `{colors.border-focus}` (`#00E5FF`) with $2\\text{ px}$ offset. Shortcut `G` focuses MicroVM Gate Matrix; `P` focuses PBX Switchboard; `Esc` clears focus.\n- **Hit Target Sizing**: All interactive controls satisfy $\\ge 32 \\times 32\\text{ px}$ [TARGET] (telemetry chips $\\ge 24 \\times 24\\text{ px}$ [CITED]).\n- **Tooltip Flyouts**: Hovering over any MicroVM Gate (A-I) exposes a 0-cost non-modal tooltip card displaying the exact kernel invariant, last attestation timestamp, and failure code."}]]></specification>
+    </interaction_behavior>
+    <data_states>
+      <state name="default">Nominal real-time operational stream</state>
+      <state name="loading">Skeleton screen matching exact bounding rects</state>
+      <state name="empty">Technical diagnostic message with actionable reset trigger</state>
+      <state name="error">Error banner with non-absorbing retry/reconnect recovery</state>
+      <state name="recovering">Warning-accented readout with bounded retry/reconnect counters (k&lt;=3, k&lt;=4)</state>
+      <state name="disabled">Disabled state with {text-disabled} label and 0.40 opacity</state>
+      <attribute name="data-stale">telemetry stream aging &gt; 2000ms ({telemetry-stale})</attribute>
+    </data_states>
+    <fixtures>
+      <data><![CDATA[{}]]></data>
+    </fixtures>
+    <locked_decisions>
+        <invariant>**16-Pixel Macroblock Alignment**: Active canvas ($1264 \times 1024\text{ px}$) and gauge panels strictly satisfy $W, H \equiv 0 \pmod{16}$ [TARGET].</invariant>
+        <invariant>**Host Memory Invariant**: Total memory ceiling is pegged to $121\text{ GiB}$ [MEASURED] and split into Sovereign, Reserved, and Available pools matching `EstadoSrfd`.</invariant>
+        <invariant>**Zero Cumulative Layout Shift**: Layout dimensions are fixed and pre-allocated; layout shift across all data states is strictly $\text{CLS} = 0.000$ [TARGET].</invariant>
+        <invariant>**Tabular Numerals**: All numerical telemetry readouts MUST bind JetBrains Mono with `'tnum' 1, 'zero' 1` and upfront `ch` width bounding.</invariant>
+        <invariant>**Pure Flat Styling**: Box-shadows and gradients are strictly prohibited (`pure_flat`, `omitted: [gradients]`). Depth is articulated via 1px hairline solid borders.</invariant>
+        <invariant>**Non-absorbing Error Recovery**: MicroVM breach, zombie states, and stale streams feature explicit, non-absorbing operator actions (`Isolate`, `Acknowledge`, `Reset`).</invariant>
+    </locked_decisions>
+    <exploratory_decisions>
+        <degree_of_freedom>**Gate Matrix Arrangement**: Flexibility between a $3 \times 3$ matrix card layout and a $9 \times 1$ horizontal ribbon layout based on operational viewport width.</degree_of_freedom>
+        <degree_of_freedom>**Resource Bar Granularity**: Freedom to render the 3-way RAM breakdown as a unified segmented progress bar or three adjacent stacked gauge meters.</degree_of_freedom>
+        <degree_of_freedom>**Sensor Grouping Density**: Minor micro-gutter adjustments between `{spacing.xs}` ($4\text{ px}$) and `{spacing.sm}` ($8\text{ px}$) inside sensor pill clusters.</degree_of_freedom>
+        <degree_of_freedom>**WCAG 2.2 AAA Contrast**: Primary text on void achieves $18.43:1$ [MEASURED]; secondary text achieves $9.71:1$ [MEASURED]; non-text focus indicators achieve $12.95:1$ [MEASURED]; telemetry readouts achieve $\ge 7.0:1$ [TARGET].</degree_of_freedom>
+        <degree_of_freedom>**Multimodal Status Encoding**: Every status indicator combines color, glyph (`●`, `▲`, `■`), and alphanumeric text badge (`HEALTHY`, `WARN`, `BREACH`).</degree_of_freedom>
+    </exploratory_decisions>
+    <acceptance_criteria>
+        <criterion>[x] Viewport canvas dimensions strictly satisfy 16-pixel macroblock snapping ($1264 \times 1024\text{ px}$).</criterion>
+        <criterion>[x] Telemetry strip height strictly matches $28\text{ px}$ (`--overlay-foot-h`).</criterion>
+        <criterion>[x] Cumulative Layout Shift verified at zero (`CLS = 0.000` [TARGET]).</criterion>
+        <criterion>[x] MicroVM 9-Gate Security Matrix (A through I) comprehensively modeled with nominal and breach states.</criterion>
+        <criterion>[x] Host RAM metrics strictly adhere to Sovereign / Reserved / Available model on $121\text{ GiB}$ host ceiling [MEASURED].</criterion>
+        <criterion>[x] PBX switchboard lease range $300..699$ fully supported [MEASURED].</criterion>
+        <criterion>[x] Forensic recording mono-clock elapsed timing (`sinceMonoMs`) accurately bound.</criterion>
+        <criterion>[x] Tabular figures enforced with `'tnum' 1, 'zero' 1` and fixed `ch` width allocation.</criterion>
+        <criterion>[x] WCAG 2.2 AAA contrast ($\ge 7.0:1$) and touch/click target floor ($\ge 24 \times 24\text{ px}$ read-only, $\ge 32 \times 32\text{ px}$ interactive) verified.</criterion>
+        <criterion>**Out of Scope**: Dynamic fluid responsive reflow for mobile devices, light-mode palette, unauthenticated remote telemetry sockets, arbitrary host shell command execution from telemetry pills.</criterion>
+    </acceptance_criteria>
+    <out_of_scope>
+
+    </out_of_scope>
+  </view_target>
+
+  <tier1_design_tokens system_name="UniversalCockpitDesignSystem" format_version="alpha">
+    <colors>
+      <color name="canvas-void" hex="#07090E"/>
+      <color name="surface-base" hex="#0E131F"/>
+      <color name="surface-raised" hex="#161D2E"/>
+      <color name="surface-overlay" hex="#1C263B"/>
+      <color name="border-subtle" hex="#222D42"/>
+      <color name="border-strong" hex="#334155"/>
+      <color name="border-focus" hex="#00E5FF"/>
+      <color name="text-primary" hex="#F4F6FC"/>
+      <color name="text-secondary" hex="#AAB6C8"/>
+      <color name="text-disabled" hex="#7F8DA3"/>
+      <color name="action-primary" hex="#00E5FF"/>
+      <color name="action-hover" hex="#33EBFF"/>
+      <color name="action-active" hex="#00B8CC"/>
+      <color name="action-destructive" hex="#991B1B"/>
+      <color name="action-destructive-hover" hex="#7F1D1D"/>
+      <color name="action-destructive-active" hex="#7F1D1D"/>
+      <color name="status-healthy" hex="#00E676"/>
+      <color name="status-warning" hex="#FFB000"/>
+      <color name="status-critical" hex="#FF3355"/>
+      <color name="status-offline" hex="#7F8DA3"/>
+      <color name="telemetry-stale" hex="#7F8DA3"/>
+      <color name="accent-cyan" hex="#00E5FF"/>
+      <color name="accent-amber" hex="#FFB000"/>
+      <color name="accent-crimson" hex="#FF3355"/>
+      <color name="accent-emerald" hex="#00E676"/>
+      <color name="accent-magenta" hex="#FF0055"/>
+    </colors>
+    <typography>
+      <type_role name="display" fontFamily="Inter" fontSize="24px" fontWeight="600" lineHeight="1.2" letterSpacing="-0.01em"/>
+      <type_role name="heading" fontFamily="Inter" fontSize="16px" fontWeight="600" lineHeight="1.35" letterSpacing="0em"/>
+      <type_role name="subheading" fontFamily="Inter" fontSize="14px" fontWeight="500" lineHeight="1.4" letterSpacing="0.01em"/>
+      <type_role name="body" fontFamily="Inter" fontSize="13px" fontWeight="400" lineHeight="1.5" letterSpacing="0em"/>
+      <type_role name="control-label" fontFamily="Inter" fontSize="12px" fontWeight="500" lineHeight="1.3" letterSpacing="0.02em"/>
+      <type_role name="data" fontFamily="JetBrains Mono" fontSize="12px" fontWeight="500" lineHeight="1.3" letterSpacing="0em" fontFeature='"tnum" 1, "zero" 1'/>
+      <type_role name="micro-data" fontFamily="JetBrains Mono" fontSize="10px" fontWeight="500" lineHeight="1.4" letterSpacing="0.03em" fontFeature='"tnum" 1, "zero" 1'/>
+    </typography>
+    <spacing>
+      <space name="none" value="0px"/>
+      <space name="hairline" value="1px"/>
+      <space name="micro" value="2px"/>
+      <space name="xs" value="4px"/>
+      <space name="sm" value="8px"/>
+      <space name="md" value="12px"/>
+      <space name="lg" value="16px"/>
+      <space name="xl" value="24px"/>
+      <space name="2xl" value="32px"/>
+      <space name="3xl" value="48px"/>
+    </spacing>
+    <rounded>
+      <radius name="none" value="0px"/>
+      <radius name="compact" value="2px"/>
+      <radius name="control" value="4px"/>
+      <radius name="overlay" value="8px"/>
+      <radius name="full" value="9999px"/>
+    </rounded>
+  </tier1_design_tokens>
+
+  <tier2_domain_components>
+      <component_recipe name="button-primary" backgroundColor="{colors.action-primary}" textColor="{colors.canvas-void}" typography="{typography.control-label}" rounded="{rounded.control}" padding="{spacing.sm}" height="32px"/>
+      <component_recipe name="button-secondary" backgroundColor="{colors.surface-raised}" textColor="{colors.text-primary}" typography="{typography.control-label}" rounded="{rounded.control}" padding="{spacing.sm}" height="32px"/>
+      <component_recipe name="button-destructive" backgroundColor="{colors.action-destructive}" textColor="{colors.text-primary}" typography="{typography.control-label}" rounded="{rounded.control}" padding="{spacing.sm}" height="32px"/>
+      <component_recipe name="panel" backgroundColor="{colors.surface-base}" textColor="{colors.text-primary}" rounded="{rounded.none}" padding="{spacing.lg}"/>
+      <component_recipe name="telemetry-chip" backgroundColor="{colors.surface-raised}" textColor="{colors.text-secondary}" typography="{typography.data}" rounded="{rounded.compact}" padding="{spacing.xs}" height="24px"/>
+      <component_recipe name="telemetry-healthy" backgroundColor="{colors.surface-raised}" textColor="{colors.status-healthy}" typography="{typography.data}" rounded="{rounded.compact}" padding="{spacing.xs}" height="24px"/>
+      <component_recipe name="telemetry-warning" backgroundColor="{colors.surface-raised}" textColor="{colors.status-warning}" typography="{typography.data}" rounded="{rounded.compact}" padding="{spacing.xs}" height="24px"/>
+      <component_recipe name="telemetry-critical" backgroundColor="{colors.surface-raised}" textColor="{colors.status-critical}" typography="{typography.data}" rounded="{rounded.compact}" padding="{spacing.xs}" height="24px"/>
+      <component_recipe name="jack-socket" backgroundColor="{colors.surface-raised}" textColor="{colors.text-primary}" typography="{typography.micro-data}" rounded="{rounded.compact}" padding="{spacing.xs}" height="40px"/>
+      <component_recipe name="trunk-room" backgroundColor="{colors.surface-base}" textColor="{colors.text-primary}" typography="{typography.control-label}" rounded="{rounded.control}" padding="{spacing.md}" height="72px"/>
+  </tier2_domain_components>
+
+  <scientific_invariants>
+<micro_dope domain="ergonomics" law="liu-2024-lost-in-middle" citations="Stanford/UC Berkeley">
+      Attention degrades monotonically toward the center of sequential visual scanpaths.
+      Critical operational telemetry and primary alerts must be anchored to peripheral extremes (top ribbon or bottom status bar).
+      Secondary navigational controls must not visually dominate primary data visualization buffers.
+    </micro_dope>
+    <micro_dope domain="motor_targeting" law="fitts-mackenzie-1992" citations="Fitts 1954">
+      Movement Time MT = a + b * log2(2D / W). Critical abort, failover, and primary commit actions
+      must enforce minimum bounding targets of >= 32x32px (AA baseline >= 24x24px) positioned against screen or panel edges.
+    </micro_dope>
+<micro_dope domain="concurrency" law="lamport-1978-causality" citations="CACM Vol. 21 No. 7">
+      Asynchronous events arriving from multi-agent streams must be causally ordered.
+      The visual surface must never invert state based on uncoordinated message arrivals.
+      State transitions must present monotonic sequence indicators.
+    </micro_dope>
+    <micro_dope domain="resilience" law="mohan-aries-1992-wal" citations="ACM TODS Vol. 17 No. 1">
+      Uncommitted operator configurations and terminal inputs must remain resilient to process restarts.
+      View components must isolate transient UI state from persistent ledger state.
+    </micro_dope>
+<micro_dope domain="flow" law="littles-law-1961" citations="Operations Research 9(3)">
+      Average items in system L = lambda * W. In high-frequency telemetry streams, display buffers must enforce
+      bounded FIFO/EMA smoothing. The UI must never unbounded-buffer incoming speech acts or frame events.
+    </micro_dope>
+    <micro_dope domain="backpressure" law="tassiulas-1992-maxweight" citations="IEEE TAC 37(12)">
+      When telemetry arrival rate exceeds render cadence (60 Hz), render loops must drop intermediate frames
+      rather than desynchronize operator controls. Backpressure indicators must signal degraded frame sampling.
+    </micro_dope>
+  </scientific_invariants>
+
+  <generation_directives>
+    <variant_mandate>
+      The visual generator must produce THREE (3) distinct, controlled architectural hypotheses:
+      1. VARIANT A (Conservative Hierarchy): Strict 1:1 adherence to standard component geometry and established visual baselines.
+      2. VARIANT B (Information Density): High-efficiency relationship clustering while maintaining exact bounding boxes and 0px margin drift.
+      3. VARIANT C (Distinctive Expression): Targeted visual exploration strictly of permitted exploratory decisions (borders, visual emphasis, telemetry groupings).
+      CRITICAL INSTRUCTION: Each variant must be delivered as a complete, independent viewport. Never concatenate or merge variants onto a single canvas.
+    </variant_mandate>
+    <forbidden_compromises>
+      - Never invent fallback compromise sizes if physical constraints feel tight; report conflicting constraints.
+      - Never insert untyped CSS layout properties (display, margin, gap, opacity, transition) into token blocks.
+      - Never alter the declared viewport width (1264px) or height (1024px).
+      - Never produce text elements failing WCAG 2.2 AA contrast (minimum 4.5:1 for normal text, 3.0:1 for indicators).
+    </forbidden_compromises>
+  </generation_directives>
+</stitch_execution_prompt>

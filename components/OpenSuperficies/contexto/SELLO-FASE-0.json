@@ -1,0 +1,40 @@
+{
+  "schema": "newton-sello-fase0/v1",
+  "campana": "opensuperficies-v1",
+  "fase": "FASE 0 · DESTILACION",
+  "emitido": "2026-09-10T14:09:26+02:00",
+  "emisor": "opus5-metaorquestador",
+  "techo_por_paquete_tok_o200k": 12000,
+  "tokenizador": "tiktoken o200k_base",
+  "plano_origen_sha256": "2f99ca4028d6a16ef78346f109e5fb38393e545183c9ffca9a2a50ecab276539",
+  "plano_origen_tok_o200k": 30487,
+  "paquetes": [
+    {
+      "fichero": "PAQUETE-CONTEXTO-SUSTRATO.md",
+      "bytes": 37757,
+      "sha256": "b5bdbd223bd49c04bc9903e6d23961237a43268d089139f34757736bbfded37e",
+      "tokens_o200k": 11981,
+      "cabe_en_techo": true
+    },
+    {
+      "fichero": "PAQUETE-CONTEXTO-MOTOR.md",
+      "bytes": 39685,
+      "sha256": "d4b35b07105afe8976e92cb72a3e0983f996d7c90071e43492b8e66c1ae8b90a",
+      "tokens_o200k": 11667,
+      "cabe_en_techo": true
+    },
+    {
+      "fichero": "PAQUETE-CONTEXTO-DESTILADO-OPUS.md",
+      "bytes": 16800,
+      "sha256": "a43bd075a451a75ec3a1eabe7cbc02d027ec80220f0d69bcd7866b1780616473",
+      "tokens_o200k": 4783,
+      "cabe_en_techo": true
+    }
+  ],
+  "veredicto": "VERDE",
+  "desviaciones": [
+    "D-F0-01: los tres terminos del censo INV-7 no se escriben en el arbol, ni para documentar la prohibicion",
+    "D-F0-02: staging/ es un decimo directorio de estado de ejecucion, fuera del inventario y del censo"
+  ],
+  "nota_paquete_3": "copia byte a byte del briefing sellado en Q1; su sha256 debe seguir siendo a43bd075a451a75ec3a1eabe7cbc02d027ec80220f0d69bcd7866b1780616473"
+}

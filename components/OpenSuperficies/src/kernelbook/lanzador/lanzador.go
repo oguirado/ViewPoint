@@ -15,16 +15,16 @@ var ErrComandoProhibido = errors.New("lanzador: comando no permitido por la list
 // Allowed targets defined strictly by KernelBook L0 (PROMPT_CONSTRUCCION_U00):
 // 1. qemu-system-aarch64
 // 2. bash (PTY sessions)
-// 3. python3 /home/user/Documentos/OpenFresnel/companions/grabador/cli.py
-// 4. /home/user/Documentos/OpenSwitchboard/bin/sbd
+// 3. python3 /home/OPERATOR/Documentos/OpenFresnel/companions/grabador/cli.py
+// 4. /home/OPERATOR/Documentos/OpenSwitchboard/bin/sbd
 // 5. ffmpeg
 // 6. xwininfo
 // 7. Xvfb (tests only)
 // 8. bin/srf-capsula-*
 // docker is absent by construction.
 
-const grabadorCLI = "/home/user/Documentos/OpenFresnel/companions/grabador/cli.py"
-const switchboardSbd = "/home/user/Documentos/OpenSwitchboard/bin/sbd"
+const grabadorCLI = "/home/OPERATOR/Documentos/OpenFresnel/companions/grabador/cli.py"
+const switchboardSbd = "/home/OPERATOR/Documentos/OpenSwitchboard/bin/sbd"
 
 // Validate verifies whether the command and arguments comply with the launcher allowlist.
 func Validate(name string, args ...string) error {
@@ -53,7 +53,7 @@ func Validate(name string, args ...string) error {
 		return fmt.Errorf("%w: python3 solo permitido con %s, recibido %v", ErrComandoProhibido, grabadorCLI, args)
 	}
 
-	// 4. /home/user/Documentos/OpenSwitchboard/bin/sbd (absolute path only, reject bare 'sbd')
+	// 4. /home/OPERATOR/Documentos/OpenSwitchboard/bin/sbd (absolute path only, reject bare 'sbd')
 	if filepath.Clean(name) == switchboardSbd {
 		return nil
 	}

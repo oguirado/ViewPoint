@@ -118,7 +118,7 @@ export interface PreferenciasCockpit {
   escala: number;
 }
 
-// ---- VIEW-02 telemetry contracts (internal VIEW-02 design pack, section 6.1; not published) ----
+// ---- VIEW-02 telemetry contracts (docs/design/PAQUETE_CLAUDE_DESIGN_VIEW_02.md section 6.1) ----
 // Host hardware, MicroVM isolation gates, PBX leases and the forensic record. The Go bridge exposes no method
 // that returns them yet (cockpit/app.go: Socket, Enviar only): TelemetryMasterView renders deterministic fixtures
 // and says so on screen until such a binding exists.

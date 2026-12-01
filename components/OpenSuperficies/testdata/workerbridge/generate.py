@@ -14,7 +14,7 @@ def main():
     ROOT = Path(__file__).resolve().parents[2]
     sys.path.insert(0, str(ROOT))
     from contracts.worker.tests import test_worker_task_schema as model
-    CANON = Path(os.environ.get('OS_CU_CANON_BRIDGE', '/home/user/Música/ORQUESTADOR_WAVEMIND_PROYECTOS/canon/WEB_BRIDGE/schemas')).parent / 'tools'
+    CANON = Path(os.environ.get('OS_CU_CANON_BRIDGE', '/home/OPERATOR/Música/ORQUESTADOR_WAVEMIND_PROYECTOS/canon/WEB_BRIDGE/schemas')).parent / 'tools'
     sys.path.insert(0, str(CANON))
     import bridge_core as core
     import bridge_canon as canon
@@ -111,9 +111,9 @@ def main():
                            worker_bytes=model.canonical_bytes(task).decode(), bridge_bytes=canon.dumps(bridge).decode(),
                            envelope_bytes=model.canonical_bytes(envelope).decode()))
     mutations = {
-     'bind_mount': {'binds':['/home/user:/host']},
-     'bind_as_volume': {'volumes':[{'source':'/home/user/.config','target':'/opt/cache','read_only':True}]},
-     'env_file': {'env_file':'/home/user/.env'},
+     'bind_mount': {'binds':['/home/OPERATOR:/host']},
+     'bind_as_volume': {'volumes':[{'source':'/home/OPERATOR/.config','target':'/opt/cache','read_only':True}]},
+     'env_file': {'env_file':'/home/OPERATOR/.env'},
      'docker_sock_volume': {'volumes':[{'source':'/var/run/docker.sock','target':'/var/run/docker.sock','read_only':True}]},
      'docker_sock_mounts': {'mounts':[{'type':'bind','source':'/var/run/docker.sock'}]},
      'secret_env': {'env_names':['ANTHROPIC_API_KEY']}, 'privileged': {'privileged':True},

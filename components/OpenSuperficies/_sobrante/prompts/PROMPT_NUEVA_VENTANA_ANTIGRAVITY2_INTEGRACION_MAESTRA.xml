@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ORCHESTRATION ENVELOPE: ANTIGRAVITY 2 CLEAN METAORCHESTRATOR — STAGE 7 MASTER SHELL INTEGRATION
+  Task: Full Frontend-Backend Integration, Master View Switcher & Live srfd Wiring
+  Target: OpenSuperficies Unified Cockpit Shell
+  Architecture Standard: OpenDesign Doctrine §10 & §13
+-->
+<prompt_envelope version="4.0" schema="antigravity/metaorchestrator/v4" mode="metaorchestrator">
+  <metadata>
+    <task_id>OPENDESIGN-STAGE7-MASTER-SHELL-INTEGRATION</task_id>
+    <pipeline_phase>Stage 7: Full Frontend-Backend Integration &amp; Unified Shell Wiring</pipeline_phase>
+    <target_project>/home/OPERATOR/Documentos/OpenSuperficies</target_project>
+    <distilled_briefing>/home/OPERATOR/Documentos/OpenSuperficies/prompts/NN_PAQUETE_CONTEXTO_DESTILADO_INTEGRACION_TOTAL_SHELL.md</distilled_briefing>
+    <claude_prompt>/home/OPERATOR/Documentos/OpenSuperficies/prompts/PROMPT_INTEGRADOR_MAESTRO_CLAUDE_DESIGN.xml</claude_prompt>
+  </metadata>
+
+  <system_directives>
+    <hard_invariants>
+      <rule id="ZF-01">No greetings or courtesies. The first visible token must be [ACTA].</rule>
+      <rule id="INVAR-11-ROLE-BOUNDARY">Antigravity 2 acts as context courier and mechanical verifier. Claude Design is the builder.</rule>
+      <rule id="PERMANENT-MOUNT">All 4 views must be permanently mounted in DOM without {#if} teardowns.</rule>
+    </hard_invariants>
+  </system_directives>
+
+  <execution_plan>
+    <step n="1">Ingest NN_PAQUETE_CONTEXTO_DESTILADO_INTEGRACION_TOTAL_SHELL.md and verify all 4 views and backend contracts.</step>
+    <step n="2">Present the operator with PROMPT_INTEGRADOR_MAESTRO_CLAUDE_DESIGN.xml for execution in Claude Design (Web or Terminal /design).</step>
+    <step n="3">Execute mechanical verification: npm test (all 8 suites passing), npm run build (rc=0), and live CLS 0.000 verification.</step>
+  </execution_plan>
+</prompt_envelope>

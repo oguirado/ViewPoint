@@ -197,7 +197,7 @@ func TestKillSwitchOffOnRoundTrip(t *testing.T) {
 		t.Fatalf("on rc%d %s", rc, out)
 	}
 	calls, _ := os.ReadFile(filepath.Join(f.state, "calls"))
-	if !strings.Contains(string(calls), "systemctl stop user@"+"10001.service") {
+	if !strings.Contains(string(calls), "systemctl stop user@10001.service") {
 		t.Fatal("dedicated user service not stopped")
 	}
 	if strings.Contains(string(calls), "systemctl stop docker") {

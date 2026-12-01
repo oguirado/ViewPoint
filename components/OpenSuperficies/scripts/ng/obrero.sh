@@ -13,9 +13,9 @@
 # _estado/obreros/registro.jsonl (one O_APPEND line each) so the audit trail exists without reading the worker output.
 set -euo pipefail
 export LC_ALL=C
-R=/home/user/OpenSuperficies
-AGY=/home/user/.local/bin/shims/agy-obrero
-CAT=${NEWTON_RAIZ:-/home/user/Documentos/newton-shell}/scripts/agent
+R=/home/OPERATOR/Documentos/OpenSuperficies
+AGY=/home/OPERATOR/.local/bin/shims/agy-obrero
+CAT=${NEWTON_RAIZ:-/home/OPERATOR/Documentos/newton-shell}/scripts/agent
 resolver() { command -v "$1" 2>/dev/null || { [[ -x "$CAT/$1" ]] && printf '%s' "$CAT/$1"; }; }
 DS=$(resolver scr-obrero-deepseek); ENJ=$(resolver scr-obrero-enjambre); GATE=$(resolver scr-obrero-gate)
 MODELO_GEMINI=${OBRERO_MODELO_GEMINI:-gemini-3.8-flash-high}

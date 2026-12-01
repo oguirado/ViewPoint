@@ -41,7 +41,7 @@ rm -rf "$ROOT" "$BD/extract"; mkdir -p "$ROOT/eval/bench" "$RUNS" "$BD/extract" 
 cp -r "$BOOKIN" "$ROOT/HB-OS-cubook" || die 5 "copy book failed"
 cp "$EVAL/dev/hb_dev.jsonl" "$EVAL/heldout/hb_test.jsonl" "$ROOT/eval/bench/" || die 5 "stage queries failed"
 PREF="${OS_PARAMS_REF:-8120aab:params.json}"
-git -C /home/user/Documentos/vision-engine show "$PREF" > "$ROOT/params.json" 2>/dev/null || die 5 "params.json unavailable ($PREF)"
+git -C /home/OPERATOR/Documentos/vision-engine show "$PREF" > "$ROOT/params.json" 2>/dev/null || die 5 "params.json unavailable ($PREF)"
 export HBV2_ROOT="$ROOT" HBV2_SUBJECT="$REPO" HBV2_BOOK_SUB=HB-OS-cubook HBV2_BENCH="$ROOT/eval/bench"
 export HBV2_SRC_DIRS="src/cubook,cmd/srf-cu-exec,cmd/srf-cu-mcp,cmd/srf-cu-snap,cmd/srf-cu-wlcap"
 cd "$REPO" || exit 5

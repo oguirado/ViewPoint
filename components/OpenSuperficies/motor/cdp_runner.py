@@ -26,7 +26,7 @@ MIN_CHARS_COSECHA   = int(os.environ.get("MIN_CHARS_COSECHA", "800"))
 EDITOR_MAX_CHARS    = 4000
 SELECTORS_PATH      = os.environ.get(
     "NEWTON_SELECTORS",
-    "/home/user/OpenSuperficies/contrato/adaptador.perplexity.json")
+    "/home/OPERATOR/Documentos/OpenSuperficies/contrato/adaptador.perplexity.json")
 
 RC_OK, RC_LIMPIO, RC_USO, RC_SUSTRATO, RC_SIN_FIN = 0, 1, 2, 3, 4
 RC_OCUPADA, RC_AMBIGUO, RC_HUMANO, RC_ABORTADA, RC_NOAUTH = 5, 6, 7, 8, 9
@@ -342,7 +342,7 @@ def main() -> int:
         instancia = args.instancia or "srf-u06"
         estado = resolver_estado_instancia(instancia)
         puerto = int(estado.get("CDP_PORT", "9222"))
-        dir_uploads = estado.get("DIR_UPLOADS", f"/home/user/OpenSuperficies/staging/superficies/{instancia}/uploads")
+        dir_uploads = estado.get("DIR_UPLOADS", f"/home/OPERATOR/Documentos/OpenSuperficies/staging/superficies/{instancia}/uploads")
         os.makedirs(dir_uploads, exist_ok=True)
 
         sel = cargar_selectores(usar_fixture=True)
@@ -353,10 +353,10 @@ def main() -> int:
             return RC_SUSTRATO
 
         fixture_files = {
-            "limpio": "/home/user/OpenSuperficies/fixture/superficie-fixture.html",
-            "nombre": "/home/user/OpenSuperficies/fixture/superficie-fixture-mutante-nombre.html",
-            "sinstream": "/home/user/OpenSuperficies/fixture/superficie-fixture-mutante-sinstream.html",
-            "desafio": "/home/user/OpenSuperficies/fixture/superficie-fixture-mutante-desafio.html",
+            "limpio": "/home/OPERATOR/Documentos/OpenSuperficies/fixture/superficie-fixture.html",
+            "nombre": "/home/OPERATOR/Documentos/OpenSuperficies/fixture/superficie-fixture-mutante-nombre.html",
+            "sinstream": "/home/OPERATOR/Documentos/OpenSuperficies/fixture/superficie-fixture-mutante-sinstream.html",
+            "desafio": "/home/OPERATOR/Documentos/OpenSuperficies/fixture/superficie-fixture-mutante-desafio.html",
         }
         target_html = fixture_files[args.fixture]
         target_base = os.path.basename(target_html)

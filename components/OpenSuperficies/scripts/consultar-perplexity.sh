@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# [CANONICAL]: /home/user/OpenSuperficies/scripts/consultar-perplexity.sh
+# [CANONICAL]: /home/OPERATOR/Documentos/OpenSuperficies/scripts/consultar-perplexity.sh
 # Bridge operacional e interfaz CLI de Perplexity para Claude Sonnet 5 y agentes
 # de OpenFresnel / OpenSuperficies / Newton-Shell bajo mutex estricto (flock).
 # Conforme a docs/GUIA-SUPERFICIE-PERPLEXITY-COMPARTIDA.md y ESTRATEGIA_OPERACION_DOCKER_XPRA_PERPLEXITY.md
 set -euo pipefail
 export LC_ALL=C
 
-RAIZ_SUPERFICIES="/home/user/OpenSuperficies"
+RAIZ_SUPERFICIES="/home/OPERATOR/Documentos/OpenSuperficies"
 PERPLEX_BOX="${RAIZ_SUPERFICIES}/scripts/perplex-box.sh"
 DOCKER_SURFACE="${RAIZ_SUPERFICIES}/scripts/docker-xpra-surface.sh"
 INSTANCIA="perplexity"
@@ -391,10 +391,10 @@ payload = {
 
 if rc == 6:
     payload["warning"] = "DO NOT RETRY UNDER ANY CIRCUMSTANCES. Query might be billed."
-    payload["intervene_command"] = "/home/user/OpenSuperficies/scripts/docker-xpra-surface.sh intervenir perplexity"
+    payload["intervene_command"] = "/home/OPERATOR/Documentos/OpenSuperficies/scripts/docker-xpra-surface.sh intervenir perplexity"
 
 if rc == 7:
-    payload["intervene_command"] = "/home/user/OpenSuperficies/scripts/docker-xpra-surface.sh intervenir perplexity"
+    payload["intervene_command"] = "/home/OPERATOR/Documentos/OpenSuperficies/scripts/docker-xpra-surface.sh intervenir perplexity"
     payload["viewer_url"] = "http://127.0.0.1:10020/?floating_menu=yes&clipboard=no&read-only=no"
 
 if rc != 0 and raw_err:

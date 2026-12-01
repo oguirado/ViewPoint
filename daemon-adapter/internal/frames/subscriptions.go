@@ -70,6 +70,9 @@ func shouldMarkCaptureLost(err error) bool {
 	return capsule.IsAbsenceFault(err)
 }
 
+// Emit returns after the message is written or abandoned. Unsubscribe joins
+// the publishing goroutine, so a queued transport must wait for completion
+// or cancellation before returning.
 type Emit func(context.Context, json.RawMessage) error
 
 // StageSummary holds p50 and p95 latencies across a window of processed frames.
@@ -116,6 +119,7 @@ type task struct {
 	err       error
 	cancelled atomic.Bool
 	emitted   uint64
+	fenceErr  error // read only after done closes
 }
 
 func (s *Subscriptions) initialUnchangedPolls() uint64 {
@@ -408,6 +412,12 @@ func NewSubscriptions(ctx context.Context, cfg SubscriptionConfig, source Source
 	return s, nil
 }
 func (s *Subscriptions) Subscribe(ctx context.Context, id string) error {
+	return s.SubscribeWithFence(ctx, id, nil)
+}
+
+// SubscribeWithFence gives an admitted capture epoch ownership of a resource.
+// Its retirement is part of the same drain as the capture and publish stages.
+func (s *Subscriptions) SubscribeWithFence(ctx context.Context, id string, open func(context.Context) (context.Context, func() error)) error {
 	if e := ctx.Err(); e != nil {
 		return e
 	}
@@ -436,7 +446,7 @@ func (s *Subscriptions) Subscribe(ctx context.Context, id string) error {
 	s.forgetFailure(id)
 	t := &task{cancel: cancel, done: make(chan struct{})}
 	s.tasks[id] = t
-	go s.poll(run, id, t)
+	go s.poll(run, id, t, open)
 	return nil
 }
 
@@ -450,7 +460,11 @@ type capturedItem struct {
 	ack        chan struct{}
 }
 
-func (s *Subscriptions) poll(ctx context.Context, id string, t *task) {
+func (s *Subscriptions) poll(ctx context.Context, id string, t *task, open func(context.Context) (context.Context, func() error)) {
+	var retire func() error
+	if open != nil && ctx.Err() == nil {
+		ctx, retire = open(ctx)
+	}
 	// Unbuffered handoff enforces at most 1 capture and 1 publish in flight per surface:
 	// as soon as stage 2 accepts frame N from pipeCh, stage 1 is free to start capture N+1
 	// while stage 2 decodes, hashes, writes and emits frame N.
@@ -472,9 +486,16 @@ func (s *Subscriptions) poll(ctx context.Context, id string, t *task) {
 		if source, ok := s.source.(interface{ Forget(string) }); ok {
 			source.Forget(id)
 		}
+		if retire != nil {
+			t.fenceErr = retire()
+		}
 		s.mu.Lock()
 		defer s.mu.Unlock()
-		if s.tasks[id] == t {
+		if t.fenceErr != nil {
+			// Retain the stopped epoch until the session closes. Eviction of a
+			// diagnostic failure cannot authorize a new capture after a failed drain.
+			t.cancelled.Store(true)
+		} else if s.tasks[id] == t {
 			delete(s.tasks, id)
 			if t.err != nil {
 				if len(s.failedIDs) == s.cfg.MaxSubscriptions {
@@ -954,6 +975,9 @@ func (s *Subscriptions) Unsubscribe(ctx context.Context, id string) error {
 	case <-wait.Done():
 		return wait.Err()
 	case <-t.done:
+	}
+	if t.fenceErr != nil {
+		return t.fenceErr
 	}
 	s.mu.Lock()
 	if s.tasks[id] == t {

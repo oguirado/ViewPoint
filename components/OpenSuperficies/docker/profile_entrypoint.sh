@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# [CANONICAL]: /home/user/OpenSuperficies/docker/profile_entrypoint.sh
+# [CANONICAL]: /home/OPERATOR/Documentos/OpenSuperficies/docker/profile_entrypoint.sh
 # Mitad de PERFIL del PID 1 de una capsula Topologia B: cuarentena, layout,
 # escritor unico, purga de locks y eviction de cache. U-02 la compone con la pila
 # grafica para formar entrypoint.sh. Aqui NO vive nada grafico.

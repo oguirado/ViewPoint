@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ORCHESTRATION ENVELOPE: CLAUDE DESIGN — UNIFIED MASTER COCKPIT SHELL & FULL BACKEND WIRING
+  Task: Synthesize Unified App.svelte Master Frame, Global View Switcher, and Full srfd Wiring
+  Target: /home/OPERATOR/Documentos/OpenSuperficies/cockpit/frontend/src/App.svelte
+  Architecture Standard: OpenDesign Doctrine §10 & §13 (Tri-Partite Division of Labor)
+  Host Substrate: Linux aarch64, Wails v2 Desktop Shell, Svelte 5.56.2 Runes
+-->
+<prompt_envelope version="4.0" schema="claudedesign/builder/v4" mode="builder">
+  <metadata>
+    <task_id>OPENDESIGN-STAGE7-MASTER-SHELL-AND-BACKEND-WIRING</task_id>
+    <target_project>/home/OPERATOR/Documentos/OpenSuperficies</target_project>
+    <frontend_root>/home/OPERATOR/Documentos/OpenSuperficies/cockpit/frontend</frontend_root>
+    <distilled_briefing>/home/OPERATOR/Documentos/OpenSuperficies/prompts/NN_PAQUETE_CONTEXTO_DESTILADO_INTEGRACION_TOTAL_SHELL.md</distilled_briefing>
+  </metadata>
+
+  <system_directives>
+    <hard_invariants>
+      <rule id="SVELTE5-RUNES-ONLY">Svelte 5 runes exclusively: use $state, $derived, $props, $effect, and untrack. Never use legacy Svelte 4 stores or reactive declarations ($:).</rule>
+      <rule id="PERMANENT-DOM-MOUNT">PERMANENT MOUNTING INVARIANT: Inactive master views (CockpitMasterView, TelemetryMasterView, WorkspaceMatrix) and surface canvases MUST NEVER be unmounted via {#if}. They must be kept mounted in DOM and toggled with CSS 'display: none' or 'visibility: hidden' to prevent the 16.2s reconnect penalty [MEASURED].</rule>
+      <rule id="SINGLE-WEBGL2-BROKER">Master canvas binds exactly 1 WebGL2 context through MasterWebGL2Broker.getInstance().bindContext(lienzo).</rule>
+      <rule id="SINGLE-SOURCE-GEOMETRY">All layout dimensions must import from lib/geometria.ts (BARRA_H, LIENZO_W, LIENZO_H, DOM_W, DOM_H_SEXTO).</rule>
+      <rule id="BACKEND-SRFD-PIPELINE">Wire live capsule lists from cliente.listar() into both CockpitMasterView and WorkspaceMatrix, updating on 5000ms heartbeat.</rule>
+      <rule id="DRAWER-DOCKING">Dock CajonAgentes.svelte as an absolute bottom overlay (height 240px when open, 12px grab handle when collapsed) accessible across all views with keyboard hotkey Ctrl+`.</rule>
+    </hard_invariants>
+  </system_directives>
+
+  <context>
+    <views_inventory>
+      <view id="VIEW-01" path="src/lib/components/CockpitMasterView.svelte">Multi-Capsule Viewport &amp; Master Canvas</view>
+      <view id="VIEW-02" path="src/lib/components/TelemetryMasterView.svelte">Telemetry Strip &amp; Hardware Isolation Gauges</view>
+      <view id="VIEW-03" path="src/lib/terminal/CajonAgentes.svelte">Collapsible Terminal Drawer &amp; PTY Agent Console</view>
+      <view id="VIEW-04" path="src/lib/workspace/WorkspaceMatrix.svelte">Multi-Screen Virtual Workspace Selector &amp; Slot Relocation Matrix</view>
+    </views_inventory>
+    <backend_bridge>
+      <go_app path="cockpit/app.go">Wails Go app exposing Socket() and Enviar(comando, clase, slot).</go_app>
+      <ts_client path="src/lib/srfd.ts">crearClienteSrfd(transporteWails()) providing estado(), listar(), iniciar(), detener().</ts_client>
+    </backend_bridge>
+  </context>
+
+  <instructions>
+    <step n="1">Author unified App.svelte that incorporates a sleek 40px Master Navigation Header Bar:</step>
+      - Left: Station identifier 'OPENSUPERFICIES // COCKPIT' + active mode badge.
+      - Center: Segmented view switcher tabs: [COCKPIT (Alt+C)] [TELEMETRY (Alt+T)] [WORKSPACE MATRIX (Alt+M)].
+      - Right: Live srfd connection status pill + CajonAgentes toggle button [_ PTY DRAWER] + live UTC clock.
+    <step n="2">Mount all views unconditionally in the DOM, toggling visibility via CSS to uphold INV-PANTALLA-01:</step>
+      - CockpitMasterView (visible when activeView === 'cockpit')
+      - TelemetryMasterView (visible when activeView === 'telemetry')
+      - WorkspaceMatrix (visible when activeView === 'matrix')
+      - CajonAgentes (docked at canvas bottom, collapsable to 12px grab handle, overlaying the active view)
+    <step n="3">Wire real-time client polling:</step>
+      - Poll cliente.estado() and cliente.listar() every 5000ms.
+      - Pass live capsule array and srfd status to views.
+    <step n="4">Ensure full keyboard navigation:</step>
+      - Alt+C: Switch to Cockpit Master View.
+      - Alt+T: Switch to Telemetry View.
+      - Alt+M: Switch to Workspace Matrix.
+      - Ctrl+`: Toggle CajonAgentes Terminal Drawer open/collapsed.
+  </instructions>
+</prompt_envelope>

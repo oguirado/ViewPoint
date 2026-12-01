@@ -1,0 +1,4 @@
+- Verify resident framebuffer pixels and window identity, and drain capture before operator authority changes.
+- Reap the resident framebuffer helper inside its capsule when capture stops or its relay or supervisor stalls.
+- Isolate the resident capture socket from the capsule workload and keep authority fences scoped to the affected surface.
+- Reap stalled framebuffer setup with the resident helper, and drain every retained binding when view or login uses a container alias.

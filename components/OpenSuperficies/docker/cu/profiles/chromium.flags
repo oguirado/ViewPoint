@@ -1,0 +1,25 @@
+# Chromium capsule profile (lane C). Closed grammar, one record per line:
+#   default_sandbox MODE | sandbox MODE [FLAG] | flag GROUP FLAG
+# All flag strings are [H] until the S-LIVE chromium smoke (bench/cu/chromium_smoke/plan.json) measures them.
+# No CDP flag exists in this profile: actuation is XTEST/xdotool.
+default_sandbox nosandbox
+sandbox namespace --disable-setuid-sandbox
+sandbox suid --disable-namespace-sandbox
+sandbox nosandbox --no-sandbox
+flag base --no-first-run
+flag base --no-default-browser-check
+flag base --disable-breakpad
+flag base --disable-component-update
+flag base --disable-background-networking
+flag base --disable-sync
+flag base --disable-dev-shm-usage
+flag det --force-device-scale-factor=1
+flag det --font-render-hinting=none
+flag det --disable-lcd-text
+flag det --disable-gpu
+flag det --disable-smooth-scrolling
+flag det --disable-renderer-backgrounding
+flag det --disable-background-timer-throttling
+flag det --hide-scrollbars
+flag det --window-position=0,0
+flag det --kiosk

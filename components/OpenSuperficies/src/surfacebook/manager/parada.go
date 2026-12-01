@@ -23,7 +23,7 @@ const (
 
 // PlazaSalaPorDefecto is the campaign room whose PARADA.txt is the Plaza half of the effective signal
 // (the same default scripts/ng/campana.sh uses for $SRF_SALA).
-const PlazaSalaPorDefecto = "/home/user/.openfresnel/plaza/sala-opensuperficies-nextgen"
+const PlazaSalaPorDefecto = "/home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen"
 
 // maxLineaSenal bounds how much of a signal file is read: only its first token matters.
 const maxLineaSenal = 4096

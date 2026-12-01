@@ -11,7 +11,7 @@ import unittest
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 CU = os.path.join(REPO, "scripts", "cu")
-RUNNER = "/home/user/Música/TeamWork_Antigravity2/campaigns/os-cu-0/w4/slive/run_slive4.sh"
+RUNNER = "/home/OPERATOR/Música/TeamWork_Antigravity2/campaigns/os-cu-0/w4/slive/run_slive4.sh"
 V3_SHA = "15be6e44b486a310a429ac42c902f7f9ba0d7ae5ea98a7471e4e7c3fb4e8cb20"
 
 

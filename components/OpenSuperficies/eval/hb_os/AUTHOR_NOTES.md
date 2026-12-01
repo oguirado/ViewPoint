@@ -2,17 +2,17 @@
 
 ## 1. Blindness Attestation
 - **Author Model**: Gemini 4 Argon (medium), operating in W5a Room 1 Lane E.
-- **Strict Blindness Invariant**: Zero files under `/home/user/OpenSuperficies/hyperbooks/**`, `/home/user/OpenSuperficies/contracts/**`, `/home/user/OpenSuperficies/contrato/**`, or `/home/user/OpenSuperficies/docs/**` were read, listed, or inspected during authoring. No HyperBook prose, section titles, claims, or search blocks existed or were consulted.
+- **Strict Blindness Invariant**: Zero files under `/home/OPERATOR/Documentos/OpenSuperficies/hyperbooks/**`, `/home/OPERATOR/Documentos/OpenSuperficies/contracts/**`, `/home/OPERATOR/Documentos/OpenSuperficies/contrato/**`, or `/home/OPERATOR/Documentos/OpenSuperficies/docs/**` were read, listed, or inspected during authoring. No HyperBook prose, section titles, claims, or search blocks existed or were consulted.
 - **Zero TEST Evaluation**: Neither `hb_eval.py` nor any retrieval index was executed against `hb_test.jsonl` (or `hb_dev.jsonl`) during authoring.
 
 ## 2. Complete Read List
-### Campaign Specification & Context Pack (`/home/user/Música/TeamWork_Antigravity2/campaigns/os-cu-0/w5/a/`)
+### Campaign Specification & Context Pack (`/home/OPERATOR/Música/TeamWork_Antigravity2/campaigns/os-cu-0/w5/a/`)
 1. `CARDS_W5A.md`
 2. `AMEND_W5A.md`
 3. `ADVOCATE_CARDS_W5A.md`
 4. `packs/W5A_E.md`
 
-### OpenSuperficies Repository (`/home/user/OpenSuperficies/` at `4cc6765b9c03351fa4775dce2446862313c634c2`)
+### OpenSuperficies Repository (`/home/OPERATOR/Documentos/OpenSuperficies/` at `4cc6765b9c03351fa4775dce2446862313c634c2`)
 - **Git History**: `git rev-parse HEAD` and `git log -n 15 --oneline -- src/cubook cmd/srf-cu-*`
 - **Source Files Read (`src/cubook/**` and `cmd/srf-cu-*/**` only)**:
   1. `cmd/srf-cu-exec/main.go`

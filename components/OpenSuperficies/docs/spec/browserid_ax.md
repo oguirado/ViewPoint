@@ -16,7 +16,7 @@ accepts client CDP methods:
 ```
 
 The sequence is the caller's existing frame sequence, echoed without allocating
-or capturing a frame. `text_container` is optional. All other keys are refused.
+or capturing a frame. `text_container` and `text_of` are optional, mutually exclusive selectors. All other keys are refused.
 The native title must resolve uniquely in the entrypoint's identity window map,
 and must match exactly one page target. Logical window ids and zero-based
 indices are also accepted internally. Changed launch geometry refuses.
@@ -52,6 +52,52 @@ first, then descending clipped area. Landmark region and repeated container
 ancestry come from the document tree and AX roles. Checked mixed maps to null;
 boolean checked strings normalize to booleans. Applicable focus/enabled states
 are nullable booleans.
+
+## Exact editable read-back
+
+`ax --text-of <AX-row-id>` sends `text_of` through the existing closed socket
+operation. It is mutually exclusive with `--text-container`. The selector is the
+same window/backend-derived `elements[].id` the caller grounded, rather than
+`elements[].container.id`. No input, navigation, Runtime evaluation, additional
+CDP method or DOM text query is introduced.
+
+The ordinary `value_len` comes from `Accessibility.getFullAXTree`'s node value.
+Legacy container text joins visible descendant `StaticText` AX names, excluding
+editable values; an editor with no such descendants therefore returns empty
+container text even when its AX value is nonempty. Wrapper selection and the
+legacy text cap do not make this an exact editor read.
+
+Explicit editable mode additionally returns
+`editable_text:{id,bytes,text,value_len,length_unit,truncated}`. Text and full
+`value_len` derive from the **same AX value string in the same tree response**;
+`length_unit` is `unicode_code_points` (Python `len`, Go rune count). Newlines,
+spaces and combining characters are preserved. Text is a UTF-8 prefix bounded
+to 65536 bytes [TARGET], preserving complete code points. `truncated` explicitly
+reports whether the original encoding exceeded that cap; `bytes` counts returned
+UTF-8 bytes, and `value_len` counts the full original value. The matching returned
+AX row carries that same `value_len`. Go independently validates these bindings
+and rejects an empty text with a positive untruncated length.
+
+Missing, hidden, sensitive, noneditable, readonly or disabled nodes refuse with
+code 6 [CITED: map_snapshot]; a node dropped by the element cap also refuses.
+Only textbox/combobox roles with native text-input/textarea/contenteditable
+attributes or an AX plaintext/richtext editable property qualify. A missing AX
+value refuses rather than becoming an empty string. Existing password/payment/
+one-time-code exclusion applies, including sensitive descendants.
+
+This opt-in read exposes the agent's own capsule's typed text only to its local
+caller, through the same private socket/CLI boundary as container text. Ordinary
+AX output still has no values, and logs still contain only fixed events/counts.
+AX versus DOM geometry and frame timing remain separate; this operation promises
+atomic text/length derivation, not an atomic page/frame/DOM capture.
+
+MetaViewer follow-up: in `tools/mw_run_backend.py`, `slot_text(row)` must call
+`--text-of row['id']`, consume `editable_text`, check its id/bytes/length unit,
+require `truncated == false`, and bind its `value_len` to the matching returned
+row and text. `ax()` must use that returned row's length when injecting its
+text, rather than a length from its earlier AX read. Keep `capture_answer()` on
+`--text-container` for static answer text. Keep owner slot exact-match and
+length gates; no MetaViewer file is changed here.
 
 ## Geometry boundary and validation scope
 
@@ -91,8 +137,10 @@ inside the public title receive the same filtering. Raw native titles remain
 private selectors. The Go client independently filters URL/title metadata;
 frame metadata derived from titles follows the same rule.
 
-Each CDP call has a 0.5-second deadline [TARGET], below the client socket's
-5-second window [TARGET]. A fully written request timing out returns readiness
+Each CDP call has a 2.0-second deadline [MEASURED] (commit 85aa7c3 raised it from
+0.5 s after 284 code-4 refusals in a 25-query batch on long Perplexity threads,
+verified live 25/25 at 2 s; four calls fit the client's 10 s window [TARGET]).
+A fully written request timing out returns readiness
 4 [CITED: Pipe.call], retains its id/session, and permits a subsequent request.
 Late replies for those exact ids are discarded; events are discarded too.
 Unknown/future/duplicate reply ids, session mismatches, malformed data, EOF and

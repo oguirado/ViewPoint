@@ -77,7 +77,7 @@ class Fixture:
         self.write_book(book_text())
         ve = os.environ.get("VE_REPO", "")  # W3b CI-in-VM: another checkout of the peer, with history
         if not (os.path.isabs(ve) and os.path.isdir(ve)):
-            ve = "/home/user/Documentos/vision-engine"
+            ve = "/home/OPERATOR/Documentos/vision-engine"
         with open(os.path.join(self.root, "params.json"), "wb") as f:
             f.write(subprocess.run(["git", "-C", ve, "show", "8120aab:params.json"], capture_output=True, check=True).stdout)
         self.env = dict(os.environ, HBV2_ROOT=self.root, HBV2_SUBJECT=self.subject, HBV2_SRC_DIRS="src/cubook", HBV2_BOOK_SUB=BOOK,

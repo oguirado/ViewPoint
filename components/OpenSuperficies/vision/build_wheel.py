@@ -22,7 +22,7 @@ TAG = "ve-sealed-1-law4"
 EXPECTED_COMMIT = "2612b3acd67c49234adfaa77ab2b3803d5a81cb5"
 EXPECTED_WHEEL_SHA256 = "5e2395d56709274f21123bb5ef714adf52f0cf58f78d4f4938da736c52a7a4a5"
 WHEEL_NAME = "vision_engine-1.1.0-py3-none-any.whl"
-VE_DEFAULT = "/home/user/Documentos/vision-engine"
+VE_DEFAULT = "/home/OPERATOR/Documentos/vision-engine"
 # W3b CI-in-VM: VE_REPO names another checkout of the peer (absolute, existing dir); the tag must still resolve to
 # EXPECTED_COMMIT and the wheel must still hash to EXPECTED_WHEEL_SHA256, so a wrong clone fails E_PIN.
 _ve_env = os.environ.get("VE_REPO", "")

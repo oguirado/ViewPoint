@@ -197,7 +197,7 @@ func (h *pipelineHarness) pipeline() *Pipeline {
 	h.t.Helper(); p,e:=NewPipeline(h.cfg,h.ports); if e != nil { h.t.Fatal(e) }; return p
 }
 func (h *pipelineHarness) enablePublication() {
-	h.cfg.Capability=&Capability{ConsumerVerifier:"synthetic-consumer",ConsumerVerifierSHA256:strings.Repeat("f",64),Surface:CanonicalSurface,WriterAuthorization:"example-writer-authorization"}
+	h.cfg.Capability=&Capability{ConsumerVerifier:"synthetic-consumer",ConsumerVerifierSHA256:strings.Repeat("f",64),Surface:CanonicalSurface,WriterAuthorization:"synthetic-writer-authorization"}
 }
 func (h *pipelineHarness) addRepro(c Candidate) {
 	x:=h.extract.extractions[c.Attempt.AttemptID]
@@ -440,7 +440,7 @@ func TestPipelineInjectedCapabilityReleasesPublicationHold(t *testing.T) {
 	h:=newPipelineHarness(t,"a");c:=h.fixture("a","a",0);h.gen.items=[]Candidate{c};h.addRepro(c)
 	p:=h.pipeline();before,e:=p.Run(context.Background())
 	if ExitCode(e)!=4 || before.Closed || len(h.sink.collected)!=1 || len(h.pub.sends)!=0 {t.Fatalf("missing capability did not preserve local HOLD: %v %+v",e,before)}
-	cap:=Capability{ConsumerVerifier:"synthetic-consumer",ConsumerVerifierSHA256:strings.Repeat("f",64),Surface:CanonicalSurface,WriterAuthorization:"example-writer-authorization"}
+	cap:=Capability{ConsumerVerifier:"synthetic-consumer",ConsumerVerifierSHA256:strings.Repeat("f",64),Surface:CanonicalSurface,WriterAuthorization:"synthetic-writer-authorization"}
 	if e:=p.SetCapability(cap);e!=nil {t.Fatal(e)}
 	a,e:=p.Run(context.Background())
 	if e!=nil || !a.Successful || !a.Closed || len(h.pub.sends)!=1 || len(h.submit.calls)!=1 {t.Fatalf("capability did not release only publication: %v %+v",e,a)}

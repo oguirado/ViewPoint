@@ -41,7 +41,7 @@ _HERE = Path(__file__).resolve().parent
 SCHEMA_NAME = "os.cu.worker-task.v1.schema.json"
 SCHEMA_PATH = _HERE / SCHEMA_NAME if (_HERE / SCHEMA_NAME).is_file() else _HERE.parent / SCHEMA_NAME
 CANON_BRIDGE_SCHEMAS = Path(os.environ.get(
-    "OS_CU_CANON_BRIDGE", "/home/user/Música/ORQUESTADOR_WAVEMIND_PROYECTOS/canon/WEB_BRIDGE/schemas"))
+    "OS_CU_CANON_BRIDGE", "/home/OPERATOR/Música/ORQUESTADOR_WAVEMIND_PROYECTOS/canon/WEB_BRIDGE/schemas"))
 DEFAULT_TTL_MS = 900000
 DEFAULT_OUTPUT_MAX_BYTES = 1048576
 DENY_NETWORK = {"mode": "none", "allowlist": []}
@@ -1516,7 +1516,7 @@ class AmendFindings(unittest.TestCase):
                     ENGINE.validate(receipt)
         for path, value in ((("base_image", "name"), "project@" + "a" * 40), (("base_image", "digest"), "x"),
                             (("workspace", "kind"), "volume"), (("workspace", "purge"), "never"),
-                            (("workspace", "cache", "read_only"), False), (("workspace", "root"), "/home/user")):
+                            (("workspace", "cache", "read_only"), False), (("workspace", "root"), "/home/OPERATOR")):
             with self.subTest(path=path):
                 _, receipt, _ = fixture()
                 set_at(receipt["runtime"], path, value)
@@ -1554,7 +1554,7 @@ class AmendA4BaseImage(unittest.TestCase):
     def test_must_fail_secret_leaking_recipe_is_refused(self):
         approval = {"mode": "per_build", "approval_file_sha256": "6" * 64, "recipe_sha256": "9" * 64}
         self.assertEqual(recipe_admission(self.RECIPE, "9" * 64, approval), 0)
-        for leak in ("COPY ~/.config/gh/hosts.yml /root/\n", "ADD /home/user/.config/x /x\n",
+        for leak in ("COPY ~/.config/gh/hosts.yml /root/\n", "ADD /home/OPERATOR/.config/x /x\n",
                      "RUN cat $HOME/.ssh/id_ed25519\n", "COPY ../outside /x\n", "COPY auth.json /x\n"):
             with self.subTest(leak=leak):
                 self.assertEqual(recipe_admission(self.RECIPE + leak, "9" * 64, approval), 5)
@@ -1712,10 +1712,10 @@ class AmendA4Security(unittest.TestCase):
 
     def test_must_fail_bind_mount_env_file_and_docker_sock_are_refused(self):
         mutants = {
-            "bind_mount": {"binds": ["/home/user:/host"]},
-            "bind_as_volume": {"volumes": [{"source": "/home/user/.config", "target": "/opt/cache",
+            "bind_mount": {"binds": ["/home/OPERATOR:/host"]},
+            "bind_as_volume": {"volumes": [{"source": "/home/OPERATOR/.config", "target": "/opt/cache",
                                             "read_only": True}]},
-            "env_file": {"env_file": "/home/user/.env"},
+            "env_file": {"env_file": "/home/OPERATOR/.env"},
             "docker_sock_volume": {"volumes": [{"source": "/var/run/docker.sock", "target": "/var/run/docker.sock",
                                                 "read_only": True}]},
             "docker_sock_mounts": {"mounts": [{"type": "bind", "source": "/var/run/docker.sock"}]},
@@ -1749,7 +1749,7 @@ class AmendA4Security(unittest.TestCase):
             ENGINE.validate(receipt)
 
     def test_grant_hardening_constants_and_kvm_only_in_microvm_phase(self):
-        for path, value in ((("bind_mounts",), ["/home/user"]), (("env_file",), "/home/user/.env"),
+        for path, value in ((("bind_mounts",), ["/home/OPERATOR"]), (("env_file",), "/home/OPERATOR/.env"),
                             (("runtime_socket_mounted",), True), (("read_only",), False),
                             (("memswap_equals_memory",), False), (("oom_score_adj",), 0), (("init",), "none"),
                             (("daemon",), "root"), (("devices",), ["/dev/kvm"]), (("env_names",), ["GH_TOKEN"]),
@@ -1850,7 +1850,7 @@ class AmendA4Security(unittest.TestCase):
             ENGINE.validate(receipt)
 
     def test_workspace_is_capsule_tmpfs_never_host_path(self):
-        for value in ("/dev/shm/worker-lease-example/repo", "/home/user/repo", "/workspace", "/workspace/../etc"):
+        for value in ("/dev/shm/worker-lease-example/repo", "/home/OPERATOR/repo", "/workspace", "/workspace/../etc"):
             with self.subTest(value=value):
                 _, _, grant = fixture()
                 grant["isolation"]["workspace_root"] = value

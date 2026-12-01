@@ -12,7 +12,7 @@ from bench.oracle import label_codec as LC
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
-RUNNER = os.environ.get("OS_CU_RUNNER_PATH", "/home/user/Música/TeamWork_Antigravity2/campaigns/os-cu-0/w6/a/slive/run_slive5.sh")
+RUNNER = os.environ.get("OS_CU_RUNNER_PATH", "/home/OPERATOR/Música/TeamWork_Antigravity2/campaigns/os-cu-0/w6/a/slive/run_slive5.sh")
 PREREG = os.path.join(REPO, "bench", "wl", "prereg_wl_v2.json")
 FX = os.path.join(HERE, "fixtures")
 
@@ -130,7 +130,7 @@ class RunnerJoin(unittest.TestCase):
 
     def test_runner_join_live_wl4_v2(self):
         """FX4 L5: live WL-4 (div drag; compact v1 49917 B > the 48 KB oracle dir budget) through the runner join + labels_oracle -> v2 5913 B."""
-        ev = "/home/user/Música/TeamWork_Antigravity2/campaigns/os-cu-0/w6/evidence/X4L5/wl4_inputs"
+        ev = "/home/OPERATOR/Música/TeamWork_Antigravity2/campaigns/os-cu-0/w6/evidence/X4L5/wl4_inputs"
         if not os.path.exists(os.path.join(ev, "rows.jsonl")):
             self.skipTest("live WL-4 rows (C evidence, 52 KB) absent; test_label_codec pins the v2 bytes")
         L5B = os.path.join(FX, "l5b")

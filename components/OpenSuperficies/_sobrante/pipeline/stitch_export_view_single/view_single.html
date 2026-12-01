@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>VIEW-01 HYPERVISOR // OpenSuperficies Cockpit</title>
+<!-- Material Symbols & Typography -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Theme Configuration Verbatim -->
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "text-disabled": "#7F8DA3",
+            "primary": "#c3f5ff",
+            "on-background": "#dee2f3",
+            "secondary-fixed": "#dbe2fa",
+            "border-focus": "#00E5FF",
+            "surface-container": "#1a1f2c",
+            "primary-fixed": "#9cf0ff",
+            "surface-overlay": "#1C263B",
+            "status-offline": "#7F8DA3",
+            "accent-emerald": "#00E676",
+            "border-strong": "#334155",
+            "secondary-fixed-dim": "#bfc6dd",
+            "secondary-container": "#42495c",
+            "on-tertiary-fixed-variant": "#005226",
+            "action-destructive": "#991B1B",
+            "tertiary-container": "#22ef7e",
+            "on-secondary": "#293042",
+            "on-surface": "#dee2f3",
+            "surface-container-lowest": "#090e1a",
+            "status-warning": "#FFB000",
+            "telemetry-stale": "#7F8DA3",
+            "on-tertiary": "#003918",
+            "inverse-surface": "#dee2f3",
+            "surface-container-high": "#252a37",
+            "accent-cyan": "#00E5FF",
+            "accent-amber": "#FFB000",
+            "status-critical": "#FF3355",
+            "on-tertiary-fixed": "#00210b",
+            "on-primary-container": "#00626e",
+            "action-primary": "#00E5FF",
+            "on-primary-fixed-variant": "#004f58",
+            "status-healthy": "#00E676",
+            "error": "#ffb4ab",
+            "surface-base": "#0E131F",
+            "surface-dim": "#0e131f",
+            "on-surface-variant": "#bac9cc",
+            "accent-crimson": "#FF3355",
+            "tertiary": "#b1ffbf",
+            "primary-fixed-dim": "#00daf3",
+            "inverse-on-surface": "#2b303d",
+            "surface-container-highest": "#303542",
+            "on-primary": "#00363d",
+            "border-subtle": "#222D42",
+            "text-primary": "#F4F6FC",
+            "accent-magenta": "#FF0055",
+            "surface-variant": "#303542",
+            "tertiary-fixed": "#62ff96",
+            "outline": "#849396",
+            "text-secondary": "#AAB6C8",
+            "on-primary-fixed": "#001f24",
+            "surface-tint": "#00daf3",
+            "error-container": "#93000a",
+            "surface-raised": "#161D2E",
+            "inverse-primary": "#006875",
+            "secondary": "#bfc6dd",
+            "action-destructive-hover": "#7F1D1D",
+            "background": "#0e131f",
+            "surface-container-low": "#161b28",
+            "on-error": "#690005",
+            "on-secondary-container": "#b1b8cf",
+            "primary-container": "#00e5ff",
+            "action-hover": "#33EBFF",
+            "action-active": "#00B8CC",
+            "surface": "#0e131f",
+            "on-secondary-fixed": "#141b2c",
+            "surface-bright": "#343946",
+            "on-secondary-fixed-variant": "#404659",
+            "on-tertiary-container": "#006731",
+            "canvas-void": "#07090E",
+            "outline-variant": "#3b494c",
+            "tertiary-fixed-dim": "#00e475",
+            "action-destructive-active": "#7F1D1D",
+            "on-error-container": "#ffdad6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-md": "0.75rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1rem",
+            "gutter": "1rem",
+            "space-xl": "1.5rem",
+            "margin": "1rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "body": ["Inter"],
+            "data": ["JetBrains Mono"],
+            "control-label": ["Inter"],
+            "display": ["Inter"],
+            "subheading": ["Inter"],
+            "heading": ["Inter"],
+            "micro-data": ["JetBrains Mono"]
+          },
+          "fontSize": {
+            "body": ["13px", { "lineHeight": "19.5px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "data": ["12px", { "lineHeight": "15.6px", "letterSpacing": "0em", "fontWeight": "500" }],
+            "control-label": ["12px", { "lineHeight": "15.6px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "display": ["24px", { "lineHeight": "28.8px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "subheading": ["14px", { "lineHeight": "19.6px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "heading": ["16px", { "lineHeight": "21.6px", "letterSpacing": "0em", "fontWeight": "600" }],
+            "micro-data": ["10px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "500" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    /* Strictly Pure Flat Enforcement */
+    * {
+      box-shadow: none !important;
+      text-shadow: none !important;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Scrollbar styling for hypervisor buffers */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #07090E;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #222D42;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+  </style>
+</head>
+<body class="bg-canvas-void text-text-primary h-screen w-screen overflow-hidden flex flex-col select-none font-body">
+<!-- TOP APP BAR (Shared Components JSON Anchor: TopNavBar) -->
+<header class="flex justify-between items-center w-full px-space-lg h-10 border-b border-border-subtle bg-surface-base select-none z-20">
+<!-- Brand Anchor & Prod/Staging Cluster -->
+<div class="flex items-center h-full gap-space-md">
+<div class="flex items-center gap-space-xs font-data text-heading text-action-primary tracking-tight font-semibold">
+<span class="material-symbols-outlined text-[18px]">terminal</span>
+<span>VIEW-01 HYPERVISOR</span>
+</div>
+<div class="h-4 w-[1px] bg-border-subtle"></div>
+<!-- Navigation links from JSON -->
+<nav class="flex items-center h-full space-x-1">
+<button class="border-b-2 border-action-primary text-text-primary font-control-label text-control-label px-3 h-full flex items-center bg-surface-raised transition-colors duration-100">
+          SLOT-A [PROD]
+        </button>
+<button class="text-text-secondary font-control-label text-control-label px-3 h-full flex items-center hover:bg-surface-raised hover:text-text-primary transition-colors duration-100">
+          SLOT-B [STAGING]
+        </button>
+<button class="text-text-secondary font-control-label text-control-label px-3 h-full flex items-center hover:bg-surface-raised hover:text-text-primary transition-colors duration-100">
+          WORKLOAD LAUNCH
+        </button>
+<button class="text-text-secondary font-control-label text-control-label px-3 h-full flex items-center hover:bg-surface-raised hover:text-text-primary transition-colors duration-100">
+          ARBITER LOCK
+        </button>
+</nav>
+</div>
+<!-- Center Component: Virtual Desktop / Workspace Switcher (Visual Miniatures inspired by image) -->
+<div class="flex items-center gap-2 bg-surface-base px-2 py-1 border border-border-subtle rounded-sm"><div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-[540px]"><span class="font-micro-data text-micro-data text-text-secondary uppercase tracking-wider pr-0.5 shrink-0 flex items-center gap-1"><span class="material-symbols-outlined text-[14px] text-action-primary">view_quilt</span><span>WS:</span></span><button class="group flex items-center gap-1.5 px-1.5 py-1 border border-action-primary bg-surface-raised rounded-[2px] transition-colors shrink-0" id="ws-tab-1" onclick="switchMainWorkspace(1)" title="Workspace 1: DEV (4/4 Docker+Xpra)"><div class="w-5 h-3.5 bg-canvas-void p-[1px] grid grid-cols-2 grid-rows-2 gap-[1px]"><div class="bg-action-primary"></div><div class="bg-action-primary"></div><div class="bg-action-primary"></div><div class="bg-action-primary"></div></div><span class="font-micro-data text-micro-data font-semibold text-action-primary">1:DEV</span><span class="text-[9px] text-status-healthy font-data">4/4</span></button><button class="group flex items-center gap-1.5 px-1.5 py-1 border border-border-subtle bg-surface-base hover:border-text-secondary rounded-[2px] transition-colors shrink-0" id="ws-tab-2" onclick="switchMainWorkspace(2)" title="Workspace 2: PROD (2/4 Slots activos)"><div class="w-5 h-3.5 bg-canvas-void p-[1px] grid grid-cols-2 grid-rows-1 gap-[1px]"><div class="bg-action-primary"></div><div class="bg-action-primary"></div></div><span class="font-micro-data text-micro-data text-text-secondary group-hover:text-text-primary">2:PROD</span><span class="text-[9px] text-text-disabled font-data">2/4</span></button><button class="group flex items-center gap-1.5 px-1.5 py-1 border border-border-subtle bg-surface-base hover:border-text-secondary rounded-[2px] transition-colors shrink-0" id="ws-tab-3" onclick="switchMainWorkspace(3)" title="Workspace 3: AI-MESH (4/4 Clusters)"><div class="w-5 h-3.5 bg-canvas-void p-[1px] grid grid-cols-2 grid-rows-2 gap-[1px]"><div class="bg-accent-emerald"></div><div class="bg-accent-emerald"></div><div class="bg-accent-emerald"></div><div class="bg-secondary-container"></div></div><span class="font-micro-data text-micro-data text-text-secondary group-hover:text-text-primary">3:AI-MESH</span><span class="text-[9px] text-text-disabled font-data">4/4</span></button><button class="group flex items-center gap-1.5 px-1.5 py-1 border border-border-subtle bg-surface-base hover:border-text-secondary rounded-[2px] transition-colors shrink-0" id="ws-tab-4" onclick="switchMainWorkspace(4)" title="Workspace 4: STAGING (1/4 Solo Focus)"><div class="w-5 h-3.5 bg-canvas-void p-[1px]"><div class="w-full h-full bg-accent-amber"></div></div><span class="font-micro-data text-micro-data text-text-secondary group-hover:text-text-primary">4:STG</span><span class="text-[9px] text-text-disabled font-data">1/4</span></button><button class="group flex items-center gap-1.5 px-1.5 py-1 border border-border-subtle bg-surface-base hover:border-text-secondary rounded-[2px] transition-colors shrink-0" id="ws-tab-5" onclick="switchMainWorkspace(5)" title="Workspace 5: Grid Mega-Terminales PTY"><div class="w-5 h-3.5 bg-canvas-void p-[1px] flex flex-col gap-[1px]"><div class="h-1 bg-action-primary w-full"></div><div class="h-1 bg-action-primary w-2/3"></div></div><span class="font-micro-data text-micro-data text-accent-cyan font-medium">5:TERMINALES</span></button><button class="h-6 px-1.5 bg-surface-raised hover:bg-surface-overlay border border-dashed border-border-strong text-text-secondary hover:text-action-primary rounded-[2px] flex items-center gap-0.5 text-micro-data font-micro-data transition-colors shrink-0" onclick="addNewWorkspace()" title="Añadir nuevo Workspace virtual"><span class="material-symbols-outlined text-[13px]">add</span><span>WS</span></button></div></div>
+<!-- Trailing Actions Cluster from JSON -->
+<div class="flex items-center h-full gap-space-sm">
+<!-- Record Live indicator button -->
+<button class="flex items-center gap-1.5 h-7 px-2.5 bg-surface-raised border border-status-critical text-status-critical font-data text-micro-data tracking-wider uppercase font-semibold" id="btn-record-indicator">
+<span class="inline-block w-2 h-2 rounded-full bg-status-critical animate-pulse"></span>
+<span>RECORD ● LIVE</span>
+</button>
+<!-- Primary Action: Launch Capsule -->
+<button class="h-7 px-3 bg-action-primary hover:bg-action-hover active:bg-action-active text-canvas-void font-control-label text-control-label font-semibold rounded-sm transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">rocket_launch</span>
+<span>LAUNCH CAPSULE</span>
+</button>
+<div class="h-4 w-[1px] bg-border-subtle"></div>
+<!-- Icon actions from JSON: terminal, shield_locked, more_vert -->
+<div class="flex items-center text-text-secondary">
+<button class="p-1 hover:text-text-primary hover:bg-surface-raised rounded transition-colors" title="Terminal">
+<span class="material-symbols-outlined text-[18px]">terminal</span>
+</button>
+<button class="p-1 hover:text-text-primary hover:bg-surface-raised rounded transition-colors" title="Arbiter Security">
+<span class="material-symbols-outlined text-[18px]">shield_locked</span>
+</button>
+<button class="p-1 hover:text-text-primary hover:bg-surface-raised rounded transition-colors" title="Options">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+<!-- Profile Avatar alt tag match -->
+<div class="flex items-center gap-1.5 pl-1 border-l border-border-subtle text-text-secondary" title="Operator ID Badge 884-Bravo">
+<span class="w-5 h-5 rounded-full bg-surface-overlay border border-border-strong flex items-center justify-center font-micro-data text-action-cyan text-[10px]">884</span>
+</div>
+</div>
+</header>
+<!-- MAIN OPERATING CONSOLE (Full Height Split: Bash Terminal Hub Left + Master Central Stage) -->
+<main class="flex-1 flex overflow-hidden w-full relative">
+<!-- 1. LEFT COLUMN: EXCLUSIVE MULTI-SESSION BASH / AI AGENT HUB (Width 320px fixed) -->
+<aside class="w-80 h-full border-r border-border-subtle bg-surface-base flex flex-col shrink-0 z-10 transition-all duration-150 relative" id="bash-agent-sidebar"><div class="bg-surface-base border-b border-border-subtle flex items-center justify-between px-2 h-8 select-none"><div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px] text-action-primary">terminal</span><span class="font-data text-micro-data font-semibold text-text-primary uppercase tracking-tight">PTY Hub</span><span class="text-[9px] font-data text-status-healthy px-1 bg-surface-raised border border-border-subtle rounded-[1px]">5 Activas</span></div><div class="flex items-center gap-1"><button class="h-5 px-1.5 bg-surface-raised hover:bg-surface-overlay text-text-secondary hover:text-text-primary border border-border-subtle rounded-[2px] font-micro-data text-[10px] flex items-center gap-0.5 transition-colors" id="btn-resize-sidebar" onclick="toggleSidebarWidth()" title="Alternar ancho: Compacto (280px) / Expandido (480px)"><span class="material-symbols-outlined text-[12px]">width</span><span id="sidebar-width-label">280px</span></button><button class="h-5 w-5 bg-surface-raised hover:bg-surface-overlay text-text-secondary hover:text-action-primary border border-border-subtle rounded-[2px] flex items-center justify-center transition-colors" onclick="toggleSidebarCollapse()" title="Colapsar / Ocultar panel lateral"><span class="material-symbols-outlined text-[14px]" id="sidebar-collapse-icon">left_panel_close</span></button></div></div><div class="bg-surface-base border-b border-border-subtle px-1.5 py-1 flex items-center gap-1 overflow-x-auto no-scrollbar" id="bash-tabs-bar"><button class="h-6 px-2 bg-surface-raised border border-action-primary text-action-primary font-data text-[10px] flex items-center gap-1 rounded-[2px] shrink-0 font-medium" id="tab-btn-claude" onclick="selectTerminalSession('claude')"><span class="text-status-healthy text-[8px]">●</span><span>T1:Claude</span></button><button class="h-6 px-1.5 bg-surface-base border border-border-subtle hover:border-text-secondary text-text-secondary hover:text-text-primary font-data text-[10px] flex items-center gap-1 rounded-[2px] shrink-0 transition-colors" id="tab-btn-gemini" onclick="selectTerminalSession('gemini')"><span class="text-status-healthy text-[8px]">●</span><span>T2:Gemini</span></button><button class="h-6 px-1.5 bg-surface-base border border-border-subtle hover:border-text-secondary text-text-secondary hover:text-text-primary font-data text-[10px] flex items-center gap-1 rounded-[2px] shrink-0 transition-colors" id="tab-btn-pplx" onclick="selectTerminalSession('pplx')"><span class="text-status-healthy text-[8px]">●</span><span>T3:Pplx</span></button><button class="h-6 px-1.5 bg-surface-base border border-border-subtle hover:border-text-secondary text-text-secondary hover:text-text-primary font-data text-[10px] flex items-center gap-1 rounded-[2px] shrink-0 transition-colors" id="tab-btn-llama" onclick="selectTerminalSession('llama')"><span class="text-status-healthy text-[8px]">●</span><span>T4:Llama3</span></button><button class="h-6 px-1.5 bg-surface-base border border-border-subtle hover:border-text-secondary text-text-secondary hover:text-text-primary font-data text-[10px] flex items-center gap-1 rounded-[2px] shrink-0 transition-colors" id="tab-btn-host" onclick="selectTerminalSession('host')"><span class="text-status-warning text-[8px]">▲</span><span>T5:Host</span></button><button class="h-6 px-1.5 bg-surface-raised hover:bg-surface-overlay text-action-primary border border-border-subtle rounded-[2px] font-data text-[10px] flex items-center gap-0.5 shrink-0 transition-colors" onclick="spawnNewTerminalTab()" title="Crear nueva sesión PTY en segundo plano"><span class="material-symbols-outlined text-[13px]">add</span><span>PTY</span></button></div><div class="px-2 py-1 bg-surface-raised/50 border-b border-border-subtle flex items-center justify-between font-micro-data text-[10px]"><div class="flex items-center gap-1.5 truncate"><span class="text-text-disabled">ENGINE:</span><span class="text-text-primary font-data font-semibold truncate" id="active-agent-engine">claude-3-7-sonnet</span></div><div class="flex items-center gap-1.5 shrink-0"><span class="text-status-healthy font-data">● CONECTADO</span><span class="text-text-disabled">PID: <span class="text-text-primary font-data" id="active-agent-pid">18492</span></span></div></div><div class="flex-1 bg-canvas-void p-2.5 font-data text-[11px] leading-[17px] text-text-secondary overflow-y-auto flex flex-col justify-between" id="sidebar-terminal-scroll"><div class="space-y-1" id="sidebar-terminal-lines"><div class="text-text-disabled">=== OPENSUPERFICIES VIRTUAL PTY INITIALIZED [PTS/4] ===</div><div class="text-text-disabled">Context: Slot-A [PROD] | Cgroup: slice/docker-884b</div><div class="text-accent-cyan">$ claude --dangerously-skip-permissions --cwd /workspace/hypervisor</div><div class="text-status-healthy">● Claude Agent connected. Listening on local IPC socket (/tmp/claude.sock)...</div><div class="text-text-primary"><span class="text-action-primary">[CLAUDE CODE]</span> Running triage on active Xpra displays :10001-:10004.</div><div class="text-text-secondary pl-2 border-l border-border-subtle">&gt; Ingestion latency: 0.4ms (VP9 profile 0)<br/>&gt; DOM nodes sync: 4 slots multiplexed.</div><div class="text-accent-amber font-medium">▲ [NOTICE] Interacción Operador/IA activa: control bidireccional listo.</div></div><div class="mt-2 pt-1.5 border-t border-border-subtle"><div class="flex items-center gap-1 text-text-primary"><span class="text-status-healthy font-bold text-[10px]">root@capsule:</span><span class="text-action-primary font-bold text-[10px]">~#</span><input class="flex-1 bg-transparent border-0 p-0 text-text-primary font-data text-[11px] focus:ring-0 focus:outline-none placeholder:text-text-disabled" id="sidebar-terminal-input" onkeydown="handleSidebarTerminalCommand(event)" placeholder="claude status, gemini triage..." type="text"/></div></div></div><div class="p-1.5 bg-surface-base border-t border-border-subtle flex flex-wrap gap-1"><button class="px-1.5 py-0.5 bg-surface-raised hover:bg-surface-overlay border border-border-subtle font-micro-data text-[10px] text-text-primary rounded-[2px] transition-colors" onclick="sidebarQuickCommand('claude status')">claude status</button><button class="px-1.5 py-0.5 bg-surface-raised hover:bg-surface-overlay border border-border-subtle font-micro-data text-[10px] text-text-primary rounded-[2px] transition-colors" onclick="sidebarQuickCommand('srf-ctl --sync')">srf sync</button><button class="px-1.5 py-0.5 bg-surface-base hover:bg-surface-raised border border-border-subtle font-micro-data text-[10px] text-text-disabled rounded-[2px] transition-colors ml-auto" onclick="clearSidebarTerminal()">clear</button></div><div class="p-1.5 bg-surface-base border-t border-border-subtle"><button class="w-full h-7 bg-action-destructive hover:bg-action-destructive-hover active:bg-action-destructive-active text-text-primary font-control-label text-micro-data font-bold rounded-sm flex items-center justify-center gap-1.5 transition-colors relative overflow-hidden" id="btn-emergency-abort" onmousedown="startAbortHold()" onmouseleave="cancelAbortHold()" onmouseup="cancelAbortHold()"><div class="absolute left-0 top-0 bottom-0 bg-status-critical opacity-40 w-0 transition-all duration-75" id="abort-progress"></div><span class="material-symbols-outlined text-[14px] relative z-10">warning</span><span class="relative z-10">EMERGENCY ABORT [1.5s]</span></button></div></aside>
+<!-- 2. CENTER & RIGHT: MASTER VIEWPORT & BROWSER-STYLE CONTROL DECK -->
+<section class="flex-1 h-full bg-canvas-void flex flex-col min-w-0" id="workspace-canvas-section"><nav class="h-10 bg-surface-base border-b border-border-subtle px-space-md flex items-center justify-between gap-space-md select-none shrink-0 z-10"><div class="flex items-center gap-2"><div class="flex items-center gap-1 bg-surface-raised px-2 py-0.5 border border-border-subtle rounded-sm"><span class="material-symbols-outlined text-[15px] text-action-primary">grid_view</span><span class="font-micro-data text-micro-data font-semibold text-text-primary" id="current-workspace-name">WS 1: DEV (4/4 SLOTS)</span></div><div class="flex items-center gap-0.5 bg-surface-base border border-border-subtle rounded-sm p-0.5"><button class="px-1.5 py-0.5 text-micro-data font-data rounded-[1px] text-text-secondary hover:text-text-primary transition-colors" id="btn-layout-1x1" onclick="changeGridLayout('1x1')" title="Layout 1x1: Foco Total">1x1</button><button class="px-1.5 py-0.5 text-micro-data font-data rounded-[1px] text-text-secondary hover:text-text-primary transition-colors" id="btn-layout-1x2" onclick="changeGridLayout('1x2')" title="Layout 1x2: División Horizontal">1x2</button><button class="px-1.5 py-0.5 text-micro-data font-data rounded-[1px] bg-action-primary text-canvas-void font-semibold transition-colors" id="btn-layout-2x2" onclick="changeGridLayout('2x2')" title="Layout 2x2: Grid Cuádruple">2x2</button></div><button class="h-7 px-2.5 bg-surface-raised hover:bg-surface-overlay active:bg-surface-container border border-dashed border-action-primary/60 text-action-primary font-control-label text-micro-data font-semibold rounded-sm flex items-center gap-1 transition-colors" id="btn-add-docker-slot" onclick="addDockerSlotModal()" title="Añadir nuevo Docker + Xpra Display al Workspace actual"><span class="material-symbols-outlined text-[14px]">add_to_queue</span><span>+ Añadir Docker+Xpra</span></button></div><div class="flex items-center gap-2 text-text-secondary font-data text-micro-data"><div class="flex items-center gap-1.5 bg-surface-raised px-2 py-1 rounded-[2px] border border-border-subtle"><span class="text-text-disabled">TOTAL SLOTS:</span><span class="text-action-primary font-semibold">4 RUNNING</span><span class="text-text-disabled">|</span><span class="text-status-healthy">CPU 18.4%</span><span class="text-text-disabled">|</span><span class="text-text-primary">RAM 8.2GB</span></div><button class="h-7 px-2.5 bg-surface-raised hover:bg-surface-overlay border border-border-subtle text-text-primary font-control-label text-micro-data rounded-sm flex items-center gap-1 transition-colors" onclick="broadcastScreenshotAll()" title="Capturar screenshots simultáneos de todos los slots"><span class="material-symbols-outlined text-[14px]">screenshot</span><span>Snap All</span></button><button class="p-1 text-text-secondary hover:text-text-primary hover:bg-surface-raised rounded transition-colors" onclick="toggleOverlayStats()" title="Alternar OSD HUD Global"><span class="material-symbols-outlined text-[17px]">layers</span></button></div></nav><div class="flex-1 bg-canvas-void p-2 overflow-hidden flex flex-col relative" id="slots-master-container"><div class="w-full h-full grid grid-cols-2 grid-rows-2 gap-2 transition-all duration-150" id="capsules-grid"><div class="bg-surface-base border border-border-strong flex flex-col overflow-hidden rounded-[2px] relative" id="slot-card-1"><div class="h-8 bg-surface-raised border-b border-border-subtle px-2 flex items-center justify-between select-none shrink-0 gap-1"><div class="flex items-center gap-1.5 min-w-0"><span class="w-2 h-2 rounded-full bg-status-healthy shrink-0"></span><span class="font-data text-micro-data font-semibold text-text-primary truncate" title="prod-capsule-alpha [Xpra :10001]">prod-capsule-alpha</span><span class="font-data text-[10px] text-action-cyan px-1 bg-surface-base border border-border-subtle rounded-[1px] shrink-0">:10001</span></div><div class="flex items-center gap-1 shrink-0"><button class="h-6 px-1.5 bg-surface-base hover:bg-surface-overlay border border-border-subtle text-text-primary font-data text-[10px] rounded-[1px] flex items-center gap-1 transition-colors" id="rec-btn-1" onclick="toggleSlotRecording(1)" title="Grabar sesión Xpra de este slot"><span class="w-1.5 h-1.5 rounded-full bg-status-critical" id="rec-dot-1"></span><span id="rec-lbl-1">REC</span></button><button class="h-6 px-1.5 bg-surface-base hover:bg-surface-overlay border border-border-subtle text-text-primary rounded-[1px] flex items-center justify-center transition-colors" onclick="slotScreenshot(1)" title="Screenshot rápido de este slot"><span class="material-symbols-outlined text-[13px]">photo_camera</span></button><div class="h-6 bg-surface-base border border-border-subtle rounded-[1px] flex items-center p-0.5" title="Modo Interacción: Permite al operador tomar el control manual interactivo con el puntero/teclado sin quitarle el enfoque ni desconectar a la IA en background"><button class="px-1.5 h-full text-[10px] font-control-label flex items-center gap-0.5 rounded-[1px] bg-action-primary text-canvas-void font-semibold transition-colors" id="custody-op-1" onclick="setSlotCustody(1, 'op')"><span class="material-symbols-outlined text-[11px]">person</span><span>Op</span></button><button class="px-1.5 h-full text-[10px] font-control-label flex items-center gap-0.5 rounded-[1px] text-text-secondary hover:text-text-primary transition-colors" id="custody-ai-1" onclick="setSlotCustody(1, 'ai')"><span class="material-symbols-outlined text-[11px]">smart_toy</span><span>IA</span></button></div><button class="h-6 px-1.5 bg-surface-base hover:bg-surface-overlay border border-action-primary/70 text-action-primary font-data text-[10px] rounded-[1px] flex items-center gap-0.5 transition-colors font-semibold" onclick="copyIndividualSlot(1)" title="Copiar Docker + Xpra payload al portapapeles para IAs"><span class="material-symbols-outlined text-[12px]">content_copy</span><span>Copiar Slot</span></button><div class="flex items-center text-text-secondary pl-0.5 border-l border-border-subtle"><button class="p-0.5 hover:text-text-primary hover:bg-surface-overlay rounded-[1px]" onclick="minimizeSlot(1)" title="Minimizar slot"><span class="material-symbols-outlined text-[13px]">remove</span></button><button class="p-0.5 hover:text-text-primary hover:bg-surface-overlay rounded-[1px]" onclick="maximizeSlot(1)" title="Maximizar a pantalla completa dentro del workspace"><span class="material-symbols-outlined text-[13px]">fullscreen</span></button><button class="p-0.5 hover:text-status-critical hover:bg-surface-overlay rounded-[1px]" onclick="closeSlot(1)" title="Cerrar contenedor y Xpra"><span class="material-symbols-outlined text-[13px]">close</span></button></div></div></div><div class="flex-1 bg-[#090E1A] relative flex flex-col justify-between p-2 overflow-hidden" style="background-image: radial-gradient(#161D2E 1px, transparent 1px); background-size: 14px 14px;"><div class="bg-surface-base/90 border border-border-subtle p-2 font-data text-[10px] leading-relaxed text-text-secondary rounded-[1px]"><div class="flex items-center justify-between text-text-disabled pb-1 border-b border-border-subtle"><span class="text-action-primary font-semibold">IDE: Rust Telemetry Engine</span><span class="text-status-healthy font-data">60 FPS LOSSLESS</span></div><div class="pt-1"><span class="text-accent-cyan">pub async fn</span> <span class="text-status-healthy">arbiter_loop</span>() {<br/>  <span class="text-accent-amber">let</span> fb = xpra::zero_copy_attach(<span class="text-action-primary">10001</span>).<span class="text-action-primary">await</span>;<br/>  bus.forward(fb);<br/>}</div></div><div class="flex items-end justify-between text-micro-data font-data pt-2 border-t border-border-subtle/60"><div class="flex items-center gap-2 text-text-disabled"><span>RTT: <span class="text-status-healthy font-semibold">0.4ms</span></span><span>CODEC: <span class="text-text-primary">VP9 4:4:4</span></span></div><div class="text-[10px] text-action-primary bg-surface-raised px-1 py-0.5 border border-border-subtle font-semibold">MODO INTERACCIÓN: DUAL (OPERADOR PRIORITARIO)</div></div></div></div><div class="bg-surface-base border border-border-strong flex flex-col overflow-hidden rounded-[2px] relative" id="slot-card-2"><div class="h-8 bg-surface-raised border-b border-border-subtle px-2 flex items-center justify-between select-none shrink-0 gap-1"><div class="flex items-center gap-1.5 min-w-0"><span class="w-2 h-2 rounded-full bg-status-healthy shrink-0"></span><span class="font-data text-micro-data font-semibold text-text-primary truncate" title="worker-chromium-beta [Xpra :10002]">worker-chromium-beta</span><span class="font-data text-[10px] text-action-cyan px-1 bg-surface-base border border-border-subtle rounded-[1px] shrink-0">:10002</span></div><div class="flex items-center gap-1 shrink-0"><button class="h-6 px-1.5 bg-surface-base hover:bg-surface-overlay border border-border-subtle text-text-primary font-data text-[10px] rounded-[1px] flex items-center gap-1 transition-colors" id="rec-btn-2" onclick="toggleSlotRecording(2)" title="Grabar sesión Xpra de este slot"><span class="w-1.5 h-1.5 rounded-full bg-status-critical" id="rec-dot-2"></span><span id="rec-lbl-2">REC</span></button><button class="h-6 px-1.5 bg-surface-base hover:bg-surface-overlay border border-border-subtle text-text-primary rounded-[1px] flex items-center justify-center transition-colors" onclick="slotScreenshot(2)" title="Screenshot rápido de este slot"><span class="material-symbols-outlined text-[13px]">photo_camera</span></button><div class="h-6 bg-surface-base border border-border-subtle rounded-[1px] flex items-center p-0.5" title="Modo Interacción: Permite al operador tomar el control manual interactivo con el puntero/teclado sin quitarle el enfoque ni desconectar a la IA en background"><button class="px-1.5 h-full text-[10px] font-control-label flex items-center gap-0.5 rounded-[1px] text-text-secondary hover:text-text-primary transition-colors" id="custody-op-2" onclick="setSlotCustody(2, 'op')"><span class="material-symbols-outlined text-[11px]">person</span><span>Op</span></button><button class="px-1.5 h-full text-[10px] font-control-label flex items-center gap-0.5 rounded-[1px] bg-action-primary text-canvas-void font-semibold transition-colors" id="custody-ai-2" onclick="setSlotCustody(2, 'ai')"><span class="material-symbols-outlined text-[11px]">smart_toy</span><span>IA</span></button></div><button class="h-6 px-1.5 bg-surface-base hover:bg-surface-overlay border border-action-primary/70 text-action-primary font-data text-[10px] rounded-[1px] flex items-center gap-0.5 transition-colors font-semibold" onclick="copyIndividualSlot(2)" title="Copiar Docker + Xpra payload al portapapeles para IAs"><span class="material-symbols-outlined text-[12px]">content_copy</span><span>Copiar Slot</span></button><div class="flex items-center text-text-secondary pl-0.5 border-l border-border-subtle"><button class="p-0.5 hover:text-text-primary hover:bg-surface-overlay rounded-[1px]" onclick="minimizeSlot(2)" title="Minimizar slot"><span class="material-symbols-outlined text-[13px]">remove</span></button><button class="p-0.5 hover:text-text-primary hover:bg-surface-overlay rounded-[1px]" onclick="maximizeSlot(2)" title="Maximizar a pantalla completa dentro del workspace"><span class="material-symbols-outlined text-[13px]">fullscreen</span></button><button class="p-0.5 hover:text-status-critical hover:bg-surface-overlay rounded-[1px]" onclick="closeSlot(2)" title="Cerrar contenedor y Xpra"><span class="material-symbols-outlined text-[13px]">close</span></button></div></div></div><div class="flex-1 bg-[#090E1A] relative flex flex-col justify-between p-2 overflow-hidden" style="background-image: radial-gradient(#161D2E 1px, transparent 1px); background-size: 14px 14px;"><div class="bg-surface-base/90 border border-border-subtle p-2 flex flex-col gap-1.5 rounded-[1px]"><div class="flex items-center justify-between text-[10px] font-data"><span class="text-accent-cyan flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">public</span><span>Chrome Rootless :: https://operator.internal/app</span></span><span class="text-status-healthy">IA CUSTODY ACTIVE</span></div><div class="h-9 bg-surface-raised rounded-[1px] border border-border-subtle p-1 flex gap-1.5"><div class="w-6 h-full bg-surface-overlay"></div><div class="flex-1 flex flex-col justify-center gap-1"><div class="h-1.5 bg-surface-overlay w-3/4"></div><div class="h-1.5 bg-surface-overlay w-1/2"></div></div></div></div><div class="flex items-end justify-between text-micro-data font-data pt-2 border-t border-border-subtle/60"><div class="flex items-center gap-2 text-text-disabled"><span>RTT: <span class="text-status-healthy font-semibold">0.8ms</span></span><span>MEM: <span class="text-text-primary">1,840 MB</span></span></div><div class="text-[10px] text-accent-emerald bg-surface-raised px-1 py-0.5 border border-border-subtle font-semibold">MODO INTERACCIÓN: IA AUTÓNOMA + INPUT PASSTHROUGH</div></div></div></div><div class="bg-surface-base border border-border-strong flex flex-col overflow-hidden rounded-[2px] relative" id="slot-card-3"><div class="h-8 bg-surface-raised border-b border-border-subtle px-2 flex items-center justify-between select-none shrink-0 gap-1"><div class="flex items-center gap-1.5 min-w-0"><span class="w-2 h-2 rounded-full bg-status-healthy shrink-0"></span><span class="font-data text-micro-data font-semibold text-text-primary truncate" title="agent-puppeteer-gamma [Xpra :10003]">agent-puppeteer-gamma</span><span class="font-data text-[10px] text-action-cyan px-1 bg-surface-base border border-border-subtle rounded-[1px] shrink-0">:10003</span></div><div class="flex items-center gap-1 shrink-0"><button class="h-6 px-1.5 bg-surface-base hover:bg-surface-overlay border border-border-subtle text-text-primary font-data text-[10px] rounded-[1px] flex items-center gap-1 transition-colors" id="rec-btn-3" onclick="toggleSlotRecording(3)" title="Grabar sesión Xpra de este slot"><span class="w-1.5 h-1.5 rounded-full bg-status-critical" id="rec-dot-3"></span><span id="rec-lbl-3">REC</span></button><button class="h-6 px-1.5 bg-surface-base hover:bg-surface-overlay border border-border-subtle text-text-primary rounded-[1px] flex items-center justify-center transition-colors" onclick="slotScreenshot(3)" title="Screenshot rápido de este slot"><span class="material-symbols-outlined text-[13px]">photo_camera</span></button><div class="h-6 bg-surface-base border border-border-subtle rounded-[1px] flex items-center p-0.5" title="Modo Interacción: Permite al operador tomar el control manual interactivo con el puntero/teclado sin quitarle el enfoque ni desconectar a la IA en background"><button class="px-1.5 h-full text-[10px] font-control-label flex items-center gap-0.5 rounded-[1px] bg-action-primary text-canvas-void font-semibold transition-colors" id="custody-op-3" onclick="setSlotCustody(3, 'op')"><span class="material-symbols-outlined text-[11px]">person</span><span>Op</span></button><button class="px-1.5 h-full text-[10px] font-control-label flex items-center gap-0.5 rounded-[1px] text-text-secondary hover:text-text-primary transition-colors" id="custody-ai-3" onclick="setSlotCustody(3, 'ai')"><span class="material-symbols-outlined text-[11px]">smart_toy</span><span>IA</span></button></div><button class="h-6 px-1.5 bg-surface-base hover:bg-surface-overlay border border-action-primary/70 text-action-primary font-data text-[10px] rounded-[1px] flex items-center gap-0.5 transition-colors font-semibold" onclick="copyIndividualSlot(3)" title="Copiar Docker + Xpra payload al portapapeles para IAs"><span class="material-symbols-outlined text-[12px]">content_copy</span><span>Copiar Slot</span></button><div class="flex items-center text-text-secondary pl-0.5 border-l border-border-subtle"><button class="p-0.5 hover:text-text-primary hover:bg-surface-overlay rounded-[1px]" onclick="minimizeSlot(3)" title="Minimizar slot"><span class="material-symbols-outlined text-[13px]">remove</span></button><button class="p-0.5 hover:text-text-primary hover:bg-surface-overlay rounded-[1px]" onclick="maximizeSlot(3)" title="Maximizar a pantalla completa dentro del workspace"><span class="material-symbols-outlined text-[13px]">fullscreen</span></button><button class="p-0.5 hover:text-status-critical hover:bg-surface-overlay rounded-[1px]" onclick="closeSlot(3)" title="Cerrar contenedor y Xpra"><span class="material-symbols-outlined text-[13px]">close</span></button></div></div></div><div class="flex-1 bg-[#090E1A] relative flex flex-col justify-between p-2 overflow-hidden" style="background-image: radial-gradient(#161D2E 1px, transparent 1px); background-size: 14px 14px;"><div class="bg-surface-base/90 border border-border-subtle p-2 flex flex-col justify-end h-28 rounded-[1px]"><div class="flex justify-between items-center text-text-secondary font-data text-[10px] pb-1"><span class="text-status-healthy flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">monitoring</span>Frame Timing Pipeline</span><span class="text-text-disabled">60.0 fps locked</span></div><div class="w-full h-16 flex items-end gap-[2px] border-b border-border-subtle pb-1"><div class="flex-1 bg-action-primary h-[35%]"></div><div class="flex-1 bg-action-primary h-[45%]"></div><div class="flex-1 bg-action-primary h-[40%]"></div><div class="flex-1 bg-action-primary h-[50%]"></div><div class="flex-1 bg-status-healthy h-[38%]"></div><div class="flex-1 bg-status-healthy h-[42%]"></div><div class="flex-1 bg-action-primary h-[48%]"></div><div class="flex-1 bg-action-primary h-[41%]"></div><div class="flex-1 bg-status-healthy h-[39%]"></div><div class="flex-1 bg-status-healthy h-[40%]"></div></div></div><div class="flex items-end justify-between text-micro-data font-data pt-2 border-t border-border-subtle/60"><div class="flex items-center gap-2 text-text-disabled"><span>JITTER: <span class="text-status-healthy font-semibold">&lt; 0.11ms</span></span><span>RING: <span class="text-text-primary">128MB</span></span></div><div class="text-[10px] text-action-primary bg-surface-raised px-1 py-0.5 border border-border-subtle font-semibold">MODO INTERACCIÓN: SINCRONIZADO</div></div></div></div><div class="bg-surface-base border border-border-strong flex flex-col overflow-hidden rounded-[2px] relative" id="slot-card-4"><div class="h-8 bg-surface-raised border-b border-border-subtle px-2 flex items-center justify-between select-none shrink-0 gap-1"><div class="flex items-center gap-1.5 min-w-0"><span class="w-2 h-2 rounded-full bg-status-healthy shrink-0"></span><span class="font-data text-micro-data font-semibold text-text-primary truncate" title="arbiter-bridge-delta [Xpra :10004]">arbiter-bridge-delta</span><span class="font-data text-[10px] text-action-cyan px-1 bg-surface-base border border-border-subtle rounded-[1px] shrink-0">:10004</span></div><div class="flex items-center gap-1 shrink-0"><button class="h-6 px-1.5 bg-surface-base hover:bg-surface-overlay border border-border-subtle text-text-primary font-data text-[10px] rounded-[1px] flex items-center gap-1 transition-colors" id="rec-btn-4" onclick="toggleSlotRecording(4)" title="Grabar sesión Xpra de este slot"><span class="w-1.5 h-1.5 rounded-full bg-status-critical" id="rec-dot-4"></span><span id="rec-lbl-4">REC</span></button><button class="h-6 px-1.5 bg-surface-base hover:bg-surface-overlay border border-border-subtle text-text-primary rounded-[1px] flex items-center justify-center transition-colors" onclick="slotScreenshot(4)" title="Screenshot rápido de este slot"><span class="material-symbols-outlined text-[13px]">photo_camera</span></button><div class="h-6 bg-surface-base border border-border-subtle rounded-[1px] flex items-center p-0.5" title="Modo Interacción: Permite al operador tomar el control manual interactivo con el puntero/teclado sin quitarle el enfoque ni desconectar a la IA en background"><button class="px-1.5 h-full text-[10px] font-control-label flex items-center gap-0.5 rounded-[1px] bg-action-primary text-canvas-void font-semibold transition-colors" id="custody-op-4" onclick="setSlotCustody(4, 'op')"><span class="material-symbols-outlined text-[11px]">person</span><span>Op</span></button><button class="px-1.5 h-full text-[10px] font-control-label flex items-center gap-0.5 rounded-[1px] text-text-secondary hover:text-text-primary transition-colors" id="custody-ai-4" onclick="setSlotCustody(4, 'ai')"><span class="material-symbols-outlined text-[11px]">smart_toy</span><span>IA</span></button></div><button class="h-6 px-1.5 bg-surface-base hover:bg-surface-overlay border border-action-primary/70 text-action-primary font-data text-[10px] rounded-[1px] flex items-center gap-0.5 transition-colors font-semibold" onclick="copyIndividualSlot(4)" title="Copiar Docker + Xpra payload al portapapeles para IAs"><span class="material-symbols-outlined text-[12px]">content_copy</span><span>Copiar Slot</span></button><div class="flex items-center text-text-secondary pl-0.5 border-l border-border-subtle"><button class="p-0.5 hover:text-text-primary hover:bg-surface-overlay rounded-[1px]" onclick="minimizeSlot(4)" title="Minimizar slot"><span class="material-symbols-outlined text-[13px]">remove</span></button><button class="p-0.5 hover:text-text-primary hover:bg-surface-overlay rounded-[1px]" onclick="maximizeSlot(4)" title="Maximizar a pantalla completa dentro del workspace"><span class="material-symbols-outlined text-[13px]">fullscreen</span></button><button class="p-0.5 hover:text-status-critical hover:bg-surface-overlay rounded-[1px]" onclick="closeSlot(4)" title="Cerrar contenedor y Xpra"><span class="material-symbols-outlined text-[13px]">close</span></button></div></div></div><div class="flex-1 bg-[#090E1A] relative flex flex-col justify-between p-2 overflow-hidden" style="background-image: radial-gradient(#161D2E 1px, transparent 1px); background-size: 14px 14px;"><div class="bg-surface-base/90 border border-border-subtle p-2 space-y-1 font-data text-[10px] rounded-[1px]"><div class="flex justify-between text-text-secondary"><span>MEMORY_PINNED:</span><span class="text-text-primary font-semibold">2,048 MB (ECC)</span></div><div class="flex justify-between text-text-secondary"><span>SECURITY_AUDIT:</span><span class="text-status-healthy font-semibold">SECURE // EAL5+</span></div><div class="flex justify-between text-text-secondary"><span>IPC_CHANNEL:</span><span class="text-action-cyan font-semibold">/run/delta.sock</span></div><div class="w-full bg-surface-overlay h-1 mt-1"><div class="bg-status-healthy h-full w-[96%]"></div></div></div><div class="flex items-end justify-between text-micro-data font-data pt-2 border-t border-border-subtle/60"><div class="flex items-center gap-2 text-text-disabled"><span>STATUS: <span class="text-status-healthy font-semibold">LOCK ENGAGED</span></span></div><div class="text-[10px] text-action-primary bg-surface-raised px-1 py-0.5 border border-border-subtle font-semibold">MODO INTERACCIÓN: DUAL ACTIVO</div></div></div></div></div><div class="hidden w-full h-full grid grid-cols-2 grid-rows-2 gap-2 p-1 bg-surface-base border border-border-subtle" id="terminal-workspace-grid"><div class="bg-canvas-void border border-border-subtle flex flex-col"><div class="h-6 bg-surface-raised px-2 flex items-center justify-between text-micro-data font-data text-action-primary border-b border-border-subtle"><span>PTY-1: Claude Code Subshell</span><span class="text-status-healthy">PID 18492</span></div><div class="p-2 font-data text-[11px] text-text-secondary flex-1 overflow-y-auto"><div class="text-accent-cyan">$ claude run pipeline-audit</div><div>[OK] All 4 display buffers verified.</div></div></div><div class="bg-canvas-void border border-border-subtle flex flex-col"><div class="h-6 bg-surface-raised px-2 flex items-center justify-between text-micro-data font-data text-accent-emerald border-b border-border-subtle"><span>PTY-2: Gemini Stream Agent</span><span class="text-status-healthy">PID 21903</span></div><div class="p-2 font-data text-[11px] text-text-secondary flex-1 overflow-y-auto"><div class="text-accent-cyan">$ gemini watch --displays 10001-10004</div><div>Streaming telemetry vector: zero loss.</div></div></div><div class="bg-canvas-void border border-border-subtle flex flex-col"><div class="h-6 bg-surface-raised px-2 flex items-center justify-between text-micro-data font-data text-accent-amber border-b border-border-subtle"><span>PTY-3: Perplexity / Search Grounding</span><span class="text-status-healthy">PID 30114</span></div><div class="p-2 font-data text-[11px] text-text-secondary flex-1 overflow-y-auto"><div class="text-accent-cyan">$ pplx search 'xpra lossless zero copy rust'</div><div>Resolved 14 upstream security patches.</div></div></div><div class="bg-canvas-void border border-border-subtle flex flex-col"><div class="h-6 bg-surface-raised px-2 flex items-center justify-between text-micro-data font-data text-text-primary border-b border-border-subtle"><span>PTY-4: Llama3 Host Sentinel</span><span class="text-status-healthy">PID 44021</span></div><div class="p-2 font-data text-[11px] text-text-secondary flex-1 overflow-y-auto"><div class="text-accent-cyan">$ ollama run llama3:70b-instruct-q4</div><div>OOM prevention daemon locked to cgroup.</div></div></div></div><div class="absolute bottom-3 left-3 right-3 bg-surface-base/95 border border-border-subtle px-3 py-1.5 flex items-center justify-between text-text-secondary font-data text-micro-data z-10" id="osd-hud"><div class="flex items-center gap-3"><span class="text-text-primary font-semibold flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-status-healthy"></span>SUPERFICIES MESH: 4 DOCKER + 4 XPRA VIRTUAL DISPLAYS</span><span>ENC: VP9-0 MULTI-TUNNEL</span><span class="text-text-disabled">RTT: <span class="text-status-healthy">0.4ms avg</span></span></div><div class="flex items-center gap-3"><span class="text-text-disabled">ACTIVE_WS: <span class="text-action-primary" id="osd-ws-indicator">1 (DEV)</span></span><span class="text-text-disabled">KEY_ARBITER: <span class="text-status-healthy">ENGAGED</span></span></div></div></div><div class="h-5 bg-surface-base border-t border-border-subtle px-space-md flex items-center justify-between text-text-disabled font-data text-[10px]"><span>OpenSuperficies Hypervisor v3.12-release // Multi-Workspace Container Orchestration Engine</span><span class="text-status-healthy">4 DOCKER XPRA STREAMS ACTIVE ● ZERO DROPPED FRAMES</span></div><div class="hidden absolute top-12 right-6 bg-surface-raised border border-action-primary px-3 py-2 text-action-primary font-data text-micro-data flex items-center gap-2 z-50" id="copy-toast"><span class="material-symbols-outlined text-[16px]">check_circle</span><span id="toast-msg">¡Datos del Slot copiados con éxito!</span></div></section>
+</main>
+<!-- INLINE VANILLA JAVASCRIPT FOR MULTI-SESSION TERMINAL & WORKSPACE SWITCHING -->
+<script>
+    // State definitions
+    let activeWorkspace = 1;
+    let currentCustodyMode = 'operator';
+    let isRecording = true;
+    let abortTimer = null;
+    let currentTerminalSession = 'claude';
+
+    // Terminal Sessions Configuration
+    const terminalSessions = {
+      claude: {
+        runtime: "anthropic/claude-3-7-sonnet",
+        pid: "18492",
+        history: [
+          `<div class="text-text-disabled">=== OPENSUPERFICIES VIRTUAL PTY INITIALIZED [PTS/4] ===</div>`,
+          `<div class="text-text-disabled">Hypervisor Context: Slot-A [PROD] | Cgroup: slice/docker-884b</div>`,
+          `<div class="text-accent-cyan">$ claude --dangerously-skip-permissions --cwd /workspace/hypervisor</div>`,
+          `<div class="text-status-healthy">● Claude Agent connected. Listening on local IPC socket (/tmp/claude.sock)...</div>`,
+          `<div class="text-text-primary"><span class="text-action-primary">[CLAUDE CODE]</span> Running continuous triage on active Xpra display :10001.</div>`,
+          `<div class="text-text-secondary pl-3 border-l border-border-subtle">&gt; Inspecting active DOM nodes &amp; UI elements...<br>&gt; Zero-copy frame lock: OK (VP9 profile 0)<br>&gt; Automated regression suite executed: 42 passed, 0 failed.</div>`,
+          `<div class="text-accent-amber font-medium">▲ [SYSTEM NOTICE] Ready for operator instruction or scripted pipeline task.</div>`
+        ]
+      },
+      gemini: {
+        runtime: "google/gemini-2.5-flash-cli",
+        pid: "21903",
+        history: [
+          `<div class="text-text-disabled">=== OPENSUPERFICIES VIRTUAL PTY INITIALIZED [PTS/5] ===</div>`,
+          `<div class="text-text-disabled">Hypervisor Context: Slot-A [PROD] | Subprocess: gemini-cli</div>`,
+          `<div class="text-accent-cyan">$ gemini agent --telemetry-stream --model gemini-2.5-pro</div>`,
+          `<div class="text-status-healthy">● Gemini CLI session armed. Token budget: 2,000,000.</div>`,
+          `<div class="text-text-primary"><span class="text-accent-emerald">[GEMINI AGENT]</span> Watching kernel memory allocations &amp; DOM diff mutations.</div>`,
+          `<div class="text-text-secondary pl-3 border-l border-border-subtle">&gt; Telemetry sync heartbeat interval: 100ms.<br>&gt; All remote displays mapped to VP9 hardware tunnel.</div>`
+        ]
+      },
+      host: {
+        runtime: "host-kernel-ring / x86_64",
+        pid: "1",
+        history: [
+          `<div class="text-text-disabled">=== HOST WORKER ROOT SHELL [PTS/1] ===</div>`,
+          `<div class="text-text-secondary">$ uname -a &amp;&amp; docker ps --filter "name=capsule"</div>`,
+          `<div class="text-text-primary">Linux opensuperficies-node01 6.8.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC</div>`,
+          `<div class="text-text-secondary">CONTAINER ID: 884b00192e | IMAGE: opensuperficies/slot:v3.2 | PORTS: 10001/tcp, 4433/tcp</div>`,
+          `<div class="text-status-healthy">● cgroup memory limits locked: 8192MB / OOM-killer disabled.</div>`
+        ]
+      }
+    };
+
+    // Switch Bash Sessions
+    function selectTerminal(sessionId) {
+      currentTerminalSession = sessionId;
+      
+      // Update Tab Styles
+      ['claude', 'gemini', 'host'].forEach(id => {
+        const tabEl = document.getElementById(`tab-${id}`);
+        if (!tabEl) return;
+        if (id === sessionId) {
+          tabEl.className = "h-full px-2.5 bg-surface-raised border-t-2 border-action-primary text-text-primary font-data text-micro-data flex items-center gap-1.5 shrink-0 transition-colors";
+        } else {
+          tabEl.className = "h-full px-2.5 bg-surface-base border-t-2 border-transparent text-text-secondary hover:text-text-primary hover:bg-surface-raised font-data text-micro-data flex items-center gap-1.5 shrink-0 transition-colors";
+        }
+      });
+
+      // Update Session Telemetry
+      const data = terminalSessions[sessionId];
+      document.getElementById('agent-runtime').innerText = data.runtime;
+      document.getElementById('agent-pid').innerText = data.pid;
+      
+      // Render Terminal Output
+      renderTerminalHistory();
+    }
+
+    function renderTerminalHistory() {
+      const outputDiv = document.getElementById('terminal-output');
+      outputDiv.innerHTML = terminalSessions[currentTerminalSession].history.join('');
+      const scrollArea = document.getElementById('terminal-scroll-area');
+      scrollArea.scrollTop = scrollArea.scrollHeight;
+    }
+
+    // Spawn additional parallel bash session
+    function spawnBashSession() {
+      const newId = `bash-${Date.now().toString().slice(-4)}`;
+      terminalSessions[newId] = {
+        runtime: "parallel-subshell / bash 5.2",
+        pid: Math.floor(10000 + Math.random() * 90000).toString(),
+        history: [
+          `<div class="text-text-disabled">=== NEW PARALLEL BASH SESSION SPAWNED [ID: ${newId}] ===</div>`,
+          `<div class="text-status-healthy">● Ready for concurrent AI sub-agent execution.</div>`
+        ]
+      };
+      alert(`Nueva sesión concurrente Bash ${newId} inicializada en contenedor.`);
+    }
+
+    // Terminal command execution
+    function handleTerminalCommand(e) {
+      if (e.key === 'Enter') {
+        const input = document.getElementById('terminal-input');
+        const val = input.value.trim();
+        if (!val) return;
+
+        terminalSessions[currentTerminalSession].history.push(
+          `<div class="text-accent-cyan">$ ${escapeHtml(val)}</div>`
+        );
+
+        // Process common mock commands
+        if (val === 'claude status') {
+          terminalSessions[currentTerminalSession].history.push(
+            `<div class="text-status-healthy">● Claude Agent Status: HEALTHY | Model: claude-3-7-sonnet | Latency: 42ms | Custody: ${currentCustodyMode.toUpperCase()}</div>`
+          );
+        } else if (val === 'srf sync' || val.includes('sync')) {
+          terminalSessions[currentTerminalSession].history.push(
+            `<div class="text-action-primary">→ Synchronizing hypervisor frame buffer with Slot-A... Done in 3.1ms.</div>`
+          );
+        } else {
+          terminalSessions[currentTerminalSession].history.push(
+            `<div class="text-text-secondary">&gt; Command dispatched to cgroup [${val}]. Execution status: 0</div>`
+          );
+        }
+
+        input.value = '';
+        renderTerminalHistory();
+      }
+    }
+
+    function injectCommand(cmd) {
+      const input = document.getElementById('terminal-input');
+      input.value = cmd;
+      handleTerminalCommand({ key: 'Enter' });
+    }
+
+    function clearTerminal() {
+      terminalSessions[currentTerminalSession].history = [];
+      renderTerminalHistory();
+    }
+
+    function escapeHtml(text) {
+      const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+      return text.replace(/[&<>"']/g, m => map[m]);
+    }
+
+    // Workspace / Pod Virtual Desktop Switcher (2x2, Split Sidebar, Full Focus)
+    function switchWorkspace(wsId) {
+      activeWorkspace = wsId;
+      const stageGrid = document.getElementById('stage-layout-grid');
+
+      // Update Workspace Switcher Buttons state
+      [1, 2, 3].forEach(id => {
+        const btn = document.getElementById(`ws-btn-${id}`);
+        if (!btn) return;
+        if (id === wsId) {
+          btn.className = "group flex flex-col items-center p-0.5 border border-action-primary bg-surface-raised hover:border-action-hover rounded-[2px] transition-colors";
+        } else {
+          btn.className = "group flex flex-col items-center p-0.5 border border-border-subtle bg-surface-base hover:border-text-secondary rounded-[2px] transition-colors";
+        }
+      });
+
+      // Update layout dynamically
+      if (wsId === 1) {
+        stageGrid.className = "w-full h-full grid grid-cols-2 grid-rows-2 gap-3 transition-all duration-150";
+      } else if (wsId === 2) {
+        stageGrid.className = "w-full h-full grid grid-cols-3 grid-rows-1 gap-3 transition-all duration-150";
+      } else if (wsId === 3) {
+        stageGrid.className = "w-full h-full grid grid-cols-1 grid-rows-1 gap-3 transition-all duration-150";
+      }
+    }
+
+    // Custody Mode Switching (Operator vs AI)
+    function setCustodyMode(mode) {
+      currentCustodyMode = mode;
+      const opBtn = document.getElementById('mode-op-btn');
+      const aiBtn = document.getElementById('mode-ai-btn');
+      const osdCustody = document.getElementById('osd-custody-flag');
+
+      if (mode === 'operator') {
+        opBtn.className = "px-2 h-full text-control-label font-control-label flex items-center gap-1 rounded-[1px] bg-action-primary text-canvas-void font-semibold transition-colors";
+        aiBtn.className = "px-2 h-full text-control-label font-control-label flex items-center gap-1 rounded-[1px] text-text-secondary hover:text-text-primary transition-colors";
+        if (osdCustody) osdCustody.innerText = "OPERATOR_OVERRIDE";
+      } else {
+        aiBtn.className = "px-2 h-full text-control-label font-control-label flex items-center gap-1 rounded-[1px] bg-action-primary text-canvas-void font-semibold transition-colors";
+        opBtn.className = "px-2 h-full text-control-label font-control-label flex items-center gap-1 rounded-[1px] text-text-secondary hover:text-text-primary transition-colors";
+        if (osdCustody) osdCustody.innerText = "AUTONOMOUS_AI_CUSTODY";
+      }
+    }
+
+    // Toggle Direct Recording
+    function toggleRecording() {
+      isRecording = !isRecording;
+      const recordText = document.getElementById('record-text');
+      const recordDot = document.getElementById('record-dot');
+      const topBadge = document.getElementById('btn-record-indicator');
+
+      if (isRecording) {
+        recordText.innerText = "Grabar";
+        recordDot.className = "w-2 h-2 rounded-full bg-status-critical";
+        topBadge.style.display = 'flex';
+      } else {
+        recordText.innerText = "Pausado";
+        recordDot.className = "w-2 h-2 rounded-full bg-text-disabled";
+        topBadge.style.display = 'none';
+      }
+    }
+
+    // Copy Slot Technical Data (Docker + Xpra) for IA ingestion
+    function copySlotData() {
+      const slotPayload = {
+        hypervisor: "VIEW-01 HYPERVISOR",
+        slot_id: "SLOT-A-PROD",
+        cgroup: "slice/docker-884b",
+        docker: {
+          container_id: "884b00192e",
+          image: "opensuperficies/slot:v3.2",
+          status: "RUNNING",
+          cpu_allocation: "4.2%",
+          memory_pinned_mb: 2048
+        },
+        xpra: {
+          display: ":10001",
+          port: 4433,
+          protocol: "tcp",
+          codec: "VP9 profile 0",
+          framerate_target: 60,
+          resolution: "1264x1024",
+          lossless: true,
+          zero_copy_latency_ms: 0.4
+        },
+        ipc_socket: "/tmp/claude.sock",
+        custody_mode: currentCustodyMode,
+        timestamp_utc: new Date().toISOString()
+      };
+
+      const jsonStr = JSON.stringify(slotPayload, null, 2);
+      
+      // Clipboard copy action
+      navigator.clipboard.writeText(jsonStr).then(() => {
+        // Visual Feedback on Button
+        const copyLabel = document.getElementById('copy-slot-label');
+        const copyIcon = document.getElementById('copy-slot-icon');
+        const toast = document.getElementById('copy-toast');
+        
+        copyLabel.innerText = "¡Copiado!";
+        copyIcon.innerText = "check";
+        toast.classList.remove('hidden');
+
+        setTimeout(() => {
+          copyLabel.innerText = "Copiar datos del Slot";
+          copyIcon.innerText = "content_copy";
+          toast.classList.add('hidden');
+        }, 2200);
+      }).catch(err => {
+        console.warn('Fallback copy mechanism', err);
+      });
+    }
+
+    // Screenshot Flash Simulation
+    function captureScreenshot() {
+      const canvas = document.getElementById('hypervisor-canvas-viewport');
+      canvas.style.opacity = '0.5';
+      setTimeout(() => {
+        canvas.style.opacity = '1';
+        alert('Captura nativa 1264x1024 guardada en /workspace/captures/slot_a_frame.png');
+      }, 80);
+    }
+
+    // Toggle Minimalist Telemetry OSD
+    function toggleOverlayStats() {
+      const hud = document.getElementById('osd-hud');
+      hud.classList.toggle('hidden');
+    }
+
+    // 1.5s Hold-to-Actuate Emergency Abort Logic
+    function startAbortHold() {
+      const progress = document.getElementById('abort-progress');
+      progress.style.transition = 'width 1.5s linear';
+      progress.style.width = '100%';
+
+      abortTimer = setTimeout(() => {
+        alert('EMERGENCY ABORT ACTIVATED: Pod workloads terminated, Docker sockets severed, Arbiter locked.');
+        progress.style.width = '0%';
+      }, 1500);
+    }
+
+    function cancelAbortHold() {
+      clearTimeout(abortTimer);
+      const progress = document.getElementById('abort-progress');
+      progress.style.transition = 'width 0.1s linear';
+      progress.style.width = '0%';
+    }
+  </script>
+</body></html>

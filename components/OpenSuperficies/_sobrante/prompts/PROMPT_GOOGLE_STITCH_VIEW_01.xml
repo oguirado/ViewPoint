@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<stitch_execution_prompt version="1.0.0" harness="HarnessOS-v4" substrate="K-6">
+  <authority_precedence>
+    <rule priority="1">SAFETY &amp; PHYSICAL GEOMETRY INVARIANTS: Exact viewport dimensions (1264px x 1024px), CLS = 0.000, pointer targets &gt;= 24x24px.</rule>
+    <rule priority="2">TIER 1 GLOBAL DESIGN TOKENS: Colors, typography, spacing, and border-radius must strictly resolve against defined tokens.</rule>
+    <rule priority="3">TIER 2 DOMAIN COMPONENTS: Component recipes and interaction states defined in master design system.</rule>
+    <rule priority="4">TIER 3 VIEW LOCAL ERGONOMICS: Exploratory layout within explicitly permitted degrees of freedom.</rule>
+  </authority_precedence>
+
+  <view_target id="VIEW-01" name="Cockpit Multi-Capsule Viewport &amp; Master Canvas">
+    <objective>Provide the supervisory operator with deterministic real-time visual custody over sandboxed microVM, desktop, and browser capsules across tiled viewports, ensuring tactile control feedback within $\le 100\text{ ms}$ [CITED] and zero cognitive thrashing across 16-hour shifts [TARGET].</objective>
+    <user_task>
+        <step>**Trigger**: Operator or autonomous agent initiates capsule attachment, telemetry anomaly alert, or mode toggle request.</step>
+        <step>**Scan**: Operator visually identifies target capsule slot, health indicator, and isolation tier in Zone I global bar and overlay chrome.</step>
+        <step>**Action**: Operator actuates hot-switch toggle (`READ-ONLY` ⇄ `OPERATOR-CONTROL`) or dispatches a shell command in the terminal drawer.</step>
+        <step>**Verify**: Operator confirms electric cyan custody halo (`#00E5FF`), 28px telemetry strip update, and zero frame tearing.</step>
+        <step>**Close**: Operator docks, folds (`display: none`), or triggers hold-to-confirm emergency abort pinned in Zone III.</step>
+    </user_task>
+    <functional_context>
+      <environment><![CDATA[{"environment": "Desktop Linux WebKitGTK / Wails", "description": "- **Host Substrate**: Linux aarch64, NVIDIA GB10 Superchip (20 Grace ARM cores, 121 GiB unified LPDDR5x RAM [MEASURED], kernel 6.17.0-1018-nvidia).\n- **Parent Subsystems**: OpenSuperficies Wails shell (`cockpit/app.go`), `srfd` UDS IPC broker, single `MasterCanvas.svelte` WebGL2 broker, and DOM `xterm.js` terminal drawer.\n- **Operating State**: Multi-capsule steady-state execution (Docker L2, QEMU/KVM microVM, PTY cage).\n- **Operator Authority**: Master Supervisor (full input injection, mode arbitration, and capsule isolation control)."}]]></environment>
+    </functional_context>
+    <exact_geometry width="1264px" height="1024px" cls_target="0.000">
+      <bounding_notes>- **Canonical Canvas Geometry**: 1264px x 1024px (strictly aligned to 16px macroblocks, W, H = 0 mod 16 [TARGET]).
+- **Cumulative Layout Shift**: CLS = 0.000 strictly enforced across all states [TARGET].
+
+| Region | Width | Height | Modulo 16 | Padding / Gutter | CLS |
+| :--- | --: | --: | :---: | :--- | :--- |
+| **Root Viewport Tile** | $1280\text{ px}$ | $1064\text{ px}$ | $0, 8$ [MEASURED] | Outer WM frame boundary | $0.000$ |
+| **DOM Usable Canvas** | $1271\text{ px}$ | $1064\text{ px}$ | Informative | $3\text{ px}$ left / $4\text{ px}$ right slack (`canvas-void`) | $0.000$ |
+| **Global Header Bar** | $1271\text{ px}$ | $40\text{ px}$ | Informative | Padding: `{spacing.sm}`; Gap: `{spacing.sm}` | $0.000$ |
+| **Active Surface Canvas**| $1264\text{ px}$ | $1024\text{ px}$ | $0, 0$ [TARGET] | Bounded $1264 \times 1024\text{ px}$ macroblock | $0.000$ |
+| **Overlay Header** | $1264\text{ px}$ | $28\text{ px}$ | Informative | Auto-hide $2\text{ s}$; padding: `{spacing.xs}` | $0.000$ |
+| **Overlay Telemetry** | $1264\text{ px}$ | $28\text{ px}$ | Informative | Auto-hide $2\text{ s}$; pinned on non-healthy | $0.000$ |
+| **Terminal Drawer** | $1264\text{ px}$ | $240\text{ px}$ | $0, 0$ [TARGET] | Collapsible overlay, fixed $240\text{ px}$ | $0.000$ |
+
+- Active canvas geometry: $1264\text{ px} \times 1024\text{ px}$ ($W \equiv 0 \pmod{16}$, $H \equiv 0 \pmod{16}$).
+- Terminal drawer geometry: $1264\text{ px} \times 240\text{ px}$ ($W \equiv 0 \pmod{16}$, $H \equiv 0 \pmod{16}$).
+- Cumulative Layout Shift strictly enforces $\text{CLS} = 0.000$ across all states [TARGET].</bounding_notes>
+    </exact_geometry>
+    <information_hierarchy>
+      <level_1_primary>Critical operational alerts and active canvas</level_1_primary>
+      <level_2_secondary>Telemetry panels and node status lists</level_2_secondary>
+      <level_3_tertiary>Session identifiers, metadata, and secondary actions</level_3_tertiary>
+    </information_hierarchy>
+    <required_content>
+        <item>| Element ID | Semantic Content | Type | Display Format / Units |
+| :--- | :--- | :--- | :--- |
+| `HDR-GLOBAL-BAR` | Cockpit Global Workspace Bar | Container | Fixed $40\text{ px}$ height, spans $1271\text{ px}$ |
+| `HDR-CAPSULE-ID` | Capsule Identification Title | Static | `&quot;srf-ng-0 · Perplexity&quot;` (`text-primary`) |
+| `HDR-TIER-BADGE` | Boundary Isolation Archetype | Badge | `&quot;DOCKER L2&quot;`, `&quot;KVM HARDWARE&quot;`, `&quot;PTY JAULA&quot;` |
+| `HDR-MODE-TOGGLE` | Input Custody Mode Indicator | Interactive | `&quot;READ-ONLY&quot;`, `&quot;OPERATOR-CONTROL&quot;`, `&quot;AGENT-HELD&quot;` |
+| `HDR-HEALTH-STATUS`| Real-Time Capsule Health | Indicator | Glyph `●` + `&quot;HEALTHY&quot;` / `▲` `&quot;WARN&quot;` / `■` `&quot;CRIT&quot;` |
+| `HDR-QUEUE-DEPTH` | Little's Law Backlog Metric | Telemetry | `&quot;Q: 3 msgs&quot;` (JetBrains Mono tabular figures) |
+| `HDR-CARD-PAGER` | Vertical Capsule Stack Navigator| Pager | `◀ 2/5 ▶` with slot position indicators |
+| `CANVAS-VIEWPORT` | Active Remote Framebuffer | Viewport | $1264 \times 1024\text{ px}$ pixel-exact canvas |
+| `CANVAS-OVERLAY-HEAD`| Auto-Hide Slot Header (28px) | Overlay | Title, class glyph, split/pop/fold controls |
+| `CANVAS-OVERLAY-TELEM`| Auto-Hide Telemetry Strip (28px)| Overlay | CPU %, RAM MB, port pair, CDP / V-gate pills |
+| `DRAWER-TERMINAL` | Collapsible Bottom Terminal Drawer| Drawer | $240\text{ px}$ height, DOM xterm.js (0 GPU VRAM) |
+| `DRAWER-TABS` | Active Terminal PTY Tabs | Tab Bar | `[Claude Code ▸ srf-ng-0] [Gemini] [+]` |
+| `FTR-ACTION-ABORT`| Emergency Safety Kill Switch | CTA | Button: `&quot;EMERGENCY ABORT&quot;` (hold 1.5s, destructive red) |</item>
+    </required_content>
+    <component_inventory>
+        <component>| Component ID | Base Token Recipe | Variant / Overrides | Target Floor | Role |
+| :--- | :--- | :--- | :--- | :--- |
+| `bar-global` | `panel` | Fixed height $40\text{ px}$, flush seams | Full width | Station identification &amp; global metrics |
+| `badge-tier` | `telemetry-chip` | Tabular font, `{border-subtle}` | $\ge 24 \times 24\text{ px}$ | Capsule isolation tier indicator |
+| `badge-mode` | `telemetry-chip` | Dynamic border: `#00E5FF` / `#FFB000` | $\ge 24 \times 24\text{ px}$ | Input custody &amp; active lease state |
+| `badge-health`| `telemetry-healthy` | Emerald / Solar Amber / Vivid Red | $\ge 24 \times 24\text{ px}$ | Multi-modal liveness heartbeat |
+| `pager-stack` | `button-secondary`| Height $32\text{ px}$, icon navigation | $\ge 32 \times 32\text{ px}$ | Capsule stack paging (`◀ n/N ▶`) |
+| `canvas-remote`| `panel` | Permanent DOM mount, $1264 \times 1024\text{ px}$ | Pixel exact | Primary Xpra / WebGL2 surface container |
+| `strip-telem` | `surface-raised` | Height $28\text{ px}$, 88% opacity | $\ge 24 \times 24\text{ px}$ | Secondary hardware &amp; gate telemetry |
+| `drawer-pty` | `surface-raised` | Fixed height $240\text{ px}$, DOM xterm.js | Full width | Caged shell &amp; agent execution console |
+| `btn-abort` | `button-destructive`| Destructive red, hold-to-confirm 1.5s | $\ge 32 \times 32\text{ px}$ | Emergency safety process termination |</component>
+    </component_inventory>
+    <interaction_behavior>
+      <specification><![CDATA[{"description": "- **Pointer Timings**: Hover micro-transitions $\\le 50\\text{ ms}$; click tactile feedback $\\le 100\\text{ ms}$ [CITED]; snappy state updates ($100\\text{ ms}$ to $150\\text{ ms}$).\n- **Keyboard Navigation**: Roving `tabindex` across capsules; focus rings $2\\text{ px}$ solid `{colors.border-focus}` with $2\\text{ px}$ offset; `PageUp` / `PageDown` switches active capsule.\n- **Hit Target Sizing**: All controls satisfy $\\ge 32 \\times 32\\text{ px}$ (cockpit standard [TARGET], exceeding WCAG AA $24 \\times 24\\text{ px}$ [CITED]).\n- **Custody Transfer**: OmniGodot `LN-28` input routing; agent custody triggers `#00E5FF` electric cyan halo; physical mouse/keyboard event instantly revokes lease to operator.\n- **Hot Switch**: Xpra streaming layer recycle $< 800\\text{ ms}$ [MEASURED], zero click loss, 150ms debounce on resize."}]]></specification>
+    </interaction_behavior>
+    <data_states>
+      <state name="default">Nominal real-time operational stream</state>
+      <state name="loading">Skeleton screen matching exact bounding rects</state>
+      <state name="empty">Technical diagnostic message with actionable reset trigger</state>
+      <state name="error">Error banner with non-absorbing retry/reconnect recovery</state>
+      <state name="recovering">Warning-accented readout with bounded retry/reconnect counters (k&lt;=3, k&lt;=4)</state>
+      <state name="disabled">Disabled state with {text-disabled} label and 0.40 opacity</state>
+      <attribute name="data-stale">telemetry stream aging &gt; 2000ms ({telemetry-stale})</attribute>
+    </data_states>
+    <fixtures>
+      <data><![CDATA[{}]]></data>
+    </fixtures>
+    <locked_decisions>
+        <invariant>**Permanent Mounting Invariant**: Remote surface iframe/canvas MUST NEVER be unmounted (`{#if}` prohibited). Slots use `display: none` or `content-visibility: hidden` to avoid the $16.2\text{ s}$ reconnection penalty [MEASURED].</invariant>
+        <invariant>**16-Pixel Macroblock Alignment**: Active canvas ($1264 \times 1024\text{ px}$) and terminal drawer ($1264 \times 240\text{ px}$) strictly satisfy $W, H \equiv 0 \pmod{16}$ [TARGET].</invariant>
+        <invariant>**Single WebGL2 Context**: The application maintains exactly one WebGL2 context (`MasterCanvas.svelte`), multiplexed via hardware scissoring to prevent WebKitGTK 16-context crashes.</invariant>
+        <invariant>**Cumulative Layout Shift**: Absolute zero layout shift ($\text{CLS} = 0.000$) across all 9 data states [TARGET].</invariant>
+        <invariant>**Tabular Numerals**: All numerical telemetry readouts MUST bind JetBrains Mono with `&quot;tnum&quot; 1, &quot;zero&quot; 1` and upfront `ch` capacity reservations.</invariant>
+        <invariant>**Pure Flat Styling**: Box-shadows and gradients are strictly prohibited (`pure_flat`, `omitted: [gradients]`). Depth is articulated via 1px hairline solid borders.</invariant>
+    </locked_decisions>
+    <exploratory_decisions>
+        <degree_of_freedom>**Interior Badge Arrangement**: Flexible horizontal clustering or icon-only compaction for off-nominal widths between $640\text{ px}$ and $959\text{ px}$.</degree_of_freedom>
+        <degree_of_freedom>**Blueprint Wireframe Aesthetics**: Permitted styling exploration for empty-state technical vector blueprints within `{colors.surface-base}` and `{colors.border-subtle}` bounds.</degree_of_freedom>
+        <degree_of_freedom>**Micro-Gutter Adjustments**: Freedom to alternate between `{spacing.xs}` ($4\text{ px}$) and `{spacing.sm}` ($8\text{ px}$) inside badge clusters.</degree_of_freedom>
+        <degree_of_freedom>**WCAG 2.2 AAA Contrast**: Primary text on void achieves $18.43:1$ [MEASURED]; secondary text achieves $9.71:1$ [MEASURED]; non-text focus indicators achieve $12.95:1$ [MEASURED].</degree_of_freedom>
+        <degree_of_freedom>**Multimodal Encoding**: Every status indicator combines color, glyph (`●`, `▲`, `■`), and alphanumeric text badge (`HEALTHY`, `WARN`, `CRIT`).</degree_of_freedom>
+    </exploratory_decisions>
+    <acceptance_criteria>
+        <criterion>[x] Viewport canvas dimensions strictly satisfy 16-pixel macroblock snapping ($1264 \times 1024\text{ px}$).</criterion>
+        <criterion>[x] Terminal drawer dimensions strictly satisfy $240\text{ px}$ height ($240 = 16 \times 15$).</criterion>
+        <criterion>[x] Cumulative Layout Shift verified at zero (`CLS = 0.000` [TARGET]).</criterion>
+        <criterion>[x] Permanent mounting invariant enforced (`{#if}` prohibited for surface viewports).</criterion>
+        <criterion>[x] Single WebGL2 context guard enforced (`MasterWebGL2Broker`).</criterion>
+        <criterion>[x] All 9 component states codified with non-absorbing error recovery triggers.</criterion>
+        <criterion>[x] WCAG 2.2 AAA text contrast ($\ge 7.0:1$) and AA target dimensions ($\ge 32\text{ px}$) verified.</criterion>
+        <criterion>**Out of Scope**: Mobile/phone responsive breakpoints, light-mode theming, decorative gradient overlays, continuous coordinate regression clicks for agents.</criterion>
+    </acceptance_criteria>
+    <out_of_scope>
+
+    </out_of_scope>
+  </view_target>
+
+  <tier1_design_tokens system_name="UniversalCockpitDesignSystem" format_version="alpha">
+    <colors>
+      <color name="canvas-void" hex="#07090E"/>
+      <color name="surface-base" hex="#0E131F"/>
+      <color name="surface-raised" hex="#161D2E"/>
+      <color name="surface-overlay" hex="#1C263B"/>
+      <color name="border-subtle" hex="#222D42"/>
+      <color name="border-strong" hex="#334155"/>
+      <color name="border-focus" hex="#00E5FF"/>
+      <color name="text-primary" hex="#F4F6FC"/>
+      <color name="text-secondary" hex="#AAB6C8"/>
+      <color name="text-disabled" hex="#7F8DA3"/>
+      <color name="action-primary" hex="#00E5FF"/>
+      <color name="action-hover" hex="#33EBFF"/>
+      <color name="action-active" hex="#00B8CC"/>
+      <color name="action-destructive" hex="#991B1B"/>
+      <color name="action-destructive-hover" hex="#7F1D1D"/>
+      <color name="action-destructive-active" hex="#7F1D1D"/>
+      <color name="status-healthy" hex="#00E676"/>
+      <color name="status-warning" hex="#FFB000"/>
+      <color name="status-critical" hex="#FF3355"/>
+      <color name="status-offline" hex="#7F8DA3"/>
+      <color name="telemetry-stale" hex="#7F8DA3"/>
+      <color name="accent-cyan" hex="#00E5FF"/>
+      <color name="accent-amber" hex="#FFB000"/>
+      <color name="accent-crimson" hex="#FF3355"/>
+      <color name="accent-emerald" hex="#00E676"/>
+      <color name="accent-magenta" hex="#FF0055"/>
+    </colors>
+    <typography>
+      <type_role name="display" fontFamily="Inter" fontSize="24px" fontWeight="600" lineHeight="1.2" letterSpacing="-0.01em"/>
+      <type_role name="heading" fontFamily="Inter" fontSize="16px" fontWeight="600" lineHeight="1.35" letterSpacing="0em"/>
+      <type_role name="subheading" fontFamily="Inter" fontSize="14px" fontWeight="500" lineHeight="1.4" letterSpacing="0.01em"/>
+      <type_role name="body" fontFamily="Inter" fontSize="13px" fontWeight="400" lineHeight="1.5" letterSpacing="0em"/>
+      <type_role name="control-label" fontFamily="Inter" fontSize="12px" fontWeight="500" lineHeight="1.3" letterSpacing="0.02em"/>
+      <type_role name="data" fontFamily="JetBrains Mono" fontSize="12px" fontWeight="500" lineHeight="1.3" letterSpacing="0em" fontFeature='"tnum" 1, "zero" 1'/>
+      <type_role name="micro-data" fontFamily="JetBrains Mono" fontSize="10px" fontWeight="500" lineHeight="1.4" letterSpacing="0.03em" fontFeature='"tnum" 1, "zero" 1'/>
+    </typography>
+    <spacing>
+      <space name="none" value="0px"/>
+      <space name="hairline" value="1px"/>
+      <space name="micro" value="2px"/>
+      <space name="xs" value="4px"/>
+      <space name="sm" value="8px"/>
+      <space name="md" value="12px"/>
+      <space name="lg" value="16px"/>
+      <space name="xl" value="24px"/>
+      <space name="2xl" value="32px"/>
+      <space name="3xl" value="48px"/>
+    </spacing>
+    <rounded>
+      <radius name="none" value="0px"/>
+      <radius name="compact" value="2px"/>
+      <radius name="control" value="4px"/>
+      <radius name="overlay" value="8px"/>
+      <radius name="full" value="9999px"/>
+    </rounded>
+  </tier1_design_tokens>
+
+  <tier2_domain_components>
+      <component_recipe name="button-primary" backgroundColor="{colors.action-primary}" textColor="{colors.canvas-void}" typography="{typography.control-label}" rounded="{rounded.control}" padding="{spacing.sm}" height="32px"/>
+      <component_recipe name="button-secondary" backgroundColor="{colors.surface-raised}" textColor="{colors.text-primary}" typography="{typography.control-label}" rounded="{rounded.control}" padding="{spacing.sm}" height="32px"/>
+      <component_recipe name="button-destructive" backgroundColor="{colors.action-destructive}" textColor="{colors.text-primary}" typography="{typography.control-label}" rounded="{rounded.control}" padding="{spacing.sm}" height="32px"/>
+      <component_recipe name="panel" backgroundColor="{colors.surface-base}" textColor="{colors.text-primary}" rounded="{rounded.none}" padding="{spacing.lg}"/>
+      <component_recipe name="telemetry-chip" backgroundColor="{colors.surface-raised}" textColor="{colors.text-secondary}" typography="{typography.data}" rounded="{rounded.compact}" padding="{spacing.xs}" height="24px"/>
+      <component_recipe name="telemetry-healthy" backgroundColor="{colors.surface-raised}" textColor="{colors.status-healthy}" typography="{typography.data}" rounded="{rounded.compact}" padding="{spacing.xs}" height="24px"/>
+      <component_recipe name="telemetry-warning" backgroundColor="{colors.surface-raised}" textColor="{colors.status-warning}" typography="{typography.data}" rounded="{rounded.compact}" padding="{spacing.xs}" height="24px"/>
+      <component_recipe name="telemetry-critical" backgroundColor="{colors.surface-raised}" textColor="{colors.status-critical}" typography="{typography.data}" rounded="{rounded.compact}" padding="{spacing.xs}" height="24px"/>
+      <component_recipe name="jack-socket" backgroundColor="{colors.surface-raised}" textColor="{colors.text-primary}" typography="{typography.micro-data}" rounded="{rounded.compact}" padding="{spacing.xs}" height="40px"/>
+      <component_recipe name="trunk-room" backgroundColor="{colors.surface-base}" textColor="{colors.text-primary}" typography="{typography.control-label}" rounded="{rounded.control}" padding="{spacing.md}" height="72px"/>
+  </tier2_domain_components>
+
+  <scientific_invariants>
+<micro_dope domain="ergonomics" law="liu-2024-lost-in-middle" citations="Stanford/UC Berkeley">
+      Attention degrades monotonically toward the center of sequential visual scanpaths.
+      Critical operational telemetry and primary alerts must be anchored to peripheral extremes (top ribbon or bottom status bar).
+      Secondary navigational controls must not visually dominate primary data visualization buffers.
+    </micro_dope>
+    <micro_dope domain="motor_targeting" law="fitts-mackenzie-1992" citations="Fitts 1954">
+      Movement Time MT = a + b * log2(2D / W). Critical abort, failover, and primary commit actions
+      must enforce minimum bounding targets of >= 32x32px (AA baseline >= 24x24px) positioned against screen or panel edges.
+    </micro_dope>
+<micro_dope domain="concurrency" law="lamport-1978-causality" citations="CACM Vol. 21 No. 7">
+      Asynchronous events arriving from multi-agent streams must be causally ordered.
+      The visual surface must never invert state based on uncoordinated message arrivals.
+      State transitions must present monotonic sequence indicators.
+    </micro_dope>
+    <micro_dope domain="resilience" law="mohan-aries-1992-wal" citations="ACM TODS Vol. 17 No. 1">
+      Uncommitted operator configurations and terminal inputs must remain resilient to process restarts.
+      View components must isolate transient UI state from persistent ledger state.
+    </micro_dope>
+<micro_dope domain="flow" law="littles-law-1961" citations="Operations Research 9(3)">
+      Average items in system L = lambda * W. In high-frequency telemetry streams, display buffers must enforce
+      bounded FIFO/EMA smoothing. The UI must never unbounded-buffer incoming speech acts or frame events.
+    </micro_dope>
+    <micro_dope domain="backpressure" law="tassiulas-1992-maxweight" citations="IEEE TAC 37(12)">
+      When telemetry arrival rate exceeds render cadence (60 Hz), render loops must drop intermediate frames
+      rather than desynchronize operator controls. Backpressure indicators must signal degraded frame sampling.
+    </micro_dope>
+  </scientific_invariants>
+
+  <generation_directives>
+    <variant_mandate>
+      The visual generator must produce THREE (3) distinct, controlled architectural hypotheses:
+      1. VARIANT A (Conservative Hierarchy): Strict 1:1 adherence to standard component geometry and established visual baselines.
+      2. VARIANT B (Information Density): High-efficiency relationship clustering while maintaining exact bounding boxes and 0px margin drift.
+      3. VARIANT C (Distinctive Expression): Targeted visual exploration strictly of permitted exploratory decisions (borders, visual emphasis, telemetry groupings).
+      CRITICAL INSTRUCTION: Each variant must be delivered as a complete, independent viewport. Never concatenate or merge variants onto a single canvas.
+    </variant_mandate>
+    <forbidden_compromises>
+      - Never invent fallback compromise sizes if physical constraints feel tight; report conflicting constraints.
+      - Never insert untyped CSS layout properties (display, margin, gap, opacity, transition) into token blocks.
+      - Never alter the declared viewport width (1264px) or height (1024px).
+      - Never produce text elements failing WCAG 2.2 AA contrast (minimum 4.5:1 for normal text, 3.0:1 for indicators).
+    </forbidden_compromises>
+  </generation_directives>
+</stitch_execution_prompt>

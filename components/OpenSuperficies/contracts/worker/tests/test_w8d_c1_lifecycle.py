@@ -1011,7 +1011,7 @@ class C1LifecycleTests(unittest.TestCase):
         self.refused(recipe_admit, graph, code=7)
 
     def test_recipe_secret_config_symlink_and_absolute_negatives(self):
-        for source in ("~/.config/app", "/home/user/.ssh/id", "tools/../private", "tools/.config/app",
+        for source in ("~/.config/app", "/home/OPERATOR/.ssh/id", "tools/../private", "tools/.config/app",
                        "tools/auth.json", "tools/private.key", "tools/.beckett/token", "repo/main.go", "$HOME/file", "prompt-memory/entry"):
             graph = good_recipe()
             graph["context"][0]["source"] = source

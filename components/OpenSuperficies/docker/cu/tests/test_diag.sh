@@ -111,7 +111,7 @@ runh vqa-idem "$SCR/o8"
 if [ "$rc" -eq 0 ] && [ ! -s "$SCR/state/calls" ] && [ "$(cat "$SCR/o8/docker_logs.txt")" = SENTINEL ]; then ok harvest_idempotent_first; else bad harvest_idempotent_first "rc=$rc calls=$(wc -c <"$SCR/state/calls")"; fi
 
 # runner (conductor-owned, in C): copy with C pointed at a scratch dir; skipped when absent
-RUN=/home/user/Música/TeamWork_Antigravity2/campaigns/os-cu-0/w4/slive/run_slive4.sh
+RUN=/home/OPERATOR/Música/TeamWork_Antigravity2/campaigns/os-cu-0/w4/slive/run_slive4.sh
 if [ -f "$RUN" ]; then
   OSR="$(cd "$here/../../.." && pwd)"
   sed "s#^OS=[^;]*; C=.*#OS=$OSR; C=$SCR/c#" "$RUN" >"$SCR/run_slive4.sh"

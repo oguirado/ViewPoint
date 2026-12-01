@@ -11,6 +11,8 @@ import (
 	"strconv"
 	"strings"
 	"unicode/utf8"
+
+	"opensuperficies.local/srf/src/internal/hostres"
 )
 
 func runArgs(container, profile, viewDir string, p Program, tiles []Tile, proxy string) []string {
@@ -37,23 +39,28 @@ func runArgs(container, profile, viewDir string, p Program, tiles []Tile, proxy 
 	if p.Network == NetProxy {
 		network = "srf-idnet"
 	}
-	args := []string{"docker", "run", "-d", "--name", container, "--user", "10001:10001", "--read-only", "--cap-drop", "ALL", "--network", network,
-		"--cpuset-cpus", "10-14", "--memory", "4g", "--memory-swap", "4g", "--pids-limit", "256", "--shm-size", "2g",
+	// No CPU pinning unless the operator sets SRF_CPUSET (validated against this host; W-J1).
+	cpuset, e := hostres.CPUSetArgs()
+	if e != nil {
+		return nil
+	}
+	args := append(append([]string{"docker", "run", "-d", "--name", container, "--user", "10001:10001", "--read-only", "--cap-drop", "ALL", "--network", network}, cpuset...),
+		"--memory", "4g", "--memory-swap", "4g", "--pids-limit", "256", "--shm-size", "2g",
 		"--tmpfs", "/run/vqa/fb:rw,nosuid,nodev,mode=0700,uid=10001,gid=10001,size=64m",
 		"--tmpfs", "/tmp:rw,nosuid,nodev,mode=1777,size=256m",
 		"--tmpfs", "/run/user/10001:rw,nosuid,nodev,mode=0700,uid=10001,gid=10001,size=16m",
 		"--tmpfs", "/run/newton-tenant:rw,nosuid,nodev,mode=0700,uid=10001,gid=10001,size=64m",
 		"--tmpfs", "/home/worker:rw,nosuid,nodev,mode=0700,uid=10001,gid=10001,size=64m",
-		"--mount", "type=bind,src=" + profile + ",dst=/profile", "--mount", "type=bind,src=" + viewDir + ",dst=/srfview"}
+		"--mount", "type=bind,src="+profile+",dst=/profile", "--mount", "type=bind,src="+viewDir+",dst=/srfview")
 	if p.Runtime == RuntimeVM {
-		args = []string{"docker", "run", "-d", "--name", container, "--user", "10001:10001", "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--network", "none",
-			"--cpuset-cpus", "10-14", "--memory", strconv.Itoa(p.MemoryMiB) + "m", "--memory-swap", strconv.Itoa(p.MemoryMiB) + "m", "--pids-limit", "256", "--shm-size", "64m",
+		args = append(append([]string{"docker", "run", "-d", "--name", container, "--user", "10001:10001", "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--network", "none"}, cpuset...),
+			"--memory", strconv.Itoa(p.MemoryMiB)+"m", "--memory-swap", strconv.Itoa(p.MemoryMiB)+"m", "--pids-limit", "256", "--shm-size", "64m",
 			"--tmpfs", "/tmp:rw,nosuid,nodev,mode=1777,size=64m",
 			"--tmpfs", "/run/user/10001:rw,nosuid,nodev,mode=0700,uid=10001,gid=10001,size=16m",
 			"--tmpfs", "/run/newton-tenant:rw,nosuid,nodev,mode=0700,uid=10001,gid=10001,size=16m",
 			"--tmpfs", "/home/worker:rw,nosuid,nodev,mode=0700,uid=10001,gid=10001,size=16m",
 			"--device", "/dev/kvm", "--group-add", gid,
-			"--mount", "type=bind,src=" + profile + ",dst=/profile", "--mount", "type=bind,src=" + viewDir + ",dst=/srfview"}
+			"--mount", "type=bind,src="+profile+",dst=/profile", "--mount", "type=bind,src="+viewDir+",dst=/srfview")
 	}
 	if p.Network == NetProxy {
 		args = append(args, "--env", "SRF_EGRESS_PROXY="+proxy)

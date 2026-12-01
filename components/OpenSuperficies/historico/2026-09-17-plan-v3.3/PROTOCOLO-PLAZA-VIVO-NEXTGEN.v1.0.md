@@ -1,0 +1,242 @@
+<!-- PROTOCOLO: OpenFresnel Plaza live loop for OpenSuperficies Next-Gen · v1.0 -->
+<!-- author: Claude Opus 5 · 2026-09-16 · bound to PLAN v3.1 and ADAPTADOR v2.1.0 -->
+
+# PLAZA LIVE PROTOCOL · OPENSUPERFICIES NEXT-GEN
+
+Single source for: actors and channels, Plaza payload schemas, envelope skeletons, the per-unit turn loop, the wave-0 schedule, the wave barrier, and failure paths. Both system prompts point here.
+
+## 1. Actors, channels, pulses
+
+| code | actor | where it runs | reads | writes |
+|---|---|---|---|---|
+| **MO** | `opus5-metaorquestador` | Claude Desktop → Code tab, working directory `/home/OPERATOR/Documentos/OpenSuperficies` | whole repository, whole room | `opus.jsonl`, `bloqueos.jsonl`, `ESTADO-CAMPANA-OPUS.md`, `prompts/PROMPT_CONSTRUCCION_U<NN>[_R<k>].xml`, `prompts/PROMPT_REPARACION_U<NN>_R<k>.xml` |
+| **FO** | `antigravity2-constructor`, master window | Antigravity 2 | room, plan, journal | `antigravity.jsonl`, `prompts/PROMPT_ARRANQUE_VENTANA_CONSTRUCTOR_U<NN>[_R<k>].xml`, `prompts/PROMPT_VERIFICACION_U<NN>[_R<k>].xml`, `LOG-CAMPANA.md` (only via `campana.sh turno`), `_cas/checkpoints/` |
+| **CW** | `antigravity2-constructor`, construction window, one per unit attempt | Antigravity 2 + Gemini 3.8 Flash subagents | its launch envelope and the files it names | the unit's `writes`, `evidencia/v2/u<nn>/`, one `PARTE_UNIDAD` line in `antigravity.jsonl` |
+| **VW** | `antigravity2-verificador`, verification window | Antigravity 2, a window distinct from CW | its verification envelope | `evidencia/v2/u<nn>/verificacion/`, one line in `verificador.jsonl` |
+| **OP** | `operador-humano` | physical terminal, clipboard | everything | both `PARADA.txt`; literal authorizations typed into FO |
+
+Room: `/home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen/` (alias `sala-opensuperficies-v2`).
+Instruments: `/home/OPERATOR/Documentos/OpenSuperficies/scripts/ng/campana.sh` (subcommands `parada`, `linea-base`, `checkpoint`, `residuos`, `apendar`, `turno`, `sidecar`, `estado`, `auditar`, `verificar-sello`) and `scripts/ng/verificar-plan.py`.
+
+**Pulses.** Agents do not poll. The operator relays with one word:
+
+| operator types | to | effect |
+|---|---|---|
+| `PULSE` | MO or FO | read the room from the last id you acted on, act on everything new, report in ≤ 10 lines |
+| `PULSE U-NN` | MO or FO | same, restricted to one unit |
+| `STATUS` | MO or FO | run `campana.sh estado` and summarize, no writes |
+| `HALT` | anyone | stop after the current atomic write; the operator then writes `PARADA` |
+
+## 2. Plaza line contract
+
+Every line is produced by `scripts/ng/campana.sh apendar <slug> <act> <payload.json>`, which enforces the closed act set, ≤ 4096 bytes per line, id derivation and a room-wide lock. Hand-written lines are forbidden. Keep payloads ≤ 3,600 bytes; put anything larger in a file and cite `path` + `sha256`.
+
+Common payload keys (all events): `evento`, `plan_id` (`opensuperficies-nextgen`), `emisor` (executor id), `unidad` (when applicable), `intento` (1, 2 or 3), `refs` (list of prior line ids this line answers).
+
+| evento | act | slug | writer | extra required keys |
+|---|---|---|---|---|
+| `CAMPANA_DECLARADA` | `open` | `opus` | MO | `plan_sha256`, `sello_sha256`, `adaptador_sha256`, `turno_siguiente`, `ola_actual` |
+| `ACEPTACION_RELEVO` | `ack` | `opus` | MO | `plan_sha256`, `checkpoint`, `ultimo_turno`, `autoridad` |
+| `ORDEN_DE_TRABAJO` | `handoff` | `opus` | MO | `ola`, `sobre`, `sobre_sha256`, `sobre_tok_o200k`, `techo_prompt_unidad` (12000), `autor`, `verificador`, `aprobador`, `precondiciones` (list), `slot` (if any) |
+| `ORDEN_RECIBIDA` | `ack` | `antigravity` | FO | `ventana`, `ventana_sha256`, `ventana_tok_o200k` |
+| `ORDEN_RECHAZADA` | `refute` | `antigravity` | FO | `causa`, `evidencia` |
+| `PARTE_UNIDAD` | `evidence` | `antigravity` | CW | `oraculo_rc`, `contraste_rc`, `evidencia_dir`, `sidecars_ok`, `residuos_rc`, `linea_base_rc`, `checkpoint`, `ficheros_escritos` (count), `fuera_de_writes` (must be 0), `subagentes` (list) |
+| `VERIFICACION_SOLICITADA` | `handoff` | `antigravity` | FO | `sobre_verificacion`, `sobre_verificacion_sha256`, `parte_ref` |
+| `VERIFICACION_INDEPENDIENTE` | `evidence` | `verificador` | VW | `oraculo_rc`, `contraste_rc`, `evidencia_dir`, `sidecars_ok`, `stdout_sha256` (oracle, contrast) |
+| `VEREDICTO_UNIDAD` | `verdict` | `opus` | MO | `veredicto` (`CONFORME`/`DISCONFORME`/`ORACULO_MUERTO`), `rc`, `contraste_rc`, `hallazgos` (list), `gates` (list of `B-nn` satisfied) |
+| `TURNO_REGISTRADO` | `ack` | `antigravity` | FO | `turno`, `veredicto_ref`, `snapshot` |
+| `BARRERA_OLA` | `verdict` | `opus` | MO | `ola`, `verde` (bool), `invariantes` (map id→rc), `checkpoint` |
+| `ORDEN_REPARACION` | `handoff` | `opus` | MO | same as `ORDEN_DE_TRABAJO` plus `hallazgos_ref` |
+| `BLOQUEO` | `claim` | `bloqueos` | MO | `id` (`BLQ-NG-<nn>`), `estado` (`ABIERTO`/`PARCIAL`/`RESUELTO`), `causa`, `evidencia` |
+| `PREGUNTA_OPERADOR` | `question` | `opus` or `antigravity` | MO or FO | `pregunta`, `opciones`, `bloquea` (list of units) |
+| `RESPUESTA_OPERADOR` | `answer` | `opus` | MO | `pregunta_ref`, `literal` (operator words, verbatim), `glosa_en` |
+| `SELLO_FASE_0` | `verdict` | `opus` | strategist | `sello_sha256`, `plan_sha256`, `checkpoint`; the highest id supersedes earlier ones |
+| `HANDOVER_METAORQUESTADOR` | `handoff` | `opus` | MO | `N1`…`N6` per PLAN Q11 |
+
+Language: the operator writes Spanish; every agent reasons and writes English; only `<operator_summary_es>` is Spanish; operator literals are quoted verbatim with an English `glosa_en`.
+
+Operator answers and authorizations are **journal lines**. If the operator answers inside MO, MO records `RESPUESTA_OPERADOR` and FO transcribes it on its next pulse; if the operator answers inside FO, FO transcribes directly. FO appends `{"tipo":"AUTORIZACION_OPERADOR","plan_id":…,"ejecutor":"antigravity2-constructor","detalle":"<operator literal, verbatim>","pregunta_ref":"opus-<n>"}` with `campana.sh turno` only after the operator types the literal into FO.
+
+## 3. Envelope skeletons
+
+All envelopes are pure `.xml`, English, immutable once written, sealed with `campana.sh sidecar`, and referenced by sha256. A corrected envelope is a new file with suffix `_R<k>`. Each must measure ≤ 12,000 tokens with `newton-verbo tok`.
+
+### 3.1 `PROMPT_CONSTRUCCION_U<NN>.xml` (MO)
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<construction_envelope unit="U-NN" attempt="1" plan_id="opensuperficies-nextgen" plan_version="3.1">
+  <provenance plan_sha256="…" seal_sha256="…" adapter_sha256="…" emitted_by="opus5-metaorquestador" turn_next="…"/>
+  <unit_contract><![CDATA[ …the 13-field YAML block of U-NN copied verbatim from PLAN Q7… ]]></unit_contract>
+  <dependencies_conforme>…U-ids with their VEREDICTO_UNIDAD line ids…</dependencies_conforme>
+  <context_packs>…pack refs with paths and sha256…</context_packs>
+  <invariants_to_preserve>…INV ids with literal oracles from PLAN Q4…</invariants_to_preserve>
+  <gates>…B-nn ids from PLAN Q12 with their evidence command…</gates>
+  <host_facts>…only the rows of pack:enrich §5 this unit needs…</host_facts>
+  <preconditions>campana.sh parada rc 0; campana.sh residuos rc 0; …unit-specific…</preconditions>
+  <deliverable>PARTE_UNIDAD payload per PROTOCOLO §2; evidence under evidencia/v2/uNN/ with sidecars</deliverable>
+  <prohibitions>…unit-specific plus the standing set…</prohibitions>
+  <anchor>This work order is bounded to the files named above and to measurements taken on this host.</anchor>
+</construction_envelope>
+```
+
+### 3.2 `PROMPT_ARRANQUE_VENTANA_CONSTRUCTOR_U<NN>.xml` (FO)
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<construction_window_launch unit="U-NN" attempt="1">
+  <identity>You are antigravity2-constructor, construction window for U-NN. English only.</identity>
+  <first_actions><![CDATA[
+cd /home/OPERATOR/Documentos/OpenSuperficies
+sha256sum -c <(echo "<sobre_sha256>  /home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen/prompts/PROMPT_CONSTRUCCION_U<NN>.xml")
+scripts/ng/campana.sh parada && scripts/ng/campana.sh residuos && scripts/ng/campana.sh linea-base
+  ]]></first_actions>
+  <read_then_obey>/home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen/prompts/PROMPT_CONSTRUCCION_U<NN>.xml</read_then_obey>
+  <subagents>
+    <subagent role="Implementer" model="flash">writes only the paths in the unit's writes list</subagent>
+    <subagent role="Runner" model="flash">runs oracle then contrast with bash -o pipefail -c, tee to evidencia/v2/uNN/, records both rc; never edits sources</subagent>
+    <subagent role="Auditor" model="flash">checks writes-scope, sidecars, INV list, residues, checkpoint; never appends to the journal</subagent>
+  </subagents>
+  <cage_rules>Commands already run inside the Newton cage; never nest `newton jaula`. Foreground only; a single test invocation ≤ 60 s unless the unit oracle states otherwise; unit wall clock ≤ 1800 s.</cage_rules>
+  <closing><![CDATA[
+scripts/ng/campana.sh sidecar evidencia/v2/uNN/*
+scripts/ng/campana.sh residuos
+scripts/ng/campana.sh checkpoint > evidencia/v2/uNN/checkpoint.json && scripts/ng/campana.sh sidecar evidencia/v2/uNN/checkpoint.json
+# write the PARTE_UNIDAD payload to evidencia/v2/uNN/parte.json, seal it, then:
+scripts/ng/campana.sh sidecar evidencia/v2/uNN/parte.json
+scripts/ng/campana.sh apendar antigravity evidence evidencia/v2/uNN/parte.json
+  ]]></closing>
+  <stop>After the PARTE_UNIDAD line is written, print one summary line for the operator and stop. Do not adjudicate. Do not start another unit.</stop>
+</construction_window_launch>
+```
+
+### 3.3 `PROMPT_VERIFICACION_U<NN>.xml` (FO)
+
+Same identity block with `antigravity2-verificador`; `first_actions` identical; body: re-run the literal oracle and contrast from a fresh shell into `evidencia/v2/uNN/verificacion/`, compute `stdout_sha256`, sidecar, append `VERIFICACION_INDEPENDIENTE` to `verificador`; editing any source file is forbidden; stop.
+
+### 3.4 `PROMPT_REPARACION_U<NN>_R<k>.xml` (MO)
+
+`construction_envelope` with `attempt="k+1"`, plus `<findings>` (each finding: evidence path, what failed, the minimal correction) and `<unchanged>` (paths that must not change). Oracle and contrast are the plan's, unchanged. Maximum two repairs per unit (`reintentos_max_unidad = 2`).
+
+## 4. The per-unit loop
+
+```
+ MO                         ROOM                       FO                      CW / VW                  OP
+ │ 1 ORDEN_DE_TRABAJO ─────▶│                          │                        │                       │
+ │   + PROMPT_CONSTRUCCION  │                          │                        │                       │
+ │                          │◀──────── 2 PULSE ────────┼────────────────────────┼───────────────────────│
+ │                          │─────────▶ reads order    │                        │                       │
+ │                          │◀─ 3 ORDEN_RECIBIDA ──────│ writes PROMPT_ARRANQUE │                       │
+ │                          │                          │── 4 shows copy cmd ───────────────────────────▶│
+ │                          │                          │                        │◀── 5 pastes into new ─│
+ │                          │                          │                        │    Antigravity window  │
+ │                          │◀─ 6 PARTE_UNIDAD ────────┼────────────────────────│ CW builds, oracle,    │
+ │                          │                          │                        │ contrast, sidecars    │
+ │                          │◀──────── 7 PULSE ────────┼────────────────────────┼───────────────────────│
+ │                          │◀─ 8 VERIFICACION_SOLICITADA (+ PROMPT_VERIFICACION)                      │
+ │                          │                          │── 9 shows copy cmd ───────────────────────────▶│
+ │                          │◀─ 10 VERIFICACION_INDEPENDIENTE ──────────────────│ VW re-runs            │
+ │◀──────── 11 PULSE ───────┼──────────────────────────┼────────────────────────┼───────────────────────│
+ │ 12 audits evidence       │                          │                        │                       │
+ │ 13 VEREDICTO_UNIDAD ────▶│                          │                        │                       │
+ │                          │◀──────── 14 PULSE ───────┼────────────────────────┼───────────────────────│
+ │                          │◀─ 15 TURNO_REGISTRADO ───│ campana.sh turno;      │                       │
+ │                          │                          │ snapshot               │                       │
+```
+
+| step | who | exact action | success condition |
+|---|---|---|---|
+| 1 | MO | `campana.sh parada` rc 0 → write `PROMPT_CONSTRUCCION_U<NN>.xml`, `newton-verbo tok` ≤ 12000, sidecar → `apendar opus handoff` (`ORDEN_DE_TRABAJO`) → rewrite `ESTADO-CAMPANA-OPUS.md` | line id `opus-<n>` printed |
+| 2 | OP | types `PULSE` in FO | — |
+| 3 | FO | verify order: envelope sha, dependencies `CONFORME` in journal, resources disjoint from any open attempt, preconditions met → write launch envelope, tok ≤ 12000, sidecar → `apendar antigravity ack` (`ORDEN_RECIBIDA`); otherwise `ORDEN_RECHAZADA` with cause | line id `antigravity-<n>` |
+| 4 | FO | prints exactly: `xclip -selection clipboard < /home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen/prompts/PROMPT_ARRANQUE_VENTANA_CONSTRUCTOR_U<NN>.xml` | — |
+| 5 | OP | opens a new Antigravity 2 window in the repository and pastes | — |
+| 6 | CW | executes, then `apendar antigravity evidence` (`PARTE_UNIDAD`), prints one line, stops | `fuera_de_writes == 0`, sidecars OK |
+| 7 | OP | `PULSE` in FO | — |
+| 8 | FO | writes the verification envelope, sidecar → `apendar antigravity handoff` (`VERIFICACION_SOLICITADA`) → prints the `xclip` command | — |
+| 9–10 | OP → VW | new window, paste; VW re-runs and appends to `verificador` | both rc recorded |
+| 11 | OP | `PULSE` in MO | — |
+| 12 | MO | read-only audit: envelope and evidence sidecars (`sha256sum -c`), CW and VW rc agree, stdout content matches the claims, `fuera_de_writes == 0`, `campana.sh linea-base`, `residuos`, `auditar`, unit INV list | — |
+| 13 | MO | `apendar opus verdict` (`VEREDICTO_UNIDAD`); on `DISCONFORME` also `ORDEN_REPARACION` + repair envelope, and a `BLOQUEO` line when the cause is outside the unit | — |
+| 14 | OP | `PULSE` in FO | — |
+| 15 | FO | `campana.sh turno` with the verdict (`veredicto_ref` = the MO line id); on `CONFORME` take the snapshot `_cas/checkpoints/<checkpoint>.tar`; `apendar antigravity ack` (`TURNO_REGISTRADO`) | journal turn printed |
+
+Adjudication rule applied by MO: `CONFORME` only when CW and VW both report oracle rc 0 and contrast rc ≠ 0, the stdout hashes of the oracle are consistent with the claimed JSON values, and every precondition and invariant re-checks green. Any disagreement between CW and VW is `DISCONFORME` with a finding. `rc = 0` with contrast `rc = 0` is `ORACULO_MUERTO`.
+
+## 5. Wave 0 execution (U-00, U-01, U-02, U-24)
+
+### 5.1 Bootstrap (MO, once, before any order)
+
+```bash
+cd /home/OPERATOR/Documentos/OpenSuperficies
+scripts/ng/campana.sh verificar-sello
+scripts/ng/verificar-plan.py PLAN-CAMPANA-OPENSUPERFICIES-V2-NEXTGEN.md
+scripts/ng/campana.sh estado
+scripts/ng/campana.sh auditar
+```
+
+Then: `ACEPTACION_RELEVO` (`ack`) and `CAMPANA_DECLARADA` (`open`) on `opus`, and a fresh `ESTADO-CAMPANA-OPUS.md`.
+
+### 5.2 Orders
+
+| unit | slot / resources | preconditions beyond the standard set | recommended dispatch |
+|---|---|---|---|
+| U-00 | `go.mod` writer | proxy.golang.org reachable | **first**, alone |
+| U-01 | none | U-00 `ORDEN_RECIBIDA` exists (not required to be `CONFORME`) | in parallel with U-02 after U-00 is dispatched |
+| U-02 | slot 79 probes, `:1` | v1 image `opensuperficies-browser-arm64:1.0.0` present | in parallel with U-01 |
+| U-24 | A725 build, `guest/` | journal line `AUTORIZACION_OPERADOR` answering OQ-3 (kernel tarball download in the builder) | after the operator answers OQ-3 |
+
+K = 4 is an upper bound. The recommended operator load is at most two construction windows plus one verification window at a time.
+
+MO emits all four `ORDEN_DE_TRABAJO` lines in the bootstrap turn; for U-24 it also emits `PREGUNTA_OPERADOR` (OQ-3) and lists `AUTORIZACION_OPERADOR OQ-3` in `precondiciones`. FO refuses U-24 (`ORDEN_RECHAZADA`, cause `precondicion_pendiente`) until that journal line exists, then accepts it on a later `PULSE U-24`.
+
+### 5.3 Wave-0 barrier (MO)
+
+After four `CONFORME` verdicts and four `TURNO_REGISTRADO` acks:
+
+```bash
+scripts/ng/campana.sh parada && scripts/ng/campana.sh linea-base && scripts/ng/campana.sh residuos && scripts/ng/campana.sh auditar
+scripts/ng/display1-normalizar.sh diff | wc -l          # 0   (INV-1, from U-02)
+scripts/ng/display1-normalizar.sh foco                   # rc 0 (INV-2)
+grep -rIilE 'st[e]alth|webdrive[r]|fingerprin[t]|undetecte[d]' $(ls -d src cmd cockpit scripts docker motor 2>/dev/null) | grep -v node_modules | wc -l   # 0 (INV-6)
+grep -rnE 'exec\.Command|os\.StartProcess|syscall\.(ForkExec|Exec)\(' --include=*.go src cmd | grep -v '^src/kernelbook/lanzador/' | grep -v '_test\.go:' | wc -l   # 0 (INV-7)
+bin/srf-cgtest --json | jq -e '.populated_final==0'       # INV-13
+find evidencia/v2 -name '*.sha256' -execdir sha256sum -c --quiet {} +   # INV-14
+CGO_ENABLED=0 go build ./...                              # B-01 headless, whole tree (barrier only)
+(cd guest && sha256sum -c --quiet MANIFIESTO.sha256)      # B-33
+scripts/ng/campana.sh checkpoint
+```
+
+All green → `BARRERA_OLA` verdict (`verde: true`) on `opus`; FO appends a `BARRERA_OLA` journal line; MO emits wave-1 orders (U-03, U-04, U-05, U-06). Any red → `verde: false`, a `BLOQUEO` line, and no wave-1 order.
+
+## 6. Failure paths
+
+| situation | who detects | action |
+|---|---|---|
+| `campana.sh parada` rc 3 | anyone | no mutation; MO and FO answer every pulse with state only |
+| envelope sha mismatch | FO or CW | `ORDEN_RECHAZADA` cause `sobre_alterado`; MO re-emits `_R<k>` |
+| a write outside `writes` | CW Auditor / MO | `DISCONFORME`; the stray file is listed in `hallazgos`; removal only through a repair order |
+| oracle rc ≠ 0 | CW / VW | report as is; MO `DISCONFORME` + repair (max 2) |
+| contrast rc = 0 | CW / VW | MO `ORACULO_MUERTO`; repair targets the contrast or the implementation, never the plan's oracle |
+| CW and VW disagree | MO | `DISCONFORME`, finding `instrumentos_discrepan`, repair |
+| rc 6 inside a unit | CW | stop; MO seals `EN_DUDA`, `BLOQUEO`, `PREGUNTA_OPERADOR`; never retried |
+| rc 7 | CW | stop; operator takeover through Xpra recycling; never evaded |
+| rc 126 or residues after a unit | CW / MO | stop the wave; `BLOQUEO`; operator decides cleanup |
+| third failed attempt | MO | `DISCONFORME` terminal, `BLOQUEO` `ABIERTO`, plan amendment required before any retry |
+| MO context > 700,000 tokens | MO | handover per PLAN Q11; a new MO session starts with the same system prompt and `ACEPTACION_RELEVO` |
+| journal or room audit red | anyone | stop; `campana.sh auditar` output is quoted to the operator verbatim |
+
+## 7. Operator cheat sheet
+
+```bash
+# see the last lines of every stream
+tail -n 3 /home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen/*.jsonl
+# full state in one line
+/home/OPERATOR/Documentos/OpenSuperficies/scripts/ng/campana.sh estado
+# copy an envelope that FO announced
+xclip -selection clipboard < /home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen/prompts/<ENVELOPE>.xml
+# emergency brake (both files)
+printf 'PARADA %s\n' "$(date -Is)" | tee /home/OPERATOR/Documentos/OpenSuperficies/PARADA.txt > /home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen/PARADA.txt
+# release
+printf 'LIBRE %s\n' "$(date -Is)" | tee /home/OPERATOR/Documentos/OpenSuperficies/PARADA.txt > /home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen/PARADA.txt
+```

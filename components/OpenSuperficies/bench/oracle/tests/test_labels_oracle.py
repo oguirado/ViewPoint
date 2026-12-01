@@ -412,7 +412,7 @@ class Fx3(unittest.TestCase):
 class Fx4(unittest.TestCase):
     """W6a FX4 L5: labels_oracle writes codec v2 (deflate text); the 102400 B cap is unchanged and applies to the v2 bytes written."""
     L5B = os.path.join(FX, "l5b")
-    WL4 = "/home/user/Música/TeamWork_Antigravity2/campaigns/os-cu-0/w6/evidence/X4L5/wl4_inputs/samples.json"
+    WL4 = "/home/OPERATOR/Música/TeamWork_Antigravity2/campaigns/os-cu-0/w6/evidence/X4L5/wl4_inputs/samples.json"
 
     def test_write_compact_is_v2(self):
         d = fx("oracle_samples_wl4.json")

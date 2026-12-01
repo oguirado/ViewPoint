@@ -167,7 +167,7 @@ func newHarness(t *testing.T, obligations ...string)*harness {
 	},MaxAttemptsPerObligation:harvest.DefaultAttemptLimit,WaveDeadline:time.Date(2100,1,1,1,0,0,0,time.UTC),MaxCandidates:len(obligations)},
 		Ports:harvest.Ports{Generator:h.generator,Submitter:h.submitter,Extractor:h.extractor,Sink:h.sink,Publisher:h.publisher,Clock:fixtureClock{value:time.Date(2100,1,1,0,0,0,0,time.UTC)},Log:h.journal,History:actualWALHistory{path:h.walPath},Waves:harvest.NewWaveBarrier()},
 		Aggregator:h.aggregator,MaxObservations:16}
-	h.cfg.Harvest.Capability=&harvest.Capability{ConsumerVerifier:"trusted-consumer",ConsumerVerifierSHA256:strings.Repeat("f",64),Surface:harvest.CanonicalSurface,WriterAuthorization:"example-separately-injected-publisher-grant"}
+	h.cfg.Harvest.Capability=&harvest.Capability{ConsumerVerifier:"trusted-consumer",ConsumerVerifierSHA256:strings.Repeat("f",64),Surface:harvest.CanonicalSurface,WriterAuthorization:"separately-injected-publisher-grant"}
 	return h
 }
 func (h *harness) candidate(t *testing.T, obligation string,rc int,repro bool) harvest.Candidate {
@@ -230,7 +230,7 @@ func TestProto1Harvestflow(t *testing.T) {
 	t.Run("must-FAIL/changed-publication-bytes",func(t *testing.T){
 		h:=newHarness(t,"a");h.generator.items=[]harvest.Candidate{h.candidate(t,"a",0,true)};r,e:=h.flow(t).Run(context.Background());if e!=nil||!r.Completion.DoneSuccess{t.Fatalf("invalid green prerequisite: %v",e)}
 		before:=h.sink.Publications();if len(before)!=1 {t.Fatal("missing valid reservation")}
-		pub:=before[0].Publication;pub.Capability.WriterAuthorization="example-forged-publisher-pin"
+		pub:=before[0].Publication;pub.Capability.WriterAuthorization="forged-publisher-pin"
 		_,e=h.sink.Reserve(context.Background(),pub)
 		testRefusal(t,e,6,"harvest: rc 6: publication identity changed")
 		if !reflect.DeepEqual(before,h.sink.Publications())||len(h.publisher.sends)!=1||len(h.submitter.sends)!=1{t.Fatal("changed publication bytes modified reservation or resent")}

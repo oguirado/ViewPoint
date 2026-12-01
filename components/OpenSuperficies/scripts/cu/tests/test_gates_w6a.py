@@ -11,7 +11,7 @@ import unittest
 from unittest import mock
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-CAMPAIGN_RUNNER = "/home/user/Música/TeamWork_Antigravity2/campaigns/os-cu-0/w6/a/slive/run_slive5.sh"
+CAMPAIGN_RUNNER = "/home/OPERATOR/Música/TeamWork_Antigravity2/campaigns/os-cu-0/w6/a/slive/run_slive5.sh"
 
 
 def rd(rel):

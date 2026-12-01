@@ -113,7 +113,7 @@ func (g GitRepository) Prepare(ctx context.Context, repo, pin, expectedRepo stri
 		return result, e
 	}
 	url := strings.TrimSpace(string(remote))
-	valid := url == "https://github.com/"+expectedRepo || url == "https://github.com/"+expectedRepo+".git" || url == "git@"+"github.com:"+expectedRepo+".git"
+	valid := url == "https://github.com/"+expectedRepo || url == "https://github.com/"+expectedRepo+".git" || url == "git@github.com:"+expectedRepo+".git"
 	if !valid {
 		return result, refusal(2, "input", "mirror remote differs from dispatched repo")
 	}

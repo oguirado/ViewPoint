@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-var defaultOZ = []string{"/home/user/Documentos/OZ"}
+var defaultOZ = []string{"/home/OPERATOR/Documentos/OZ"}
 
 // CheckEndpoint admits only the capsule forwarder 127.0.0.1:19876+n (n 0..7).
 func CheckEndpoint(ep string) error {

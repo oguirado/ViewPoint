@@ -5,7 +5,7 @@
   "generado": "2026-09-16",
   "campana": "opensuperficies-nextgen",
   "doctrina": {
-    "workflow": "/home/user/Documentos/newton-shell/docs/plantillas/Workflows_Guia/GUIA_WORKFLOW_METAORQUESTACION_OPUS_FABLE_ANTIGRAVITY.md",
+    "workflow": "/home/OPERATOR/Documentos/newton-shell/docs/plantillas/Workflows_Guia/GUIA_WORKFLOW_METAORQUESTACION_OPUS_FABLE_ANTIGRAVITY.md",
     "workflow_sha256": "2db3447ffefe2812fef6969ee4b19d5d2bddf81ba272a3b9c0e69350e768b026",
     "xid": "G-WORKFLOW-METAORQUESTACION-01"
   },
@@ -68,7 +68,7 @@
         "plaza prompts/PROMPT_REPARACION_U<NN>*.xml",
         "plaza ESTADO-CAMPANA-OPUS.md"
       ],
-      "prompt_sistema": "/home/user/.openfresnel/plaza/sala-opensuperficies-nextgen/prompts/PROMPT_SISTEMA_METAORQUESTADOR_OPUS5.xml"
+      "prompt_sistema": "/home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen/prompts/PROMPT_SISTEMA_METAORQUESTADOR_OPUS5.xml"
     },
     "fable51-auditor": {
       "modelo": "claude-fable-5-1",
@@ -102,7 +102,7 @@
         "LOG-CAMPANA.md via campana.sh turno (master window only)",
         "repo evidencia/v2/fo/ (sealed payload files for Plaza and journal appends)"
       ],
-      "prompt_sistema": "/home/user/.openfresnel/plaza/sala-opensuperficies-nextgen/prompts/PROMPT_SISTEMA_FABRICA_ANTIGRAVITY2.xml"
+      "prompt_sistema": "/home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen/prompts/PROMPT_SISTEMA_FABRICA_ANTIGRAVITY2.xml"
     },
     "antigravity2-verificador": {
       "modelo": "gemini-3.8-flash-high",
@@ -181,16 +181,16 @@
     "sbd": "$XDG_RUNTIME_DIR/openswitchboard/sbd.sock"
   },
   "plaza": {
-    "sala": "/home/user/.openfresnel/plaza/sala-opensuperficies-nextgen/",
-    "opus": "/home/user/.openfresnel/plaza/sala-opensuperficies-nextgen/opus.jsonl",
-    "fable": "/home/user/.openfresnel/plaza/sala-opensuperficies-nextgen/fable.jsonl (reserve: no writer while Opus is metaorchestrator)",
-    "antigravity": "/home/user/.openfresnel/plaza/sala-opensuperficies-nextgen/antigravity.jsonl",
-    "bloqueos": "/home/user/.openfresnel/plaza/sala-opensuperficies-nextgen/bloqueos.jsonl",
-    "prompts": "/home/user/.openfresnel/plaza/sala-opensuperficies-nextgen/prompts/",
+    "sala": "/home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen/",
+    "opus": "/home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen/opus.jsonl",
+    "fable": "/home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen/fable.jsonl (reserve: no writer while Opus is metaorchestrator)",
+    "antigravity": "/home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen/antigravity.jsonl",
+    "bloqueos": "/home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen/bloqueos.jsonl",
+    "prompts": "/home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen/prompts/",
     "evidencia": "not used for evidence bodies; canonical evidence lives under the repository evidencia/v2/<unit>/",
-    "parada": "/home/user/.openfresnel/plaza/sala-opensuperficies-nextgen/PARADA.txt",
+    "parada": "/home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen/PARADA.txt",
     "escritura": "una linea JSON por evento, O_APPEND, PIPE_BUF 4096 bytes, un solo escritor por fichero",
-    "verificador": "/home/user/.openfresnel/plaza/sala-opensuperficies-nextgen/verificador.jsonl",
+    "verificador": "/home/OPERATOR/.openfresnel/plaza/sala-opensuperficies-nextgen/verificador.jsonl",
     "escritores": {
       "opus.jsonl": "opus5-metaorquestador",
       "bloqueos.jsonl": "opus5-metaorquestador",
@@ -199,7 +199,7 @@
       "PARADA.txt": "operador-humano",
       "ESTADO-CAMPANA-OPUS.md": "opus5-metaorquestador"
     },
-    "instrumento": "/home/user/OpenSuperficies/scripts/ng/campana.sh apendar SLUG TYPE PAYLOAD_JSON (flock + PIPE_BUF + apendar.py id derivation); hand-written Plaza lines are forbidden",
+    "instrumento": "/home/OPERATOR/Documentos/OpenSuperficies/scripts/ng/campana.sh apendar SLUG TYPE PAYLOAD_JSON (flock + PIPE_BUF + apendar.py id derivation); hand-written Plaza lines are forbidden",
     "actos": [
       "claim",
       "refute",
@@ -215,10 +215,10 @@
     "parada_efectiva": "LIBRE only when BOTH repo PARADA.txt and plaza PARADA.txt read LIBRE (campana.sh parada)"
   },
   "repositorio": {
-    "raiz": "/home/user/OpenSuperficies/",
+    "raiz": "/home/OPERATOR/Documentos/OpenSuperficies/",
     "git": "sin inicializar hasta el sello; el commit lo autoriza operador-humano",
-    "diario": "/home/user/OpenSuperficies/LOG-CAMPANA.md",
-    "inventario": "/home/user/OpenSuperficies/INVENTARIO-ARTEFACTOS.json",
+    "diario": "/home/OPERATOR/Documentos/OpenSuperficies/LOG-CAMPANA.md",
+    "inventario": "/home/OPERATOR/Documentos/OpenSuperficies/INVENTARIO-ARTEFACTOS.json",
     "checkpoint": "scripts/ng/campana.sh checkpoint (published instrument; the exact command travels with the value)",
     "linea_base_v1": "contexto/LINEA-BASE-V1.sha256 (21 files + scripts/srf symlink)",
     "modulo_go": "go.mod created in FASE 0: module opensuperficies.local/srf, go 1.26",
@@ -226,7 +226,7 @@
     "bin": "build output only; every oracle rebuilds with CGO_ENABLED=0 go build -o bin/ ./cmd/...; never listed in writes"
   },
   "jaula": {
-    "binario": "/home/user/.local/bin/newton",
+    "binario": "/home/OPERATOR/.local/bin/newton",
     "version": "3.9.1",
     "sha256": "78d3c0926942c0dbf95ba59624ff22151bfa060b0203c3aa4cea76248d7bed48",
     "perfil_por_defecto": "obrero",
@@ -324,7 +324,7 @@
     "rc_ambiguo": "rc=6 pudo enviarse y cobrarse: se sella needs_human y JAMAS se reintenta"
   },
   "evidencia": {
-    "raiz": "/home/user/OpenSuperficies/evidencia/v2/",
+    "raiz": "/home/OPERATOR/Documentos/OpenSuperficies/evidencia/v2/",
     "formato": "stdout crudo en .txt mas sha256 en .sha256, y JSON para informes mecanicos",
     "retencion_dias": 90,
     "integridad": "sha256sum -c por fichero antes de cerrar cada ola"
@@ -400,7 +400,7 @@
     "motivo": "FASE 0 cold audit: nested-cage invocation, blind 4g per capsule, dual metaorchestrator authority, metaorchestrator without read-only host access, no verifier stream"
   },
   "plan": {
-    "ruta": "/home/user/OpenSuperficies/PLAN-CAMPANA-OPENSUPERFICIES-V2-NEXTGEN.md",
+    "ruta": "/home/OPERATOR/Documentos/OpenSuperficies/PLAN-CAMPANA-OPENSUPERFICIES-V2-NEXTGEN.md",
     "version": "3.1"
   },
   "idioma": {
@@ -461,7 +461,7 @@
     "regla": "surface canvas is the largest 16-multiple that fits the DOM viewport 1:1: 1264 <= 1271, 1024 <= 1024, 2080 <= 2088"
   },
   "instrumentos": {
-    "campana": "/home/user/OpenSuperficies/scripts/ng/campana.sh",
+    "campana": "/home/OPERATOR/Documentos/OpenSuperficies/scripts/ng/campana.sh",
     "subordenes": [
       "parada",
       "linea-base",
@@ -472,7 +472,7 @@
       "sidecar",
       "estado"
     ],
-    "apendar_py": "/home/user/.openfresnel/plaza/apendar.py"
+    "apendar_py": "/home/OPERATOR/.openfresnel/plaza/apendar.py"
   },
-  "protocolo": "/home/user/OpenSuperficies/PROTOCOLO-PLAZA-VIVO-NEXTGEN.md"
+  "protocolo": "/home/OPERATOR/Documentos/OpenSuperficies/PROTOCOLO-PLAZA-VIVO-NEXTGEN.md"
 }

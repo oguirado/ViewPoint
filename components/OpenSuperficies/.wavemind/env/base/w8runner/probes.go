@@ -41,7 +41,7 @@ func hostProbes(_ string) (probes, error) {
 		return p, errors.New("unproven read-only root")
 	}
 	p.EtcWrite = "read_only"
-	if _, e = os.Lstat("~"); !os.IsNotExist(e) {
+	if _, e = os.Lstat("/home/OPERATOR"); !os.IsNotExist(e) {
 		return p, errors.New("host home visible")
 	}
 	p.HomeAdmin = "absent"

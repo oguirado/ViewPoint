@@ -22,7 +22,7 @@ You drive it by CDP through a domain script. You never touch credentials and you
 ## 2. The one command you need
 
 ```bash
-/home/user/OpenSuperficies/scripts/perplex-box.sh consultar perplexity '<question in English>' [destino.md]
+/home/OPERATOR/Documentos/OpenSuperficies/scripts/perplex-box.sh consultar perplexity '<question in English>' [destino.md]
 ```
 
 - Default destination: `staging/superficies/perplexity/cosecha/<UTC timestamp>-<pid>.md`
@@ -42,7 +42,7 @@ querying the same browser at the same time would interleave in one DOM. Do not r
 
 ```bash
 flock -w 1200 /run/user/1000/newton-surface/perplexity.campana.lock \
-  /home/user/OpenSuperficies/scripts/perplex-box.sh consultar perplexity '<question>'
+  /home/OPERATOR/Documentos/OpenSuperficies/scripts/perplex-box.sh consultar perplexity '<question>'
 ```
 
 - `-w 1200` waits up to 20 minutes and then gives up with a non-zero exit. A timeout is **not** a failure of your unit:
@@ -64,7 +64,7 @@ If you want belt and braces, also force the surface to a single painter for your
 ## 5. Before your first query
 
 ```bash
-/home/user/OpenSuperficies/scripts/docker-xpra-surface.sh estado perplexity
+/home/OPERATOR/Documentos/OpenSuperficies/scripts/docker-xpra-surface.sh estado perplexity
 ```
 
 Expect `SALUD_CONTENEDOR=running`, `READONLY=yes` and a final JSON line with `"autenticado": true`.

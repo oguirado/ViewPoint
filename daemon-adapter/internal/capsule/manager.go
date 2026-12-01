@@ -1026,10 +1026,6 @@ func (m *Manager) create(ctx context.Context, r Request, version string) (events
 		}
 	}
 	if m.cfg.Inventory != nil {
-		if p.NativeKind == "vm" {
-			// Native defaults to a random name, which cannot bind to this reservation.
-			args = append(args, "--capsule", pending.Container)
-		}
 		defer func() {
 			if err != nil {
 				_ = m.cfg.Inventory.Unknown(id)
@@ -1082,9 +1078,6 @@ func (m *Manager) create(ctx context.Context, r Request, version string) (events
 		}
 		valid = valid && runID.MatchString(cleanup.RunID)
 		valid = valid && m.pendingCleanup(q.ProfileID, id, p.NativeKind, cleanup.Slot, cleanup.Container)
-		if m.cfg.Inventory != nil && p.NativeKind == "vm" {
-			valid = valid && cleanup.Container == pending.Container && cleanup.RunID == pending.Container
-		}
 		for _, old := range m.bindings {
 			if (old.Container == cleanup.Container || old.RunID == cleanup.RunID) && old.Surface.State != "destroyed" {
 				valid = false
@@ -1406,7 +1399,20 @@ func (m *Manager) Capture(ctx context.Context, id string) (Binding, NativeFrame,
 	}
 	before := m.clock()
 	m.mu.Unlock()
-	out, e := m.execute(ctx, profile, args, nil)
+	var f NativeFrame
+	var out []byte
+	var e error
+	runner := m.residentRunner(b)
+	if resident, ok := ctx.Value(residentCaptureKey{}).(*residentCapture); ok && runner != nil {
+		f, e = resident.frame(ctx, runner, b, m.cfg.OriginNS, before, m.clock, trace)
+	}
+	residentFrame := f.Seq != 0 && e == nil
+	if !residentFrame {
+		if ctx.Err() != nil && runner != nil {
+			return Binding{}, NativeFrame{}, ctx.Err()
+		}
+		out, e = m.execute(ctx, profile, args, nil)
+	}
 	after := m.clock()
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -1421,9 +1427,10 @@ func (m *Manager) Capture(ctx context.Context, id string) (Binding, NativeFrame,
 	if e != nil {
 		return b, NativeFrame{}, e
 	}
-	var f NativeFrame
-	if e = cli.ParseLine(out, m.cfg.MaxOutputBytes, &f); e != nil {
-		return b, f, e
+	if !residentFrame {
+		if e = cli.ParseLine(out, m.cfg.MaxOutputBytes, &f); e != nil {
+			return b, f, e
+		}
 	}
 	if !under(b.FramesRoot, f.Path) {
 		return b, f, fault("frame", "native frame allocation mismatch")
@@ -1431,7 +1438,7 @@ func (m *Manager) Capture(ctx context.Context, id string) (Binding, NativeFrame,
 	if f.Seq == 0 || f.Generation != b.Container || f.Width < 1 || f.Height < 1 || f.Width > b.Surface.Geometry.W || f.Height > b.Surface.Geometry.H || !digest.MatchString(f.SHA256RGB24) || !under(b.FramesRoot, f.Path) || f.CaptureMonoNS < m.cfg.OriginNS || f.CaptureMonoNS < before || f.CaptureMonoNS > after || after < before || (b.Window != "" && (f.Window == nil || f.Window.ID != b.Window || f.Window.W != f.Width || f.Window.H != f.Height)) || (b.Window == "" && (f.Window != nil || f.Width != b.Surface.Geometry.W || f.Height != b.Surface.Geometry.H)) {
 		return b, f, fault("frame", "native frame identity, time or allocation mismatch")
 	}
-	if trace != nil && b.Window != "" && b.NativeKind != "holdings" {
+	if trace != nil && !residentFrame && b.Window != "" && b.NativeKind != "holdings" {
 		// The pinned identity CLI samples CLOCK_MONOTONIC immediately before
 		// executing the pair. Use its validated timestamp, never the return time.
 		trace.MarkNative(int64(f.CaptureMonoNS), "native_pair_begin")
@@ -1441,6 +1448,11 @@ func (m *Manager) Capture(ctx context.Context, id string) (Binding, NativeFrame,
 		m.bindings[id] = b
 	}
 	delete(m.refresh, id)
+	if runner != nil {
+		// Capture sequence must stay ordered across helper replacement and
+		// legacy fallback. The publisher lives within this adapter process.
+		f.Seq = residentFrameSequence.Add(1)
+	}
 	f.TSNS = f.CaptureMonoNS - m.cfg.OriginNS
 	f.CaptureUS = (after - before) / 1000
 	return b, f, nil

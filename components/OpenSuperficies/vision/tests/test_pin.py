@@ -5,7 +5,7 @@ from pathlib import Path
 
 from vision.tests.helpers import FAKE_FILES, REPO, SCRATCH, make_wheel, run_py, sha256_file
 
-VE = "/home/user/Documentos/vision-engine"
+VE = "/home/OPERATOR/Documentos/vision-engine"
 
 
 SHIPPED_CFG = REPO / "config" / "vision.json"

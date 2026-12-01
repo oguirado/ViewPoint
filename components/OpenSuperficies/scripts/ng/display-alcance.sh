@@ -22,7 +22,7 @@
 set -euo pipefail
 export LC_ALL=C
 
-R=/home/user/OpenSuperficies
+R=/home/OPERATOR/Documentos/OpenSuperficies
 D=${SRF_DISPLAY:-:1}
 E=$R/_estado/display
 PATRON=${SRF_PATRON:-'(^|[^[:alnum:]])srf[-_]|opensuperficies'}

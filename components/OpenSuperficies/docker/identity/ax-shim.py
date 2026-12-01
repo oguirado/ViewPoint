@@ -199,7 +199,7 @@ def number(value):
     return value
 
 
-def map_snapshot(window, seq, tree, snapshot, metrics, text_container=None):
+def map_snapshot(window, seq, tree, snapshot, metrics, text_container=None, text_of=None):
     """Only top document geometry is admitted; cross-frame offsets are unproven.
 
     DOMSnapshot indexes are document order. Sensitive input nodes and their AX
@@ -242,6 +242,7 @@ def map_snapshot(window, seq, tree, snapshot, metrics, text_container=None):
     captured = set(nodes.get('contentDocumentIndex', {}).get('index', []))
     skipped_frames = len(documents) - 1 + len(embedded - captured)
     forbidden = set()
+    attributes = []
     for i in range(count):
         if type(parents[i]) is not int or not -1 <= parents[i] < i:
             raise Refused(5)
@@ -249,6 +250,7 @@ def map_snapshot(window, seq, tree, snapshot, metrics, text_container=None):
         if len(attrs) % 2:
             raise Refused(5)
         attrs = {string(attrs[j]).lower(): string(attrs[j + 1]).lower() for j in range(0, len(attrs), 2)}
+        attributes.append(attrs)
         autocomplete = attrs.get('autocomplete', '').split()
         sensitive = (attrs.get('type') == 'password' or any(
             word in {'one-time-code', 'current-password', 'new-password'} or word.startswith('cc-') for word in autocomplete))
@@ -310,6 +312,7 @@ def map_snapshot(window, seq, tree, snapshot, metrics, text_container=None):
     # Zero-size ancestors (e.g. a body whose children are absolutely positioned) hide nothing.
     visible = {i for i in visible if not any(a in hidden for a in ancestors(i))}
     elements, text_rows = [], []
+    editable_text = None
     for i in range(count):
         if i not in visible or i in forbidden:
             continue
@@ -338,6 +341,27 @@ def map_snapshot(window, seq, tree, snapshot, metrics, text_container=None):
                          'box': boxes[i], 'region': next((role(a) for a in ancestors(i) if role(a) in LANDMARKS), None),
                          'actionable': r in ACTIONS or props.get('focusable') is True,
                          'focused': focused, 'states': states, 'container': container(i), 'value_len': length})
+        if text_of == node_id(window['id'], backends[i]):
+            attrs = attributes[i]
+            native_editable = (string(nodes['nodeName'][i]).upper() == 'TEXTAREA' or
+                               (string(nodes['nodeName'][i]).upper() == 'INPUT' and
+                                attrs.get('type', 'text') in {'text', 'search', 'email', 'url', 'tel', 'number'}) or
+                               attrs.get('contenteditable') in {'', 'true', 'plaintext-only'} and
+                               'contenteditable' in attrs)
+            if (r not in {'textbox', 'combobox'} or
+                    not (native_editable or props.get('editable') in {'plaintext', 'richtext'}) or
+                    props.get('readonly') is True or props.get('disabled') is True or
+                    'readonly' in attrs or 'disabled' in attrs or
+                    attrs.get('contenteditable') == 'false' or
+                    any(i in ancestors(child) for child in forbidden) or length is None):
+                raise Refused(6)
+            # Both fields derive from this one AX value, never another CDP read
+            # or a DOM wrapper's descendant names. Preserve whitespace verbatim.
+            raw = value.encode('utf-8')
+            text = raw[:65536].decode('utf-8', errors='ignore')
+            editable_text = {'id': text_of, 'bytes': len(text.encode('utf-8')), 'text': text,
+                             'value_len': length, 'length_unit': 'unicode_code_points',
+                             'truncated': len(raw) > 65536}
         # StaticText nodes represent visible document text without duplicate parent
         # accessible names; their only children are InlineTextBox line boxes with the
         # same text, so those are never collected. Editable names are labels, never values.
@@ -349,6 +373,10 @@ def map_snapshot(window, seq, tree, snapshot, metrics, text_container=None):
     public_window = dict(window, url=safe_url(window['url']), title=safe_title(window['title']))
     result = {'window': public_window, 'frame_seq': seq, 'scroll': {'x': sx, 'y': sy},
               'elements': elements, 'truncated': truncated, 'skipped_frames': skipped_frames}
+    if text_of is not None:
+        if editable_text is None or not any(e['id'] == text_of for e in elements):
+            raise Refused(6)
+        result['editable_text'] = editable_text
     if text_container is not None:
         matches = [i for i in visible if node_id(window['id'], backends[i]) == text_container]
         if len(matches) != 1:
@@ -388,13 +416,17 @@ def resolve_window(selector):
 
 def snapshot(pipe, request):
     if (not isinstance(request, dict) or not {'op', 'window_title_or_index', 'frame_seq'} <= set(request)
-            or not set(request) <= {'op', 'window_title_or_index', 'frame_seq', 'text_container'}
+            or not set(request) <= {'op', 'window_title_or_index', 'frame_seq', 'text_container', 'text_of'}
             or request['op'] != 'ax' or type(request['frame_seq']) is not int
             or not 1 <= request['frame_seq'] <= 999999
             or not isinstance(request['window_title_or_index'], str)
             or len(request['window_title_or_index']) > 4096
             or ('text_container' in request and (not isinstance(request['text_container'], str)
                                                  or len(request['text_container']) > 128))):
+        raise Refused(6)
+    if ('text_of' in request and (not isinstance(request['text_of'], str) or
+                                  not re.fullmatch(r'[a-f0-9]{4,64}', request['text_of']))) or (
+            'text_of' in request and 'text_container' in request):
         raise Refused(6)
     window = resolve_window(request['window_title_or_index'])
     targets = pipe.call('Target.getTargets')['targetInfos']
@@ -438,7 +470,7 @@ def snapshot(pipe, request):
     tree = pipe.call('Accessibility.getFullAXTree', session=sid)['nodes']
     dom = pipe.call('DOMSnapshot.captureSnapshot', {'computedStyles': ['display', 'visibility', 'opacity']}, sid)
     metrics = pipe.call('Page.getLayoutMetrics', session=sid)
-    result = map_snapshot(window, request['frame_seq'], tree, dom, metrics, request.get('text_container'))
+    result = map_snapshot(window, request['frame_seq'], tree, dom, metrics, request.get('text_container'), request.get('text_of'))
     if resolve_window(request['window_title_or_index']) != dict(window, url=''):
         raise Refused(6)
     print(json.dumps({'event': 'snapshot', 'count': len(result['elements'])}), file=sys.stderr, flush=True)

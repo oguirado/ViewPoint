@@ -162,7 +162,7 @@ func TestGuiFallbackRefusedWhenOpListed(t *testing.T) {
 }
 
 func TestGodotMCPPathRefusesOZ(t *testing.T) {
-	for _, pp := range []string{"/home/user/Documentos/OZ/secret", "/other/place", "/scratch/cap/../x"} {
+	for _, pp := range []string{"/home/OPERATOR/Documentos/OZ/secret", "/other/place", "/scratch/cap/../x"} {
 		d, fc, _ := newDisp(t, okVerifier{b: bp(true)})
 		a := mcpAction("godot-beckett", "get_scene_tree")
 		a.Args.Params = json.RawMessage(`{"project_path":"` + pp + `"}`)

@@ -10,9 +10,6 @@ import (
 	"testing"
 )
 
-// pemBegin is split so secret scanners do not flag these synthetic fixtures.
-const pemBegin = "-----" + "BEGIN "
-
 const fixtureRunner = "\x7fELF inert runner fixture"
 
 func init() {
@@ -75,7 +72,7 @@ func TestLayerScannerEnforcesByteCapAndRetentionPrunesByID(t *testing.T) {
 		}
 	}
 	// A private-key file with a preamble is still a key file.
-	data := []byte("Bag Attributes\n    localKeyID: 01\n" + pemBegin + "PRIVATE KEY-----\nMIIB\n-----END PRIVATE KEY-----\n")
+	data := []byte("Bag Attributes\n    localKeyID: 01\n-----BEGIN PRIVATE KEY-----\nMIIB\n-----END PRIVATE KEY-----\n")
 	if ExitCode(ScanLayers(bytes.NewReader(testTar(t, map[string][]byte{"etc/ssl/private/site.key": data})), 1<<20)) != 5 {
 		t.Fatal("key file accepted")
 	}
@@ -85,7 +82,7 @@ func TestLayerScannerEnforcesByteCapAndRetentionPrunesByID(t *testing.T) {
 // frames or secrets; real key files, XWD frames and media outside the vendor trees are.
 func TestScanPayloadPolicyMatrix(t *testing.T) {
 	png := []byte("\x89PNG\r\n\x1a\n fixture image")
-	key := []byte(pemBegin + "RSA PRIVATE KEY-----\nMIIB\n-----END RSA PRIVATE KEY-----\n")
+	key := []byte("-----BEGIN RSA PRIVATE KEY-----\nMIIB\n-----END RSA PRIVATE KEY-----\n")
 	xwd := make([]byte, 120)
 	for i, v := range []uint32{100, 7, 2, 24, 1280, 720} {
 		binary.BigEndian.PutUint32(xwd[i*4:], v)
@@ -95,7 +92,7 @@ func TestScanPayloadPolicyMatrix(t *testing.T) {
 		data []byte
 		want int
 	}{
-		{"usr/lib/aarch64-linux-gnu/libgnutls.so.30", append([]byte("\x7fELF\x00\x00"), []byte(pemBegin+"PRIVATE KEY-----")...), 0},
+		{"usr/lib/aarch64-linux-gnu/libgnutls.so.30", append([]byte("\x7fELF\x00\x00"), []byte("-----BEGIN PRIVATE KEY-----")...), 0},
 		{"opt/toolchains/node/bin/node", []byte("\x7fELF\x00\x00 ftyp \xff\xd8\xff \x89PNG\r\n\x1a\n"), 0},
 		{"usr/share/blender/images/fabric.png", png, 0},
 		{"opt/toolchains/go/misc/gopher.png", png, 0},

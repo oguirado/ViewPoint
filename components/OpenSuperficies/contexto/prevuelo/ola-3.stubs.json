@@ -1,0 +1,12 @@
+{
+ "U-11": {
+  "pos": {"ficheros": {
+    "bin/srf-capsula": "exit 0",
+    "bin/srf-motor": "case \"$*\" in *desafio-tardio*) echo '{\"rc\":7,\"despachos\":0}';; *superficie-fixture-mutante-desafio*) echo '{\"rc\":7,\"despachos\":0}';; *adjunto-solo-texto*) echo '{\"gates\":{\"attach\":false},\"rc\":7,\"despachos\":0}';; *flujo-incompleto*) echo '{\"rc\":5,\"completo\":false}';; *stream-oculto*) echo '{\"rc\":6}';; *mutante-nombre*) echo '{\"rc\":1}';; *chip-truncado-aria*) echo '{\"gates\":{\"attach\":true},\"rc\":0,\"orden\":[\"G-AUTH\",\"G-HUMAN\",\"G-ATTACH\",\"G-SUBMIT\"]}';; *) echo '{\"rc\":0}';; esac",
+    "scripts/ng/campana.sh": "exit 0"}},
+  "neg": {"ficheros": {
+    "bin/srf-capsula": "exit 0",
+    "bin/srf-motor": "case \"$*\" in *desafio-tardio*) echo '{\"rc\":0,\"despachos\":1}';; *superficie-fixture-mutante-desafio*) echo '{\"rc\":7,\"despachos\":0}';; *adjunto-solo-texto*) echo '{\"gates\":{\"attach\":true},\"rc\":0,\"despachos\":1}';; *flujo-incompleto*) echo '{\"rc\":0,\"completo\":false}';; *stream-oculto*) echo '{\"rc\":0}';; *mutante-nombre*) echo '{\"rc\":1}';; *chip-truncado-aria*) echo '{\"gates\":{\"attach\":true},\"rc\":0,\"orden\":[\"G-AUTH\",\"G-HUMAN\",\"G-ATTACH\",\"G-SUBMIT\"]}';; *) echo '{\"rc\":0}';; esac",
+    "scripts/ng/campana.sh": "exit 0"}}
+ }
+}

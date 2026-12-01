@@ -1,4 +1,4 @@
-// srf-fbread emits lossless XWD bytes only. It never creates a capture file.
+// srf-fbread captures lossless XWD frames without creating capture files.
 package main
 
 import (
@@ -48,16 +48,17 @@ type imageServer interface {
 	Close()
 }
 type dependencies struct {
-	read  func() ([]byte, error)
-	open  func() (imageServer, error)
-	stdin io.Reader     // stream mode: host control records
-	mono  func() uint64 // stream mode: capsule monotonic clock in ns
+	read      func() ([]byte, error)
+	open      func() (imageServer, error)
+	stdin     io.Reader           // stream mode: host control records
+	mono      func() uint64       // capsule monotonic clock in ns
+	lockScope func() (int, error) // serve mode: capsule framebuffer mount
 }
 
 func main() {
 	// xgb's authority diagnostics must not leak into the frame or diagnostic stream.
 	xgb.Logger.SetOutput(io.Discard)
-	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr, dependencies{read: readFramebuffer, open: openServer, stdin: os.Stdin, mono: monoNow}))
+	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr, dependencies{read: readFramebuffer, open: openServer, stdin: os.Stdin, mono: monoNow, lockScope: lockFramebufferScope}))
 }
 
 func run(args []string, stdout, stderr io.Writer, d dependencies) (rc int) {
@@ -67,6 +68,9 @@ func run(args []string, stdout, stderr io.Writer, d dependencies) (rc int) {
 			_, _ = io.WriteString(stderr, "E_XWD_FORMAT: capture panic\n")
 		}
 	}()
+	if len(args) > 0 && args[0] == "serve" {
+		return runServe(args[1:], stderr, d)
+	}
 	req, err := parseArgs(args)
 	if err != nil {
 		_, _ = io.WriteString(stderr, err.Error()+"\n")
@@ -124,17 +128,30 @@ func capturePairXID(srv imageServer, read func() ([]byte, error), limit time.Dur
 		return nil, err
 	}
 	var framed bytes.Buffer
-	for _, frame := range [][]byte{a, b} {
-		var size [8]byte
-		binary.BigEndian.PutUint64(size[:], uint64(len(frame)))
-		framed.Write(size[:])
-		framed.Write(frame)
+	if err := writePair(&framed, a, b); err != nil {
+		return nil, err
 	}
 	return framed.Bytes(), nil
 }
 
+func writePair(out io.Writer, a, b []byte) error {
+	var sizes [16]byte
+	binary.BigEndian.PutUint64(sizes[:8], uint64(len(a)))
+	binary.BigEndian.PutUint64(sizes[8:], uint64(len(b)))
+	bufs := net.Buffers{sizes[:8], a, sizes[8:], b}
+	n, err := bufs.WriteTo(out)
+	if err == nil && n != 16+int64(len(a))+int64(len(b)) {
+		return io.ErrShortWrite
+	}
+	return err
+}
+
 // capturePairLegs returns both validated legs only after a checked UngrabServer.
-func capturePairLegs(srv imageServer, read func() ([]byte, error), limit time.Duration, xid uint32) (a, b []byte, err error) {
+func capturePairLegs(srv imageServer, read func() ([]byte, error), limit time.Duration, xid uint32) ([]byte, []byte, error) {
+	return capturePairWithImage(srv, read, limit, nil, func() ([]byte, error) { return srv.Image(xid) })
+}
+
+func capturePairWithImage(srv imageServer, read func() ([]byte, error), limit time.Duration, beforeRead func() error, image func() ([]byte, error)) (a, b []byte, err error) {
 	deadline := time.Now().Add(limit)
 	timer := time.AfterFunc(limit, srv.Close)
 	defer timer.Stop()
@@ -152,13 +169,21 @@ func capturePairLegs(srv imageServer, read func() ([]byte, error), limit time.Du
 			err = errors.New("E_TIMEOUT: server grab deadline")
 		}
 	}()
+	if beforeRead != nil {
+		if err = beforeRead(); err != nil {
+			return nil, nil, err
+		}
+		if !time.Now().Before(deadline) {
+			return nil, nil, errors.New("E_TIMEOUT: server grab deadline")
+		}
+	}
 	if a, err = read(); err != nil {
 		return nil, nil, err
 	}
 	if !time.Now().Before(deadline) {
 		return nil, nil, errors.New("E_TIMEOUT: server grab deadline")
 	}
-	if b, err = srv.Image(xid); err != nil {
+	if b, err = image(); err != nil {
 		return nil, nil, err
 	}
 	for _, frame := range [][]byte{a, b} {
@@ -287,29 +312,51 @@ func (s *xServer) Close() { s.once.Do(func() { _ = s.socket.Close(); s.conn.Clos
 // Renew re-arms the socket deadline. openServer arms an absolute 2 s deadline,
 // right for one-shot captures; the resident stream renews it before each pair.
 func (s *xServer) Renew(d time.Duration) error { return s.socket.SetDeadline(time.Now().Add(d)) }
-func (s *xServer) Grab() error                 { return xproto.GrabServerChecked(s.conn).Check() }
-func (s *xServer) Ungrab() error               { return xproto.UngrabServerChecked(s.conn).Check() }
+
+// Clear the active capture deadline while xgb waits for its next request.
+func (s *xServer) idle() error { return s.socket.SetDeadline(time.Time{}) }
+
+func (s *xServer) Grab() error   { return xproto.GrabServerChecked(s.conn).Check() }
+func (s *xServer) Ungrab() error { return xproto.UngrabServerChecked(s.conn).Check() }
+
+type imageGeometry struct {
+	xid, width, height uint32
+	x, y               int32
+}
+
 func (s *xServer) Image(xid uint32) ([]byte, error) {
+	g, err := s.geometry(xid)
+	if err != nil {
+		return nil, err
+	}
+	return s.imageAt(g)
+}
+
+func (s *xServer) geometry(xid uint32) (imageGeometry, error) {
 	if xid == 0 {
 		xid = uint32(s.root.Root)
 	}
 	win := xproto.Window(xid)
 	g, err := xproto.GetGeometry(s.conn, xproto.Drawable(win)).Reply()
 	if err != nil {
-		return nil, err
+		return imageGeometry{}, err
 	}
 	if g.Root != s.root.Root || g.Depth != 24 {
-		return nil, errors.New("E_XWD_FORMAT")
+		return imageGeometry{}, errors.New("E_XWD_FORMAT")
 	}
 	tr, err := xproto.TranslateCoordinates(s.conn, win, s.root.Root, 0, 0).Reply()
 	if err != nil {
-		return nil, err
+		return imageGeometry{}, err
 	}
 	x, y := int32(tr.DstX), int32(tr.DstY)
 	if !tr.SameScreen || x < 0 || y < 0 || uint32(x)+uint32(g.Width) > uint32(s.root.WidthInPixels) || uint32(y)+uint32(g.Height) > uint32(s.root.HeightInPixels) {
-		return nil, errors.New("E_XWD_GEOMETRY")
+		return imageGeometry{}, errors.New("E_XWD_GEOMETRY")
 	}
-	image, err := xproto.GetImage(s.conn, xproto.ImageFormatZPixmap, xproto.Drawable(win), 0, 0, g.Width, g.Height, 0xffffffff).Reply()
+	return imageGeometry{xid: xid, width: uint32(g.Width), height: uint32(g.Height), x: x, y: y}, nil
+}
+
+func (s *xServer) imageAt(g imageGeometry) ([]byte, error) {
+	image, err := xproto.GetImage(s.conn, xproto.ImageFormatZPixmap, xproto.Drawable(g.xid), 0, 0, uint16(g.width), uint16(g.height), 0xffffffff).Reply()
 	if err != nil {
 		return nil, err
 	}
@@ -321,7 +368,7 @@ func (s *xServer) Image(xid uint32) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	s.pointer = []byte(fmt.Sprintf("{\"x\":%d,\"y\":%d,\"xid\":%d}\n", pointer.RootX, pointer.RootY, xid))
+	s.pointer = []byte(fmt.Sprintf("{\"x\":%d,\"y\":%d,\"xid\":%d}\n", pointer.RootX, pointer.RootY, g.xid))
 	var visual *xproto.VisualInfo
 	for _, depth := range s.root.AllowedDepths {
 		for _, v := range depth.Visuals {
@@ -343,7 +390,7 @@ func (s *xServer) Image(xid uint32) ([]byte, error) {
 	if !formatOK {
 		return nil, errors.New("E_XWD_FORMAT")
 	}
-	return buildXWD(imageData{XID: xid, W: uint32(g.Width), H: uint32(g.Height), RootW: uint32(s.root.WidthInPixels), RootH: uint32(s.root.HeightInPixels), X: x, Y: y, ByteOrder: uint32(s.setup.ImageByteOrder), VisualClass: uint32(visual.Class), RedMask: visual.RedMask, GreenMask: visual.GreenMask, BlueMask: visual.BlueMask, Pixels: image.Data})
+	return buildXWD(imageData{XID: g.xid, W: g.width, H: g.height, RootW: uint32(s.root.WidthInPixels), RootH: uint32(s.root.HeightInPixels), X: g.x, Y: g.y, ByteOrder: uint32(s.setup.ImageByteOrder), VisualClass: uint32(visual.Class), RedMask: visual.RedMask, GreenMask: visual.GreenMask, BlueMask: visual.BlueMask, Pixels: image.Data})
 }
 
 func (s *xServer) PointerMetadata() []byte { return bytes.Clone(s.pointer) }

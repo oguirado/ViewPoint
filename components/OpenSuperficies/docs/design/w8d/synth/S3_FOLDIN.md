@@ -26,14 +26,14 @@
 - **C2:** What exact target identity, fencing scope and crash-recovery transition permit reassignment of an inner VM without revoking its siblings, and when may its reservation be released?
 - **C3:** What native mailbox/room wire fields carry the unchanged W8 payload without preview truncation; how are sender identity and native evidence score authenticated; which fake-clock tests prove the first excess send is throttled within the pulse [TARGET]?
 
-These are interface questions for the parallel S3 tasks, not a serial dependency between those tasks. Source: `/home/user/Música/TeamWork_Antigravity2/campaigns/visual-qa-0/v12p/mesh_w8d/out/router.json:287-306` (`chatgpt_tasks`, C1-C3); security override: `/home/user/Música/TeamWork_Antigravity2/campaigns/os-cu-0/w8/W8_AMENDMENTS.md:22-27`.
+These are interface questions for the parallel S3 tasks, not a serial dependency between those tasks. Source: `/home/OPERATOR/Música/TeamWork_Antigravity2/campaigns/visual-qa-0/v12p/mesh_w8d/out/router.json:287-306` (`chatgpt_tasks`, C1-C3); security override: `/home/OPERATOR/Música/TeamWork_Antigravity2/campaigns/os-cu-0/w8/W8_AMENDMENTS.md:22-27`.
 
 [room B]
 - **C1:** Which base/cache/guest-rootfs pins and extraction manifest fields must enter repro identity, and which complete evidence fields can cross the A4 boundary without exporting raw logs or frames?
 - **C2:** What receipt/fencing transition records an interrupted duplicate assignment, accounts for its resources and costs, and preserves its failure outcome when a replacement succeeds?
 - **C3:** What golden canonicalization vectors, normalizer fixtures, exact consumer version/entry point and `os-capsule` writer authorization prove receipt parity? How does the real consumer distinguish a ready signal, valid receipt, rejected receipt and indeterminate publish?
 
-The S3 tasks run in parallel; these answers settle shared interfaces before implementation. Source: `/home/user/Música/TeamWork_Antigravity2/campaigns/visual-qa-0/v12p/mesh_w8d/out/router.json:287-306` (`chatgpt_tasks`, C1-C3).
+The S3 tasks run in parallel; these answers settle shared interfaces before implementation. Source: `/home/OPERATOR/Música/TeamWork_Antigravity2/campaigns/visual-qa-0/v12p/mesh_w8d/out/router.json:287-306` (`chatgpt_tasks`, C1-C3).
 
 [room C]
 - **C1:** Which A4-compliant text-extract and read-only cache-manifest fields bind each unit to the single base image and verified tmpfs commit? Remove its obsolete per-commit image deliverable; Can it prove no prompt-memory path becomes a bind mount?

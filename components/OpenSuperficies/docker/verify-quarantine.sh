@@ -111,7 +111,7 @@ fi
 echo "== G. Sin montajes sensibles del host =="
 MOUNTS=$(docker inspect -f '{{range .Mounts}}{{.Source}} {{end}}' "$C")
 LEAKS=0
-for s in /proc /sys /dev /run/user /tmp/.X11-unix /home/user/.Xauthority; do
+for s in /proc /sys /dev /run/user /tmp/.X11-unix /home/OPERATOR/.Xauthority; do
   for m in $MOUNTS; do
     if [ "$m" = "$s" ] || [[ "$m" == "$s"/* ]]; then
       bad "fuga: host $s montado en el contenedor"

@@ -13,7 +13,7 @@ D="hyperbooks/_tools/os/hb_os_driver.py"
 mkdir -p "$OUT"
 # frozen tuned params (vision-engine 8120aab, read-only git show) staged when absent; the sha is printed for the receipt
 if [ ! -f "$HBV2_ROOT/params.json" ]; then
-  VE="/home/user/Documentos/vision-engine"
+  VE="/home/OPERATOR/Documentos/vision-engine"
   case "${VE_REPO:-}" in /*) [ -d "$VE_REPO" ] && VE="$VE_REPO" ;; esac  # W3b CI-in-VM
   git -C "$VE" show "${OS_PARAMS_REF:-8120aab:params.json}" > "$OUT/params.json" 2>/dev/null || { echo "params.json unavailable" >&2; exit 5; }
   cp "$OUT/params.json" "$HBV2_ROOT/params.json" || exit 5

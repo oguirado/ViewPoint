@@ -16,7 +16,7 @@ from bench.oracle import labels_oracle as LO
 HERE = os.path.dirname(os.path.abspath(__file__))
 L5 = os.path.join(HERE, "fixtures", "l5")
 L5B = os.path.join(HERE, "fixtures", "l5b")
-WL4_SAMPLES = "/home/user/Música/TeamWork_Antigravity2/campaigns/os-cu-0/w6/evidence/X4L5/wl4_inputs/samples.json"
+WL4_SAMPLES = "/home/OPERATOR/Música/TeamWork_Antigravity2/campaigns/os-cu-0/w6/evidence/X4L5/wl4_inputs/samples.json"
 CLI = [sys.executable, "-B", os.path.join(os.path.dirname(HERE), "label_codec.py")]
 
 

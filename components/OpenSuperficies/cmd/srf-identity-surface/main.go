@@ -93,13 +93,13 @@ func mono() uint64 {
 
 // CapabilitiesHeader and Capabilities are the two lines of `capabilities` (contract v1). Tokens
 // come from a closed set pinned by clients; add a token only with the feature it names.
-const (
-	CapabilitiesHeader = "srf-identity-surface capabilities v1"
-	Capabilities       = "--paste --type-stdin --scroll --drag downloads net_modes=legacy,open,proxied"
-)
+const CapabilitiesHeader = "srf-identity-surface capabilities v1"
+
+// Capabilities lists net_modes from surface.AdvertisedNetModes so open is offered only when usable.
+var Capabilities = "--paste --type-stdin --scroll --drag downloads net_modes=" + surface.AdvertisedNetModes() + " release-all"
 
 func main() {
-	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr, surface.Tool{R: execRunner{}, FrameRoot: os.Getenv("SRF_IDENTITY_FRAME_ROOT"), S: execStreamer{}, Clock: mono, Launcher: surface.DockerLauncher{R: execRunner{}}}))
+	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr, surface.Tool{R: execRunner{}, S: execStreamer{}, Clock: mono, Launcher: surface.DockerLauncher{R: execRunner{}}}))
 }
 func run(args []string, out, errOut io.Writer, t surface.Tool) int {
 	_ = errOut // Errors are JSON, with no raw runner stderr or typed input.
@@ -119,7 +119,7 @@ func run(args []string, out, errOut io.Writer, t surface.Tool) int {
 	}
 	refuse := func(code int, s string) int { return emit(nil, &surface.Error{Code: code, Detail: s}) }
 	if len(args) == 0 {
-		return refuse(2, "expected start, frame, ax, input, stop, view, login or net")
+		return refuse(2, "expected start, frame, ax, input, release-all, xtest-probe, stop, view, login or net")
 	}
 	verb := args[0]
 	if verb == "capabilities" {
@@ -135,7 +135,7 @@ func run(args []string, out, errOut io.Writer, t surface.Tool) int {
 		return 0
 	}
 	switch verb {
-	case "start", "frame", "ax", "input", "stop", "view", "login", "net", "view-stop", "paste-text", "downloads":
+	case "start", "frame", "ax", "input", "release-all", "xtest-probe", "stop", "view", "login", "net", "view-stop", "paste-text", "downloads":
 	default:
 		return refuse(2, "unknown verb")
 	}
@@ -156,6 +156,7 @@ func run(args []string, out, errOut io.Writer, t surface.Tool) int {
 	capsule := fs.String("capsule", "", "optional new capsule name")
 	container := fs.String("container", "", "existing capsule")
 	window := fs.String("window", "", "window id from start")
+	textOf := fs.String("text-of", "", "exact editable text by AX row id")
 	textContainer := fs.String("text-container", "", "visible text container id")
 	key := fs.String("key", "", "X keysym")
 	text := fs.String("type", "", "text (never logged)")
@@ -202,13 +203,14 @@ func run(args []string, out, errOut io.Writer, t surface.Tool) int {
 			allowed[k] = true
 		}
 	case "ax":
+		allowed["text-of"] = true
 		allowed["text-container"] = true
 		allowed["container"] = true
 		allowed["window"] = true
 	case "frame":
 		allowed["container"] = true
 		allowed["window"] = true
-	case "stop", "view-stop":
+	case "stop", "view-stop", "release-all", "xtest-probe":
 		allowed["container"] = true
 	case "downloads":
 		allowed["container"] = true
@@ -241,6 +243,9 @@ func run(args []string, out, errOut io.Writer, t surface.Tool) int {
 	}
 	if (verb == "frame" || verb == "ax" || verb == "input") && *window == "" {
 		return refuse(2, "window required")
+	}
+	if verb == "ax" && seen["text-of"] && (*textOf == "" || seen["text-container"]) {
+		return refuse(2, "choose one nonempty AX text selector")
 	}
 	var req inject.Request
 	if verb == "input" {
@@ -403,7 +408,11 @@ func run(args []string, out, errOut io.Writer, t surface.Tool) int {
 	case "start":
 		value, e = t.Start(ctx, startSpec)
 	case "ax":
-		value, e = t.AX(ctx, *container, *window, *textContainer)
+		if seen["text-of"] {
+			value, e = t.AXTextOf(ctx, *container, *window, *textOf)
+		} else {
+			value, e = t.AX(ctx, *container, *window, *textContainer)
+		}
 	case "frame":
 		value, e = t.Frame(ctx, *container, *window)
 	case "input":
@@ -412,6 +421,11 @@ func run(args []string, out, errOut io.Writer, t surface.Tool) int {
 		} else {
 			value, e = t.Input(ctx, *container, *window, req)
 		}
+	case "release-all":
+		// Key-ups and button-ups only, for what is held now; never a press, never a lock key.
+		value, e = t.ReleaseAll(ctx, *container)
+	case "xtest-probe":
+		value, e = t.XTestProbe(ctx, *container)
 	case "view-stop":
 		value, e = t.ViewStop(ctx, *container)
 	case "downloads":

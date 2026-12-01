@@ -40,7 +40,7 @@ OpenSuperficies/
 └── scripts/     # Orquestador de superficie (docker-xpra-surface.sh) (congelado); scripts/cu/ = gates de Computer Use
 ```
 
-También versionados: `src/`, `cmd/`, `cockpit/`, `vision/`, `capsule/`, `bench/`, `eval/`, `hyperbooks/`, `contracts/`. Computer Use (cubook): `docs/CU_W4.md`, `docs/CU_KNOWN_LIMITATIONS.md`, `docs/HB_OS.md`; pruebas: `QUICKSTART.md`. Licencia: AGPL-3.0-only (`LICENSE`); avisos de terceros en `THIRD_PARTY_NOTICES.md`. CI en `.github/workflows/`.
+También versionados: `src/`, `cmd/`, `cockpit/`, `vision/`, `capsule/`, `bench/`, `eval/`, `hyperbooks/`, `contracts/`, `_sobrante/` (archivo, no editar). Computer Use (cubook): `docs/CU_W4.md`, `docs/CU_KNOWN_LIMITATIONS.md`, `docs/HB_OS.md`; pruebas: `QUICKSTART.md`. Sin `LICENSE` ni CI de GitHub en el repositorio.
 
 ---
 

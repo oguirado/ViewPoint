@@ -32,7 +32,7 @@ func run(args []string, out, errOut io.Writer) int {
 	id := fs.String("id", "", "profile id")
 	label := fs.String("label", "", "account label")
 	domains := fs.String("domains", "", "comma-separated registrable domains")
-	browser := fs.String("browser", "chromium", "chromium or firefox")
+	browser := fs.String("browser", "chromium", "chromium, firefox or program")
 	if fs.Parse(args[1:]) != nil || fs.NArg() != 0 || *root == "" || *id == "" {
 		return 2
 	}
@@ -42,10 +42,14 @@ func run(args []string, out, errOut io.Writer) int {
 		return 4
 	}
 	if args[0] == "create" {
-		if *label == "" || *domains == "" {
+		if *label == "" || (*domains == "" && *browser != "program") {
 			return 2
 		}
-		if e = st.Create(store.Identity{ProfileID: *id, Browser: *browser, AccountLabel: *label, AllowedDomains: strings.Split(*domains, ",")}); e != nil {
+		allowed := []string{}
+		if *domains != "" {
+			allowed = strings.Split(*domains, ",")
+		}
+		if e = st.Create(store.Identity{ProfileID: *id, Browser: *browser, AccountLabel: *label, AllowedDomains: allowed}); e != nil {
 			fmt.Fprintln(errOut, "create:", e)
 			return 4
 		}

@@ -21,10 +21,8 @@ import (
 	"opensuperficies.local/srf/src/kernelbook/lanzador"
 )
 
-// DefaultSbdPath is the absolute path of the OpenSwitchboard daemon v1.0.0 binary. It must
-// match the KernelBook launcher allowlist (src/kernelbook/lanzador), which rejects bare "sbd".
-// Install OpenSwitchboard there (placeholder home layout) or adjust both constants together.
-const DefaultSbdPath = "/home/user/Documentos/OpenSwitchboard/bin/sbd"
+// DefaultSbdPath is the canonical host binary path for OpenSwitchboard daemon v1.0.0.
+const DefaultSbdPath = "/home/OPERATOR/Documentos/OpenSwitchboard/bin/sbd"
 
 // ActiveSbdPointerFile points to the active hermetic sbd daemon configuration.
 const ActiveSbdPointerFile = "/tmp/srf-sbd-u17.active"

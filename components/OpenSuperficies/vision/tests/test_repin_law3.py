@@ -5,7 +5,7 @@ import unittest
 
 from vision.tests.helpers import FAKE_FILES, REPO, SCRATCH, make_wheel, run_py, sha256_file
 
-VE = "/home/user/Documentos/vision-engine"
+VE = "/home/OPERATOR/Documentos/vision-engine"
 LAW3_TAG = "ve-sealed-1-law3"
 LAW3_COMMIT = "666d0198b732f089de8bfda626fb187fdca431cc"
 LAW3_TAG_OBJECT = "eb88aef2644f9ee7ae27c78e7fb4363eee0aaa0c"
