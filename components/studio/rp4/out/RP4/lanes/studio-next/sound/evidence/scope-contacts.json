@@ -1,0 +1,65 @@
+{
+  "local_time": "14:32",
+  "mem_available_bytes": 54717624320,
+  "live_8g_scopes": [
+    {
+      "scope": "metaviewer-arm64-8af940e3c4893d662f97874c.scope",
+      "current_bytes": 591466496,
+      "held_bytes": 7998468096
+    },
+    {
+      "scope": "run-r09c671f1597544c9bc472d374d79c2dd.scope",
+      "current_bytes": 3493888,
+      "held_bytes": 0
+    },
+    {
+      "scope": "run-r8a43093a99004b6bbb89ba8525542f7e.scope",
+      "current_bytes": 3854336,
+      "held_bytes": 0
+    },
+    {
+      "scope": "run-r92e8fe5de27f445bb8d0894ce00006cc.scope",
+      "current_bytes": 120291328,
+      "held_bytes": 0
+    },
+    {
+      "scope": "run-rb36fdd6853b94ab7a706962a7bc5aa53.scope",
+      "current_bytes": 37253120,
+      "held_bytes": 0
+    }
+  ],
+  "outstanding_reservations_bytes": 7998468096,
+  "new_scope_cap_bytes": 8589934592,
+  "projected_headroom_bytes": 38129221632,
+  "projected_headroom_gib": 35.511,
+  "command": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "--quiet",
+    "-p",
+    "MemoryHigh=6G",
+    "-p",
+    "MemoryMax=8G",
+    "-p",
+    "MemorySwapMax=0",
+    "nice",
+    "-n",
+    "15",
+    "taskset",
+    "-c",
+    "0-15",
+    "blender",
+    "--background",
+    "--factory-startup",
+    "--disable-autoexec",
+    "--threads",
+    "4",
+    "../face/take.blend",
+    "--python-exit-code",
+    "2",
+    "--python",
+    "measure_contacts.py"
+  ],
+  "rc": 0
+}

@@ -1,0 +1,55 @@
+{
+  "schema": "rp4.sn-view-u8.factory/v1",
+  "unit": "SN-VIEW-U8",
+  "status": "INCOMPLETE",
+  "command": [
+    "./run.sh"
+  ],
+  "ending_phase": "calibration",
+  "phase_rc": 2,
+  "rc": 2,
+  "incumbent": "SN-VIEW-U7",
+  "pending_incumbent_comparison": "X/Y 10",
+  "operator_preference": "AUSENTE",
+  "incumbent_scene_sha256": "c15ab0a3d4335610392bd0c676132f8e8da2be0c58e07d76fc37e89f1e5cd64f",
+  "incumbent_take_sha256": "64f50fdc6befa3402e84373df7e3fca7169634f5a69e177f5b163b2bc41332c4",
+  "incumbent_receipt_sha256": "e954cdc2f74802d1ac90a317349e63cfb47dab634eb9d546b37d14ca8cdfe0c3",
+  "input_pins_sha256": "1da58f3107d3ff07051138f3c89a31db16d89ebd52268c8625cf6fc1e7a40ade",
+  "candidate_artifacts": {
+    "take.blend": "e9119da0f803a2fcbc30f4cf5800e12fc457391655e1146135ef4712657dfe87"
+  },
+  "stages": {
+    "evidence/probe-seal.json": "6a307e55b2791b9acbf604ef01f05552032430f691c41ed2cd872b7b776b7991",
+    "evidence/build-seal.json": "4d55e10808d00a19ba4f100dea7b5bad02268003359826d44f30a968bf65ba1f",
+    "evidence/controls-seal.json": "26e7734bf04feeca1910eff25e85df25f1c9f51da075f5186fbc7a3a30ffa205"
+  },
+  "gates": {
+    "positive": {
+      "command": [
+        "./check.sh",
+        "positive"
+      ],
+      "rc": 2,
+      "path": "evidence/check-positive.json",
+      "sha256": "0b3a0520ef92d71f7b3781ef2569e65d3c2ea172e2fe710aee9bf369acbc3fd2"
+    },
+    "negative": {
+      "command": [
+        "./check.sh",
+        "negative"
+      ],
+      "rc": 2,
+      "path": "evidence/check-negative.json",
+      "sha256": "4833442b660e16296ca262a31a014a9dc4edc81f4f12d6e32c5a3a580e46c83a"
+    },
+    "invalid": {
+      "command": [
+        "./check.sh",
+        "invalid"
+      ],
+      "rc": 2,
+      "path": "evidence/check-invalid.json",
+      "sha256": "289c54c12bc587bc4ef6cb54c765f5bc4454dd70751315845a0024a78b5a9be2"
+    }
+  }
+}

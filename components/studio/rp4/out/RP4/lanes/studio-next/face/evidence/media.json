@@ -1,0 +1,171 @@
+{
+  "movies": {
+    "source": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "fps": "24/1",
+      "decoded_frames": 288,
+      "clock_exact": true,
+      "valid": true,
+      "command": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-show_streams",
+        "-show_frames",
+        "-show_entries",
+        "stream=width,height,avg_frame_rate,r_frame_rate,nb_frames,time_base:frame=best_effort_timestamp",
+        "-of",
+        "json",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/cine2/take.mp4"
+      ],
+      "rc": 0
+    },
+    "take": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "fps": "24/1",
+      "decoded_frames": 288,
+      "clock_exact": true,
+      "valid": true,
+      "command": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-show_streams",
+        "-show_frames",
+        "-show_entries",
+        "stream=width,height,avg_frame_rate,r_frame_rate,nb_frames,time_base:frame=best_effort_timestamp",
+        "-of",
+        "json",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/face/take.mp4"
+      ],
+      "rc": 0
+    },
+    "review": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "fps": "24/1",
+      "decoded_frames": 576,
+      "clock_exact": true,
+      "valid": true,
+      "command": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-show_streams",
+        "-show_frames",
+        "-show_entries",
+        "stream=width,height,avg_frame_rate,r_frame_rate,nb_frames,time_base:frame=best_effort_timestamp",
+        "-of",
+        "json",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/face/REVIEW_blind.mp4"
+      ],
+      "rc": 0
+    }
+  },
+  "precut_luma": {
+    "frames": 239,
+    "cut_witnesses": {
+      "55": {
+        "decoded_cut_luma_step": 39.98450617283951,
+        "largest_neighbor_luma_step": 1.6489197530864197
+      },
+      "203": {
+        "decoded_cut_luma_step": 41.88509259259259,
+        "largest_neighbor_luma_step": 5.587932098765432
+      },
+      "222": {
+        "decoded_cut_luma_step": 45.24444444444445,
+        "largest_neighbor_luma_step": 8.785246913580247
+      },
+      "240": {
+        "decoded_cut_luma_step": 48.10570987654321,
+        "largest_neighbor_luma_step": 2.2785493827160495
+      }
+    },
+    "mean_luma_codes": 0.16009611097004797,
+    "fraction_over_6_luma_codes": 1.8081841141369056e-05,
+    "worst_frame_mean_luma_codes": 0.2791936728395062,
+    "worst_frame": 239,
+    "contact_ignition_max_mean_luma_codes": 0.2791936728395062,
+    "max_excluded_pixels": 301344,
+    "max_excluded_fraction": 0.14532407407407408,
+    "evaluated_pixels": 466213586,
+    "commands": [
+      {
+        "command": [
+          "ffmpeg",
+          "-hide_banner",
+          "-nostdin",
+          "-v",
+          "error",
+          "-xerror",
+          "-threads",
+          "2",
+          "-i",
+          "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/cine2/take.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-filter_threads",
+          "2",
+          "-vf",
+          "extractplanes=y",
+          "-pix_fmt",
+          "gray",
+          "-f",
+          "rawvideo",
+          "pipe:1"
+        ],
+        "rc": 0
+      },
+      {
+        "command": [
+          "ffmpeg",
+          "-hide_banner",
+          "-nostdin",
+          "-v",
+          "error",
+          "-xerror",
+          "-threads",
+          "2",
+          "-i",
+          "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/face/take.mp4",
+          "-map",
+          "0:v:0",
+          "-an",
+          "-filter_threads",
+          "2",
+          "-vf",
+          "extractplanes=y",
+          "-pix_fmt",
+          "gray",
+          "-f",
+          "rawvideo",
+          "pipe:1"
+        ],
+        "rc": 0
+      }
+    ]
+  },
+  "blind": {
+    "largest_binding_error": 0.13230298913043478,
+    "smallest_other_error": 54.826596467391305,
+    "smallest_label_bright_pixels": 200,
+    "binding_verified": true
+  },
+  "settings_match_cine2": true
+}

@@ -1,0 +1,191 @@
+{
+  "checkpoints": [
+    {
+      "at": "before:egl",
+      "local_time": "2026-11-27T19:56:22+01:00",
+      "mem_available_bytes": 62321053696
+    },
+    {
+      "at": "after:egl",
+      "local_time": "2026-11-27T19:56:23+01:00",
+      "mem_available_bytes": 62332780544
+    },
+    {
+      "at": "before:render_0_approach",
+      "local_time": "2026-11-27T19:56:23+01:00",
+      "mem_available_bytes": 62332780544
+    },
+    {
+      "at": "after:render_0_approach",
+      "local_time": "2026-11-27T19:59:45+01:00",
+      "mem_available_bytes": 62337761280
+    },
+    {
+      "at": "before:render_1_press-and-wake",
+      "local_time": "2026-11-27T19:59:45+01:00",
+      "mem_available_bytes": 62337761280
+    },
+    {
+      "at": "after:render_1_press-and-wake",
+      "local_time": "2026-11-27T20:18:26+01:00",
+      "mem_available_bytes": 63851208704
+    }
+  ],
+  "child_niceness": 15,
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/bwrap",
+        "--ro-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--unshare-net",
+        "--bind",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/episode-adapter",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/episode-adapter",
+        "--chdir",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/episode-adapter",
+        "--",
+        "/usr/bin/eglinfo",
+        "-B",
+        "-p",
+        "surfaceless"
+      ],
+      "log": "evidence/logs/render/egl.log",
+      "name": "egl",
+      "peak_memory_bytes": 8818688,
+      "rc": 0,
+      "seconds": 0.114
+    },
+    {
+      "argv": [
+        "/usr/bin/bwrap",
+        "--ro-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--unshare-net",
+        "--bind",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/episode-adapter",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/episode-adapter",
+        "--chdir",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/episode-adapter",
+        "--",
+        "/usr/bin/blender",
+        "-b",
+        "--factory-startup",
+        "--disable-autoexec",
+        "-noaudio",
+        "--python-exit-code",
+        "2",
+        "--python",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/episode-adapter/episode_shot.py",
+        "--",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/episode-adapter/out/shots/approach/settings.json"
+      ],
+      "log": "evidence/logs/render/render_0_approach.log",
+      "name": "render_0_approach",
+      "peak_memory_bytes": 1345531904,
+      "rc": 0,
+      "seconds": 202.622
+    },
+    {
+      "argv": [
+        "/usr/bin/bwrap",
+        "--ro-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--unshare-net",
+        "--bind",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/episode-adapter",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/episode-adapter",
+        "--chdir",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/episode-adapter",
+        "--",
+        "/usr/bin/blender",
+        "-b",
+        "--factory-startup",
+        "--disable-autoexec",
+        "-noaudio",
+        "--python-exit-code",
+        "2",
+        "--python",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/episode-adapter/episode_shot.py",
+        "--",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/episode-adapter/out/shots/press-and-wake/settings.json"
+      ],
+      "log": "evidence/logs/render/render_1_press-and-wake.log",
+      "name": "render_1_press-and-wake",
+      "peak_memory_bytes": 1372971008,
+      "rc": 0,
+      "seconds": 1121.043
+    }
+  ],
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "environment": {
+    "BLENDER_USER_CONFIG": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/episode-adapter/.runtime/render",
+    "CUDA_VISIBLE_DEVICES": "",
+    "EGL_PLATFORM": "surfaceless",
+    "GALLIUM_DRIVER": "llvmpipe",
+    "HOME": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/episode-adapter/.runtime/render",
+    "LANG": "C.UTF-8",
+    "LC_ALL": "C.UTF-8",
+    "LIBGL_ALWAYS_SOFTWARE": "1",
+    "LP_NUM_THREADS": "8",
+    "MESA_SHADER_CACHE_DISABLE": "true",
+    "MKL_NUM_THREADS": "1",
+    "NVIDIA_VISIBLE_DEVICES": "none",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONHASHSEED": "0",
+    "TMPDIR": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/episode-adapter/.runtime/render",
+    "TZ": "UTC",
+    "XDG_CACHE_HOME": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/episode-adapter/.runtime/render",
+    "XDG_CONFIG_HOME": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/episode-adapter/.runtime/render",
+    "XDG_RUNTIME_DIR": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/episode-adapter/.runtime/render",
+    "__EGL_VENDOR_LIBRARY_FILENAMES": "/usr/share/glvnd/egl_vendor.d/50_mesa.json"
+  },
+  "isolation": [
+    "/usr/bin/bwrap",
+    "--ro-bind",
+    "/",
+    "/",
+    "--dev",
+    "/dev",
+    "--unshare-net"
+  ],
+  "limits_bytes": {
+    "memory.high": 6442450944,
+    "memory.max": 8589934592,
+    "memory.swap.max": 0
+  },
+  "parent_niceness": 0,
+  "phase": "render",
+  "renderer": "llvmpipe (LLVM 20.1.2, 128 bits)",
+  "scope": "0::/user.slice/user-1000.slice/user@1000.service/app.slice/rp4-sn-c-episode-render.scope",
+  "status": "PASS",
+  "unit": "SN-C-EPISODE"
+}

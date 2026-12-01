@@ -1,0 +1,121 @@
+{
+  "archive": "viewpoint-studio-contracts.tar.gz",
+  "archive_bytes": 67743,
+  "archive_sha256": "167abc14ff553490a0c839f732423bea7fe4146a108b56208f76bec827d65ac3",
+  "commands": [
+    {
+      "command": [
+        "tar",
+        "--sort=name",
+        "--mtime=@0",
+        "--owner=0",
+        "--group=0",
+        "--numeric-owner",
+        "-cf",
+        "-",
+        "LICENSE",
+        "NOTICE",
+        "USAGE.md",
+        "bin",
+        "lib",
+        "examples",
+        "build_registry.py",
+        "install.sh",
+        "check.sh",
+        "conformance.py"
+      ],
+      "expected_rc": 0,
+      "rc": 0,
+      "stage": "archive_build"
+    },
+    {
+      "command": [
+        "gzip",
+        "-n"
+      ],
+      "expected_rc": 0,
+      "rc": 0,
+      "stage": "archive_build"
+    },
+    {
+      "command": [
+        "tar",
+        "--sort=name",
+        "--mtime=@0",
+        "--owner=0",
+        "--group=0",
+        "--numeric-owner",
+        "-cf",
+        "-",
+        "LICENSE",
+        "NOTICE",
+        "USAGE.md",
+        "bin",
+        "lib",
+        "examples",
+        "build_registry.py",
+        "install.sh",
+        "check.sh",
+        "conformance.py"
+      ],
+      "expected_rc": 0,
+      "rc": 0,
+      "stage": "archive_build"
+    },
+    {
+      "command": [
+        "gzip",
+        "-n"
+      ],
+      "expected_rc": 0,
+      "rc": 0,
+      "stage": "archive_build"
+    },
+    {
+      "command": [
+        "cmp",
+        "viewpoint-studio-contracts.tar.gz",
+        "<second independent build>"
+      ],
+      "expected_rc": 0,
+      "rc": 0
+    },
+    {
+      "command": [
+        "python3",
+        "archive inspection and safe extraction"
+      ],
+      "expected_rc": 0,
+      "files_inspected": 54,
+      "rc": 0
+    },
+    {
+      "command": [
+        "./check.sh",
+        "positive"
+      ],
+      "expected_rc": 0,
+      "rc": 0,
+      "source": "extracted archive"
+    },
+    {
+      "command": [
+        "./check.sh",
+        "negative"
+      ],
+      "expected_rc": 1,
+      "rc": 1,
+      "source": "extracted archive"
+    },
+    {
+      "command": [
+        "./check.sh",
+        "invalid"
+      ],
+      "expected_rc": 2,
+      "rc": 2,
+      "source": "extracted archive"
+    }
+  ],
+  "public_files": 54
+}

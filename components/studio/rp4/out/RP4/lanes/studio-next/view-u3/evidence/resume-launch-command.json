@@ -1,0 +1,25 @@
+{
+  "command": [
+    "systemd-run",
+    "--user",
+    "--unit=rp4-sn-view-u3-resume",
+    "--collect",
+    "--working-directory=/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u3",
+    "-p",
+    "Restart=no",
+    "-p",
+    "StandardOutput=append:/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u3/.runtime/delivery-resume.log",
+    "-p",
+    "StandardError=inherit",
+    "--setenv=LC_ALL=C.UTF-8",
+    "--setenv=LANG=C.UTF-8",
+    "--setenv=TZ=UTC",
+    "--setenv=PYTHONDONTWRITEBYTECODE=1",
+    "/usr/bin/nice",
+    "-n",
+    "15",
+    "/usr/bin/python3",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u3/.runtime/delivery-resume.py"
+  ],
+  "rc": 0
+}

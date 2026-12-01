@@ -1,0 +1,100 @@
+[
+ {
+  "argv": [
+   "compile source",
+   "oracle",
+   "gate.py",
+   "compare.py",
+   "prepare.py",
+   "seal.py",
+   "blender/blender_measure.py",
+   "blender/blender_inspect.py",
+   "blender/control_geometry.py",
+   "blender/scene_binding.py",
+   "blender/blender_extract.py",
+   "blender/rigkit.py",
+   "pose_oracle/sweep.py",
+   "pose_oracle/cameras.py",
+   "pose_oracle/__init__.py",
+   "pose_oracle/common.py",
+   "pose_oracle/glb.py",
+   "pose_oracle/synth.py",
+   "pose_oracle/historical.py",
+   "panel/launch.py",
+   "panel/prepare.py"
+  ],
+  "rc": 0
+ },
+ {
+  "argv": [
+   "compare.validate_selection",
+   "drop",
+   "hist-run-mck55gvf-185"
+  ],
+  "rc": 2,
+  "reason": "registered_pose_missing:hist-run-mck55gvf-185"
+ },
+ {
+  "argv": [
+   "historical.corroborate",
+   "head",
+   "left_ankle",
+   "press_obscured"
+  ],
+  "rc": 0
+ },
+ {
+  "argv": [
+   "oracle.load_pose_items",
+   "fixtures/sweep-full/sweep.json"
+  ],
+  "digest": "4b5f68302b08d57a9af3d2284682d1bf21269b6780d54f1919cdd3f507bddd3c",
+  "pose_count": 205,
+  "rc": 0
+ },
+ {
+  "argv": [
+   "oracle.comparison_status",
+   "unmeasured closure",
+   "pass budget",
+   "failed budget"
+  ],
+  "rc": 0
+ },
+ {
+  "argv": [
+   "background_neighbours",
+   "spherical_surface",
+   "positive and negative arrays"
+  ],
+  "rc": 0
+ },
+ {
+  "argv": [
+   "bash",
+   "panel/RUN_AT_DEPTH0.sh",
+   "--check-only"
+  ],
+  "rc": 0,
+  "stderr": "",
+  "stdout": "{\"status\": \"READY_FOR_BLIND_OBSERVATION\", \"packs\": [\"7b068dd436a9ac87\", \"557503b051721ac7\"]}\n"
+ },
+ {
+  "argv": [
+   "bash",
+   "panel/RUN_AT_DEPTH0.sh"
+  ],
+  "rc": 2,
+  "stderr": "",
+  "stdout": "{\"reason\": \"recursion_obrero_vetada\", \"retry_when\": \"when invoked from the orchestrator's depth-zero shell\", \"next_command\": [\"bash\", \"/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/panel/RUN_AT_DEPTH0.sh\"]}\n"
+ },
+ {
+  "argv": [
+   "./check.sh",
+   "invalid"
+  ],
+  "rc": 2,
+  "stderr": "",
+  "stdout": "{\"reason\": \"usage: ./check.sh positive|negative\", \"retry_when\": \"correct the reported precondition and rerun\", \"next_command\": [\"./check.sh\", \"positive\"]}\n"
+ }
+]

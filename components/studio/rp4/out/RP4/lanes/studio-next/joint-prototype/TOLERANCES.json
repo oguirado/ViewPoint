@@ -1,0 +1,48 @@
+{
+  "schema": "sn-b-joint.registration.v1",
+  "unit": "SN-B-JOINT",
+  "registered_before_candidate_generation": true,
+  "registration_note": "Previous motion and bearing tolerances carry forward. The Wave B triangle cap comes from STRATEGY_1127C. The fork-tip distance band is an author-selected end-point check defined after exploratory LODs and before the delivered fit.",
+  "baseline": "run-mck55gvf",
+  "units": "Blender meters, converted to mm/mm2",
+  "limits_target": {
+    "asset_triangles_max": 32000,
+    "fork_tip_max_error_mm": 5.0,
+    "seat_clearance_min_mm": 0.10,
+    "seat_clearance_max_mm": 1.0,
+    "pivot_offset_max_mm": 0.05,
+    "rigid_scale_error_max": 0.00001,
+    "open_or_nonmanifold_edges_max": 0,
+    "sole_plane_band_mm": 1.0,
+    "sole_floor_penetration_max_mm": 1.0,
+    "sole_contact_fraction_min": 0.35,
+    "sole_contact_area_min_mm2": 1000,
+    "minimum_hard_part_clearance_mm": 0.10,
+    "relative_motion_substeps_per_frame": 4,
+    "max_independent_limit_step_deg": 5
+  },
+  "intended_contacts": [
+    "Concentric ball and open spherical socket at both shoulders, elbows, wrists, hips, knees and ankles. The cup mates with the ball across its inner spherical surface with running clearance. The attachment neck is admitted only through its opening.",
+    "Keyed, overlapping attachments between each bearing or socket housing and the rigid segment carrying it, with no articulation across such an attachment.",
+    "Flat heel and forefoot tread patches against the frozen SET floor at contact. A lifted sole, tipped sole or penetrating sole fails the plant check.",
+    "Retain the incumbent hand and PLAY cap choreography. Hand-cap contact is an observation for this fit. The incumbent frame clock and cap animation are immutable."
+  ],
+  "sweep_target": {
+    "set_frames_inclusive": [1, 288],
+    "archived_failure_set_frames": [49, 97, 145, 153, 163, 165, 169, 171, 181, 185],
+    "mandatory_diagnostic_frames": [1, 145, 181],
+    "azimuth_degrees": [0, 60, 120, 180, 240, 300],
+    "elevation_degrees": [12, 24, 12, 24, 12, 24],
+    "extreme_selection": "Include neutral, the documented ankle and press failures, and the maximum observed excursion of each joint. Apply identical frame and camera choices to both routes. Sample intermediate animation poses at the registered substep. Exercise stop limits and asymmetries separately from the matched replay."
+  },
+  "negative_controls": {
+    "eccentric_pivot_mm": 3,
+    "severed_wrist_mm": 12,
+    "tipped_boot_deg": 20
+  },
+  "gates": {
+    "actual_scene": "Reopen candidate and verify tracked pivots, closed shells, bearing fit, exterior, sole support, and exact matched scene motion/camera/light binding. Reject an opened wrist, eccentric pivot or tilted sole.",
+    "render": "Render pass uses CPU llvmpipe and archived SET. Audit six directions with matched poses and visible millimeter calibration. Missing or unreadable comparisons fail the render proof.",
+    "independent_visual": "Astra / shared vision pool verdict required separately from producer measurements."
+  }
+}

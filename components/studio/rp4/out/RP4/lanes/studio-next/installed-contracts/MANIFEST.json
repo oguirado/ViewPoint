@@ -1,0 +1,728 @@
+{
+  "archive_sha256": "167abc14ff553490a0c839f732423bea7fe4146a108b56208f76bec827d65ac3",
+  "commands": [
+    {
+      "command": [
+        "python3",
+        "-I",
+        "-B",
+        "build_registry.py"
+      ],
+      "expected_rc": 0,
+      "rc": 0
+    },
+    {
+      "command": [
+        "sh",
+        "-n",
+        "check.sh",
+        "install.sh",
+        "bin/viewpoint-studio"
+      ],
+      "expected_rc": 0,
+      "rc": 0
+    },
+    {
+      "command": [
+        "python3",
+        "-I",
+        "-B",
+        "-"
+      ],
+      "expected_rc": 0,
+      "matching_slots": 15,
+      "rc": 0,
+      "test": "compare FACTORY-PACK asset_factory.contracts.SLOTS with installed upstream-source slots"
+    },
+    {
+      "command": [
+        "cmp",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/FACTORY-PACK/candidate/asset-factory/viewpoint/capabilities.json",
+        "/home/OPERATOR/Documentos/construct-rescate/build/phaseF/work/product/components/asset-factory/viewpoint/capabilities.json"
+      ],
+      "expected_rc": 0,
+      "rc": 0
+    },
+    {
+      "command": [
+        "cmp",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/FACTORY-PACK/candidate/asset-factory/viewpoint/handlers.py",
+        "/home/OPERATOR/Documentos/construct-rescate/build/phaseF/work/product/components/asset-factory/viewpoint/handlers.py"
+      ],
+      "expected_rc": 0,
+      "rc": 0
+    },
+    {
+      "command": [
+        "tar",
+        "--sort=name",
+        "--mtime=@0",
+        "--owner=0",
+        "--group=0",
+        "--numeric-owner",
+        "-cf",
+        "-",
+        "LICENSE",
+        "NOTICE",
+        "USAGE.md",
+        "bin",
+        "lib",
+        "examples",
+        "build_registry.py",
+        "install.sh",
+        "check.sh",
+        "conformance.py"
+      ],
+      "expected_rc": 0,
+      "rc": 0,
+      "stage": "archive_build"
+    },
+    {
+      "command": [
+        "gzip",
+        "-n"
+      ],
+      "expected_rc": 0,
+      "rc": 0,
+      "stage": "archive_build"
+    },
+    {
+      "command": [
+        "tar",
+        "--sort=name",
+        "--mtime=@0",
+        "--owner=0",
+        "--group=0",
+        "--numeric-owner",
+        "-cf",
+        "-",
+        "LICENSE",
+        "NOTICE",
+        "USAGE.md",
+        "bin",
+        "lib",
+        "examples",
+        "build_registry.py",
+        "install.sh",
+        "check.sh",
+        "conformance.py"
+      ],
+      "expected_rc": 0,
+      "rc": 0,
+      "stage": "archive_build"
+    },
+    {
+      "command": [
+        "gzip",
+        "-n"
+      ],
+      "expected_rc": 0,
+      "rc": 0,
+      "stage": "archive_build"
+    },
+    {
+      "command": [
+        "cmp",
+        "viewpoint-studio-contracts.tar.gz",
+        "<second independent build>"
+      ],
+      "expected_rc": 0,
+      "rc": 0
+    },
+    {
+      "command": [
+        "python3",
+        "archive inspection and safe extraction"
+      ],
+      "expected_rc": 0,
+      "files_inspected": 54,
+      "rc": 0
+    },
+    {
+      "command": [
+        "./check.sh",
+        "positive"
+      ],
+      "expected_rc": 0,
+      "rc": 0,
+      "source": "extracted archive"
+    },
+    {
+      "command": [
+        "./check.sh",
+        "negative"
+      ],
+      "expected_rc": 1,
+      "rc": 1,
+      "source": "extracted archive"
+    },
+    {
+      "command": [
+        "./check.sh",
+        "invalid"
+      ],
+      "expected_rc": 2,
+      "rc": 2,
+      "source": "extracted archive"
+    },
+    {
+      "command": [
+        "python3",
+        "-I",
+        "-B",
+        "-"
+      ],
+      "expected_rc": 0,
+      "rc": 0,
+      "test": "cold fixture receipt replay against extracted-archive gate hashes"
+    }
+  ],
+  "environment": {
+    "LANG": "C.UTF-8",
+    "LC_ALL": "C.UTF-8",
+    "TZ": "UTC",
+    "python": "3.12.3"
+  },
+  "files": [
+    {
+      "bytes": 34523,
+      "path": "LICENSE",
+      "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
+    },
+    {
+      "bytes": 644,
+      "path": "NOTICE",
+      "sha256": "6d8d4f86d88015d39c884124749f9b06fe1966de26cc4f251b508abb8e47e26b"
+    },
+    {
+      "bytes": 2178,
+      "path": "RESULT.md",
+      "sha256": "ad6edcebd63f9526632bff328c9b559a167c076aec2d459dd97fc9b1b749ece7"
+    },
+    {
+      "bytes": 6590,
+      "path": "USAGE.md",
+      "sha256": "4fd9c2db53e712ed243a93fe0ba30e1884b8569f99c08b1a56cc764b8df6e281"
+    },
+    {
+      "bytes": 434,
+      "path": "bin/viewpoint-studio",
+      "sha256": "a9e7822d65211f798ec1dd4c3489d80524619ccc3665194276dc8ef2e7de62fc"
+    },
+    {
+      "bytes": 2857,
+      "path": "build_registry.py",
+      "sha256": "3c98e47555765c4db1bd5d11f63b78d01634d60d615ac9666faed1baddbb60f6"
+    },
+    {
+      "bytes": 207,
+      "path": "check.sh",
+      "sha256": "c37982a6c5e3b00e377ab325177446b23620a4970a25fe056bc66f72384b4245"
+    },
+    {
+      "bytes": 14310,
+      "path": "conformance.py",
+      "sha256": "a93f2017e97bd77200eba6ad63e13eb6d68b51e6570928d58ef0a38c10b2b509"
+    },
+    {
+      "bytes": 2253,
+      "path": "evidence/archive.json",
+      "sha256": "c0ddff66e2608fc9407dc9f48408ec300b5dfc59fa8c9489d90b9abb3d082058"
+    },
+    {
+      "bytes": 149,
+      "path": "evidence/invalid.json",
+      "sha256": "943bb1525d589b3350ade96e46978f606f4575b10eb6c394c777689ad09723e9"
+    },
+    {
+      "bytes": 648,
+      "path": "evidence/library-qualification.json",
+      "sha256": "7227f9809735ae4ea8653784ef0fe438a4b3c785baafa05874ff6bf8523ae0f8"
+    },
+    {
+      "bytes": 730,
+      "path": "evidence/library-result.json",
+      "sha256": "85a497de01954869fae251397d03037ca75ed040349ed53a248dcc54b65d42a3"
+    },
+    {
+      "bytes": 884,
+      "path": "evidence/negative.json",
+      "sha256": "51368505cbf514b6222ba51dc35ed737e23180618242ef1b066d37cc860e37ed"
+    },
+    {
+      "bytes": 623,
+      "path": "evidence/positive.json",
+      "sha256": "a1205f51b6c278316f1df1fabf8672483d41997a0746e3a7a9b813e740fb34c9"
+    },
+    {
+      "bytes": 322,
+      "path": "examples/catalog.json",
+      "sha256": "a65e0b2fc44dc62aebcd0492c5fea7c69b95777ab5a35dbda227d3c39c52f9d8"
+    },
+    {
+      "bytes": 55,
+      "path": "examples/destination-policy.json",
+      "sha256": "dc24b4be67c2b3b48370e7df43844b370d471e11072cc30208bcc8295eda09a0"
+    },
+    {
+      "bytes": 2796,
+      "path": "examples/library_provider.py",
+      "sha256": "ba510a29bb056b67ca397ef464e426ee12516eaadcd5d3e98235c52f2daa0972"
+    },
+    {
+      "bytes": 511,
+      "path": "examples/provider-profile.example.json",
+      "sha256": "ccb235a474aa1ca1ee9dc88028d5a17f26c54fd1ce1f8fa06c5d1c6256113d7e"
+    },
+    {
+      "bytes": 1174,
+      "path": "install.sh",
+      "sha256": "818673c99348855be1eff9b53c72a622024fae7c049248bcb5dc39ff20d0c971"
+    },
+    {
+      "bytes": 106,
+      "path": "lib/viewpoint-studio/asset_factory/__init__.py",
+      "sha256": "fa72924364897af7c1eb295990e64e7a1400cc30ec5a673a9ccd06bc9ee9330d"
+    },
+    {
+      "bytes": 11564,
+      "path": "lib/viewpoint-studio/asset_factory/contracts.py",
+      "sha256": "06f051d4176ef99932e059b582f40df01ff35aa75bb572ee6cd46769c6ccccad"
+    },
+    {
+      "bytes": 12053,
+      "path": "lib/viewpoint-studio/asset_factory/core.py",
+      "sha256": "96f74741a21fc6091a4ce3e4ca9d02ac38d8d46d740db4ee05d550d9cfd337b0"
+    },
+    {
+      "bytes": 23707,
+      "path": "lib/viewpoint-studio/asset_factory/math_acceptance.py",
+      "sha256": "655573b925f04fbed7040940f2aa85661b529d1ae4ada98bc1a806991cb0593d"
+    },
+    {
+      "bytes": 947,
+      "path": "lib/viewpoint-studio/asset_factory/studio_slots.py",
+      "sha256": "87f98281cb1f03797cdde2042a8ccd5a09a1e85e7aa70ba5e2b178f3ee591b0d"
+    },
+    {
+      "bytes": 1087,
+      "path": "lib/viewpoint-studio/mcp-manifest.json",
+      "sha256": "84e52d82d0c73b034045952b4706e3f380441d76be1d969e55b3b5c00b5b5c92"
+    },
+    {
+      "bytes": 3594,
+      "path": "lib/viewpoint-studio/mcp_stdio.py",
+      "sha256": "abd98a93e2e5a1bebb362523b0c2a6d2e3fa5e60a80dbeb92ba365b894727f4a"
+    },
+    {
+      "bytes": 9356,
+      "path": "lib/viewpoint-studio/providers.py",
+      "sha256": "2f0c96783c8402ed0cb0aef71b7694b6ad63e78336867327deecae0a651565ff"
+    },
+    {
+      "bytes": 16847,
+      "path": "lib/viewpoint-studio/registry.json",
+      "sha256": "e74ff796e88ffa7df880b369861a4bb6ff56246f18019f03327d0014072ead9b"
+    },
+    {
+      "bytes": 2695,
+      "path": "lib/viewpoint-studio/registry.py",
+      "sha256": "f359a3f89fbeedcfacea8b244e1d778f49600cb12f5472a149d822883f18674d"
+    },
+    {
+      "bytes": 3873,
+      "path": "lib/viewpoint-studio/release-seal.json",
+      "sha256": "75d739d907133a3f5b14ac32ce260eb2cd94e8fe11c32c143af0c30cccf2a379"
+    },
+    {
+      "bytes": 3019,
+      "path": "lib/viewpoint-studio/slots/cad_code.schema.json",
+      "sha256": "5eba2ed2948552e1dee655a12f35054df49f965d5aa69209e767431b6d49ba1b"
+    },
+    {
+      "bytes": 2598,
+      "path": "lib/viewpoint-studio/slots/captions.schema.json",
+      "sha256": "80f34bf11ae8dc990b4e1a80d22870a3899487a351a8f1dddd3c4a5861ba44ee"
+    },
+    {
+      "bytes": 3039,
+      "path": "lib/viewpoint-studio/slots/collision.schema.json",
+      "sha256": "6df71e42836f2008015b7e75348adfed6f5634bfe4a0fd51924cdbb673d3b550"
+    },
+    {
+      "bytes": 2644,
+      "path": "lib/viewpoint-studio/slots/conform.schema.json",
+      "sha256": "b0b53c886919d4160ea6d8224270348ee1b0a11495b67d0f0f8b48ba90268c56"
+    },
+    {
+      "bytes": 3030,
+      "path": "lib/viewpoint-studio/slots/denoise.schema.json",
+      "sha256": "47bac740855ff6ac428882755789dea774b279bb1d4aba4e3fd98f33042b570c"
+    },
+    {
+      "bytes": 2602,
+      "path": "lib/viewpoint-studio/slots/episode.schema.json",
+      "sha256": "9ce68dcd41887094d9305d091e34d6d1adcafeef4486d1a0c8a8fc67851558d5"
+    },
+    {
+      "bytes": 2716,
+      "path": "lib/viewpoint-studio/slots/generate.schema.json",
+      "sha256": "a4263ef660c6bb81a60b06d221ffdaf860be82cae7eee9a2a3863337b5f53d37"
+    },
+    {
+      "bytes": 2620,
+      "path": "lib/viewpoint-studio/slots/layout.schema.json",
+      "sha256": "d22a1c64564ab5d62a1b642b9ae93ddbff46b7f5c5649a6075b8a8290f4557c8"
+    },
+    {
+      "bytes": 2750,
+      "path": "lib/viewpoint-studio/slots/library.schema.json",
+      "sha256": "eeca1113eca957a9ed874a76268b0c2bd8c402b3e67ff544834bdb96033ed2b5"
+    },
+    {
+      "bytes": 2931,
+      "path": "lib/viewpoint-studio/slots/motion.schema.json",
+      "sha256": "88ad8b706b4c778c5178ffd669f3524cdbe49c9745e6c52c03a0a2dc55d32ebb"
+    },
+    {
+      "bytes": 2781,
+      "path": "lib/viewpoint-studio/slots/parts.schema.json",
+      "sha256": "a86f5a02e14b53289d65ddbe7bdfed943a365304172d8b4e6b62224a05ded26e"
+    },
+    {
+      "bytes": 3259,
+      "path": "lib/viewpoint-studio/slots/physics.schema.json",
+      "sha256": "a5739f7e48b4c33b1559e2b7e60e45a04c9400bd6b3e9fa93a8e9a22e5f63d02"
+    },
+    {
+      "bytes": 3029,
+      "path": "lib/viewpoint-studio/slots/procedural.schema.json",
+      "sha256": "dab2e9f6d3aaf9370a91b99f1a625aa2bdfd6c6db9ce2a026557b260a4442538"
+    },
+    {
+      "bytes": 3502,
+      "path": "lib/viewpoint-studio/slots/provider.schema.json",
+      "sha256": "42c8dbd3ae08781a4ab051a5b4fabb0bb20397512da7e5795b4f2eba6f9616e8"
+    },
+    {
+      "bytes": 2794,
+      "path": "lib/viewpoint-studio/slots/refine.schema.json",
+      "sha256": "70a7dc9073bc4efe9c59c1b6f4b4b3fe4dbddc4b3c6b9445524a0d74d4731db1"
+    },
+    {
+      "bytes": 2580,
+      "path": "lib/viewpoint-studio/slots/render.schema.json",
+      "sha256": "c3ce52bc64fe396241786739f53afa4f267d369d9e900c8b5d1767a3b3437650"
+    },
+    {
+      "bytes": 2552,
+      "path": "lib/viewpoint-studio/slots/rig.schema.json",
+      "sha256": "a06553b1986eabd24b5ed6c1ff6eb7912e366b79514dd45924ca0f70b4ad0f75"
+    },
+    {
+      "bytes": 3274,
+      "path": "lib/viewpoint-studio/slots/scene_compose.schema.json",
+      "sha256": "8e9be0c611de5df07e405baf61c0d0ee53789130bd8c467e6bdc13bce0aad86e"
+    },
+    {
+      "bytes": 2605,
+      "path": "lib/viewpoint-studio/slots/sound.schema.json",
+      "sha256": "66f90b85e7c815c3f8c3b07c5b4b83f601fcb44eb95382fab69ac4f325e2fc43"
+    },
+    {
+      "bytes": 2817,
+      "path": "lib/viewpoint-studio/slots/texture.schema.json",
+      "sha256": "c4ff1b52baaa3475b2ec0fa2f131621d870580bc971c887dacada335cfbe18b9"
+    },
+    {
+      "bytes": 2585,
+      "path": "lib/viewpoint-studio/slots/topology.schema.json",
+      "sha256": "36dc9c33dda55d395ea6d74828d3c2da3ecbb07ac9f77e62f779a0ed8f564304"
+    },
+    {
+      "bytes": 2832,
+      "path": "lib/viewpoint-studio/slots/uv_texture.schema.json",
+      "sha256": "d46f7fca915170d981b014e413fe8897a496f04aa8de8b8f219c8cb35e37799c"
+    },
+    {
+      "bytes": 11822,
+      "path": "lib/viewpoint-studio/studio.py",
+      "sha256": "6fe3f25ccc02279d1e395a9ca69c740a88d7f3ce5596b3d2b134de16fdf826ee"
+    },
+    {
+      "bytes": 85,
+      "path": "lib/viewpoint-studio/tools/__init__.py",
+      "sha256": "32264f2822090d4e02e760561e7d330db367e1d01453c6f3819cc8bc0e81c2f6"
+    },
+    {
+      "bytes": 181,
+      "path": "lib/viewpoint-studio/tools/registry/__init__.py",
+      "sha256": "5387a9e241027d51e325b6da1a28b83fe50b9486cab737de8c8734073eb0a00d"
+    },
+    {
+      "bytes": 9370,
+      "path": "lib/viewpoint-studio/tools/registry/_disk.py",
+      "sha256": "8e225709df5446ae3f05d4324625d59c0eb3314fcf4837cd7988c130cd9bd92f"
+    },
+    {
+      "bytes": 6664,
+      "path": "lib/viewpoint-studio/tools/registry/_records.py",
+      "sha256": "7739d776705781cf7e7031a17c4d6f7a7795b06428870ee2aaa76be62c167dc9"
+    },
+    {
+      "bytes": 19355,
+      "path": "lib/viewpoint-studio/tools/registry/store.py",
+      "sha256": "710deb9175fc47d50d3f93478a7c09c67be1e41e4071bb7923c7d5b790d68f8f"
+    },
+    {
+      "bytes": 84,
+      "path": "lib/viewpoint-studio/viewpoint/__init__.py",
+      "sha256": "ffc0e756999128d146174aa4320229371546a17e647fb382b38aceae63dcf479"
+    },
+    {
+      "bytes": 8797,
+      "path": "lib/viewpoint-studio/viewpoint/capabilities.json",
+      "sha256": "14411a0674f765f8eeca3d81dab392a3e16f3f3cad9a5c3561edc0a91674d93e"
+    },
+    {
+      "bytes": 22853,
+      "path": "lib/viewpoint-studio/viewpoint/handlers.py",
+      "sha256": "496c72b5dd7c49c1ce2e8e283422025ad4e74d4e538bf4b7c10bac45f00fe18a"
+    },
+    {
+      "bytes": 67743,
+      "path": "viewpoint-studio-contracts.tar.gz",
+      "sha256": "167abc14ff553490a0c839f732423bea7fe4146a108b56208f76bec827d65ac3"
+    }
+  ],
+  "input_pins": [
+    {
+      "location": "shared context package source 1",
+      "path": "ctx.md",
+      "provenance": "CITED",
+      "sha256": "805ce812c864ee3c67d18ce79dfbffa303be2d1f4cc68a025786bff2faaefcee"
+    },
+    {
+      "location": "shared context package source 2",
+      "path": "wave/oneshot-inputs/task.md",
+      "provenance": "CITED",
+      "sha256": "3857e85ef2795fe22f7fa335d68e5911e925d57e95bc66291febe86864b0faf2"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/ctx-1127c/STRATEGY_PRODUCT_STUDIO.md",
+      "provenance": "MEASURED",
+      "sha256": "560ef72a3512ef4c497ac7f4141f066c24c0701ea0d391b909c874834f043312"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/w_autopilot/MORNING_1128.md",
+      "provenance": "MEASURED",
+      "sha256": "78838b4bbc256aad1cd109aca788f28c70024608fd9e0c2f2885d8cf54a5cc48"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/CONTEXT_RP4.md",
+      "provenance": "MEASURED",
+      "sha256": "dfae562d924abefedf1f0d9f86c0c756eadf9849d6958dcd92cff205f7abe8b9"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/RP4_PLAN.md",
+      "provenance": "MEASURED",
+      "sha256": "d58841f31102789e863b225a7d6c5ac8cf141e5bff61f648868b00e2abd4eb9a"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/RP4_UNITS.jsonl",
+      "provenance": "MEASURED",
+      "sha256": "ca53d0b7afd82318e10a6c8a38a5d08892b236b37497a23a1290687988716724"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/phaseF/work/product/components/asset-factory/LICENSE",
+      "provenance": "MEASURED",
+      "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/phaseF/work/product/components/asset-factory/NOTICE",
+      "provenance": "MEASURED",
+      "sha256": "6d8d4f86d88015d39c884124749f9b06fe1966de26cc4f251b508abb8e47e26b"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/phaseF/work/product/components/asset-factory/asset_factory/__init__.py",
+      "provenance": "MEASURED",
+      "sha256": "18cd664c55dfda028b7dc95a8f87f4f4273d750e154f11aaf165c2549545da8a"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/phaseF/work/product/components/asset-factory/asset_factory/core.py",
+      "provenance": "MEASURED",
+      "sha256": "5771408342691f7d5bea2e1cafc52d8e124a6ef99651504033f5d5df67839843"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/phaseF/work/product/components/asset-factory/asset_factory/contracts.py",
+      "provenance": "MEASURED",
+      "sha256": "3726f97fcfd7e6bbe29d08fbab91742b8a14bcd86258d61876bb6f1fecf9e34a"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/phaseF/work/product/components/asset-factory/viewpoint/handlers.py",
+      "provenance": "MEASURED",
+      "sha256": "bebbbc3fd981662e24ecd107d6c2e2f147e28311bb0d0937ce47d5432f2f5e27"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/phaseF/work/product/components/asset-factory/viewpoint/capabilities.json",
+      "provenance": "MEASURED",
+      "sha256": "14411a0674f765f8eeca3d81dab392a3e16f3f3cad9a5c3561edc0a91674d93e"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/FACTORY-PACK/candidate/asset-factory/asset_factory/core.py",
+      "provenance": "MEASURED",
+      "sha256": "460ae3890316cf7e6124f0f6aafe845be413dbfe764bdf4b0259c4da8b09cb69"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/FACTORY-PACK/candidate/asset-factory/asset_factory/contracts.py",
+      "provenance": "MEASURED",
+      "sha256": "2168efac4cd6dc8aacd4f2233d3ebe09fc0ba5a2a7e04f40da072ae4d7a9532d"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/FACTORY-PACK/candidate/asset-factory/asset_factory/math_acceptance.py",
+      "provenance": "MEASURED",
+      "sha256": "904b219ffc3f4d22fea49878c52f2081b1b808c78db3056abb7fa3ae0e92d3bc"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/FACTORY-PACK/candidate/asset-factory/tools/registry/__init__.py",
+      "provenance": "MEASURED",
+      "sha256": "cc6910cb0198cdf51c6fbd03874a138859393065fa200be7b601c5f7134aecd5"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/FACTORY-PACK/candidate/asset-factory/tools/registry/_disk.py",
+      "provenance": "MEASURED",
+      "sha256": "e81a3fab973878cf1713ae8ba6b3d2750f83fbe891918d205d78a153dc0aaeba"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/FACTORY-PACK/candidate/asset-factory/tools/registry/_records.py",
+      "provenance": "MEASURED",
+      "sha256": "38697e04832f3fc42dc4a11fd0b614da7adf21897148e307f99e3f8925c2c8ea"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/FACTORY-PACK/candidate/asset-factory/tools/registry/store.py",
+      "provenance": "MEASURED",
+      "sha256": "b1d19ad9d2294aedeb7fc63bd93c3138615c601edbe9253faf20e27ff6f5596f"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/FACTORY-PACK/candidate/asset-factory/viewpoint/handlers.py",
+      "provenance": "MEASURED",
+      "sha256": "bebbbc3fd981662e24ecd107d6c2e2f147e28311bb0d0937ce47d5432f2f5e27"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/FACTORY-PACK/candidate/asset-factory/viewpoint/capabilities.json",
+      "provenance": "MEASURED",
+      "sha256": "14411a0674f765f8eeca3d81dab392a3e16f3f3cad9a5c3561edc0a91674d93e"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/phaseF/work/product/components/asset-factory/slots/cad_code.schema.json",
+      "provenance": "MEASURED",
+      "sha256": "5eba2ed2948552e1dee655a12f35054df49f965d5aa69209e767431b6d49ba1b"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/phaseF/work/product/components/asset-factory/slots/collision.schema.json",
+      "provenance": "MEASURED",
+      "sha256": "6df71e42836f2008015b7e75348adfed6f5634bfe4a0fd51924cdbb673d3b550"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/phaseF/work/product/components/asset-factory/slots/denoise.schema.json",
+      "provenance": "MEASURED",
+      "sha256": "47bac740855ff6ac428882755789dea774b279bb1d4aba4e3fd98f33042b570c"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/phaseF/work/product/components/asset-factory/slots/generate.schema.json",
+      "provenance": "MEASURED",
+      "sha256": "a4263ef660c6bb81a60b06d221ffdaf860be82cae7eee9a2a3863337b5f53d37"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/phaseF/work/product/components/asset-factory/slots/motion.schema.json",
+      "provenance": "MEASURED",
+      "sha256": "88ad8b706b4c778c5178ffd669f3524cdbe49c9745e6c52c03a0a2dc55d32ebb"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/phaseF/work/product/components/asset-factory/slots/parts.schema.json",
+      "provenance": "MEASURED",
+      "sha256": "a86f5a02e14b53289d65ddbe7bdfed943a365304172d8b4e6b62224a05ded26e"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/phaseF/work/product/components/asset-factory/slots/physics.schema.json",
+      "provenance": "MEASURED",
+      "sha256": "a5739f7e48b4c33b1559e2b7e60e45a04c9400bd6b3e9fa93a8e9a22e5f63d02"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/phaseF/work/product/components/asset-factory/slots/procedural.schema.json",
+      "provenance": "MEASURED",
+      "sha256": "dab2e9f6d3aaf9370a91b99f1a625aa2bdfd6c6db9ce2a026557b260a4442538"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/phaseF/work/product/components/asset-factory/slots/refine.schema.json",
+      "provenance": "MEASURED",
+      "sha256": "70a7dc9073bc4efe9c59c1b6f4b4b3fe4dbddc4b3c6b9445524a0d74d4731db1"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/phaseF/work/product/components/asset-factory/slots/render.schema.json",
+      "provenance": "MEASURED",
+      "sha256": "c3ce52bc64fe396241786739f53afa4f267d369d9e900c8b5d1767a3b3437650"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/phaseF/work/product/components/asset-factory/slots/rig.schema.json",
+      "provenance": "MEASURED",
+      "sha256": "a06553b1986eabd24b5ed6c1ff6eb7912e366b79514dd45924ca0f70b4ad0f75"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/phaseF/work/product/components/asset-factory/slots/scene_compose.schema.json",
+      "provenance": "MEASURED",
+      "sha256": "8e9be0c611de5df07e405baf61c0d0ee53789130bd8c467e6bdc13bce0aad86e"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/phaseF/work/product/components/asset-factory/slots/texture.schema.json",
+      "provenance": "MEASURED",
+      "sha256": "c4ff1b52baaa3475b2ec0fa2f131621d870580bc971c887dacada335cfbe18b9"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/phaseF/work/product/components/asset-factory/slots/topology.schema.json",
+      "provenance": "MEASURED",
+      "sha256": "36dc9c33dda55d395ea6d74828d3c2da3ecbb07ac9f77e62f779a0ed8f564304"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/phaseF/work/product/components/asset-factory/slots/uv_texture.schema.json",
+      "provenance": "MEASURED",
+      "sha256": "d46f7fca915170d981b014e413fe8897a496f04aa8de8b8f219c8cb35e37799c"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/phaseF/work/product/components/asset-factory/slots/provider.schema.json",
+      "provenance": "MEASURED",
+      "sha256": "42c8dbd3ae08781a4ab051a5b4fabb0bb20397512da7e5795b4f2eba6f9616e8"
+    }
+  ],
+  "license": "AGPL-3.0-only",
+  "manifest_self_sha256": "AUSENTE \u2014 this manifest covers all other files and excludes its own bytes",
+  "mcp_manifest_sha256": "84e52d82d0c73b034045952b4706e3f380441d76be1d969e55b3b5c00b5b5c92",
+  "measurement_provenance": "MEASURED",
+  "qualification": {
+    "fixture_scope": "library-fixture",
+    "independent_production_release": "AUSENTE",
+    "receipt_sha256": "7227f9809735ae4ea8653784ef0fe438a4b3c785baafa05874ff6bf8523ae0f8"
+  },
+  "receipts": {
+    "archive": "evidence/archive.json",
+    "harness_error": "evidence/invalid.json",
+    "library_qualification": "evidence/library-qualification.json",
+    "library_result": "evidence/library-result.json",
+    "negative": "evidence/negative.json",
+    "positive": "evidence/positive.json"
+  },
+  "registry_sha256": "e74ff796e88ffa7df880b369861a4bb6ff56246f18019f03327d0014072ead9b",
+  "resolver": {
+    "closure": "vacio",
+    "receipt_ids": [
+      "n1:ae7adc941af6b68b",
+      "n1:c8ae8efa66f7e8c6"
+    ]
+  },
+  "schema": "rp4.lane-manifest/v1",
+  "status": "PASS_INSTALLED_CONTRACTS",
+  "unit": "PS-A-CONTRACTS",
+  "unit_index_entry": "AUSENTE \u2014 PS-A-CONTRACTS is defined by the supplied final source",
+  "wave": "STRATEGY_PRODUCT_STUDIO/A",
+  "write_surface": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/installed-contracts"
+}
