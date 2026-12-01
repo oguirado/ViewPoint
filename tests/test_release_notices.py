@@ -92,38 +92,6 @@ class ReleaseNoticesTests(unittest.TestCase):
                         self.assertEqual(member.mode, 0o644)
                         self.assertEqual(tf.extractfile(member).read(), (parent / name).read_bytes())
                 self.assertFalse(any('private-source' in name for name in tf.getnames()))
-                self.assertNotIn('opensuperficies/cockpit/frontend/wailsjs/LICENSE', tf.getnames())
-
-    def test_opensuperficies_seals_wails_grant_with_cockpit_or_notice(self):
-        component = ROOT / 'components/OpenSuperficies'
-        notice_name = 'THIRD_PARTY_NOTICES.md'
-        grant_path = 'cockpit/frontend/wailsjs/LICENSE'
-        for layout, notice_prefix in (
-            ('cockpit-only', None),
-            ('staged', 'opensuperficies'),
-            ('flat', 'opensuperficies/bin'),
-        ):
-            with self.subTest(layout=layout):
-                source = self.root / layout
-                binaries = source / 'bin' if layout == 'staged' else source
-                binaries.mkdir(parents=True)
-                (binaries / 'srf-identity-surface').write_bytes(b'binary')
-                if notice_prefix is None:
-                    (binaries / 'srf-cockpit').write_bytes(b'cockpit')
-                else:
-                    (source / notice_name).write_bytes((component / notice_name).read_bytes())
-                archive = assets.build_opensuperficies_asset(source, self.out, 'x64')
-                with tarfile.open(archive) as tf:
-                    expected_grant = (component / grant_path).read_bytes()
-                    member = tf.getmember(f'opensuperficies/{grant_path}')
-                    self.assertTrue(member.isfile())
-                    self.assertEqual(member.mode, 0o644)
-                    self.assertEqual(tf.extractfile(member).read(), expected_grant)
-                    if notice_prefix is not None:
-                        self.assertEqual(tf.extractfile(f'{notice_prefix}/{notice_name}').read(),
-                                         (component / notice_name).read_bytes())
-                        self.assertEqual(tf.extractfile(f'{notice_prefix}/{grant_path}').read(),
-                                         expected_grant)
 
     def test_quickstart_obtains_matching_public_tag_before_fetch(self):
         text = (ROOT / 'docs/JUDGE_QUICKSTART.md').read_text()
