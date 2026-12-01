@@ -1,10 +1,14 @@
 # @module {"id":"va.vserve","layer":4,"owner":"ARCH","deps":["vc.decode","vc.errors","va.cu_describe","va.ramws","va.rtring"],"book":"HB-VC-s2-change"}
 """Persistent C2 JSON-lines server on stdin/stdout with bounded control, frame, and session memory.
 
+Mesh selection is available only through the direct Python describe API (not the CLI, not vserve).
+
 [TARGET, unit decision] Wire protocol (`ve.vserve.reply/v1`):
 - CLI: `python3 -m vadapt.vserve [--max-control-line-bytes N] [--max-frame-bytes M] [--max-sessions K]`
 - Input: UTF-8 JSON objects, one per line on binary stdin, bounded by `max_control_line_bytes` (including LF).
   Oversized lines are drained in bounded chunks without accumulation and refused with `E_BUDGET` (rc 6).
+- Leased RGB24 ring: Wender supplies a private RAM directory and lease at child startup.
+  Each ring or prev_ring reference carries path, index, lease, and generation.
 - Request schema:
   `{"request_id": <pos-int|str>, "op": "describe"|"hello"|"ping"|"capabilities"|"open_session"|"close_session"|"reap"|"status", ...}`
   If `op` is omitted and a frame key (`frame`, `frame_raw`, `ring`) is present, `op` defaults to `"describe"`.
@@ -13,6 +17,7 @@
   `rc` is never 1. All budget caps (`max_control_line_bytes`, `max_frame_bytes`, `max_sessions`) refuse with `E_BUDGET` (rc 6).
 """
 import hashlib
+import hmac
 import json
 import os
 from pathlib import Path
@@ -249,6 +254,31 @@ def _load_ring_rgb(spec, max_frame_bytes):
     return arr
 
 
+def _load_leased_ring_rgb(spec, max_frame_bytes, binding, *, previous=False):
+    if type(spec) is not dict or set(spec) != {"path", "index", "lease", "generation"}:
+        raise VqaError("E_SCHEMA", {"field": "ring", "reason": "invalid ring reference"})
+    path, lease = binding
+    supplied = spec["lease"]
+    if (spec["path"] != path or type(supplied) is not str
+            or re.fullmatch(r"[0-9a-f]{32}", supplied) is None
+            or not hmac.compare_digest(supplied, lease)):
+        raise VqaError("E_STALE", {"reason": "STALE_LEASE"})
+    index = spec["index"]
+    if type(index) is not int or not 0 <= index < rtring.MASK:
+        raise VqaError("E_SCHEMA", {"field": "ring", "reason": "invalid ring index"})
+    generation = _positive_int(spec["generation"], "generation", maximum=rtring.MASK, code="E_SCHEMA")
+    try:
+        return rtring.read_leased_slot(path, index, generation, max_frame_bytes, previous=previous)
+    except rtring.RingSnapshotError as exc:
+        reason = str(exc)
+        if reason == "RING_BUDGET":
+            raise VqaError("E_BUDGET", {"cap": "max_frame_bytes", "limit": max_frame_bytes}) from None
+        code = "E_STALE" if reason in ("STALE_GENERATION", "STALE_SLOT", "TORN_SLOT") else "E_IO"
+        raise VqaError(code, {"reason": reason}) from None
+    except OSError:
+        raise VqaError("E_IO", {"reason": "RING_FILE"}) from None
+
+
 def _describe_rgb(current, previous=None, masks=(), marks_out=None, *,
                   s4_attrs=False, marks_extra=False, crop_dir=None,
                   ocr_marks=False, tessdata_dir=None, start_ns=None):
@@ -305,6 +335,8 @@ def _describe_rgb(current, previous=None, masks=(), marks_out=None, *,
     )
     if s4_attrs:
         result["s4_adjacency"] = s4_adjacency
+    if cu_describe._DIFF_STAGE_PATH and result["changed"] is not None:
+        cu_describe._stamp_diff_result_ready(cu_describe._DIFF_STAGE_PATH)
     if crop_dir is not None:
         result.update(crop_dir=str(crop_dir), crop_pngs=write_crops(crop_dir, current, crops))
         result["timing_us"] = (time.perf_counter_ns() - start) // 1000
@@ -323,10 +355,11 @@ class VServeEngine:
 
     def __init__(self, *, max_control_line_bytes=DEFAULT_MAX_CONTROL_LINE_BYTES,
                  max_frame_bytes=DEFAULT_MAX_FRAME_BYTES,
-                 max_sessions=DEFAULT_MAX_SESSIONS):
+                 max_sessions=DEFAULT_MAX_SESSIONS, ring_binding=None):
         self.max_control_line_bytes = _positive_int(max_control_line_bytes, "max_control_line_bytes")
         self.max_frame_bytes = _positive_int(max_frame_bytes, "max_frame_bytes")
         self.max_sessions = _positive_int(max_sessions, "max_sessions")
+        self._ring_binding = ring_binding
         self._sessions = {}
         self.closed = False
 
@@ -367,7 +400,9 @@ class VServeEngine:
             return "png", data
         if kind == key_raw:
             return "rgb", _load_raw_rgb(val, self.max_frame_bytes)
-        return "rgb", _load_ring_rgb(val, self.max_frame_bytes)
+        if self._ring_binding is None:
+            return "rgb", _load_ring_rgb(val, self.max_frame_bytes)
+        return "rgb", _load_leased_ring_rgb(val, self.max_frame_bytes, self._ring_binding, previous=bool(prefix))
 
     def _handle_describe(self, obj):
         unknown = set(obj) - _DESCRIBE_KEYS
@@ -376,6 +411,15 @@ class VServeEngine:
         for flag in ("s4_attrs", "marks_extra", "ocr_marks", "use_session_prev"):
             if flag in obj and type(obj[flag]) is not bool:
                 raise VqaError("E_SCHEMA", {"field": flag, "reason": "boolean required"})
+        if self._ring_binding is not None and (obj.get("ring") is not None or obj.get("prev_ring") is not None):
+            ring, prev_ring = obj.get("ring"), obj.get("prev_ring")
+            if (ring is None or any(obj.get(k) is not None for k in
+                                    ("frame", "prev", "frame_raw", "prev_raw", "session_id"))
+                    or obj.get("use_session_prev")):
+                raise VqaError("E_SCHEMA", {"reason": "leased ring inputs require explicit ring frames"})
+            if isinstance(ring, dict) and isinstance(prev_ring, dict):
+                if ring.get("generation") != prev_ring.get("generation"):
+                    raise VqaError("E_STALE", {"reason": "STALE_GENERATION"})
         marks_out = obj.get("marks_out")
         crop_dir = obj.get("crop_dir")
         tessdata_dir = obj.get("tessdata_dir")
@@ -471,9 +515,12 @@ class VServeEngine:
             extra = set(obj) - {"op", "request_id"}
             if extra:
                 raise VqaError("E_SCHEMA", {"reason": "unexpected fields", "fields": sorted(extra)})
+            capabilities = ["describe", "png", "frame_raw", "ring", "sessions"]
+            if self._ring_binding is not None:
+                capabilities = ["describe", "png", "frame_raw", "sessions", "ring", "leased_ring"]
             return {
                 "schema": "ve.vserve.hello/v1",
-                "capabilities": ["describe", "png", "frame_raw", "ring", "sessions"],
+                "capabilities": capabilities,
                 "raw_shm": True,
                 "frame_raw": True,
                 "ring": True,
@@ -670,10 +717,21 @@ def main(argv=None, *, stdin=None, stdout=None, stderr=None):
     error = sys.stderr if stderr is None else stderr
     try:
         opts = _parse_cli(argv)
+        ring_dir = os.environ.get("VQA_VSERVE_RING_DIR")
+        ring_lease = os.environ.get("VQA_VSERVE_RING_LEASE")
+        binding = None
+        if ring_dir is not None or ring_lease is not None:
+            if ring_dir is None or ring_lease is None or re.fullmatch(r"[0-9a-f]{32}", ring_lease) is None:
+                raise VqaError("E_USAGE", {"reason": "invalid ring binding"})
+            root = _check_shm_path(ring_dir)
+            info = root.stat()
+            if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
+                raise VqaError("E_IO", {"reason": "ring directory must be private"})
+            binding = (str(root / "frames.rgb24"), ring_lease)
         engine = VServeEngine(
             max_control_line_bytes=opts["max-control-line-bytes"],
             max_frame_bytes=opts["max-frame-bytes"],
-            max_sessions=opts["max-sessions"],
+            max_sessions=opts["max-sessions"], ring_binding=binding,
         )
         in_stream = sys.stdin.buffer if stdin is None else stdin
         serve(engine, in_stream, output, max_control_line_bytes=opts["max-control-line-bytes"])

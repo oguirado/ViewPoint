@@ -263,9 +263,9 @@ class DependencyLockTests(unittest.TestCase):
     def test_default_lock_has_real_pins_and_refuses_fixture_revision(self):
         self.assertEqual(self.resolve(), self.repo)
         self.assertEqual(deps_lock._locked_commit("vision-engine", deps_lock._LOCK_PATH),
-                         "e34786e2f61c7d75842eea371f5617beb47c3587")
+                         "c3ed7108e8c3bca7ee6537b0d44e5ed65a125518")
         self.assertEqual(deps_lock._locked_commit("wender-agent", deps_lock._LOCK_PATH),
-                         "1db08d156e74eadc8448aeaa71ff661f665a8671")
+                         "a5d7cb79c8023cb3d991d66becba04385d52cd91")
         self.assert_code("commit_mismatch", lambda: resolve_locked_component("vision-engine"))
 
 

@@ -53,8 +53,7 @@ PRE_EDIT_MANIFEST = {'tests.test_jq2a_m5_j1_per_window_gm_fl_state_isolation': {
                                                                             'RefPerceptionResult': '29aa06ecf61edb38fb852927c1fa631e26cb912e2623d939c73ff17168bc8308',
                                                                             'RefReceipt': '0f1971b9ceb3af13d71e0ba3ad6f0cb5b65128b4ef6552e90c8175e22cf36f78',
                                                                             'RefStreamSpec': '065039ebbc4adb31a12d2c9b910724b0f565d3a74e9ca74e378799cf600b5ffb',
-                                                                            'RefStreamToken':
-                                                                                'abb883facafdf342bdba9152c492511ea33880c605eb75db52541ce50fc8a02c',
+                                                                            'RefStreamToken': 'abb883facafdf342bdba9152c492511ea33880c605eb75db52541ce50fc8a02c',
                                                                             'RefTargetRecord': '22549bbc0e3c5e570d5e7472f49017350550c902fe2c7d9fb5ab74629dd83503',
                                                                             'RefTicket': '5ca7ef5b27477d735f1612c800cd5fa784218c59e024ff3c3eb3055d4c5e6c4f',
                                                                             'RefWindowDescription': '455cf47be70aabb86d748cf85548e62f52b43f58b1177972671f79c801725f25',
@@ -101,8 +100,7 @@ PRE_EDIT_MANIFEST = {'tests.test_jq2a_m5_j1_per_window_gm_fl_state_isolation': {
                                                                           'PerceptionResult': '3fa0f5265d0007713b5113acf1c80700ea00838bb0ab63d49bb2489aa6e0f19e',
                                                                           'Receipt': 'eedbd9a35222eb8514bc7dd987c30fb6b5fa0e0a27634b9d47bac15ac4ef2bbd',
                                                                           'StreamSpec': 'c5515206551ca6f128507fd4aa817e7a7b5bef2a418fc5365839e8ebffe41ba0',
-                                                                          'StreamToken':
-                                                                              '0080e1f342896e35f79c2412b357a588ba8dd9b5c01490cf55465d8b4d5d3cca',
+                                                                          'StreamToken': '0080e1f342896e35f79c2412b357a588ba8dd9b5c01490cf55465d8b4d5d3cca',
                                                                           'TargetRecord': '6e6b196c6b938a49eac706b05f989d562854426637c83798be28dd505c073dfb',
                                                                           'TestFLV3ContextvarOpAccounting': 'b666cc779a5e5b509a8c601eb329021ab1b1ad27d8711af9f10d5ea25cf1349a',
                                                                           'TestFLV3ContextvarOpAccounting.test_negative_mutant_shared_global_fails_isolation': 'ddda84c88c6655c6229b7819fc99ed1064de3f148ccd7462396e741d3e825bd8',
@@ -165,8 +163,7 @@ PRE_EDIT_MANIFEST = {'tests.test_jq2a_m5_j1_per_window_gm_fl_state_isolation': {
                                                                          'RefPerceptionResult': '17faa93e2d908655b1e2054e9ff4d38113899bd52f7dcd452722e399a0be07e6',
                                                                          'RefReceipt': '81a1bcb35d647dd21fc48a5232ecb41e5ed536514afe9a4411fb9294a71731ea',
                                                                          'RefStreamSpec': 'd20e31208344d3be83b65f09cc880662325a797361a32029dbd66d90aac5fd64',
-                                                                         'RefStreamToken':
-                                                                             '8435781b02b23f53a797a3ba656f1283cc94b1294b403eafda2168d72332f797',
+                                                                         'RefStreamToken': '8435781b02b23f53a797a3ba656f1283cc94b1294b403eafda2168d72332f797',
                                                                          'RefTargetRecord': '87191f0e36dc989cac088bf00dfec2642b969de2e9ff94178b067d962e612cbf',
                                                                          'RefTicket': '62469925341c225534838b99009afd61f20bbd652cda43df0fd852f76e5d3c79',
                                                                          'RefWindowDescription': 'a33a7d578aa1f8014683aac063be6b22a7661974a026d81a6a312b8e0db1c6dd',
@@ -211,8 +208,7 @@ PRE_EDIT_MANIFEST = {'tests.test_jq2a_m5_j1_per_window_gm_fl_state_isolation': {
                                                                         'ReferenceSettleChain.is_settled': '90d93f1ab8e044fe0043194558d20fb72dd2faa295990b81a3cee4bd749c729b',
                                                                         'ReferenceSettleChain.update': '68bf5c14db69dcfe7f918781d968b5dfd2eac1912ad5098d7967b787d4d2333a',
                                                                         'StreamSpec': 'f8efc9466a50bfa2b05b049b3bd53a46408addfae6f7a92035aca43eac80a42c',
-                                                                        'StreamToken':
-                                                                            '65ab0d7501b4aaee8c2eb708aa6cf20eb3450b25a3e007f5e6df483dbd355a5b',
+                                                                        'StreamToken': '65ab0d7501b4aaee8c2eb708aa6cf20eb3450b25a3e007f5e6df483dbd355a5b',
                                                                         'TargetRecord': '87266c258ea7c8e2353dbec030e306bb8d4bbce38d38d92391e82b0255020349',
                                                                         'TestMultiWindowChainSettleOracleOwner': 'f77211d3f3db03b9e811364b0d2116f8fadc92a8b74dc380474d0874a7dcc6f6',
                                                                         'TestMultiWindowChainSettleOracleOwner.test_capsule_and_child_screen_canonical_destination': '66c279e92d77af307bc30b89281ba006beaf792a7cc037b763999e3aeb62d585',

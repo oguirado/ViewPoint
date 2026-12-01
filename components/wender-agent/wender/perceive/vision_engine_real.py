@@ -32,8 +32,7 @@ import numpy as np
 from .vision_adapter import Frame, VisionEngineAdapter
 
 
-# Default: sibling checkout in the assembled ViewPoint tree (components/vision-engine); override with VISION_ENGINE_ROOT.
-_DEFAULT_ROOT = str(__import__("pathlib").Path(__file__).resolve().parents[3] / "vision-engine")
+_DEFAULT_ROOT = "/home/OPERATOR/Documentos/vision-engine"
 _WORKER = r'''
 import importlib.util
 import os

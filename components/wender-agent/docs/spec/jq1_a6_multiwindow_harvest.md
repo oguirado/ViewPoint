@@ -10,7 +10,7 @@ as proposed below describe candidate policy; they do not describe existing APIs.
 
 Task: `jq1-a6-multiwindow-harvest`, attempt `a1`, role `builder`, thread
 `f-jq1-a6-multiwindow-harvest`. The requested source is
-`example-owner/wender-agent@bridge/integration`, resolved through this chat's GitHub
+`oguirado/wender-agent@bridge/integration`, resolved through this chat's GitHub
 connector to `f0c75b21d8114ce58e9a0c66ad3a3dc3fb62a9a0`. The eight bound files were
 read with explicit refs and their blobs checked against that resolved commit.
 Source citations below refer to those bound bytes; no default-branch source is

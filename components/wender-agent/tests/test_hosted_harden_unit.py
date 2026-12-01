@@ -605,7 +605,7 @@ class HostedHardenUnitTests(unittest.TestCase):
         # 2. Unexpected internal exceptions never leak raw exception text to stderr,
         # and huge PlannerError details are truncated to MAX_ERROR_DETAIL_BYTES.
         valid_raw = json.dumps(_valid_envelope(), separators=(",", ":"))
-        secret_marker = "FAKE_SECRET_INTERNAL_PATH_/home/example/token_999"
+        secret_marker = "SECRET_INTERNAL_PATH_/home/private/token_999"
         with patch.object(plan_cli, "plan", side_effect=RuntimeError(secret_marker)):
             out_e, err_e = io.StringIO(), io.StringIO()
             rc_e = plan_cli.main([], stdin=io.StringIO(valid_raw), stdout=out_e, stderr=err_e)

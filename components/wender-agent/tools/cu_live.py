@@ -8,7 +8,6 @@ import argparse
 import contextlib
 import io
 import json
-import os
 from pathlib import Path
 import re
 import subprocess
@@ -21,7 +20,7 @@ from wender.learn.cu_tasks import (DEFAULT_TASKS_FILE, load_task, parse_predicat
                                    render_predicate, evaluate_predicate, extract_status,
                                    predicate_distance, task_family_hint)
 
-_BINARY = os.environ.get('SRF_HOLDINGS_CAPSULE_BINARY', os.path.join(os.environ.get('OPENSUPERFICIES_ROOT', str(Path(__file__).resolve().parents[2] / 'OpenSuperficies')), 'build', 'w8_install', 'srf-holdings-capsule'))
+_BINARY = '/home/OPERATOR/Documentos/OpenSuperficies/build/w8_install/srf-holdings-capsule'
 _CONTAINER = re.compile(r'srf-ng-hcap-hc-[0-9a-f]{12}-[0-9]{1,2}\Z')
 
 

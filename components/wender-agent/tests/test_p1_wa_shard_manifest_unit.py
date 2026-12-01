@@ -8,7 +8,7 @@ import unittest
 import threading
 from concurrent.futures import ThreadPoolExecutor
 
-REPO = "example-owner/wender-agent"
+REPO = "oguirado/wender-agent"
 COMMIT = "9c418c4ab2cb4cc43af302a4c4d62639e4ce9bf7"
 
 

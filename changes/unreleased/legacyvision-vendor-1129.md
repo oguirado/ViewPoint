@@ -1,0 +1,1 @@
+- Vendor the complete upstream trees of Vision Engine v0.2.3-rc9 and Wender Agent v0.3.7-rc1 with verified SHA-256 pins.

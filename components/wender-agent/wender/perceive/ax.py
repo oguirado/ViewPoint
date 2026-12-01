@@ -2,7 +2,7 @@
 """@module wa.perceive.ax - pruned accessibility tree with a reload-stable sha256 (prune_ax_v1).
 
 ORIGIN: ported and adapted from the operator's own code,
-OpenFresnel companions/browser/ax.py (lines 41-300 plus the canonical
+/home/OPERATOR/Documentos/OpenFresnel/companions/browser/ax.py (lines 41-300 plus the canonical
 form, fingerprints and matching ladder that follow). The original is Spanish and Playwright-bound;
 this port is English, transport-agnostic (any object with `send(method, params, session_id)`,
 e.g. wender.perceive.cdp_pipe.CdpPipe) and retains the reference prune rules except

@@ -1,7 +1,7 @@
 # @module {"id":"wa.tools.memoryweb_gate","layer":0,"owner":"ARCH","deps":[],"book":"HB-WA-a0-arch"}
 """Offline MemoryWeb gate. Corpus bytes never supply executable owners.
 
-Contract origin: docs/spec/MEMORYWEB_PROTOCOL.md
+Contract origin: /home/OPERATOR/Música/TeamWork_Antigravity2/campaigns/visual-qa-0/v12p/mw/FINAL/MEMORYWEB_PROTOCOL.md
 Trusted callbacks attest their named evidence only; they do not authorize effects.
 Trusted evidence_load supplies a normalized, pinned evidence view. evidence_check
 attests its binding to producer receipts, frozen inventory and authorization;

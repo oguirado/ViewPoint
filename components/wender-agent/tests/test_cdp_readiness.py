@@ -9,6 +9,7 @@ from uuid import uuid4
 
 from tests import test_cdp_executor as executor_tests
 from tests import test_jq3_r_r7_c1_fix_cdp_executor_lock_and_fresh_gate as authority_tests
+from wender.act import cdp_executor
 from wender.act.cdp_executor import ActionError, run_ax_action
 from wender.perceive import ax
 from wender.perceive.cdp_pipe import CdpError, CdpPipe
@@ -49,7 +50,9 @@ class TestCdpReadiness(unittest.TestCase):
 
     def test_matching_event_ends_wait_and_fresh_ax_controls_verdict(self):
         read = Mock(return_value=self.after)
-        receipt = self.execute(read, readiness=(BINDING, "current"))
+        with patch.object(cdp_executor, "_verify_expect", wraps=cdp_executor._verify_expect) as verify:
+            receipt = self.execute(read, readiness=(BINDING, "current"))
+        self.assertEqual([call.args[0] for call in verify.call_args_list], [self.before, self.after])
         self.assertEqual((receipt["ok"], receipt["verified"], receipt["attempts"]), (1, 1, 1))
         self.cdp.wait_event.assert_called_once_with(SIGNAL, session_id="s1", timeout=0.25)
         self.sleep.assert_not_called()
@@ -94,11 +97,51 @@ class TestCdpReadiness(unittest.TestCase):
         self.cdp.wait_event.assert_not_called()
         read.assert_not_called()
 
+    def test_dom_focus_is_single_dispatch_on_early_signal_or_lost_reply(self):
+        self.action["op"] = "focus"
+
+        def dispatch_focus(cdp, session_id, target, action):
+            self.assertEqual(action["op"], "focus")
+            cdp.send("DOM.focus", {"backendNodeId": target["backend_id"]}, session_id=session_id)
+
+        for error in (None, "lost focus reply"):
+            with self.subTest(error=error):
+                self.cdp.calls.clear()
+                self.cdp.wait_event.reset_mock()
+                if error:
+                    self.cdp.scripted["DOM.focus"] = [CdpError(error)]
+                read = Mock(side_effect=[self.before, self.after])
+                with patch.object(cdp_executor, "_dispatch_ax_op", side_effect=dispatch_focus):
+                    receipt = self.execute(read, retries=3, readiness=(BINDING, "current"))
+                self.assertEqual((receipt["ok"], receipt["verified"], receipt["attempts"]), (0, 0, 1))
+                self.assertEqual(receipt["error"], error or "expectation not satisfied")
+                self.assertEqual([call["method"] for call in self.cdp.calls], ["DOM.focus"])
+                if error:
+                    self.cdp.wait_event.assert_not_called()
+                    read.assert_not_called()
+                else:
+                    self.cdp.wait_event.assert_called_once()
+                    read.assert_called_once_with()
+
+    def test_ax_retry_checks_entire_fresh_snapshot_before_dispatch(self):
+        self.cdp.scripted["DOM.resolveNode"] = [{"object": None}]
+        fresh = [dict(self.before[0], name="Refreshed"), *self.before[1:]]
+        read = Mock(side_effect=[fresh, self.after])
+        with patch.object(cdp_executor, "_verify_expect", wraps=cdp_executor._verify_expect) as verify:
+            receipt = self.execute(read, retries=2, readiness=(BINDING, "current"))
+        self.assertEqual([call.args[0] for call in verify.call_args_list],
+                         [self.before, fresh, self.after])
+        self.assertEqual((receipt["ok"], receipt["verified"], receipt["attempts"]), (1, 1, 2))
+
     def test_coordinate_fallback_waits_after_ax_resolution_failure(self):
         self.cdp.scripted["DOM.resolveNode"] = [{"object": None}]
-        read = Mock(side_effect=[self.before, self.after])
-        receipt = self.execute(read, retries=1, allow_coordinates=True,
-                               readiness=(BINDING, "current"))
+        fresh = [dict(self.before[0], name="Refreshed"), *self.before[1:]]
+        read = Mock(side_effect=[fresh, self.after])
+        with patch.object(cdp_executor, "_verify_expect", wraps=cdp_executor._verify_expect) as verify:
+            receipt = self.execute(read, retries=1, allow_coordinates=True,
+                                   readiness=(BINDING, "current"))
+        self.assertEqual([call.args[0] for call in verify.call_args_list],
+                         [self.before, fresh, self.after])
         self.assertEqual((receipt["path"], receipt["verified"], receipt["attempts"]),
                          ("coordinates", 1, 2))
         self.assertEqual([c["params"]["type"] for c in self.cdp.calls
@@ -121,15 +164,20 @@ class TestCdpReadiness(unittest.TestCase):
                 with self.subTest(path=path, applied=applied):
                     case = authority_tests.Case()
                     case.cdp.wait_event = Mock(return_value=binding_event("current"))
-                    snapshots = iter(([case.node], [case.after if applied else case.node]))
-                    result = run_ax_action(
-                        case.cdp, "s1", [case.node], dict(case.action, path=path),
-                        lambda: next(snapshots), allow_coordinates=True,
-                        lease=case.lease, focus=case.focus, observation=case.observation,
-                        registry=case.registry, focus_policy=case.policy,
-                        writer_fence=case.fence, clock=lambda: case.now,
-                        readiness=(BINDING, "current"),
-                    )
+                    fresh = [case.node, self.before[0]]
+                    post = [case.after if applied else case.node, self.before[0]]
+                    snapshots = iter((fresh, post))
+                    with patch.object(cdp_executor, "_verify_expect",
+                                      wraps=cdp_executor._verify_expect) as verify:
+                        result = run_ax_action(
+                            case.cdp, "s1", [case.node], dict(case.action, path=path),
+                            lambda: next(snapshots), allow_coordinates=True,
+                            lease=case.lease, focus=case.focus, observation=case.observation,
+                            registry=case.registry, focus_policy=case.policy,
+                            writer_fence=case.fence, clock=lambda: case.now,
+                            readiness=(BINDING, "current"),
+                        )
+                    self.assertEqual([call.args[0] for call in verify.call_args_list], [fresh, post])
                     self.assertEqual((result["path"], result["ok"], result["verified"],
                                       result["attempts"]), (path, int(applied), int(applied), 1))
                     case.cdp.wait_event.assert_called_once()

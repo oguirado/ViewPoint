@@ -166,9 +166,13 @@ Three separate programs are imported under `components/`: `vision-engine`, `wend
 
 | Component | Kind and pin | Public seam |
 | --- | --- | --- |
-| `vision-engine` | `python_package`, `v0.2.2`, commit `e34786e2f61c7d75842eea371f5617beb47c3587` | `vcore` and `vadapt` command-line interface; in source mode the agent perception adapter passes RAM-only frames and reads closed JSON replies |
-| `wender-agent` | `python_package`, `v0.3.4`, commit `1db08d156e74eadc8448aeaa71ff661f665a8671` | Pipe-only planner process (`python -m wender.plan.cli`) in source mode, or the verified compiled executable's `plan` entry; JSON request and reply; the planner owns no admission |
+| `vision-engine` | `python_package`, `v0.2.3-rc9`, commit `c3ed7108e8c3bca7ee6537b0d44e5ed65a125518` | `vcore` and `vadapt` command-line interface; in source mode the agent perception adapter passes RAM-only frames and reads closed JSON replies |
+| `wender-agent` | `python_package`, `v0.3.7-rc1`, commit `a5d7cb79c8023cb3d991d66becba04385d52cd91` | Pipe-only planner process (`python -m wender.plan.cli`) in source mode, or the verified compiled executable's `plan` entry; JSON request and reply; the planner owns no admission |
 | `OpenSuperficies` | `go_binary`, `os-cu-w9-mv1`, commit `3cb86d752f38457b6730eefd235d4da4c4039721` | `srf-*` binaries selected by `MV_SRF_BIN_DIR`; the adapter invokes them through its bounded CLI runner |
+
+Vision Engine and Wender Agent reproduce the full Git trees of their pinned
+commits. The [installation guide](INSTALL.md#4-optional-pinned-components-and-resolution-depslock)
+lists the Git tree IDs and the vendored SHA-256 pins.
 
 The imported trees are source snapshots for reading and gate fixtures; MetaViewer does not link them into the core or adapter. Source checkout selection uses `VQA_VE_ROOT` for `vision-engine` and `MV_WENDER_ROOT` for `wender-agent`; the adapter launches OpenSuperficies from `MV_SRF_BIN_DIR`. Lock enforcement is caller-specific: `VCorePerceptionAdapter` defaults to `verify_lock=False`, while the Wender verification entry explicitly resolves the lock and enables verification. Do not infer pin enforcement from root selection alone; inspect the constructing caller. No private implementation is imported into the pipe-only Wender bridge [CITED: `agents/metaviewer_agents/perception/vcore.py:268`, `agents/metaviewer_agents/verify.py:103`, `agents/metaviewer_agents/perception/deps_lock.py`, `daemon-adapter/internal/daemon/environment.go`].
 

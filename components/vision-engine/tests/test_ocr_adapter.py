@@ -286,7 +286,7 @@ class TestOcrAdapter(unittest.TestCase):  # @anchor:va.test_ocr_adapter.TestOcrA
                 self.assertEqual(set(mark), {'id', 'x', 'y', 'w', 'h', 'kind', 'score'})
 
     def test_live_tesseract_with_local_tessdata_or_skip(self):  # @anchor:va.test_ocr_adapter.test_live_tesseract_with_local_tessdata_or_skip
-        td = os.environ.get('TESSDATA_PREFIX', '')
+        td = '/home/OPERATOR/.local/share/tessdata'
         if not cu_ocr.preflight(tessdata_dir=td)['ok']:
             self.skipTest('local executable/language readiness AUSENTE')
         rgb = np.full((180, 240, 3), 255, dtype=np.uint8)

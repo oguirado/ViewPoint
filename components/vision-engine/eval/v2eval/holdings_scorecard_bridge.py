@@ -6,10 +6,10 @@ untouched while binding episode identity from trusted sealed inputs outside the
 `Scorecard` object.
 
 Spec citations:
-- Section 10: $HB_DOCS/HYPERBOOKS_WEB_MGMT_v1.md:525
-- Section 10: $HB_DOCS/HYPERBOOKS_WEB_MGMT_v1.md:529
-- Section 10: $HB_DOCS/HYPERBOOKS_WEB_MGMT_v1.md:531
-- Section 14: $HB_DOCS/HYPERBOOKS_WEB_MGMT_v1.md:764
+- Section 10: /home/OPERATOR/Música/HYPERBOOKS_WEB_MGMT_v1.md:525
+- Section 10: /home/OPERATOR/Música/HYPERBOOKS_WEB_MGMT_v1.md:529
+- Section 10: /home/OPERATOR/Música/HYPERBOOKS_WEB_MGMT_v1.md:531
+- Section 14: /home/OPERATOR/Música/HYPERBOOKS_WEB_MGMT_v1.md:764
 
 Invariants enforced:
 - INV-J5-1: keeps `eligible == completed + refused + incomplete`, with `exclusions` separate.
@@ -69,10 +69,10 @@ VM_MEASUREMENT_TAG = "VM"
 GATE_G_J5_3 = "G_J5_3"
 
 SPEC_CITATIONS: tuple[str, ...] = (
-    "$HB_DOCS/HYPERBOOKS_WEB_MGMT_v1.md:525",
-    "$HB_DOCS/HYPERBOOKS_WEB_MGMT_v1.md:529",
-    "$HB_DOCS/HYPERBOOKS_WEB_MGMT_v1.md:531",
-    "$HB_DOCS/HYPERBOOKS_WEB_MGMT_v1.md:764",
+    "/home/OPERATOR/Música/HYPERBOOKS_WEB_MGMT_v1.md:525",
+    "/home/OPERATOR/Música/HYPERBOOKS_WEB_MGMT_v1.md:529",
+    "/home/OPERATOR/Música/HYPERBOOKS_WEB_MGMT_v1.md:531",
+    "/home/OPERATOR/Música/HYPERBOOKS_WEB_MGMT_v1.md:764",
 )
 
 EXTERNAL_T2_FIELDS: tuple[str, ...] = ("tick", "seq", "cmd", "args")

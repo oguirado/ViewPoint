@@ -1,0 +1,1 @@
+- Pass swarm harness arguments verbatim and return typed refusals with reason, retry_after and next_command when a harness is unknown or not installed.

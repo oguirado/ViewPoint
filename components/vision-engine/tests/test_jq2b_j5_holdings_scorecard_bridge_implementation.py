@@ -19,10 +19,10 @@ Gate G J5 3 (`jq2b-j5-holdings-scorecard-bridge`):
   `VM`-tagged diagnostics.
 
 Spec citations:
-- Section 10: $HB_DOCS/HYPERBOOKS_WEB_MGMT_v1.md:525
-- Section 10: $HB_DOCS/HYPERBOOKS_WEB_MGMT_v1.md:529
-- Section 10: $HB_DOCS/HYPERBOOKS_WEB_MGMT_v1.md:531
-- Section 14: $HB_DOCS/HYPERBOOKS_WEB_MGMT_v1.md:764
+- Section 10: /home/OPERATOR/Música/HYPERBOOKS_WEB_MGMT_v1.md:525
+- Section 10: /home/OPERATOR/Música/HYPERBOOKS_WEB_MGMT_v1.md:529
+- Section 10: /home/OPERATOR/Música/HYPERBOOKS_WEB_MGMT_v1.md:531
+- Section 14: /home/OPERATOR/Música/HYPERBOOKS_WEB_MGMT_v1.md:764
 """
 from __future__ import annotations
 
@@ -274,10 +274,10 @@ class TestHoldingsScorecardBridgeImplementation(unittest.TestCase):
         self.assertEqual(
             SPEC_CITATIONS,
             (
-                "$HB_DOCS/HYPERBOOKS_WEB_MGMT_v1.md:525",
-                "$HB_DOCS/HYPERBOOKS_WEB_MGMT_v1.md:529",
-                "$HB_DOCS/HYPERBOOKS_WEB_MGMT_v1.md:531",
-                "$HB_DOCS/HYPERBOOKS_WEB_MGMT_v1.md:764",
+                "/home/OPERATOR/Música/HYPERBOOKS_WEB_MGMT_v1.md:525",
+                "/home/OPERATOR/Música/HYPERBOOKS_WEB_MGMT_v1.md:529",
+                "/home/OPERATOR/Música/HYPERBOOKS_WEB_MGMT_v1.md:531",
+                "/home/OPERATOR/Música/HYPERBOOKS_WEB_MGMT_v1.md:764",
             ),
         )
 

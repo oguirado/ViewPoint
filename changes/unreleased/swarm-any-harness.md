@@ -1,0 +1,1 @@
+- Run the hackathon swarm with any installed harness (agy, Codex, Claude or a generic command) selected by --harness and --model; agy is no longer required.

@@ -11,7 +11,7 @@ import unittest
 
 
 SOURCE_PIN = "9c418c4ab2cb4cc43af302a4c4d62639e4ce9bf7"
-REPO = "example-owner/wender-agent"
+REPO = "oguirado/wender-agent"
 
 
 def independent_bytes(value):

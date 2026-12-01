@@ -2,7 +2,7 @@
 
 ## Source scope
 
-Repository: `example-owner/wender-agent`. Requested and read ref: `bridge/integration`. Observed source commit: `c0a8df9ec8809f38ab3f6d9d18f776a7cdfb39b9`. This specification records the code at that source, for folding into `HB-WA-s2-act`; the actor module declares that book association in `wender/act/actor.py:1`. Citations use one-based `path:line` locations at the source ref. Directly inspected supporting code is `wender/perceive/ax.py`, `wender/perceive/browser.py`, `wender/state/schema.py`, `js/inpage/viewport.js`, `tests/test_layers.py`, and `tools/anchors.py`.
+Repository: `oguirado/wender-agent`. Requested and read ref: `bridge/integration`. Observed source commit: `c0a8df9ec8809f38ab3f6d9d18f776a7cdfb39b9`. This specification records the code at that source, for folding into `HB-WA-s2-act`; the actor module declares that book association in `wender/act/actor.py:1`. Citations use one-based `path:line` locations at the source ref. Directly inspected supporting code is `wender/perceive/ax.py`, `wender/perceive/browser.py`, `wender/state/schema.py`, `js/inpage/viewport.js`, `tests/test_layers.py`, and `tools/anchors.py`.
 
 **Implemented** below means the behavior follows from the inspected code, not that it was exercised in a running application. **AUSENTE** means that the inspected code does not establish the behavior or contract. Everything in the explicitly labeled **PROPOSAL** section is design review for absent executors, not an implemented guarantee. The executable entry point currently consists of a `NotImplementedError` raise (`wender/act/actor.py:54-55`).
 

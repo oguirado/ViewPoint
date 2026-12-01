@@ -465,7 +465,7 @@ class TestAuthoringGuide(unittest.TestCase):
     def test_publication_hygiene(self):
         _hygiene(self.guide)
         _hygiene(self.raw, workflow=True)
-        for bad in (b'\ncredential=PLANTED_CANARY', b'\n/home/example/synthetic',
+        for bad in (b'\ncredential=PLANTED_CANARY', b'\n/home/synthetic',
                     b'\n/dev/shm/synthetic', b'\ndata:image/png;base64,canary',
                     b'\n{"pixels":[1,2,3]}', b'\n' + b'a' * 64):
             with self.subTest(bad=bad), self.assertRaises(ValueError):

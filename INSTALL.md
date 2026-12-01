@@ -9,7 +9,7 @@ licence notice. The Claude reference stack (the repository-root `product/`) that
 carried is not needed to run ViewPoint and now lives on the `claude-reference` branch
 (see [PROVENANCE.md](PROVENANCE.md)).
 
-These instructions build the ViewPoint `0.3.4-rc.2` source candidate [CITED: `VERSION`]. See the [changelog](CHANGELOG.md) for the changes in this source release. Use [deps.lock](deps.lock) for the component commits and vendored tree digests.
+These instructions build the ViewPoint `0.3.4-rc.1` source candidate [CITED: `VERSION`]. See the [changelog](CHANGELOG.md) for the changes in this source release. The vendored engine tags are vision-engine `v0.2.3-rc9` and wender-agent `v0.3.7-rc1` [CITED: `deps.lock`]. The [component pins](docs/INSTALL.md#4-optional-pinned-components-and-resolution-depslock) list their commits, upstream Git trees and vendored SHA-256 digests.
 
 All paths below are relative to the repository root. No step needs a host-specific path:
 where a tool lives outside this repository, an environment variable names it.

@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_PATH = Path(__file__).with_name("PREREG.json")
-BUS_DIR = Path("~/Música/TeamWork_Antigravity2/campaigns/visual-qa-0/v12e/room_FXP1W")
+BUS_DIR = Path("/home/OPERATOR/Música/TeamWork_Antigravity2/campaigns/visual-qa-0/v12e/room_FXP1W")
 SOURCE_NAMES = ("__init__", "rng", "font", "raster", "scenes", "gen", "labels", "splits", "prereg", "run", "score", "signflip")
 SCHEMA = "vqa.gui_synth.prereg/v1"
 HISTORY_NAME = "SEAL_HISTORY.jsonl"

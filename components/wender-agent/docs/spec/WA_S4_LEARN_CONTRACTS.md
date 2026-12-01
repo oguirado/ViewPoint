@@ -1,6 +1,6 @@
 # WA S4 LEARN contracts
 
-Source snapshot: `example-owner/wender-agent`, explicit ref `bridge/integration`, observed commit `c0a8df9ec8809f38ab3f6d9d18f776a7cdfb39b9`. All path:line citations below refer to that snapshot. **AUSENTE** marks an unspecified implementation contract. The section headed **PROPOSAL** is a design review; its algorithms, fields, policies, and interfaces are not implemented by the current stubs.
+Source snapshot: `oguirado/wender-agent`, explicit ref `bridge/integration`, observed commit `c0a8df9ec8809f38ab3f6d9d18f776a7cdfb39b9`. All path:line citations below refer to that snapshot. **AUSENTE** marks an unspecified implementation contract. The section headed **PROPOSAL** is a design review; its algorithms, fields, policies, and interfaces are not implemented by the current stubs.
 
 ## Contracts
 

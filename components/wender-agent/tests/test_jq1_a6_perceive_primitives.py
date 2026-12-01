@@ -263,7 +263,7 @@ class StopReferenceContracts(unittest.TestCase):
   state = {'nodes': [{'id': 'p', 'parent': None, 'role': 'group', 'name': '', 'states': {'hidden': 'true'}}, {'id': 'c', 'parent': 'p', 'role': 'checkbox', 'name': "I'm not a robot", 'states': {}}]}
   self.assert_clear(detect(state, frame_urls=['https://www.google.com/recaptcha/api2/anchor']))
  def test_url_evidence_removes_credentials_query_and_fragment(self):
-  result = detect([], url='https://private-user:private-secret' '@www.google.com/sorry/index?private=query#private'); self.assert_stop(result, 'google_sorry')
+  result = detect([], url='https://private-user:private-secret@www.google.com/sorry/index?private=query#private'); self.assert_stop(result, 'google_sorry')
   self.assertEqual(result['evidence'], [{'kind': 'url', 'value': 'https://www.google.com/sorry/index'}]); self.assertNotIn('private', json.dumps(result))
  def test_malformed_raw_preserves_independent_url_and_html_challenge_evidence(self):
   for raw in ([None], [{'name': {'value': 'missing id'}}], [node('root', 'RootWebArea', children=['missing'])]):

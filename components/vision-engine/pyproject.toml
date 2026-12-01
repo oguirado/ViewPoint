@@ -4,11 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vision-engine"
-version = "1.1.1"
+version = "1.1.0"
 description = "Deterministic integer-only vision engine for visual QA: tile classes, regions, judge pack, visual memory."
 readme = "README.md"
 requires-python = ">=3.11"
-license = {text = "AGPL-3.0-only"}
 dependencies = ["numpy>=2.0"]
 
 [project.optional-dependencies]
@@ -17,9 +16,17 @@ dev = []
 [project.scripts]
 vcore = "visioncore.cli:main"
 
+[tool.setuptools]
+# Runtime imports from eval are limited to these modules and their package initializers.
+py-modules = ["eval.p1_region_nodes", "eval.v2x.gm_textline", "eval.v2x.st_edgemap"]
+
 [tool.setuptools.packages.find]
-include = ["visioncore*", "vmem*", "vadapt*"]
+include = ["visioncore*", "vmem*", "vadapt*", "vnative*"]
 exclude = ["tests*"]
 
 [tool.setuptools.package-data]
 visioncore = ["schemas/*.json"]
+vadapt = ["pslot_legacy_models.json"]
+
+[tool.setuptools.exclude-package-data]
+"*" = ["*.so", "*.so.*", "*.pyd", "*.dylib", "*.dll"]

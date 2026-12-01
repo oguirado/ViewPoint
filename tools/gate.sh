@@ -1214,21 +1214,21 @@ def validate_npm_dependencies(table, pins):
 # Frozen package-manager resolution runs only in disposable manifest-only trees;
 # no installs, lifecycle scripts, network access or repository writes are admitted.
 COMPONENT_PINS = {
-    'vision-engine': ('python_package', 'oguirado/vision-engine', 'v0.2.2',
-                      'e34786e2f61c7d75842eea371f5617beb47c3587',
+    'vision-engine': ('python_package', 'oguirado/vision-engine', 'v0.2.3-rc9',
+                      'c3ed7108e8c3bca7ee6537b0d44e5ed65a125518',
                       'components/vision-engine', 'vendored',
                       'components/vision-engine',
-                      '3ee1b85aff354240cc1459c6c39d42411994866da9da80479b38e7f4c7b07ebb'),
-    'wender-agent': ('python_package', 'oguirado/wender-agent', 'v0.3.4',
-                     '1db08d156e74eadc8448aeaa71ff661f665a8671',
+                      '9484c98e62bf442d3e73998523097f838c7d1f3e13251b06a761668b98ef5b9d'),
+    'wender-agent': ('python_package', 'oguirado/wender-agent', 'v0.3.7-rc1',
+                     'a5d7cb79c8023cb3d991d66becba04385d52cd91',
                      'components/wender-agent', 'vendored',
                      'components/wender-agent',
-                     '49d8f4eadb36dc756afe48b68f59ccf4212601a8fba66dce8840a8c02ae21038'),
+                     'bd2470f2870ccaa0eb5b4108cf1a4212d335d43fc47eee007478c4a806c2b357'),
     'opensuperficies': ('go_binary', 'oguirado/OpenSuperficies', 'os-cu-w9-mv1',
                        '3cb86d752f38457b6730eefd235d4da4c4039721',
                        'components/OpenSuperficies', 'vendored',
                        'components/OpenSuperficies',
-                       '2c6abfa05ee8cd0d427298f2b55b08495f5803dcff4fd55b996a29f69695e0c7'),
+                       '4c0d50852b0e8b4f556aadab3e44c3eeebba5bf2127ca79ed58111b53a51dd02'),
 }
 
 

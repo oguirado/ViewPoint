@@ -10,8 +10,7 @@ from pathlib import Path
 import re
 import unicodedata
 
-# The task corpus (tasks.v1.jsonl) ships with the Holdings demo app, not with this package; point WENDER_CU_TASKS_FILE at it.
-DEFAULT_TASKS_FILE = __import__('os').environ.get('WENDER_CU_TASKS_FILE', 'tasks.v1.jsonl')
+DEFAULT_TASKS_FILE = '/home/OPERATOR/Documentos/Games/Holdings-int/app/shell/fixtures/cu-tasks/tasks.v1.jsonl'
 _FIELDS = dict.fromkeys(('tick', 'revision', 'cash_minor', 'employed', 'inbox_open'), 'int')
 _FIELDS.update(route='str', focus='str')
 _OPS = {'==': operator.eq, '!=': operator.ne, '<': operator.lt,

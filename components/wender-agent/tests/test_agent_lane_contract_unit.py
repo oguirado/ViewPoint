@@ -1,10 +1,10 @@
 # @module {"id":"wa.tests.agent_lane_contract","layer":0,"owner":"ARCH","deps":["wa.tools.memoryweb_gate"],"book":"HB-WA-a0-arch"}
 """Offline structural contract; acceptance grants no runtime authority.
 
-Producer: Holdings app shell src/main/agent-lane-observation.js
-and Holdings app shell src/main/agent-lane-channel.js.
-Fixture origins: mw contracts_src/agent_lane_bench_default.json
-and mw contracts_src/agent_lane_bench_terminal.json.
+Producer: /home/OPERATOR/Documentos/Games/Holdings-int/app/shell/src/main/agent-lane-observation.js
+and /home/OPERATOR/Documentos/Games/Holdings-int/app/shell/src/main/agent-lane-channel.js.
+Fixture origins: /home/OPERATOR/Música/TeamWork_Antigravity2/campaigns/visual-qa-0/v12p/mw/contracts_src/agent_lane_bench_default.json
+and /home/OPERATOR/Música/TeamWork_Antigravity2/campaigns/visual-qa-0/v12p/mw/contracts_src/agent_lane_bench_terminal.json.
 Only shape is established: no digest recomputation, live pixel binding, provenance,
 authorization, incarnation agreement, count arithmetic, or runtime admission.
 """

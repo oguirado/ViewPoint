@@ -297,8 +297,8 @@ class TestProductionEnsureTabAndPortIsolation(unittest.TestCase):
         invalid_pairs = [
             ("http://chatgpt.com/", "https://chatgpt.com/route"),
             ("https://chatgpt.com/", "http://chatgpt.com/route"),
-            ("https://user:secret" "@chatgpt.com/", "https://chatgpt.com/route"),
-            ("https://chatgpt.com/", "https://user:secret" "@chatgpt.com/route"),
+            ("https://user:secret@chatgpt.com/", "https://chatgpt.com/route"),
+            ("https://chatgpt.com/", "https://user:secret@chatgpt.com/route"),
             ("https://chatgpt.com/", "https://other.example.com/route"),
             ("https://chatgpt.com:443/", "https://chatgpt.com:8443/route"),
             ("https:///missing-host", "https://chatgpt.com/route"),

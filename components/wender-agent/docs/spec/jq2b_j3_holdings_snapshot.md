@@ -1,0 +1,31 @@
+# JQ2-B J3: Holdings snapshot and executed-tick trail
+
+## Scope and public API
+
+`wender.state.holdings_snapshot` owns `freeze_snapshot(base, *, sidecar=None, binding, validators)`, `difference_metadata(before, after, *, max_ids)`, `append_executed_tick(trail, snapshot, *, previous_snapshot=None, max_ticks, max_diff_ids)`, `validate_trail` and `export_trail`. `SnapshotError` names absent/unsupported evidence as `AUSENTE`. `FrozenSnapshot.base` and `.tree` return new in-RAM decoded copies; their canonical internal strings are held only in the volatile frozen object. No file, disk frame, log, checkpoint or raw receipt writer is provided.
+
+Inputs to `freeze_snapshot` use explicit `binding`: `source_tick`, `cadence`, `screen_id`, `expected_screen_id`, `entity_id`, `expected_entity_id`, `binding_ref`, `identity_policy`, nullable `simulation_state_sha256` and `presentation_sha256`; for Godot, `cadence_limits` (nonnegative configured tick-lags by cadence), `query_bindings` (node-id to complete query), and `prior_daily_close` (node-id to declared matching source close evidence). For CDP, `fingerprint` and `expected_fingerprint` are mandatory lower-case SHA-256s. `validators["pair"]` supplies the upstream Godot pair validator without importing a backend; an optional `validators["base"]` can impose a stricter source contract. Missing configured limits and unverifiable identities are failures, never inferred values.
+
+## Invariants
+
+1. **INV J3 1 — independent hash domains and RAM copy.** Validate the canonical `wender.state/v1` first. `base_sha256` hashes its canonical integer JSON; `ax_stable_sha256` is the supplied accessibility stable digest, never a synonym for the base or simulator digest; `sidecar_sha256` hashes the separately validated Godot sidecar; `simulation_state_sha256` and `presentation_sha256` remain independently supplied nullable evidence. Explicit collisions between simulator/presentation and other hash domains are rejected. No alias of source `dict`/list survives the immutable private canonical representation; public views are fresh decoded copies.
+2. **INV J3 2 — truthfully bound identity and freshness.** Godot requires `holdings.godot.uitree/v1` with canonical `base_sha256` binding and injected full pair validation, plus every `screen_id` and path-derived node ID matching the approved screen. CDP requires its distinct fingerprint policy and rejects Godot/Electron sidecar relabeling. A summary's `as_of_tick` cannot be in the future; valid source freshness is determined by declared `refresh_cadence` and configured permitted lag, not forced equality to the newest execution tick. Table queries must match the full declared query. An older `daily_close` requires node-specific `prior_daily_close` evidence matching as-of tick, cadence, query, screen and binding ref; a stale summary marked `current` cannot use this exception. Other unreviewed sidecar schemas are unsupported.
+3. **INV J3 3 — bounded semantic-diff projection.** Actual `diff_states` computes the change, but only sorted stable `added_ids`, `removed_ids`, `changed_ids` (including layout-only ids) and the separate `semantic_diff_sha256` escape. The full base retains its original peer document ordering; no diff before/after attributes or node names are exported. Explicit `max_ids` is a hard bound, not a truncation threshold.
+4. **INV J3 4 — every executed tick, parent verified.** `append_executed_tick` validates the preceding hash-linked trail and preceding frozen snapshot *before* creating a new entry; consecutive executed tick numbers must be represented, even when all source hashes are unchanged. The genesis entry has nullable `semantic_diff_sha256`, not a fabricated zero. Entries contain only approved wrapper hashes/identity fields, the bounded ID lists, the semantic digest and previous/current entry digests. `max_ticks` and `max_diff_ids` must be configured. `export_trail` validates again, returning canonical integer JSON without full source STATE or sidecar text.
+
+## Source grounding
+
+All files were read at explicit `bridge/integration` (session-resolved head `8a96b1c1e6f65915c2a4b3f1e2c5d75051f1c944`).
+
+- `wender/state/schema.py:15-22, 203-215, 253-324`: schema, valid source kinds, deterministic dumps, validation, canonical accessibility fields and order.
+- `wender/state/diff.py:17-70`: actual diff ownership; after-document ordering; layout-only records; canonical full diff hash.
+- `wender/perceive/godot.py:19-31, 183-217, 401-521, 537-727`: reviewed Godot sidecar keys, path-id hashing, paired base digest, entity relationships and table/chart cadence/query contracts.
+- `tests/test_state_diff.py:1-112` and `tests/test_state_schema.py:1-63`: existing source regressions, not an episode snapshot gate.
+
+The task card records an older `ee16c91ef6e876a30be74222faeb518af89e0fd9` source commit; the branch used the actually resolved newer commit above. The external contract anchors `HYPERBOOKS_WEB_MGMT_v1.md:447, :501, :509, :517, :525, :760, :764, :780` are **provided citations only**, not files read in this connector session.
+
+## Offline gate, limits and blocked claims
+
+The authored inline test fixtures use `Dashboard/Pause` or `Dashboard/HoldingsTable`, ticks 9–12, configured lag `0`, IDs from control-path SHA-256, and a bounded 1–3 tick trail. Those numbers are fixture targets, **not measured host/VM performance limits**. The tests exercise real `freeze_snapshot`, differencing and trail public APIs, with the bound Godot `validate_uitree` adapter injected through the test. They require no X server, Godot process, CDP session, network, image artifact or model.
+
+A local offline harness with source-module stand-ins ran 13 tests successfully; that is **not** a repository checkout and does not certify the acceptance gate against exact repository dependencies. The orchestrator must run `python3 -m unittest tests.test_jq2b_j3_holdings_snapshot_implementation` and the separate source regressions. There are no live-process, host-latency, privacy-at-OS, real mailbox, scheduler, broker or Electron schema claims. No current revision-bound earlier-wave owner gate receipts or conductor admission binding were provided: **AUSENTE; host dispatch/admission must be held pending verification**. PR collection is not gate acceptance or permission to deploy.

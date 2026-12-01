@@ -47,7 +47,7 @@ def _fixture(root):
                                 '{"anchor":"hb-s0","code_anchors":["wa.pkg.mod.pub_fn"],'
                                 '"kind":"reading","title":"Perception tree"}\n```\n<!-- HB:END -->\n'
                                 'Accessibility controls reference ML-1.\n')
-    (book / 'mathlinks.jsonl').write_text(json.dumps({'target_id': 'ML-1', 'target_path': '/home/example/external.md',
+    (book / 'mathlinks.jsonl').write_text(json.dumps({'target_id': 'ML-1', 'target_path': '/home/private/external.md',
                                                     'claimed_location': 'line 1', 'note': 'tree controls', 'status': 'CITED'}) + '\n')
     (book / 'manifest.json').write_text('{}\n')
     return module
@@ -336,7 +336,7 @@ class RouteCodeTests(unittest.TestCase):
             root = Path(tmp)
             module = _fixture(root)
             module.write_text(module.read_text().replace('Search controls in accessibility tree.',
-                              'Search /home/example/data user@example.invalid $PRIVATE_ENV 2026-01-01T00:00:00Z sk-fakefixture.'))
+                              'Search /home/private/data user@example.invalid $PRIVATE_ENV 2026-01-01T00:00:00Z sk-fakefixture.'))
             ix = b.build_memory_index(root)
             for raw in ix['files'].values():
                 self.assertNotIn(b'/home/', raw)

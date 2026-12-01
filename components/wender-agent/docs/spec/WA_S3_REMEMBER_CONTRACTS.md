@@ -1,6 +1,6 @@
 # WA S3 REMEMBER contracts
 
-Source snapshot: `example-owner/wender-agent`, explicit ref `bridge/integration`, observed commit `c0a8df9ec8809f38ab3f6d9d18f776a7cdfb39b9`. All path:line citations below refer to that snapshot. **AUSENTE** identifies an unspecified contract; **PROPOSAL** identifies a suggested change or test, not implemented behavior.
+Source snapshot: `oguirado/wender-agent`, explicit ref `bridge/integration`, observed commit `c0a8df9ec8809f38ab3f6d9d18f776a7cdfb39b9`. All path:line citations below refer to that snapshot. **AUSENTE** identifies an unspecified contract; **PROPOSAL** identifies a suggested change or test, not implemented behavior.
 
 ## Contracts
 

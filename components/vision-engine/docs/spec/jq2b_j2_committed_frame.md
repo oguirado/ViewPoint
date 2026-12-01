@@ -92,7 +92,7 @@ admission response is not an economic acceptance.
 ## Blocked limits and dependencies
 
 **AUSENTE:** The host-local source
-$HB_DOCS/HYPERBOOKS_WEB_MGMT_v1.md, lines 517/521 (section
+/home/OPERATOR/Música/HYPERBOOKS_WEB_MGMT_v1.md, lines 517/521 (section
 10) and 764/776 (section 14), is not present in this ChatGPT VM.
 Compliance with those external lines cannot be established from this
 session; the design instead follows the attached task and bound files.

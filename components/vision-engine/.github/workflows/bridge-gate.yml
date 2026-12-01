@@ -1,0 +1,59 @@
+# Web Bridge gate CI (visual-qa-0 conductor). Runs the task's own acceptance gate on every FINAL worker push
+# (a push that touches its outbox result) to bridge/<task>/<attempt>, in a clean GitHub-hosted runner.
+# pull_request runs use the merge of the worker branch into bridge/integration, so branches created before
+# this workflow existed are still tested (the workflow comes from the base side of the merge commit).
+# The authoritative verdict stays the conductor's host gate; this check gives workers and reviewers early, shared evidence.
+name: bridge-gate
+on:
+  push:
+    branches: ["bridge/**", "!bridge/integration"]
+    paths: [".wavemind/bridge/outbox/**"]
+  pull_request:
+    branches: ["bridge/integration"]
+    types: [opened, synchronize, reopened]
+    paths: [".wavemind/bridge/outbox/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bridge-gate-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install runtime dependencies
+        run: python -m pip install --quiet "numpy>=2.0" websocket-client
+      - name: Run the task acceptance gate
+        shell: bash
+        run: |
+          set +e -uo pipefail   # GitHub runs bash with -e; keep going so the gate log is printed
+          ref="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"   # bridge/<task>/<attempt>; on pull_request the head branch
+          task=$(cut -d/ -f2 <<<"$ref"); att=$(cut -d/ -f3 <<<"$ref"); att=${att%%-*}   # Jules appends -<id> to the attempt
+          tj=$(ls .wavemind/bridge/inbox/*/"$task"/"$att"/task.json 2>/dev/null | head -1)
+          if [ -z "$tj" ]; then echo "no task.json for $task $att" | tee -a "$GITHUB_STEP_SUMMARY"; exit 2; fi
+          mapfile -t gates < <(python -c 'import json,sys; [print(g) for g in json.load(open(sys.argv[1]))["acceptance_gates"]]' "$tj")
+          {
+            echo "## bridge-gate: $task $att"
+            echo "commit: \`$GITHUB_SHA\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+          rc=0
+          for g in "${gates[@]}"; do
+            echo "::group::$g"
+            timeout 600 bash -c "$g" > gate.log 2>&1; r=$?
+            cat gate.log
+            echo "::endgroup::"
+            {
+              echo "### \`$g\` -> rc $r"
+              echo '```'
+              tail -n 40 gate.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            [ $r -ne 0 ] && rc=$r
+          done
+          exit $rc

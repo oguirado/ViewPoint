@@ -16,7 +16,7 @@ from vmem import ingest as I
 from vmem.store import Store
 
 ROOT = Path(__file__).resolve().parent.parent
-SPEC_VMEM = Path(os.environ.get("VE_SPEC_VMEM", "spec/SPEC_VMEM.md"))
+SPEC_VMEM = Path("/home/OPERATOR/Música/TeamWork_Antigravity2/campaigns/visual-qa-0/v12s/SPEC_VMEM.md")
 _VR = {}
 
 

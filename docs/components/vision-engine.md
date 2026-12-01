@@ -53,10 +53,11 @@ ring. The engine reports coordinates and classes; MetaViewer's core remains the
 admission and verification authority.
 
 Source identity: the parent `deps.lock` pins commit
-`e34786e2f61c7d75842eea371f5617beb47c3587` and labels the dependency `v0.2.2`.
-The vendored package reports version `1.1.1` in `pyproject.toml`. Its
+`c3ed7108e8c3bca7ee6537b0d44e5ed65a125518` and labels the dependency `v0.2.3-rc9`.
+The vendored package reports version `1.1.0` in `pyproject.toml` and
 `visioncore.API_VERSION` is `1.1.0`. The vendored digest in `deps.lock`
-identifies the shipped bytes, including the public render-input fixes.
+identifies the shipped bytes of upstream Git tree
+`f746c665c3e049ee8a79c3e7ab6f753b5ac5d18f`.
 
 `vision-engine` is a separate program; this tree is the pinned import used for
 local integration work, published under `AGPL-3.0-only` (see the parent notice).

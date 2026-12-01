@@ -1204,18 +1204,6 @@ class _PasteProcess(_Process):
 
 # @anchor:wa.tests.mw_owners_srf_unit.TestStdin
 class TestStdin(TestComposition):
-    # @anchor:wa.tests.mw_owners_srf_unit.TestStdin.setUp
-    def setUp(self):
-        # The adapter fingerprints the producer binary with os.stat; spawns are faked, so any
-        # stable regular file stands in for srf-identity-surface (no host build required).
-        super().setUp()
-        fd, path = tempfile.mkstemp(prefix='srf-identity-surface-')
-        os.close(fd)
-        self.addCleanup(os.unlink, path)
-        patcher = patch.object(m, 'BINARY', path)
-        patcher.start()
-        self.addCleanup(patcher.stop)
-
     def _adapter(self, *, probe=None, probe_rc=2, probe_options=None, send_rc=0, send=None, policy=None, **child_options):
         self.children, self.spawns = [], []
         def spawn(argv, **kwargs):

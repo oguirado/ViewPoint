@@ -1,6 +1,6 @@
 # Known issues from the first real-site P1 runs (2026-10-19)
 
-Source runs: P1 acceptance runs T1-T3 (internal acceptance campaign; logs not published).
+Source runs: P1 acceptance T1-T3 in visual-qa-0 (`campaigns/visual-qa-0/v12p/p1_accept/`).
 - T1 used Google AI mode with a fresh profile.
 - T2 and T3 used ChatGPT in the operator's logged-in Chrome over `wender/perceive/cdp_port.py`.
 

@@ -12,7 +12,7 @@ the existing executor's Potencia pointer fallback. A passing reference-model
 test is not acceptance of a live website or implementation of an absent
 production API.
 
-The requested repository source is `example-owner/wender-agent`, ref
+The requested repository source is `oguirado/wender-agent`, ref
 `bridge/integration`. The source ref observed in this session resolved to
 `f0c75b21d8114ce58e9a0c66ad3a3dc3fb62a9a0`. The task metadata records the earlier
 commit `100a0e8be3de4c2b7a6fc33901c3534b685015da`; this document describes the files

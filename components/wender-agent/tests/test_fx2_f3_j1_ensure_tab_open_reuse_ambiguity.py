@@ -247,7 +247,7 @@ class TestEnsureTabOpenReuseAmbiguity(unittest.TestCase):
             ensure_tab("https://perplexity.ai/", "https://cross-origin.com/route")
 
         # Deceptive host must not match perplexity.ai; t-default-port is a valid match
-        handle = ensure_tab("https://perplexity.ai/", "https://user:pass" "@perplexity.ai/page")
+        handle = ensure_tab("https://perplexity.ai/", "https://user:pass@perplexity.ai/page")
         attach_calls = fake.calls_for("Target.attachToTarget")
         self.assertEqual(len(attach_calls), 1)
         self.assertEqual(attach_calls[0]["params"]["targetId"], "t-default-port")

@@ -80,11 +80,8 @@ class TestRecordedStatus(unittest.TestCase):
         self.assertTrue(evaluate_predicate('route == "home" and cash_minor == 5000000', expected))
         self.assertFalse(evaluate_predicate('route == "inbox"', expected))
         self.assertIsNone(evaluate_predicate('focus == ""', expected))
-        if not Path(DEFAULT_TASKS_FILE).is_file():
-            self.skipTest('external Holdings task corpus not present; set WENDER_CU_TASKS_FILE')
         self.assertIsNone(evaluate_predicate(load_task('hb_tf_a-01-v1')['success_predicate'], expected))
 
-    @unittest.skipUnless(Path(DEFAULT_TASKS_FILE).is_file(), 'external Holdings task corpus not present; set WENDER_CU_TASKS_FILE')
     def test_focus_uses_current_node_anchor(self):
         lane = self.frame['state']
         lane['state']['nodes'][2]['states']['focused'] = 'true'
@@ -107,7 +104,6 @@ class TestRecordedStatus(unittest.TestCase):
 
 
 class TestTaskLoading(unittest.TestCase):
-    @unittest.skipUnless(Path(DEFAULT_TASKS_FILE).is_file(), 'external Holdings task corpus not present; set WENDER_CU_TASKS_FILE')
     def test_corpus_and_inbox_driven_tasks(self):
         rows = [json.loads(line) for line in Path(DEFAULT_TASKS_FILE).read_text().splitlines()]
         self.assertEqual(len(rows), 87)
@@ -122,7 +118,6 @@ class TestTaskLoading(unittest.TestCase):
         with self.assertRaises(ValueError):
             load_task('no-such-task')
 
-    @unittest.skipUnless(Path(DEFAULT_TASKS_FILE).is_file(), 'external Holdings task corpus not present; set WENDER_CU_TASKS_FILE')
     def test_duplicate_id_and_invalid_task_rejected(self):
         row = load_task('hb_tf_a-02-v1')
         with tempfile.TemporaryDirectory(dir='/dev/shm') as tmp:

@@ -1,4 +1,4 @@
-# @module {"id":"wa.act.cdp_executor","layer":2,"owner":"ACT","deps":["wa.act.hosted_guard","wa.perceive.ax","wa.perceive.cdp_pipe","wa.state.schema"],"book":"HB-WA-s2-act"}
+# @module {"id":"wa.act.cdp_executor","layer":2,"owner":"ACT","deps":["wa.act.hosted_guard","wa.act.protected_dispatch","wa.perceive.ax","wa.perceive.cdp_pipe","wa.state.schema","wa.state.w8u_digest"],"book":"HB-WA-s2-act"}
 # @layer:2
 """CDP action executor: AX/DOM actions with post-state verification and coordinate fallback.
 
@@ -8,8 +8,10 @@ post-state by re-reading the pruned AX tree. Irreversible actions are gated by
 back to raw coordinates.
 """
 import copy
+import hashlib
 import json
 import time
+from types import SimpleNamespace
 from wender.act import hosted_guard
 from wender.perceive import ax
 from wender.perceive.cdp_pipe import CdpError
@@ -225,15 +227,16 @@ def _check_viewport_point(x, y, vp):
             raise RuntimeError("point (%d, %d) lies outside viewport [0..%d, 0..%d)" % (x, y, vw, vh))
 
 
-def _resolve_dom_object(cdp, session_id, target_node):
+def _resolve_dom_object(cdp, session_id, target_node, *, scroll=True):
     backend_id = target_node.get("backend_id")
     if not _is_int(backend_id):
         raise ActionError("target node missing backend_id: %r" % (target_node.get("id"),))
     hosted_guard.assert_actuation_allowed("cdp_executor._resolve_dom_object")
-    cdp.send(
-        "DOM.scrollIntoViewIfNeeded", {"backendNodeId": int(backend_id)},
-        session_id=session_id,
-    )
+    if scroll:
+        cdp.send(
+            "DOM.scrollIntoViewIfNeeded", {"backendNodeId": int(backend_id)},
+            session_id=session_id,
+        )
     res = cdp.send(
         "DOM.resolveNode",
         {"backendNodeId": int(backend_id)},
@@ -245,14 +248,14 @@ def _resolve_dom_object(cdp, session_id, target_node):
         raise RuntimeError("DOM.resolveNode returned null object")
     obj = res.get("object") if isinstance(res.get("object"), dict) else None
     object_id = (obj.get("objectId") if obj else None) or res.get("objectId")
-    if not object_id and res == {}:
+    if scroll and not object_id and res == {}:
         object_id = "object-%s" % (int(backend_id),)
     if not isinstance(object_id, str) or not object_id:
         raise RuntimeError("DOM.resolveNode returned no objectId")
     return object_id
 
 
-def _dispatch_ax_op(cdp, session_id, target_node, action):
+def _dispatch_ax_op(cdp, session_id, target_node, action, *, scroll=True):
     hosted_guard.assert_actuation_allowed("cdp_executor._dispatch_ax_op")
     op = action["op"]
     if op == "hover":
@@ -327,7 +330,7 @@ def _dispatch_ax_op(cdp, session_id, target_node, action):
         cdp.send("Input.dispatchKeyEvent", up_params, session_id=session_id)
         return
     if op == "insert_text":
-        object_id = _resolve_dom_object(cdp, session_id, target_node)
+        object_id = _resolve_dom_object(cdp, session_id, target_node, scroll=scroll)
         call_res = cdp.send(
             "Runtime.callFunctionOn",
             {
@@ -348,7 +351,7 @@ def _dispatch_ax_op(cdp, session_id, target_node, action):
         )
         return
 
-    object_id = _resolve_dom_object(cdp, session_id, target_node)
+    object_id = _resolve_dom_object(cdp, session_id, target_node, scroll=scroll)
     args = []
     if op == "type":
         args = [{"value": action["text"]}]
@@ -374,7 +377,8 @@ def _dispatch_ax_op(cdp, session_id, target_node, action):
 def run_ax_action(cdp, session_id, nodes, action, read_nodes,
                   retries=3, wait_ms=250, sleep=time.sleep, allow_coordinates=False,
                   *, lease=None, focus=None, observation=None, registry=None,
-                  focus_policy=None, writer_fence=None, clock=None, readiness=None):
+                  focus_policy=None, writer_fence=None, clock=None, readiness=None,
+                  read_effect=None):
     """Execute a legacy or TARGET-aware action and verify it against fresh AX.
 
     Optional readiness=(binding_name, run_token) uses a caller-installed CDP
@@ -382,8 +386,15 @@ def run_ax_action(cdp, session_id, nodes, action, read_nodes,
     binding event consumption for this wait. The app signals with a JSON
     payload {"run": run_token, "owner": 1}. This replaces sleep for an action
     with an unmet AX expectation. wait_ms still caps the post-dispatch wait.
+
+    An owner-provided read_effect(request_id, attempt_token, baseline) enables
+    journaled dispatch. The sender uses independent readback for verification.
     """
     hosted_guard.assert_actuation_allowed("cdp_executor.run_ax_action")
+    if read_effect is not None:
+        return _run_journaled_ax_action(
+            cdp, session_id, nodes, action, read_nodes, lease, focus, observation,
+            registry, focus_policy, writer_fence, clock, allow_coordinates, read_effect, retries)
     if readiness is not None:
         readiness = _ReadinessWait(cdp, session_id, readiness)
     if (any(v is not None for v in
@@ -448,9 +459,9 @@ def run_ax_action(cdp, session_id, nodes, action, read_nodes,
         if _node_states(matched_node).get("disabled") == "true":
             raise ActionError("fresh irreversible target is disabled")
         target_node = matched_node
+        return fresh_for_gate
 
-    if irreversible:
-        _run_fresh_irreversible_gate()
+    expect_nodes = _run_fresh_irreversible_gate() if irreversible else nodes
 
     if target_node.get("backend_id") is None and not (
         (allow_coordinates and op == "click" and not irreversible)
@@ -478,11 +489,11 @@ def run_ax_action(cdp, session_id, nodes, action, read_nodes,
     dispatch_cdp = cdp if readiness is None else readiness
     for _ in range(retries):
         if irreversible and attempts > 0:
-            _run_fresh_irreversible_gate()
+            expect_nodes = _run_fresh_irreversible_gate()
         elif attempts > 0:
-            target_node = _fresh_legacy_retry_target(nodes, read_nodes, action)
+            target_node, expect_nodes = _fresh_legacy_retry_target(nodes, read_nodes, action)
         if readiness is not None:
-            readiness.check_expect(target_node, expect)
+            readiness.check_expect(expect_nodes, target_node, expect)
             sleep = readiness.wait
         attempts += 1
         try:
@@ -521,9 +532,9 @@ def run_ax_action(cdp, session_id, nodes, action, read_nodes,
 
     if (allow_coordinates and op == "click" and not irreversible
             and (readiness is None or not readiness.action_sent)):
-        target_node = _fresh_legacy_retry_target(nodes, read_nodes, action, coordinates=True)
+        target_node, expect_nodes = _fresh_legacy_retry_target(nodes, read_nodes, action, coordinates=True)
         if readiness is not None:
-            readiness.check_expect(target_node, expect)
+            readiness.check_expect(expect_nodes, target_node, expect)
             sleep = readiness.wait
         attempts += 1
         try:
@@ -601,11 +612,11 @@ def _fresh_legacy_retry_target(nodes, read_nodes, action, *, coordinates=False):
     # Legacy callers have no TARGET authority.  Do not invent one, or permit a
     # same-id post-state node to replace the original role/fingerprint contract.
     require_backend = not (coordinates or action["op"] in ("press", "hover", "lpath_click"))
-    target, _ = _fresh_authorized_target(nodes, read_nodes, action,
-                                         require_backend=require_backend)
+    target, snapshot = _fresh_authorized_target(nodes, read_nodes, action,
+                                                require_backend=require_backend)
     if action["op"] == "insert_text" and target.get("role") not in EDITABLE_ROLES:
         raise ActionError("fresh insert_text target is not editable")
-    return target
+    return target, snapshot
 
 
 def _validate_authorized_observation(registry, lease, observation, session_id):
@@ -852,7 +863,7 @@ def _run_authorized_ax_action(cdp, session_id, nodes, action, read_nodes,
         _validate_authorized_action(action, lease, observation)
         _validate_authorized_target(action, target, state)
         if readiness is not None:
-            readiness.check_expect(target, action.get("expect"))
+            readiness.check_expect(fresh_nodes, target, action.get("expect"))
             sleep = readiness.wait
         if mode == "coordinates" or op in ("hover", "lpath_click"):
             commands = _authorized_input_events(action, target, state)
@@ -911,6 +922,206 @@ def _run_authorized_ax_action(cdp, session_id, nodes, action, read_nodes,
                 raise
 
 
+# This read runs in the resolved element's document and returns only geometry
+# and predicates. It never reads the editor contents.
+_RECEIVER_CHECK = """function (keyboard, hit, x, y) {
+    const d = this.ownerDocument, w = d.defaultView;
+    const receiver = hit ? d.elementFromPoint(x, y) : this;
+    return this.isConnected && d.hasFocus() && (!keyboard || d.activeElement === this)
+        && (receiver === this || this.contains(receiver))
+        ? [w.innerWidth, w.innerHeight, w.scrollX, w.scrollY, Math.round(w.devicePixelRatio * 1000000)] : null;
+}"""
+
+
+class _JournaledWire:
+    def __init__(self, cdp, recheck, current_send, cross):
+        self.cdp = cdp
+        self.recheck = recheck
+        self.current_send = current_send
+        self.cross = cross
+
+    def send(self, method, params, *, session_id):
+        if method == "DOM.resolveNode":
+            return self.cdp.send(method, params, session_id=session_id)
+        if method not in ("Runtime.callFunctionOn", "Input.insertText",
+                          "Input.dispatchKeyEvent", "Input.dispatchMouseEvent"):
+            raise ActionError("unplanned sender operation")
+        return self.cdp.send_guarded(
+            method, params, session_id=session_id,
+            recheck=lambda read: self.recheck(method, params, read),
+            at_write=lambda write: self.current_send(lambda: self.cross(write)))
+
+
+def _request_digest(value):
+    encoded = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+                         allow_nan=False).encode()
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def _run_journaled_ax_action(cdp, session_id, nodes, action, read_nodes, lease, focus, observation,
+                             registry, focus_policy, writer_fence, clock, allow_coordinates, read_effect, retries):
+    """Opt-in owner-side sender. The hosted planner guard still precedes this entry."""
+    from wender.act import protected_dispatch
+    from wender.state.w8u_digest import E_STALE_FRAME, ObservationBindingError
+
+    if not callable(read_effect) or any(port is None for port in
+            (lease, focus, observation, registry, focus_policy, writer_fence)):
+        raise ActionError("journaled dispatch requires owner authority and independent readback")
+    _validate_inputs(nodes, action, read_nodes, retries, 0, time.sleep, allow_coordinates)
+    action = copy.deepcopy(action)
+    state = copy.deepcopy(observation.state)
+    handle = lease.handle
+    target = _node_by_id(state.get("nodes"), action.get("target"))
+    mode = action.get("path", "ax")
+    effective = {key: value for key, value in action.items()
+                 if key not in ("request_id", "attempt_token", "actor_lease", "handle")}
+    supported = {"op", "target", "path", "key", "modifiers", "profile", "origin", "box", "viewport",
+                 "waypoint_policy", "irreversible", "epoch", "frame_seq", "digest",
+                 "text", "value", "expect", "describe"}
+    if effective.keys() - supported:
+        raise ActionError("unsupported journaled action field")
+    # Keep private text, select values and labels out of durable metadata.
+    for key in ("text", "value", "expect", "describe"):
+        if key in effective:
+            effective[key] = {"sha256": _request_digest(effective[key])}
+    effective.setdefault("path", mode)
+    effective.setdefault("irreversible", False)
+    if action.get("op") == "press":
+        effective.setdefault("modifiers", 0)
+        effective.setdefault("profile", "nontext")
+    if action.get("op") == "lpath_click":
+        effective.setdefault("waypoint_policy", "horizontal_first")
+    if "handle" in action:
+        alias = action["handle"]
+        effective["handle"] = [alias.kind, alias.canonical_id, alias.generation]
+    if "actor_lease" in action:
+        alias = action["actor_lease"]
+        effective["actor_lease"] = [alias.owner, alias.handle.canonical_id, alias.generation,
+                                    alias.expires_ns, hashlib.sha256(alias.nonce).hexdigest()]
+    binding = dict(receiver=handle.canonical_id, generation=handle.generation,
+                   epoch=observation.epoch, frame_seq=observation.frame_seq, dpr_ppm=observation.dpr_ppm,
+                   frame_width=observation.frame.width, frame_height=observation.frame.height,
+                   canonical_rgb24_sha256=observation.frame.digest, boot_id=state.get("boot_id"),
+                   capture_id=state.get("capture_id"), producer_seq=state.get("producer_seq"),
+                   backend_id=target.get("backend_id") if target else None,
+                   box=target.get("box") if target else None, viewport=state.get("viewport"),
+                   lease_sha256=hashlib.sha256(lease.nonce).hexdigest(), lease_owner=lease.owner,
+                   expires_ns=lease.expires_ns, focus_domain=focus.domain)
+    pointer = mode == "coordinates" or action.get("op") in ("hover", "lpath_click")
+    effective = dict(action=effective, binding=binding, allow_coordinates=allow_coordinates,
+                     wire_path="coordinates" if pointer else "ax")
+    # Valid requests already bind the CDP session through the grant's domain.
+    # Keep their stored encoding stable. A reroute carrying the old grant must
+    # conflict before a settled receipt can be replayed on the other session.
+    sender_domain = "cdp:" + session_id
+    if focus.domain != sender_domain:
+        effective["sender_domain"] = sender_domain
+    if not isinstance(action.get("request_id"), str) or not action["request_id"].strip():
+        raise ActionError("missing request_id")
+    journal = protected_dispatch.RequestJournal("cdp:" + handle.canonical_id, action["request_id"],
+                                                attempt_token=action.get("attempt_token"))
+    acquired = False
+    crossed = False
+    read_clock = time.monotonic_ns if clock is None else clock
+
+    def read_preflight():
+        for attempt in range(1, retries + 1):
+            try:
+                return read_nodes()
+            except ObservationBindingError as exc:
+                if exc.code != E_STALE_FRAME or attempt == retries:
+                    raise
+
+    def send(cross):
+        nonlocal acquired
+        _validate_authorized_action(action, lease, observation)
+        if (mode not in ("ax", "coordinates") or
+                focus_policy.classify(mode, action["op"]).value == "refuse" or
+                (mode == "coordinates" and (not allow_coordinates or action.get("irreversible")))):
+            raise ActionError("unauthorized dispatch path")
+        if (not binding["boot_id"] or not binding["capture_id"]
+                or not _is_int(binding["producer_seq"]) or binding["producer_seq"] < 0):
+            raise ActionError("producer baseline unavailable")
+        viewport = binding["viewport"]
+        box = binding["box"]
+        if (not isinstance(box, (list, tuple)) or len(box) != 4 or
+                not all(_is_int(i) for i in box) or min(box[2:]) <= 0 or
+                not isinstance(viewport, dict) or not all(_is_int(viewport.get(k))
+                for k in ("w", "h", "scroll_x", "scroll_y"))):
+            raise ActionError("baseline geometry unavailable")
+        if writer_fence.acquire(lease) is not True:
+            raise ActionError("writer busy")
+        acquired = True
+        fresh, _ = _fresh_authorized_target(nodes, read_preflight, action)
+        _validate_authorized_target(action, fresh, state)
+        commands = _authorized_input_events(action, fresh, state) if pointer else None
+        keyboard = action["op"] in ("press", "insert_text", "type", "select")
+
+        def recheck(method, params, read):
+            probe = SimpleNamespace(send=read)
+            delegate = getattr(cdp, "delegate", cdp)
+            if delegate.dispatch_target(session_id) != handle.canonical_id:
+                raise ActionError("physical receiver replaced")
+            backend = {"backend_id": binding["backend_id"]}
+            if _resolve_box(probe, session_id, backend, {}) != list(box):
+                raise ActionError("physical geometry changed")
+            # Runtime input addresses the object resolved before queueing. Probe
+            # that object so a live replacement cannot authorize the queued call.
+            obj = (params["objectId"] if method == "Runtime.callFunctionOn"
+                   else _resolve_dom_object(probe, session_id, backend, scroll=False))
+            hit = method == "Input.dispatchMouseEvent"
+            args = [keyboard, hit, params.get("x", 0), params.get("y", 0)]
+            result = read("Runtime.callFunctionOn", {
+                "objectId": obj, "functionDeclaration": _RECEIVER_CHECK,
+                "arguments": [{"value": v} for v in args],
+                "returnByValue": True, "throwOnSideEffect": True,
+            }, session_id=session_id)
+            if (result.get("exceptionDetails") or result.get("result", {}).get("value") !=
+                    [viewport[k] for k in ("w", "h", "scroll_x", "scroll_y")] + [observation.dpr_ppm]):
+                raise ActionError("physical receiver, geometry or focus changed")
+            live = _validate_authorized_observation(registry, lease, observation, session_id)
+            _validate_authorized_target(action, fresh, live)
+            current = _node_by_id(live["nodes"], fresh["id"])
+            if (current.get("box") != box or live.get("viewport") != viewport or
+                    any(live.get(k) != binding[k] for k in ("capture_id", "producer_seq", "boot_id"))):
+                raise ActionError("admitted receiver geometry or occurrence changed")
+            if delegate.dispatch_target(session_id) != handle.canonical_id:
+                raise ActionError("physical receiver replaced during recheck")
+
+        def cross_wire(operation):
+            nonlocal crossed
+            crossed = True
+            return cross(operation)
+
+        with focus_policy.input_sequence(lease, focus, observation, domain=sender_domain,
+                                         clock=read_clock) as current_send:
+            wire = _JournaledWire(cdp, recheck, current_send, cross_wire)
+            if commands is None:
+                _dispatch_ax_op(wire, session_id, fresh, action, scroll=False)
+            else:
+                for params in commands:
+                    wire.send("Input.dispatchMouseEvent", params, session_id=session_id)
+
+    receipt = None
+    try:
+        receipt = journal.dispatch(effective, binding, read_effect, send)
+        return receipt
+    except protected_dispatch.DispatchBlocked as exc:
+        error = ActionError(str(exc))
+        error.code = str(exc)
+        raise error from exc
+    finally:
+        if acquired:
+            if crossed and (receipt is None or receipt["status"] == "UNCERTAIN_OUTCOME"):
+                writer_fence.quarantine(lease)
+            else:
+                try:
+                    writer_fence.release(lease)
+                except Exception:
+                    writer_fence.quarantine(lease)
+                    raise
+
+
 class _ReadinessWait:
     """Bound the wait and remember whether a legacy action may have been sent."""
 
@@ -929,12 +1140,12 @@ class _ReadinessWait:
 
     def send(self, method, params, *, session_id):
         # A transport failure may leave a DOM action or native input forwarded.
-        if method == "Runtime.callFunctionOn" or method.startswith("Input."):
+        if method in ("DOM.focus", "Runtime.callFunctionOn") or method.startswith("Input."):
             self.action_sent = True
         return self.cdp.send(method, params, session_id=session_id)
 
-    def check_expect(self, target, expect):
-        if expect is None or _verify_expect([target], target, expect):
+    def check_expect(self, nodes, target, expect):
+        if expect is None or _verify_expect(nodes, target, expect):
             raise ActionError("readiness requires an unmet AX expectation")
 
     def wait(self, seconds):

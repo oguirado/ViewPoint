@@ -58,7 +58,7 @@ def preflight(tessdata_dir=None, lang='eng', binary=None, timeout_s=2):  # @anch
     result = dict(ok=False, missing_reason='tessdata_absent', binary=None,
                   tessdata_dir=None, lang=lang)
     try:
-        bin_path = binary or shutil.which('tesseract') or None
+        bin_path = binary or shutil.which('tesseract') or '/home/OPERATOR/.local/bin/tesseract'
         if not os.path.isfile(bin_path) or not os.access(bin_path, os.X_OK):
             return result
         result['binary'] = str(Path(bin_path).resolve())

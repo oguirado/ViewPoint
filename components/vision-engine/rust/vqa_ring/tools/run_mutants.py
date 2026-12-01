@@ -33,7 +33,7 @@ def main():
     if scratch != required and required not in scratch.parents:
         parser.error('scratch must be inside build/')
     scratch.mkdir(parents=True, exist_ok=True)
-    env = dict(os.environ, VQA_STRESS='1', PATH=os.path.expanduser('~/.cargo/bin') + ':' + os.environ.get('PATH', ''))
+    env = dict(os.environ, VQA_STRESS='1', PATH='/home/OPERATOR/.cargo/bin:' + os.environ.get('PATH', ''))
     base = ['taskset', '-c', '2-4', 'cargo', 'test', '--release', '--offline', '--locked', '--manifest-path', str(CRATE / 'Cargo.toml'), '--target-dir', str(scratch / 'target')]
     rows = []
     for name, feature, test, repeats in CASES:

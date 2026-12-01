@@ -1,7 +1,7 @@
 # @module {"id":"wa.perceive.ladder","layer":0,"owner":"PERCEIVE","deps":[],"book":"HB-WA-s1-perceive"}
 """@module wa.perceive.ladder - the read ladder: pick the cheapest rung that the surface offers.
 
-Origin of the ladder: the OpenFresnel companions contract (CONTRATO-PROGRAMA-OPERABLE.md)
+Origin of the ladder: /home/OPERATOR/Documentos/OpenFresnel/companions/CONTRATO-PROGRAMA-OPERABLE.md
 section 2 (lines 76-95). A vision model costs ~1 token per 1024 px, ~8100 tokens per 4K screen
 [CITED, that contract, R12], so it is rung 4 of 5.
 """

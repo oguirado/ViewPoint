@@ -678,16 +678,18 @@ class TestAstMutationKillHarness(unittest.TestCase):
         self._run_mutation_test("cdp", mutate, assert_fn)
 
     # M11: M-wender-perceive-cdp-pipe-4
-    # D at wender/perceive/cdp_pipe.py:349, CdpPipe.send, node '"error" in reply'
+    # D at wender/perceive/cdp_pipe.py, CdpPipe._await_result, node '"error" in reply'
     def test_kill_M_wender_perceive_cdp_pipe_4(self):
         def mutate(tree):
             for node in ast.walk(tree):
                 if isinstance(node, ast.ClassDef) and node.name == "CdpPipe":
                     for item in node.body:
-                        if isinstance(item, ast.FunctionDef) and item.name == "send":
+                        if isinstance(item, ast.FunctionDef) and item.name == "_await_result":
                             for stmt in ast.walk(item):
                                 if isinstance(stmt, ast.If) and isinstance(stmt.test, ast.Compare):
-                                    if isinstance(stmt.test.ops[0], ast.In):
+                                    if (isinstance(stmt.test.ops[0], ast.In)
+                                            and isinstance(stmt.test.left, ast.Constant)
+                                            and stmt.test.left.value == "error"):
                                         stmt.test = ast.Constant(value=False)
 
         def assert_fn(mod):
@@ -712,13 +714,13 @@ class TestAstMutationKillHarness(unittest.TestCase):
         self._run_mutation_test("cdp", mutate, assert_fn)
 
     # M12: M-wender-perceive-cdp-pipe-5
-    # D at wender/perceive/cdp_pipe.py:339, CdpPipe.send, node 'self._closed'
+    # D at wender/perceive/cdp_pipe.py, CdpPipe._issue, node 'self._closed'
     def test_kill_M_wender_perceive_cdp_pipe_5(self):
         def mutate(tree):
             for node in ast.walk(tree):
                 if isinstance(node, ast.ClassDef) and node.name == "CdpPipe":
                     for item in node.body:
-                        if isinstance(item, ast.FunctionDef) and item.name == "send":
+                        if isinstance(item, ast.FunctionDef) and item.name == "_issue":
                             for stmt in ast.walk(item):
                                 if isinstance(stmt, ast.If) and isinstance(stmt.test, ast.Attribute) and stmt.test.attr == "_closed":
                                     stmt.test = ast.Constant(value=False)

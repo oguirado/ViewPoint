@@ -2,7 +2,7 @@
 
 ## Source boundary
 
-This specification records the code read through the GitHub connector from `example-owner/wender-agent` at explicit ref `bridge/integration`, observed before and after retrieval at commit `c0a8df9ec8809f38ab3f6d9d18f776a7cdfb39b9`. Citations refer to that snapshot. It is material for the operator to fold into HB-WA-s1-perceive; it does not amend the HyperBook or implement a finding.
+This specification records the code read through the GitHub connector from `oguirado/wender-agent` at explicit ref `bridge/integration`, observed before and after retrieval at commit `c0a8df9ec8809f38ab3f6d9d18f776a7cdfb39b9`. Citations refer to that snapshot. It is material for the operator to fold into HB-WA-s1-perceive; it does not amend the HyperBook or implement a finding.
 
 Implemented behavior below is derived from the bound code. **AUSENTE** means the cited implementation does not establish the requested behavior. Configured timeout and retry values are code constants, not latency observations; no performance result is claimed. The vision bridge's RAM-only frame handling is an intended contract in its docstring, while both callable entry points raise immediately (`wender/perceive/vision_bridge.py:4`, `wender/perceive/vision_bridge.py:12`, `wender/perceive/vision_bridge.py:17`).
 

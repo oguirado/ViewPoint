@@ -20,7 +20,7 @@ def main():
     parser.add_argument('--mutant', action='store_true')
     args = parser.parse_args()
     SCRATCH.mkdir(parents=True, exist_ok=True)
-    env = dict(os.environ, PATH=os.path.expanduser('~/.cargo/bin')+':'+os.environ.get('PATH',''))
+    env = dict(os.environ, PATH='/home/OPERATOR/.cargo/bin:'+os.environ.get('PATH',''))
     base = ['cargo', 'rustc', '--release', '--offline', '--locked', '--lib', '--manifest-path', str(CRATE/'Cargo.toml'), '--target-dir', str(SCRATCH/'target')]
     if args.mutant: base += ['--features','mut-ri-fence']
     # Always retain assembly as an auditable fallback, including when objdump exists.

@@ -93,7 +93,7 @@ class LiveInventory(unittest.TestCase):
         self.assertEqual(admission.check_receipt_inventory(HB), [])
 
 
-SPEC_INT = os.environ.get("VE_SPEC_INT", "spec/SPEC_INT.md")
+SPEC_INT = "/home/OPERATOR/Música/TeamWork_Antigravity2/campaigns/visual-qa-0/v12s/SPEC_INT.md"
 
 
 class MasterRegistry(unittest.TestCase):

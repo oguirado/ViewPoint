@@ -409,7 +409,7 @@ class TestStopStateWallMatrixProduction(unittest.TestCase):
         # fx2-f1-perceive-wait-text-stopstate
         from wender.perceive.stopstate import detect
 
-        raw_url = "https://user:pass" "@www.google.com/sorry/index?q=secret#fragment"
+        raw_url = "https://user:pass@www.google.com/sorry/index?q=secret#fragment"
         verdict = detect([], url=raw_url)
         self.assertTrue(verdict.get("is_stop"))
         self.assertEqual(verdict.get("reason"), "google_sorry")

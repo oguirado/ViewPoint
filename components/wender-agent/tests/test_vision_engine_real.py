@@ -13,7 +13,7 @@ from wender.perceive.vision_engine_real import RealVisionEngine, _WORKER
 from wender.state import schema
 
 
-ROOT = Path(os.environ.get("VISION_ENGINE_ROOT", str(Path(__file__).resolve().parents[2] / "vision-engine")))
+ROOT = Path(os.environ.get("VISION_ENGINE_ROOT", "/home/OPERATOR/Documentos/vision-engine"))
 
 
 @unittest.skipUnless(ROOT.exists(), "VISION_ENGINE_ROOT does not exist: %s" % ROOT)

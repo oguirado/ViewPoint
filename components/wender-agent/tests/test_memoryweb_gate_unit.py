@@ -424,7 +424,7 @@ class TestGate(unittest.TestCase):
             self._assert(self._validate(bad), 'SCHEMA', 2)
         self._assert(self._validate(v, ctx=replace(self.ctx, review_check=None)), 'REVIEW_MISSING')
         self._assert(self._validate(v, ctx=replace(self.ctx, review_check=_deny)), 'EVIDENCE_DENIED')
-        for secret in ('password=planted', '/home/example/private', 'data:image/png;base64,PLANTED',
+        for secret in ('password=planted', '/home/operator/private', 'data:image/png;base64,PLANTED',
                        'a' * 64, 'session-identifier', 'Traceback (most recent call last)',
                        'https://private.invalid/?token=planted'):
             bad = copy.deepcopy(v); bad['public_evidence_refs'] = [secret]

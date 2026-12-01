@@ -1,4 +1,5 @@
 """Private RAM-only OCR transport controls exercised through describe()."""
+import ast
 import copy
 from dataclasses import FrozenInstanceError, asdict
 import hashlib
@@ -363,43 +364,37 @@ class OCRTransportTests(unittest.TestCase):
             'tests/test_cu_vision_bridge_unit.py',
             'tests/test_vision_bounds_unit.py',
         }
-        return (set(paths) <= allowed and 'from vadapt' not in source and 'import vadapt' not in source
-                and all(anchor in source for anchor in old_anchors) and seals_fresh)
+        if not seals_fresh or not set(paths) <= allowed:
+            return False
+        if not set(old_anchors) <= {line.strip() for line in source.splitlines()}:
+            return False
+        for node in ast.walk(ast.parse(source)):
+            if isinstance(node, ast.ImportFrom) and (node.module or '').split('.')[0] == 'vadapt':
+                return False
+            if isinstance(node, ast.Import) and any(alias.name.split('.')[0] == 'vadapt' for alias in node.names):
+                return False
+        return True
 
     # @anchor:wa.perceive.vision_bridge_ocr_tests.OCRTransportTests.test_scope
     def test_scope(self):
-        # Baseline pinned to the wave-16 base commit (judge fix 1): the positive arm is not vacuous after commit.
-        base, root = '36135da4e73baf0d529805bddb26f2ba879193cb', Path(bridge.__file__).resolve().parents[2]
-        try:
-            baseline = subprocess.check_output(['git', '-C', str(root), 'show', base + ':wender/perceive/vision_bridge.py'],
-                                               text=True, stderr=subprocess.DEVNULL)
-            history = subprocess.check_output(['git', '-C', str(root), 'log', '--full-diff',
-                                               '--format=%x00%H', '--name-only', base + '..HEAD',
-                                               '--', 'wender/perceive/vision_bridge.py'],
-                                              text=True, stderr=subprocess.DEVNULL)
-        except (OSError, subprocess.CalledProcessError):
-            self.skipTest('needs a git checkout that contains the wave-16 base commit')
-        paths = []
-        for record in history.split('\0')[1:]:
-            commit, *changed = record.split()
-            # This release cherry-picks the reviewed mixed WarmAdopt commit
-            # f7d6f1c5. Keep the exception tied to the exact pick and file set.
-            if commit == '60d8bbda51bda7b0665a5dc01e514d8236966cf2':
-                self.assertEqual(set(changed), {
-                    'wender/perceive/vision_bridge.py', 'wender/learn/cu_loop.py',
-                    'tests/test_cu_warm_adopt_unit.py',
-                })
-                changed = ['wender/perceive/vision_bridge.py']
-            paths.extend(changed)
-        source = Path(bridge.__file__).read_text()
-        anchors = [line.strip() for line in baseline.splitlines() if '# @anchor:' in line]
+        # Preserve the wave-16 anchors in both a checkout and an exported vendor tree.
+        anchors = ['# @anchor:wa.perceive.vision_bridge.' + symbol for symbol in (
+            'screen_identity', 'changed_regions', 'screen_identities', 'VisionBridgeError',
+            'ChangedRegion', 'Crop', 'Mark', 'DescribeResult', 'SubprocessVisionEngine',
+            'SubprocessVisionEngine.describe', 'SubprocessVisionEngine.screen_identity',
+            'SubprocessVisionEngine.changed_regions', 'select_vision_engine',
+        )]
+        path = Path(bridge.__file__).resolve()
+        root = path.parents[2]
+        paths = [path.relative_to(root).as_posix()]
+        source = path.read_text()
         seals = subprocess.run([sys.executable, str(root / 'tools' / 'reseal.py'), '--check'], cwd=root,
                                capture_output=True).returncode == 0
-        self.assertTrue(anchors and paths)
         self.assertTrue(self._scope(paths, source, anchors, seals))
-        for paths_, source_, anchors_, fresh in (
-                (paths + ['wender/learn/cu_loop.py'], source, anchors, True),
-                (paths, source + '\nimport vadapt', anchors, True),
-                (paths, source.replace(anchors[0], ''), anchors, True),
-                (paths, source, anchors, False)):
-            self.assertFalse(self._scope(paths_, source_, anchors_, fresh))
+        self.assertFalse(self._scope(paths + ['wender/learn/cu_loop.py'], source, anchors, seals))
+        for rejected_source, fresh in (
+                (source + '\nimport os, vadapt.vserve', True),
+                (source + '\nfrom vadapt import vserve', True),
+                (source.replace(anchors[0] + '\n', ''), True),
+                (source, False)):
+            self.assertFalse(self._scope(paths, rejected_source, anchors, fresh))

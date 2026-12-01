@@ -3,9 +3,11 @@
 
 Loaded by path from gates.py; each function takes the tree root and returns [(code, detail)]. Pure: no clock, no randomness.
 """
+import hashlib
 import importlib.util
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -139,6 +141,48 @@ def _git(root, *args):
     return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, timeout=60)
 
 
+# FREEZE_MVP_1128 rule 3 permits these exact model-neutral contract revisions.
+_FREEZE_JUDGE_CONTRACT = {
+    "visioncore/cite.py": (
+        "fd71da17af28631ae031a838b6e66eb90e3e8d4fb466125441c256742e2db459",
+        "ea7863f6459f40f4e6b349c2b9e8bc4deaacad2d65d34924f534993505c22987",
+    ),
+    "visioncore/cli.py": (
+        "b4f9b46076863d3c37651667413ce9f024f5fce3007ff36df0367aa59c36540f",
+        "7746855087f2fd9ef0b0c29b203cd266ee4f4e21a0b7f43e640c4a993a1b7ef8",
+    ),
+    "visioncore/layout.py": (
+        "dcd341cc32ef984a0b009c20e5e8dc9ad08cf886d109549efbb3d06ba16327fe",
+        "101c32b3f91236362fcc7d91d8e54f03007c47f25dc5d2f8444ee77260c15120",
+    ),
+    "visioncore/schemas/vqa.judge-output.v2.schema.json": (
+        "7246cbf9ae81444cd8ba601d08f69b566a47bc07fb900cdb33408986f74c9576",
+        "7784c12cb1ea53ad301f001c06140bcf08174711b5ea081709539852edfec078",
+    ),
+}
+
+
+def freeze_judge_contract_matches(root, name, predecessor_sha=None):
+    """Verify one exact freeze revision and optionally its historical source pin."""
+    pins = _FREEZE_JUDGE_CONTRACT.get(name)
+    if pins is None:
+        return False
+    old_sha, new_sha = pins
+    if predecessor_sha is not None and predecessor_sha != old_sha:
+        return False
+    path = root / name
+    if not path.is_file() or path.resolve() != root.resolve() / name or path.is_symlink():
+        return False
+    try:
+        if hashlib.sha256(path.read_bytes()).hexdigest() != new_sha:
+            return False
+        old = subprocess.run(["git", "-C", str(root), "show", "ve-sealed-1:" + name],
+                             capture_output=True, timeout=60)
+        return not old.returncode and hashlib.sha256(old.stdout).hexdigest() == old_sha
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 def sealed_untouched(root):
     """STORAGE LAW §4: visioncore/ and vmem/ are byte-identical to tag ve-sealed-1 (tracked diff + untracked files). NA outside a git checkout."""
     if not (root / ".git").exists():
@@ -158,8 +202,6 @@ def sealed_untouched(root):
         receipt_path = root / "eval/results" / directory / "EQUIV_RECEIPT.json"
         if not receipt_path.exists():
             continue
-        import hashlib
-        import subprocess
         try:
             receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
             if receipt["schema"] != "vqa.rt0.equiv/v1" or receipt["card_id"] != card_id:
@@ -196,7 +238,9 @@ def sealed_untouched(root):
             allowed.update(card_allowed)
         except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
             errors.append(("E_GATE_SEALED", "invalid " + card_id + " receipt: " + str(exc)[:200]))
-    return errors + [("E_GATE_SEALED", f"{n} differs from ve-sealed-1") for n in changed if n not in allowed] + \
+    approved = set(allowed)
+    approved.update(name for name in changed if name not in approved and freeze_judge_contract_matches(root, name))
+    return errors + [("E_GATE_SEALED", f"{n} differs from ve-sealed-1") for n in changed if n not in approved] + \
            [("E_GATE_SEALED", f"{n} untracked in sealed tree") for n in untracked]
 
 

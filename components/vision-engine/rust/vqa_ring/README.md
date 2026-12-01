@@ -60,7 +60,7 @@ Validation (from repository root):
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 python3 rust/vqa_ring/tools/generate_fixtures.py
-PATH=$HOME/.cargo/bin:$PATH taskset -c 2-4 cargo test --offline --locked --manifest-path rust/vqa_ring/Cargo.toml --target-dir build/room_R/target
+PATH=/home/OPERATOR/.cargo/bin:$PATH taskset -c 2-4 cargo test --offline --locked --manifest-path rust/vqa_ring/Cargo.toml --target-dir build/room_R/target
 PYTHONDONTWRITEBYTECODE=1 python3 rust/vqa_ring/tools/run_mutants.py
 ```
 

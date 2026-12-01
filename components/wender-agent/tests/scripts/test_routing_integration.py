@@ -1693,10 +1693,10 @@ class TestS10Routing(_unittest.TestCase):
             root = _Path(directory)
             source = _s10_fixture(root)
             source.write_text(source.read_text().replace('A structural fixture.',
-                'Safe structural fixture. sk-' 'S10SyntheticPrivateCanary'))
+                'Safe structural fixture. sk-S10SyntheticPrivateCanary'))
             ix = _s10_builder.build_memory_index(root)
             payload = b''.join(ix['files'].values())
-            self.assertNotIn(b'sk-' b'S10SyntheticPrivateCanary',payload)
+            self.assertNotIn(b'sk-S10SyntheticPrivateCanary',payload)
             self.assertIn(b'Safe structural fixture',payload)
 
     # @anchor:wa.tests.scripts.test_routing_integration.TestS10Routing.test_g_test_anchor_routes

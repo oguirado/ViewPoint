@@ -380,12 +380,14 @@ class SubprocessVisionEngine(VisionEngineAdapter):
 
     ``describe`` also accepts existing PNG paths. Checkout selection is explicit
     through ``ve_root`` or VQA_VE_ROOT; no external Python code is imported here.
-    ``fallback_to_c2=False`` makes persistent transport errors terminal for the
-    call, including loss of the child.
+    ``fallback_to_c2=False`` disables persistent restarts and C2 fallback.
+    With ``raw_ring=True``, C2 fallback requires process or pipe unavailability
+    after the restart budget is spent and time left on the call deadline.
+    Server-declared unavailability can use the restart budget.
     """
 
     def __init__(self, ve_root=None, *, timeout=2.0, python="python3", persistent=False,
-                 fallback_to_c2=True):
+                 fallback_to_c2=True, raw_ring=False):
         root = ve_root if ve_root is not None else os.environ.get("VQA_VE_ROOT")
         if not root:
             raise VisionBridgeError("ve_root or VQA_VE_ROOT is required")
@@ -401,6 +403,9 @@ class SubprocessVisionEngine(VisionEngineAdapter):
         if type(fallback_to_c2) is not bool or (not fallback_to_c2 and not persistent):
             raise ValueError("disabling C2 fallback requires a persistent engine")
         self._fallback_to_c2 = fallback_to_c2
+        if type(raw_ring) is not bool or (raw_ring and not persistent):
+            raise ValueError("raw_ring requires explicit persistent mode")
+        self._raw_ring = raw_ring
         self._client = None
         self._closed = False
         self.last_vserve_error = None
@@ -409,7 +414,7 @@ class SubprocessVisionEngine(VisionEngineAdapter):
         if persistent:
             from .vserve_client import VServeClient
             self._client = VServeClient(self.ve_root, python=self.python, timeout=timeout,
-                                        max_restarts=1 if fallback_to_c2 else 0)
+                                        max_restarts=1 if fallback_to_c2 else 0, raw_ring=raw_ring)
             self.persistent_mode = PERSISTENT_MODE
 
     def close(self):
@@ -446,9 +451,13 @@ class SubprocessVisionEngine(VisionEngineAdapter):
             try:
                 persistent_result = self._client.describe(frame, prev, masks=masks, marks_out=marks_out,
                                                          ocr_marks=ocr_marks, deadline=deadline)
-                self.last_transport = "vserve"
+                self.last_transport = "vserve-ring" if self._raw_ring else "vserve"
             except VServeError as exc:
                 self.last_vserve_error = exc
+                if self._raw_ring:
+                    self.last_transport = None
+                    if not (self._fallback_to_c2 and exc.transport_unavailable):
+                        raise VisionBridgeError("vserve ring call refused: " + str(exc)) from exc
                 if not self._fallback_to_c2:
                     self.last_transport = None
                     raise VisionBridgeError("vserve describe failed: " + str(exc)) from exc
@@ -489,8 +498,15 @@ class SubprocessVisionEngine(VisionEngineAdapter):
                     if ocr_marks:
                         command.append("--ocr-marks")
                     command.append("--json")
+                    timeout = self.timeout
+                    if self._client is not None:
+                        remaining = deadline - time.monotonic()
+                        if self._raw_ring and remaining <= 0:
+                            self.last_transport = None
+                            raise VisionBridgeError("vserve call deadline expired") from self.last_vserve_error
+                        timeout = remaining if self._raw_ring else max(0.001, remaining)
                     result = subprocess.run(command, cwd=self.ve_root, capture_output=True,
-                                            timeout=(self.timeout if self._client is None else max(0.001, deadline - time.monotonic())), pass_fds=tuple(fds),
+                                            timeout=timeout, pass_fds=tuple(fds),
                                             env=_scrubbed_env())
             except subprocess.TimeoutExpired as exc:
                 raise VisionBridgeError("C2 subprocess timed out") from exc

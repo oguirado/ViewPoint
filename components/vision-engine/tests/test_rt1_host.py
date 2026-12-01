@@ -1,4 +1,4 @@
-"""RT1-L0: host receipt. Fake PATH, home dir and cpuinfo only; nothing is installed or executed beyond `--version`."""
+"""RT1-L0: host receipt. Fake PATH/home/cpuinfo only; nothing is installed or executed beyond `--version`."""
 import json
 import os
 import tempfile

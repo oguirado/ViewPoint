@@ -39,7 +39,9 @@ class WheelContents(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             src = Path(t) / "src"
             shutil.copytree(ROOT, src, ignore=shutil.ignore_patterns(
-                "build", ".git", "__pycache__", "eval", "tests", "*.egg-info"))
+                "build", ".git", "__pycache__", "tests", "*.egg-info"))
+            stray_native = src / "vnative" / "visioncore_native.abi3.so"
+            stray_native.write_bytes(b"must not ship in a pure wheel")
             r = subprocess.run([sys.executable, "-m", "pip", "wheel", "--no-deps", "--no-build-isolation", "-q",
                                 "-w", str(Path(t) / "w"), str(src)], capture_output=True, text=True, timeout=300)
             self.assertEqual(r.returncode, 0, r.stderr[-800:])
@@ -47,8 +49,12 @@ class WheelContents(unittest.TestCase):
             names = set(zipfile.ZipFile(whl).namelist())
             for need in ("visioncore/__init__.py", "visioncore/schemas/vqa.frame.v1.schema.json", "vmem/__init__.py",
                          "vadapt/__init__.py", "vadapt/base.py", "vadapt/synth/__init__.py",
-                         "vadapt/godot/__init__.py", "vadapt/gui/__init__.py", "vadapt/blender/__init__.py"):
+                         "vadapt/godot/__init__.py", "vadapt/gui/__init__.py", "vadapt/blender/__init__.py",
+                         "vnative/backend.py", "vnative/adapters/kernels.py", "eval/__init__.py",
+                         "eval/p1_region_nodes.py", "eval/v2x/__init__.py", "eval/v2x/gm_textline.py",
+                         "eval/v2x/st_edgemap.py"):
                 self.assertIn(need, names)
+            self.assertNotIn("vnative/visioncore_native.abi3.so", names)
 
 
 if __name__ == "__main__":

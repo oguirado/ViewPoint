@@ -2,7 +2,7 @@
 """@module wa.perceive.atspi - rung 2 for desktop programs: does this window have an AT-SPI tree?
 
 ORIGIN: ported and adapted from the operator's own code,
-OpenFresnel companions/superficies/atspi.py (Spanish original).
+/home/OPERATOR/Documentos/OpenFresnel/companions/superficies/atspi.py (Spanish original).
 Talks to the accessibility bus through `gdbus` (no pyatspi / python-dbus needed); the bus
 address is read from the X11 root property AT_SPI_BUS. The window <-> tree link is by PID
 only and is imperfect (multi-process programs); it is declared via `link`.

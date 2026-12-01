@@ -14,14 +14,12 @@ import math
 from pathlib import Path
 import re
 import os
-import shutil
 import subprocess
 import unicodedata
 from typing import Protocol
 
-# SRF_IDENTITY_BINARY overrides; otherwise the OpenSuperficies build output (build/bin) must be on PATH.
-BINARY = os.environ.get('SRF_IDENTITY_BINARY') or shutil.which('srf-identity-surface') or 'srf-identity-surface'
-IDENTITY_ENV = os.environ.get('SRF_IDENTITY_ENV', 'identity.env')
+BINARY = '/home/OPERATOR/Documentos/OpenSuperficies/build/bin/srf-identity-surface'
+IDENTITY_ENV = '/home/OPERATOR/Música/TeamWork_Antigravity2/campaigns/os-cu-0/w8/identity.env'
 # Operator owns start/stop. Every adapter operation addresses an existing capsule.
 CLI_MAPPING = {
     'frame': ('frame', '--container', '{capsule}', '--window', '{window}'),

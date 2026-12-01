@@ -96,15 +96,15 @@ attachment explicitly requires the live ref, which takes precedence.
 
 | Source at observed commit | Contract used |
 | --- | --- |
-| [wender/perceive/godot.py:184](https://github.com/example-owner/wender-agent/blob/0231b1ae001d8ad22bfc2f7e8a35898f58e3e7ea/wender/perceive/godot.py#L184) | Shared dotted/slash grammar |
-| [wender/perceive/godot.py:209](https://github.com/example-owner/wender-agent/blob/0231b1ae001d8ad22bfc2f7e8a35898f58e3e7ea/wender/perceive/godot.py#L209) | Literal UTF-8 node ID |
-| [wender/perceive/godot.py:402](https://github.com/example-owner/wender-agent/blob/0231b1ae001d8ad22bfc2f7e8a35898f58e3e7ea/wender/perceive/godot.py#L402) | Base/sidecar validation |
-| [wender/perceive/godot.py:774](https://github.com/example-owner/wender-agent/blob/0231b1ae001d8ad22bfc2f7e8a35898f58e3e7ea/wender/perceive/godot.py#L774) | Closed T2 outcome validation |
-| [wender/perceive/godot.py:922](https://github.com/example-owner/wender-agent/blob/0231b1ae001d8ad22bfc2f7e8a35898f58e3e7ea/wender/perceive/godot.py#L922) | Closed command fields |
-| [wender/state/schema.py:248](https://github.com/example-owner/wender-agent/blob/0231b1ae001d8ad22bfc2f7e8a35898f58e3e7ea/wender/state/schema.py#L248) | Canonical STATE dump |
-| [wender/state/schema.py:300](https://github.com/example-owner/wender-agent/blob/0231b1ae001d8ad22bfc2f7e8a35898f58e3e7ea/wender/state/schema.py#L300) | Empty error-list STATE validation |
-| [wender/perceive/session_registry.py:120](https://github.com/example-owner/wender-agent/blob/0231b1ae001d8ad22bfc2f7e8a35898f58e3e7ea/wender/perceive/session_registry.py#L120) | Immutable FrameRef |
-| [wender/perceive/session_registry.py:152](https://github.com/example-owner/wender-agent/blob/0231b1ae001d8ad22bfc2f7e8a35898f58e3e7ea/wender/perceive/session_registry.py#L152) | Frame-required Observation |
+| [wender/perceive/godot.py:184](https://github.com/oguirado/wender-agent/blob/0231b1ae001d8ad22bfc2f7e8a35898f58e3e7ea/wender/perceive/godot.py#L184) | Shared dotted/slash grammar |
+| [wender/perceive/godot.py:209](https://github.com/oguirado/wender-agent/blob/0231b1ae001d8ad22bfc2f7e8a35898f58e3e7ea/wender/perceive/godot.py#L209) | Literal UTF-8 node ID |
+| [wender/perceive/godot.py:402](https://github.com/oguirado/wender-agent/blob/0231b1ae001d8ad22bfc2f7e8a35898f58e3e7ea/wender/perceive/godot.py#L402) | Base/sidecar validation |
+| [wender/perceive/godot.py:774](https://github.com/oguirado/wender-agent/blob/0231b1ae001d8ad22bfc2f7e8a35898f58e3e7ea/wender/perceive/godot.py#L774) | Closed T2 outcome validation |
+| [wender/perceive/godot.py:922](https://github.com/oguirado/wender-agent/blob/0231b1ae001d8ad22bfc2f7e8a35898f58e3e7ea/wender/perceive/godot.py#L922) | Closed command fields |
+| [wender/state/schema.py:248](https://github.com/oguirado/wender-agent/blob/0231b1ae001d8ad22bfc2f7e8a35898f58e3e7ea/wender/state/schema.py#L248) | Canonical STATE dump |
+| [wender/state/schema.py:300](https://github.com/oguirado/wender-agent/blob/0231b1ae001d8ad22bfc2f7e8a35898f58e3e7ea/wender/state/schema.py#L300) | Empty error-list STATE validation |
+| [wender/perceive/session_registry.py:120](https://github.com/oguirado/wender-agent/blob/0231b1ae001d8ad22bfc2f7e8a35898f58e3e7ea/wender/perceive/session_registry.py#L120) | Immutable FrameRef |
+| [wender/perceive/session_registry.py:152](https://github.com/oguirado/wender-agent/blob/0231b1ae001d8ad22bfc2f7e8a35898f58e3e7ea/wender/perceive/session_registry.py#L152) | Frame-required Observation |
 
 The owned target gate is now at `godot_window_target.py:211`; it validates
 grammar, then screen root, then literal ID. The metadata envelope at line 58

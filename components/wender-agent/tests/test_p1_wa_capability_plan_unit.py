@@ -57,7 +57,7 @@ def independent_hash(obj):
 
 def request(modules=None, **changes):
     specs = copy.deepcopy(fixtures() if modules is None else modules)
-    result = dict(repo="example-owner/wender-agent", source_commit=COMMIT,
+    result = dict(repo="oguirado/wender-agent", source_commit=COMMIT,
                   duration_ledger_sha256=LEDGER, modules=specs,
                   selected_case_ids=selected_for(specs),
                   capability_evidence={"gpu_compute": True},

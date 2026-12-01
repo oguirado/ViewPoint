@@ -18,7 +18,7 @@ def target():
 
 
 PIN = "a" * 40
-REPO = "example-owner/wender-agent"
+REPO = "oguirado/wender-agent"
 CAPS = ["cpu_process_time_ns", "wall_monotonic_ns"]
 KEYS = ("schema", "repo", "source_commit", "module", "case_count",
         "elapsed_ns", "cpu_ns", "outcome", "capabilities", "sample_sha256")

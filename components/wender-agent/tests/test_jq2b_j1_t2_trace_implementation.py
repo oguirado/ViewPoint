@@ -43,7 +43,7 @@ class FakeBroker:
         self.inbox = []
         self.commits = {}
         self.proof_queries = []
-        self.raw_tree = {"secret": "FAKE_RAW_TREE_MUST_REMAIN_VOLATILE"}
+        self.raw_tree = {"secret": "RAW_TREE_MUST_REMAIN_VOLATILE"}
         self.raw_receipt = b"RAW_HOOK_RECEIPT_MUST_REMAIN_VOLATILE"
         self.checkpoint = b"OPAQUE_CHECKPOINT_MUST_REMAIN_VOLATILE"
         self.ram_frame = np.arange(3 * 4 * 3, dtype=np.uint8).reshape(3, 4, 3)

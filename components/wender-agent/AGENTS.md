@@ -2,7 +2,7 @@
 
 Wender is the hard layer of Computer Use for AI agents: it lets an agent work on any web page or
 desktop program, known or unknown, without recording it first. It is NOT a browser. Pixels come
-from the vision-engine component (`../vision-engine`, or `$VISION_ENGINE_ROOT`) (integer-only screen vision); Wender never re-implements it.
+from /home/OPERATOR/Documentos/vision-engine (integer-only screen vision); Wender never re-implements it.
 
 ## Ladder (read the cheapest rung that answers; stop early)
 1. R0 `llms.txt` (<= 600 B): purpose and links.
