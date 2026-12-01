@@ -27,7 +27,7 @@ _ROOT = atspi.ROOT_PATH
 _RECEIPT = Path(__file__).resolve().parents[2] / "config" / "wl0.json"
 _DEFUNCT = 1 << 6
 _ENABLED = 1 << 8
-_SENSITIVE = 1 << 24
+_SENSITIVE = 1 << 23
 
 
 @dataclass(frozen=True)

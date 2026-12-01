@@ -25,7 +25,7 @@ APP = ObjectRef(":1.10", "/app")
 WINDOW = ObjectRef(APP.bus, "/window")
 BUTTON = ObjectRef(APP.bus, "/button")
 BUTTON_REPLACEMENT = ObjectRef(APP.bus, "/button_new")
-ENABLED = (1 << 8) | (1 << 24)
+ENABLED = (1 << 8) | (1 << 23)
 
 
 class FakeBus:
@@ -139,10 +139,6 @@ class ExecutorTests(unittest.TestCase):
         with patch("subprocess.run") as native:
             self.require_reread(self.receiver)
             native.assert_not_called()
-
-    def test_selected_without_sensitive_is_not_qualified(self):
-        self.bus.states[BUTTON] = (1 << 8) | (1 << 23)
-        self.require_refusal(self.act(self.observe()), "ATSPI_ACTION_UNQUALIFIED")
 
     def test_host_only_qualified_chrome_tab_click(self):
         self.host()

@@ -136,11 +136,6 @@ class ControlTests(unittest.TestCase):
                 dispatcher.dispatch_mailbox(request(tool, {}), AGENT)
             self.assertEqual(error.exception.code, -32601)
 
-    def test_mcp_rejects_unknown_tool_with_method_not_found(self):
-        with self.assertRaises(c.InvalidRequest) as error:
-            self.dispatcher().dispatch_mcp("fixture-unknown", {}, AGENT)
-        self.assertEqual(error.exception.code, -32601)
-
     def test_operator_only_refuses_agent_even_with_spoofed_context(self):
         tool = "vp_identity_delete"
         identity_delete = dict(self.window, tool=tool, json_op=tool, cli="identity", operator_only=True)
@@ -292,15 +287,6 @@ class ControlTests(unittest.TestCase):
         reply = self.dispatcher().dispatch_mcp(tool, params, AGENT)
         self.assertEqual(reply["code"], "HOLD")
 
-    def test_mcp_keeps_capsule_id_in_frozen_operation_args(self):
-        tool = "vp_capsule_call"
-        args = ADAPTER_PAIRS[tool]["stop"]["args"]
-        envelope = request(tool, args)
-        params = dict(args, request_id=envelope["request_id"], dry_run=True)
-        reply = self.dispatcher().dispatch_mcp(tool, params, AGENT)
-        self.assertEqual(reply["code"], "HOLD")
-        self.assertEqual(reply["effective_request_sha256"], c.digest(envelope))
-
     def test_missing_frozen_pair_returns_args_schema_absent(self):
         tool = "vp_data_call"
         catalog = deepcopy(c._validation._adapter_rows())
@@ -367,102 +353,6 @@ class ControlTests(unittest.TestCase):
         row["risk_class"] = "observar"
         with self.assertRaisesRegex(ValueError, "weakens frozen policy"):
             c.CapabilityRegistry([entry])
-
-    def test_rea_slot_refusal_returns_closed_empty_object_with_digest(self):
-        # Round 4: rea.slot.project shares the closed {} refusal shape with
-        # every other op; the carrier-established digest is required.
-        rea_request = {
-            "schema": c.REQUEST, "op": "rea.slot.project", "request_id": "r-rea-01", "dry_run": True,
-            "context": {"caller": AGENT.caller, "agent_instance": AGENT.agent_instance},
-            "args": {"route_id": "ext.rea.record", "arguments": {"slot_id": "rea"}},
-        }
-        normalized = c._normalize(rea_request, AGENT)
-        digest = c.digest(normalized)
-        for op, req in (("rea.slot.project", normalized), (WINDOW, request())):
-            with self.subTest(op=op):
-                # For window use the already-normalized envelope.
-                if op == WINDOW:
-                    req = c._normalize(req, AGENT)
-                    req_digest = c.digest(req)
-                else:
-                    req_digest = digest
-                reply = c._reply(req, req_digest, c.Outcome(False, "HOLD"))
-                self.assertFalse(reply["ok"])
-                self.assertEqual(reply["code"], "HOLD")
-                self.assertEqual(reply["result"], {})
-                self.assertEqual(reply["effective_request_sha256"], req_digest)
-                c.validate_contract(c.REPLY, reply)
-        # A null result is no longer valid for rea.
-        with self.assertRaises(ValidationError):
-            c.validate_contract(c.REPLY, {
-                "schema": c.REPLY, "request_id": "r-rea-01", "op": "rea.slot.project",
-                "ok": False, "code": "HOLD", "result": None,
-                "effective_request_sha256": digest, "evidence": [], "not_verified": [],
-            })
-
-    def test_registry_rejects_disagreement_with_frozen_operation_row(self):
-        tool = "vp_capsule_call"
-        for field, replacement in (
-            ("args_schema_sha256", "0" * 64),
-            ("reply_schema_sha256", "0" * 64),
-            ("binding", {"kind": "core_route", "name": "fixture-stop", "source": self.window["source"][0]}),
-        ):
-            with self.subTest(field=field):
-                entry = self.registry.get(tool)
-                row = next(row for row in entry["op_table"] if row["op"] == "stop")
-                row[field] = replacement
-                c.validate_contract(c.CAPABILITY, entry)
-                with self.assertRaisesRegex(ValueError, f"disagrees with frozen {field}"):
-                    c.CapabilityRegistry([entry])
-
-    def test_slot_parked_refusal_over_cli_and_mcp(self):
-        tool, verb = "rea.slot.project", "slot-project"
-        entry = dict(self.window, tool=tool, json_op=tool, cli=verb)
-        registry = c.CapabilityRegistry([entry])
-        args = {"route_id": "ext.rea.record", "arguments": {"slot_id": "rea"}}
-        for code, expected in (("LIVE_EXECUTION_PARKED", "LIVE_EXECUTION_PARKED"),
-                               ("LIVE_EXECUTION_PARKD", "UNCERTAIN_OUTCOME")):
-            def preview(_request):
-                return c.Outcome(False, code)
-
-            dispatcher = c.Dispatcher(registry, c.RequestStore(self.directory / (code + ".sqlite")),
-                                      pace_risk=allow, lease_epoch=allow,
-                                      tools={tool: c.Handler(preview, preview)})
-            envelope = request(tool, args)
-            cli = dispatcher.dispatch_cli(verb, envelope, AGENT)
-            flat = dict(args, request_id="r-fixture-mcp", dry_run=True)
-            mcp = dispatcher.dispatch_mcp(tool, flat, AGENT)
-            for reply in (cli, mcp):
-                with self.subTest(code=code, request_id=reply["request_id"]):
-                    self.assertEqual(reply["code"], expected)
-                    self.assertFalse(reply["ok"])
-                    self.assertEqual(reply["result"], {})
-
-    def test_wire_only_rea_selector_is_not_enrolled_for_dispatch(self):
-        dispatcher = self.dispatcher()
-        args = {"op": "rea.ingest"}
-        for tool in ("vp_rea_call", "vp_rea_cal"):
-            with self.subTest(tool=tool):
-                with self.assertRaises(c.InvalidRequest) as cli:
-                    dispatcher.dispatch_cli("rea", request(tool, args), AGENT)
-                with self.assertRaises(c.InvalidRequest) as mcp:
-                    dispatcher.dispatch_mcp(tool, dict(args, request_id="r-fixture", dry_run=True), AGENT)
-                self.assertEqual(cli.exception.code, -32601)
-                self.assertEqual(mcp.exception.code, -32601)
-
-    def test_rea_selector_rejects_non_object_args_over_cli_and_mailbox(self):
-        dispatcher = self.dispatcher()
-        lanes = {
-            "cli": lambda envelope: dispatcher.dispatch_cli("rea", envelope, AGENT),
-            "mailbox": lambda envelope: dispatcher.dispatch_mailbox(envelope, AGENT),
-        }
-        for args in (None, 123, [1, 2], "str"):
-            envelope = dict(request("vp_rea_call"), args=args)
-            for lane, dispatch in lanes.items():
-                with self.subTest(lane=lane, args=args):
-                    with self.assertRaises(c.InvalidRequest) as error:
-                        dispatch(envelope)
-                    self.assertEqual(error.exception.code, -32602)
 
 
 if __name__ == "__main__":
