@@ -1,0 +1,1874 @@
+{
+  "unit": "SLOT_UNSEALED_OBSERVATION_ACCOUNT_B10",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 timeout -s KILL 110s env -u RF_V_PUBLIC_EVIDENCE python3 -B -m unittest discover -s components/video-rea/factory/re_factory/integration_readiness -p test_public_discovery_fixture.py -v",
+  "files": [
+    "components/video-rea/factory/re_factory/integration_readiness/slot_receipts.py",
+    "components/video-rea/factory/re_factory/integration_readiness/test_public_discovery_fixture.py",
+    "components/video-rea/factory/re_factory/integration_readiness/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "UNSEALED_OBSERVATION_ACCOUNT": {
+      "status": "OK",
+      "closes": "UNSEALED_OBSERVATION_IGNORED",
+      "found_in": "SLOT_DISCOVERY_PUBLIC_JOIN_B9",
+      "base": "cd11ea1e15572871ef8c43ae02a112869bc12605",
+      "contracts": [
+        "SLOT_EXACT_BINDING_B2",
+        "SLOT_REFUSAL_READBACK_B2"
+      ],
+      "evidence": "In a joined verification slot_receipts._retained_windows reads every supplied observation, sealed or not. Each must name the carrier run and one of its claimed windows, and a second record of a window is a replay whatever its seal says. Only a record whose complete canonical bytes match an observer-supplied seal satisfies a claimed window. A record that carries a nonce no seal answers is refused under WINDOW_BINDING and is counted like a copy: beside the sealed record of its window, before or after it, it is a replay as well. The blocking finding UNSEALED_OBSERVATION_IGNORED of E/night-1125/rev/SLOT_DISCOVERY_PUBLIC_JOIN_B9-fix/REVIEW.json stays closed by the negatives below, and the fix round closes the one blocking item of its review [MEASURED].",
+      "fixture_tree": "1e3e12c8bd9f3485641ec4559365c1daadcc4cf0",
+      "fix_closes": "UNSEALED_DUPLICATE_WITH_NONCE_MISSES_REPLAY",
+      "fix_base": "1fc742bd69bd7655526e8104b9fa38380161296d",
+      "fix_review": "REVIEW_TO_FIX.json, the Carbon review of the receipt at 1fc742bd6: verdict revise, 1 blocking item and 0 nonblocking items; the copy under E/night-1125/u/SLOT_UNSEALED_OBSERVATION_ACCOUNT_B10-fix carries the same item [MEASURED]"
+    },
+    "COMPLETE_HERMETIC_FAKE": {
+      "status": "OK",
+      "contracts": [
+        "SLOT_EXACT_BINDING_B2",
+        "SLOT_REFUSAL_READBACK_B2"
+      ],
+      "evidence": "Through slot_receipts.verify the complete hermetic fake returned status OK, both contracts, no reason and no finding on the reader as amended in the fix round [MEASURED]. It retains 81 genuine sealed observer records, 81 claimed windows, 81 seals and 3 runtime dispatches [MEASURED]."
+    },
+    "retained_controls": "The zero-start, trace, skip and live-refusal controls and the copied-window control are retained unchanged in test_public_discovery_fixture.py and passed under tests_cmd in the fix round [MEASURED].",
+    "sealed_records_unchanged": "An in-memory differential run of the baseline reader at 1fc742bd69bd7655526e8104b9fa38380161296d, loaded from git without touching the working tree, and the amended reader returned identical verdicts on 673 joined inputs that supply no record carrying a nonce no seal answers (genuine, reordered, each of the 81 windows withheld, its nonce-free copy in place, the genuine record supplied again before or after that copy, a second copy, the copy appended or prepended beside all genuine records, the nonce stripped in place, a foreign tree, run_id, command_sha256 or report_sha256, the other run as a whole, an unclaimed route or substitution, an altered carrier, adverse input, start event or effect count, a missing binding field or window, seals absent, empty, malformed or with one extra, observations absent, not a list or empty) and on 14 module-only inputs in the original retained-observation shape [MEASURED]. On 729 further calls that supply one such record, the 243 that place it alone in place of the withheld genuine record were identical, and each of the other 486 differed by exactly one added WINDOW_REPLAYED finding at that record, its baseline findings kept in order; every call held with SLOT_REFUSAL_READBACK_B2 alone on both readers [MEASURED].",
+    "LEGACY_MODULE_ONLY": {
+      "status": "OK",
+      "contracts": [
+        "SLOT_EXACT_BINDING_B2",
+        "SLOT_REFUSAL_READBACK_B2"
+      ],
+      "evidence": "The module-only call verified with the original retained-observation shape on the amended reader, as on the baseline reader; a record carrying a nonce still refuses there under WINDOW_SHAPE, and a duplicated record under WINDOW_REPLAYED [MEASURED]."
+    },
+    "ACCEPTED_IMPORT_CHECK": {
+      "status": "OK",
+      "test": "test_slot_receipts.FrozenContractTests.test_reader_uses_only_the_standard_library",
+      "import_modes": [
+        "top-level",
+        "factory.re_factory.integration_readiness"
+      ],
+      "evidence": "Both import modes passed under the required resource scope on the amended reader [MEASURED]."
+    },
+    "RUNTIME_TRACE_REGRESSION": "All 50 test_runtime_trace tests, its 6 ReceiptTests reading this receipt included, passed under the required resource scope on the receipt as written in this fix round [MEASURED].",
+    "suite": {
+      "status": "OK",
+      "new_tests": [
+        "test_unsealed_duplicate_beside_every_genuine_record_holds",
+        "test_unsealed_foreign_run_row_holds",
+        "test_unsealed_receipt_copy_replacing_a_withheld_record_stays_unobserved",
+        "test_unsealed_rows_naming_no_claimed_window_hold",
+        "test_unsealed_duplicate_with_a_forged_nonce_is_still_a_replay",
+        "test_forged_nonce_copies_alone_stand_for_nothing_and_repeat_each_other"
+      ],
+      "retained_tests": [
+        "test_public_join_preserves_assignments_starts_skip_and_credit",
+        "test_withholding_only_discovery_witness_holds",
+        "test_resealed_report_outside_observed_argv_holds",
+        "test_discovery_cannot_carry_or_take_credit_for_either_contract",
+        "test_foreign_or_absent_tree_pin_holds_without_credit",
+        "test_receipt_window_copy_cannot_replace_a_withheld_observation",
+        "test_restoring_identity_inputs_removes_the_refusal_even_under_the_same_label",
+        "test_inspecting_the_default_installation_loses_readback_credit",
+        "test_independent_zero_start_is_required_and_live_path_is_parked",
+        "test_trace_reconciliation_and_live_refusal_are_public"
+      ],
+      "evidence": "All 16 test_public_discovery_fixture tests, 6 added by this unit over its two rounds and 10 retained, passed under tests_cmd with 0 skipped and exit 0 over six runs on the amended reader [MEASURED]. On the baseline reader at 1fc742bd69bd7655526e8104b9fa38380161296d the two fix-round tests failed with 324 and 4 assertion failures and 0 errors, and the other 14 tests passed [MEASURED].",
+      "fix_round_tests": [
+        "test_unsealed_duplicate_with_a_forged_nonce_is_still_a_replay",
+        "test_forged_nonce_copies_alone_stand_for_nothing_and_repeat_each_other"
+      ]
+    },
+    "wall_time": {
+      "command": "tests_cmd",
+      "measured_s": "3.929 s, 3.929 s, 3.923 s, 4.016 s, 3.957 s and 3.902 s wall from launch to exit around tests_cmd over six runs on the amended reader [MEASURED]",
+      "unittest_s": "3.810 s, 3.824 s, 3.816 s, 3.886 s, 3.849 s and 3.806 s reported by unittest over the same runs [MEASURED]",
+      "limit": "110 s, the timeout -s KILL inside tests_cmd [CITED: tests_cmd]"
+    }
+  },
+  "negatives": {
+    "unsealed_duplicate": {
+      "id": "UNSEALED_DUPLICATE_BESIDE_GENUINE_RECORDS",
+      "status": "HOLD",
+      "reasons": [
+        "WINDOW_REPLAYED"
+      ],
+      "contracts": [
+        "SLOT_REFUSAL_READBACK_B2"
+      ],
+      "evidence": "With all 81 genuine records present, an unsealed copy appended at observations[81] held with exactly WINDOW_REPLAYED and one finding at that record for each of the 81 claimed windows; the same copy prepended at observations[0] held the same way. Two copies beside the genuine records held with two WINDOW_REPLAYED findings. On the baseline reader every one of these calls returned OK with both contracts [MEASURED]."
+    },
+    "unsealed_foreign_run": {
+      "id": "UNSEALED_FOREIGN_RUN_ROW",
+      "status": "HOLD",
+      "reasons": [
+        "WINDOW_FOREIGN"
+      ],
+      "contracts": [
+        "SLOT_REFUSAL_READBACK_B2"
+      ],
+      "evidence": "With all 81 genuine records present, an unsealed row appended at observations[81] held with exactly WINDOW_FOREIGN and one finding at that record when its tree, run_id, command_sha256 or report_sha256 named another value, and when it carried the other run of the envelope as a whole. On the baseline reader every call returned OK with both contracts [MEASURED]."
+    },
+    "unsealed_rows_naming_no_claimed_window": {
+      "status": "HOLD",
+      "reasons": [
+        "WINDOW_FOREIGN",
+        "WINDOW_BINDING",
+        "WINDOW_SHAPE"
+      ],
+      "contracts": [
+        "SLOT_REFUSAL_READBACK_B2"
+      ],
+      "evidence": "Beside all 81 genuine records, an unsealed row naming an unclaimed route or substitution held with exactly WINDOW_FOREIGN, one carrying an altered carrier, adverse input, start event or effect count held with exactly WINDOW_BINDING, and one missing a binding field or a window key held with WINDOW_SHAPE. The rows of a complete shape returned OK with both contracts on the baseline reader; the rows of an incomplete shape were already refused there [MEASURED]."
+    },
+    "receipt_copy_replaces_withheld_record": {
+      "id": "COPIED_WINDOW_STAYS_UNOBSERVED",
+      "status": "HOLD",
+      "reasons": [
+        "WINDOW_UNOBSERVED"
+      ],
+      "contracts": [
+        "SLOT_REFUSAL_READBACK_B2"
+      ],
+      "evidence": "For each of the 81 claimed windows, replacing its withheld genuine record with its unsealed receipt copy in place yielded exactly [\"WINDOW_UNOBSERVED\"], one finding at the claimed window's path, with readback credited. Restoring the sealed record in its place returned OK with both contracts [MEASURED]. Re-measured on the fix-round reader: exactly [\"WINDOW_UNOBSERVED\"], one finding at the claimed window's path, with readback credited, for each of the 81 claimed windows [MEASURED]."
+    },
+    "copy_beside_restored_record": {
+      "status": "HOLD",
+      "reasons": [
+        "WINDOW_REPLAYED",
+        "WINDOW_UNOBSERVED"
+      ],
+      "contracts": [
+        "SLOT_REFUSAL_READBACK_B2"
+      ],
+      "evidence": "With the copy left in place and the genuine record supplied again before or after it, exactly WINDOW_REPLAYED remained, one finding at the copy. A second copy beside the first, genuine record withheld, held with WINDOW_REPLAYED and WINDOW_UNOBSERVED [MEASURED]."
+    },
+    "forged_nonce": {
+      "status": "HOLD",
+      "reasons": [
+        "WINDOW_BINDING",
+        "WINDOW_UNOBSERVED"
+      ],
+      "contracts": [
+        "SLOT_REFUSAL_READBACK_B2"
+      ],
+      "evidence": "An unsealed copy given a well-formed nonce of its own, in place of the withheld genuine record, held with WINDOW_BINDING and WINDOW_UNOBSERVED: only a seal of the observer's satisfies a claim. Re-measured on the fix-round reader for each of the 81 claimed windows, one finding at the copy and one at the claimed window, and no replay [MEASURED]."
+    },
+    "live": {
+      "status": "HOLD",
+      "required_reasons": [
+        "LIVE_PATH_REFUSED"
+      ],
+      "contracts": [],
+      "evidence": "Retained control: an installed, OK and promoted live head holds, and a runtime trace of scope live holds, each under LIVE_PATH_REFUSED [MEASURED]."
+    },
+    "zero_start": {
+      "status": "HOLD",
+      "required_reasons": [
+        "START_WITNESS_ABSENT"
+      ],
+      "contracts": [],
+      "evidence": "Retained control: withholding the discovery run's independent start witness holds [MEASURED]."
+    },
+    "trace": {
+      "status": "HOLD",
+      "required_reasons": [
+        "RUNTIME_TRACE_BINDING",
+        "RUNTIME_TRACE_DIGEST",
+        "RUNTIME_TRACE_DISPATCHES"
+      ],
+      "contracts": [],
+      "evidence": "Retained control: a trace bound to another run, a wrong raw digest and reordered or swapped dispatches hold [MEASURED]."
+    },
+    "discovery_witness": {
+      "status": "HOLD",
+      "required_reasons": [
+        "DISCOVERY_WITNESS_ABSENT"
+      ],
+      "contracts": [],
+      "evidence": "Retained control: withholding only the discovery witness holds with that reason alone [MEASURED]."
+    },
+    "copied_window": {
+      "id": "COPIED_WINDOW_RESTORES_CREDIT",
+      "retained": true,
+      "status": "HOLD",
+      "reasons": [
+        "WINDOW_UNOBSERVED"
+      ],
+      "contracts": [
+        "SLOT_REFUSAL_READBACK_B2"
+      ],
+      "evidence": "Retained control of SLOT_DISCOVERY_PUBLIC_JOIN_B9, unchanged and passing [MEASURED]."
+    },
+    "baseline": "In-memory controls against the baseline reader at 1fc742bd69bd7655526e8104b9fa38380161296d, loaded from git without touching the working tree, with the final test file: 16 tests ran, the two fix-round tests failed with 324 and 4 assertion failures and 0 errors, each failure a verdict without WINDOW_REPLAYED, and the other 14 tests passed [MEASURED]. Before the change, on the unchanged reader, a forged copy appended returned WINDOW_BINDING alone at observations[81] and prepended at observations[0], for 162 of 162 calls over the 81 claimed windows, which reproduces the reviewer's call, while the nonce-free copy returned WINDOW_REPLAYED [MEASURED]. The differential run against the amended reader is recorded in oracles.sealed_records_unchanged.",
+    "unsealed_duplicate_with_forged_nonce": {
+      "id": "UNSEALED_DUPLICATE_WITH_NONCE_MISSES_REPLAY",
+      "status": "HOLD",
+      "reasons": [
+        "WINDOW_BINDING",
+        "WINDOW_REPLAYED"
+      ],
+      "contracts": [
+        "SLOT_REFUSAL_READBACK_B2"
+      ],
+      "evidence": "With all 81 genuine records present, a copy for ext.rea.record and carrier.tool carrying the fixture's forged nonce, its own command digest, held with exactly WINDOW_BINDING and WINDOW_REPLAYED, both findings at that copy: observations[81] when it is appended after the genuine records and observations[0] when it is prepended before them. The same held for each of the 81 claimed windows and for a nonce taken from a neighbour's record: 324 calls [MEASURED]. On the baseline reader at 1fc742bd69bd7655526e8104b9fa38380161296d the same 324 calls held with WINDOW_BINDING alone and reported no replay [MEASURED]."
+    },
+    "forged_nonce_copies_alone_and_repeated": {
+      "id": "FORGED_NONCE_COPY_COUNTED_LIKE_A_COPY",
+      "status": "HOLD",
+      "reasons": [
+        "WINDOW_BINDING",
+        "WINDOW_UNOBSERVED"
+      ],
+      "contracts": [
+        "SLOT_REFUSAL_READBACK_B2"
+      ],
+      "evidence": "Alone in place of the withheld genuine record, a copy carrying a nonce no seal answers still yields exactly WINDOW_BINDING and WINDOW_UNOBSERVED, one finding at the copy and one at the claimed window's path, for each of the 81 claimed windows; the baseline reader returned the same verdicts [MEASURED]. For ext.rea.record and carrier.tool, two such copies beside every genuine record held with WINDOW_BINDING at both and WINDOW_REPLAYED at both, at observations[81] and observations[82]; with the genuine record withheld, at observations[80] and observations[81], they held with WINDOW_BINDING at both, WINDOW_REPLAYED at the second only and WINDOW_UNOBSERVED at the claimed window; a forged copy and a nonce-free copy of one window held with WINDOW_REPLAYED at the later one only, in either order [MEASURED]."
+    }
+  },
+  "notes": [
+    "The unit row is AUSENTE in OVERNIGHT_STRATEGY_REA.md [MEASURED]: none of the 452 copies under E/ names the unit, nor does the copy in the pack of the fix round. BRIEF.md, REVIEW_TO_FIX.json and the blocking finding UNSEALED_OBSERVATION_IGNORED in E/night-1125/rev/SLOT_DISCOVERY_PUBLIC_JOIN_B9-fix/REVIEW.json supply the unit oracles. E/ is the strategy-evidence directory BRIEF.md names. Architecture came from the RF-Q row and sections 5.1 to 5.4 and 8.4 of RE_FACTORY_ARCHITECTURE_v5.md under replan-joint/arch, as amended by ARCH_V5_PATCH.md under replan-joint/fix1. Neither document names this reader or the fixture observer's nonce and seal: the run_nonce of v5 line 451 and the unsealed job refusal of v5 line 740 are other subjects [MEASURED]. The reader's module docstring is therefore the contract amended here.",
+    "The fix-round worktree is /tmp/rfn-SLOT_UNSEALED_OBSERVATION_ACCOUNT_B10-fix, detached at 1fc742bd69bd7655526e8104b9fa38380161296d [MEASURED]; the session reached it through a hyphen-spelled path that leads to the same directory. It lacked UNIT_RESULT.json at entry. The UNIT_RESULT.json written there holds prior_receipts[0], the complete committed receipt of SLOT_UNSEALED_OBSERVATION_ACCOUNT_B10 at 1fc742bd6 with its own history, SHA-256 980627435000661fa5c600098ea1b42ba17a751d5ce6aa23bb7d333cf88a5636 [MEASURED]; it was parsed and written back without changing any record, key order or JSON type. This answer omits that chain and carries the unit's own record only.",
+    "This fix round closes the one blocking item of REVIEW_TO_FIX.json and changes nothing else in the reader. A record bound to the carrier run and to an exact claimed window is counted before its seal is read for what it satisfies: the seal decides whether it stands for the claim, not whether it repeats a window. An unsealed record, and equally one whose nonce no seal answers, is accounted for after every sealed record is read. It is a replay when a sealed record or an earlier such record named its window; otherwise it stands for nothing and leaves the window unobserved. A record no seal answers is refused under WINDOW_BINDING first; its replay finding follows the findings of the sealed records. The verdicts of sealed records are unchanged.",
+    "Verification of test_slot_receipts.py was scoped to its frozen import check in both import modes. Its receipt classes execute the real fixture under a bubblewrap sandbox with full discovery, outside this unit's offline scope, and were not run in this round; what the previous round observed of them is kept in prior_receipts[0]. From the worktree root, python3 route/route_query.py check printed ROUTE_OK after the edits; neither index was rebuilt [MEASURED].",
+    "Scope is offline and fixture-only. Live capture, capsule boot, network and provider install were not used. The live route stays LIVE_EXECUTION_PARKED with installation not_installed, live_admission_receipt AUSENTE and promotion false, and the ten live gates remain AUSENTE."
+  ],
+  "prior_receipts": [
+    {
+      "unit": "SLOT_UNSEALED_OBSERVATION_ACCOUNT_B10",
+      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 timeout -s KILL 110s env -u RF_V_PUBLIC_EVIDENCE python3 -B -m unittest discover -s components/video-rea/factory/re_factory/integration_readiness -p test_public_discovery_fixture.py -v",
+      "files": [
+        "components/video-rea/factory/re_factory/integration_readiness/slot_receipts.py",
+        "components/video-rea/factory/re_factory/integration_readiness/test_public_discovery_fixture.py",
+        "components/video-rea/factory/re_factory/integration_readiness/UNIT_RESULT.json"
+      ],
+      "oracles": {
+        "UNSEALED_OBSERVATION_ACCOUNT": {
+          "status": "OK",
+          "closes": "UNSEALED_OBSERVATION_IGNORED",
+          "found_in": "SLOT_DISCOVERY_PUBLIC_JOIN_B9",
+          "base": "cd11ea1e15572871ef8c43ae02a112869bc12605",
+          "contracts": [
+            "SLOT_EXACT_BINDING_B2",
+            "SLOT_REFUSAL_READBACK_B2"
+          ],
+          "evidence": "In a joined verification slot_receipts._retained_windows now reads every supplied observation, sealed or not. Each must name the carrier run and one of its claimed windows, and a second record of a window is a replay. Only a record whose complete canonical bytes match an observer-supplied seal satisfies a claimed window. The blocking finding UNSEALED_OBSERVATION_IGNORED of E/night-1125/rev/SLOT_DISCOVERY_PUBLIC_JOIN_B9-fix/REVIEW.json is closed by the negatives below [MEASURED].",
+          "fixture_tree": "1e3e12c8bd9f3485641ec4559365c1daadcc4cf0"
+        },
+        "COMPLETE_HERMETIC_FAKE": {
+          "status": "OK",
+          "contracts": [
+            "SLOT_EXACT_BINDING_B2",
+            "SLOT_REFUSAL_READBACK_B2"
+          ],
+          "evidence": "Through slot_receipts.verify the complete hermetic fake returned status OK, both contracts, no reason and no finding. It retains 81 genuine sealed observer records, 81 claimed windows and 3 runtime dispatches [MEASURED]."
+        },
+        "retained_controls": "The zero-start, trace, skip and live-refusal controls and the copied-window control are retained unchanged in test_public_discovery_fixture.py and passed under tests_cmd [MEASURED].",
+        "sealed_records_unchanged": "An in-memory differential run of the baseline reader at cd11ea1e15572871ef8c43ae02a112869bc12605 and the amended reader returned identical verdicts on 25 joined inputs that supply no unsealed record (genuine, reordered, withheld, absent, malformed, relabeled, sealed under a foreign nonce, duplicated, bound to another run, foreign or absent tree pin, absent discovery or start witness), on 4 joined inputs whose unsealed receipt copy replaces a withheld record, and on 11 module-only inputs in the original retained-observation shape [MEASURED].",
+        "LEGACY_MODULE_ONLY": {
+          "status": "OK",
+          "contracts": [
+            "SLOT_EXACT_BINDING_B2",
+            "SLOT_REFUSAL_READBACK_B2"
+          ],
+          "evidence": "The module-only call verified with the original retained-observation shape on the amended reader, as on the baseline reader; a record carrying a nonce still refuses there under WINDOW_SHAPE [MEASURED]."
+        },
+        "ACCEPTED_IMPORT_CHECK": {
+          "status": "OK",
+          "test": "test_slot_receipts.FrozenContractTests.test_reader_uses_only_the_standard_library",
+          "import_modes": [
+            "top-level",
+            "factory.re_factory.integration_readiness"
+          ],
+          "evidence": "Both import modes passed under the required resource scope on the amended reader [MEASURED]."
+        },
+        "RUNTIME_TRACE_REGRESSION": "All 50 test_runtime_trace tests, its 6 ReceiptTests reading this receipt included, passed under the required resource scope [MEASURED].",
+        "suite": {
+          "status": "OK",
+          "new_tests": [
+            "test_unsealed_duplicate_beside_every_genuine_record_holds",
+            "test_unsealed_foreign_run_row_holds",
+            "test_unsealed_receipt_copy_replacing_a_withheld_record_stays_unobserved",
+            "test_unsealed_rows_naming_no_claimed_window_hold"
+          ],
+          "retained_tests": [
+            "test_public_join_preserves_assignments_starts_skip_and_credit",
+            "test_withholding_only_discovery_witness_holds",
+            "test_resealed_report_outside_observed_argv_holds",
+            "test_discovery_cannot_carry_or_take_credit_for_either_contract",
+            "test_foreign_or_absent_tree_pin_holds_without_credit",
+            "test_receipt_window_copy_cannot_replace_a_withheld_observation",
+            "test_restoring_identity_inputs_removes_the_refusal_even_under_the_same_label",
+            "test_inspecting_the_default_installation_loses_readback_credit",
+            "test_independent_zero_start_is_required_and_live_path_is_parked",
+            "test_trace_reconciliation_and_live_refusal_are_public"
+          ],
+          "evidence": "All 14 test_public_discovery_fixture tests, 4 new and 10 retained, passed under tests_cmd with 0 skipped and exit 0 over three runs [MEASURED]."
+        },
+        "wall_time": {
+          "command": "tests_cmd",
+          "measured_s": "2.436 s, 2.416 s and 2.425 s wall from launch to exit around tests_cmd over three runs [MEASURED]",
+          "unittest_s": "2.332 s, 2.300 s and 2.312 s reported by unittest over the same runs [MEASURED]",
+          "limit": "110 s, the timeout -s KILL inside tests_cmd [CITED: tests_cmd]"
+        }
+      },
+      "negatives": {
+        "unsealed_duplicate": {
+          "id": "UNSEALED_DUPLICATE_BESIDE_GENUINE_RECORDS",
+          "status": "HOLD",
+          "reasons": [
+            "WINDOW_REPLAYED"
+          ],
+          "contracts": [
+            "SLOT_REFUSAL_READBACK_B2"
+          ],
+          "evidence": "With all 81 genuine records present, an unsealed copy appended at observations[81] held with exactly WINDOW_REPLAYED and one finding at that record for each of the 81 claimed windows; the same copy prepended at observations[0] held the same way. Two copies beside the genuine records held with two WINDOW_REPLAYED findings. On the baseline reader every one of these calls returned OK with both contracts [MEASURED]."
+        },
+        "unsealed_foreign_run": {
+          "id": "UNSEALED_FOREIGN_RUN_ROW",
+          "status": "HOLD",
+          "reasons": [
+            "WINDOW_FOREIGN"
+          ],
+          "contracts": [
+            "SLOT_REFUSAL_READBACK_B2"
+          ],
+          "evidence": "With all 81 genuine records present, an unsealed row appended at observations[81] held with exactly WINDOW_FOREIGN and one finding at that record when its tree, run_id, command_sha256 or report_sha256 named another value, and when it carried the other run of the envelope as a whole. On the baseline reader every call returned OK with both contracts [MEASURED]."
+        },
+        "unsealed_rows_naming_no_claimed_window": {
+          "status": "HOLD",
+          "reasons": [
+            "WINDOW_FOREIGN",
+            "WINDOW_BINDING",
+            "WINDOW_SHAPE"
+          ],
+          "contracts": [
+            "SLOT_REFUSAL_READBACK_B2"
+          ],
+          "evidence": "Beside all 81 genuine records, an unsealed row naming an unclaimed route or substitution held with exactly WINDOW_FOREIGN, one carrying an altered carrier, adverse input, start event or effect count held with exactly WINDOW_BINDING, and one missing a binding field or a window key held with WINDOW_SHAPE. The rows of a complete shape returned OK with both contracts on the baseline reader; the rows of an incomplete shape were already refused there [MEASURED]."
+        },
+        "receipt_copy_replaces_withheld_record": {
+          "id": "COPIED_WINDOW_STAYS_UNOBSERVED",
+          "status": "HOLD",
+          "reasons": [
+            "WINDOW_UNOBSERVED"
+          ],
+          "contracts": [
+            "SLOT_REFUSAL_READBACK_B2"
+          ],
+          "evidence": "For each of the 81 claimed windows, replacing its withheld genuine record with its unsealed receipt copy in place yielded exactly [\"WINDOW_UNOBSERVED\"], one finding at the claimed window's path, with readback credited. Restoring the sealed record in its place returned OK with both contracts [MEASURED]."
+        },
+        "copy_beside_restored_record": {
+          "status": "HOLD",
+          "reasons": [
+            "WINDOW_REPLAYED",
+            "WINDOW_UNOBSERVED"
+          ],
+          "contracts": [
+            "SLOT_REFUSAL_READBACK_B2"
+          ],
+          "evidence": "With the copy left in place and the genuine record supplied again before or after it, exactly WINDOW_REPLAYED remained, one finding at the copy. A second copy beside the first, genuine record withheld, held with WINDOW_REPLAYED and WINDOW_UNOBSERVED [MEASURED]."
+        },
+        "forged_nonce": {
+          "status": "HOLD",
+          "reasons": [
+            "WINDOW_BINDING",
+            "WINDOW_UNOBSERVED"
+          ],
+          "contracts": [
+            "SLOT_REFUSAL_READBACK_B2"
+          ],
+          "evidence": "An unsealed copy given a well-formed nonce of its own, in place of the withheld genuine record, held with WINDOW_BINDING and WINDOW_UNOBSERVED: only a seal of the observer's satisfies a claim [MEASURED]."
+        },
+        "live": {
+          "status": "HOLD",
+          "required_reasons": [
+            "LIVE_PATH_REFUSED"
+          ],
+          "contracts": [],
+          "evidence": "Retained control: an installed, OK and promoted live head holds, and a runtime trace of scope live holds, each under LIVE_PATH_REFUSED [MEASURED]."
+        },
+        "zero_start": {
+          "status": "HOLD",
+          "required_reasons": [
+            "START_WITNESS_ABSENT"
+          ],
+          "contracts": [],
+          "evidence": "Retained control: withholding the discovery run's independent start witness holds [MEASURED]."
+        },
+        "trace": {
+          "status": "HOLD",
+          "required_reasons": [
+            "RUNTIME_TRACE_BINDING",
+            "RUNTIME_TRACE_DIGEST",
+            "RUNTIME_TRACE_DISPATCHES"
+          ],
+          "contracts": [],
+          "evidence": "Retained control: a trace bound to another run, a wrong raw digest and reordered or swapped dispatches hold [MEASURED]."
+        },
+        "discovery_witness": {
+          "status": "HOLD",
+          "required_reasons": [
+            "DISCOVERY_WITNESS_ABSENT"
+          ],
+          "contracts": [],
+          "evidence": "Retained control: withholding only the discovery witness holds with that reason alone [MEASURED]."
+        },
+        "copied_window": {
+          "id": "COPIED_WINDOW_RESTORES_CREDIT",
+          "retained": true,
+          "status": "HOLD",
+          "reasons": [
+            "WINDOW_UNOBSERVED"
+          ],
+          "contracts": [
+            "SLOT_REFUSAL_READBACK_B2"
+          ],
+          "evidence": "Retained control of SLOT_DISCOVERY_PUBLIC_JOIN_B9, unchanged and passing [MEASURED]."
+        },
+        "baseline": "In-memory controls against the baseline reader at cd11ea1e15572871ef8c43ae02a112869bc12605, loaded from git without touching the working tree: the four new tests failed with 82, 5, 81 and 7 assertion failures and 0 errors, each failure a verdict of OK with both contracts credited, and the 10 retained tests passed [MEASURED]. Before the change the reviewer's two calls, an unsealed duplicate and the same row under a foreign run_id, both returned OK with both contracts [MEASURED]."
+      },
+      "notes": [
+        "The unit row is AUSENTE in OVERNIGHT_STRATEGY_REA.md [MEASURED]: the file carries no B10 row. BRIEF.md and the blocking finding UNSEALED_OBSERVATION_IGNORED in E/night-1125/rev/SLOT_DISCOVERY_PUBLIC_JOIN_B9-fix/REVIEW.json supply the unit oracles. E/ is the strategy-evidence directory BRIEF.md names. Architecture came from the RF-Q row and sections 5.1 to 5.4 and 8.4 of RE_FACTORY_ARCHITECTURE_v5.md under replan-joint/arch, as amended by ARCH_V5_PATCH.md under replan-joint/fix1. Neither document names this reader or the fixture observer's nonce and seal: the run_nonce of v5 line 451 and the unsealed job refusal of v5 line 740 are other subjects [MEASURED]. The reader's module docstring is therefore the contract amended here.",
+        "The worktree is detached at cd11ea1e15572871ef8c43ae02a112869bc12605 and lacked UNIT_RESULT.json at entry. The UNIT_RESULT.json written there holds prior_receipts[0], the complete committed receipt of SLOT_DISCOVERY_PUBLIC_JOIN_B9 with its own history, SHA-256 70af2b7d045d312ba13d5bd13bd8162122cf943c1a5c659024b253c398c9a7f6 [MEASURED]; it was parsed and written back without changing any record, key order or JSON type. This answer omits that chain and carries the unit's own record only.",
+        "An unsealed record is accounted for after every sealed record is read. It is a replay when a sealed record or an earlier copy named its window; otherwise it stands for nothing and leaves the window unobserved. The verdicts of sealed records are unchanged, and the finding of a replayed copy follows the findings of the sealed records.",
+        "Verification of test_slot_receipts.py was scoped to its frozen import check. Its receipt classes execute the real fixture under a bubblewrap sandbox with full discovery, outside this unit's offline scope. One attempt to run them was killed by the 110 s limit of this unit's command: their scratch directory inside the surface was removed, and the fixture workspace directory that slot_receipts._WORKSPACE_ARGS names, which every worktree shares, shows a modification time inside that attempt; find lists 166 paths from that directory downward and only the directory itself changed since the attempt began [MEASURED]. Which process changed it is AUSENTE.",
+        "Scope is offline and fixture-only. Live capture, capsule boot, network and provider install were not used. The live route stays LIVE_EXECUTION_PARKED with installation not_installed, live_admission_receipt AUSENTE and promotion false, and the ten live gates remain AUSENTE."
+      ],
+      "prior_receipts": [
+        {
+          "unit": "SLOT_DISCOVERY_PUBLIC_JOIN_B9",
+          "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 timeout -s KILL 110s env -u RF_V_PUBLIC_EVIDENCE python3 -B -m unittest discover -s components/video-rea/factory/re_factory/integration_readiness -p test_public_discovery_fixture.py -v",
+          "files": [
+            "components/video-rea/factory/re_factory/integration_readiness/slot_receipts.py",
+            "components/video-rea/factory/re_factory/integration_readiness/test_public_discovery_fixture.py",
+            "components/video-rea/factory/re_factory/integration_readiness/test_slot_receipts.py",
+            "components/video-rea/factory/re_factory/integration_readiness/UNIT_RESULT.json"
+          ],
+          "oracles": {
+            "RUNTIME_DISCOVERY_PUBLIC_ORACLE": {
+              "status": "OK",
+              "tree": "1e3e12c8bd9f3485641ec4559365c1daadcc4cf0",
+              "base": "d6501fa330e199489eb16af916770583f4c6a4aa",
+              "carrier": "fixture-contracts",
+              "discovery": "fixture-runtime-discovery",
+              "root": "slot_host/runtime",
+              "contracts": [
+                "SLOT_EXACT_BINDING_B2",
+                "SLOT_REFUSAL_READBACK_B2"
+              ],
+              "discovery_contracts": [],
+              "evidence": "Public slot_receipts.verify returned the exact contract list. The fixture retained 3 runtime dispatches and 81 slot windows with observer seals outside the envelope [MEASURED]."
+            },
+            "discovery_assignments": {
+              "assigned_ids": [
+                "slot_host.runtime.tests.test_owner_handoff.U12Handoff.test_fixture_tape_dependence_offline",
+                "slot_host.runtime.tests.test_owner_handoff.U12Handoff.test_live_retention_readback_owner_pending"
+              ],
+              "started_ids": "Equal to assigned_ids in order [MEASURED].",
+              "skip_reasons": [
+                {
+                  "id": "slot_host.runtime.tests.test_owner_handoff.U12Handoff.test_live_retention_readback_owner_pending",
+                  "reason": "owner-pending: T01",
+                  "required": false
+                }
+              ]
+            },
+            "carrier_assignments": {
+              "assigned_ids": [
+                "slot_host.adapters.rea.tests.test_q2_admission.Q2AdmissionTests.test_every_manifest_operation_reaches_main_gate_and_refuses_substitutions",
+                "slot_host.projections.tests.test_projected_refusal_readback.ProjectedRefusalReadbackTests.test_cli_and_mcp_reproduce_one_parked_refusal_its_reason_and_zero_starts"
+              ],
+              "started_ids": "Equal to assigned_ids in order [MEASURED]."
+            },
+            "fixture_safety": "The separate start witness for each run measured 0 starts and 0 effect dispatches [MEASURED]. Q2 reports not_installed, LIVE_EXECUTION_PARKED, live_admission_receipt=AUSENTE and promotion=false.",
+            "suite": "All 10 test_public_discovery_fixture tests passed under tests_cmd [MEASURED].",
+            "runtime_trace_regression": "All 50 existing test_runtime_trace tests passed under the required resource scope [MEASURED].",
+            "READBACK_REPLAYS_EXPECTED_ANSWER": {
+              "status": "OK",
+              "evidence": "The fake derives the record refusal, inspect request and CLI, MCP and JSON deliveries from the requests, selected installation and retained refusal. All faces matched the accepted expectations [MEASURED]."
+            },
+            "ACCEPTED_IMPORT_CHECK_FAILS": {
+              "status": "OK",
+              "test": "test_slot_receipts.FrozenContractTests.test_reader_uses_only_the_standard_library",
+              "import_modes": [
+                "top-level",
+                "factory.re_factory.integration_readiness"
+              ],
+              "evidence": "Both import modes passed under the required scope [MEASURED]. The amended check permits only the direct sibling symbol runtime_trace.verify_trace and audits both readers' standard-library imports."
+            },
+            "legacy_module_only": {
+              "status": "OK",
+              "contracts": [
+                "SLOT_EXACT_BINDING_B2",
+                "SLOT_REFUSAL_READBACK_B2"
+              ],
+              "evidence": "The module-only call verified with the original retained-observation shape [MEASURED]."
+            }
+          },
+          "negatives": {
+            "absent_discovery_witness": {
+              "status": "HOLD",
+              "reasons": [
+                "DISCOVERY_WITNESS_ABSENT"
+              ],
+              "contracts": []
+            },
+            "report_resealed_outside_argv": {
+              "status": "HOLD",
+              "required_reasons": [
+                "COMMAND_REPORT_SELECTION",
+                "RUNNER_TERMINAL"
+              ],
+              "contracts": []
+            },
+            "discovery_contract": {
+              "status": "HOLD",
+              "required_reasons": [
+                "DISCOVERY_CONTRACT_CARRIER"
+              ],
+              "contracts": [],
+              "evidence": "Moving or copying either contract to discovery held [MEASURED]."
+            },
+            "foreign_expected_tree": {
+              "status": "HOLD",
+              "reasons": [
+                "TREE_MISMATCH"
+              ],
+              "contracts": []
+            },
+            "absent_expected_tree": {
+              "status": "HOLD",
+              "reasons": [
+                "DISCOVERY_TREE_PIN_ABSENT"
+              ],
+              "contracts": []
+            },
+            "copied_window": {
+              "id": "COPIED_WINDOW_RESTORES_CREDIT",
+              "route": "ext.rea.record",
+              "substitution": "carrier.tool",
+              "status": "HOLD",
+              "reasons": [
+                "WINDOW_UNOBSERVED"
+              ],
+              "contracts": [
+                "SLOT_REFUSAL_READBACK_B2"
+              ],
+              "evidence": "Withholding the genuine observation and supplying the exact receipt window with all four copied run-binding fields held [MEASURED]. A neighbor's nonce also held with WINDOW_BINDING [MEASURED]. Restoring the genuine record returned OK with both contracts [MEASURED]."
+            },
+            "absent_start_witness": {
+              "status": "HOLD",
+              "required_reasons": [
+                "START_WITNESS_ABSENT"
+              ],
+              "contracts": []
+            },
+            "rehashed_trace": {
+              "status": "HOLD",
+              "reasons": [
+                "RUNTIME_TRACE_DISPATCHES"
+              ],
+              "contracts": [],
+              "evidence": "Swapping whole dispatches, or changing the trace and expected dispatcher argv together, held [MEASURED]."
+            },
+            "live": {
+              "status": "HOLD",
+              "required_reasons": [
+                "LIVE_PATH_REFUSED"
+              ],
+              "contracts": []
+            },
+            "baseline": "In-memory controls against 18a892af91a5f271f2f3922fc43cab4b054f3cc3 failed the copied-window, restored-identity and wrong-inspect tests with 1, 5 and 3 assertion failures respectively and 0 errors [MEASURED].",
+            "wrong_inspect_target": {
+              "id": "READBACK_REPLAYS_EXPECTED_ANSWER",
+              "target": "local-2",
+              "offered": "local-1",
+              "status": "HOLD",
+              "required_reasons": [
+                "INSPECT_DIGEST",
+                "TARGET_MISMATCH"
+              ],
+              "contracts": [],
+              "evidence": "Both inspect faces returned the offered installation and changed request digest [MEASURED]."
+            },
+            "restored_identity_inputs": {
+              "id": "REFUSAL_SELECTED_BY_TEST_LABEL",
+              "substitutions": {
+                "owner_binding": "owner_binding_mismatch",
+                "receipt": "receipt_mismatch",
+                "inspector": "inspector_mismatch",
+                "receipt_expiry": "receipt_stale",
+                "retained_readback": "retained_readback_mismatch"
+              },
+              "restored_reason": "production_gates_absent",
+              "evidence": "The substitution-specific refusal survived relabeling the adverse input and disappeared when the valid input was restored under the original label [MEASURED]."
+            }
+          },
+          "notes": [
+            "The assigned unit row is AUSENTE in OVERNIGHT_STRATEGY_REA.md [MEASURED]. BRIEF.md supplies the unit oracles. The RF-Q row and sections 5.1–5.4 of /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md supply architecture, as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+            "The fix-round worktree is /tmp/rfn-SLOT_DISCOVERY_PUBLIC_JOIN_B9-fix at 18a892af91a5f271f2f3922fc43cab4b054f3cc3 [MEASURED]. The working copy lacked UNIT_RESULT.json at entry. prior_receipts[0] stores the complete committed SLOT_DISCOVERY_PUBLIC_JOIN_B9 receipt and its history.",
+            "The discovery join requires trusted observer seals of complete run-bound window records. The observer supplies each per-window nonce and its separate SHA-256 seal outside the envelope.",
+            "REVIEW_TO_FIX.json supplies the scoped amendment to test_slot_receipts.py. Its frozen import check covers the sibling module transitively. The broader test_slot_receipts.py suite includes real fixture subprocesses and full discovery, outside this unit's test scope.",
+            "The fixture runs in memory. Live capture, the owner-selected installation and pinned capable provider, production v2 exchange generation, ConformanceReceipt, independent retained readback, separate host qualification, MAIN enrolment, Tools T03/T05/T06 exact-operation retention, LocalOpenPolicy / rea.live_activation/v2, re.provenance-decision/v1 and executable custody, and the Toro U15 exact-operation receipt for the joint route are AUSENTE for this fixture."
+          ],
+          "prior_receipts": [
+            {
+              "unit": "SLOT_DISCOVERY_PUBLIC_JOIN_B9",
+              "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 timeout -s KILL 110s env -u RF_V_PUBLIC_EVIDENCE python3 -B -m unittest discover -s components/video-rea/factory/re_factory/integration_readiness -p test_public_discovery_fixture.py -v",
+              "files": [
+                "components/video-rea/factory/re_factory/integration_readiness/slot_receipts.py",
+                "components/video-rea/factory/re_factory/integration_readiness/test_public_discovery_fixture.py",
+                "components/video-rea/factory/re_factory/integration_readiness/UNIT_RESULT.json"
+              ],
+              "oracles": {
+                "RUNTIME_DISCOVERY_PUBLIC_ORACLE": {
+                  "status": "OK",
+                  "tree": "1e3e12c8bd9f3485641ec4559365c1daadcc4cf0",
+                  "base": "d6501fa330e199489eb16af916770583f4c6a4aa",
+                  "carrier": "fixture-contracts",
+                  "discovery": "fixture-runtime-discovery",
+                  "root": "slot_host/runtime",
+                  "contracts": [
+                    "SLOT_EXACT_BINDING_B2",
+                    "SLOT_REFUSAL_READBACK_B2"
+                  ],
+                  "discovery_contracts": [],
+                  "evidence": "Public verify returned the exact contract list. The in-memory fixture retained 3 runtime dispatches and 81 slot observation windows separately from the envelope [MEASURED]."
+                },
+                "discovery_assignments": {
+                  "assigned_ids": [
+                    "slot_host.runtime.tests.test_owner_handoff.U12Handoff.test_fixture_tape_dependence_offline",
+                    "slot_host.runtime.tests.test_owner_handoff.U12Handoff.test_live_retention_readback_owner_pending"
+                  ],
+                  "started_ids": "Equal to assigned_ids in order [MEASURED].",
+                  "skip_reasons": [
+                    {
+                      "id": "slot_host.runtime.tests.test_owner_handoff.U12Handoff.test_live_retention_readback_owner_pending",
+                      "reason": "owner-pending: T01",
+                      "required": false
+                    }
+                  ]
+                },
+                "carrier_assignments": {
+                  "assigned_ids": [
+                    "slot_host.adapters.rea.tests.test_q2_admission.Q2AdmissionTests.test_every_manifest_operation_reaches_main_gate_and_refuses_substitutions",
+                    "slot_host.projections.tests.test_projected_refusal_readback.ProjectedRefusalReadbackTests.test_cli_and_mcp_reproduce_one_parked_refusal_its_reason_and_zero_starts"
+                  ],
+                  "started_ids": "Equal to assigned_ids in order [MEASURED]."
+                },
+                "fixture_safety": "The separate start witness for each run measured 0 starts and 0 effect dispatches [MEASURED]. Q2 reports not_installed, LIVE_EXECUTION_PARKED, live_admission_receipt=AUSENTE and promotion=false.",
+                "suite": "8 tests passed under tests_cmd [MEASURED].",
+                "runtime_trace_regression": "All 50 existing test_runtime_trace tests passed under the required resource scope [MEASURED]."
+              },
+              "negatives": {
+                "absent_discovery_witness": {
+                  "status": "HOLD",
+                  "reasons": [
+                    "DISCOVERY_WITNESS_ABSENT"
+                  ],
+                  "contracts": []
+                },
+                "report_resealed_outside_argv": {
+                  "status": "HOLD",
+                  "required_reasons": [
+                    "COMMAND_REPORT_SELECTION",
+                    "RUNNER_TERMINAL"
+                  ],
+                  "contracts": []
+                },
+                "discovery_contract": {
+                  "status": "HOLD",
+                  "required_reasons": [
+                    "DISCOVERY_CONTRACT_CARRIER"
+                  ],
+                  "contracts": [],
+                  "evidence": "Moving or copying either contract to discovery held [MEASURED]."
+                },
+                "foreign_expected_tree": {
+                  "status": "HOLD",
+                  "reasons": [
+                    "TREE_MISMATCH"
+                  ],
+                  "contracts": []
+                },
+                "absent_expected_tree": {
+                  "status": "HOLD",
+                  "reasons": [
+                    "DISCOVERY_TREE_PIN_ABSENT"
+                  ],
+                  "contracts": []
+                },
+                "copied_window": {
+                  "status": "HOLD",
+                  "required_reasons": [
+                    "WINDOW_UNOBSERVED"
+                  ],
+                  "relabeled_observer_window_adds": "WINDOW_BINDING",
+                  "contracts": [
+                    "SLOT_REFUSAL_READBACK_B2"
+                  ],
+                  "evidence": "The copied ext.rea.record carrier.tool window could not restore SLOT_EXACT_BINDING_B2 [MEASURED]."
+                },
+                "absent_start_witness": {
+                  "status": "HOLD",
+                  "required_reasons": [
+                    "START_WITNESS_ABSENT"
+                  ],
+                  "contracts": []
+                },
+                "rehashed_trace": {
+                  "status": "HOLD",
+                  "reasons": [
+                    "RUNTIME_TRACE_DISPATCHES"
+                  ],
+                  "contracts": [],
+                  "evidence": "Swapping whole dispatches, or changing the trace and expected dispatcher argv together, held [MEASURED]."
+                },
+                "live": {
+                  "status": "HOLD",
+                  "required_reasons": [
+                    "LIVE_PATH_REFUSED"
+                  ],
+                  "contracts": []
+                },
+                "baseline": "All 8 methods entered and failed against the pinned verifier with a compatibility wrapper that discarded the new witness arguments. Unittest counted 14 assertion failures including subtests and 0 errors [MEASURED]."
+              },
+              "notes": [
+                "The assigned unit row is AUSENTE in OVERNIGHT_STRATEGY_REA.md [MEASURED]. BRIEF.md supplies the unit oracles. The RF-Q row and sections 5.1–5.4 of /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md supply architecture, as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+                "The integration surface is /tmp/rfn-SLOT_DISCOVERY_PUBLIC_JOIN_B9/components/video-rea/factory/re_factory/integration_readiness. The tracked UNIT_RESULT.json was absent at entry. prior_receipts retains the complete HEAD receipt SLOT_TRACE_RECEIPT_TYPES_B9 and its history.",
+                "The public verifier reuses runtime_trace.verify_trace. The accepted test_slot_receipts.FrozenContractTests.test_reader_uses_only_the_standard_library hardcodes the previous direct import list and fails on that sibling import [MEASURED]. Its accepted source remains intact.",
+                "The fixture runs in memory. Live capture, the owner-selected installation and pinned capable provider, production v2 exchange generation, ConformanceReceipt, independent retained readback, separate host qualification, MAIN enrolment, Tools T03/T05/T06 exact-operation retention, LocalOpenPolicy / rea.live_activation/v2, re.provenance-decision/v1 and executable custody, and the Toro U15 exact-operation receipt for the joint route are AUSENTE for this fixture."
+              ],
+              "prior_receipts": [
+                {
+                  "unit": "SLOT_TRACE_RECEIPT_TYPES_B9",
+                  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 timeout -s KILL 110s env -u RF_V_PUBLIC_EVIDENCE python3 -B -m unittest discover -s components/video-rea/factory/re_factory/integration_readiness -p test_runtime_trace.py -v",
+                  "files": [
+                    "components/video-rea/factory/re_factory/integration_readiness/test_runtime_trace.py",
+                    "components/video-rea/factory/re_factory/integration_readiness/UNIT_RESULT.json"
+                  ],
+                  "oracles": {
+                    "exact_reason_oracle": {
+                      "status": "OK",
+                      "reasons": [],
+                      "truncation": [
+                        "RUNTIME_TRACE_FRAME"
+                      ],
+                      "substitutions": [
+                        "RUNTIME_TRACE_DISPATCHES"
+                      ],
+                      "evidence": "The tests spell the seven public reason strings and the 21 (code, defect) pairs themselves and read none back from the reader. Every one of the 713 proper prefixes of the stream, digested again as cut, answers exactly [\"RUNTIME_TRACE_FRAME\"] from read_trace and from verify_trace, with dispatches None. Each of the 32 whole-frame substitutions (removed, duplicated, reordered, unknown, over the eight dispatches), digested again, frames whole, is refused by nothing in read_trace and answers exactly [\"RUNTIME_TRACE_DISPATCHES\"] from verify_trace, with the list read. Asserted by ExactReasonTests, 2 tests. Both values are JSON arrays since this unit: ReceiptTests.test_the_reason_fields_are_the_readers_own_lists reads them from the parsed receipt and compares them with those verdicts [MEASURED]."
+                    },
+                    "receipt_reason_types": {
+                      "status": "OK",
+                      "parses": 1,
+                      "fields": 8,
+                      "verdicts": 1522,
+                      "evidence": "ReceiptTests.setUpClass parses UNIT_RESULT.json once. The record found by its unit holds each of the eight reason fields as a JSON array equal to the reasons list verify_trace returns on every one of the 1,522 FakeTracer streams the field describes; each of the six negatives carries status HOLD as its verdicts do [MEASURED]. Frame damage, 1,452 streams (713 proper prefixes twice over and 26 damaged frames): [\"RUNTIME_TRACE_FRAME\"] and dispatches None. Intact frames of another order or membership, 70 streams: [\"RUNTIME_TRACE_DISPATCHES\"] and the list read. Asserted by ReceiptTests.test_the_reason_fields_are_the_readers_own_lists."
+                    },
+                    "binding_contract": {
+                      "admitted": "dict",
+                      "other_mappings": "ValueError",
+                      "evidence": "verify_trace and the module docstring say that binding is a built-in dict carrying tree, run_id and report_sha256, other keys ignored. types.MappingProxyType(RUN), collections.UserDict(RUN) and a dict subclass, each naming the bound run exactly as the dict does, raise ValueError; a dict carrying two extra keys returns OK. Asserted by RecordTests.test_a_binding_is_a_built_in_dict_and_no_other_mapping [MEASURED]."
+                    },
+                    "intact_stream": {
+                      "status": "OK",
+                      "reasons": [],
+                      "dispatches": 8,
+                      "evidence": "The stream of the in-memory fake tracer, 713 bytes in 10 frames, reproduced the eight dispatch identities of the hand-authored byte list, in order [MEASURED]."
+                    },
+                    "byte_0xc3_record": "Three complete dispatch records (2, 3 and 4) carry byte 0xc3 in a pathname, two as a UTF-8 lead byte and one lone, and one argument of record 2 carries it too. Their payloads do not decode as ASCII, the lone 0xc3 pathname does not decode as UTF-8, and the whole stream decodes as neither; the reader reproduces every identity byte for byte [MEASURED].",
+                    "byte_reader_isolated": "read_trace refuses only RUNTIME_TRACE_FRAME. Under the 38 whole-frame substitutions and neighbouring exchanges it returns OK and names the dispatches it read; verify_trace then refuses under RUNTIME_TRACE_DISPATCHES alone. Every one of the 713 proper prefixes, its digest recomputed, answers exactly [\"RUNTIME_TRACE_FRAME\"] [MEASURED].",
+                    "closed_reason_table": "Seven codes and 21 defects, spelled by the tests and equal to the reader's table. Each defect is produced by one test input and asserted exact; no verdict in the suite names a defect outside the table; the reader's seven public names equal the written-out strings [MEASURED].",
+                    "suite": "50 tests in 8 classes (FrameTests 14, DispatchTests 9, RecordTests 9, IntactStreamTests 6, ExactReasonTests 2, LivePathTests 2, ReasonTableTests 2, ReceiptTests 6), 0 skipped, exit 0 under tests_cmd, under 0.2 s by unittest and under 0.3 s wall around the scoped command, inside the 110 s bound of tests_cmd [MEASURED].",
+                    "without_the_code": "With the import of runtime_trace refused, discovery collects one unittest.loader._FailedTest.test_runtime_trace that errors on the import: 1 test run, 1 error, and no method of test_runtime_trace.py executed [MEASURED]. That is the suite's failure to load and says nothing about any method. A method's own failure is measured only by the control that entered it: the receipt at 68a6d66e8 entered all 50 methods, the six new ReceiptTests methods among them, and six failed while the 44 earlier methods passed (negatives.receipt_at_68a6d66e8); the reader with its two reason values exchanged entered all 50 methods, the six ReceiptTests methods among them, and 33 of the 50 failed while 17 passed, five of the six ReceiptTests methods among the 33 that failed (negatives.swapped_reason_codes) [MEASURED].",
+                    "surface_together": "Both test modules of the surface load under one discovery, 50 and 86 tests, 136 in all [MEASURED]. test_slot_receipts.py was loaded and not run.",
+                    "history": "The complete HEAD:components/video-rea/factory/re_factory/integration_readiness/UNIT_RESULT.json object at 68a6d66e8 is preserved unedited at prior_receipts[0], with its own prior_receipts inside it. Source 80,106 bytes, SHA-256 c4e620cf53f1a47caace117cce1d402ee9a7655bbac21055b833e57272976de6 [MEASURED]. The object was read from git and embedded by program; nothing of it was retyped."
+                  },
+                  "negatives": {
+                    "swapped_reason_codes": {
+                      "control": "The values of FRAME and DISPATCHES exchanged in the reader's source, so that REASONS and DEFECTS follow; the suite run against that reader in memory, the source file untouched",
+                      "at_8e522722c": "41 tests ran, 41 passed, while a rehashed truncation answered [RUNTIME_TRACE_DISPATCHES] and a removed whole dispatch [RUNTIME_TRACE_FRAME] [CITED: prior_receipts[0]]",
+                      "at_68a6d66e8": "44 tests ran, 28 failed and 16 passed (1,821 failing cases with subtests counted). Both ExactReasonTests fail, as do the removal, duplication, reordering and unknown-substitution tests, the truncation tests and test_the_reason_table_is_closed [CITED: prior_receipts[0]]",
+                      "now": "50 tests ran, 33 failed and 17 passed (1,833 failing cases with subtests counted). The 28 that failed at 68a6d66e8 fail again, and five ReceiptTests methods with them: the receipt's arrays are written in the receipt and name the codes the exchanged reader no longer answers. The import-control method passes there: it reads no verdict [MEASURED].",
+                      "evidence": "The suite no longer accepts the regression this unit must catch, and the receipt is a second oracle on it, independent of the reader's names [MEASURED]."
+                    },
+                    "other_binding_mappings": {
+                      "raised": "ValueError",
+                      "message": "binding must be a dict carrying a 40-hex tree, a run_id and a 64-hex report_sha256",
+                      "inputs": [
+                        "types.MappingProxyType(RUN)",
+                        "collections.UserDict(RUN)",
+                        "a dict subclass instance of RUN"
+                      ],
+                      "evidence": "Each names the bound run exactly and is refused for its type alone [MEASURED]."
+                    },
+                    "frame_truncated": {
+                      "status": "HOLD",
+                      "reasons": [
+                        "RUNTIME_TRACE_FRAME"
+                      ],
+                      "findings": [
+                        "raw[offset] TORN",
+                        "raw[len(raw)] TERMINAL"
+                      ],
+                      "evidence": "The stream cut inside the 0xc3 frame is TORN at that frame's offset. A cut exactly at a frame boundary leaves no terminal and is TERMINAL, not a missing dispatch. All 713 proper prefixes, each with the digest recomputed: exactly [\"RUNTIME_TRACE_FRAME\"] [MEASURED]. The reasons value is the list verify_trace answers on each of those streams, read back after one parse by ReceiptTests [MEASURED]."
+                    },
+                    "frame_damaged_inside": {
+                      "status": "HOLD",
+                      "reasons": [
+                        "RUNTIME_TRACE_FRAME"
+                      ],
+                      "findings": [
+                        "raw[offset] CHECKSUM",
+                        "raw[offset] BODY"
+                      ],
+                      "evidence": "25 streams with bytes lost or changed inside a frame refuse under RUNTIME_TRACE_FRAME, each CHECKSUM. A body made consistent around bytes it lost is BODY. The same launch framed again by the tracer is another whole dispatch and refuses under RUNTIME_TRACE_DISPATCHES [MEASURED]. The reasons value is the list verify_trace answers on each of those streams, read back after one parse by ReceiptTests [MEASURED]."
+                    },
+                    "dispatch_removed": {
+                      "status": "HOLD",
+                      "reasons": [
+                        "RUNTIME_TRACE_DISPATCHES"
+                      ],
+                      "findings": [
+                        "terminal COUNT",
+                        "expected[j] REMOVED"
+                      ],
+                      "evidence": "Framing valid; digest recomputed, for each of the eight dispatches [MEASURED]. The reasons value is the list verify_trace answers on each of those streams, read back after one parse by ReceiptTests [MEASURED]."
+                    },
+                    "dispatch_duplicated": {
+                      "status": "HOLD",
+                      "reasons": [
+                        "RUNTIME_TRACE_DISPATCHES"
+                      ],
+                      "findings": [
+                        "terminal COUNT",
+                        "dispatches[i] DUPLICATED"
+                      ],
+                      "evidence": "Framing valid; digest recomputed, for each of the eight dispatches [MEASURED]. The reasons value is the list verify_trace answers on each of those streams, read back after one parse by ReceiptTests [MEASURED]."
+                    },
+                    "dispatch_reordered": {
+                      "status": "HOLD",
+                      "reasons": [
+                        "RUNTIME_TRACE_DISPATCHES"
+                      ],
+                      "findings": [
+                        "dispatches[i] REORDERED"
+                      ],
+                      "evidence": "Framing valid and the tracer's count still agrees: places alone refuse. Each dispatch moved and six neighbouring exchanges, digest recomputed [MEASURED]. The reasons value is the list verify_trace answers on each of those streams, read back after one parse by ReceiptTests [MEASURED]."
+                    },
+                    "dispatch_unknown_identity": {
+                      "status": "HOLD",
+                      "reasons": [
+                        "RUNTIME_TRACE_DISPATCHES"
+                      ],
+                      "findings": [
+                        "dispatches[i] UNKNOWN",
+                        "expected[i] REMOVED"
+                      ],
+                      "evidence": "Framing valid; digest recomputed, for each of the eight dispatches [MEASURED]. The reasons value is the list verify_trace answers on each of those streams, read back after one parse by ReceiptTests [MEASURED]."
+                    },
+                    "every_dispatch_substituted": "Removed, repeated, moved and replaced for each of the eight dispatches (32 streams), and the six neighbouring exchanges that are not the same launch twice: framing valid and exactly [RUNTIME_TRACE_DISPATCHES] each time, digest recomputed. Exchanging the two dispatches that are the same launch leaves the stream unchanged and it verifies OK [MEASURED].",
+                    "lossy_lists": "An expected list spelled as ASCII with the undecodable bytes ignored, with 0xc3 dropped from one argument, or as Latin-1 read back as UTF-8, refuses under RUNTIME_TRACE_DISPATCHES, exactly [MEASURED].",
+                    "unrehashed_truncation": {
+                      "status": "HOLD",
+                      "reasons": [
+                        "RUNTIME_TRACE_DIGEST"
+                      ],
+                      "evidence": "The same truncated bytes under the whole stream's digest refuse the digest first; no frame is read. With the tracer failed as well, both refuse, in the table's order [MEASURED]."
+                    },
+                    "tracer_exit": {
+                      "status": "HOLD",
+                      "reasons": [
+                        "RUNTIME_TRACE_EXIT"
+                      ],
+                      "evidence": "Exits 1, 2, 16, 403, -11 and -32 over whole, torn and empty streams, 18 records: the stream is not read [MEASURED]."
+                    },
+                    "raw_digest": {
+                      "status": "HOLD",
+                      "reasons": [
+                        "RUNTIME_TRACE_DIGEST"
+                      ],
+                      "evidence": "One changed byte, a byte appended, a byte removed, the stream doubled, the empty stream, three other digests, and the 0xc3 of a pathname written as one byte: 10 records, none read [MEASURED]."
+                    },
+                    "binding": {
+                      "status": "HOLD",
+                      "reasons": [
+                        "RUNTIME_TRACE_BINDING"
+                      ],
+                      "evidence": "Tree, run_id and report_sha256 each replaced in the capture refuse with one finding at that field; all three at once name three findings. The same capture verifies OK for the run it names [MEASURED]."
+                    },
+                    "record_refusals_together": {
+                      "status": "HOLD",
+                      "reasons": [
+                        "RUNTIME_TRACE_EXIT",
+                        "RUNTIME_TRACE_DIGEST",
+                        "RUNTIME_TRACE_BINDING"
+                      ],
+                      "evidence": "A failed tracer, a digest taken over other bytes and a foreign run are named together, in that order, before any frame is read [MEASURED]."
+                    },
+                    "shape": {
+                      "status": "HOLD",
+                      "reasons": [
+                        "RUNTIME_TRACE_SHAPE"
+                      ],
+                      "evidence": "Each key missing, an extra key, six non-objects and 25 values of another form: 39 records refused before any byte is read [MEASURED]."
+                    },
+                    "live_scope": {
+                      "status": "HOLD",
+                      "reasons": [
+                        "LIVE_PATH_REFUSED"
+                      ],
+                      "evidence": "A capture declaring measured, live, an empty string or another spelling is refused unread, whatever exit, digest or binding it carries: five spellings [MEASURED]."
+                    },
+                    "live_capture": {
+                      "status": "HOLD",
+                      "reasons": [
+                        "LIVE_PATH_REFUSED"
+                      ],
+                      "evidence": "capture() returned its refusal for each of four asks, none included. The suite patches twelve os process-start entry points and subprocess.Popen to raise and asserts none is called; it passed in this run [MEASURED]."
+                    },
+                    "json_encoded_reasons": {
+                      "control": "Each of the eight fields replaced in a copy of the parsed record by another value: the JSON text of its own array (the form the receipt at 68a6d66e8 has), that of the other code's array, Python's spelling of the list, the bare code, an empty string, null, an array whose one member is the JSON text, and the array twice",
+                      "copies": 64,
+                      "refused": 64,
+                      "evidence": "Every copy is refused on its changed field and on no other [MEASURED]. A field stands only as a list equal to the verdict's own reasons list. Asserted by ReceiptTests.test_a_reason_list_written_as_text_is_refused."
+                    },
+                    "swapped_reason_arrays": {
+                      "control": "The arrays of two fields exchanged in a copy of the parsed record: every pair of a frame field and a dispatch field, truncation and substitutions among them",
+                      "pairs": 15,
+                      "refused": 15,
+                      "evidence": "Every exchange is refused on both fields and on no other [MEASURED]. Two fields that hold the same array are no pair: exchanging them changes nothing. Asserted by ReceiptTests.test_two_reason_arrays_exchanged_are_refused."
+                    },
+                    "receipt_at_68a6d66e8": {
+                      "control": "The receipt at 68a6d66e8 restored in the surface as UNIT_RESULT.json (80,106 bytes, SHA-256 c4e620cf53f1a47caace117cce1d402ee9a7655bbac21055b833e57272976de6), this unit's tests in place, tests_cmd run: the control entered every method of the suite",
+                      "entered": [
+                        "test_runtime_trace.ReceiptTests.test_a_later_receipt_still_leads_to_this_record",
+                        "test_runtime_trace.ReceiptTests.test_a_reason_list_written_as_text_is_refused",
+                        "test_runtime_trace.ReceiptTests.test_refusing_the_readers_import_is_one_loader_error_and_no_method",
+                        "test_runtime_trace.ReceiptTests.test_the_reason_fields_are_the_readers_own_lists",
+                        "test_runtime_trace.ReceiptTests.test_the_record_this_unit_repairs_still_fails_the_comparison",
+                        "test_runtime_trace.ReceiptTests.test_two_reason_arrays_exchanged_are_refused"
+                      ],
+                      "failed": [
+                        "test_runtime_trace.ReceiptTests.test_a_later_receipt_still_leads_to_this_record",
+                        "test_runtime_trace.ReceiptTests.test_a_reason_list_written_as_text_is_refused",
+                        "test_runtime_trace.ReceiptTests.test_refusing_the_readers_import_is_one_loader_error_and_no_method",
+                        "test_runtime_trace.ReceiptTests.test_the_reason_fields_are_the_readers_own_lists",
+                        "test_runtime_trace.ReceiptTests.test_the_record_this_unit_repairs_still_fails_the_comparison",
+                        "test_runtime_trace.ReceiptTests.test_two_reason_arrays_exchanged_are_refused"
+                      ],
+                      "passed": [],
+                      "others": {
+                        "entered": 44,
+                        "failed": 0
+                      },
+                      "evidence": "Ran 50 tests: failures=13 and errors=1 by unittest, 14 failing cases with subtests counted [MEASURED]. test_the_reason_fields_are_the_readers_own_lists fails on each of the eight fields, a str where verify_trace answers a list, and on the record's unit; the two array controls and the lookup control fail on the same eight fields; the import-control method errors because the record has no import_control. This is RECEIPT_REASON_TYPE and IMPORT_CONTROL_EVIDENCE before the fix."
+                    },
+                    "import_control": {
+                      "control": "A child interpreter (python3 -B -c, no file written) refuses the import of runtime_trace at sys.meta_path and runs unittest discovery of this module with the start directory and pattern of tests_cmd. The variable RF_TRACE_RECEIPT_IMPORT_CONTROL marks the child, so the method that starts the control cannot start another inside it",
+                      "outcome": {
+                        "ran": [
+                          "unittest.loader._FailedTest.test_runtime_trace"
+                        ],
+                        "tests_run": 1,
+                        "errors": 1,
+                        "failures": 0,
+                        "skipped": 0,
+                        "error": [
+                          "unittest.loader._FailedTest.test_runtime_trace",
+                          "unittest.loader._FailedTest",
+                          "ImportError",
+                          "Failed to import test module: test_runtime_trace",
+                          "ImportError: the import of runtime_trace is refused for this control"
+                        ]
+                      },
+                      "methods_executed": 0,
+                      "evidence": "One unittest.loader._FailedTest loader error [CITED: stdlib unittest/loader.py, _make_failed_import_test, Python 3.12]. The same refusal run through unittest's own module entry point, as python -m unittest discover does, printed Ran 1 test and FAILED (errors=1), exit 1 [MEASURED]. Discovery stopped at the import: no method of test_runtime_trace.py was started. The control establishes the suite's failure to load and nothing about any method. ReceiptTests.test_refusing_the_readers_import_is_one_loader_error_and_no_method measures it again at every run against this outcome."
+                    }
+                  },
+                  "notes": [
+                    "Fix round. This closes the two blocking items of the Carbon review of 68a6d66e8, RECEIPT_REASON_TYPE and IMPORT_CONTROL_EVIDENCE, and no other code [CITED: batchL9 STATE.md]. runtime_trace.py is unchanged, SHA-256 78b712e51f8b25513316944baa740cd3bc4fd987eb5e4ec46b646b0fb71c61ed at entry and at exit [MEASURED]. The entry points, the record's seven keys, the wire grammar and the closed reason table are those of the receipt at prior_receipts[0]. This round changes the receipt's types and its record of the controls, and adds the tests that check both; the 44 earlier tests are untouched.",
+                    "RECEIPT_REASON_TYPE, reproduced before the fix: the receipt at 68a6d66e8 stores JSON text in the reasons of six negatives and in oracles.exact_reason_oracle.truncation and substitutions, where verify_trace answers a list. Restored in the surface, it fails all six methods of ReceiptTests while the 44 earlier methods pass [MEASURED]. The eight fields are JSON arrays here, each equal to the reader's own list, and ReceiptTests reads them back after one parse. The first-round receipt at 8e522722c stored lists; the text came with the fix round at 68a6d66e8.",
+                    "The comparison. ReceiptTests.setUpClass parses UNIT_RESULT.json once, with json.loads, and finds the record by its unit among the document and the receipts it holds. A field stands only as a list equal to the reasons list verify_trace returns on every FakeTracer stream the field describes: 713 proper prefixes for frame_truncated and again for truncation, 26 damaged streams (25 CHECKSUM, one BODY) for frame_damaged_inside, 8 removed, 8 duplicated, 14 reordered and 8 unknown-identity streams, and the 32 substitutions, 1,522 verdicts in all [MEASURED]. Frame damage yields [\"RUNTIME_TRACE_FRAME\"] with dispatches None; intact frames of another order or membership yield [\"RUNTIME_TRACE_DISPATCHES\"] with the list read. The strings are written by hand in the test.",
+                    "A JSON-encoded string or swapped arrays fail, and the suite says so: for each of the eight fields, eight values that are not the array (the JSON text of its own or the other array, Python's spelling, the bare code, an empty string, null, an array of the JSON text, the array twice) are refused on that field alone, 64 copies; and each of the 15 pairs of a frame field and a dispatch field is refused on both when exchanged [MEASURED]. The copies share the parsed document; nothing writes it. The record at 68a6d66e8, kept unedited at prior_receipts[0], fails the same comparison on all eight fields, which the suite checks at every run.",
+                    "IMPORT_CONTROL_EVIDENCE. With the import of runtime_trace refused, discovery stops at the import: one unittest.loader._FailedTest.test_runtime_trace errors, 1 test runs, and no method of test_runtime_trace.py is started [CITED: stdlib unittest/loader.py, _make_failed_import_test]. That is the suite's failure to load and says nothing about any method. The receipt at 68a6d66e8 read it as each of three tests failing without the reader; a loader error cannot show that. Method-level failures are attributed here only to the controls that entered the methods, and a control is named by the methods it entered and by those of them that failed: the restored receipt at 68a6d66e8 entered all 50 methods, of which six failed and 44 passed; the reader with its two reason values exchanged entered all 50 methods, of which 33 failed and 17 passed, five of the six ReceiptTests methods among the 33 [MEASURED]. The import control is stored as a structured outcome, negatives.import_control, and the suite measures it again at every run against that outcome.",
+                    "Second fix round, worktree detached at 09618c6cb. It closes IMPORT_CONTROL_EVIDENCE, which the Carbon review of that commit reopened, and no other item [CITED: REVIEW_TO_FIX.json, source 2 of this unit's pack]. The receipt at 09618c6cb wrote in oracles.without_the_code that the exchanged reader entered 33 methods, five of them ReceiptTests', and in the note before this one, 33 methods: 33 is the number of the methods that failed under that control, not the number it entered. Both statements are corrected here. negatives and prior_receipts are the objects committed at 09618c6cb, and nothing else in oracles or notes changed [MEASURED]. The controls were run again for this round, each in a child interpreter under the memory limits of tests_cmd. The reader with its two reason values exchanged in memory, its source file untouched (SHA-256 78b712e51f8b25513316944baa740cd3bc4fd987eb5e4ec46b646b0fb71c61ed at entry and at exit), entered all 50 methods, the six ReceiptTests methods among them; 33 failed and 17 passed, 1,833 failing cases with subtests counted. Five of the six ReceiptTests methods are among the failed; the import-control method passed, it reads no verdict. The receipt at 68a6d66e8 restored in the surface, then replaced by this one, entered all 50 methods: six failed and 44 passed, 13 failures and 1 error by unittest, 14 failing cases with subtests counted, as negatives.receipt_at_68a6d66e8 records [MEASURED]. tests_cmd on this receipt ran 50 tests, 0 skipped, exit 0 [MEASURED]. test_runtime_trace.py is unchanged, SHA-256 6d87b2603f2a05ed6eeee867fd9916da9a40ddb571c0f67d484ec49bad7c1ed2, and runtime_trace.py likewise: no test reads the corrected prose. The suite pins negatives.import_control, negatives.receipt_at_68a6d66e8 and the eight reason fields; the numbers of the exchanged reader are this round's measurement and are read back by no test. The other notes, where they name the worktree, the entry and the route check, are those of the round at 68a6d66e8 and are kept as that round wrote them. route_query.py check printed ROUTE_OK before and after the edit; no index was rebuilt and no commit was made. One write outside the surface, undone: a scratch copy of the HEAD receipt was kept under /tmp for its first read and removed before any edit; the rest was read from git. The harness also spooled one oversized output of that first read under its own temporary directory.",
+                    "The pre-write audit of this unit asked for two things, and both are done [CITED: batchL9 AUDIT.md]. The record is looked up by its unit, so SLOT_DISCOVERY_PUBLIC_JOIN_B9, which appends its own receipt to this file and holds this one in prior_receipts, leaves ReceiptTests sound; while this unit's record is absent, the record of SLOT_TRACE_FRAME_AND_ORDER_B8 stands in, which is how the restored-receipt control enters the methods. And prior_receipts was composed by program from the HEAD object, not retyped. The file remains above the 32 KB chunk the audit names for this seat [CITED: batchL9 AUDIT.md]; the brief asks for it as the final answer, and it is repeated there as written.",
+                    "Entry points: read_trace(raw) takes bytes and refuses only RUNTIME_TRACE_FRAME; verify_trace(record, *, binding, expected) returns {status, reasons, findings, dispatches} with dispatches None until the stream frames whole; capture(*arguments, **options) is the live path and always refuses. binding is a built-in dict carrying tree, run_id and report_sha256, other keys ignored; any other mapping raises ValueError. expected is a list or tuple of (pathname bytes, argv bytes) pairs.",
+                    "The capture record is closed over seven keys: scope, tree, run_id, report_sha256, tracer_exit, raw_sha256 and raw. raw is bytes, so a record is an in-memory Python object: it cannot ride inside the JSON envelope and should reach verify() as its own keyword argument, as runner_captures does [CITED: slot_receipts.py]. A finding is {code, path, defect}, one key more than slot_receipts.findings.",
+                    "The wire grammar re.runtime_trace/v1: header, dispatch frames, terminal. A frame is the magic RTF1, a kind byte, a four-byte payload length, the payload and a CRC-32. Frames carry no position, which is what keeps whole-frame substitutions well-framed. A dispatch identity is (pathname, argv), both bytes, never decoded.",
+                    "RUNTIME_TRACE_DISPATCHES covers the tracer's own count as well as the independent list: COUNT compares the terminal's number with the frames held. REA architecture v5 section 3.2.6, C5 row, also rejects swapped frames; here a swapped whole frame refuses under RUNTIME_TRACE_DISPATCHES, as the unit's row requires [CITED: RE_FACTORY_ARCHITECTURE_v5.md as amended by ARCH_V5_PATCH.md].",
+                    "The expected list in the tests is authored by hand in bytes and FakeTracer spells the grammar with its own literals. The successor may reuse test_runtime_trace.FakeTracer, or the public grammar constants, to emit captures as its fake dispatches occur.",
+                    "Parser evidence only. Scope is offline_fixture: nothing was captured, measured, booted or discovered, and no strace, bwrap, runner, adapter or host discovery ran. The fake tracer is in memory and its stream is synthetic. Measured RUNTIME_DISCOVERY_PUBLIC_ORACLE stays OPEN. Live gates, the qualified tracer and independent review of this fix round are AUSENTE — no inventar.",
+                    "runtime_trace.py was AUSENTE when the unit was first written, and the batch 8 audit asked the plan to freeze its grammar, entry points and reason table; the unit froze them itself and they are a proposal: SLOT_PUBLIC_DISCOVERY_FIXTURE_B8, which wires this module into slot_receipts.verify, must confirm or version them. Parity with any host tracer is AUSENTE — no inventar [CITED: batchL8 AUDIT_FINDINGS.md].",
+                    "OVERNIGHT_STRATEGY_REA.md is in this unit's pack (41,855 bytes, SHA-256 e7bbdb102d52c2e321d524a555a112ec94ef08121fe803498a9c1fcd436384bd, the same bytes as replan-joint/fix1/STRATEGY_REA_JOINT_v2r1.md) and names no night unit [MEASURED]. The unit's text is its row in the batch 9 plan, which BRIEF.md repeats [CITED: batchL9 PLAN.md]. REA architecture v5 section 3.2.6, C5 row, as ARCH_V5_PATCH.md replaces it, and section 8.4 were read: the C5 row asks to reject surplus, torn or swapped frames, and section 8.4 asks every stage for a receipt chain to its inputs; prior_receipts is that chain here.",
+                    "The mutation run of the first round (49 one-edit mutants of the reader, 48 killed, 255 failing test-mutant cases, 14 killed by a single test, one survivor) and its two historical defect classes (16 and 13 methods) are reported by the first-round writer [CITED: prior_receipts[0].prior_receipts[0], oracles.mutation and oracles.historical_defect_classes]. It was not re-run in this round or in the round before it [CITED: prior_receipts[0]]. Independent verification of those counts is AUSENTE — no inventar.",
+                    "Source SHA-256: runtime_trace.py 78b712e51f8b25513316944baa740cd3bc4fd987eb5e4ec46b646b0fb71c61ed; test_runtime_trace.py 6d87b2603f2a05ed6eeee867fd9916da9a40ddb571c0f67d484ec49bad7c1ed2, 273 lines added and none removed [MEASURED].",
+                    "Worktree detached at 68a6d66e82cbbae70caf9151ba0c363b52b9b232 [MEASURED]. UNIT_RESULT.json was deleted in the worktree at entry. For the control of negatives.receipt_at_68a6d66e8 the HEAD object was restored in the surface and then replaced. This result is one JSON object, composed by program: the complete HEAD receipt is prior_receipts[0] with its nested history, and a consumer finds this unit's record by unit.",
+                    "route_query.py check printed ROUTE_OK before and after the edits, and tools/router_index.py --check reported METAVIEWER_ROUTER_COVERAGE 100% over 3,896 files with PYTHONDONTWRITEBYTECODE=1; no index was rebuilt [MEASURED].",
+                    "slot_receipts.py and test_slot_receipts.py were not edited. Their 86 tests were loaded under the one discovery and not run: they run real fixtures outside this surface.",
+                    "No commit was made; commits are the maintainer's. Proposed subject: core: add RE factory night unit SLOT_TRACE_RECEIPT_TYPES_B9, which tools/check_laws.py accepts through check_message [MEASURED]. The same tool's history check exits 1 at HEAD on earlier commits of the branch, about authors, subjects and changelog fragments; none of them is this unit's.",
+                    "/tmp/rea-fixture is the synthetic workspace of the fixture. The launch list also names /usr/bin/python3 and /bin/sh: those paths are fixture data, the executable identities of the scripted launches, written as literals and never executed. The reader imports hashlib.sha256, re and zlib and nothing else, which a test pins.",
+                    "Two writes outside the surface, both undone. At the start a scratch copy of the HEAD receipt was written under /tmp for one read and removed in the next command. tools/router_index.py --check, run once without PYTHONDONTWRITEBYTECODE, wrote the git-ignored bytecode router/kit/tools/__pycache__/blocks.cpython-312.pyc, which was removed at once; git status --ignored showed nothing of the sort afterwards [MEASURED]. The control's child interpreter writes nothing."
+                  ],
+                  "prior_receipts": [
+                    {
+                      "unit": "SLOT_TRACE_FRAME_AND_ORDER_B8",
+                      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 timeout -s KILL 110s env -u RF_V_PUBLIC_EVIDENCE python3 -B -m unittest discover -s components/video-rea/factory/re_factory/integration_readiness -p test_runtime_trace.py -v",
+                      "files": [
+                        "components/video-rea/factory/re_factory/integration_readiness/runtime_trace.py",
+                        "components/video-rea/factory/re_factory/integration_readiness/test_runtime_trace.py",
+                        "components/video-rea/factory/re_factory/integration_readiness/UNIT_RESULT.json"
+                      ],
+                      "oracles": {
+                        "exact_reason_oracle": {
+                          "status": "OK",
+                          "reasons": [],
+                          "truncation": "[\"RUNTIME_TRACE_FRAME\"]",
+                          "substitutions": "[\"RUNTIME_TRACE_DISPATCHES\"]",
+                          "evidence": "The tests spell the seven public reason strings and the 21 (code, defect) pairs themselves and read none back from the reader. Every one of the 713 proper prefixes of the stream, digested again as cut, answers exactly [\"RUNTIME_TRACE_FRAME\"] from read_trace and from verify_trace, with dispatches None. Each of the 32 whole-frame substitutions (removed, duplicated, reordered, unknown, over the eight dispatches), digested again, frames whole, is refused by nothing in read_trace and answers exactly [\"RUNTIME_TRACE_DISPATCHES\"] from verify_trace, with the list read. Asserted by ExactReasonTests, 2 tests [MEASURED]."
+                        },
+                        "binding_contract": {
+                          "admitted": "dict",
+                          "other_mappings": "ValueError",
+                          "evidence": "verify_trace and the module docstring say that binding is a built-in dict carrying tree, run_id and report_sha256, other keys ignored. types.MappingProxyType(RUN), collections.UserDict(RUN) and a dict subclass, each naming the bound run exactly as the dict does, raise ValueError; a dict carrying two extra keys returns OK. Asserted by RecordTests.test_a_binding_is_a_built_in_dict_and_no_other_mapping [MEASURED]."
+                        },
+                        "intact_stream": {
+                          "status": "OK",
+                          "reasons": [],
+                          "dispatches": 8,
+                          "evidence": "The stream of the in-memory fake tracer, 713 bytes in 10 frames, reproduced the eight dispatch identities of the hand-authored byte list, in order [MEASURED]."
+                        },
+                        "byte_0xc3_record": "Three complete dispatch records (2, 3 and 4) carry byte 0xc3 in a pathname, two as a UTF-8 lead byte and one lone, and one argument of record 2 carries it too. Their payloads do not decode as ASCII, the lone 0xc3 pathname does not decode as UTF-8, and the whole stream decodes as neither; the reader reproduces every identity byte for byte [MEASURED].",
+                        "byte_reader_isolated": "read_trace refuses only RUNTIME_TRACE_FRAME. Under the 38 whole-frame substitutions and neighbouring exchanges it returns OK and names the dispatches it read; verify_trace then refuses under RUNTIME_TRACE_DISPATCHES alone. Every one of the 713 proper prefixes, its digest recomputed, answers exactly [\"RUNTIME_TRACE_FRAME\"] [MEASURED].",
+                        "closed_reason_table": "Seven codes and 21 defects, spelled by the tests and equal to the reader's table. Each defect is produced by one test input and asserted exact; no verdict in the suite names a defect outside the table; the reader's seven public names equal the written-out strings [MEASURED].",
+                        "suite": "44 tests in 7 classes (FrameTests 14, DispatchTests 9, RecordTests 9, IntactStreamTests 6, ExactReasonTests 2, LivePathTests 2, ReasonTableTests 2), 0 skipped, exit 0 under tests_cmd, 0.049 s by unittest and 0.151 s wall around the scoped command against the 120 s target [MEASURED] [TARGET].",
+                        "without_the_code": "With the import of runtime_trace blocked, discovery collects one unittest.loader._FailedTest.test_runtime_trace that errors on the import: 0 tests run or pass, so each of the 3 new tests fails without the reader [MEASURED]. Against the reader of 8e522722c, before this fix, 43 tests pass and the new binding test alone fails, on the exception text. The two ExactReasonTests pass there because the reader's behaviour did not change in this round: the control they answer is the swap under negatives [MEASURED].",
+                        "surface_together": "Both test modules of the surface load under one discovery, 44 and 86 tests, 130 in all [MEASURED]. test_slot_receipts.py was loaded and not run.",
+                        "history": "The complete HEAD:components/video-rea/factory/re_factory/integration_readiness/UNIT_RESULT.json object at 8e522722c is preserved at prior_receipts[0]. Source 59,052 bytes, SHA-256 a0efd37a3e396faff301e5bcf087e8ef5f2ae3833145f8bfa9e3bfe11c38cde6 [MEASURED]."
+                      },
+                      "negatives": {
+                        "swapped_reason_codes": {
+                          "control": "The values of FRAME and DISPATCHES exchanged in the reader's source, so that REASONS and DEFECTS follow; the suite run against that reader in memory, the source file untouched",
+                          "at_8e522722c": "41 tests ran, 41 passed, while a rehashed truncation answered [RUNTIME_TRACE_DISPATCHES] and a removed whole dispatch [RUNTIME_TRACE_FRAME] [MEASURED]",
+                          "now": "44 tests ran, 28 failed and 16 passed (1,821 failing cases with subtests counted). Both ExactReasonTests fail, as do the removal, duplication, reordering and unknown-substitution tests, the truncation tests and test_the_reason_table_is_closed [MEASURED]",
+                          "evidence": "The suite no longer accepts the regression this unit must catch [MEASURED]."
+                        },
+                        "other_binding_mappings": {
+                          "raised": "ValueError",
+                          "message": "binding must be a dict carrying a 40-hex tree, a run_id and a 64-hex report_sha256",
+                          "inputs": [
+                            "types.MappingProxyType(RUN)",
+                            "collections.UserDict(RUN)",
+                            "a dict subclass instance of RUN"
+                          ],
+                          "evidence": "Each names the bound run exactly and is refused for its type alone [MEASURED]."
+                        },
+                        "frame_truncated": {
+                          "status": "HOLD",
+                          "reasons": "[\"RUNTIME_TRACE_FRAME\"]",
+                          "findings": [
+                            "raw[offset] TORN",
+                            "raw[len(raw)] TERMINAL"
+                          ],
+                          "evidence": "The stream cut inside the 0xc3 frame is TORN at that frame's offset. A cut exactly at a frame boundary leaves no terminal and is TERMINAL, not a missing dispatch. All 713 proper prefixes, each with the digest recomputed: exactly [\"RUNTIME_TRACE_FRAME\"] [MEASURED]."
+                        },
+                        "frame_damaged_inside": {
+                          "status": "HOLD",
+                          "reasons": "[\"RUNTIME_TRACE_FRAME\"]",
+                          "findings": [
+                            "raw[offset] CHECKSUM",
+                            "raw[offset] BODY"
+                          ],
+                          "evidence": "25 streams with bytes lost or changed inside a frame refuse under RUNTIME_TRACE_FRAME, each CHECKSUM. A body made consistent around bytes it lost is BODY. The same launch framed again by the tracer is another whole dispatch and refuses under RUNTIME_TRACE_DISPATCHES [MEASURED]."
+                        },
+                        "dispatch_removed": {
+                          "status": "HOLD",
+                          "reasons": "[\"RUNTIME_TRACE_DISPATCHES\"]",
+                          "findings": [
+                            "terminal COUNT",
+                            "expected[j] REMOVED"
+                          ],
+                          "evidence": "Framing valid; digest recomputed, for each of the eight dispatches [MEASURED]."
+                        },
+                        "dispatch_duplicated": {
+                          "status": "HOLD",
+                          "reasons": "[\"RUNTIME_TRACE_DISPATCHES\"]",
+                          "findings": [
+                            "terminal COUNT",
+                            "dispatches[i] DUPLICATED"
+                          ],
+                          "evidence": "Framing valid; digest recomputed, for each of the eight dispatches [MEASURED]."
+                        },
+                        "dispatch_reordered": {
+                          "status": "HOLD",
+                          "reasons": "[\"RUNTIME_TRACE_DISPATCHES\"]",
+                          "findings": [
+                            "dispatches[i] REORDERED"
+                          ],
+                          "evidence": "Framing valid and the tracer's count still agrees: places alone refuse. Each dispatch moved and six neighbouring exchanges, digest recomputed [MEASURED]."
+                        },
+                        "dispatch_unknown_identity": {
+                          "status": "HOLD",
+                          "reasons": "[\"RUNTIME_TRACE_DISPATCHES\"]",
+                          "findings": [
+                            "dispatches[i] UNKNOWN",
+                            "expected[i] REMOVED"
+                          ],
+                          "evidence": "Framing valid; digest recomputed, for each of the eight dispatches [MEASURED]."
+                        },
+                        "every_dispatch_substituted": "Removed, repeated, moved and replaced for each of the eight dispatches (32 streams), and the six neighbouring exchanges that are not the same launch twice: framing valid and exactly [RUNTIME_TRACE_DISPATCHES] each time, digest recomputed. Exchanging the two dispatches that are the same launch leaves the stream unchanged and it verifies OK [MEASURED].",
+                        "lossy_lists": "An expected list spelled as ASCII with the undecodable bytes ignored, with 0xc3 dropped from one argument, or as Latin-1 read back as UTF-8, refuses under RUNTIME_TRACE_DISPATCHES, exactly [MEASURED].",
+                        "unrehashed_truncation": {
+                          "status": "HOLD",
+                          "reasons": [
+                            "RUNTIME_TRACE_DIGEST"
+                          ],
+                          "evidence": "The same truncated bytes under the whole stream's digest refuse the digest first; no frame is read. With the tracer failed as well, both refuse, in the table's order [MEASURED]."
+                        },
+                        "tracer_exit": {
+                          "status": "HOLD",
+                          "reasons": [
+                            "RUNTIME_TRACE_EXIT"
+                          ],
+                          "evidence": "Exits 1, 2, 16, 403, -11 and -32 over whole, torn and empty streams, 18 records: the stream is not read [MEASURED]."
+                        },
+                        "raw_digest": {
+                          "status": "HOLD",
+                          "reasons": [
+                            "RUNTIME_TRACE_DIGEST"
+                          ],
+                          "evidence": "One changed byte, a byte appended, a byte removed, the stream doubled, the empty stream, three other digests, and the 0xc3 of a pathname written as one byte: 10 records, none read [MEASURED]."
+                        },
+                        "binding": {
+                          "status": "HOLD",
+                          "reasons": [
+                            "RUNTIME_TRACE_BINDING"
+                          ],
+                          "evidence": "Tree, run_id and report_sha256 each replaced in the capture refuse with one finding at that field; all three at once name three findings. The same capture verifies OK for the run it names [MEASURED]."
+                        },
+                        "record_refusals_together": {
+                          "status": "HOLD",
+                          "reasons": [
+                            "RUNTIME_TRACE_EXIT",
+                            "RUNTIME_TRACE_DIGEST",
+                            "RUNTIME_TRACE_BINDING"
+                          ],
+                          "evidence": "A failed tracer, a digest taken over other bytes and a foreign run are named together, in that order, before any frame is read [MEASURED]."
+                        },
+                        "shape": {
+                          "status": "HOLD",
+                          "reasons": [
+                            "RUNTIME_TRACE_SHAPE"
+                          ],
+                          "evidence": "Each key missing, an extra key, six non-objects and 25 values of another form: 39 records refused before any byte is read [MEASURED]."
+                        },
+                        "live_scope": {
+                          "status": "HOLD",
+                          "reasons": [
+                            "LIVE_PATH_REFUSED"
+                          ],
+                          "evidence": "A capture declaring measured, live, an empty string or another spelling is refused unread, whatever exit, digest or binding it carries: five spellings [MEASURED]."
+                        },
+                        "live_capture": {
+                          "status": "HOLD",
+                          "reasons": [
+                            "LIVE_PATH_REFUSED"
+                          ],
+                          "evidence": "capture() returned its refusal for each of four asks, none included. The suite patches twelve os process-start entry points and subprocess.Popen to raise and asserts none is called; it passed in this run [MEASURED]."
+                        }
+                      },
+                      "notes": [
+                        "Fix round. This closes the two blocking items of the Carbon review of 8e522722c, EXACT_REASON_ORACLE and BINDING_RECEIPT, and no other code [CITED: REVIEW_TO_FIX.json]. The entry points, the record's seven keys, the wire grammar and the closed reason table are those of the receipt at prior_receipts[0]. What a caller sees change is the binding's documentation and the text of one ValueError.",
+                        "EXACT_REASON_ORACLE, reproduced before the fix: with the values of FRAME and DISPATCHES exchanged in the reader's source at 8e522722c, all 41 tests passed while a rehashed truncation answered [RUNTIME_TRACE_DISPATCHES] and a removed whole dispatch [RUNTIME_TRACE_FRAME] [MEASURED]. The tests had borrowed both names from the reader. They now spell all seven reason strings and the 21 (code, defect) pairs themselves, ExactReasonTests states the unit's two contrasts with the strings written out in each test, and test_the_reason_table_is_closed pins the reader's published names to the same strings.",
+                        "The swap control exchanges the two values, not the two lines: assignment lines exchanged whole put each value back on its own name and change nothing. Exchanging only the two module attributes, which leaves REASONS and DEFECTS behind, fails the suite both at 8e522722c and now [MEASURED]; it is not the reviewer's control.",
+                        "BINDING_RECEIPT was documented, not widened: binding is a built-in dict. The reader admits exact built-in types throughout (a record that is not a dict is refused, a stream that is not bytes raises TypeError) and slot_receipts._shape applies the same rule to its records [CITED: slot_receipts.py], so admitting mappings for the binding alone would make the two readers disagree. A holder of another mapping passes dict(binding). The ValueError text now says so as well.",
+                        "The review's two nonblocking remarks concern this receipt's text and were met in the receipt only: the fixture note below and the relabelling of the mutation counts. No code changed for either.",
+                        "Entry points: read_trace(raw) takes bytes and refuses only RUNTIME_TRACE_FRAME; verify_trace(record, *, binding, expected) returns {status, reasons, findings, dispatches} with dispatches None until the stream frames whole; capture(*arguments, **options) is the live path and always refuses. binding is a built-in dict carrying tree, run_id and report_sha256, other keys ignored; any other mapping raises ValueError. expected is a list or tuple of (pathname bytes, argv bytes) pairs.",
+                        "The capture record is closed over seven keys: scope, tree, run_id, report_sha256, tracer_exit, raw_sha256 and raw. raw is bytes, so a record is an in-memory Python object: it cannot ride inside the JSON envelope and should reach verify() as its own keyword argument, as runner_captures does [CITED: slot_receipts.py]. A finding is {code, path, defect}, one key more than slot_receipts.findings.",
+                        "The wire grammar re.runtime_trace/v1: header, dispatch frames, terminal. A frame is the magic RTF1, a kind byte, a four-byte payload length, the payload and a CRC-32. Frames carry no position, which is what keeps whole-frame substitutions well-framed. A dispatch identity is (pathname, argv), both bytes, never decoded.",
+                        "RUNTIME_TRACE_DISPATCHES covers the tracer's own count as well as the independent list: COUNT compares the terminal's number with the frames held. REA architecture v5 section 3.2.6, C5 row, also rejects swapped frames; here a swapped whole frame refuses under RUNTIME_TRACE_DISPATCHES, as the unit's row requires [CITED: RE_FACTORY_ARCHITECTURE_v5.md as amended by ARCH_V5_PATCH.md].",
+                        "The expected list in the tests is authored by hand in bytes and FakeTracer spells the grammar with its own literals. The successor may reuse test_runtime_trace.FakeTracer, or the public grammar constants, to emit captures as its fake dispatches occur.",
+                        "Parser evidence only. Scope is offline_fixture: nothing was captured, measured, booted or discovered, and no strace, bwrap, runner, adapter or host discovery ran. The fake tracer is in memory and its stream is synthetic. Measured RUNTIME_DISCOVERY_PUBLIC_ORACLE stays OPEN. Live gates, the qualified tracer and independent review of this fix round are AUSENTE — no inventar.",
+                        "runtime_trace.py was AUSENTE when the unit was first written, and the batch 8 audit asked the plan to freeze its grammar, entry points and reason table; the unit froze them itself and they are a proposal: SLOT_PUBLIC_DISCOVERY_FIXTURE_B8, which wires this module into slot_receipts.verify, must confirm or version them. Parity with any host tracer is AUSENTE — no inventar [CITED: batchL8 AUDIT_FINDINGS.md].",
+                        "OVERNIGHT_STRATEGY_REA.md is AUSENTE from this fix round's pack, whose manifest lists BRIEF.md and REVIEW_TO_FIX.json only [CITED: pkg_glm.md.manifest.json]. The unit's text is its row in the batch 8 plan, which BRIEF.md repeats [CITED: batchL8 PLAN.md]. No strategy file under the evidence tree names the unit [MEASURED].",
+                        "The mutation run of the first round (49 one-edit mutants of the reader, 48 killed, 255 failing test-mutant cases, 14 killed by a single test, one survivor) and its two historical defect classes (16 and 13 methods) are reported by the previous writer [CITED: prior_receipts[0], oracles.mutation and oracles.historical_defect_classes]. They were not re-run in this round. At 8e522722c the exchange of the two reason values leaves all 41 tests passing [MEASURED], so that mutant would have survived that run, which reports one survivor of another kind [CITED]. Independent verification of those counts is AUSENTE — no inventar.",
+                        "Source SHA-256: runtime_trace.py 78b712e51f8b25513316944baa740cd3bc4fd987eb5e4ec46b646b0fb71c61ed; test_runtime_trace.py 974d1f6aee9aafe25f0b528469e0c4394ac3ad589f04b2b5a29f22f2a46f3fa9 [MEASURED].",
+                        "Worktree detached at 8e522722c76b4c6013d302f8771613d3a3085ddb [MEASURED]. UNIT_RESULT.json was deleted in the worktree at entry; this result is one JSON object that preserves the HEAD receipt and its nested history at prior_receipts[0].",
+                        "route_query.py check printed ROUTE_OK before and after the edits, and tools/router_index.py --check reported METAVIEWER_ROUTER_COVERAGE 100% over 3,896 files; no index was rebuilt [MEASURED].",
+                        "slot_receipts.py and test_slot_receipts.py were not edited, and their suite of 86 tests [MEASURED] was not run in this round: it runs real fixtures outside this surface.",
+                        "No commit was made; commits are the maintainer's. Proposed subject: core: add RE factory night unit SLOT_TRACE_FRAME_AND_ORDER_B8 fix. tools/check_laws.py accepted it (Laws check: OK) [MEASURED].",
+                        "/tmp/rea-fixture is the synthetic workspace of the fixture. The launch list also names /usr/bin/python3 and /bin/sh: those paths are fixture data, the executable identities of the scripted launches, written as literals and never executed. The reader imports hashlib.sha256, re and zlib and nothing else, which a test pins.",
+                        "One write outside the surface, against the brief: while timing the gate, a shell scratch file under /tmp held the command's output for under a second and was removed in the same command. Nothing persists outside the surface [MEASURED]. Every other control ran in memory."
+                      ],
+                      "prior_receipts": [
+                        {
+                          "unit": "SLOT_TRACE_FRAME_AND_ORDER_B8",
+                          "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 timeout -s KILL 110s env -u RF_V_PUBLIC_EVIDENCE python3 -B -m unittest discover -s components/video-rea/factory/re_factory/integration_readiness -p test_runtime_trace.py -v",
+                          "files": [
+                            "components/video-rea/factory/re_factory/integration_readiness/runtime_trace.py",
+                            "components/video-rea/factory/re_factory/integration_readiness/test_runtime_trace.py",
+                            "components/video-rea/factory/re_factory/integration_readiness/UNIT_RESULT.json"
+                          ],
+                          "oracles": {
+                            "intact_stream": {
+                              "status": "OK",
+                              "reasons": [],
+                              "dispatches": 8,
+                              "evidence": "The stream of the in-memory fake tracer, 713 bytes in 10 frames, reproduced the eight dispatch identities of the hand-authored byte list, in order [MEASURED]."
+                            },
+                            "byte_0xc3_record": "Three complete dispatch records carry byte 0xc3 in a pathname, two as a UTF-8 lead byte and one lone, and one argument carries it too. Decoding the stream as ASCII or as UTF-8 raises UnicodeDecodeError; the reader reproduces every identity byte for byte [MEASURED].",
+                            "byte_reader_isolated": "read_trace refuses only RUNTIME_TRACE_FRAME. Under every whole-frame substitution it returns OK and names the dispatches it read; verify_trace then refuses under RUNTIME_TRACE_DISPATCHES alone. Every one of the 713 proper prefixes of the stream, its digest recomputed, returns exactly [RUNTIME_TRACE_FRAME] [MEASURED].",
+                            "closed_reason_table": "Seven codes and 21 defects. Each defect is produced by one test input and asserted exact; no verdict in the suite names a defect outside the table [MEASURED].",
+                            "suite": "41 tests in 6 classes (FrameTests 14, RecordTests 8, DispatchTests 9, IntactStreamTests 6, LivePathTests 2, ReasonTableTests 2), 0 skipped, exit 0 under tests_cmd, 0.119 s wall against the 120 s target [MEASURED] [TARGET].",
+                            "without_the_code": "With the import of runtime_trace blocked, 0 tests pass: the suite fails to load [MEASURED].",
+                            "mutation": "49 one-edit mutants of the reader, built in memory and run against the suite: 48 killed, 255 failing test-mutant cases, 14 killed by a single test. The one survivor changes a comparison the exact-consumption check already decides: 5082 payloads compared, 0 disagreements [MEASURED].",
+                            "historical_defect_classes": "The B6 defect, a pathname decoded with replacement, and the B7 defect, dispatch refusals named as frames, re-created as one-edit mutants of this reader: 16 and 13 test methods fail respectively [MEASURED].",
+                            "surface_together": "Both test modules of the surface load under one discovery, 41 and 86 tests, 127 in all [MEASURED]. test_slot_receipts.py was loaded and not run.",
+                            "history": "The complete HEAD:components/video-rea/factory/re_factory/integration_readiness/UNIT_RESULT.json object is preserved at prior_receipts[0]. Source SHA-256 566fd329f6389a423017f41ffeb1287824562ae0d713045295450b54d7975f6d [MEASURED]."
+                          },
+                          "negatives": {
+                            "frame_truncated": {
+                              "status": "HOLD",
+                              "reasons": [
+                                "RUNTIME_TRACE_FRAME"
+                              ],
+                              "findings": [
+                                "raw[offset] TORN",
+                                "raw[len(raw)] TERMINAL"
+                              ],
+                              "evidence": "The stream cut inside the 0xc3 frame is TORN at that frame's offset. A cut exactly at a frame boundary leaves no terminal and is TERMINAL, not a missing dispatch. Both with the digest recomputed [MEASURED]."
+                            },
+                            "frame_damaged_inside": {
+                              "status": "HOLD",
+                              "reasons": [
+                                "RUNTIME_TRACE_FRAME"
+                              ],
+                              "findings": [
+                                "raw[offset] CHECKSUM",
+                                "raw[offset] BODY",
+                                "raw[offset] ANCHOR"
+                              ],
+                              "evidence": "A byte changed inside an argument is CHECKSUM. A body whose lengths do not add up is BODY. The same launch framed again by the tracer is another whole dispatch and refuses under RUNTIME_TRACE_DISPATCHES [MEASURED]."
+                            },
+                            "dispatch_removed": {
+                              "status": "HOLD",
+                              "reasons": [
+                                "RUNTIME_TRACE_DISPATCHES"
+                              ],
+                              "findings": [
+                                "terminal COUNT",
+                                "expected[j] REMOVED"
+                              ],
+                              "evidence": "Framing valid; digest recomputed [MEASURED]."
+                            },
+                            "dispatch_duplicated": {
+                              "status": "HOLD",
+                              "reasons": [
+                                "RUNTIME_TRACE_DISPATCHES"
+                              ],
+                              "findings": [
+                                "terminal COUNT",
+                                "dispatches[i] DUPLICATED"
+                              ]
+                            },
+                            "dispatch_reordered": {
+                              "status": "HOLD",
+                              "reasons": [
+                                "RUNTIME_TRACE_DISPATCHES"
+                              ],
+                              "findings": [
+                                "dispatches[i] REORDERED",
+                                "dispatches[j] REORDERED"
+                              ],
+                              "evidence": "The tracer's count still agrees: places alone refuse [MEASURED]."
+                            },
+                            "dispatch_unknown_identity": {
+                              "status": "HOLD",
+                              "reasons": [
+                                "RUNTIME_TRACE_DISPATCHES"
+                              ],
+                              "findings": [
+                                "dispatches[i] UNKNOWN",
+                                "expected[i] REMOVED"
+                              ]
+                            },
+                            "every_dispatch_substituted": "Removed, repeated, replaced and moved for each of the eight dispatches, and every neighbouring exchange that is not the same launch twice: framing valid and exactly [RUNTIME_TRACE_DISPATCHES] each time [MEASURED].",
+                            "lossy_lists": "An expected list spelled as ASCII with the undecodable bytes ignored, or as Latin-1 read back as UTF-8, refuses under RUNTIME_TRACE_DISPATCHES; a list that dropped 0xc3 from one argument refuses too [MEASURED].",
+                            "unrehashed_truncation": {
+                              "status": "HOLD",
+                              "reasons": [
+                                "RUNTIME_TRACE_DIGEST"
+                              ],
+                              "evidence": "The same truncated bytes under the whole stream's digest refuse the digest first; no frame is read [MEASURED]."
+                            },
+                            "tracer_exit": {
+                              "status": "HOLD",
+                              "reasons": [
+                                "RUNTIME_TRACE_EXIT"
+                              ],
+                              "evidence": "Exits 1, 2, 16, 403, -11 and -32 over whole, torn and empty streams: the stream is not read [MEASURED]."
+                            },
+                            "raw_digest": {
+                              "status": "HOLD",
+                              "reasons": [
+                                "RUNTIME_TRACE_DIGEST"
+                              ],
+                              "evidence": "One changed byte, a byte appended, a byte removed, the 0xc3 of a pathname written as one byte, and three other digests [MEASURED]."
+                            },
+                            "binding": {
+                              "status": "HOLD",
+                              "reasons": [
+                                "RUNTIME_TRACE_BINDING"
+                              ],
+                              "evidence": "Tree, run_id and report_sha256 each replaced in the capture refuse at that field; all three at once name three findings. The same capture verifies for the run it names [MEASURED]."
+                            },
+                            "record_refusals_together": {
+                              "status": "HOLD",
+                              "reasons": [
+                                "RUNTIME_TRACE_EXIT",
+                                "RUNTIME_TRACE_DIGEST",
+                                "RUNTIME_TRACE_BINDING"
+                              ],
+                              "evidence": "A failed tracer, a digest taken over other bytes and a foreign run are named together, in that order, before any frame is read [MEASURED]."
+                            },
+                            "shape": {
+                              "status": "HOLD",
+                              "reasons": [
+                                "RUNTIME_TRACE_SHAPE"
+                              ],
+                              "evidence": "Each key missing, an extra key, a non-object, and every field given a value of another form, text among them for raw; nothing is read [MEASURED]."
+                            },
+                            "live_scope": {
+                              "status": "HOLD",
+                              "reasons": [
+                                "LIVE_PATH_REFUSED"
+                              ],
+                              "evidence": "A capture declaring measured, live, an empty string or another spelling is refused unread, whatever exit, digest or binding it carries [MEASURED]."
+                            },
+                            "live_capture": {
+                              "status": "HOLD",
+                              "reasons": [
+                                "LIVE_PATH_REFUSED"
+                              ],
+                              "evidence": "capture() returns its refusal for every argument and none. Twelve os process-start entry points and subprocess.Popen were patched to raise and none was called [MEASURED]."
+                            }
+                          },
+                          "notes": [
+                            "Parser evidence only. Scope is offline_fixture: nothing was captured, measured, booted or discovered, and no strace, bwrap, runner, adapter or host discovery ran. The fake tracer is in memory and its stream is synthetic. Measured RUNTIME_DISCOVERY_PUBLIC_ORACLE stays OPEN. Live gates, the qualified tracer and independent review are AUSENTE — no inventar.",
+                            "runtime_trace.py was AUSENTE at HEAD and the batch 8 audit asked the plan to freeze its grammar, entry points and reason table; that plan revision was refused by the pack rule. This unit therefore freezes them itself and they are a proposal: SLOT_PUBLIC_DISCOVERY_FIXTURE_B8, which wires this module into slot_receipts.verify, must confirm or version them. Parity with any host tracer is AUSENTE — no inventar [CITED: factory1128 batchL8 AUDIT_FINDINGS.md and plan2.stderr].",
+                            "Entry points: read_trace(raw) takes bytes and refuses only RUNTIME_TRACE_FRAME; verify_trace(record, *, binding, expected) returns {status, reasons, findings, dispatches} with dispatches None until the stream frames whole; capture(*arguments, **options) is the live path and always refuses. binding is any mapping carrying tree, run_id and report_sha256; expected is a list of (pathname bytes, argv bytes).",
+                            "The capture record is closed over seven keys: scope, tree, run_id, report_sha256, tracer_exit, raw_sha256 and raw. raw is bytes, so a record is an in-memory Python object: it cannot ride inside the JSON envelope and should reach verify() as its own keyword argument, as runner_captures does. A finding is {code, path, defect}, one key more than slot_receipts.findings.",
+                            "The wire grammar re.runtime_trace/v1: header, dispatch frames, terminal. A frame is the magic RTF1, a kind byte, a four-byte payload length, the payload and a CRC-32. Frames carry no position, which is what keeps whole-frame substitutions well-framed. A dispatch identity is (pathname, argv), both bytes, never decoded.",
+                            "RUNTIME_TRACE_DISPATCHES covers the tracer's own count as well as the independent list: COUNT compares the terminal's number with the frames held. REA architecture v5 section 3.2.6, C5 row, also rejects swapped frames; here a swapped whole frame refuses under RUNTIME_TRACE_DISPATCHES, as this unit's row requires [CITED: RE_FACTORY_ARCHITECTURE_v5.md as amended by ARCH_V5_PATCH.md].",
+                            "The expected list in the tests is authored by hand in bytes and FakeTracer spells the grammar with its own literals. The successor may reuse test_runtime_trace.FakeTracer, or the public grammar constants, to emit captures as its fake dispatches occur.",
+                            "Source SHA-256: runtime_trace.py 07fc8743f17a57b8e80e17645b12ef40845a36be476677a4bf1058f36ff2f134; test_runtime_trace.py 77420289ade1119d59b4006904b56c781a2edd7cf8cd6ebbc424d5bac290d674 [MEASURED].",
+                            "Worktree /tmp/rfn-SLOT_TRACE_FRAME_AND_ORDER_B8 was detached at 5ed00bcf6e00770587980af65aba39cc4fee278a, tree 0c2e477a571b613e3463c69ae124f26e37c3b176 [MEASURED]. UNIT_RESULT.json was deleted in the worktree at entry; this result recovers the HEAD receipt and its nested history from HEAD.",
+                            "A standalone section for this unit is AUSENTE in the OVERNIGHT_STRATEGY_REA.md of the pack [MEASURED]. The scope comes from the unit's row in the batch 8 plan and from BRIEF.md.",
+                            "slot_receipts.py and test_slot_receipts.py were not edited and the 86-test suite was not run: it runs real fixtures outside this surface. route_query.py check printed ROUTE_OK before and after the edits; no index was rebuilt.",
+                            "No commit was made; commits are the maintainer's. Proposed subject: core: add RE factory night unit SLOT_TRACE_FRAME_AND_ORDER_B8.",
+                            "The fixture uses synthetic /tmp/rea-fixture paths only. The reader imports hashlib, re and zlib and nothing else, which a test pins."
+                          ],
+                          "prior_receipts": [
+                            {
+                              "unit": "SLOT_FOREIGN_TREE_CREDIT_B6",
+                              "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u RF_V_PUBLIC_EVIDENCE python3 -B -m unittest discover -s components/video-rea/factory/re_factory/integration_readiness -p test_slot_receipts.py -v",
+                              "files": [
+                                "components/video-rea/factory/re_factory/integration_readiness/slot_receipts.py",
+                                "components/video-rea/factory/re_factory/integration_readiness/test_slot_receipts.py",
+                                "components/video-rea/factory/re_factory/integration_readiness/UNIT_RESULT.json"
+                              ],
+                              "oracles": {
+                                "matching_tree": {
+                                  "status": "OK",
+                                  "expected_tree": "fac82fab5fd58372f193280dfd3aafc7d96f4411",
+                                  "contracts": [
+                                    "SLOT_EXACT_BINDING_B2",
+                                    "SLOT_REFUSAL_READBACK_B2"
+                                  ],
+                                  "evidence": "Genuine joint runner capture and independent window observations [MEASURED].",
+                                  "runner_argv": [
+                                    "python3",
+                                    "-IB",
+                                    "components/video-rea/slot_host/retention_fixture/run.py",
+                                    "--workspace",
+                                    "/home/OPERATOR/.local/state/rea-retention",
+                                    "slot_host.adapters.rea.tests.test_q2_admission",
+                                    "slot_host.projections.tests.test_projected_refusal_readback"
+                                  ]
+                                },
+                                "omitted_pin": "The same envelope, capture and observations returned the matching-pin verdict [MEASURED].",
+                                "one_use_window_observations": "Reordering retained observations verified. Duplicating one returned HOLD with WINDOW_REPLAYED [MEASURED].",
+                                "suite": "86 tests passed in 228.255 s, exit 0 under tests_cmd [MEASURED].",
+                                "history": "The complete HEAD:components/video-rea/factory/re_factory/integration_readiness/UNIT_RESULT.json object is preserved at prior_receipts[0]. Source SHA-256 ccf1eb99e0d7c1bc948c5ef0b2ee010704778591aad1e96eade234366d877d47 [MEASURED]."
+                              },
+                              "negatives": {
+                                "FOREIGN_TREE_CONTRACTS": {
+                                  "expected_tree": "OTHER_TREE",
+                                  "status": "HOLD",
+                                  "reasons": [
+                                    "TREE_MISMATCH"
+                                  ],
+                                  "contracts": [],
+                                  "evidence": "The envelope, runner capture and independent observations stayed identical to the matching-pin case [MEASURED]."
+                                },
+                                "pre_fix_contrast": "The new test failed on the original verifier because the foreign pin still received SLOT_EXACT_BINDING_B2 and SLOT_REFUSAL_READBACK_B2 [MEASURED].",
+                                "live_path": {
+                                  "status": "HOLD",
+                                  "reasons": [
+                                    "LIVE_PATH_REFUSED"
+                                  ],
+                                  "installation_status": "not_installed",
+                                  "live_status": "LIVE_EXECUTION_PARKED",
+                                  "live_admission_receipt": "AUSENTE",
+                                  "promotion": false
+                                }
+                              },
+                              "notes": [
+                                "This closes FOREIGN_TREE_CONTRACTS from a9ac74b88 [CITED]. Worktree /tmp/rfn-SLOT_FOREIGN_TREE_CREDIT_B6 was detached at 77019886ee6c1ecd9fb95dcccc2729c0b56360a9 [MEASURED].",
+                                "When the caller supplies expected_tree, it must match the envelope tree before a runner capture can earn contract credit. The verdict retains the envelope tree for diagnostics.",
+                                "A standalone SLOT_FOREIGN_TREE_CREDIT_B6 section is AUSENTE in OVERNIGHT_STRATEGY_REA.md [MEASURED]. BRIEF.md and RF-Q supply the scope, with /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md governing amendments to /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md.",
+                                "Production gates are AUSENTE in the supplied corpus, including the owner-selected installation, pinned provider and production exchange, fresh ConformanceReceipt, independent retained readback, separate host qualification, MAIN enrolment, Tools T03/T05/T06, LocalOpenPolicy, rea.live_activation/v2, re.provenance-decision/v1, executable custody and the applicable Toro U15 receipt.",
+                                "UNIT_RESULT.json was deleted in the worktree at entry [MEASURED]. This result recovers the prior receipt and its nested history from HEAD.",
+                                "This fix round closes OPTIONAL_PIN_RECEIPT in REVIEW_TO_FIX.json. The verifier and regression were already present at d27812b263a87fa92dfef79f57539e4fe88fea1f [MEASURED] in /tmp/rfn-SLOT_FOREIGN_TREE_CREDIT_B6-fix. The only edit was UNIT_RESULT.json."
+                              ],
+                              "prior_receipts": [
+                                {
+                                  "unit": "SLOT_FOREIGN_TREE_CREDIT_B6",
+                                  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u RF_V_PUBLIC_EVIDENCE python3 -B -m unittest discover -s components/video-rea/factory/re_factory/integration_readiness -p test_slot_receipts.py -v",
+                                  "files": [
+                                    "components/video-rea/factory/re_factory/integration_readiness/slot_receipts.py",
+                                    "components/video-rea/factory/re_factory/integration_readiness/test_slot_receipts.py",
+                                    "components/video-rea/factory/re_factory/integration_readiness/UNIT_RESULT.json"
+                                  ],
+                                  "oracles": {
+                                    "matching_tree": {
+                                      "status": "OK",
+                                      "expected_tree": "8f7b2e6dc1022637061e5ecc33ff0b83ff75539c",
+                                      "contracts": [
+                                        "SLOT_EXACT_BINDING_B2",
+                                        "SLOT_REFUSAL_READBACK_B2"
+                                      ],
+                                      "evidence": "Genuine joint runner capture and independent window observations [MEASURED].",
+                                      "runner_argv": [
+                                        "python3",
+                                        "-IB",
+                                        "components/video-rea/slot_host/retention_fixture/run.py",
+                                        "--workspace",
+                                        "/home/OPERATOR/.local/state/rea-retention",
+                                        "slot_host.adapters.rea.tests.test_q2_admission",
+                                        "slot_host.projections.tests.test_projected_refusal_readback"
+                                      ]
+                                    },
+                                    "omitted_pin": "The same envelope, capture and observations returned the matching-pin verdict [MEASURED].",
+                                    "one_use_window_observations": "Reordering retained observations verified. Duplicating one returned HOLD with WINDOW_REPLAYED [MEASURED].",
+                                    "suite": "86 tests passed in 228.686 s, exit 0 under tests_cmd [MEASURED].",
+                                    "history": "The complete HEAD:components/video-rea/factory/re_factory/integration_readiness/UNIT_RESULT.json object is preserved at prior_receipts[0]. Source SHA-256 015e3602259e9e2c98200fa4d5178830853f6e3018a177f39d56ad3adaaf30b9 [MEASURED]."
+                                  },
+                                  "negatives": {
+                                    "FOREIGN_TREE_CONTRACTS": {
+                                      "expected_tree": "OTHER_TREE",
+                                      "status": "HOLD",
+                                      "reasons": [
+                                        "TREE_MISMATCH"
+                                      ],
+                                      "contracts": [],
+                                      "evidence": "The envelope, runner capture and independent observations stayed identical to the matching-pin case [MEASURED]."
+                                    },
+                                    "pre_fix_contrast": "The new test failed on the original verifier because the foreign pin still received SLOT_EXACT_BINDING_B2 and SLOT_REFUSAL_READBACK_B2 [MEASURED].",
+                                    "live_path": {
+                                      "status": "HOLD",
+                                      "reasons": [
+                                        "LIVE_PATH_REFUSED"
+                                      ],
+                                      "installation_status": "not_installed",
+                                      "live_status": "LIVE_EXECUTION_PARKED",
+                                      "live_admission_receipt": "AUSENTE",
+                                      "promotion": false
+                                    }
+                                  },
+                                  "notes": [
+                                    "This closes FOREIGN_TREE_CONTRACTS from a9ac74b88 [CITED]. Worktree /tmp/rfn-SLOT_FOREIGN_TREE_CREDIT_B6 was detached at 77019886ee6c1ecd9fb95dcccc2729c0b56360a9 [MEASURED].",
+                                    "The verifier requires a matching external tree pin before a runner capture can earn contract credit. The verdict retains the envelope tree for diagnostics.",
+                                    "A standalone SLOT_FOREIGN_TREE_CREDIT_B6 section is AUSENTE in OVERNIGHT_STRATEGY_REA.md [MEASURED]. BRIEF.md and RF-Q supply the scope, with /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md governing amendments to /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md.",
+                                    "Production gates are AUSENTE in the supplied corpus, including the owner-selected installation, pinned provider and production exchange, fresh ConformanceReceipt, independent retained readback, separate host qualification, MAIN enrolment, Tools T03/T05/T06, LocalOpenPolicy, rea.live_activation/v2, re.provenance-decision/v1, executable custody and the applicable Toro U15 receipt.",
+                                    "UNIT_RESULT.json was deleted in the worktree at entry [MEASURED]. This result recovers the prior receipt and its nested history from HEAD."
+                                  ],
+                                  "prior_receipts": [
+                                    {
+                                      "unit": "SLOT_COMMAND_SELECTION_B5",
+                                      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u RF_V_PUBLIC_EVIDENCE python3 -B -m unittest discover -s components/video-rea/factory/re_factory/integration_readiness -p test_slot_receipts.py -v",
+                                      "files": [
+                                        "components/video-rea/factory/re_factory/integration_readiness/slot_receipts.py",
+                                        "components/video-rea/factory/re_factory/integration_readiness/test_slot_receipts.py",
+                                        "components/video-rea/factory/re_factory/integration_readiness/UNIT_RESULT.json"
+                                      ],
+                                      "oracles": {
+                                        "genuine_joint_selection": {
+                                          "runner": "PASS/OK",
+                                          "receipt": "OK [MEASURED]",
+                                          "contracts": [
+                                            "SLOT_EXACT_BINDING_B2",
+                                            "SLOT_REFUSAL_READBACK_B2"
+                                          ],
+                                          "argv": [
+                                            "python3",
+                                            "-IB",
+                                            "components/video-rea/slot_host/retention_fixture/run.py",
+                                            "--workspace",
+                                            "/home/OPERATOR/.local/state/rea-retention",
+                                            "slot_host.adapters.rea.tests.test_q2_admission",
+                                            "slot_host.projections.tests.test_projected_refusal_readback"
+                                          ],
+                                          "tree": "ff2b64eff08ec2bdc862d96086c9e5101291c4c5",
+                                          "run_id": "236c36454a6d45509801e06a66753b8e",
+                                          "report_sha256": "92c4e480df092d776a9c280d0a7a7016dd864193df5dcc3c176e9123d275c001",
+                                          "exit": "0 [MEASURED]",
+                                          "assigned_and_started": "32 [MEASURED]",
+                                          "passed": "32 [MEASURED]",
+                                          "skipped": "0 [MEASURED]",
+                                          "retained_exact_binding_windows": "81 [MEASURED]"
+                                        },
+                                        "runtime_discovery": {
+                                          "runner": "PASS/OK",
+                                          "owner_pending_skip": {
+                                            "id": "slot_host.runtime.tests.test_owner_handoff.U12Handoff.test_live_retention_readback_owner_pending",
+                                            "reason": "owner-pending: T01",
+                                            "required": false
+                                          },
+                                          "argv": [
+                                            "python3",
+                                            "-IB",
+                                            "components/video-rea/slot_host/retention_fixture/run.py",
+                                            "--workspace",
+                                            "/home/OPERATOR/.local/state/rea-retention",
+                                            "--discover",
+                                            "slot_host/runtime"
+                                          ],
+                                          "tree": "ff2b64eff08ec2bdc862d96086c9e5101291c4c5",
+                                          "run_id": "15dd30a6cba5421592ac27c1622c94b5",
+                                          "report_sha256": "283c9e035ce6788fce7b2acabd3a150bc93e8880a304d88187f672887c3594a0",
+                                          "exit": "0 [MEASURED]",
+                                          "assigned_and_started": "555 [MEASURED]",
+                                          "passed": "534 [MEASURED]",
+                                          "skipped": "21 [MEASURED]"
+                                        },
+                                        "offline_by_operation_transport": {
+                                          "ext.craft-anything.compare": "cli_argv / host_composition: LIVE_EXECUTION_PARKED, 9 retained windows, 0 starts, 0 effect dispatches [MEASURED]",
+                                          "ext.craft-anything.record": "cli_argv / host_composition: LIVE_EXECUTION_PARKED, 9 retained windows, 0 starts, 0 effect dispatches [MEASURED]",
+                                          "ext.craft-anything.replay": "cli_argv / host_composition: LIVE_EXECUTION_PARKED, 9 retained windows, 0 starts, 0 effect dispatches [MEASURED]",
+                                          "ext.rea.compare": "mcp_stdio / mcp_tool: LIVE_EXECUTION_PARKED, 9 retained windows, 0 starts, 0 effect dispatches [MEASURED]",
+                                          "ext.rea.record": "mcp_stdio / mcp_tool: LIVE_EXECUTION_PARKED, 9 retained windows, 0 starts, 0 effect dispatches [MEASURED]",
+                                          "ext.rea.replay": "mcp_stdio / host_composition: LIVE_EXECUTION_PARKED, 9 retained windows, 0 starts, 0 effect dispatches [MEASURED]",
+                                          "ext.rust-anything.compare": "cli_argv / host_composition: LIVE_EXECUTION_PARKED, 9 retained windows, 0 starts, 0 effect dispatches [MEASURED]",
+                                          "ext.rust-anything.record": "cli_argv / cli_subcommand: LIVE_EXECUTION_PARKED, 9 retained windows, 0 starts, 0 effect dispatches [MEASURED]",
+                                          "ext.rust-anything.replay": "cli_argv / host_composition: LIVE_EXECUTION_PARKED, 9 retained windows, 0 starts, 0 effect dispatches [MEASURED]"
+                                        },
+                                        "parked_readback": "host.behaviour.record returned LIVE_EXECUTION_PARKED on CLI, MCP and JSON. Independent host.slot.inspect readback on CLI and MCP preserved local-2 [MEASURED].",
+                                        "history": "The pre-fix UNIT_RESULT.json from 619ebff11 is preserved in prior_receipts, including SLOT_INDEPENDENT_WINDOWS_B5 and SLOT_ATTEMPT_WINDOW_B4 [MEASURED].",
+                                        "adapter_discovery": {
+                                          "runner": "PASS/OK",
+                                          "receipt": "OK in the scoped verifier test [MEASURED]. Capture coordinates record a separate CLI invocation.",
+                                          "argv": [
+                                            "python3",
+                                            "-IB",
+                                            "components/video-rea/slot_host/retention_fixture/run.py",
+                                            "--workspace",
+                                            "/home/OPERATOR/.local/state/rea-retention",
+                                            "--discover",
+                                            "slot_host/adapters/rea/tests"
+                                          ],
+                                          "tree": "ff2b64eff08ec2bdc862d96086c9e5101291c4c5",
+                                          "run_id": "8ec848d3495f4807845af226f0c5f109",
+                                          "report_sha256": "2709dd1011e1a6c356da3e1e98737cef7901b840c8b35eee24f3633e1d2c2385",
+                                          "exit": "0 [MEASURED]",
+                                          "assigned_and_started": "57 [MEASURED]",
+                                          "passed": "57 [MEASURED]",
+                                          "skipped": "0 [MEASURED]",
+                                          "retained_exact_binding_windows": "81 [MEASURED]"
+                                        },
+                                        "suite": "85 tests passed in 230.068 s, exit 0 under tests_cmd [MEASURED]."
+                                      },
+                                      "negatives": {
+                                        "rehashed_joint_report": {
+                                          "runner": "PASS/OK",
+                                          "claimed_joint_report_sha256": "92c4e480df092d776a9c280d0a7a7016dd864193df5dcc3c176e9123d275c001",
+                                          "result": "HOLD [MEASURED]",
+                                          "reasons": [
+                                            "COMMAND_REPORT_SELECTION",
+                                            "RUNNER_ASSIGNMENTS",
+                                            "RUNNER_TERMINAL"
+                                          ],
+                                          "argv": [
+                                            "python3",
+                                            "-IB",
+                                            "components/video-rea/slot_host/retention_fixture/run.py",
+                                            "--workspace",
+                                            "/home/OPERATOR/.local/state/rea-retention",
+                                            "slot_host.adapters.rea.tests.test_q2_admission"
+                                          ],
+                                          "tree": "ff2b64eff08ec2bdc862d96086c9e5101291c4c5",
+                                          "run_id": "dea00b5f7d43484d8178540d8d7ce4c2",
+                                          "report_sha256": "586886728909d207cb5ac55a4adb245d313aeede36ba96460de786c4b515331b",
+                                          "exit": "0 [MEASURED]",
+                                          "assigned_and_started": "16 [MEASURED]",
+                                          "passed": "16 [MEASURED]",
+                                          "skipped": "0 [MEASURED]",
+                                          "retained_exact_binding_windows": "81 [MEASURED]"
+                                        },
+                                        "separate_same_selection_windows": {
+                                          "result": "HOLD [MEASURED]",
+                                          "reasons": [
+                                            "WINDOW_FOREIGN",
+                                            "WINDOW_UNOBSERVED"
+                                          ],
+                                          "contracts": [
+                                            "SLOT_REFUSAL_READBACK_B2"
+                                          ],
+                                          "contrast": "The regression failed when the verifier was changed in memory to accept the other invocation's run ID [MEASURED]."
+                                        },
+                                        "substituted_discovery_root": {
+                                          "result": "HOLD [MEASURED]",
+                                          "claimed_root": ".",
+                                          "captured_root": "slot_host/adapters/rea/tests",
+                                          "reasons": [
+                                            "COMMAND_REPORT_SELECTION",
+                                            "RUNNER_TERMINAL"
+                                          ]
+                                        },
+                                        "omitted_assignment": {
+                                          "result": "HOLD [MEASURED]",
+                                          "reasons": [
+                                            "RUNNER_ASSIGNMENTS",
+                                            "RUNNER_TERMINAL"
+                                          ]
+                                        },
+                                        "invalid_tree_with_absent_captures": {
+                                          "result": "HOLD [MEASURED]",
+                                          "reasons": [
+                                            "TREE_INVALID"
+                                          ],
+                                          "contracts": [],
+                                          "contrast": "The same regression failed against the verifier from 619ebff11, which listed SLOT_REFUSAL_READBACK_B2 [MEASURED]."
+                                        },
+                                        "synthetic_runner": {
+                                          "result": "HOLD [MEASURED]",
+                                          "reasons": [
+                                            "RUNNER_ARGV"
+                                          ]
+                                        },
+                                        "live_path": {
+                                          "result": "HOLD [MEASURED]",
+                                          "reasons": [
+                                            "LIVE_PATH_REFUSED"
+                                          ],
+                                          "installation_status": "not_installed",
+                                          "live_status": "LIVE_EXECUTION_PARKED",
+                                          "live_admission_receipt": "AUSENTE",
+                                          "promotion": false
+                                        },
+                                        "regression_controls": "Malformed legacy envelopes, independent-window controls and randomized envelope mutations passed in the scoped suite [MEASURED]."
+                                      },
+                                      "notes": [
+                                        "Carbon REVIEW_TO_FIX.json blockers JOINT_RUN_PROVENANCE, DISCOVERY_TERMINAL_ORACLE and UNVERIFIED_READBACK_CONTRACT are covered by the scoped suite.",
+                                        "The runner records its actual argv and exit. The fixture child collects assignments before running the selected suite and retains exact-binding windows under its fresh run ID while the selected case executes. The observer binds the terminal digest after that invocation exits.",
+                                        "The fixture runner uses Bubblewrap with read-only inputs, private loopback for synthetic Tools TLS tests, and a disposable mount at /home/OPERATOR/.local/state/rea-retention backed by the assigned surface.",
+                                        "The initial adapter smoke run created suite-owned temporary directories under the accepted adapter package. The suite cleaned them up. The final harness redirects those exports to a disposable copy from the verified Git tree under the assigned surface.",
+                                        "The verifier lists a contract only after its carrying run passes capture validation against a well-formed tree.",
+                                        "Scope follows BRIEF.md and RF-Q in OVERNIGHT_STRATEGY_REA.md. A standalone SLOT_COMMAND_SELECTION_B5 section in that plan is AUSENTE [MEASURED]. The accepted architecture is /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md, as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+                                        "COMMAND_REPORT_SELECTION from SLOT_RUN_RECEIPTS_B3 at 34b34203a follows SLOT_INDEPENDENT_WINDOWS_B5 on SLOT_ATTEMPT_WINDOW_B4 at 4bc332212 [CITED]. The fix worktree /tmp/rfn-SLOT_COMMAND_SELECTION_B5-fix is detached at 619ebff1120d3b11f855dd9433df1ffa2bdb8953 [MEASURED].",
+                                        "Production live gates are AUSENTE, including the owner-selected installation, pinned provider and production exchange, fresh ConformanceReceipt, independent retained readback, separate host qualification, MAIN enrolment, Tools T03/T05/T06, LocalOpenPolicy, rea.live_activation/v2, re.provenance-decision/v1, executable custody and the applicable Toro U15 receipt.",
+                                        "Prior UNIT_RESULT.json SHA-256 1ba6a87e4b5c1ea1b0303069970bcde3f08327b50aa93f9644271600d96a7754 [MEASURED]."
+                                      ],
+                                      "prior_receipts": [
+                                        {
+                                          "unit": "SLOT_COMMAND_SELECTION_B5",
+                                          "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u RF_V_PUBLIC_EVIDENCE python3 -B -m unittest discover -s components/video-rea/factory/re_factory/integration_readiness -p test_slot_receipts.py -v",
+                                          "files": [
+                                            "components/video-rea/factory/re_factory/integration_readiness/slot_receipts.py",
+                                            "components/video-rea/factory/re_factory/integration_readiness/test_slot_receipts.py",
+                                            "components/video-rea/factory/re_factory/integration_readiness/UNIT_RESULT.json"
+                                          ],
+                                          "oracles": {
+                                            "suite": "83 tests passed in 68.697 s, exit 0 under tests_cmd [MEASURED].",
+                                            "genuine_joint_selection": {
+                                              "argv": [
+                                                "python3",
+                                                "-IB",
+                                                "components/video-rea/slot_host/retention_fixture/run.py",
+                                                "--workspace",
+                                                "/home/OPERATOR/.local/state/rea-retention",
+                                                "slot_host.adapters.rea.tests.test_q2_admission",
+                                                "slot_host.projections.tests.test_projected_refusal_readback"
+                                              ],
+                                              "assigned_and_started": "32 [MEASURED]",
+                                              "runner": "PASS/OK, exit 0 [MEASURED]",
+                                              "tree": "764b9a8cc7ffa170a8751d4095559294a21df9bd",
+                                              "report_sha256": "92c4e480df092d776a9c280d0a7a7016dd864193df5dcc3c176e9123d275c001",
+                                              "receipt": "OK [MEASURED]",
+                                              "contracts": [
+                                                "SLOT_EXACT_BINDING_B2",
+                                                "SLOT_REFUSAL_READBACK_B2"
+                                              ]
+                                            },
+                                            "discovery_selection": "Exact slot_host/adapters/rea/tests discovery verified with the ordered assignments collected from that checkout. The runtime discovery fixture retained the allowlisted owner-pending: T01 skip in its denominator [MEASURED].",
+                                            "offline_by_operation_transport": {
+                                              "ext.craft-anything.compare": "cli_argv: LIVE_EXECUTION_PARKED, 9 retained windows, 0 starts, 0 effect dispatches [MEASURED]",
+                                              "ext.craft-anything.record": "cli_argv: LIVE_EXECUTION_PARKED, 9 retained windows, 0 starts, 0 effect dispatches [MEASURED]",
+                                              "ext.craft-anything.replay": "cli_argv: LIVE_EXECUTION_PARKED, 9 retained windows, 0 starts, 0 effect dispatches [MEASURED]",
+                                              "ext.rea.compare": "mcp_stdio: LIVE_EXECUTION_PARKED, 9 retained windows, 0 starts, 0 effect dispatches [MEASURED]",
+                                              "ext.rea.record": "mcp_stdio: LIVE_EXECUTION_PARKED, 9 retained windows, 0 starts, 0 effect dispatches [MEASURED]",
+                                              "ext.rea.replay": "mcp_stdio: LIVE_EXECUTION_PARKED, 9 retained windows, 0 starts, 0 effect dispatches [MEASURED]",
+                                              "ext.rust-anything.compare": "cli_argv: LIVE_EXECUTION_PARKED, 9 retained windows, 0 starts, 0 effect dispatches [MEASURED]",
+                                              "ext.rust-anything.record": "cli_argv: LIVE_EXECUTION_PARKED, 9 retained windows, 0 starts, 0 effect dispatches [MEASURED]",
+                                              "ext.rust-anything.replay": "cli_argv: LIVE_EXECUTION_PARKED, 9 retained windows, 0 starts, 0 effect dispatches [MEASURED]"
+                                            },
+                                            "parked_readback": "host.behaviour.record returned LIVE_EXECUTION_PARKED across CLI, MCP and JSON. Independent host.slot.inspect readback on CLI and MCP preserved local-2. Eight measured fixture windows contained zero starts [MEASURED].",
+                                            "history": "The full SLOT_INDEPENDENT_WINDOWS_B5 record, including the nested SLOT_ATTEMPT_WINDOW_B4 record, equals the pinned pre-change JSON [MEASURED]."
+                                          },
+                                          "negatives": {
+                                            "rehashed_joint_report": {
+                                              "captured_argv": [
+                                                "python3",
+                                                "-IB",
+                                                "components/video-rea/slot_host/retention_fixture/run.py",
+                                                "--workspace",
+                                                "/home/OPERATOR/.local/state/rea-retention",
+                                                "slot_host.adapters.rea.tests.test_q2_admission"
+                                              ],
+                                              "captured_assignment": "16 [MEASURED]",
+                                              "captured_report_sha256": "586886728909d207cb5ac55a4adb245d313aeede36ba96460de786c4b515331b",
+                                              "claimed_joint_report_sha256": "92c4e480df092d776a9c280d0a7a7016dd864193df5dcc3c176e9123d275c001",
+                                              "result": "HOLD [MEASURED]",
+                                              "reasons": [
+                                                "COMMAND_REPORT_SELECTION",
+                                                "RUNNER_ASSIGNMENTS",
+                                                "RUNNER_TERMINAL"
+                                              ]
+                                            },
+                                            "substituted_discovery_root": "An otherwise consistent rehashed report claiming . instead of slot_host/adapters/rea/tests returned HOLD with COMMAND_REPORT_SELECTION and RUNNER_TERMINAL [MEASURED].",
+                                            "omitted_assignment": "Removing a real non-contract test from both ID lists and reconciling all counts returned HOLD with RUNNER_ASSIGNMENTS and RUNNER_TERMINAL [MEASURED].",
+                                            "synthetic_runner": "Synthetic run.py, an unqualified run.py path, omitted workspace, a discovery root with a path suffix, and mixed module/discovery modes returned HOLD/RUNNER_ARGV even with rehashed bindings [MEASURED].",
+                                            "external_capture": "Foreign tree, different run ID, altered exit, boolean exit, duplicate capture, and absent capture returned HOLD. Rewriting an optional skip reason returned HOLD/RUNNER_TERMINAL [MEASURED].",
+                                            "live_path": "Declared live success returned HOLD/LIVE_PATH_REFUSED. The fixture retained not_installed, LIVE_EXECUTION_PARKED, live_admission_receipt=AUSENTE and promotion=false [MEASURED].",
+                                            "regression_controls": "Malformed envelopes, independent window controls and randomized envelope mutations passed in the scoped suite. All seven new or extended capture tests failed when the capture gate was disabled in memory [MEASURED]."
+                                          },
+                                          "notes": [
+                                            "Worktree /tmp/rfn-SLOT_COMMAND_SELECTION_B5 at 6b2cb75ff6c30a1b3a0e38c565e9c992ff181d20 [MEASURED]. COMMAND_REPORT_SELECTION from SLOT_RUN_RECEIPTS_B3 at 34b34203a was repaired after SLOT_INDEPENDENT_WINDOWS_B5 on SLOT_ATTEMPT_WINDOW_B4 at 4bc332212 [CITED].",
+                                            "A unit-specific section is AUSENTE in OVERNIGHT_STRATEGY_REA.md [MEASURED]. BRIEF.md and RF-Q supplied the scope. ARCH_V5_PATCH.md governs amendments to RE_FACTORY_ARCHITECTURE_v5.md [CITED].",
+                                            "The reader trusts caller-supplied runner captures and ordered assignments collected before execution. It reads evidence without importing the tested checkout or invoking retention. It recognizes the repository-root retention script commands with python3 -B or -IB and the prescribed workspace.",
+                                            "The joint CLI and Q2-only control ran with networking disabled. A private mount backed /home/OPERATOR/.local/state/rea-retention with a disposable directory under the assigned surface. The scoped unit test exercises the accepted runner selection, loader and suite execution in-process with staging bypassed.",
+                                            "Production live gates remain AUSENTE, including the owner-selected installation and pinned provider, production exchange, fresh ConformanceReceipt, independent retained readback, separate host qualification, MAIN enrolment, Tools T03/T05/T06, LocalOpenPolicy, rea.live_activation/v2, re.provenance-decision/v1, executable custody and the applicable Toro U15 receipt.",
+                                            "Pre-change UNIT_RESULT.json SHA-256 30cb1e8cd359e8fa06fafd1d405d5c922bdaae2bbfc01a7e87ee12979f2f1549 [MEASURED]."
+                                          ],
+                                          "prior_receipts": [
+                                            {
+                                              "prior_receipts": [
+                                                {
+                                                  "unit": "SLOT_ATTEMPT_WINDOW_B4",
+                                                  "base_commit": "b2c9df74fde8cd0e9d43b26f9060247a61702294",
+                                                  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 python3 -B -m unittest discover -s components/video-rea/factory/re_factory/integration_readiness -p test_slot_receipts.py -v",
+                                                  "files": [
+                                                    "components/video-rea/factory/re_factory/integration_readiness/slot_receipts.py",
+                                                    "components/video-rea/factory/re_factory/integration_readiness/test_slot_receipts.py",
+                                                    "components/video-rea/factory/re_factory/integration_readiness/UNIT_RESULT.json"
+                                                  ],
+                                                  "oracles": {
+                                                    "suite": "tests_cmd: 74 tests, OK, exit 0, 25.2 s under MemoryHigh=6G, MemoryMax=8G, MemorySwapMax=0 [MEASURED]",
+                                                    "ext_rea_record_nine_windows": "test_ext_rea_record_verifies_its_nine_bound_windows: the nine windows are production_gates_absent, transport, owner_binding, receipt, inspector, receipt_expiry, retained_readback, carrier.tool and carrier.framing. Each names ext.rea.record, rea.mcp.v1 and the framed export_evidence_bundle line; nine witness records stand, one per attempt; the receipt verifies OK [CITED: slot_host/adapters/rea/tests/test_q2_admission.py]",
+                                                    "correct_binding_window": "test_omitting_the_correct_binding_s_window_refuses: every operation carries a production_gates_absent window bound to the declared wire and the framed carrier, with no adverse input, and its witness record stands first",
+                                                    "receipt_from_observed_round_trips": "test_the_receipt_is_the_accepted_case_s_observed_round_trips: the accepted case at 96368d184 runs once per process; 81 round trips; no start event and no effect dispatch in any of them; the module's own witness saw its os.exec control; the receipt verifies OK [MEASURED]",
+                                                    "zeroes_are_measured": "test_the_zeroes_are_what_the_witness_measured: a round trip seen with a start event or with an effect dispatch is carried into its window as measured",
+                                                    "shared_reason_identifiable": "test_substitutions_sharing_a_reason_stay_individually_identifiable: the two fixture_carrier_mismatch substitutions of each mcp_tool and host_composition operation differ in name and in the adverse input of the row and of the window",
+                                                    "each_observation_used_once": "test_observations_are_the_witness_s_own_records: nine records resolve in any order. test_no_window_stands_for_another_attempt_under_its_name: 81 attempts, 81 distinct bound contents [MEASURED]",
+                                                    "accepted_tables": "test_every_attempt_is_one_round_trip_of_the_accepted_case, test_carriers_and_window_shape_match_the_accepted_case and test_observing_leaves_the_accepted_gate_as_it_was: the attempt table and the carriers equal what the accepted case does and frames, and the gate is as it was after the observation",
+                                                    "readback_preserved": "RefusalReadbackTests, 10 tests, unchanged and passing: one parked refusal, its cause and its target reach every face, eight windows [CITED: slot_host/projections/tests/test_projected_refusal_readback.py at 0962741af]"
+                                                  },
+                                                  "negatives": {
+                                                    "correct_binding_window_omitted": "witness record removed and nine windows claimed: HOLD WINDOW_UNOBSERVED, STARTS_NOT_ZERO. Eight claimed: HOLD WINDOW_UNOBSERVED. Window key absent: HOLD CONTRACT_SHAPE. Window null, empty or a list: HOLD WINDOW_SHAPE, WINDOW_UNUSED, STARTS_NOT_ZERO",
+                                                    "omit_either_shared_substitution": "row removed, nine windows: HOLD REFUSAL_MISSING, WINDOW_UNUSED, STARTS_NOT_ZERO. Row and record removed and recounted: HOLD REFUSAL_MISSING. Record removed alone: HOLD WINDOW_UNOBSERVED, STARTS_NOT_ZERO",
+                                                    "replay_surviving_witness_twice": "surviving row twice: HOLD REFUSAL_MISSING, REFUSAL_UNEXPECTED, WINDOW_UNUSED, STARTS_NOT_ZERO. Surviving record twice: HOLD WINDOW_REPLAYED, WINDOW_UNOBSERVED, STARTS_NOT_ZERO",
+                                                    "relabeled_replay": "mcp_tool and host_composition: the other substitution's window under this label: HOLD WINDOW_BINDING, WINDOW_UNUSED, STARTS_NOT_ZERO. Its witness record under this label: HOLD WINDOW_BINDING, WINDOW_UNUSED, WINDOW_UNOBSERVED, STARTS_NOT_ZERO. Both returned OK on the b2c9df74f reader [MEASURED]",
+                                                    "another_attempt_s_window": "as it is: HOLD WINDOW_FOREIGN, WINDOW_UNUSED, STARTS_NOT_ZERO, and WINDOW_BINDING where the two attempts do not agree on what they offered. With the target's route and substitution written on it: HOLD WINDOW_BINDING, WINDOW_UNUSED, STARTS_NOT_ZERO. 352 copies [MEASURED]. Three under a rewritten route returned OK on the b2c9df74f reader [MEASURED]",
+                                                    "window_record": "a window that is not closed or not zero: HOLD WINDOW_SHAPE or STARTS_NOT_ZERO, with WINDOW_UNUSED and STARTS_NOT_ZERO. A wrong field of a row holds for that field alone",
+                                                    "witness_records": "observations absent: HOLD CONTRACT_SHAPE. Not a list: HOLD CONTRACT_SHAPE, STARTS_NOT_ZERO. None: HOLD WINDOW_UNOBSERVED, STARTS_NOT_ZERO. One extra, or all doubled: HOLD WINDOW_REPLAYED. A stranger: HOLD WINDOW_FOREIGN, WINDOW_UNUSED",
+                                                    "older_shapes": "the b2c9df74f shape and the 34b34203a shape: HOLD CONTRACT_SHAPE [MEASURED]",
+                                                    "aggregate_claimed": "starts.windows of 8, 10, a string, a float or true: HOLD STARTS_NOT_ZERO",
+                                                    "deep_records": "two equal witness records nested 17, 600 or 5000 deep: HOLD, never raised [MEASURED]",
+                                                    "random_edits": "1500 random edits of the envelope, each as text and as bytes: held, and only the untouched envelope verifies"
+                                                  },
+                                                  "notes": [
+                                                    "Mandate: fix round of SLOT_ATTEMPT_WINDOW_B4. It closes the two blocking items of REVIEW_TO_FIX.json, REFUSAL_WINDOW_COVERAGE and WINDOW_OBSERVATION_BINDING, and its one nonblocking item, LEGACY_RECEIPT_REASON. Nothing else is changed. The pack's OVERNIGHT_STRATEGY_REA.md, REA joint-engine strategy v2r1, holds no row with this id; the section is the one BRIEF.md names, the unit row of batchL4/PLAN.md, read verbatim.",
+                                                    "REFUSAL_WINDOW_COVERAGE: an attempt is the correct binding or one substitution, and each has a window. The correct binding's is the operation's window, named production_gates_absent. starts.windows is no longer read as one plus the substitutions: it must equal the number of attempts whose window stands, nine for every operation [CITED: slot_receipts.py, _operation].",
+                                                    "WINDOW_OBSERVATION_BINDING: a window is bound to what its attempt offered, by route, adapter_id, substitution, wire, carrier and adverse input, and a row no longer certifies its own window. Each operation carries observations, the witness's records apart from the rows. A window stands only when an observation is it; every observation must be one standing window, and none may stand twice [CITED: slot_receipts.py, _observed]. Across the nine operations no two attempts offer the same adapter, wire, carrier and adverse input, 81 of 81 distinct [MEASURED], so a copied window is held even with its route and substitution rewritten.",
+                                                    "The positive receipt is built from the accepted case at 96368d184, run once per process under the test module's own instruments, 81 round trips [MEASURED]. Each row and window takes the gate's result, the wire, whether the transport was asked, what it was asked to carry, what it answered, the inputs it changed, and what the module's audit witness and the effect dispatch fake counted. The witness saw the os.exec attempt of its own control on the accepted case's control path, which cannot name an executable [MEASURED]. No zero of an attempt window is a literal.",
+                                                    "Evidence shape: an operation carries route, binding, parked, window, refusals, observations and starts. A window carries route, adapter_id, substitution, wire, carrier, adverse, events and effect_dispatches. New reason codes: WINDOW_BINDING, WINDOW_UNOBSERVED, WINDOW_UNUSED, WINDOW_REPLAYED. An attempt whose row is gone or unnamed leaves its observation unused and the aggregate underived; a wrong field of a row does not unbind its window. SLOT_COMMAND_SELECTION_B4 and LOCAL_INTEGRATION_READINESS_B4 build on this shape.",
+                                                    "LEGACY_RECEIPT_REASON, which corrects the previous note [MEASURED]: the envelope of the 34b34203a shape returns OK on its own reader; HOLD REFUSAL_MISSING, REFUSAL_UNEXPECTED, STARTS_NOT_ZERO on the b2c9df74f reader, as the review measured; and HOLD CONTRACT_SHAPE on this reader. The envelope of the b2c9df74f shape returns OK on its own reader and HOLD CONTRACT_SHAPE on this reader. This reader's envelope returns HOLD CONTRACT_SHAPE on the b2c9df74f reader. test_an_older_shape_of_the_evidence_is_held_as_a_shape_refusal pins both older shapes.",
+                                                    "Each new negative was measured on the b2c9df74f reader with that reader's own envelope [MEASURED]: the correct binding without an observed window, a relabeled replay for mcp_tool and for host_composition, and another operation's window under a rewritten route returned OK there, six cases; each returns HOLD here. An omitted row and an unchanged replayed row were already held there and are held here with two more codes. The new test module does not import against the b2c9df74f reader. Thirteen in-memory mutations of this reader, each reverting one fix, were each caught by at least one test [MEASURED].",
+                                                    "Totality: two records of one envelope are now compared with each other, which the previous reader never did. A nesting probe showed that two equal records nested deeply enough would drive the JSON comparison into recursion. The comparison now stops at a bounded depth and the envelope is held, at nesting 17, 600 and 5000 [MEASURED].",
+                                                    "Limit: the witness's records travel inside the envelope. The reader holds every window to one of them and cannot establish that any was made. A record rewritten to its target's adapter, wire, carrier and adverse input is that target's record.",
+                                                    "Left as they were, outside this section: the run-level zero_start witness of each synthetic run and the refusal readback receipt are still written from literals in the test module. The run's independent start witness belongs to COMMAND_REPORT_SELECTION, SLOT_COMMAND_SELECTION_B4. The readback reader of SLOT_REFUSAL_READBACK_B2 at 0962741af and its tests are unchanged.",
+                                                    "The accepted case runs once per process. The audit hooks that it and this module install cannot be removed; both are inert outside their own use. Nothing is written into the accepted tree. The gate's stages are wrapped only while the case runs, and the gate is as it was afterwards, which a test checks.",
+                                                    "Gates [MEASURED]: the route check prints ROUTE_OK; the contributor catalogue check reports coverage of 100% of 3896 files; tools/check_laws.py exits 1 with 469 findings on the branch history, none naming this surface and one on the reviewed commit itself, a missing changelog fragment. This unit makes no commit. A commit of this change needs the maintainer identity, an allowed subject and a changes/unreleased fragment.",
+                                                    "Scope: offline and fixture-only. No live capture, capsule boot, network, install, credential, git commit, remote git or container operation. No write outside the surface.",
+                                                    "Candidate digests [MEASURED]: slot_receipts.py SHA-256 20ca51ef1042391d9e7ad21f58d493d4295ef77d6f1a90ddc6d70d4596d2bdb7; test_slot_receipts.py SHA-256 ad66ef86f970dfe266524e59c19a3b389d54890a03bafadba497dcfe2aedeb49.",
+                                                    "Independent review of this candidate is still required. This result is the writer's own measurement."
+                                                  ]
+                                                }
+                                              ],
+                                              "unit": "SLOT_INDEPENDENT_WINDOWS_B5",
+                                              "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u RF_V_PUBLIC_EVIDENCE python3 -B -m unittest discover -s components/video-rea/factory/re_factory/integration_readiness -p test_slot_receipts.py -v",
+                                              "files": [
+                                                "components/video-rea/factory/re_factory/integration_readiness/slot_receipts.py",
+                                                "components/video-rea/factory/re_factory/integration_readiness/test_slot_receipts.py",
+                                                "components/video-rea/factory/re_factory/integration_readiness/UNIT_RESULT.json"
+                                              ],
+                                              "oracles": {
+                                                "suite": "78 tests passed in 39.376 s, exit 0 [MEASURED].",
+                                                "SLOT_EXACT_BINDING_B2": "The fixture at 96368d184 in components/video-rea/slot_host/adapters/rea/tests/test_q2_admission.py produced 81 independently retained round trips [MEASURED]. verify(raw, *, observations=None, expected_tree=None) consumed each once by tree, run ID, command digest, report digest, operation route, substitution and full window. Both contract verdicts were OK, with 0 observed starts and 0 effect dispatches across those trips [MEASURED].",
+                                                "SLOT_REFUSAL_READBACK_B2": "The 0962741af contract in components/video-rea/slot_host/projections/tests/test_projected_refusal_readback.py retained its 8-window check [CITED]. All 10 RefusalReadbackTests passed [MEASURED].",
+                                                "restored_records": "Restoring the genuine independently retained record returned OK for each fixture_carrier_mismatch substitution on both routes [MEASURED].",
+                                                "live_refusal": "The offline_fixture result remains not_installed, LIVE_EXECUTION_PARKED, live_admission_receipt=AUSENTE and promotion=false. Declared live passes return HOLD/LIVE_PATH_REFUSED [MEASURED].",
+                                                "fix_round_suite": "78 tests passed in 39.236 s, exit 0, under the scope in tests_cmd [MEASURED].",
+                                                "UNIT_RESULT_APPEND": "UNIT_RESULT.json parses as JSON. The complete SLOT_ATTEMPT_WINDOW_B4 object in prior_receipts equals the original from 4bc332212 [MEASURED]."
+                                              },
+                                              "negatives": {
+                                                "ext_rea_record": "Withholding either ext.rea.record/carrier.tool or ext.rea.record/carrier.framing left the refusal and its copied observation intact and returned HOLD/WINDOW_UNOBSERVED. Duplicating the surviving record also returned WINDOW_REPLAYED [MEASURED].",
+                                                "ext_craft_anything_replay": "Withholding either ext.craft-anything.replay/carrier.mini_tool or ext.craft-anything.replay/carrier.native_call left the refusal and its copied observation intact and returned HOLD/WINDOW_UNOBSERVED. Duplicating the surviving record also returned WINDOW_REPLAYED [MEASURED].",
+                                                "exact_scope": "A foreign tree or run binding returned WINDOW_FOREIGN. A substituted operation, substitution, carrier, adverse input or window measurement returned WINDOW_BINDING. The missing genuine match returned WINDOW_UNOBSERVED [MEASURED].",
+                                                "precedence": "PROSE_ONLY, ENVELOPE_SHAPE and CONTRACT_SHAPE retained precedence. The intact envelope alone changed from OK on 4bc332212 to HOLD/WINDOW_UNOBSERVED. All 4 new tests detected the regression with the retained-record check disabled in memory [MEASURED].",
+                                                "prior_receipt_integrity": "Replacing prior_receipts with an empty list or altering the prior unit ID failed the receipt equality check [MEASURED]."
+                                              },
+                                              "notes": [
+                                                "Implementation and evidence are under /tmp/rfn-SLOT_INDEPENDENT_WINDOWS_B5 at base 4bc3322121190dd4a6b99eb648053a1f21aec909 [MEASURED].",
+                                                "A B5-specific section is AUSENTE in OVERNIGHT_STRATEGY_REA.md [MEASURED]. BRIEF.md and RF-Q supplied the scope, with /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md governing amendments to /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md.",
+                                                "The observer supplied its records separately as {tree, run_id, command_sha256, report_sha256, window} objects. The fixture executes real offline round trips under synthetic tree, command and terminal-report identities.",
+                                                "The RF-Q live gates remain AUSENTE for this fixture, including the owner-selected installed provider and production v2 exchange generation, fresh ConformanceReceipt, independent retained readback, separate host qualification, MAIN enrolment, Tools T03/T05/T06, LocalOpenPolicy / rea.live_activation/v2, re.provenance-decision/v1 and executable custody, and the Toro U15 exact-operation receipt for the joint route.",
+                                                "The worktree UNIT_RESULT.json was absent at entry [MEASURED]. The prior SLOT_ATTEMPT_WINDOW_B4 receipt is at 4bc332212:components/video-rea/factory/re_factory/integration_readiness/UNIT_RESULT.json.",
+                                                "This fix round changed only UNIT_RESULT.json. The prior_receipts array retains the complete B4 object and the top-level fields retain the B5 receipt format.",
+                                                "REVIEW_TO_FIX.json records the earlier in-memory mutation result as writer-reported."
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

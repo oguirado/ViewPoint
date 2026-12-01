@@ -1,0 +1,1152 @@
+{
+  "schema": "rea.re_factory.batch35.companion_custody.coverage/v1",
+  "unit": "L10_COMPANION_CUSTODY_REPLAY_B35",
+  "by_digest": {
+    "test_contract.py": "27aec47e567f2f43f15ed1b95f4efe8672ddcfc3380999343ca76b2e0c023d3e"
+  },
+  "suite": {
+    "command": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 119s env --chdir=components/video-rea PYTHONPATH=.:../vision-engine:../wender-agent python3 -B contracts/reconstruction/test_contract.py -v",
+    "ran": 45,
+    "rc": 0,
+    "failed": []
+  },
+  "review_spans": [
+    [
+      849,
+      929
+    ],
+    [
+      1089,
+      1108
+    ],
+    [
+      1443,
+      1510
+    ]
+  ],
+  "contract_span": [
+    849,
+    927
+  ],
+  "items": [
+    {
+      "item": "fixture_only_custody",
+      "digest": "27aec47e567f2f43f15ed1b95f4efe8672ddcfc3380999343ca76b2e0c023d3e",
+      "refusal_call": [
+        {
+          "line": 905,
+          "code": "LIVE_GATE",
+          "code_value": "LIVE_EXECUTION_PARKED",
+          "executed_by": [
+            "test_assembly_live_receipt_parked"
+          ],
+          "reopened_by": [
+            "live_before_the_accept_verdict",
+            "live_origin",
+            "one_live_receipt_among_fixtures",
+            "promotion_true",
+            "receiving_tree_origin",
+            "reviewer_probe"
+          ]
+        }
+      ],
+      "positive_test": "test_assembly_reopens_and_repins_receipts",
+      "positive_test_line": [
+        1098,
+        1099,
+        1102
+      ],
+      "positive_test_line_unexecuted": [],
+      "adverse_test_line": [
+        {
+          "line": 1501,
+          "code": "LIVE_GATE",
+          "code_value": "LIVE_EXECUTION_PARKED",
+          "test": "test_assembly_live_receipt_parked",
+          "def_line": 1495
+        }
+      ],
+      "adverse_test_line_outside_review_spans": [],
+      "uncovered_call": []
+    },
+    {
+      "item": "fixture_receipt_schema",
+      "digest": "27aec47e567f2f43f15ed1b95f4efe8672ddcfc3380999343ca76b2e0c023d3e",
+      "refusal_call": [
+        {
+          "line": 865,
+          "code": "assembly_receipt_shape",
+          "code_value": "assembly_receipt_shape",
+          "executed_by": [
+            "test_assembly_absent_receipt_refused",
+            "test_assembly_coordinate_shape_refused",
+            "test_assembly_live_receipt_parked",
+            "test_assembly_receipt_not_accepted_refused",
+            "test_assembly_receipt_schema_refused",
+            "test_assembly_reopens_and_repins_receipts",
+            "test_assembly_repin_absent_refused",
+            "test_assembly_repin_mismatch_refused",
+            "test_assembly_symlinked_coordinate_refused"
+          ],
+          "reopened_by": [
+            "accepted_not_a_verdict_type",
+            "foreign_receipt_schema",
+            "live_before_the_accept_verdict",
+            "live_origin",
+            "one_live_receipt_among_fixtures",
+            "origin_not_text",
+            "positive",
+            "promotion_not_a_verdict_type",
+            "promotion_true",
+            "protocol_field_names_another_protocol",
+            "receipt_absent",
+            "receipt_not_accepted",
+            "receipts_declared_by_the_pin_table",
+            "receiving_tree_origin",
+            "repin_canonical_digest_is_not_the_bytes",
+            "repin_empty_map",
+            "repin_foreign_key",
+            "repin_not_a_map",
+            "repin_omitted",
+            "repin_partial_map",
+            "repin_respaced_bytes",
+            "repin_stale_digest",
+            "repin_uppercase_digest",
+            "reviewer_probe"
+          ]
+        },
+        {
+          "line": 867,
+          "code": "assembly_receipt_shape",
+          "code_value": "assembly_receipt_shape",
+          "executed_by": [
+            "test_assembly_coordinate_shape_refused"
+          ],
+          "reopened_by": [
+            "protocol_field_names_another_protocol"
+          ]
+        },
+        {
+          "line": 869,
+          "code": "assembly_receipt_shape",
+          "code_value": "assembly_receipt_shape",
+          "executed_by": [
+            "test_assembly_receipt_schema_refused"
+          ],
+          "reopened_by": [
+            "foreign_receipt_schema"
+          ]
+        },
+        {
+          "line": 872,
+          "code": "assembly_receipt_shape",
+          "code_value": "assembly_receipt_shape",
+          "executed_by": [],
+          "reopened_by": [
+            "accepted_not_a_verdict_type"
+          ]
+        },
+        {
+          "line": 874,
+          "code": "assembly_receipt_shape",
+          "code_value": "assembly_receipt_shape",
+          "executed_by": [],
+          "reopened_by": [
+            "origin_not_text",
+            "promotion_not_a_verdict_type"
+          ]
+        }
+      ],
+      "positive_test": "test_assembly_reopens_and_repins_receipts",
+      "positive_test_line": [
+        1095
+      ],
+      "positive_test_line_unexecuted": [],
+      "adverse_test_line": [],
+      "adverse_test_line_outside_review_spans": [
+        {
+          "line": 1537,
+          "code": "assembly_receipt_shape",
+          "code_value": "assembly_receipt_shape",
+          "test": "test_assembly_coordinate_shape_refused",
+          "def_line": 1511
+        },
+        {
+          "line": 1551,
+          "code": "assembly_receipt_shape",
+          "code_value": "assembly_receipt_shape",
+          "test": "test_assembly_receipt_schema_refused",
+          "def_line": 1540
+        }
+      ],
+      "uncovered_call": [
+        {
+          "line": 872,
+          "code": "assembly_receipt_shape",
+          "code_value": "assembly_receipt_shape",
+          "reopened_by": [
+            "accepted_not_a_verdict_type"
+          ]
+        },
+        {
+          "line": 874,
+          "code": "assembly_receipt_shape",
+          "code_value": "assembly_receipt_shape",
+          "reopened_by": [
+            "origin_not_text",
+            "promotion_not_a_verdict_type"
+          ]
+        }
+      ],
+      "adverse_test_line_note": "AUSENTE inside the reviewed spans: no test line there asserts this refusal"
+    },
+    {
+      "item": "repins_for_every_receipt",
+      "digest": "27aec47e567f2f43f15ed1b95f4efe8672ddcfc3380999343ca76b2e0c023d3e",
+      "refusal_call": [
+        {
+          "line": 912,
+          "code": "assembly_repin_absent",
+          "code_value": "assembly_repin_absent",
+          "executed_by": [
+            "test_assembly_repin_absent_refused"
+          ],
+          "reopened_by": [
+            "repin_empty_map",
+            "repin_not_a_map",
+            "repin_omitted"
+          ]
+        },
+        {
+          "line": 915,
+          "code": "assembly_repin_mismatch",
+          "code_value": "assembly_repin_mismatch",
+          "executed_by": [
+            "test_assembly_repin_absent_refused"
+          ],
+          "reopened_by": [
+            "repin_foreign_key",
+            "repin_partial_map"
+          ]
+        },
+        {
+          "line": 919,
+          "code": "assembly_repin_mismatch",
+          "code_value": "assembly_repin_mismatch",
+          "executed_by": [
+            "test_assembly_repin_mismatch_refused"
+          ],
+          "reopened_by": [
+            "repin_canonical_digest_is_not_the_bytes",
+            "repin_respaced_bytes",
+            "repin_stale_digest",
+            "repin_uppercase_digest"
+          ]
+        }
+      ],
+      "positive_test": "test_assembly_reopens_and_repins_receipts",
+      "positive_test_line": [
+        1101,
+        1103,
+        1107
+      ],
+      "positive_test_line_unexecuted": [],
+      "adverse_test_line": [
+        {
+          "line": 1468,
+          "code": "assembly_repin_absent",
+          "code_value": "assembly_repin_absent",
+          "test": "test_assembly_repin_absent_refused",
+          "def_line": 1465
+        },
+        {
+          "line": 1470,
+          "code": "assembly_repin_absent",
+          "code_value": "assembly_repin_absent",
+          "test": "test_assembly_repin_absent_refused",
+          "def_line": 1465
+        },
+        {
+          "line": 1474,
+          "code": "assembly_repin_mismatch",
+          "code_value": "assembly_repin_mismatch",
+          "test": "test_assembly_repin_absent_refused",
+          "def_line": 1465
+        },
+        {
+          "line": 1483,
+          "code": "assembly_repin_mismatch",
+          "code_value": "assembly_repin_mismatch",
+          "test": "test_assembly_repin_mismatch_refused",
+          "def_line": 1477
+        },
+        {
+          "line": 1492,
+          "code": "assembly_repin_mismatch",
+          "code_value": "assembly_repin_mismatch",
+          "test": "test_assembly_repin_mismatch_refused",
+          "def_line": 1477
+        }
+      ],
+      "adverse_test_line_outside_review_spans": [],
+      "uncovered_call": []
+    },
+    {
+      "item": "credit_false",
+      "digest": "27aec47e567f2f43f15ed1b95f4efe8672ddcfc3380999343ca76b2e0c023d3e",
+      "refusal_call": [],
+      "positive_test": "test_assembly_reopens_and_repins_receipts",
+      "positive_test_line": [
+        1104,
+        1105
+      ],
+      "positive_test_line_unexecuted": [],
+      "adverse_test_line": [],
+      "adverse_test_line_outside_review_spans": [],
+      "uncovered_call": [],
+      "static": [
+        {
+          "line": 922,
+          "value": false
+        }
+      ]
+    },
+    {
+      "item": "declared_receipts",
+      "digest": "27aec47e567f2f43f15ed1b95f4efe8672ddcfc3380999343ca76b2e0c023d3e",
+      "refusal_call": [
+        {
+          "line": 853,
+          "code": "assembly_receipt_coordinate_absent",
+          "code_value": "assembly_receipt_coordinate_absent",
+          "executed_by": [
+            "test_assembly_coordinate_shape_refused",
+            "test_assembly_declares_no_receipt"
+          ],
+          "reopened_by": [
+            "coordinates_foreign_protocol",
+            "coordinates_partial"
+          ]
+        },
+        {
+          "line": 900,
+          "code": "assembly_receipt_coordinate_absent",
+          "code_value": "assembly_receipt_coordinate_absent",
+          "executed_by": [
+            "test_assembly_declares_no_receipt"
+          ],
+          "reopened_by": [
+            "this_tree_declares_no_receipt"
+          ]
+        },
+        {
+          "line": 897,
+          "code": "assembly_protocol_inventory",
+          "code_value": "assembly_protocol_inventory",
+          "executed_by": [
+            "test_assembly_declares_no_receipt"
+          ],
+          "reopened_by": [
+            "protocol_inventory"
+          ]
+        },
+        {
+          "line": 861,
+          "code": "assembly_receipt_absent",
+          "code_value": "assembly_receipt_absent",
+          "executed_by": [
+            "test_assembly_absent_receipt_refused"
+          ],
+          "reopened_by": [
+            "receipt_absent"
+          ]
+        },
+        {
+          "line": 910,
+          "code": "assembly_receipt_not_accepted",
+          "code_value": "assembly_receipt_not_accepted",
+          "executed_by": [
+            "test_assembly_receipt_not_accepted_refused"
+          ],
+          "reopened_by": [
+            "receipt_not_accepted"
+          ]
+        }
+      ],
+      "positive_test": "test_assembly_reopens_and_repins_receipts",
+      "positive_test_line": [
+        1092
+      ],
+      "positive_test_line_unexecuted": [],
+      "adverse_test_line": [
+        {
+          "line": 1447,
+          "code": "assembly_receipt_coordinate_absent",
+          "code_value": "assembly_receipt_coordinate_absent",
+          "test": "test_assembly_declares_no_receipt",
+          "def_line": 1443
+        },
+        {
+          "line": 1449,
+          "code": "assembly_receipt_coordinate_absent",
+          "code_value": "assembly_receipt_coordinate_absent",
+          "test": "test_assembly_declares_no_receipt",
+          "def_line": 1443
+        },
+        {
+          "line": 1453,
+          "code": "assembly_protocol_inventory",
+          "code_value": "assembly_protocol_inventory",
+          "test": "test_assembly_declares_no_receipt",
+          "def_line": 1443
+        },
+        {
+          "line": 1460,
+          "code": "assembly_receipt_absent",
+          "code_value": "assembly_receipt_absent",
+          "test": "test_assembly_absent_receipt_refused",
+          "def_line": 1455
+        },
+        {
+          "line": 1462,
+          "code": "assembly_receipt_absent",
+          "code_value": "assembly_receipt_absent",
+          "test": "test_assembly_absent_receipt_refused",
+          "def_line": 1455
+        },
+        {
+          "line": 1508,
+          "code": "assembly_receipt_not_accepted",
+          "code_value": "assembly_receipt_not_accepted",
+          "test": "test_assembly_receipt_not_accepted_refused",
+          "def_line": 1504
+        }
+      ],
+      "adverse_test_line_outside_review_spans": [
+        {
+          "line": 1528,
+          "code": "assembly_receipt_coordinate_absent",
+          "code_value": "assembly_receipt_coordinate_absent",
+          "test": "test_assembly_coordinate_shape_refused",
+          "def_line": 1511
+        }
+      ],
+      "uncovered_call": []
+    }
+  ],
+  "uncovered_call_in_contract_span": [
+    {
+      "line": 872,
+      "callee": [
+        "ContractError"
+      ],
+      "text": "raise ContractError(\"assembly_receipt_shape\", protocol)",
+      "reopened_by": [
+        "accepted_not_a_verdict_type"
+      ]
+    },
+    {
+      "line": 874,
+      "callee": [
+        "ContractError"
+      ],
+      "text": "raise ContractError(\"assembly_receipt_shape\", protocol)",
+      "reopened_by": [
+        "origin_not_text",
+        "promotion_not_a_verdict_type"
+      ]
+    }
+  ],
+  "uncovered_call_outside_b1": [
+    {
+      "line": 319,
+      "callee": [
+        "ContractError",
+        "str"
+      ],
+      "function": "_validators",
+      "text": "raise ContractError(\"schema_registry\", str(error)) from error"
+    },
+    {
+      "line": 335,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "verify_pins",
+      "text": "raise ContractError(\"pins_manifest_shape\", pins[\"schema\"])"
+    },
+    {
+      "line": 338,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "verify_pins",
+      "text": "raise ContractError(\"pins_manifest_shape\", \"fixture flags\")"
+    },
+    {
+      "line": 372,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "verify_parents",
+      "text": "raise ContractError(\"parent_flags\", name)"
+    },
+    {
+      "line": 376,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "verify_parents",
+      "text": "raise ContractError(\"parent_role\", name)"
+    },
+    {
+      "line": 383,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "verify_parents",
+      "text": "raise ContractError(\"parent_role\", name)"
+    },
+    {
+      "line": 390,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "verify_parents",
+      "text": "raise ContractError(\"template_mismatch\", \"bank.template_sha256\")"
+    },
+    {
+      "line": 397,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "verify_parents",
+      "text": "raise ContractError(\"parent_unpinned\", f\"{case['case_id']}/{parent['schema']}\")"
+    },
+    {
+      "line": 406,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "verify_parents",
+      "text": "raise ContractError(\"parent_pin_shape\", name)"
+    },
+    {
+      "line": 408,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "verify_parents",
+      "text": "raise ContractError(\"parent_pin_mismatch\", name)"
+    },
+    {
+      "line": 417,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "verify_case_bank",
+      "text": "raise ContractError(\"case_bank_absent\", \"case bank not supplied\")"
+    },
+    {
+      "line": 440,
+      "callee": [
+        "ContractError",
+        "_first_error"
+      ],
+      "function": "verify_case_bank",
+      "text": "raise ContractError(\"case_bank_schema\", _first_error(validators[BANK_FILE], bank))"
+    },
+    {
+      "line": 443,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "verify_case_bank",
+      "text": "raise ContractError(\"template_mismatch\", \"case_bank.template_sha256\")"
+    },
+    {
+      "line": 447,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "verify_case_bank",
+      "text": "raise ContractError(\"case_flags\", case[\"case_id\"])"
+    },
+    {
+      "line": 481,
+      "callee": [
+        "ContractError",
+        "sorted"
+      ],
+      "function": "_pinned_record",
+      "text": "raise ContractError(\"record_shape\", f\"{role}: expected {sorted(REFERENCE_FIELDS)}\")"
+    },
+    {
+      "line": 490,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "_pinned_record",
+      "text": "raise ContractError(refuse, f\"{role}: {name} is not in the verified map\")"
+    },
+    {
+      "line": 492,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "_pinned_record",
+      "text": "raise ContractError(\"parent_pin_mismatch\", name)"
+    },
+    {
+      "line": 495,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "_pinned_record",
+      "text": "raise ContractError(\"parent_flags\", name)"
+    },
+    {
+      "line": 497,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "_pinned_record",
+      "text": "raise ContractError(code or f\"{role}_schema\", f\"{name}: {reference['schema']}\")"
+    },
+    {
+      "line": 604,
+      "callee": [
+        "ContractError",
+        "witness.get"
+      ],
+      "function": "admit_request",
+      "text": "raise ContractError(\"witness_not_independent\", witness.get(\"witness_id\"))"
+    },
+    {
+      "line": 608,
+      "callee": [
+        "ContractError",
+        "producer.get"
+      ],
+      "function": "admit_request",
+      "text": "raise ContractError(\"producer_not_authorized\", producer.get(\"producer_id\"))"
+    },
+    {
+      "line": 611,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "admit_request",
+      "text": "raise ContractError(\"product_type_unpinned\", type_name)"
+    },
+    {
+      "line": 613,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "admit_request",
+      "text": "raise ContractError(\"product_type_unpinned\", type_name)"
+    },
+    {
+      "line": 697,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "build_manifest",
+      "text": "raise ContractError(\"manifest_state\", \"a complete manifest carries no missing row\")"
+    },
+    {
+      "line": 728,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "verify_products",
+      "text": "raise ContractError(\"manifest_shape\", \"expected a manifest object\")"
+    },
+    {
+      "line": 731,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "verify_products",
+      "text": "raise ContractError(\"manifest_shape\", \"entries\")"
+    },
+    {
+      "line": 739,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "verify_products",
+      "text": "raise ContractError(\"manifest_shape\", \"entry\")"
+    },
+    {
+      "line": 753,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "verify_products",
+      "text": "raise ContractError(\"manifest_request_binding\","
+    },
+    {
+      "line": 754,
+      "callee": [
+        "type"
+      ],
+      "function": "verify_products",
+      "text": "f\"request bytes are {type(request_bytes).__name__}\")"
+    },
+    {
+      "line": 761,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "verify_products",
+      "text": "raise ContractError(\"manifest_state\", \"partial without a row\")"
+    },
+    {
+      "line": 763,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "verify_products",
+      "text": "raise ContractError(\"manifest_state\", \"complete with a missing row\")"
+    },
+    {
+      "line": 774,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "verify_products",
+      "text": "raise ContractError(\"source_parent_absent\", \"the admitted request binds no source\")"
+    },
+    {
+      "line": 804,
+      "callee": [
+        "ContractError",
+        "_first_error"
+      ],
+      "function": "round_trip",
+      "text": "raise ContractError(\"manifest_schema\", _first_error(validator, document))"
+    },
+    {
+      "line": 808,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "round_trip",
+      "text": "raise ContractError(\"round_trip\", \"decode differs\")"
+    },
+    {
+      "line": 810,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "round_trip",
+      "text": "raise ContractError(\"round_trip\", \"bytes differ\")"
+    },
+    {
+      "line": 812,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "round_trip",
+      "text": "raise ContractError(\"round_trip\", \"canonical digest differs from the bytes\")"
+    },
+    {
+      "line": 824,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "_receipt_target",
+      "text": "raise ContractError(\"assembly_receipt_coordinate\", protocol)"
+    },
+    {
+      "line": 840,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "_receipt_target",
+      "text": "raise ContractError(\"assembly_receipt_coordinate\", protocol) from error"
+    },
+    {
+      "line": 842,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "_receipt_target",
+      "text": "raise ContractError(\"assembly_receipt_coordinate\", f\"{protocol}: {relative} is the root\")"
+    },
+    {
+      "line": 844,
+      "callee": [
+        "ContractError"
+      ],
+      "function": "_receipt_target",
+      "text": "raise ContractError(\"assembly_receipt_coordinate\","
+    }
+  ],
+  "assembly_tests": {
+    "test_assembly_absent_receipt_refused": {
+      "def_line": 1455,
+      "end_line": 1463,
+      "inside_review_spans": true,
+      "contract_lines": [
+        851,
+        852,
+        856,
+        857,
+        858,
+        859,
+        860,
+        861,
+        862,
+        863,
+        864,
+        865,
+        866,
+        868,
+        871,
+        873,
+        875,
+        876,
+        877,
+        878,
+        879,
+        880,
+        881,
+        882,
+        895,
+        896,
+        898,
+        899,
+        902
+      ]
+    },
+    "test_assembly_coordinate_shape_refused": {
+      "def_line": 1511,
+      "end_line": 1538,
+      "inside_review_spans": false,
+      "contract_lines": [
+        851,
+        852,
+        853,
+        854,
+        855,
+        856,
+        857,
+        858,
+        859,
+        860,
+        863,
+        864,
+        865,
+        866,
+        867,
+        868,
+        871,
+        873,
+        875,
+        876,
+        877,
+        878,
+        879,
+        880,
+        881,
+        882,
+        895,
+        896,
+        898,
+        899,
+        902
+      ]
+    },
+    "test_assembly_declares_no_receipt": {
+      "def_line": 1443,
+      "end_line": 1453,
+      "inside_review_spans": true,
+      "contract_lines": [
+        851,
+        853,
+        854,
+        855,
+        895,
+        896,
+        897,
+        898,
+        899,
+        900,
+        901
+      ]
+    },
+    "test_assembly_live_receipt_parked": {
+      "def_line": 1495,
+      "end_line": 1502,
+      "inside_review_spans": true,
+      "contract_lines": [
+        851,
+        852,
+        856,
+        857,
+        858,
+        859,
+        860,
+        863,
+        864,
+        865,
+        866,
+        868,
+        871,
+        873,
+        875,
+        876,
+        877,
+        878,
+        879,
+        880,
+        881,
+        882,
+        884,
+        895,
+        896,
+        898,
+        899,
+        902,
+        903,
+        904,
+        905,
+        906,
+        907
+      ]
+    },
+    "test_assembly_receipt_not_accepted_refused": {
+      "def_line": 1504,
+      "end_line": 1509,
+      "inside_review_spans": true,
+      "contract_lines": [
+        851,
+        852,
+        856,
+        857,
+        858,
+        859,
+        860,
+        863,
+        864,
+        865,
+        866,
+        868,
+        871,
+        873,
+        875,
+        876,
+        877,
+        878,
+        879,
+        880,
+        881,
+        882,
+        884,
+        895,
+        896,
+        898,
+        899,
+        902,
+        903,
+        904,
+        908,
+        909,
+        910
+      ]
+    },
+    "test_assembly_receipt_schema_refused": {
+      "def_line": 1540,
+      "end_line": 1552,
+      "inside_review_spans": false,
+      "contract_lines": [
+        851,
+        852,
+        856,
+        857,
+        858,
+        859,
+        860,
+        863,
+        864,
+        865,
+        866,
+        868,
+        869,
+        870
+      ]
+    },
+    "test_assembly_reopens_and_repins_receipts": {
+      "def_line": 1089,
+      "end_line": 1108,
+      "inside_review_spans": true,
+      "contract_lines": [
+        851,
+        852,
+        856,
+        857,
+        858,
+        859,
+        860,
+        863,
+        864,
+        865,
+        866,
+        868,
+        871,
+        873,
+        875,
+        876,
+        877,
+        878,
+        879,
+        880,
+        881,
+        882,
+        884,
+        895,
+        896,
+        898,
+        899,
+        902,
+        903,
+        904,
+        908,
+        909,
+        911,
+        914,
+        916,
+        917,
+        918,
+        921,
+        922,
+        923,
+        924,
+        925,
+        926
+      ]
+    },
+    "test_assembly_repin_absent_refused": {
+      "def_line": 1465,
+      "end_line": 1475,
+      "inside_review_spans": true,
+      "contract_lines": [
+        851,
+        852,
+        856,
+        857,
+        858,
+        859,
+        860,
+        863,
+        864,
+        865,
+        866,
+        868,
+        871,
+        873,
+        875,
+        876,
+        877,
+        878,
+        879,
+        880,
+        881,
+        882,
+        884,
+        895,
+        896,
+        898,
+        899,
+        902,
+        903,
+        904,
+        908,
+        909,
+        911,
+        912,
+        913,
+        914,
+        915
+      ]
+    },
+    "test_assembly_repin_mismatch_refused": {
+      "def_line": 1477,
+      "end_line": 1493,
+      "inside_review_spans": true,
+      "contract_lines": [
+        851,
+        852,
+        856,
+        857,
+        858,
+        859,
+        860,
+        863,
+        864,
+        865,
+        866,
+        868,
+        871,
+        873,
+        875,
+        876,
+        877,
+        878,
+        879,
+        880,
+        881,
+        882,
+        884,
+        895,
+        896,
+        898,
+        899,
+        902,
+        903,
+        904,
+        908,
+        909,
+        911,
+        914,
+        916,
+        917,
+        918,
+        919,
+        920
+      ]
+    },
+    "test_assembly_symlinked_coordinate_refused": {
+      "def_line": 1554,
+      "end_line": 1571,
+      "inside_review_spans": false,
+      "contract_lines": [
+        851,
+        852,
+        856,
+        857,
+        858,
+        859,
+        860,
+        863,
+        864,
+        865,
+        866,
+        868,
+        871,
+        873,
+        875,
+        876,
+        877,
+        878,
+        879,
+        880,
+        881,
+        882
+      ]
+    }
+  }
+}

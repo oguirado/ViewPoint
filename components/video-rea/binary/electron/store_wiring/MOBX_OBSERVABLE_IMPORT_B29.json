@@ -1,0 +1,161 @@
+{
+  "unit": "MOBX_OBSERVABLE_IMPORT_B29",
+  "claim": "Static wiring in a caller-pinned, allowlisted, private synthetic ASAR module.",
+  "scope": {
+    "origin": "private",
+    "input_origin": "fixture",
+    "profile": "offline_fixture",
+    "promotion": false
+  },
+  "provenance": "[MEASURED]",
+  "fixture": {
+    "members_in_payload_order": {
+      "private/unselected.js": "import {create} from 'zustand';\nexport const useStore=create(()=>({}));",
+      "private/prefs.mjs": "import { observable } from 'mobx'; export const prefs = observable({});"
+    },
+    "workflow_members": [
+      "private/prefs.mjs"
+    ]
+  },
+  "oracles": {
+    "nominal": {
+      "receipt_sha256": "7831bd618f3aedb637fab320bc9950709bfa66085c23c56106dfed976353c7f2",
+      "receipt": {
+        "schema": "rea.electron.store_wiring/v1",
+        "origin": "private",
+        "input_origin": "fixture",
+        "profile": "offline_fixture",
+        "promotion": false,
+        "status": "OK",
+        "rc": 0,
+        "live_status": "LIVE_EXECUTION_PARKED",
+        "package_sha256": "dd5a20327756da0d4fd49a14060b8e123f8fc576faa9941720d570dd375304cb",
+        "workflow_members": [
+          "private/prefs.mjs"
+        ],
+        "rows": [
+          {
+            "member_id": "private/prefs.mjs",
+            "member_sha256": "ed65a6485fdeb888a547def0bb73d0d1dae90a225abc6622c918a8d3760a238b",
+            "kind": "mobx_observable",
+            "store_name": "prefs",
+            "import_span": {
+              "start": 0,
+              "end": 34,
+              "sha256": "8264057087fbdd475bd31040b2dbe0d5c0980c975a1aa1e7ecd4687ac4883254"
+            },
+            "call_span": {
+              "start": 56,
+              "end": 70,
+              "sha256": "898cdd7d9e024451fe61f52eac43b36a4372a6636fa6b59d881446db482f6ec3"
+            }
+          }
+        ]
+      }
+    },
+    "permitted_trivia": {
+      "receipt_sha256": "9651f157addba93ad83a43589ee5425202d213c89320327a75f875d560019e64",
+      "receipt": {
+        "schema": "rea.electron.store_wiring/v1",
+        "origin": "private",
+        "input_origin": "fixture",
+        "profile": "offline_fixture",
+        "promotion": false,
+        "status": "OK",
+        "rc": 0,
+        "live_status": "LIVE_EXECUTION_PARKED",
+        "package_sha256": "ac9181ff651b2ddc151304b1ae596b5fc950f92bb1fa79ba62865459cf74d568",
+        "workflow_members": [
+          "private/prefs.mjs"
+        ],
+        "rows": [
+          {
+            "member_id": "private/prefs.mjs",
+            "member_sha256": "b9fe6e76185b8698afcf244b13dfcce544da27fdac2bcfed2df258bb65011c9a",
+            "kind": "mobx_observable",
+            "store_name": "prefs",
+            "import_span": {
+              "start": 32,
+              "end": 94,
+              "sha256": "705ec30588da7a80f9cdf783ab878a8504da63e0f68b838cc913ed001e261a73"
+            },
+            "call_span": {
+              "start": 130,
+              "end": 173,
+              "sha256": "44449b1b60ea04b9a5c4955559bf4c5530e9b0cc4e77d2d09a1174eb45a8346c"
+            }
+          }
+        ]
+      },
+      "member_source": "#!/usr/bin/env node\n// leading\r\nimport /* caf\u00e9 */ { observable }\u00a0from \"mobx\" /* package */ ;\nexport /* binding */ const prefs = observable /* callee */ ( { /* empty */ } ) /* after call */ ;\n// trailing"
+    }
+  },
+  "negatives": {
+    "same_length_foreign_package": {
+      "replacement": {
+        "from": "mobx",
+        "to": "fake"
+      },
+      "member_sha256": "824b9f6fae9c1b3ca3df7ea7b1306e3fea5e158439aebbdd6a301a7fce1af5e4",
+      "receipt_sha256": "b69a226da55c27f26957e8e7838bd51aa1480228dbdb15c48a07e6d5a3159c81",
+      "receipt": {
+        "schema": "rea.electron.store_wiring/v1",
+        "origin": "private",
+        "input_origin": "fixture",
+        "profile": "offline_fixture",
+        "promotion": false,
+        "status": "OK",
+        "rc": 0,
+        "live_status": "LIVE_EXECUTION_PARKED",
+        "package_sha256": "2cf415bb541fd3ee52ada44c56580e97503ec4cc6e8919c3aa726f4cf98a08b3",
+        "workflow_members": [
+          "private/prefs.mjs"
+        ],
+        "rows": []
+      }
+    },
+    "transplanted_row": {
+      "receipt_sha256": "1b88f64fbd98829e9443a6c2ddf1153f2b97d11c614c774973c50867c35b3d4a",
+      "receipt": {
+        "schema": "rea.electron.store_wiring/v1",
+        "origin": "private",
+        "input_origin": "fixture",
+        "profile": "offline_fixture",
+        "promotion": false,
+        "status": "OK",
+        "rc": 0,
+        "live_status": "LIVE_EXECUTION_PARKED",
+        "package_sha256": "2cf415bb541fd3ee52ada44c56580e97503ec4cc6e8919c3aa726f4cf98a08b3",
+        "workflow_members": [
+          "private/prefs.mjs"
+        ],
+        "rows": [
+          {
+            "member_id": "private/prefs.mjs",
+            "member_sha256": "824b9f6fae9c1b3ca3df7ea7b1306e3fea5e158439aebbdd6a301a7fce1af5e4",
+            "kind": "mobx_observable",
+            "store_name": "prefs",
+            "import_span": {
+              "start": 0,
+              "end": 34,
+              "sha256": "0a0642d76a2ae79df4a7d27dcd5a850f2f16452ccd6c9c24178686684d5ead0b"
+            },
+            "call_span": {
+              "start": 56,
+              "end": 70,
+              "sha256": "898cdd7d9e024451fe61f52eac43b36a4372a6636fa6b59d881446db482f6ec3"
+            }
+          }
+        ]
+      },
+      "refusal": "receipt_readback_mismatch"
+    },
+    "live": {
+      "admission": "AUSENTE",
+      "refusal": "LIVE_EXECUTION_PARKED"
+    },
+    "promotion": {
+      "refusal": "promotion_forbidden"
+    }
+  }
+}

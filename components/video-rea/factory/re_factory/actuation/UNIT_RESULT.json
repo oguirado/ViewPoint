@@ -1,0 +1,99 @@
+{
+  "unit": "A2_DETERMINISM_POLICY_BINDING",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- env -u PYTHONPATH -u PYTHONHOME -u PYTHONPYCACHEPREFIX PYTHONNOUSERSITE=1 bash -c 'cd components/video-rea && exec python3 -B -S -m unittest -q factory.re_factory.actuation.test_determinism_policy factory.re_factory.actuation.test_actuation factory.re_factory.actuation.test_retained_receipt factory.re_factory.actuation.test_cross_process_actor factory.re_factory.playbox.test_playbox'",
+  "files": [
+    "components/video-rea/factory/re_factory/actuation/README.md",
+    "components/video-rea/factory/re_factory/actuation/UNIT_RESULT.json",
+    "components/video-rea/factory/re_factory/actuation/__init__.py",
+    "components/video-rea/factory/re_factory/actuation/policy_selections/web_app.json",
+    "components/video-rea/factory/re_factory/actuation/policy_selections/desktop_program.json",
+    "components/video-rea/factory/re_factory/actuation/policy_selections/small_game.json",
+    "components/video-rea/factory/re_factory/actuation/policy_selections/web_app_d3.json",
+    "components/video-rea/factory/re_factory/actuation/replay.py",
+    "components/video-rea/factory/re_factory/actuation/schemas/re.actuation_fixture_receipt_v1.schema.json",
+    "components/video-rea/factory/re_factory/actuation/schemas/re.actuation_policy_selection_v1.schema.json",
+    "components/video-rea/factory/re_factory/actuation/test_determinism_policy.py"
+  ],
+  "oracles": {
+    "suite": "PASS. Actuation and A1 playbox suite, 64 tests [MEASURED]. The updated B1, B2 and B3 tests each failed against aac9bbc85 at the expected field-path assertion [MEASURED].",
+    "rf_m_compatibility": "PASS. factory.re_factory.trials.test_capsule_work, 13 tests [MEASURED].",
+    "qualification": "re.actuation_policy_selection/v1 binds target, A1 case, run nonce, journal, ordered sample IDs and cohorts, masks, metric and tolerance. Matching selection reopens post-state, generation, frame gaps and queue denominators under the existing coverage limits.",
+    "targets": {
+      "web_app": {
+        "class": "D0",
+        "fidelity_ceiling": "FL4",
+        "retained_receipt": "components/video-rea/factory/re_factory/actuation/receipts/web_app.json",
+        "retained_receipt_sha256": "51df336b0b83aded94cfad4159018e5a04f3741bdb5bb6d1127f11251bafa553",
+        "selection_sha256": "0763343adfeb14a8fabec127efc982f1d9e3faf10a125bd68e3b6c5670bad9aa",
+        "provenance": "[MEASURED]"
+      },
+      "desktop_program": {
+        "class": "D1",
+        "fidelity_ceiling": "FL4",
+        "retained_receipt": "components/video-rea/factory/re_factory/actuation/receipts/desktop_program.json",
+        "retained_receipt_sha256": "2262c4cf54fce0da8774bb37e442531bc162606fcedfa5b90394d83735f793c6",
+        "selection_sha256": "afb000874d2c2c1a8434494a3a4594bfba6f31aa882c5d8ce9916f5b5735084f",
+        "provenance": "[MEASURED]"
+      },
+      "small_game": {
+        "class": "D2",
+        "fidelity_ceiling": "FL4",
+        "retained_receipt": "components/video-rea/factory/re_factory/actuation/receipts/small_game.json",
+        "retained_receipt_sha256": "ca1951ea8e9297563f8b8bac08acf615d92b6849296c982f1cda2bbf3d4033fe",
+        "selection_sha256": "6f764aa26251270f23f6634578b284576369e84e927dfab8192b524b5e3bcaf5",
+        "provenance": "[MEASURED]"
+      },
+      "web_app_d3": {
+        "class": "D3",
+        "fidelity_ceiling": "FL2",
+        "retained_receipt": "D3_PIN in test_retained_receipt.py",
+        "retained_receipt_sha256": "f205822fc6bfb441164413e96eefce1a1dd8da11bd973021eb3e94decf579385",
+        "selection_sha256": "46997870a2dc3e0a9a5aee7c6e6340c311e3a93495ab7bd25b2a31ce1c0ee376",
+        "provenance": "[MEASURED]"
+      }
+    },
+    "mcap": {
+      "receipt": "components/video-rea/factory/re_factory/measure_pilot/sealed/receipt.json",
+      "seal_sha256": "392955c09fb6ee077c024cbc64385a7709d44011996cff2b493c7e6ceaaa5776",
+      "cells": [
+        "M-CAP-60FPS",
+        "M-CAP-STOP",
+        "M-CAP-RJOURNAL"
+      ],
+      "origin": "fixture",
+      "promotion": false,
+      "run_status": "queued",
+      "provenance": "[MEASURED]"
+    }
+  },
+  "negatives": {
+    "widened_mask": "PASS. The rehashed case and receipt verify without selection as an unqualified D1 diagnostic. The original selection rejects the widened mask with determinism_policy_selection_mismatch at $/selection [MEASURED].",
+    "relaxed_tolerance": "PASS (B1). The rehashed case and receipt verify without selection as an unqualified D2 diagnostic. The original D3 selection refuses the pair with determinism_policy_selection_mismatch at $/selection/distribution/max_quantile_delta. Test test_rejects_relaxed_tolerance_with_rehashed_case_and_receipt [MEASURED].",
+    "alternate_terminal_metric": "PASS (B2). The rehashed case and receipt verify without selection as an unqualified D2 diagnostic. The original D3 selection refuses the pair with determinism_policy_selection_mismatch at $/selection/distribution/metric_key. Test test_rejects_another_terminal_metric_with_rehashed_case_and_receipt [MEASURED].",
+    "moved_sample": "PASS (B3). The rehashed case and receipt verify without selection as an unqualified D0 diagnostic. The original D0 selection refuses the pair with determinism_policy_selection_mismatch at $/selection/samples/2/cohort. Test test_rejects_moved_sample_with_rehashed_case_and_receipt [MEASURED].",
+    "selection_custody": "PASS. Missing selection leaves the rung unqualified. Qualified receipt verification rejects absent inputs, incorrect pins, a forged qualification field, and mismatched target, journal, or sample IDs.",
+    "playbox_and_actor": "PASS. Stale restore, missing frame, byte or message queue overflow, and a second actor refuse qualified replay.",
+    "live_capture_and_capsule_boot": {
+      "status": "INCOMPLETE",
+      "rc": 3,
+      "route": "LIVE_EXECUTION_PARKED",
+      "firecracker_n1_product": "HOLD",
+      "gates": {
+        "Atalaya Unit 19 REA-CAPSULE (C4/C5)": "AUSENTE — no inventar",
+        "applicable Atalaya Unit 9 CKPT-RESTORE": "AUSENTE — no inventar",
+        "admitted image": "AUSENTE — no inventar",
+        "qualified Q8 channel": "AUSENTE — no inventar"
+      },
+      "provenance": "[MEASURED]"
+    }
+  },
+  "notes": [
+    "Fix worktree /tmp/rfn-A2_DETERMINISM_POLICY_BINDING-fix at aac9bbc85 [MEASURED].",
+    "Architecture read from /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+    "A1 evidence comes from A1_RESTORE_BRANCH_BINDING in components/video-rea/factory/re_factory/playbox/UNIT_RESULT.json and the accepted A1 recordings.",
+    "The fixture scheduler retains the independent selection pin before outcomes. The checked-in selection artifacts exercise that custody contract with synthetic schedules.",
+    "Explicit selection adds qualification.policy_selection_sha256 to newly issued receipts. The existing receipt verifier preserves byte equality for historical receipts. RF-J and RF-R can consume the qualified fixture rung with its reported limits.",
+    "Fix-round changes are limited to components/video-rea/factory/re_factory/actuation/replay.py, components/video-rea/factory/re_factory/actuation/test_determinism_policy.py and components/video-rea/factory/re_factory/actuation/UNIT_RESULT.json. The files list covers the full unit.",
+    "Each policy substitution holds the A1 case, journal and recordings fixed. The tests pass the same rehashed case and receipt to retained verification with and without the original selection, and assert refusal before actor acquisition. They also verify refusal when the regenerated receipt copies the original qualification."
+  ]
+}

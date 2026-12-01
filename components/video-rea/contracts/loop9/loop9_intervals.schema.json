@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:rea.loop9.intervals:v1",
+  "title": "rea.loop9.intervals/v1",
+  "description": "Transition interval using occurrence endpoints and an original source clock.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "run_id",
+    "generation",
+    "contract_manifest_sha256",
+    "schema_sha256",
+    "interval_id",
+    "ledger_sha256",
+    "start",
+    "end",
+    "clock",
+    "signature_series",
+    "settled_bounds",
+    "gaps",
+    "method",
+    "fit",
+    "alternatives"
+  ],
+  "properties": {
+    "schema": {
+      "const": "rea.loop9.intervals/v1"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "contract_manifest_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "schema_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "interval_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ledger_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "start": {
+      "$ref": "#/$defs/occurrence"
+    },
+    "end": {
+      "$ref": "#/$defs/occurrence"
+    },
+    "clock": {
+      "$ref": "#/$defs/time_base"
+    },
+    "signature_series": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "occurrence",
+          "signature_sha256",
+          "local_contrast"
+        ],
+        "properties": {
+          "occurrence": {
+            "$ref": "#/$defs/occurrence"
+          },
+          "signature_sha256": {
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 64,
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "local_contrast": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "settled_bounds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end"
+      ],
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/occurrence"
+        },
+        "end": {
+          "$ref": "#/$defs/occurrence"
+        }
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/occurrence"
+      },
+      "uniqueItems": true
+    },
+    "method": {
+      "type": "string",
+      "minLength": 1
+    },
+    "fit": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "model",
+            "error",
+            "error_unit"
+          ],
+          "properties": {
+            "model": {
+              "type": "string",
+              "minLength": 1
+            },
+            "error": {
+              "type": "number",
+              "minimum": 0
+            },
+            "error_unit": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "alternatives": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    }
+  },
+  "$defs": {
+    "occurrence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stream",
+        "ingest_generation",
+        "decode_ordinal"
+      ],
+      "properties": {
+        "stream": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ingest_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "decode_ordinal": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "time_base": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numerator",
+        "denominator"
+      ],
+      "properties": {
+        "numerator": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

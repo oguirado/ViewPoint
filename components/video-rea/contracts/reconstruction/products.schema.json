@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:rea.reconstruction.products:v1",
+  "title": "rea.reconstruction.products/v1",
+  "description": "Typed reconstruction product manifest. A partial manifest carries one typed AUSENTE row per missing product; a complete manifest carries none. A source digest is an input, never a product digest.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "manifest_id",
+    "request_sha256",
+    "state",
+    "origin",
+    "promotion",
+    "entries",
+    "missing",
+    "product_root_sha256"
+  ],
+  "properties": {
+    "schema": {
+      "const": "rea.reconstruction.products/v1"
+    },
+    "manifest_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "request_sha256": {
+      "$ref": "#/$defs/digest"
+    },
+    "state": {
+      "enum": [
+        "partial",
+        "complete"
+      ]
+    },
+    "origin": {
+      "const": "fixture"
+    },
+    "promotion": {
+      "const": false
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entry"
+      },
+      "minItems": 1
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/absent"
+      }
+    },
+    "product_root_sha256": {
+      "$ref": "#/$defs/digest"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "partial"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "missing": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "complete"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "missing": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "sha256",
+        "producer"
+      ],
+      "properties": {
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "producer": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "product_id",
+        "product_type",
+        "entry_sha256",
+        "source_sha256",
+        "parents"
+      ],
+      "properties": {
+        "product_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "product_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entry_sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "source_sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "parents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ref"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "absent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "product_id",
+        "status",
+        "reason"
+      ],
+      "properties": {
+        "product_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "const": "AUSENTE \u2014 no inventar"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,691 @@
+{
+  "unit": "L9_ACCEPT_REVIEW_IDENTITY_B31",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- bash -c 'cd components/video-rea && exec env PYTHONPATH=.:../vision-engine:../wender-agent python3 -B tests/test_l9_contracts.py -v'",
+  "files": [
+    "components/video-rea/contracts/loop9/verify.py",
+    "components/video-rea/tests/test_l9_contracts.py",
+    "components/video-rea/contracts/loop9/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "status": "PASS",
+    "finding": "REVIEW_TO_FIX ACCEPTANCE_REVIEW_BINDING: the acceptance readback reopened review.json, proved its reference digest against the reopened bytes and validated it against the pinned schema, but never read two facts the review carries. A schema-valid review may name any 64-hex candidate and may reuse the author's id and family, so an acceptance whose review judged a different candidate, or whose reviewer was the author, still stood. The r2 blocking item INCOMPLETE_PARENT_RECEIPT is closed here and no verifier behaviour changes in this round.",
+    "scoped_unit_tests": "18 passed [MEASURED] on the written bytes with the tests_cmd in this receipt, inside the unit scope. The 17-test file at 976c804553 was green before the receipt was rewritten [MEASURED], systemd invocation 390e2eb358814e519de35f849343939d in run-r015e4e39a8744f509c0e8ddd31dd66c3.scope, 0.258 s; the eighteenth test is the receipt control added in this round.",
+    "ACCEPTANCE_REVIEW_BINDING": "PASS [MEASURED]. verify_record_binding now keeps every reopened parent and, for disposition=accepted, compares the reopened review.candidate_sha256 to the acceptance candidate_sha256 and passes that same reopened review through the existing verify_review_independence. Both checks read the parent rows already validated against their pinned schemas, so neither can be satisfied by a reference digest.",
+    "positive_matching_independent_review": "PASS [MEASURED]. The published scorecard, closure and review records reopen through acceptance.json with no refusal; the review names the accepted candidate and its author and reviewer differ in both id and family. Measured answer: `no refusal`.",
+    "reasons_are_distinct": "PASS [MEASURED]. A review moved only on candidate refuses `acceptance_review_candidate: fixture`; a review moved only on reviewer identity refuses `reviewer_not_independent: fixture`. Each control asserts the whole ContractError text, then requires the sibling reason to fail as an assertion, so one code cannot stand in for the other.",
+    "mutated_reviews_stay_schema_valid": "PASS [MEASURED]. Both mutated review records validate against the pinned loop9_review.schema.json and keep their schema_sha256 and contract_manifest_sha256, so neither refusal can come from the schema, a digest or a pin. The refreshed acceptance records validate too, and their review.sha256 equals the digest of the mutated bytes, so the reference binding is satisfied before the review binding is asked.",
+    "gate_reads_disposition": "PASS [MEASURED]. The same foreign-candidate bytes pass when the acceptance is refused, failed, blocked or incomplete, so the binding is scoped to the standing disposition and does not refuse readback of a record that does not stand.",
+    "restore_genuine_bytes": "PASS [MEASURED]. The control stages all four reopened files in a disposable directory, mutates the staged review on disk, requires the refusal, writes the genuine acceptance and review bytes back, re-reads all four files and requires acceptance again. The published companions directory is then re-read from disk and accepted once more. The receipt control repeats that shape: a staged copy of this file carrying the previous round's pointer is re-read and refused, and writing the genuine bytes back returns the same call to a pass.",
+    "prior_controls": "PASS [MEASURED]. The parent controls carried forward in this suite are green: acceptance_evidence_binding for a missing, altered or substituted parent reference; acceptance_evidence_schema for an identifier-only parent and for an absent or substituted registry schema; acceptance_parent_binding for foreign well-formed pins; acceptance_refusal naming per parent; parent_refusal_names_the_mutated_parent; coverage_denominator at case, total and acceptance level; record_schema_binding; status_request_binding on status.json and the stdout alias; reopen_occurrences ledger pin, order, duplicate, presentation index and source clock; verify_observation_links coverage, run binding, clock and legacy PTS; verify_capture_bindings mask set and scope; LIVE_EXECUTION_PARKED for live mode, live origin, promotion true and missing mode.",
+    "verifier_delta": "contracts/loop9/verify.py sha256 6fd641aa7a37e02a92333408550a8ba21f2489cec8aebd834e148ef930eea90d, byte-identical to 976c804553 [MEASURED]. It is the 16-line addition over 50b8b7db4b3996dde89a5b7866543ba9464793d8620581c2021f1814acc80cca that this unit's predecessor accepted: the _verify_accepted_review helper, the parents map that keeps each already-validated parent row, and the accepted-disposition call made once all three parents are reopened. This round adds no verifier line.",
+    "no_schema_or_pin_change": "PASS [MEASURED]. contracts/PINS.json sha256 669125919ed4e5205e89429644405d53c8bb1eaed235def4db8e1bf5e1b4b247 and contracts/loop9/PINS.json sha256 6707421641f0a2d8b727a3027ba4a00037bb8a33b73fc863415036d68c271602 are byte-identical to 4bf17933a2 and no *.schema.json byte changed, so no index rebuild is due from this unit. verify.py is not itself pinned.",
+    "route_freshness": "ROUTE_OK from python3 route/route_query.py check after the edits [MEASURED]. The separate contributor catalogue check python3 tools/router_index.py --check also passes on its own terms with METAVIEWER_ROUTER_COVERAGE 100% 3896 files [MEASURED].",
+    "effective_caps": "memory.high=6442450944, memory.max=8589934592, memory.swap.max=0 bytes [MEASURED] inside the unit scope for this round's runs.",
+    "prior_receipt_completeness": "PASS [MEASURED]. prior_receipt is the complete object from 4bf17933a2:components/video-rea/contracts/loop9/UNIT_RESULT.json: 35268 bytes, SHA-256 d68992d57e08de5d060d39d87700b96c0602ff54bcc6f02c08e5d850562c45c9, carrying all 15 parent oracles, the 9-row mutation matrix, the 3 baseline controls, the 6 notes, the 2 files, the 5 pins and the parent's own chain down to L9_CONTRACTS_B30 with its 29-row matrix. Those are exactly the sections the previous round left out. The parent file is two-space indented UTF-8 JSON with one trailing newline, the rule this receipt is written under, so re-serializing the embedded object reproduces the parent's bytes: the embedded object equals the parsed source instead of describing it. prior_receipt_binding carries that source commit, digest and byte count, and the new test re-serializes the embedded object and requires the same digest and length, so dropping an oracle, a matrix row, a baseline control or the nested chain fails it."
+  },
+  "negatives": {
+    "mutation_matrix": [
+      {
+        "control": "review_candidate/accepted",
+        "expected": "reject (acceptance_review_candidate: fixture) although the review is schema-valid and its refreshed reference digest matches",
+        "observed": "acceptance_review_candidate: fixture [MEASURED]"
+      },
+      {
+        "control": "reviewer_is_author/accepted",
+        "expected": "reject (reviewer_not_independent: fixture) although the review is schema-valid and its refreshed reference digest matches",
+        "observed": "reviewer_not_independent: fixture [MEASURED]"
+      },
+      {
+        "control": "review_candidate/accepted asserting the identity reason",
+        "expected": "the assertion fails, so the candidate refusal is not reported as the identity reason",
+        "observed": "AssertionError [MEASURED]"
+      },
+      {
+        "control": "reviewer_is_author/accepted asserting the candidate reason",
+        "expected": "the assertion fails, so the identity refusal is not reported as the candidate reason",
+        "observed": "AssertionError [MEASURED]"
+      },
+      {
+        "control": "review_candidate/restored from disk",
+        "expected": "the staged refusal is read from the reopened files, and writing the genuine acceptance and review bytes back returns the same call to a pass",
+        "observed": "acceptance_review_candidate: fixture, then no refusal [MEASURED]"
+      },
+      {
+        "control": "review_candidate/refused, failed, blocked, incomplete",
+        "expected": "no refusal, so the binding is scoped to a standing acceptance and does not over-refuse a readback",
+        "observed": "no refusal for all four [MEASURED]"
+      },
+      {
+        "control": "prior_receipt replaced by the previous round's pointer",
+        "expected": "reject (prior_receipt_members): the pointer carries the right unit and the right digest but none of the parent's oracles, matrix, baseline controls or chain",
+        "observed": "prior_receipt_members [MEASURED]"
+      },
+      {
+        "control": "prior_receipt with its nested chain dropped",
+        "expected": "reject (prior_receipt_members), because the parent's own history is part of the receipt",
+        "observed": "prior_receipt_members [MEASURED]"
+      },
+      {
+        "control": "prior_receipt_binding carrying a digest prefix",
+        "expected": "reject (prior_receipt_binding), so a twelve-character pointer cannot stand for the measured 32 KiB source",
+        "observed": "prior_receipt_binding [MEASURED]"
+      },
+      {
+        "control": "prior_receipt_binding absent",
+        "expected": "reject (prior_receipt_binding) rather than raise a missing-key error",
+        "observed": "prior_receipt_binding [MEASURED]"
+      },
+      {
+        "control": "parent oracles summarised to their status",
+        "expected": "reject (prior_receipt_section), because the members are right and the rows are gone",
+        "observed": "prior_receipt_section [MEASURED]"
+      },
+      {
+        "control": "parent mutation matrix dropped",
+        "expected": "reject (prior_receipt_section)",
+        "observed": "prior_receipt_section [MEASURED]"
+      },
+      {
+        "control": "parent baseline controls dropped",
+        "expected": "reject (prior_receipt_section)",
+        "observed": "prior_receipt_section [MEASURED]"
+      },
+      {
+        "control": "one parent oracle verdict altered with every member and row count intact",
+        "expected": "reject (prior_receipt_source), so the byte comparison carries content and not only shape",
+        "observed": "prior_receipt_source [MEASURED]"
+      },
+      {
+        "control": "staged receipt re-read from disk",
+        "expected": "the refusal is read from the reopened file, and writing the genuine receipt bytes back returns the same call to a pass",
+        "observed": "prior_receipt_members, then the complete parent object [MEASURED]"
+      }
+    ],
+    "baseline_controls": [
+      {
+        "baseline": "the pre-fix verifier at 50b8b7db4b3996dde89a5b7866543ba9464793d8620581c2021f1814acc80cca with the new test file",
+        "expected": "failure at the three refusal checks is the expected baseline: mutation='review_candidate', mutation='reviewer_is_author' and the staged restore. The genuine fixture is expected to pass with the parent verifier, so those three are what shows the new test detects the missing binding rather than a broken test.",
+        "observed": "3 failures, all inside test_accepted_review_binds_candidate_and_independence (mutation='review_candidate', mutation='reviewer_is_author', and the staged restore); every other subtest passes [CITED] from the previous round's record, systemd invocation f6866e472f8e4c1bb87f53848e6bf16a in run-r564919990fcf4ee0b0cc9d2aee2e9990.scope"
+      },
+      {
+        "baseline": "the edited verifier against the whole file, as reported before this round",
+        "expected": "17 tests pass with the accepted-review binding in place, so the verifier is the only behaviour this unit adds to the parent suite",
+        "observed": "17 passed [CITED] for the verifier at 6fd641aa, and 17 passed again on the untouched receipt at the start of this round [MEASURED], systemd invocation 390e2eb358814e519de35f849343939d in run-r015e4e39a8744f509c0e8ddd31dd66c3.scope"
+      },
+      {
+        "baseline": "the parent 16-test file against the pre-fix verifier",
+        "expected": "all sixteen stay green, so the new code is the only behaviour this unit adds",
+        "observed": "16 passed [CITED] in the previous round's invocation; the same sixteen parent tests are green inside this round's 18-test run [MEASURED]."
+      },
+      {
+        "baseline": "the new receipt control against the receipt at 976c804553",
+        "expected": "failure at the missing binding, because the previous round pointed at the parent by digest and commit instead of appending it",
+        "observed": "1 failure, prior_receipt_binding: not the measured parent receipt inside test_prior_receipt_is_the_complete_parent_record, with the other 17 tests green [MEASURED], systemd invocation fdafcaa1691b4e7599bc552e1aaa74e7 in run-r2a2ef3eee1c84d92b38c54cccf3a25fa.scope"
+      },
+      {
+        "baseline": "the same control against the rewritten receipt",
+        "expected": "18 pass, so the failure above is the receipt and not the test",
+        "observed": "18 passed [MEASURED] on the written bytes"
+      }
+    ],
+    "no_regression": "Every carried-forward control listed under oracles.prior_controls is green in the same 18-test run, and no test outside test_l9_contracts.py was edited [MEASURED].",
+    "carried_forward": "The live gate is untouched: a live mode, a live origin, promotion true or a missing mode still refuses LIVE_EXECUTION_PARKED, because every live admission gate named in the strategy row is AUSENTE. No live pass is claimed for any route."
+  },
+  "notes": [
+    "This unit closes ACCEPTANCE_REVIEW_BINDING and, in the r2 fix round, the receipt item INCOMPLETE_PARENT_RECEIPT. Nothing else in either review is claimed and no other behaviour changed.",
+    "Scope is offline and fixture-only. The live route still refuses with LIVE_EXECUTION_PARKED and every live gate named in the RF row remains AUSENTE; this unit implements no live path and claims none.",
+    "Release stays BLOCKED with released_sha256 null. Acceptance of the combined tested revision and the separate binding of the nested manifest digest are not established here, and no automation pushed anything.",
+    "Only contracts/loop9/verify.py, tests/test_l9_contracts.py and this receipt were written. No schema, no PINS.json byte and no file outside the two owned surfaces changed; the worktree carries no commit.",
+    "The parent unit L9_ACCEPT_PARENT_TYPES_B31 made the acceptance parent refusals name the mutated parent. This unit keeps that contract and adds the two facts a reference digest cannot carry: which candidate the review judged, and whether that reviewer is independent of the author.",
+    "Verification is code tests only. It distinguishes the fixture readback from live acceptance, which stays AUSENTE.",
+    "Disposable control copies and the scratch measurement harness were staged under /tmp outside the worktree and removed; the worktree carries the two edits and this receipt.",
+    "r2: prior_receipt is the complete parent object rather than a summary that named a commit. The whole of 4bf17933a2's receipt is preserved, so its oracles, mutation matrix, baseline controls, pins, notes and its own chain can be reopened from this file alone.",
+    "r2 nonblocking BASELINE_EXPECTATION_OVERSTATED is closed: the baseline rows now say that the three refusal checks are the expected failures and that the genuine fixture passes with the parent verifier, and the previously reported 17-pass result is preserved as [CITED] beside this round's measurements."
+  ],
+  "pins": {
+    "contracts/PINS.json": "669125919ed4e5205e89429644405d53c8bb1eaed235def4db8e1bf5e1b4b247",
+    "contracts/loop9/PINS.json": "6707421641f0a2d8b727a3027ba4a00037bb8a33b73fc863415036d68c271602",
+    "contracts/loop9/verify.py": "6fd641aa7a37e02a92333408550a8ba21f2489cec8aebd834e148ef930eea90d",
+    "tests/test_l9_contracts.py": "121605da020f0e82c1fde4dc07a76116db2aeaf5c5b5cc4c86a8929c7798f602",
+    "contracts/loop9/UNIT_RESULT.json@976c804553": "8df7d483442eb73d6108d95fa30b6f06b86fada3ed4bdba093a74e4dc13c9a8c",
+    "unchanged_since": "4bf17933a2"
+  },
+  "release": {
+    "state": "BLOCKED",
+    "released_sha256": null,
+    "reason": "The combined tested revision has no independent review acceptance of its own, and the nested manifest digest 6707421641f0a2d8b727a3027ba4a00037bb8a33b73fc863415036d68c271602 is not separately bound by a review receipt. This unit's own tests passing is not that acceptance."
+  },
+  "prior_receipt_binding": {
+    "source": "4bf17933a2:components/video-rea/contracts/loop9/UNIT_RESULT.json",
+    "sha256": "d68992d57e08de5d060d39d87700b96c0602ff54bcc6f02c08e5d850562c45c9",
+    "bytes": 35268,
+    "serialization": "json.dumps(indent=2, ensure_ascii=False) with one trailing newline, which is the rule the parent file itself follows, so re-serializing the embedded object reproduces the source bytes",
+    "basis": "[MEASURED] git show of the parent commit, sha256sum and wc -c of those raw bytes, and byte equality of the re-serialized embedded object against them.",
+    "complete": "All 8 parent members, 15 oracles, the 9-row mutation matrix, the 3 baseline controls, 6 notes, 5 pins and the nested L9_CONTRACTS_B30 chain with its 29-row matrix."
+  },
+  "prior_receipt": {
+    "unit": "L9_ACCEPT_PARENT_TYPES_B31",
+    "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- bash -c 'cd components/video-rea && exec env PYTHONPATH=.:../vision-engine:../wender-agent python3 -B tests/test_l9_contracts.py -v'",
+    "files": [
+      "components/video-rea/tests/test_l9_contracts.py",
+      "components/video-rea/contracts/loop9/UNIT_RESULT.json"
+    ],
+    "oracles": {
+      "status": "PASS",
+      "finding": "REVIEW_TO_FIX ACCEPTANCE_EVIDENCE_TYPES: the per-parent controls asserted only the refusal code and passed the refusal text as the assertion message, so a verifier that reported scorecard.json for every acceptance refusal still satisfied the closure.json and review.json cases.",
+      "scoped_unit_tests": "16 passed [MEASURED], systemd invocations 48aa15a3d3a44d638582f3d82af7273c (0.261 s) and 28a53272dc2e4df5b285ffe2551e1099 (0.281 s) over the same bytes, sha256 101e15b326d8d7bba4e74cf5b24f9527ae37fdf1755186c3ab092af2079dfdfb. The 15-test baseline at ca0ee5d13f passed before the edit [MEASURED], invocation 49b526a9ac6243848fba50d8eb58e49e.",
+      "scoped_legacy_contract_tests": "7 passed [MEASURED], systemd invocation 81dee3ffd0f140bdb031545c49299f66, via python3 -B -m unittest contracts.tests.test_contracts. That file has no __main__ block, so a direct script run executes nothing.",
+      "effective_caps": "memory.high=6442450944, memory.max=8589934592, memory.swap.max=0 bytes [MEASURED] inside the unit scope, invocation 58731dd7ed694771a2323aa362a5195e.",
+      "ACCEPTANCE_EVIDENCE_TYPES": "PASS. Every per-parent acceptance refusal is now asserted as the whole ContractError text `code: parent` through assert_refusal, so a refusal reported under another parent's name fails. The nine identifier-only and foreign-pin controls each name their own parent, and the three reference-digest refusals in the typed-evidence test name theirs.",
+      "parent_refusal_text": {
+        "scorecard.json+closure.json+review.json/reopened": "no refusal",
+        "scorecard.json/schema_identifier_only": "acceptance_evidence_schema: scorecard.json",
+        "closure.json/schema_identifier_only": "acceptance_evidence_schema: closure.json",
+        "review.json/schema_identifier_only": "acceptance_evidence_schema: review.json",
+        "scorecard.json/foreign_well_formed_contract_manifest_sha256": "acceptance_parent_binding: scorecard.json",
+        "closure.json/foreign_well_formed_contract_manifest_sha256": "acceptance_parent_binding: closure.json",
+        "review.json/foreign_well_formed_contract_manifest_sha256": "acceptance_parent_binding: review.json",
+        "scorecard.json/foreign_well_formed_schema_sha256": "acceptance_parent_binding: scorecard.json",
+        "closure.json/foreign_well_formed_schema_sha256": "acceptance_parent_binding: closure.json",
+        "review.json/foreign_well_formed_schema_sha256": "acceptance_parent_binding: review.json"
+      },
+      "refusal_naming_test": "PASS [MEASURED]. test_parent_refusal_names_the_mutated_parent re-runs the review.json identifier-only and both foreign-pin controls, requires `acceptance_evidence_schema: review.json` or `acceptance_parent_binding: review.json`, and then requires the same assertion to fail when a name-blind wrapper answers scorecard.json.",
+      "positive_three_parents": "PASS [MEASURED]. The complete three-parent fixture, published as its full scorecard, closure and review records with matching reference digests, reopens through verify_record_binding on acceptance.json with no refusal.",
+      "parent_schema_readback": "PASS [MEASURED]. Validation uses only schema documents whose canonical digest reproduces components/video-rea/contracts/loop9/PINS.json; a supplied document that does not reproduce the pin refuses before any parent is accepted.",
+      "parent_pin_binding": "PASS [MEASURED]. Each parent's schema_sha256 equals the pin for its own schema file and its contract_manifest_sha256 equals 6707421641f0a2d8b727a3027ba4a00037bb8a33b73fc863415036d68c271602.",
+      "preserved_checks": "The reference digest, artifact-role and alias binding, schema const and coverage-denominator checks are unchanged; their controls still refuse with acceptance_evidence_binding, record_schema_binding and coverage_denominator [MEASURED].",
+      "verifier_and_schemas_unchanged": "PASS [MEASURED]. contracts/loop9/verify.py sha256 50b8b7db4b3996dde89a5b7866543ba9464793d8620581c2021f1814acc80cca equals the ca0ee5d13f bytes; no schema and no PINS.json byte changed, so the fix is confined to the assertions.",
+      "pin_readback": "contracts/PINS.json sha256 669125919ed4e5205e89429644405d53c8bb1eaed235def4db8e1bf5e1b4b247 and contracts/loop9/PINS.json sha256 6707421641f0a2d8b727a3027ba4a00037bb8a33b73fc863415036d68c271602 reopen unchanged, so no index rebuild is due from this unit [MEASURED].",
+      "legacy_pts_and_run_bindings": "The prior OBSERVATION_RUN_BINDING, COVERAGE_DENOMINATOR and STATUS_REQUEST_BINDING controls remain green in the same suite [MEASURED]."
+    },
+    "negatives": {
+      "mutation_matrix": [
+        {
+          "control": "scorecard.json/schema_identifier_only",
+          "expected": "reject (acceptance_evidence_schema: scorecard.json) at that parent",
+          "observed": "acceptance_evidence_schema: scorecard.json [MEASURED]"
+        },
+        {
+          "control": "scorecard.json/foreign_well_formed_contract_manifest_sha256",
+          "expected": "reject (acceptance_parent_binding: scorecard.json) at that parent after the reference digest is refreshed",
+          "observed": "acceptance_parent_binding: scorecard.json [MEASURED]"
+        },
+        {
+          "control": "scorecard.json/foreign_well_formed_schema_sha256",
+          "expected": "reject (acceptance_parent_binding: scorecard.json) at that parent after the reference digest is refreshed",
+          "observed": "acceptance_parent_binding: scorecard.json [MEASURED]"
+        },
+        {
+          "control": "closure.json/schema_identifier_only",
+          "expected": "reject (acceptance_evidence_schema: closure.json) at that parent",
+          "observed": "acceptance_evidence_schema: closure.json [MEASURED]"
+        },
+        {
+          "control": "closure.json/foreign_well_formed_contract_manifest_sha256",
+          "expected": "reject (acceptance_parent_binding: closure.json) at that parent after the reference digest is refreshed",
+          "observed": "acceptance_parent_binding: closure.json [MEASURED]"
+        },
+        {
+          "control": "closure.json/foreign_well_formed_schema_sha256",
+          "expected": "reject (acceptance_parent_binding: closure.json) at that parent after the reference digest is refreshed",
+          "observed": "acceptance_parent_binding: closure.json [MEASURED]"
+        },
+        {
+          "control": "review.json/schema_identifier_only",
+          "expected": "reject (acceptance_evidence_schema: review.json) at that parent",
+          "observed": "acceptance_evidence_schema: review.json [MEASURED]"
+        },
+        {
+          "control": "review.json/foreign_well_formed_contract_manifest_sha256",
+          "expected": "reject (acceptance_parent_binding: review.json) at that parent after the reference digest is refreshed",
+          "observed": "acceptance_parent_binding: review.json [MEASURED]"
+        },
+        {
+          "control": "review.json/foreign_well_formed_schema_sha256",
+          "expected": "reject (acceptance_parent_binding: review.json) at that parent after the reference digest is refreshed",
+          "observed": "acceptance_parent_binding: review.json [MEASURED]"
+        }
+      ],
+      "baseline_controls": [
+        {
+          "baseline": "the ca0ee5d13f test file against a verifier that answers every acceptance refusal with scorecard.json",
+          "expected": "the pre-fix suite stays green, which is the reported defect",
+          "observed": "15 tests OK [MEASURED], invocation 3334e46647d64fcaa852e3b446799e60, 0.251 s on a disposable copy: the code-only assertions cannot see the misreported parent."
+        },
+        {
+          "baseline": "the fixed test file against the same misreporting verifier",
+          "expected": "the closure.json and review.json cases fail, plus the naming control at each of its three mutations",
+          "observed": "Ran 16 tests, FAILED (failures=7) [MEASURED], invocation 63cb00c3643541c881906012636d9dc6, 0.250 s: the parents and typed-evidence closure and review cases, plus the naming control at schema_identifier_only, foreign_contract_manifest_sha256 and foreign_schema_sha256, each reading `scorecard.json` where its own parent was required."
+        },
+        {
+          "baseline": "the naming control with the honest parent name substituted for the misreport",
+          "expected": "the control passes, so it fails only for a wrong name",
+          "observed": "misnamed('review.json') passes and misnamed('scorecard.json') fails [MEASURED], systemd invocation 8bf34bf011c6442d8f05c282090fe826"
+        }
+      ],
+      "no_regression": "The 15 prior unit tests still pass, so no earlier control was weakened to obtain the new pass [MEASURED].",
+      "carried_forward": "The prior mutation matrix under prior_receipt.mutation_matrix is unchanged and still green in the same suite."
+    },
+    "notes": [
+      "This unit closes only ACCEPTANCE_EVIDENCE_TYPES, the single blocking item of the round. Nothing else in the review is claimed and no other behaviour changed.",
+      "No schema bytes changed. Only components/video-rea/tests/test_l9_contracts.py and this receipt were written; contracts/loop9/verify.py is byte-identical to ca0ee5d13f because the defect was in the assertions, not in the verifier.",
+      "Scope is offline and fixture-only. The live route still refuses with LIVE_EXECUTION_PARKED and the live admission gates remain AUSENTE — no live pass is claimed.",
+      "The complete prior receipt of L9_ACCEPT_PARENT_TYPES_B31 at ca0ee5d13f is preserved verbatim under prior_receipt, including its mutation matrix, pins, oracles, negatives and notes.",
+      "The round's review recorded that the previous receipt claimed a refusal at each parent while the controls compared only the code; the two are not the same. This receipt supersedes those rows with the measured refusal text and keeps the recorded result of every control.",
+      "Control copies of components/video-rea were staged in a disposable directory outside the worktree and removed; the worktree carries the test file and this receipt only."
+    ],
+    "pins": {
+      "components/video-rea/contracts/PINS.json": {
+        "sha256": "669125919ed4e5205e89429644405d53c8bb1eaed235def4db8e1bf5e1b4b247",
+        "basis": "[MEASURED] Raw-byte readback against ROOT_PIN."
+      },
+      "components/video-rea/contracts/loop9/PINS.json": {
+        "candidate_sha256": "6707421641f0a2d8b727a3027ba4a00037bb8a33b73fc863415036d68c271602",
+        "candidate_pin_file": "components/video-rea/tests/test_l9_contracts.py",
+        "candidate_pin_field": "NESTED_CANDIDATE_PIN",
+        "external_pin_readback": "PASS",
+        "basis": "[MEASURED] Raw-byte readback against the separately stored candidate pin.",
+        "independent_candidate_review": "AUSENTE — no inventar",
+        "release": "BLOCKED",
+        "released_sha256": null
+      },
+      "components/video-rea/contracts/loop9/verify.py": {
+        "sha256": "50b8b7db4b3996dde89a5b7866543ba9464793d8620581c2021f1814acc80cca",
+        "unchanged_from": "ca0ee5d13f",
+        "basis": "[MEASURED] Byte equality with the base commit blob."
+      },
+      "components/video-rea/tests/test_l9_contracts.py": {
+        "previous_sha256": "20748153d3d2617e66c5118f19a828d7911152a85625e96f40eff8a60e396692",
+        "sha256": "101e15b326d8d7bba4e74cf5b24f9527ae37fdf1755186c3ab092af2079dfdfb",
+        "basis": "[MEASURED] Raw-byte readback of the written file."
+      },
+      "components/video-rea/contracts/loop9/UNIT_RESULT.json@ca0ee5d13f": {
+        "sha256": "5cb830d607230f1b866972d96e31aab7910ca9651ab9b782258a1c2dd01a4f7a",
+        "basis": "[MEASURED] Preserved verbatim under prior_receipt."
+      }
+    },
+    "prior_receipt": {
+      "unit": "L9_ACCEPT_PARENT_TYPES_B31",
+      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- bash -c 'cd components/video-rea && exec env PYTHONPATH=.:../vision-engine:../wender-agent python3 -B tests/test_l9_contracts.py -v'",
+      "files": [
+        "components/video-rea/contracts/loop9/verify.py",
+        "components/video-rea/tests/test_l9_contracts.py",
+        "components/video-rea/contracts/loop9/UNIT_RESULT.json"
+      ],
+      "oracles": {
+        "status": "PASS",
+        "finding": "REVIEW_B30-fix ACCEPTANCE_EVIDENCE_TYPES: acceptance evidence was checked by reference digest and schema const only, so a parent replaced by its schema identifier alone was accepted.",
+        "scoped_unit_tests": "15 passed [MEASURED], systemd invocation 6a418334dcd74ccdbf0df229666d207c. The accepted 14-test baseline passed before the edit [MEASURED].",
+        "scoped_legacy_contract_tests": "7 passed [MEASURED], systemd invocation a0979307fcd04aeb8353eee00d4a28ff, via python3 -B -m unittest contracts.tests.test_contracts. That file has no __main__ block, so a direct script run executes nothing.",
+        "effective_caps": "memory.high=6442450944, memory.max=8589934592, memory.swap.max=0 bytes [MEASURED] inside the unit scope.",
+        "ACCEPTANCE_EVIDENCE_TYPES": "PASS. verify_record_binding on acceptance.json now decodes the actual reopened bytes of scorecard.json, closure.json and review.json, validates each against its own schema from the pinned offline registry, and requires the parent schema_sha256 to equal the nested manifest pin and the parent contract_manifest_sha256 to equal the supplied manifest digest.",
+        "positive_three_parents": "PASS [MEASURED]. The complete three-parent fixture, published as its full scorecard, closure and review records with matching reference digests, reopens with no refusal.",
+        "parent_schema_readback": "PASS [MEASURED]. Validation uses only schema documents whose canonical digest reproduces components/video-rea/contracts/loop9/PINS.json; a supplied document that does not reproduce the pin refuses before any parent is accepted.",
+        "parent_pin_binding": "PASS [MEASURED]. Each parent's schema_sha256 equals the pin for its own schema file and its contract_manifest_sha256 equals 6707421641f0a2d8b727a3027ba4a00037bb8a33b73fc863415036d68c271602.",
+        "preserved_checks": "The reference digest, artifact-role and alias binding, schema const and coverage-denominator checks are unchanged; their controls still refuse with acceptance_evidence_binding and coverage_denominator [MEASURED].",
+        "pin_readback": "contracts/PINS.json and contracts/loop9/PINS.json, the 20 nested schemas and both frozen examples are byte-unchanged, so no index rebuild is due from this unit [MEASURED].",
+        "legacy_pts_and_run_bindings": "The prior OBSERVATION_RUN_BINDING, COVERAGE_DENOMINATOR and STATUS_REQUEST_BINDING controls remain green in the same suite [MEASURED]."
+      },
+      "negatives": {
+        "mutation_matrix": [
+          {
+            "control": "scorecard.json/schema_identifier_only",
+            "expected": "reject (acceptance_evidence_schema) at that parent",
+            "observed": "reject (acceptance_evidence_schema: scorecard.json) [MEASURED]"
+          },
+          {
+            "control": "closure.json/schema_identifier_only",
+            "expected": "reject (acceptance_evidence_schema) at that parent",
+            "observed": "reject (acceptance_evidence_schema: closure.json) [MEASURED]"
+          },
+          {
+            "control": "review.json/schema_identifier_only",
+            "expected": "reject (acceptance_evidence_schema) at that parent",
+            "observed": "reject (acceptance_evidence_schema: review.json) [MEASURED]"
+          },
+          {
+            "control": "scorecard.json/foreign_well_formed_contract_manifest_sha256",
+            "expected": "reject (acceptance_parent_binding) at that parent after the reference digest is refreshed",
+            "observed": "reject (acceptance_parent_binding: scorecard.json) [MEASURED]"
+          },
+          {
+            "control": "closure.json/foreign_well_formed_contract_manifest_sha256",
+            "expected": "reject (acceptance_parent_binding) at that parent after the reference digest is refreshed",
+            "observed": "reject (acceptance_parent_binding: closure.json) [MEASURED]"
+          },
+          {
+            "control": "review.json/foreign_well_formed_contract_manifest_sha256",
+            "expected": "reject (acceptance_parent_binding) at that parent after the reference digest is refreshed",
+            "observed": "reject (acceptance_parent_binding: review.json) [MEASURED]"
+          },
+          {
+            "control": "scorecard.json/foreign_well_formed_schema_sha256",
+            "expected": "reject (acceptance_parent_binding) at that parent after the reference digest is refreshed",
+            "observed": "reject (acceptance_parent_binding: scorecard.json) [MEASURED]"
+          },
+          {
+            "control": "closure.json/foreign_well_formed_schema_sha256",
+            "expected": "reject (acceptance_parent_binding) at that parent after the reference digest is refreshed",
+            "observed": "reject (acceptance_parent_binding: closure.json) [MEASURED]"
+          },
+          {
+            "control": "review.json/foreign_well_formed_schema_sha256",
+            "expected": "reject (acceptance_parent_binding) at that parent after the reference digest is refreshed",
+            "observed": "reject (acceptance_parent_binding: review.json) [MEASURED]"
+          },
+          {
+            "control": "registry_substituted_loop9_scorecard.schema.json",
+            "expected": "reject (acceptance_evidence_schema) before any parent is accepted",
+            "observed": "reject (acceptance_evidence_schema: loop9_scorecard.schema.json) [MEASURED]"
+          },
+          {
+            "control": "registry_substituted_loop9_closure.schema.json",
+            "expected": "reject (acceptance_evidence_schema) before any parent is accepted",
+            "observed": "reject (acceptance_evidence_schema: loop9_closure.schema.json) [MEASURED]"
+          },
+          {
+            "control": "registry_substituted_loop9_review.schema.json",
+            "expected": "reject (acceptance_evidence_schema) before any parent is accepted",
+            "observed": "reject (acceptance_evidence_schema: loop9_review.schema.json) [MEASURED]"
+          },
+          {
+            "control": "registry_absent",
+            "expected": "reject (acceptance_evidence_schema)",
+            "observed": "reject (acceptance_evidence_schema: offline registry AUSENTE — no inventar) [MEASURED]"
+          },
+          {
+            "control": "positive_complete_three_parent_fixture",
+            "expected": "accept",
+            "observed": "accept, no refusal [MEASURED]"
+          }
+        ],
+        "baseline_controls": [
+          {
+            "baseline": "verify.py exactly at 534830f738",
+            "expected": "the new test fails",
+            "observed": "1 error: TypeError, verify_record_binding has no pinned_schemas argument; the accepted verifier never reopened a parent against its schema [MEASURED]"
+          },
+          {
+            "baseline": "candidate with the pinned-schema validation removed",
+            "expected": "the new test fails at each parent",
+            "observed": "3 failures, one per parent identifier-only control [MEASURED]"
+          },
+          {
+            "baseline": "candidate with the parent pin checks removed",
+            "expected": "the new test fails for each parent pin",
+            "observed": "6 failures, one per parent and foreign pin [MEASURED]"
+          }
+        ],
+        "no_regression": "The 14 prior unit tests still pass, so no earlier control was weakened to obtain the new pass [MEASURED].",
+        "carried_forward": "The prior mutation matrix under prior_receipt.mutation_matrix is unchanged and still green in the same suite."
+      },
+      "notes": [
+        "This unit closes only ACCEPTANCE_EVIDENCE_TYPES. The other REVIEW_B30-fix blocking finding, ACCEPTANCE_REVIEW_BINDING, needs an accepted-disposition comparison of the reopened review candidate_sha256 with acceptance candidate_sha256 plus verify_review_independence; it remains AUSENTE here and is not claimed.",
+        "No schema bytes changed. Only verify.py, tests/test_l9_contracts.py and this receipt were written, all inside components/video-rea/contracts/loop9 and components/video-rea/tests.",
+        "Scope is offline and fixture-only. The live route still refuses with LIVE_EXECUTION_PARKED and the live admission gates remain AUSENTE — no live pass is claimed.",
+        "The complete prior receipt of L9_CONTRACTS_B30 at 534830f738 is preserved verbatim under prior_receipt, including its mutation matrix, pins, oracles, negatives and notes.",
+        "REVIEW_B30-fix recorded the accepted run's prior claim that acceptance evidence types passed; that claim rested on the reference digest and the schema const, which the identifier-only control defeats. This receipt supersedes it with the pinned-schema readback recorded above.",
+        "Probe directories used for the baseline controls were created under components/video-rea/tests and removed; the worktree carries only the three files listed."
+      ],
+      "pins": {
+        "components/video-rea/contracts/PINS.json": {
+          "sha256": "669125919ed4e5205e89429644405d53c8bb1eaed235def4db8e1bf5e1b4b247",
+          "basis": "[MEASURED] Raw-byte readback against ROOT_PIN."
+        },
+        "components/video-rea/contracts/loop9/PINS.json": {
+          "previous_candidate_sha256": "4f398bcbcff9cf8c7c630e23ebb01e2ce3dc694d8853be93e0eddf94eb3bd739",
+          "candidate_sha256": "6707421641f0a2d8b727a3027ba4a00037bb8a33b73fc863415036d68c271602",
+          "candidate_pin_file": "components/video-rea/tests/test_l9_contracts.py",
+          "candidate_pin_field": "NESTED_CANDIDATE_PIN",
+          "external_pin_readback": "PASS",
+          "basis": "[MEASURED] Raw-byte readback against the separately stored candidate pin.",
+          "independent_candidate_review": "AUSENTE — no inventar",
+          "release": "BLOCKED",
+          "released_sha256": null
+        },
+        "components/video-rea/contracts/loop9/loop9_acceptance.schema.json": {
+          "canonical_sha256": "566cef0fb67d884e6ffac61a56354b2d10770d4c845d62a3da7dfbe590a52a18",
+          "basis": "[MEASURED] Canonical contract digest."
+        },
+        "components/video-rea/contracts/tests/examples/rea.ui_element.json": {
+          "sha256": "9476aa2e11d68886c886bed350eaffa05c6e26dfae97e920123876e8d8427d2f",
+          "basis": "[MEASURED] Frozen example bytes reopened."
+        },
+        "components/video-rea/contracts/tests/examples/rea.screen.json": {
+          "sha256": "59697163a80e31b1abf88e25d89c6b0aae3d6596dbdfe3c567602b41e60501bb",
+          "basis": "[MEASURED] Frozen example bytes reopened."
+        }
+      },
+      "prior_receipt": {
+        "mutation_matrix": [
+          {
+            "control": "extra_root_schema",
+            "expected": "reject (root_inventory)",
+            "observed": "reject (root_inventory)"
+          },
+          {
+            "control": "missing_nested_schema",
+            "expected": "reject (nested_inventory)",
+            "observed": "reject (nested_inventory)"
+          },
+          {
+            "control": "substituted_nested_schema",
+            "expected": "reject (nested_schema_sha256)",
+            "observed": "reject (nested_schema_sha256)"
+          },
+          {
+            "control": "equal_pixels_wrong_decode_ordinal",
+            "expected": "reject (observation_occurrence)",
+            "observed": "reject (observation_occurrence)"
+          },
+          {
+            "control": "extra_field_in_rea.ui_element",
+            "expected": "reject (additionalProperties)",
+            "observed": "reject (additionalProperties)"
+          },
+          {
+            "control": "extra_field_in_rea.screen",
+            "expected": "reject (additionalProperties)",
+            "observed": "reject (additionalProperties)"
+          },
+          {
+            "control": "wrong_run_id",
+            "expected": "reject (observation_run_binding)",
+            "observed": "reject (observation_run_binding)"
+          },
+          {
+            "control": "wrong_top_level_generation",
+            "expected": "reject (observation_run_binding)",
+            "observed": "reject (observation_run_binding)"
+          },
+          {
+            "control": "policy_as_scorecard",
+            "expected": "reject (scorecard.schema const)",
+            "observed": "reject (scorecard.schema const)"
+          },
+          {
+            "control": "policy_as_closure",
+            "expected": "reject (closure.schema const)",
+            "observed": "reject (closure.schema const)"
+          },
+          {
+            "control": "policy_as_review",
+            "expected": "reject (review.schema const)",
+            "observed": "reject (review.schema const)"
+          },
+          {
+            "control": "case_coverage_above_denominator",
+            "expected": "reject (coverage_denominator)",
+            "observed": "reject (coverage_denominator)"
+          },
+          {
+            "control": "scorecard_total_above_denominator",
+            "expected": "reject (coverage_denominator)",
+            "observed": "reject (coverage_denominator)"
+          },
+          {
+            "control": "acceptance_coverage_above_denominator",
+            "expected": "reject (coverage_denominator)",
+            "observed": "reject (coverage_denominator)"
+          },
+          {
+            "control": "other_request_digest_in_status.json",
+            "expected": "reject (status_request_binding)",
+            "observed": "reject (status_request_binding)"
+          },
+          {
+            "control": "other_request_digest_in_stdout",
+            "expected": "reject (status_request_binding)",
+            "observed": "reject (status_request_binding)"
+          },
+          {
+            "control": "missing_reopened_request",
+            "expected": "reject (status_request_binding) for status.json and stdout",
+            "observed": "reject (status_request_binding) for status.json and stdout"
+          },
+          {
+            "control": "missing_acceptance_evidence",
+            "expected": "reject (acceptance_evidence_binding) for each parent",
+            "observed": "reject (acceptance_evidence_binding) for each parent"
+          },
+          {
+            "control": "changed_acceptance_evidence_bytes",
+            "expected": "reject (acceptance_evidence_binding) for each parent",
+            "observed": "reject (acceptance_evidence_binding) for each parent"
+          },
+          {
+            "control": "policy_bytes_with_typed_reference_and_matching_digest",
+            "expected": "reject (acceptance_evidence_binding) for each parent",
+            "observed": "reject (acceptance_evidence_binding) for each parent"
+          },
+          {
+            "control": "rewritten_root_manifest",
+            "expected": "reject (root_manifest_sha256)",
+            "observed": "reject (root_manifest_sha256)"
+          },
+          {
+            "control": "rewritten_nested_manifest",
+            "expected": "reject (nested_manifest_sha256)",
+            "observed": "reject (nested_manifest_sha256)"
+          },
+          {
+            "control": "modified_frozen_rea.ui_element_example",
+            "expected": "reject (legacy_example_sha256)",
+            "observed": "reject (legacy_example_sha256)"
+          },
+          {
+            "control": "modified_frozen_rea.screen_example",
+            "expected": "reject (legacy_example_sha256)",
+            "observed": "reject (legacy_example_sha256)"
+          },
+          {
+            "control": "wrong_stream",
+            "expected": "reject (observation_link_coverage)",
+            "observed": "reject (observation_link_coverage)"
+          },
+          {
+            "control": "wrong_ingest_generation",
+            "expected": "reject (observation_link_coverage)",
+            "observed": "reject (observation_link_coverage)"
+          },
+          {
+            "control": "changed_original_pts",
+            "expected": "reject (observation_clock)",
+            "observed": "reject (observation_clock)"
+          },
+          {
+            "control": "changed_rational_time_base",
+            "expected": "reject (observation_clock)",
+            "observed": "reject (observation_clock)"
+          },
+          {
+            "control": "live_request",
+            "expected": "reject (LIVE_EXECUTION_PARKED)",
+            "observed": "reject (LIVE_EXECUTION_PARKED)"
+          }
+        ],
+        "pins": {
+          "components/video-rea/contracts/PINS.json": {
+            "sha256": "669125919ed4e5205e89429644405d53c8bb1eaed235def4db8e1bf5e1b4b247",
+            "basis": "[MEASURED] Raw-byte readback against ROOT_PIN."
+          },
+          "components/video-rea/contracts/loop9/PINS.json": {
+            "previous_candidate_sha256": "4f398bcbcff9cf8c7c630e23ebb01e2ce3dc694d8853be93e0eddf94eb3bd739",
+            "candidate_sha256": "6707421641f0a2d8b727a3027ba4a00037bb8a33b73fc863415036d68c271602",
+            "candidate_pin_file": "components/video-rea/tests/test_l9_contracts.py",
+            "candidate_pin_field": "NESTED_CANDIDATE_PIN",
+            "external_pin_readback": "PASS",
+            "basis": "[MEASURED] Raw-byte readback against the separately stored candidate pin.",
+            "independent_candidate_review": "AUSENTE — no inventar",
+            "release": "BLOCKED",
+            "released_sha256": null
+          },
+          "components/video-rea/contracts/loop9/loop9_acceptance.schema.json": {
+            "canonical_sha256": "566cef0fb67d884e6ffac61a56354b2d10770d4c845d62a3da7dfbe590a52a18",
+            "basis": "[MEASURED] Canonical contract digest."
+          },
+          "components/video-rea/contracts/tests/examples/rea.ui_element.json": {
+            "sha256": "9476aa2e11d68886c886bed350eaffa05c6e26dfae97e920123876e8d8427d2f",
+            "basis": "[MEASURED] Frozen example bytes reopened."
+          },
+          "components/video-rea/contracts/tests/examples/rea.screen.json": {
+            "sha256": "59697163a80e31b1abf88e25d89c6b0aae3d6596dbdfe3c567602b41e60501bb",
+            "basis": "[MEASURED] Frozen example bytes reopened."
+          }
+        },
+        "unit": "L9_CONTRACTS_B30",
+        "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- bash -c 'cd components/video-rea && exec env PYTHONPATH=.:../vision-engine:../wender-agent python3 -B tests/test_l9_contracts.py -v'",
+        "files": [
+          "components/video-rea/contracts/loop9/PINS.json",
+          "components/video-rea/contracts/loop9/loop9_acceptance.schema.json",
+          "components/video-rea/contracts/loop9/loop9_closure.schema.json",
+          "components/video-rea/contracts/loop9/loop9_derivations.schema.json",
+          "components/video-rea/contracts/loop9/loop9_facts.schema.json",
+          "components/video-rea/contracts/loop9/loop9_geometry.schema.json",
+          "components/video-rea/contracts/loop9/loop9_hypotheses.schema.json",
+          "components/video-rea/contracts/loop9/loop9_intervals.schema.json",
+          "components/video-rea/contracts/loop9/loop9_inventory.schema.json",
+          "components/video-rea/contracts/loop9/loop9_lessons.schema.json",
+          "components/video-rea/contracts/loop9/loop9_masks.schema.json",
+          "components/video-rea/contracts/loop9/loop9_observation_links.schema.json",
+          "components/video-rea/contracts/loop9/loop9_occurrences.schema.json",
+          "components/video-rea/contracts/loop9/loop9_refusal.schema.json",
+          "components/video-rea/contracts/loop9/loop9_render_map.schema.json",
+          "components/video-rea/contracts/loop9/loop9_request.schema.json",
+          "components/video-rea/contracts/loop9/loop9_review.schema.json",
+          "components/video-rea/contracts/loop9/loop9_scope.schema.json",
+          "components/video-rea/contracts/loop9/loop9_scorecard.schema.json",
+          "components/video-rea/contracts/loop9/loop9_status.schema.json",
+          "components/video-rea/contracts/loop9/loop9_step.schema.json",
+          "components/video-rea/contracts/loop9/verify.py",
+          "components/video-rea/tests/test_l9_contracts.py",
+          "components/video-rea/contracts/loop9/UNIT_RESULT.json"
+        ],
+        "oracles": {
+          "status": "PASS",
+          "scoped_unit_tests": "14 passed [MEASURED], systemd invocation de163d7be7924dc68810cd39b4fe8e62.",
+          "scoped_legacy_contract_tests": "7 passed [MEASURED] in components/video-rea/contracts/tests/test_contracts.py, systemd invocation 896551752e5147bc85913ef0abcf02ab.",
+          "effective_caps": "memory.high=6442450944, memory.max=8589934592, memory.swap.max=0 bytes [MEASURED] from the legacy test scope.",
+          "pin_readback": "23 frozen root entries and 20 nested schemas reopened against separate manifest pins [MEASURED].",
+          "companion_examples": "20 validated [MEASURED], including the review, scorecard and acceptance.",
+          "OBSERVATION_RUN_BINDING": "PASS for repeated pixels and PTS, reordered presentation, a Drop and exact observation coverage including a degraded row with a null element ID. The run generation differs from ingest_generation in the passing fixture.",
+          "ACCEPTANCE_EVIDENCE_TYPES": "PASS for rea.loop9.scorecard/v1, rea.loop9.closure/v1 and rea.loop9.review/v1 with SHA-256 verified against each reopened artifact.",
+          "COVERAGE_DENOMINATOR": "PASS at witnessed = eligible for case coverage, scorecard totals and acceptance coverage.",
+          "STATUS_REQUEST_BINDING": "PASS for status.json and stdout with the SHA-256 of the independently reopened request.json.",
+          "frozen_examples": "rea.ui_element.json and rea.screen.json passed components/video-rea/contracts/rea.ui_element_v1.schema.json and components/video-rea/contracts/rea.screen_v1.schema.json respectively."
+        },
+        "negatives": {
+          "mutation_matrix": "PASS [MEASURED]",
+          "baseline_regression": "The original verifier and acceptance schema at 9f114a36b3 accepted all 10 Carbon mutations [MEASURED]. The fixed candidate rejected each at its named gate. Baseline comparison systemd invocation aebd9f45c66f42319a71e17a57f22a1a.",
+          "additional_controls": "PASS for row and artifact digest drift, omitted and duplicate links, ledger digest drift, missing Drop, duplicate occurrences and presentation indexes, stale masks and schema binding, malformed JSON and JSONL, self-review, open blockers and vacuous scorecards."
+        },
+        "notes": [
+          "REVIEW_TO_FIX.json returned revise for the previous candidate. All its blocking findings have passing fixture controls. The revised candidate requires a fresh independent review before release.",
+          "OVERNIGHT_STRATEGY_REA.md has no L9_CONTRACTS_B30 row. Scope followed the matching row in /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/factory1128/batchL30/PLAN2.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/arch-analysis-1130/ARCHITECTURE.md with UNITS_LOOP9.md in the same directory.",
+          "Architecture references are /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and the controlling /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+          "Status and acceptance evidence references are verified against the exact artifact bytes. Fixture-only admission remains gated by LIVE_EXECUTION_PARKED."
+        ]
+      }
+    }
+  }
+}

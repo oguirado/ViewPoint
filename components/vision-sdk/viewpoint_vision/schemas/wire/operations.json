@@ -1,0 +1,198 @@
+{
+  "schema": "vp.vision.operations/v1",
+  "description": "Product table of the eight wire verbs: each op binds one body record and one independent success-data record. The outcome table is the single authority for code/status/rc pairing.",
+  "wire": {
+    "schema_id": "urn:vp.vision.wire:v1",
+    "major": 1,
+    "request": "vp.vision.request/v1",
+    "reply": "vp.vision.reply/v1",
+    "refusal": "vp.vision.refusal/v1",
+    "pending": "vp.vision.queued/v1",
+    "extensions": "vp.vision.extensions/v1"
+  },
+  "verbs": [
+    {
+      "op": "capabilities",
+      "body": "capabilities_query",
+      "body_schema_id": "vp.vision.capabilities_query/v1",
+      "data": "capabilities",
+      "data_schema_id": "vp.vision.capabilities/v1",
+      "replay_of": null
+    },
+    {
+      "op": "open",
+      "body": "session_open",
+      "body_schema_id": "vp.vision.session_open/v1",
+      "data": "session",
+      "data_schema_id": "vp.vision.session/v1",
+      "replay_of": null
+    },
+    {
+      "op": "observe",
+      "body": "observe",
+      "body_schema_id": "vp.vision.observe/v1",
+      "data": "observation",
+      "data_schema_id": "vp.vision.observation/v1",
+      "replay_of": null
+    },
+    {
+      "op": "act",
+      "body": "act",
+      "body_schema_id": "vp.vision.act/v1",
+      "data": "action_result",
+      "data_schema_id": "vp.vision.action_result/v1",
+      "replay_of": null
+    },
+    {
+      "op": "verify",
+      "body": "verify",
+      "body_schema_id": "vp.vision.verify/v1",
+      "data": "result",
+      "data_schema_id": "vp.vision.result/v1",
+      "replay_of": null
+    },
+    {
+      "op": "reopen",
+      "body": "reopen",
+      "body_schema_id": "vp.vision.reopen/v1",
+      "data": "reopened",
+      "data_schema_id": "vp.vision.reopened/v1",
+      "replay_of": null
+    },
+    {
+      "op": "status",
+      "body": "status",
+      "body_schema_id": "vp.vision.status/v1",
+      "data": "status_replay",
+      "data_schema_id": "vp.vision.status_replay/v1",
+      "replay_of": "terminal_reply"
+    },
+    {
+      "op": "close",
+      "body": "session_close",
+      "body_schema_id": "vp.vision.session_close/v1",
+      "data": "closed",
+      "data_schema_id": "vp.vision.closed/v1",
+      "replay_of": null
+    }
+  ],
+  "status_rc": {
+    "ok": 0,
+    "fail": 1,
+    "pending": 75,
+    "usage": 2,
+    "invalid": 3,
+    "refused": 5,
+    "incomplete": 3,
+    "error": 3
+  },
+  "outcomes": [
+    {
+      "code": "REQUEST_INVALID",
+      "status": "usage",
+      "rc": 2,
+      "retry": "never",
+      "vector": "unknown envelope verb"
+    },
+    {
+      "code": "INPUT_INVALID",
+      "status": "invalid",
+      "rc": 3,
+      "retry": "never",
+      "vector": "malformed typed input"
+    },
+    {
+      "code": "PIN_MISMATCH",
+      "status": "invalid",
+      "rc": 3,
+      "retry": "never",
+      "vector": "altered bytes under the declared digest"
+    },
+    {
+      "code": "UNSUPPORTED_CAPABILITY",
+      "status": "refused",
+      "rc": 5,
+      "retry": "never",
+      "vector": "required operation absent"
+    },
+    {
+      "code": "POLICY_DENIED",
+      "status": "refused",
+      "rc": 5,
+      "retry": "never",
+      "vector": "known operation on an operator display"
+    },
+    {
+      "code": "STALE_OBSERVATION",
+      "status": "refused",
+      "rc": 5,
+      "retry": "new_observation",
+      "vector": "valid handle with a superseded frame"
+    },
+    {
+      "code": "POOL_TIMEOUT",
+      "status": "incomplete",
+      "rc": 3,
+      "retry": "tail_resubmit",
+      "vector": "terminal full-batch wait expires"
+    },
+    {
+      "code": "EVIDENCE_MISSING",
+      "status": "incomplete",
+      "rc": 3,
+      "retry": "new_observation",
+      "vector": "required retained witness expires"
+    },
+    {
+      "code": "UNCERTAIN_OUTCOME",
+      "status": "refused",
+      "rc": 5,
+      "retry": "reconcile",
+      "vector": "delivery acknowledgement lost after send"
+    },
+    {
+      "code": "INTERNAL_ERROR",
+      "status": "error",
+      "rc": 3,
+      "retry": "never",
+      "vector": "provider exception with safe diagnostic"
+    },
+    {
+      "code": null,
+      "status": "ok",
+      "rc": 0,
+      "retry": "never",
+      "vector": "completed operation or verified pass"
+    },
+    {
+      "code": null,
+      "status": "fail",
+      "rc": 1,
+      "retry": "never",
+      "vector": "valid witnessed semantic failure"
+    },
+    {
+      "code": null,
+      "status": "pending",
+      "rc": 75,
+      "retry": "resume",
+      "vector": "durable queued or running job with resume binding"
+    }
+  ],
+  "extensions": {
+    "description": "Namespaced extension schema IDs allowlisted per installed major and caller profile, with the local $defs that validates each value.",
+    "major": 1,
+    "profiles": {
+      "default": {
+        "vp.vision.ext.clock/v1": "ext_clock"
+      },
+      "quick": {
+        "vp.vision.ext.clock/v1": "ext_clock"
+      },
+      "full": {
+        "vp.vision.ext.clock/v1": "ext_clock",
+        "vp.vision.ext.sampler/v1": "ext_sampler"
+      }
+    }
+  }
+}

@@ -1,0 +1,1292 @@
+{
+  "schema": "rea.command_roundtrip_receipt/v1",
+  "scope": "offline_fixture",
+  "owner_path": "components/video-rea/slot_host/adapters/rea/UNIT_RESULT.json",
+  "suite_head": "0f26a90826139307b3cc32320fb63d6d4e1a80f2",
+  "owner_head": "8f88013bd1a26f628740b9b5b4fe0e9b375d8069",
+  "owner_sha256_at_head": "07edfc16e6a894814c963f8c03443db7c25394d82b9619448b3b8a6cef8171fb",
+  "owner_bytes_at_head": 543,
+  "record": 18,
+  "frozen_entry": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 bwrap --ro-bind / / --dev /dev --unshare-net --tmpfs /tmp --ro-bind \"$PWD\" \"$PWD\" --bind \"$PWD/components/video-rea/slot_host/adapters/rea/tests\" \"$PWD/components/video-rea/slot_host/adapters/rea/tests\" --chdir \"$PWD\" --setenv TMPDIR /tmp --setenv PYTHONPATH components/video-rea python3 -B -m unittest -q slot_host.adapters.rea.tests.test_strict_portable_matrix slot_host.adapters.rea.tests.test_parked_evidence_origin slot_host.projections.tests.test_q1_exchange",
+  "frozen_bytes": 543,
+  "frozen_sha256": "07edfc16e6a894814c963f8c03443db7c25394d82b9619448b3b8a6cef8171fb",
+  "launched_entry": "ystemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 bwrap --ro-bind / / --dev /dev --unshare-net --tmpfs /tmp --ro-bind \"$PWD\" \"$PWD\" --bind \"$PWD/components/video-rea/slot_host/adapters/rea/tests\" \"$PWD/components/video-rea/slot_host/adapters/rea/tests\" --chdir \"$PWD\" --setenv TMPDIR /tmp --setenv PYTHONPATH components/video-rea python3 -B -m unittest -q slot_host.adapters.rea.tests.test_strict_portable_matrix slot_host.adapters.rea.tests.test_parked_evidence_origin slot_host.projections.tests.test_q1_exchange",
+  "launched_bytes": 542,
+  "launched_sha256": "46c5cb4a79d92ee4eed919263be8dd3789eed264883dec186288bd84f7c4242a",
+  "first_differing_offset": 0,
+  "launched_rc": 127,
+  "tests_credited": 0,
+  "status": "OPEN",
+  "owner_file": {
+    "path": "components/video-rea/slot_host/adapters/rea/UNIT_RESULT.json",
+    "owner_unit": "Q1_STRICT_PORTABLE_MATRIX_READBACK",
+    "sha256": "58d234feb951503194d7685752feb52a0f63b4c721119a5d6ef35f2993e43424",
+    "bytes": 6945,
+    "restored_from": "e3fc0458786ef46c5b310c5b4f3f777a723665d3",
+    "evidence": "Byte for byte the blob at e3fc04587, the parent of 05077fe09, which is also its blob at 8f88013bd [MEASURED]. Commit 05077fe09 had replaced it; this unit owns none of its bytes."
+  },
+  "unit": {
+    "unit": "REA_ADAPTER_COMMAND_ROUNDTRIP_B14",
+    "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 bwrap --ro-bind / / --dev /dev --unshare-net --tmpfs /tmp --ro-bind \"$PWD\" \"$PWD\" --bind \"$PWD/components/video-rea/slot_host/adapters/rea/tests\" \"$PWD/components/video-rea/slot_host/adapters/rea/tests\" --chdir \"$PWD\" --setenv TMPDIR /tmp --setenv PYTHONPATH components/video-rea python3 -B -m unittest -q slot_host.adapters.rea.tests.test_strict_portable_matrix slot_host.adapters.rea.tests.test_parked_evidence_origin slot_host.projections.tests.test_q1_exchange",
+    "files": [
+      "components/video-rea/slot_host/adapters/rea/command_roundtrip.py",
+      "components/video-rea/slot_host/adapters/rea/command_roundtrip_receipt.json",
+      "components/video-rea/slot_host/adapters/rea/tests/command_roundtrip_cases.py",
+      "components/video-rea/slot_host/adapters/rea/tests/test_parked_evidence_origin.py",
+      "components/video-rea/slot_host/adapters/rea/UNIT_RESULT.json"
+    ],
+    "oracles": {
+      "suite": "PASS [MEASURED]. tests_cmd, extracted with the brief's filter and launched as bash -e -o pipefail -c \"$c\" from the repository root, ran 80 tests in 93.996 s inside the declared systemd user scope and bwrap sandbox: rc 0, one test summary and one bare OK. 49 tests come from the three frozen selections; 31 are the roundtrip cases that test_parked_evidence_origin collects.",
+      "stored_owner_bytes": {
+        "status": "PASS",
+        "stored_bytes_defective": false,
+        "evidence": "tests_cmd decodes to 543 bytes with SHA-256 07edfc16e6a894814c963f8c03443db7c25394d82b9619448b3b8a6cef8171fb at 8f88013bd and at e3fc04587 [MEASURED]. UNIT_RESULT.json on disk is the owner's file again: 6945 bytes, SHA-256 58d234feb951503194d7685752feb52a0f63b4c721119a5d6ef35f2993e43424, equal to its blob at e3fc04587 [MEASURED]."
+      },
+      "frozen_entry_identity": {
+        "status": "PASS",
+        "evidence": "The suite entry [18], the decoded owner string and the dispatched command are the same 543 bytes: the owner, frozen and launched digests are all 07edfc16e6a894814c963f8c03443db7c25394d82b9619448b3b8a6cef8171fb with no differing byte [MEASURED]. replay reads the pinned entry from this file before it starts any process."
+      },
+      "dispatch_boundary": {
+        "status": "PASS",
+        "evidence": "launch() captures the shell command bytes it hands to bash and the 40 words bash builds from them. The recorded replay found no difference between either and the owner string and the admitted argv [MEASURED]. Dispatch argv SHA-256 7e4f37a909da3ff5b6f2c74513c1dbd7135781a001d25f8120184230ea273ce9 over the NUL-joined words."
+      },
+      "launched_argv": {
+        "status": "ATTESTED",
+        "scope": "a dispatch through launch()",
+        "evidence": "Inside that dispatch attest compared the handed record with what /proc shows: bwrap arrived with its executable word and 30 words (SHA-256 696ec64682383e5ba03b9fafe8ce57d446de3188d80cd61e2675370a5eff2e7c), python3 with unittest -q and the three selections (8 words, SHA-256 2b507bd834b4f8bfc691c45f0f1de145d2403aa974b3a843c0bdef2b873a1cc5), the cgroup is a run-r<32 hex>.scope unit under user@1000.service/app.slice, memory.high, memory.max and memory.swap.max read 6442450944, 8589934592 and 0, /proc/net/dev lists only lo and / is read-only [MEASURED]. Under a suite dispatcher that hands over no record the same readings give DISPATCH_UNRECORDED: the outer launcher is then verified by its effects only."
+      },
+      "process_accounting": {
+        "status": "PASS",
+        "evidence": "The recorded replay reports parser_starts 2, workload_starts 1 and process_starts 3. A subprocess.Popen observer wrapped around that whole replay saw 3 processes: two Bash runs that only expand the command and the Bash that dispatches it [MEASURED]. Twelve defective stored commands are refused. On the real root all twelve are refused against the pinned entry before any process starts. On a root that pins the defective command, ten are still refused before any process starts; an unbalanced quote and a truncated selection are refused after one parser start and with no workload [MEASURED]."
+      },
+      "owner_replay": {
+        "status": "PASS",
+        "evidence": "PYTHONPATH=components/video-rea python3 -B -m slot_host.adapters.rea.command_roundtrip from the repository root dispatched the stored tests_cmd through launch(): PASS, rc 0, 80 tests, one stage. All 23 bytes of an inherited stdin stream were left unread [MEASURED]."
+      },
+      "offline_scope": {
+        "status": "PASS",
+        "live_admission_receipt": "AUSENTE",
+        "live_status": "LIVE_EXECUTION_PARKED",
+        "evidence": "Only the offline fixture profile is admitted. No live capture, capsule boot, network or provider install was run."
+      },
+      "review_fixes": {
+        "B1": {
+          "status": "PASS",
+          "evidence": "UNIT_RESULT.json is restored byte for byte from the parent of 05077fe09 [MEASURED]. This file keeps the unit's evidence under unit and keeps [18] OPEN under status."
+        },
+        "B2": {
+          "status": "PASS",
+          "evidence": "replay compares the decoded owner and the candidate with the pinned entry before launch, then the dispatch receipt's command bytes and argv with the admitted command before any credit [MEASURED]."
+        },
+        "B3": {
+          "status": "PASS",
+          "evidence": "The shell command bytes and the complete expanded argv are captured at the dispatch boundary and compared with the owner string and the 40 expected words, the bwrap executable word included. The readbacks are kept and add the scope unit. A changed outer launcher with the inner argv and the limits intact is reported LAUNCHED_COMMAND_DIFFERS; without a record it is DISPATCH_UNRECORDED [MEASURED]."
+        },
+        "B4": {
+          "status": "PASS",
+          "evidence": "Every refusal that needs no expansion runs before Bash starts. parser_starts and workload_starts are counted at the spawn sites and process_starts is their sum. A Popen observer around the whole public replay call sees exactly process_starts processes whenever only this module starts them [MEASURED]."
+        },
+        "B5": {
+          "status": "PASS",
+          "evidence": "credit counts one stage and one bare OK only. OK (skipped=1) followed by a passing summary leaves rc 0, 3 tests and terminal OK, and is not credited [MEASURED]."
+        }
+      },
+      "command_18": {
+        "status": "OPEN",
+        "delivered_to": "inventory owner",
+        "owner_head": "8f88013bd1a26f628740b9b5b4fe0e9b375d8069",
+        "suite_head": "0f26a90826139307b3cc32320fb63d6d4e1a80f2",
+        "record": 18,
+        "frozen_entry": {
+          "bytes": 543,
+          "sha256": "07edfc16e6a894814c963f8c03443db7c25394d82b9619448b3b8a6cef8171fb"
+        },
+        "decoded_owner_string": {
+          "bytes": 543,
+          "sha256": "07edfc16e6a894814c963f8c03443db7c25394d82b9619448b3b8a6cef8171fb"
+        },
+        "launched_entry": {
+          "bytes": 542,
+          "sha256": "46c5cb4a79d92ee4eed919263be8dd3789eed264883dec186288bd84f7c4242a"
+        },
+        "first_differing_offset_owner_to_launched": 0,
+        "launched_rc": 127,
+        "stored_bytes_defective": false,
+        "corruption_location": "downstream of the owner file",
+        "evidence": "At [18] the suite launched the owner string without its first byte: rc 127, ystemd-run: command not found, no test summary and 0 tests credited [CITED: replan-1126/factory1128/batchL14/AUDIT.md]. [18] stays OPEN until the inventory owner replays it."
+      }
+    },
+    "negatives": {
+      "first_byte_removed": "PASS. A scratch copy of the owner file with the first byte of tests_cmd removed decodes to 542 bytes with SHA-256 46c5cb4a79d92ee4eed919263be8dd3789eed264883dec186288bd84f7c4242a, first differing offset 0: the bytes recorded at [18]. Launched through the owner form it fails with rc 127 and runs 0 tests. replay returns COMMAND_BYTES_DIFFER with no process start and no credit [MEASURED].",
+      "argv_equivalent_owner_change": "PASS. tests_cmd with quotes around --user expands to the same 40 words and passes the profile gate. Against the pinned entry it is COMMAND_BYTES_DIFFER at byte 12, for a changed owner and for a changed dispatched command, with 0 process starts [MEASURED].",
+      "mismatched_dispatch_receipt": "PASS. Six dispatch receipts that disagree with the admitted command earn no credit, each reported DISPATCH_RECEIPT_DIFFERS: other command bytes at byte 542, text instead of bytes, one other word at word 39, the launcher by absolute path at word 0, an argv that was not captured and an argv of text [MEASURED].",
+      "changed_outer_launcher": "PASS. With the bwrap words, the Python selection and the memory limits equal to the owner's, a record that names systemd-run by absolute path (dispatch word 0), adds --quiet (word 1), puts --scope before --user (word 1), names a unit (word 2) or quotes --user (shell command byte 12) is reported LAUNCHED_COMMAND_DIFFERS. Two real scope launches of one command, as typed and with the launcher by absolute path, ran the same inner argv under the same limits; the capture told them apart and the sandbox did not [MEASURED].",
+      "unrecorded_dispatch": "PASS. Matching bwrap arguments, Python selection, scope unit and limits with no dispatch record give DISPATCH_UNRECORDED and no command digest, never ATTESTED. A damaged record is refused with dispatch_record_damaged [MEASURED].",
+      "launched_mismatch": "PASS. A dropped --unshare-net, a foreign mount, another sandbox executable, an extra runner argument, a shared network namespace, a scope that systemd-run did not name and a missing swap limit are each reported and never attested [MEASURED].",
+      "relaxed_sandbox": "PASS. A shared network namespace and a writable root are refused with availability_parked. Dropped memory limits, an unscoped launch and a system-manager launch are refused with profile_not_admitted. On the real root each is first refused against the pinned entry before Bash starts [MEASURED].",
+      "selection_list": "PASS. A shorter list, a substituted selection, an extra selection and a changed runner flag are refused with profile_not_admitted at the differing word [MEASURED].",
+      "defective_owner_bytes": "PASS. Seven undecodable or absent commands are refused before any process starts. Five decodable defects are refused against the pinned entry before Bash. On a root that pins them, a shell operator, a command substitution and a leading space are refused by the grammar check without a process; an unbalanced quote and a truncated selection are refused after one parser start [MEASURED].",
+      "missing_or_damaged_pinned_entry": "PASS. A root without the retained receipt refuses with frozen_receipt_absent. Unreadable bytes, an empty object and an array refuse with frozen_receipt_damaged. Six value damages to the retained entry refuse as before [MEASURED].",
+      "terminal_without_tests": "PASS. Exit 0 without tests, OK without a count, 0 tests, a skipped or expected-failure summary, a FAILED line anywhere, a non-zero exit, a count inside another line, output after OK and another runner's FAILED line before a clean summary each earn no credit [MEASURED].",
+      "earlier_skipped_stage": "PASS. OK (skipped=1) followed by a passing summary leaves rc 0, tests_run 3 and terminal OK with stages 2, and is not credited. Through replay the same output is TESTS_FAILED [MEASURED].",
+      "fails_without_previous_fix": "PASS. Against the module at 8d04064c9, 27 of the 31 cases do not pass. The 4 that pass are first-round cases this fix round left unchanged [MEASURED].",
+      "mutants": "PASS. 27 in-memory mutants of the B2 to B5 checks are each killed by at least one case: 6 for the pinned entry and the dispatch receipt, 12 for the dispatch record, the arrival words and the readbacks, 4 for process accounting and order, 5 for the terminal [MEASURED]."
+    },
+    "notes": [
+      "Scope. Owned files are command_roundtrip.py, command_roundtrip_receipt.json, command_roundtrip_cases.py and the one subclass line test_parked_evidence_origin already carries. Affected dependents: test_parked_evidence_origin collects the cases, so discovery over slot_host/adapters/rea/tests runs 31 more tests. Completion condition: the stored tests_cmd, the frozen entry [18] and the dispatched command are byte-identical and the command passes. Verification gate: the brief's exact extraction and launch from the repository root inside the declared scope and sandbox. Negative control: the first byte removed in a scratch copy.",
+      "Owner file. UNIT_RESULT.json is the inventory owner's record of Q1_STRICT_PORTABLE_MATRIX_READBACK. It is listed under files only because its restoration is part of this change. The evidence of REA_ADAPTER_COMMAND_ROUNDTRIP_B14 lives in this file under unit and in the final answer, not there.",
+      "B4 reading taken. process_starts counts every process this module starts: parser_starts are the Bash runs that only expand a command, workload_starts the dispatches through launch(). The counters are taken at the spawn sites, so a process an injected launcher starts on its own is outside them.",
+      "Dispatch boundary, measured. On this host systemd-run --scope replaces itself with its command and starts it with argv[0] set to the resolved path: inside the sandbox the bwrap process's parent is the dispatching shell and no systemd-run process remains [MEASURED]. The outer launcher words can be captured only where the command leaves for the shell. launch() records the shell command bytes and the argv bash builds from them in the same directory and environment, and hands both to the workload in REA_COMMAND_ROUNDTRIP_DISPATCH. Inside the sandbox attest checks that record against the owner string and the 40 expected words and cross-checks it with /proc. The launcher words themselves are read back only through their effects: the run-r<32 hex>.scope unit under the user manager and its three limits.",
+      "Limits. The captured argv is bash's expansion of the dispatched bytes in a second Bash run, not an interposer on the real exec; the arrival check covers the words that reach bwrap and python3. A suite dispatcher that hands over no record gets DISPATCH_UNRECORDED, which is what the frozen command's own run reports for its in-situ case. A second bwrap cannot start inside the read-only sandbox (uid map: Read-only file system) [MEASURED], so the suite cannot nest its own recorded replay. The first round's REA_COMMAND_ROUNDTRIP_REPORT flag is gone: the attest line is printed only when a record is present.",
+      "Command [18] handoff. The inventory owner receives the two command digests and the first differing offset under oracles.command_18. Frozen entry and decoded owner string: 543 bytes, SHA-256 07edfc16e6a894814c963f8c03443db7c25394d82b9619448b3b8a6cef8171fb. Launched entry: 542 bytes, SHA-256 46c5cb4a79d92ee4eed919263be8dd3789eed264883dec186288bd84f7c4242a. First differing offset: 0. Replay for that owner, from the repository root: PYTHONPATH=components/video-rea python3 -B -m slot_host.adapters.rea.command_roundtrip. It prints the replay report with the in-situ attest and exits 0 only on PASS.",
+      "Root cause, cited and not repaired here. The suite loop dispatches bash -c \"$c\" without </dev/null while read consumes the same descriptor, and the preceding command runs an ffmpeg decode that inherits stdin [CITED: replan-1126/factory1128/batchL14/AUDIT.md]. Both files are outside this surface. The replay of [18] through the suite loop needs that owner's fix; the module replay already isolates stdin.",
+      "Checks. python3 route/route_query.py check printed ROUTE_OK after the edits and python3 tools/router_index.py --check reported full coverage [MEASURED]. This unit makes no commit."
+    ]
+  },
+  "outer_launch_credit": {
+    "unit": "REA_OUTER_LAUNCH_CREDIT_B15",
+    "tests_cmd": "PYTHONPATH=components/video-rea python3 -B -m slot_host.adapters.rea.command_roundtrip </dev/null",
+    "files": [
+      "components/video-rea/slot_host/adapters/rea/command_roundtrip.py",
+      "components/video-rea/slot_host/adapters/rea/tests/command_roundtrip_cases.py",
+      "components/video-rea/slot_host/adapters/rea/command_roundtrip_receipt.json"
+    ],
+    "oracles": {
+      "host_replay": {
+        "status": "PASS",
+        "tests_run": 83,
+        "terminal": "OK",
+        "credited": true,
+        "in_situ": {
+          "count": 1,
+          "status": "ATTESTED",
+          "nonce": "5ddf8049f2c70807257f093d2e2fc1cb",
+          "command_sha256": "07edfc16e6a894814c963f8c03443db7c25394d82b9619448b3b8a6cef8171fb",
+          "outer_argv": {
+            "words": 40,
+            "sha256": "3c798be6450530df18bb4012c36a3da9b468f25df8fac55feb3b4d87ebcb8146"
+          },
+          "sandbox": "Private network namespace, read-only root, transient user scope and all configured memory limits verified."
+        },
+        "evidence": "[MEASURED]",
+        "schema": "rea.command_roundtrip/v2"
+      },
+      "boundary_capture": "PASS [MEASURED]. Real non-bwrap CAPTURE runs observed bare systemd-run and absolute /usr/bin/systemd-run, preserved the quoted description as a single argument, and delivered a distinct nonce with each exact argv.",
+      "focused_suite": "PASS. 34 tests [MEASURED] in the requested systemd user scope.",
+      "frozen_owner": {
+        "path": "components/video-rea/slot_host/adapters/rea/UNIT_RESULT.json",
+        "unit": "Q1_STRICT_PORTABLE_MATRIX_READBACK",
+        "sha256": "58d234feb951503194d7685752feb52a0f63b4c721119a5d6ef35f2993e43424",
+        "evidence": "[MEASURED]. Restored from HEAD and verified byte-identical to the owner blob at deef60b0f.",
+        "cmd": "bash -e -o pipefail -c \"$(jq -er .tests_cmd components/video-rea/slot_host/adapters/rea/UNIT_RESULT.json)\" </dev/null",
+        "status": "PASS",
+        "tests_run": 83,
+        "terminal": "OK",
+        "in_situ": {
+          "status": "DISPATCH_UNRECORDED",
+          "count": 1,
+          "credited": false
+        },
+        "bytes": 6945,
+        "rc": 0
+      },
+      "suite_18": {
+        "status": "OPEN",
+        "pending": "Inventory-owner replay",
+        "frozen_and_owner_sha256": "07edfc16e6a894814c963f8c03443db7c25394d82b9619448b3b8a6cef8171fb",
+        "historical_launched_sha256": "46c5cb4a79d92ee4eed919263be8dd3789eed264883dec186288bd84f7c4242a",
+        "historical_first_differing_offset": 0,
+        "historical_rc": 127,
+        "historical_tests_credited": 0,
+        "evidence": "[CITED: retained command_roundtrip_receipt.json]"
+      },
+      "live": {
+        "scope": "offline_fixture",
+        "status": "LIVE_EXECUTION_PARKED",
+        "admission_receipt": "AUSENTE"
+      }
+    },
+    "negatives": {
+      "B3_outer_argv_only": "PASS [MEASURED]. With command bytes, words() prediction, inner argv and memory limits fixed, the observed outer change returned LAUNCHED_COMMAND_DIFFERS in situ, then DISPATCH_RECEIPT_DIFFERS at replay with credited=false.",
+      "B6_attestation": "PASS [MEASURED]. Missing, malformed, duplicate, foreign and contradictory attestations earned no credit. Command, dispatch and sandbox mismatches earned no credit despite a passing terminal.",
+      "terminal": "PASS [MEASURED]. Matching attestation with a failed, skipped or otherwise nonpassing terminal earned no credit.",
+      "nested_and_live": "PASS [MEASURED]. The default replay refused a nested sandbox before workload dispatch. The live profile was refused before any process started.",
+      "mutants": "4 checks killed their corresponding mutants [MEASURED]."
+    },
+    "notes": [
+      "The Bash dispatch hands its expanded words to os.execvpe. The parent reads the exec-boundary record from an anonymous memory file, while REA_COMMAND_ROUNDTRIP_DISPATCH carries the same record into the private bwrap /tmp namespace.",
+      "B15 unit results are stored in command_roundtrip_receipt.json under outer_launch_credit. UNIT_RESULT.json is the frozen owner input.",
+      "Readiness entry [18] awaits inventory-owner replay.",
+      "Baseline REA_ADAPTER_COMMAND_ROUNDTRIP_B14 at deef60b0f and worktree d75d06dc6 [MEASURED]. Architecture readback used replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and the controlling replan-joint/fix1/ARCH_V5_PATCH.md.",
+      "The B15-specific row is AUSENTE in OVERNIGHT_STRATEGY_REA.md. Its RF-Q fixture scope and the B3/B6 acceptance criteria in BRIEF.md govern this change."
+    ],
+    "fix_round": {
+      "unit": "REA_OUTER_LAUNCH_CREDIT_B15",
+      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 bash -e -o pipefail -c 'PYTHONPATH=components/video-rea python3 -B -m slot_host.adapters.rea.command_roundtrip </dev/null' </dev/null && bash -e -o pipefail -c \"$(jq -er .tests_cmd components/video-rea/slot_host/adapters/rea/UNIT_RESULT.json)\" </dev/null",
+      "files": [
+        "components/video-rea/slot_host/adapters/rea/command_roundtrip.py",
+        "components/video-rea/slot_host/adapters/rea/tests/command_roundtrip_cases.py",
+        "components/video-rea/slot_host/adapters/rea/command_roundtrip_receipt.json"
+      ],
+      "oracles": {
+        "host_replay": {
+          "cmd": "PYTHONPATH=components/video-rea python3 -B -m slot_host.adapters.rea.command_roundtrip </dev/null",
+          "schema": "rea.command_roundtrip/v2",
+          "status": "PASS",
+          "rc": 0,
+          "tests_run": 84,
+          "terminal": "OK",
+          "credited": true,
+          "in_situ": {
+            "count": 1,
+            "status": "ATTESTED",
+            "nonce": "4711322dc904eb7c8cf33ec525ff360e",
+            "command_sha256": "07edfc16e6a894814c963f8c03443db7c25394d82b9619448b3b8a6cef8171fb",
+            "outer_argv": {
+              "words": 40,
+              "sha256": "08285e4a080d9a8f0fcfda20942c406347ee345a7846b83e8c7e635f06d8435b"
+            },
+            "sandbox": "Private network namespace, read-only root and transient user scope with matching memory limits."
+          },
+          "evidence": "[MEASURED]"
+        },
+        "frozen_owner": {
+          "cmd": "bash -e -o pipefail -c \"$(jq -er .tests_cmd components/video-rea/slot_host/adapters/rea/UNIT_RESULT.json)\" </dev/null",
+          "path": "components/video-rea/slot_host/adapters/rea/UNIT_RESULT.json",
+          "unit": "Q1_STRICT_PORTABLE_MATRIX_READBACK",
+          "sha256": "58d234feb951503194d7685752feb52a0f63b4c721119a5d6ef35f2993e43424",
+          "bytes": 6945,
+          "status": "PASS",
+          "rc": 0,
+          "tests_run": 84,
+          "terminal": "OK",
+          "in_situ": {
+            "count": 1,
+            "status": "DISPATCH_UNRECORDED",
+            "credited": false
+          },
+          "evidence": "[MEASURED]"
+        },
+        "focused_regressions": "PASS. Three focused tests [MEASURED]. Both real non-bwrap CAPTURE launches matched the independent Python os.exec audit event to the receipt word-for-word.",
+        "suite_18": {
+          "status": "OPEN",
+          "pending": "Inventory-owner replay",
+          "frozen_and_owner_sha256": "07edfc16e6a894814c963f8c03443db7c25394d82b9619448b3b8a6cef8171fb",
+          "historical_launched_sha256": "46c5cb4a79d92ee4eed919263be8dd3789eed264883dec186288bd84f7c4242a",
+          "historical_first_differing_offset": 0,
+          "historical_rc": 127,
+          "historical_tests_credited": 0,
+          "evidence": "[CITED: retained command_roundtrip_receipt.json]"
+        },
+        "live": {
+          "scope": "offline_fixture",
+          "status": "LIVE_EXECUTION_PARKED",
+          "admission_receipt": "AUSENTE"
+        }
+      },
+      "negatives": {
+        "B15-NESTED-SANDBOX": "PASS [MEASURED]. PermissionError produces REFUSED with sandbox_ancestry_unreadable before _launch_scope. Treating unreadable ancestry as clear failed the regression.",
+        "B15-EXEC-ARGV-ORACLE": "PASS [MEASURED]. Changing only argv[0] in the real os.execvpe call failed the receipt comparison for both bare and absolute launches.",
+        "B15-UNITTEST-TERMINAL": "PASS [MEASURED]. A valid attestation with rc 0 and a duration of ..s earned credited=false. Restoring the previous regex failed the regression.",
+        "B3": "PASS [MEASURED]. An outer-only argv change yields LAUNCHED_COMMAND_DIFFERS before DISPATCH_RECEIPT_DIFFERS with credited=false.",
+        "B6": "PASS [MEASURED]. Missing, duplicate, foreign and mismatching attestations earned no credit."
+      },
+      "notes": [
+        "REVIEW_TO_FIX.json reviews 1f4976e55 [CITED]. The fix-round worktree is /tmp/rfn-REA_OUTER_LAUNCH_CREDIT_B15-fix at 06f1cefab [MEASURED], with REA_ADAPTER_COMMAND_ROUNDTRIP_B14@deef60b0f as the accepted baseline [CITED].",
+        "The B15-specific row is AUSENTE in OVERNIGHT_STRATEGY_REA.md. RF-Q and BRIEF.md supply the fixture scope and acceptance criteria.",
+        "Architecture readback used /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and the controlling /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+        "Restored the deleted owner UNIT_RESULT.json from the tracked blob and verified byte identity against deef60b0f [MEASURED]. The fix-round result is recorded under outer_launch_credit.fix_round in command_roundtrip_receipt.json."
+      ]
+    }
+  },
+  "final_ancestor": {
+    "unit": "REA_FINAL_ANCESTOR_B16",
+    "tests_cmd": "p=components/video-rea/slot_host/adapters/rea/UNIT_RESULT.json && echo \"58d234feb951503194d7685752feb52a0f63b4c721119a5d6ef35f2993e43424  $p\" | sha256sum -c - && systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- env PYTHONPATH=components/video-rea python3 -B -m unittest slot_host.adapters.rea.tests.command_roundtrip_cases && bash -c \"$(jq -er .tests_cmd \"$p\")\" </dev/null",
+    "files": [
+      "components/video-rea/slot_host/adapters/rea/command_roundtrip.py",
+      "components/video-rea/slot_host/adapters/rea/tests/command_roundtrip_cases.py",
+      "components/video-rea/slot_host/adapters/rea/command_roundtrip_receipt.json"
+    ],
+    "oracles": {
+      "host_module": {
+        "cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- env PYTHONPATH=components/video-rea python3 -B -m unittest slot_host.adapters.rea.tests.command_roundtrip_cases",
+        "status": "PASS",
+        "rc": 0,
+        "tests_run": 37,
+        "terminal": "OK",
+        "evidence": "[MEASURED]. 37 tests in 0.872s in the requested systemd user scope. The same module ran 35 tests at d8fcaaa57."
+      },
+      "frozen_owner": {
+        "path": "components/video-rea/slot_host/adapters/rea/UNIT_RESULT.json",
+        "unit": "Q1_STRICT_PORTABLE_MATRIX_READBACK",
+        "sha256": "58d234feb951503194d7685752feb52a0f63b4c721119a5d6ef35f2993e43424",
+        "bytes": 6945,
+        "pin": "PASS. tests_cmd verifies this file with sha256sum -c before either test stage.",
+        "cmd": "bash -c \"$(jq -er .tests_cmd components/video-rea/slot_host/adapters/rea/UNIT_RESULT.json)\" </dev/null",
+        "status": "PASS",
+        "rc": 0,
+        "tests_run": 86,
+        "terminal": "OK",
+        "in_situ": {
+          "status": "DISPATCH_UNRECORDED",
+          "count": 1,
+          "credited": false,
+          "owner_sha256": "07edfc16e6a894814c963f8c03443db7c25394d82b9619448b3b8a6cef8171fb",
+          "arrival": {
+            "sandbox_words": 31,
+            "runner_words": 8
+          }
+        },
+        "evidence": "[MEASURED]. Ran 86 tests in 95.107s inside the declared systemd user scope and bwrap sandbox, from the repository root with isolated stdin. The six injected-launcher methods pass there with 'launcher is launch' unchanged."
+      },
+      "ordinary_final_ancestor": {
+        "status": "PASS",
+        "test": "test_replay_dispatches_once_through_an_ordinary_final_ancestor",
+        "evidence": "PASS [MEASURED]. replay(self.raw, root=ROOT) with its default launcher read the cmdline and the stat of this process, of one shell and of pid 1 (/sbin/init, parent 0), reached _launch_scope once with the owner bytes and cwd ROOT, and reported PASS, 3 tests, credited=true. Only the scope dispatch was a double."
+      },
+      "walk_through_the_final_process": {
+        "status": "PASS",
+        "evidence": "PASS [MEASURED]. The hermetic arms record every read. An ordinary chain ends with the cmdline and the stat of pid 1, whose parent is 0. A bwrap anywhere in the chain ends the walk at its cmdline. A record that cannot be read or parsed, or a process visited twice, is refused with sandbox_ancestry_unreadable before _launch_scope."
+      },
+      "launcher_is_launch": {
+        "status": "PASS",
+        "evidence": "PASS [MEASURED]. The condition 'launcher is launch' is unchanged. Both hermetic arms call replay with its default launcher and spy on _launch_scope."
+      },
+      "real_process_namespace": {
+        "status": "PASS",
+        "evidence": "PASS [MEASURED], a probe outside tests_cmd. Inside bwrap with --unshare-pid and --proc /proc, pid 1 is /usr/bin/bwrap with parent 0. This module returned the bwrap argv and the default replay reported REFUSED with reason nested_sandbox, parser_starts 1, workload_starts 0 and zero calls of _launch_scope. The module at d8fcaaa57 returned None and reached the scope launcher."
+      },
+      "suite_18": {
+        "status": "OPEN",
+        "pending": "Inventory-owner replay",
+        "frozen_and_owner_sha256": "07edfc16e6a894814c963f8c03443db7c25394d82b9619448b3b8a6cef8171fb",
+        "historical_launched_sha256": "46c5cb4a79d92ee4eed919263be8dd3789eed264883dec186288bd84f7c4242a",
+        "historical_first_differing_offset": 0,
+        "historical_rc": 127,
+        "historical_tests_credited": 0,
+        "evidence": "[CITED: retained command_roundtrip_receipt.json]"
+      },
+      "live": {
+        "scope": "offline_fixture",
+        "status": "LIVE_EXECUTION_PARKED",
+        "admission_receipt": "AUSENTE"
+      }
+    },
+    "negatives": {
+      "B15-NESTED-SANDBOX": "PASS [MEASURED]. With only the executable of pid 1 changed to bwrap, the same default replay returned REFUSED with reason nested_sandbox, stopped at the cmdline of pid 1 and called _launch_scope zero times. bwrap below pid 1, the chain of the frozen owner command, refused the same way. Against the module at d8fcaaa57 both arms reached the scope launcher.",
+      "final_stat_read_failure": "PASS [MEASURED]. A denied and an absent stat of pid 1 each returned REFUSED with reason sandbox_ancestry_unreadable before _launch_scope, after the cmdline of pid 1 was read. attest refused on the same record.",
+      "unreadable_records": "PASS [MEASURED]. A denied cmdline of this process, a denied cmdline of pid 1 and a parent without records each returned REFUSED with reason sandbox_ancestry_unreadable from replay and from attest, with zero calls of _launch_scope.",
+      "cycles": "PASS [MEASURED]. A process that is its own parent and two processes that name each other were refused with sandbox_ancestry_unreadable at the second visit, before that process was read again.",
+      "malformed_ancestry": "PASS [MEASURED]. A stat of pid 1 without a closing parenthesis, without a parent field, with a parent that is not a number and with parent -1 were each refused with sandbox_ancestry_unreadable. The last asked for process -1, which has no record: a parent below 0 is not the end of the chain.",
+      "fails_without_previous_fix": "PASS [MEASURED]. Against the module at d8fcaaa57 the four ancestry methods fail with 13 subtest failures: the ordinary arm read no record of pid 1 and every refusing arm reached the scope launcher.",
+      "mutants": "PASS [MEASURED]. In memory, on the final tests: no cycle check failed 2 arms without hanging, stopping at parent <= 0 failed 1 arm, skipping pid 1 failed 9 arms, and catching OSError alone errored 5 arms.",
+      "launcher_is_launch": "PASS [MEASURED]. In memory, removing 'launcher is launch and' left the host module at 37 passing tests and failed 22 cases with 1 error in the six injected-launcher methods inside a real bwrap."
+    },
+    "notes": [
+      "Scope. Owned files are command_roundtrip.py, tests/command_roundtrip_cases.py and command_roundtrip_receipt.json. Affected dependents: test_parked_evidence_origin collects RoundtripCases, and the module's __main__ replays through the same walk. Completion condition: the default replay inspects every ancestor through the process whose stat names parent 0 and refuses a nested sandbox there. Verification gate: tests_cmd. Negative control: the same hermetic chain with only the executable of pid 1 changed to bwrap.",
+      "Governing row. A row for this unit is AUSENTE in OVERNIGHT_STRATEGY_REA.md (REA joint strategy v2r1). Entry [18] B15-NESTED-SANDBOX in the batch L16 plan [CITED: replan-1126/factory1128/batchL16/PLAN.md] and its audit fix [CITED: replan-1126/factory1128/batchL16/AUDIT_FINDINGS.md] govern this change. The strategy's RF-Q row supplies the offline_fixture scope. RE_FACTORY_ARCHITECTURE_v5.md has no section on this walk; ARCH_V5_PATCH.md keeps RF-Q.",
+      "Owner file. UNIT_RESULT.json is the inventory owner's record of Q1_STRICT_PORTABLE_MATRIX_READBACK. It was absent in the worktree and is restored from the tracked blob at d8fcaaa57: 6945 bytes, SHA-256 58d234feb951503194d7685752feb52a0f63b4c721119a5d6ef35f2993e43424 [MEASURED]. This unit owns none of its bytes and did not rewrite it. The B16 result is stored under final_ancestor.",
+      "Walk. sandbox_ancestor reads /proc/<pid>/cmdline and /proc/<pid>/stat through _proc_record, from this process up to and including the process whose stat names parent 0. It returns the first bwrap argv, None after a complete walk, or CommandRejected sandbox_ancestry_unreadable for a record that cannot be read or parsed and for a process visited twice. attest keeps the same walk.",
+      "Hermetic records are synthetic: this process, one shell and pid 1 with one executable word. The tests patch _proc_record, call replay with its default launcher and spy on _launch_scope. The reader double stops a walk that asks for more than 32 records, so a missing cycle check fails instead of hanging.",
+      "Measurement order. The counts and durations above are from the chain run that preceded this entry. Running tests_cmd again on the final bytes is the reader's check; no claim here depends on its durations.",
+      "Checks. After the code and test edits, before this entry, python3 route/route_query.py check printed ROUTE_OK and python3 tools/router_index.py --check printed METAVIEWER_ROUTER_COVERAGE 100% 3896 files [MEASURED]. tools/check_laws.py accepted the subject 'core: add RE factory night unit REA_FINAL_ANCESTOR_B16 fix' through check_message [MEASURED]. This unit makes no commit.",
+      "Limits. The refusal detail stays 'could not read process ancestry' and names no record. The probe with a private process namespace is a one-off measurement, not a test. No network, install, capsule boot, live capture or provider install was run."
+    ]
+  },
+  "final_stat_identity": {
+    "unit": "REA_FINAL_STAT_IDENTITY_B17",
+    "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 110s env PYTHONPATH=components/video-rea python3 -B -m unittest -v slot_host.adapters.rea.tests.test_final_stat_identity slot_host.adapters.rea.tests.command_roundtrip_cases.RoundtripCases",
+    "files": [
+      "components/video-rea/slot_host/adapters/rea/command_roundtrip.py",
+      "components/video-rea/slot_host/adapters/rea/tests/command_roundtrip_cases.py",
+      "components/video-rea/slot_host/adapters/rea/tests/test_final_stat_identity.py",
+      "components/video-rea/slot_host/adapters/rea/command_roundtrip_receipt.json"
+    ],
+    "oracles": {
+      "host_module": {
+        "cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 110s env PYTHONPATH=components/video-rea python3 -B -m unittest -v slot_host.adapters.rea.tests.test_final_stat_identity slot_host.adapters.rea.tests.command_roundtrip_cases.RoundtripCases",
+        "status": "PASS",
+        "rc": 0,
+        "tests_run": 44,
+        "terminal": "OK",
+        "evidence": "[MEASURED]. 44 tests in 0.964 s in the requested systemd user scope: the 7 methods of tests/test_final_stat_identity.py and the 37 of RoundtripCases. The same RoundtripCases selection ran 37 tests on the module at 27f6df916 before the edits."
+      },
+      "tested_files": {
+        "command_roundtrip.py": "2ac4f8fe8307ede8a21c8917f51f93594edeae173861ab6ea9ee454cbd1c6094",
+        "tests/command_roundtrip_cases.py": "991ad8f81117c92516738d96e1f72b922770aa621fbb79fdc5e0f3f4d6077306",
+        "tests/test_final_stat_identity.py": "d6464915fac83cfd55c3ef0877167ee8a7fc008148915de3eaf6fba908958175",
+        "baseline_command_roundtrip.py_at_27f6df916": "1609ea371eafb3d2d033fb4bde6a7538e4589011a8e293644c731b11bbcea01a",
+        "evidence": "[MEASURED]. SHA-256 of the three code and test files this entry was written against."
+      },
+      "ordinary_final_ancestor": {
+        "status": "PASS",
+        "test": "test_ordinary_final_ancestor_reaches_the_launcher_once_only_through_valid_stats",
+        "evidence": "PASS [MEASURED]. With hermetic records of this process, one shell and one final process, the default replay read the cmdline and the stat of each, reached _launch_scope once with the owner bytes and cwd ROOT, and reported PASS, 3 tests, credited=true. Sixteen well-formed chains reach it the same way: plain comms, a space and a parenthesis in every comm, a comm that ends like a record prefix, a newline in every comm, and the final process in each of the twelve process states of proc_pid_stat(5)."
+      },
+      "readable_final_bwrap": {
+        "status": "PASS",
+        "test": "test_readable_bwrap_is_reported_as_a_nested_sandbox_only_after_its_own_stat",
+        "evidence": "PASS [MEASURED]. A readable final bwrap gives REFUSED with reason nested_sandbox after its cmdline and its stat were read. A bwrap below the final process gives the same after its own two records. Zero _launch_scope calls."
+      },
+      "every_visited_stat_is_validated": {
+        "status": "PASS",
+        "evidence": "PASS [MEASURED]. _parent reads the stat of the process it was asked for and refuses the record unless it opens with that pid and (, closes with ), and continues with one process state and a parent that is 0 or a decimal without sign or leading zeros. The walk calls it for every visited process before it reports bwrap or follows a parent. Fields are taken after the last ) of the record, so spaces, parentheses and a newline in comm keep their places."
+      },
+      "launcher_is_launch": {
+        "status": "PASS",
+        "evidence": "PASS. The condition 'launcher is launch and' in _replay is unchanged. Every arm of the new module calls replay with its default launcher and spies on _launch_scope."
+      },
+      "dependent_module": {
+        "status": "PASS",
+        "evidence": "PASS [MEASURED]. test_parked_evidence_origin, which collects RoundtripCases, ran 41 tests in 3.375 s with rc 0 in the same memory scope."
+      },
+      "real_process_records": {
+        "status": "PASS",
+        "evidence": "PASS [MEASURED], probes outside tests_cmd. On the host, sandbox_ancestor visited 9 processes, read 18 records, cmdline then stat, accepted every record and returned None at the process with parent 0. Inside the frozen bwrap command the in-situ attest line reported DISPATCH_UNRECORDED with an arrival of 31 sandbox words and 8 runner words, so the bwrap ancestor was reported through its validated real stat."
+      },
+      "frozen_owner": {
+        "path": "components/video-rea/slot_host/adapters/rea/UNIT_RESULT.json",
+        "unit": "Q1_STRICT_PORTABLE_MATRIX_READBACK",
+        "sha256": "58d234feb951503194d7685752feb52a0f63b4c721119a5d6ef35f2993e43424",
+        "bytes": 6945,
+        "cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 bwrap --ro-bind / / --dev /dev --unshare-net --tmpfs /tmp --ro-bind \"$PWD\" \"$PWD\" --bind \"$PWD/components/video-rea/slot_host/adapters/rea/tests\" \"$PWD/components/video-rea/slot_host/adapters/rea/tests\" --chdir \"$PWD\" --setenv TMPDIR /tmp --setenv PYTHONPATH components/video-rea python3 -B -m unittest -q slot_host.adapters.rea.tests.test_strict_portable_matrix slot_host.adapters.rea.tests.test_parked_evidence_origin slot_host.projections.tests.test_q1_exchange",
+        "status": "PASS",
+        "rc": 0,
+        "tests_run": 86,
+        "terminal": "OK",
+        "in_situ": {
+          "status": "DISPATCH_UNRECORDED",
+          "count": 1,
+          "credited": false,
+          "owner_sha256": "07edfc16e6a894814c963f8c03443db7c25394d82b9619448b3b8a6cef8171fb",
+          "arrival": {
+            "sandbox_words": 31,
+            "runner_words": 8
+          }
+        },
+        "evidence": "[MEASURED]. Ran 86 tests in 95.465 s and again in 96.449 s inside the declared systemd user scope and bwrap sandbox, from the repository root with isolated stdin. One attest line, counted on the second run."
+      },
+      "frozen_receipt_fields": {
+        "status": "PASS",
+        "evidence": "PASS [MEASURED]. frozen_receipt() accepts the receipt before and after this entry. The fields it checks are byte-identical: frozen_entry, launched_entry, frozen_bytes, launched_bytes, frozen_sha256, launched_sha256, owner_sha256_at_head and first_differing_offset. Every other top-level key is unchanged and final_stat_identity is the only key added. record stays 18 and status stays OPEN."
+      },
+      "owner_file": {
+        "status": "PASS",
+        "evidence": "PASS [MEASURED]. UNIT_RESULT.json is 6945 bytes, SHA-256 58d234feb951503194d7685752feb52a0f63b4c721119a5d6ef35f2993e43424, equal to its tracked blob at 27f6df916, and git reports it unmodified after this entry. This unit owns none of its bytes. Its record is stored under final_stat_identity, the same way REA_FINAL_ANCESTOR_B16 is stored under final_ancestor."
+      },
+      "suite_18": {
+        "status": "OPEN",
+        "pending": "Inventory-owner replay",
+        "frozen_and_owner_sha256": "07edfc16e6a894814c963f8c03443db7c25394d82b9619448b3b8a6cef8171fb",
+        "evidence": "[CITED: retained command_roundtrip_receipt.json, record 18 and final_ancestor.suite_18]"
+      },
+      "live": {
+        "scope": "offline_fixture",
+        "status": "LIVE_EXECUTION_PARKED",
+        "admission_receipt": "AUSENTE"
+      }
+    },
+    "negatives": {
+      "B16-FINAL-STAT": "PASS [MEASURED]. With only the stat of the final bwrap denied, and with it absent, the default replay returned REFUSED with reason sandbox_ancestry_unreadable after it read that stat, with zero _launch_scope calls. The module at 27f6df916 returned nested_sandbox without reading the stat.",
+      "B16-MALFORMED-STAT": "PASS [MEASURED]. A final record that keeps numeric parent 0 is refused with sandbox_ancestry_unreadable before dispatch when it names another process, when its opening delimiter is gone, when its state is a digit or not a process state, and when its parent is +0 or 00. The module at 27f6df916 read parent 0 in each of those records and reached _launch_scope. The same record without a state was refused there only because the shifted fields named the final process itself.",
+      "final_bwrap_contrasts": "PASS [MEASURED]. The readable final bwrap differs by one record in each arm. Deny only its stat, let its stat name another process, or remove its opening delimiter while the numeric parent 0 stays: each gives REFUSED with sandbox_ancestry_unreadable and zero _launch_scope calls, seven arms in the new module. The module at 27f6df916 gave nested_sandbox in all seven.",
+      "negative_parent": "PASS [MEASURED]. A parent of -1 on the final process and on the shell is refused on that record. No record of a nonpositive pid is asked for. The module at 27f6df916 asked for the cmdline of pid -1 before it refused. RoundtripCases now expects the same for pid 1.",
+      "cycles": "PASS [MEASURED]. A process that is its own parent and two processes that name each other are refused at the second visit, before that process is read again, with zero _launch_scope calls. Retained in RoundtripCases and in the new module. A bwrap whose stat names an ancestor is reported as nested_sandbox once its stat passed, and the cycle behind it is not followed.",
+      "comm_fields": "PASS [MEASURED]. The fields follow the last ) of the record. A comm that ends like a record prefix, a space and a parenthesis in every comm, and a newline in every comm each reach the launcher once through the true parent. The same comm that hides a parent of -1 behind its first parenthesis is refused on that record.",
+      "fails_without_code": "PASS [MEASURED]. Against the module at 27f6df916, SHA-256 1609ea371eafb3d2d033fb4bde6a7538e4589011a8e293644c731b11bbcea01a, loaded in memory beside the final tests: all 7 methods of test_final_stat_identity fail, with 23 failed assertions, and 3 methods of RoundtripCases fail, with 4 failed subtests. With the final module all 44 methods pass.",
+      "mutants": "PASS [MEASURED]. In memory, on the final tests, as failing methods of the new module and of RoundtripCases: bwrap reported before its stat is read (5, 2); no cycle check (1, 1), which fails instead of hanging; requested pid unchecked (3, 0); opening delimiter unchecked (2, 0); first parenthesis ends the comm (3, 4); any letter is a state (1, 0); state I refused (1, 0); parent may carry a sign (2, 1); parent may have leading zeros (1, 0); only OSError refuses (5, 1). Removing the explicit closing-delimiter clause changes no result: a record without ) then has no head and fails the opening check.",
+      "frozen_receipt_fields": "PASS [MEASURED]. Verified by the program that appended this entry, before and after the write: the eight fields frozen_receipt() checks are byte-identical and every earlier top-level key is equal to its value before the append.",
+      "owner_file_unchanged": "PASS [MEASURED]. UNIT_RESULT.json is byte-identical to its tracked blob at 27f6df916 before and after this entry."
+    },
+    "notes": [
+      "Scope. Owned files are command_roundtrip.py, tests/command_roundtrip_cases.py, the new tests/test_final_stat_identity.py and one appended key of command_roundtrip_receipt.json. Affected dependents: test_parked_evidence_origin collects RoundtripCases, attest and the __main__ replay use the same walk, and the frozen owner command runs that module inside bwrap. Completion condition: the walk accepts a bwrap or the end of a chain only from a stat record that names the process asked for and parses as one stat line. Verification gate: tests_cmd. Negative control: the same tests against the module at 27f6df916, loaded in memory.",
+      "Governing row. A row for this unit is AUSENTE in OVERNIGHT_STRATEGY_REA.md (REA joint strategy v2r1, SHA-256 e7bbdb102d52c2e321d524a555a112ec94ef08121fe803498a9c1fcd436384bd). The batch L17 plan row [CITED: replan-1126/factory1128/batchL17/PLAN.md, REA_FINAL_STAT_IDENTITY_B17] and the review of REA_FINAL_ANCESTOR_B16 [CITED: strategy-evidence/night-1125/rev/REA_FINAL_ANCESTOR_B16/REVIEW.json, B16-FINAL-STAT and B16-MALFORMED-STAT] govern this change. The RF-Q row of the strategy supplies the offline_fixture scope and names the live gates, which are AUSENTE. RE_FACTORY_ARCHITECTURE_v5.md (SHA-256 5c6fdececa5dfbd4c874c59b1155e796a057d14c241fec4693f8f768fc2baef7) has no section on this walk; ARCH_V5_PATCH.md (SHA-256 925ccde82a3a5714d9a657bcdd5797d519497de40a8a1aba0b29fa20a7746f2a) keeps RF-Q.",
+      "Owner file. UNIT_RESULT.json is the inventory owner's record of Q1_STRICT_PORTABLE_MATRIX_READBACK. It was absent in the worktree and is restored from the tracked blob at 27f6df916: 6945 bytes, SHA-256 58d234feb951503194d7685752feb52a0f63b4c721119a5d6ef35f2993e43424. RoundtripCases reads that file as the frozen owner command and fails when its bytes differ, so the record of this unit is stored under final_stat_identity and not in that file.",
+      "Walk. sandbox_ancestor reads the cmdline and then the stat of every visited process and validates the stat before it is used. _parent splits the record at its last ), requires the head to open with the pid asked for and (, and requires the tail to be one process state and a nonnegative decimal parent. A process whose cmdline runs bwrap is reported after its own stat passed. Cycle control is unchanged: a process visited twice is refused before it is read again.",
+      "Stat grammar. The twelve process states are those of proc_pid_stat(5) [CITED: /usr/share/man/man5/proc_pid_stat.5.gz]. On the host kernel 7.0.0-1019-nvidia, 1421 readable records each named their pid, ended with a newline and held 50 fields after comm, with the states S, I, Z and R, and a comm with a newline, a backslash and parentheses is written unescaped [MEASURED]. A state letter outside that set refuses the walk.",
+      "Hermetic records are synthetic: this process, one shell and one final process, each with one cmdline and one stat. The shell, the final process and the other process carry fixed pids above 2^31, where no host can number a process, so the pid of the test runner cannot collide with them. The tests patch _proc_record, call replay with its default launcher and spy on _launch_scope. The reader double stops a walk that asks for more than 32 records, so a missing cycle check fails instead of hanging.",
+      "Measurement order. The counts and durations above are from the runs that preceded this entry. Running tests_cmd again on the final bytes is the reader's check; no claim here depends on its durations.",
+      "Checks. After the code and test edits, before this entry, python3 route/route_query.py check printed ROUTE_OK and python3 tools/router_index.py --check printed METAVIEWER_ROUTER_COVERAGE 100% 3896 files [MEASURED]. tools/check_laws.py accepted the subject 'core: add RE factory night unit REA_FINAL_STAT_IDENTITY_B17' and its ' fix' form through check_message [MEASURED]. This unit makes no commit.",
+      "Not closed here. B16-MALFORMED-CMDLINE, an unterminated cmdline, and the nonblocking B16-FIXTURE-PID, RoundtripCases keying its hermetic chain by os.getpid() and by 31337, are not named by this row and stay as reviewed in REA_FINAL_ANCESTOR_B16.",
+      "Limits. The refusal detail stays 'could not read process ancestry' and names no record. The probes of real records are one-off measurements, not tests. One scratch log of a test run was written to the system temporary directory and removed at once. The two repository checks of the contributor protocol wrote git-ignored bytecode caches under tools/ and router/kit/tools/, outside the surface: four files on the first runs, and one more on a rerun with -B, because tools/router_index.py starts a child interpreter. Each was removed with its directory. The last rerun used PYTHONDONTWRITEBYTECODE=1 and wrote none. Nothing else was written outside the surface. No network, install, capsule boot, live capture or provider install was run."
+    ],
+    "fix_round": {
+      "unit": "REA_FINAL_STAT_IDENTITY_B17",
+      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 110s env PYTHONPATH=components/video-rea python3 -B -m unittest -v slot_host.adapters.rea.tests.test_final_stat_identity slot_host.adapters.rea.tests.command_roundtrip_cases.RoundtripCases",
+      "files": [
+        "components/video-rea/slot_host/adapters/rea/command_roundtrip.py",
+        "components/video-rea/slot_host/adapters/rea/tests/command_roundtrip_cases.py",
+        "components/video-rea/slot_host/adapters/rea/tests/test_final_stat_identity.py",
+        "components/video-rea/slot_host/adapters/rea/command_roundtrip_receipt.json"
+      ],
+      "oracles": {
+        "review_item": {
+          "id": "B17-STAT-TAIL",
+          "reviewed_commit": "4b563cb17",
+          "file": "components/video-rea/slot_host/adapters/rea/command_roundtrip.py",
+          "pattern": " ([RSDZTtWXxKPI]) (0|[1-9][0-9]*)(?: -?[0-9]+)*\\n?",
+          "status": "PASS",
+          "evidence": "PASS. _STAT_TAIL full-matches what follows the last ) of a stat record: one space, one process state of proc_pid_stat(5), one space, the parent as 0 or a decimal without sign or leading zeros, zero or more fields of one space and a decimal that may carry a minus sign, and at most one closing newline. The re.S flag is gone. The walk reads the same two groups, state and parent. In the module only that pattern, its comment and the two docstrings that state the rule changed."
+        },
+        "host_module": {
+          "cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 110s env PYTHONPATH=components/video-rea python3 -B -m unittest -v slot_host.adapters.rea.tests.test_final_stat_identity slot_host.adapters.rea.tests.command_roundtrip_cases.RoundtripCases",
+          "status": "PASS",
+          "rc": 0,
+          "tests_run": 46,
+          "terminal": "OK",
+          "evidence": "[MEASURED]. 46 tests in 1.022 s and again in 1.063 s in the requested systemd user scope: the 9 methods of tests/test_final_stat_identity.py and the 37 of RoundtripCases. Before the edits the same command ran 44 tests in 0.985 s on the module at 4b563cb17."
+        },
+        "tested_files": {
+          "command_roundtrip.py": "d54282a99b322e87e3cba0b40cc03763571b7e5337df9a8d1a77097a4248bb40",
+          "tests/command_roundtrip_cases.py": "8fd8c48bf47a1bf6c03c24cfefaf275f8452727c045ec21586c45672926819e0",
+          "tests/test_final_stat_identity.py": "55e276d84fe9bbd07b72c9c6c78db36d3f7af4f87d537969656fe7ee837ebd6d",
+          "baseline_command_roundtrip.py_at_4b563cb17": "2ac4f8fe8307ede8a21c8917f51f93594edeae173861ab6ea9ee454cbd1c6094",
+          "baseline_tests/command_roundtrip_cases.py_at_4b563cb17": "991ad8f81117c92516738d96e1f72b922770aa621fbb79fdc5e0f3f4d6077306",
+          "baseline_tests/test_final_stat_identity.py_at_4b563cb17": "d6464915fac83cfd55c3ef0877167ee8a7fc008148915de3eaf6fba908958175",
+          "evidence": "[MEASURED]. SHA-256 of the three code and test files this record was written against, then of the same files at 4b563cb17, the commit the review names."
+        },
+        "review_contrast": {
+          "status": "PASS",
+          "test": "test_text_after_the_stat_fields_refuses_the_ancestry_before_dispatch",
+          "evidence": "PASS [MEASURED]. A default replay over hermetic records with an _launch_scope spy: the final stat of an accepted chain, with one line of text appended after its numeric fields and its parent 0 kept, gives REFUSED with reason sandbox_ancestry_unreadable after that stat was read, and zero _launch_scope calls. With a passing launch double the same records gave PASS and one call on the module at 4b563cb17."
+        },
+        "one_stat_line": {
+          "status": "PASS",
+          "test": "test_text_after_the_stat_fields_refuses_the_ancestry_before_dispatch",
+          "evidence": "PASS [MEASURED]. Eight suffixes after the fields of the final stat each give REFUSED with sandbox_ancestry_unreadable and zero _launch_scope calls: a line of text, a line of text after the closing newline, a number on the next line, a parenthesis with text, a word after the last field, a field that is not a number, a carriage return before the newline, and a second newline. The module at 4b563cb17 reached _launch_scope on seven of the eight. The parenthesis arm was refused there too, since no process state follows the last ) of that record."
+        },
+        "every_visited_stat": {
+          "status": "PASS",
+          "test": "test_text_after_the_fields_of_any_visited_stat_refuses_the_ancestry",
+          "evidence": "PASS [MEASURED]. One line of text after the fields of this process, of the shell, of the final bwrap and of a bwrap below the final process gives REFUSED with sandbox_ancestry_unreadable at that record and zero _launch_scope calls. A bwrap whose stat is not one stat line is refused and is not reported as nested_sandbox. The module at 4b563cb17 reached _launch_scope on the first two arms and reported nested_sandbox on the two bwrap arms."
+        },
+        "complete_records": {
+          "status": "PASS",
+          "test": "test_text_after_the_stat_fields_refuses_the_ancestry_before_dispatch",
+          "evidence": "PASS [MEASURED]. A chain whose three records each hold the 50 fields that follow comm on the host, with tpgid, priority and nice below zero and one closing newline, reaches _launch_scope once and reports PASS, 3 tests, credited=true. The same chain with a space, a parenthesis and a newline in every comm reaches it the same way. Every hermetic record of the first round, none of which ends with a newline, still reaches it."
+        },
+        "real_records": {
+          "status": "PASS",
+          "evidence": "PASS [MEASURED], probes outside tests_cmd. On the host kernel 7.0.0-1019-nvidia each of 1312 readable records passed the final grammar and none was refused: 50 fields after comm, one closing newline, 1236 with a field below zero, the states D, I, R, S and Z. The walk from the probe process visited 8 processes in 16 reads, cmdline then stat for each and each once, and returned None at the record that names parent 0."
+        },
+        "host_replay": {
+          "cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=components/video-rea python3 -B -m slot_host.adapters.rea.command_roundtrip </dev/null",
+          "schema": "rea.command_roundtrip/v2",
+          "status": "PASS",
+          "rc": 0,
+          "tests_run": 86,
+          "terminal": "OK",
+          "credited": true,
+          "parser_starts": 1,
+          "workload_starts": 1,
+          "in_situ": {
+            "count": 1,
+            "status": "ATTESTED",
+            "command_sha256": "07edfc16e6a894814c963f8c03443db7c25394d82b9619448b3b8a6cef8171fb",
+            "outer_argv": {
+              "words": 40,
+              "sha256": "77354150f3c90cf98c4461edf67fb6a9d5ca099067ffab45734460037aa509d7"
+            },
+            "arrival": {
+              "sandbox": {
+                "words": 31,
+                "sha256": "123f32c20538ba4302cc6ecf5a571a074a8274675d21e9b6c2cf650c3c3c9d51"
+              },
+              "runner": {
+                "words": 8,
+                "sha256": "2b507bd834b4f8bfc691c45f0f1de145d2403aa974b3a843c0bdef2b873a1cc5"
+              }
+            },
+            "sandbox": "Private network namespace, read-only root and transient user scope with matching memory limits."
+          },
+          "evidence": "[MEASURED]. The real ancestry walk of the host passed the final grammar and the frozen owner command was dispatched once through the default launcher. Inside bwrap attest read the bwrap ancestor through its validated real stat. The frozen selections ran 86 tests to OK, with test_parked_evidence_origin and the new RoundtripCases arm among them."
+        },
+        "dependent_module": {
+          "status": "PASS",
+          "evidence": "PASS [MEASURED]. test_parked_evidence_origin, which collects RoundtripCases, ran 41 tests in 3.418 s with rc 0 in the same memory scope."
+        },
+        "frozen_receipt_fields": {
+          "status": "PASS",
+          "evidence": "PASS [MEASURED]. The program that appended this record ran frozen_receipt() on the receipt bytes before and after the write. The eight fields it checks are byte-identical: frozen_entry, launched_entry, frozen_bytes, launched_bytes, frozen_sha256, launched_sha256, owner_sha256_at_head and first_differing_offset. Every other top-level key is equal to its value before the write, and so are the six keys of the first round under final_stat_identity. fix_round is the only key added. record stays 18 and status stays OPEN."
+        },
+        "owner_file": {
+          "status": "PASS",
+          "evidence": "PASS [MEASURED]. UNIT_RESULT.json was absent in the fix-round worktree and is restored from its tracked blob at 4b563cb17: 6945 bytes, SHA-256 58d234feb951503194d7685752feb52a0f63b4c721119a5d6ef35f2993e43424, the bytes of the first round. RoundtripCases reads that file as the frozen owner command, so this record is stored under final_stat_identity.fix_round and the unit owns none of the bytes of that file."
+        },
+        "suite_18": {
+          "status": "OPEN",
+          "pending": "Inventory-owner replay",
+          "frozen_and_owner_sha256": "07edfc16e6a894814c963f8c03443db7c25394d82b9619448b3b8a6cef8171fb",
+          "evidence": "[CITED: retained command_roundtrip_receipt.json, record 18 and final_stat_identity.suite_18]"
+        },
+        "live": {
+          "scope": "offline_fixture",
+          "status": "LIVE_EXECUTION_PARKED",
+          "admission_receipt": "AUSENTE"
+        }
+      },
+      "negatives": {
+        "B17-STAT-TAIL": "PASS [MEASURED]. An otherwise accepted final stat with a line of text appended after its numeric fields: REFUSED with sandbox_ancestry_unreadable and zero _launch_scope calls under the default replay. The module at 4b563cb17 returned PASS there with one call.",
+        "fails_without_code": "PASS [MEASURED]. The final tests against the module at 4b563cb17, SHA-256 2ac4f8fe8307ede8a21c8917f51f93594edeae173861ab6ea9ee454cbd1c6094, loaded in memory: 3 methods fail with 12 failed subtests, 1 in test_replay_refuses_a_cyclic_or_malformed_ancestry_before_dispatch, 4 in test_text_after_the_fields_of_any_visited_stat_refuses_the_ancestry and 7 in test_text_after_the_stat_fields_refuses_the_ancestry_before_dispatch. The other 43 methods pass. With the final module all 46 methods pass.",
+        "mutants": "PASS [MEASURED]. In memory, on the final tests, as failing methods of the focused module and of RoundtripCases: the suffix of the reviewed module restored (2, 1); text may follow the closing newline (3, 1); a field may be any word (1, 0); several newlines close the record (1, 0); no newline closes the record (1, 1); a field carries no minus sign (1, 1); a carriage return may precede the newline (1, 0); at most one field follows the parent (9, 5). For no newline and for no minus sign the RoundtripCases method is test_launched_sandbox_is_the_owner_command, which walks the real records of the host and starts no process: every host record ends with a newline and most carry a field below zero.",
+        "frozen_receipt_fields": "PASS [MEASURED]. Verified by the program that appended this record, before and after the write: the eight fields frozen_receipt() checks are byte-identical, every other top-level key is equal to its value before the write, and the six first-round keys under final_stat_identity are unchanged.",
+        "owner_file_unchanged": "PASS [MEASURED]. UNIT_RESULT.json is 6945 bytes with SHA-256 58d234feb951503194d7685752feb52a0f63b4c721119a5d6ef35f2993e43424 before and after this record, equal to its tracked blob at 4b563cb17."
+      },
+      "notes": [
+        "Scope. Fix round of REA_FINAL_STAT_IDENTITY_B17. Owned files are command_roundtrip.py, tests/command_roundtrip_cases.py, tests/test_final_stat_identity.py and one key added under final_stat_identity of command_roundtrip_receipt.json. Affected dependents: test_parked_evidence_origin collects RoundtripCases, attest and the __main__ replay use the same walk, and the frozen owner command runs that module inside bwrap. Completion condition: after the last ) of a stat record only decimal fields and at most one closing newline follow the parent. Verification gate: tests_cmd. Negative control: the final tests against the module at 4b563cb17, loaded in memory, and eight in-memory mutants of the suffix.",
+        "Governing review. REVIEW_TO_FIX.json reviews 4b563cb17 [CITED]. It names one blocking item, B17-STAT-TAIL, and no nonblocking item. This round closes that item and changes nothing else. The accepted baseline is REA_FINAL_STAT_IDENTITY_B17 at 4b563cb17 [CITED], where the fix-round worktree is detached. RE_FACTORY_ARCHITECTURE_v5.md (SHA-256 5c6fdececa5dfbd4c874c59b1155e796a057d14c241fec4693f8f768fc2baef7) and ARCH_V5_PATCH.md (SHA-256 925ccde82a3a5714d9a657bcdd5797d519497de40a8a1aba0b29fa20a7746f2a), which wins on conflict, hold no section on this walk or on the stat record, as in the first round. The RF-Q row of OVERNIGHT_STRATEGY_REA.md, REA joint strategy v2r1 (SHA-256 e7bbdb102d52c2e321d524a555a112ec94ef08121fe803498a9c1fcd436384bd), keeps the scope offline_fixture and names the live gates, which are AUSENTE.",
+        "Rule. After the last ) of the record: one space, one process state, one space, the parent as 0 or a decimal without sign or leading zeros, zero or more fields of one space and a decimal that may carry a minus sign, and at most one newline. Fields after the parent may be negative, since proc_pid_stat(5) prints tpgid, cutime, cstime, priority, nice, num_threads, itrealvalue, rss, exit_signal, processor, cguest_time and exit_code as signed [CITED: proc_pid_stat(5)], and the host writes tpgid below zero for most processes [MEASURED]. Their count is not fixed: fields from 38 to 52 each name the Linux version that added them [CITED: proc_pid_stat(5)], and the hermetic records hold three. The head, the pid and the two delimiters are checked as in the first round.",
+        "Tests. The two new methods call replay with its default launcher over hermetic records and spy on _launch_scope, as the first round does. kernel_stat writes a record with every field after comm, three of them below zero, closed by one newline, and chain takes the record writer. RoundtripCases gains one arm, text after the numeric fields, in its malformed table, so the frozen owner command exercises the refusal on every replay. Cycle control and the arms of the first round are unchanged.",
+        "Not closed here. Text after the fields that ends with ), a process state and a parent still passes, on the module at 4b563cb17 and on this one alike [MEASURED]: a complete second record appended to the stat of the shell ends the walk at the shell. The grammar admits one split only, the record's last ), because a comm may hold a parenthesis and the review requires that it may. Such text is then the end of a comm that holds it, as for the comm x) S 0 (y that the first round accepts. No bound on the length of comm closes it: proc_pid_stat(5) states that comm is truncated to TASK_COMM_LEN (16) bytes [CITED: proc_pid_stat(5)], while the host kernel writes comms of up to 39 bytes [MEASURED]. Closing it needs a second source for comm, such as the comm record of the same process, which this review did not name. The new arms leave that case out on purpose, and a comment in the test file says so.",
+        "Owner file. UNIT_RESULT.json is the inventory owner's record of Q1_STRICT_PORTABLE_MATRIX_READBACK. It was absent in the fix-round worktree, as in the first round, and is restored from the tracked blob at 4b563cb17: 6945 bytes, SHA-256 58d234feb951503194d7685752feb52a0f63b4c721119a5d6ef35f2993e43424. The record of this round is stored under final_stat_identity.fix_round, the way REA_OUTER_LAUNCH_CREDIT_B15 keeps its fix round under outer_launch_credit.fix_round. The six keys above it are the record of the first round at 4b563cb17 and stay as written; where they describe what follows the parent, this record supersedes them.",
+        "Measurement order. The counts and durations above are from the runs that preceded this record. Running tests_cmd again on the final bytes is the reader's check; no claim here depends on its durations.",
+        "Checks. After the code and test edits, before this record, python3 route/route_query.py check printed ROUTE_OK and python3 tools/router_index.py --check printed METAVIEWER_ROUTER_COVERAGE 100% 3896 files [MEASURED]. tools/check_laws.py accepted the subject 'core: add RE factory night unit REA_FINAL_STAT_IDENTITY_B17 fix' through --message-file [MEASURED]. The three checks ran with PYTHONDONTWRITEBYTECODE=1 and wrote no bytecode outside the surface. This unit makes no commit.",
+        "Limits. The refusal detail stays 'could not read process ancestry' and names no record. The probes of real records and the host replay are one-off measurements, not tests; the host replay dispatched the frozen owner command once inside its declared sandbox. One scratch log of a baseline run was written to the system temporary directory and removed at once; nothing else was written outside the surface. No network, install, capsule boot, live capture or provider install was run."
+      ]
+    }
+  },
+  "interrupted_test_summary": {
+    "unit": "REA_INTERRUPTED_TEST_SUMMARY_B17",
+    "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 110s env PYTHONPATH=components/video-rea python3 -B -m unittest -v slot_host.adapters.rea.tests.test_interrupted_summary slot_host.adapters.rea.tests.command_roundtrip_cases.RoundtripCases",
+    "files": [
+      "components/video-rea/slot_host/adapters/rea/command_roundtrip.py",
+      "components/video-rea/slot_host/adapters/rea/tests/test_interrupted_summary.py",
+      "components/video-rea/slot_host/adapters/rea/command_roundtrip_receipt.json"
+    ],
+    "oracles": {
+      "host_module": {
+        "cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 110s env PYTHONPATH=components/video-rea python3 -B -m unittest -v slot_host.adapters.rea.tests.test_interrupted_summary slot_host.adapters.rea.tests.command_roundtrip_cases.RoundtripCases",
+        "status": "PASS",
+        "rc": 0,
+        "tests_run": 47,
+        "terminal": "OK",
+        "evidence": "[MEASURED]. 47 tests in 1.149 s in the requested systemd user scope: the 10 methods of tests/test_interrupted_summary.py and the 37 of RoundtripCases. The same RoundtripCases selection ran 37 tests in 0.953 s on the module at e55e76abe before the edits."
+      },
+      "tested_files": {
+        "command_roundtrip.py": "13fb8e1ef6c36431446061222d2e7afc3b7d8d1e4130e582ede545f5d372bb98",
+        "tests/test_interrupted_summary.py": "634677011bac5e2cb01b3e5dda8c34fa1fb685f286bf8d59fd1e21c36e4db3d3",
+        "tests/command_roundtrip_cases.py": "8fd8c48bf47a1bf6c03c24cfefaf275f8452727c045ec21586c45672926819e0",
+        "baseline_command_roundtrip.py_at_e55e76abe": "d54282a99b322e87e3cba0b40cc03763571b7e5337df9a8d1a77097a4248bb40",
+        "evidence": "[MEASURED]. SHA-256 of the two files this unit wrote, of the unedited inherited cases and of the module at e55e76abe."
+      },
+      "records_on_byte_lf": {
+        "status": "PASS",
+        "test": "test_records_split_on_lf_lose_at_most_one_cr_and_credit_the_run_they_close",
+        "evidence": "PASS [MEASURED]. _lines splits an output on byte LF and removes one trailing CR from each record. _terminal and _reported read no other way and strip nothing. The fake replay carries the same argv outside and inside, the nonce, exit 0 and one ATTESTED record. A valid count and a bare OK as its last two records earn credit at replay and at credit with LF, with CR LF, without a last LF and in the verbose runner form. Two CR after a record or a CR inside it refuse."
+      },
+      "interrupted_summary": {
+        "status": "PASS",
+        "test": "test_output_between_the_count_and_the_verdict_costs_credit_until_only_it_is_removed",
+        "evidence": "PASS [MEASURED]. A cleanup traceback, a line of text or a line of spaces, inserted before or after the empty line between the count and the verdict, gives TESTS_FAILED with credited=false while in_situ still holds the ATTESTED record and the report shows tests_run 3, stages 1 and terminal OK. Remove only that output and the same bytes earn credit again."
+      },
+      "count_record": {
+        "status": "PASS",
+        "test": "test_count_record_that_unittest_cannot_print_earns_no_credit",
+        "evidence": "PASS [MEASURED]. A duration without digits, with two or four decimals, without decimals, with a space before s, with a leading zero, a count with a leading zero, tests after one and test after two are no count record: tests_run 0 and stages 0. A well-formed count of zero ran no test. One test and seventy tests earn credit with their own count."
+      },
+      "verdicts": {
+        "status": "PASS",
+        "test": "test_skipped_or_qualified_verdict_earns_no_credit",
+        "evidence": "PASS [MEASURED]. OK (skipped=1), OK (expected failures=1) and OK (unexpected successes=1) earn no credit, alone and before a bare OK. A skip between the count and a bare OK, a vertical tab inside a verdict, a skipped verdict or a bare OK printed before the count of one clean run: each refuses."
+      },
+      "stages": {
+        "status": "PASS",
+        "test": "test_second_stage_earns_no_credit",
+        "evidence": "PASS [MEASURED]. The same stage twice, a skipped stage before or after a clean one, a count without its verdict before a clean stage, a stage whose count ends in CR LF and a longer second count report stages 2 and earn no credit."
+      },
+      "output_after_verdict": {
+        "status": "PASS",
+        "test": "test_output_after_the_verdict_earns_no_credit",
+        "evidence": "PASS [MEASURED]. A line of text, of spaces, of tabs, with a vertical tab, a form feed with or without LF, another bare OK and a bare OK after empty lines each refuse, and the terminal names that record. Empty lines after the verdict are no output: the run keeps its credit."
+      },
+      "vertical_tab": {
+        "status": "PASS",
+        "test": "test_vertical_tab_beside_ok_is_not_a_line_boundary",
+        "evidence": "PASS [MEASURED]. A vertical tab before OK, after it, on both sides, inside the word, between two OK and on a line of its own between the count and the verdict each refuses. The terminal keeps the vertical tab where it stands."
+      },
+      "summary_separators": {
+        "status": "PASS",
+        "test": "test_record_separators_never_stand_for_the_newline_of_a_summary_record",
+        "evidence": "PASS [MEASURED]. A vertical tab, a form feed, a file, group or record separator, a next line and a carriage return never open the verdict record or replace the LF after the count. All but a carriage return, which before LF ends a record, never replace the LF after the verdict."
+      },
+      "attestation_records": {
+        "status": "PASS",
+        "test": "test_record_separators_never_open_or_close_an_attestation_record",
+        "evidence": "PASS [MEASURED]. The seven separators before the attestation leave no record: in_situ is empty. The same seven after its JSON leave one UNREADABLE record. A vertical tab, a form feed, a record separator, a tab or a carriage return for the space of the attest prefix leaves no record. Each gives ATTESTATION_UNVERIFIED with a genuine terminal."
+      },
+      "attestation_delimiter": {
+        "status": "PASS",
+        "test": "test_one_corrupted_attestation_delimiter_costs_the_credit_of_a_genuine_terminal",
+        "evidence": "PASS [MEASURED]. For each of the seven separators, the LF of the line before the attestation record or of the line that closes it is replaced: one byte differs from the credited output, the passing run after it is the same bytes, the report keeps rc 0, tests_run 3, stages 1 and terminal OK, and replay and credit refuse with ATTESTATION_UNVERIFIED. The LF back in place, the same bytes earn credit again."
+      },
+      "discoverable": {
+        "status": "PASS",
+        "evidence": "PASS [MEASURED]. unittest discover collects the 10 methods of tests/test_interrupted_summary.py from the tests package with components/video-rea as top level, and from components/video-rea by pattern."
+      },
+      "dependent_module": {
+        "status": "PASS",
+        "evidence": "PASS [MEASURED]. test_parked_evidence_origin, which collects RoundtripCases, ran 41 tests in 3.363 s with rc 0 in the same memory scope."
+      },
+      "frozen_owner": {
+        "path": "components/video-rea/slot_host/adapters/rea/UNIT_RESULT.json",
+        "unit": "Q1_STRICT_PORTABLE_MATRIX_READBACK",
+        "sha256": "58d234feb951503194d7685752feb52a0f63b4c721119a5d6ef35f2993e43424",
+        "bytes": 6945,
+        "cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 bwrap --ro-bind / / --dev /dev --unshare-net --tmpfs /tmp --ro-bind \"$PWD\" \"$PWD\" --bind \"$PWD/components/video-rea/slot_host/adapters/rea/tests\" \"$PWD/components/video-rea/slot_host/adapters/rea/tests\" --chdir \"$PWD\" --setenv TMPDIR /tmp --setenv PYTHONPATH components/video-rea python3 -B -m unittest -q slot_host.adapters.rea.tests.test_strict_portable_matrix slot_host.adapters.rea.tests.test_parked_evidence_origin slot_host.projections.tests.test_q1_exchange",
+        "status": "PASS",
+        "rc": 0,
+        "tests_run": 86,
+        "terminal": "OK",
+        "in_situ": {
+          "status": "DISPATCH_UNRECORDED",
+          "count": 1,
+          "credited": false,
+          "owner_sha256": "07edfc16e6a894814c963f8c03443db7c25394d82b9619448b3b8a6cef8171fb",
+          "arrival": {
+            "sandbox_words": 31,
+            "runner_words": 8
+          }
+        },
+        "evidence": "[MEASURED]. Ran 86 tests in 94.339 s and again, with the code and test edits complete, in 96.018 s inside the declared systemd user scope and bwrap sandbox, from the repository root with isolated stdin, after the edits of this unit. One attest line in each run, with an arrival of 31 sandbox words and 8 runner words."
+      },
+      "suite_18": {
+        "status": "OPEN",
+        "pending": "Inventory-owner replay",
+        "frozen_and_owner_sha256": "07edfc16e6a894814c963f8c03443db7c25394d82b9619448b3b8a6cef8171fb",
+        "historical_launched_sha256": "46c5cb4a79d92ee4eed919263be8dd3789eed264883dec186288bd84f7c4242a",
+        "historical_first_differing_offset": 0,
+        "historical_rc": 127,
+        "historical_tests_credited": 0,
+        "evidence": "[CITED: retained command_roundtrip_receipt.json, record 18]"
+      },
+      "live": {
+        "scope": "offline_fixture",
+        "status": "LIVE_EXECUTION_PARKED",
+        "admission_receipt": "AUSENTE"
+      }
+    },
+    "negatives": {
+      "B15-UNITTEST-TERMINAL": "PASS [MEASURED]. Ran 1 test in 0.001s, a cleanup traceback and OK earned credit on the module at e55e76abe. The count was read anywhere in the output and the final OK apart from it. With the final module the same output gives TESTS_FAILED with credited=false at replay and at credit.",
+      "review_items": "PASS [MEASURED]. The three blocking items of the review of the earlier attempt are closed. InterruptedSummaryTests is in tests/test_interrupted_summary.py, which unittest discover collects. tests_cmd runs that module and slot_host.adapters.rea.tests.command_roundtrip_cases.RoundtripCases. _terminal and _reported split on byte LF, remove at most one trailing CR and match exact records. No strip is left in either.",
+      "splitlines_premise": "PASS [MEASURED]. The review names vertical tab, form feed and the file, group and record separators as boundaries of bytes.splitlines(). On this host bytes.splitlines() breaks only on LF and CR [MEASURED]. The holes of the module at e55e76abe were text or whitespace-only lines between the count and the verdict or after it, a bare CR as a boundary, a CR-delimited attestation, and numerals unittest cannot print. The seven separators are never boundaries in the final module, and the tests cover each.",
+      "fails_without_code": "PASS [MEASURED]. Against the module at e55e76abe, SHA-256 d54282a99b322e87e3cba0b40cc03763571b7e5337df9a8d1a77097a4248bb40, loaded in memory beside the final tests: all 10 methods of test_interrupted_summary fail, with 28 failed subtests, and the 37 methods of RoundtripCases pass. With the final module all 47 methods pass.",
+      "mutants": "PASS [MEASURED]. In memory, on the final tests, as failing methods of the new module and of RoundtripCases: records from splitlines() (4, 0); attestations from splitlines() (2, 0); a CR kept on each record (2, 0); every trailing CR removed (1, 0); LF and CR dropped from a record (1, 0); whitespace-only lines dropped (3, 0); count and verdict need not be adjacent (4, 1); output may follow the verdict (1, 1); leading zeros allowed (1, 0); test and tests need not agree (1, 0); another verdict line allowed (1, 0); a count of zero accepted (1, 1). FAILED lines allowed fails RoundtripCases alone (0, 1). Removing the one-stage clause changes no result: the clause that the first count is followed by the verdict alone already refuses every second stage.",
+      "frozen_receipt_fields": "PASS [MEASURED]. Verified before the write by the program that appended this entry and after it by a second program that only reads: the eight fields frozen_receipt() checks are byte-identical, record 18 and status OPEN are unchanged, every earlier suite_18 is equal, and every earlier top-level key is equal to its value in the tracked blob.",
+      "owner_file_unchanged": "PASS [MEASURED]. UNIT_RESULT.json is byte-identical to its tracked blob at e55e76abe before and after this entry: 6945 bytes, SHA-256 58d234feb951503194d7685752feb52a0f63b4c721119a5d6ef35f2993e43424."
+    },
+    "notes": [
+      "Scope. Owned files are command_roundtrip.py, the new tests/test_interrupted_summary.py and one appended key of command_roundtrip_receipt.json. tests/command_roundtrip_cases.py is unedited. Affected dependents: test_final_stat_identity and test_parked_evidence_origin import the cases, which call credit and replay, and the frozen owner command runs that module inside bwrap. Completion condition: _terminal and _reported read records on byte LF, each without at most one trailing CR, and credit needs one valid count record closed by a bare OK as the last two records. Verification gate: tests_cmd. Negative control: the same tests against the module at e55e76abe, loaded in memory.",
+      "Governing row. A row for this unit is AUSENTE in OVERNIGHT_STRATEGY_REA.md (REA joint strategy v2r1, SHA-256 e7bbdb102d52c2e321d524a555a112ec94ef08121fe803498a9c1fcd436384bd). The batch L17 plan row [CITED: replan-1126/factory1128/batchL17/PLAN.md, REA_INTERRUPTED_TEST_SUMMARY_B17] and the audit of the earlier attempt [CITED: replan-1126/factory1128/batchL17/AUDIT_FINDINGS.md, blocking item REA_INTERRUPTED_TEST_SUMMARY_B17] govern this change. The RF-Q row of the strategy supplies the offline_fixture scope and names the live gates, which are AUSENTE. RE_FACTORY_ARCHITECTURE_v5.md (SHA-256 5c6fdececa5dfbd4c874c59b1155e796a057d14c241fec4693f8f768fc2baef7) has no section on this summary; ARCH_V5_PATCH.md (SHA-256 925ccde82a3a5714d9a657bcdd5797d519497de40a8a1aba0b29fa20a7746f2a) keeps RF-Q.",
+      "Owner file. UNIT_RESULT.json is the inventory owner's record of Q1_STRICT_PORTABLE_MATRIX_READBACK. It was absent in the worktree and is restored from the tracked blob at e55e76abe: 6945 bytes, SHA-256 58d234feb951503194d7685752feb52a0f63b4c721119a5d6ef35f2993e43424. RoundtripCases reads that file as the frozen owner command and fails when its bytes differ, so the record of this unit is stored under interrupted_test_summary and not in that file.",
+      "Records. _lines splits on byte LF and removes one trailing CR from each record. A record is blank only when it is empty. _terminal keeps the non-empty records, finds the valid count records, and requires exactly one, a positive count, the verdict record alone after it, the verdict line OK alone among the verdict grammar, and no line that starts with FAILED. tests_run and stages come from the count records as before, and the terminal is the last non-empty record.",
+      "Count grammar. The record is the one TextTestRunner prints: Ran %d test%s in %.3fs, with test only after 1 and no leading zero in either number [CITED: /usr/lib/python3.12/unittest/runner.py]. A line of another form is no count record.",
+      "Fixture. The in-situ report is the attest verdict of the module itself over the pinned launch chain and readbacks, read once per class. The launcher double answers with that attestation line and a summary. Each replay admits through the real Bash expansion, so parser_starts is 1 and workload_starts is 0, and the double must be called once with the owner bytes and the repository root.",
+      "Measurement order. The counts and durations above are from the runs that preceded this entry. Running tests_cmd again on the final bytes is the reader's check; no claim here depends on its durations.",
+      "Checks. After the code and test edits python3 route/route_query.py check printed ROUTE_OK and python3 tools/router_index.py --check printed METAVIEWER_ROUTER_COVERAGE 100% 3896 files [MEASURED], both with bytecode writing off. tools/check_laws.py accepted the subject 'core: add RE factory night unit REA_INTERRUPTED_TEST_SUMMARY_B17' and its ' fix' form through check_message [MEASURED]. This unit makes no commit.",
+      "Limits. The orchestrator gate reads tests_cmd from UNIT_RESULT.json, which keeps the owner command, so that gate runs the owner command and not the tests_cmd of this record. The owner command exercises the change through RoundtripCases; tests/test_interrupted_summary.py is discoverable and is run by the tests_cmd of this record. No refusal names the record that failed. One scratch log of a test run was written to the system temporary directory and removed at once. Nothing else was written outside the surface. No network, install, capsule boot, live capture or provider install was run."
+    ],
+    "fix_round": {
+      "unit": "REA_INTERRUPTED_TEST_SUMMARY_B17",
+      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 110s env PYTHONPATH=components/video-rea python3 -B -m unittest -v slot_host.adapters.rea.tests.test_interrupted_summary slot_host.adapters.rea.tests.command_roundtrip_cases.RoundtripCases",
+      "files": [
+        "components/video-rea/slot_host/adapters/rea/command_roundtrip.py",
+        "components/video-rea/slot_host/adapters/rea/tests/test_interrupted_summary.py",
+        "components/video-rea/slot_host/adapters/rea/command_roundtrip_receipt.json"
+      ],
+      "oracles": {
+        "review_item": {
+          "id": "B17-ATTESTATION-RECORD",
+          "reviewed_commit": "095d96cb7",
+          "file": "components/video-rea/slot_host/adapters/rea/command_roundtrip.py",
+          "quote": "reports.append(json.loads(line[len(prefix):], object_pairs_hook=_unique))",
+          "status": "PASS",
+          "evidence": "PASS. _reported reads each record that opens with the attest prefix as ASCII text, after _lines removed one optional CR. One JSON object must open at the first byte after the prefix and end at the last byte of the record. Anything beside it, any other encoding and any value that is not an object leave UNREADABLE. _unique still builds the object, so a key that appears twice leaves UNREADABLE too. UNREADABLE is not ATTESTED, so replay answers ATTESTATION_UNVERIFIED and credit answers credited=false. In the module only _JSON with its comment, the docstring of _reported and the five lines that parse the record changed. _lines, _terminal, _matching_attestation, replay and credit are unchanged."
+        },
+        "host_module": {
+          "cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 110s env PYTHONPATH=components/video-rea python3 -B -m unittest -v slot_host.adapters.rea.tests.test_interrupted_summary slot_host.adapters.rea.tests.command_roundtrip_cases.RoundtripCases",
+          "status": "PASS",
+          "rc": 0,
+          "tests_run": 49,
+          "terminal": "OK",
+          "evidence": "[MEASURED]. 49 tests in 1.171 s, 1.123 s, 1.110 s and 1.149 s in the requested systemd user scope, rc 0 each time: the 12 methods of tests/test_interrupted_summary.py and the 37 of RoundtripCases. Before the edits the same command ran 47 tests in 1.196 s on the module at 095d96cb7."
+        },
+        "tested_files": {
+          "command_roundtrip.py": "1f67b8ad3c634ced4a1afd97364f04d692f471d848f19b67057cd98aa3ba4edd",
+          "tests/test_interrupted_summary.py": "6bd9a9506352eaec65f63220a28b3dd4ec3b63d33c21eb9b99e9ac086b7d5ee8",
+          "tests/command_roundtrip_cases.py": "8fd8c48bf47a1bf6c03c24cfefaf275f8452727c045ec21586c45672926819e0",
+          "baseline_command_roundtrip.py_at_095d96cb7": "13fb8e1ef6c36431446061222d2e7afc3b7d8d1e4130e582ede545f5d372bb98",
+          "baseline_tests/test_interrupted_summary.py_at_095d96cb7": "634677011bac5e2cb01b3e5dda8c34fa1fb685f286bf8d59fd1e21c36e4db3d3",
+          "evidence": "[MEASURED]. SHA-256 of the two files this round wrote, of the unedited inherited cases, then of the same files at 095d96cb7, the commit the review names."
+        },
+        "review_contrast": {
+          "status": "PASS",
+          "test": "test_one_more_cr_on_a_crlf_attestation_costs_the_credit_of_a_genuine_terminal",
+          "evidence": "PASS [MEASURED]. The attestation record ends in CR LF and the passing run follows it: PASS with credit at replay and at credit on both modules. One CR more before that LF and nothing else, since removing it gives back the credited bytes. The module at 095d96cb7 answered PASS with credited=true at replay and credited=true at credit, with in_situ holding the ATTESTED record. The final module answers ATTESTATION_UNVERIFIED with credited=false at replay and credited=false at credit, and in_situ is one UNREADABLE record. rc 0, tests_run 3, stages 1 and terminal OK are the same on both."
+        },
+        "attestation_record": {
+          "status": "PASS",
+          "test": "test_attestation_record_is_one_ascii_json_object_with_nothing_beside_it",
+          "evidence": "PASS [MEASURED]. After the attest prefix each of seventeen forms leaves one UNREADABLE record. With the passing run after it each gives ATTESTATION_UNVERIFIED with credited=false at replay and at credit, and rc 0, tests_run 3, stages 1 and terminal OK: a space, a tab or a CR before the object; a space or a tab after it, also before the CR that closes the record; the same object in UTF-16 with a BOM, in UTF-16 LE or BE without a BOM and in UTF-32 with a BOM; one character outside ASCII; an array, a string, a number, null and true in the place of the object; a key that appears twice. On the module at 095d96cb7 eleven of them earned PASS with credit at replay and at credit, the five values that are not objects left a list, a string, a number, None or True in in_situ, and the key that appears twice was refused there too."
+        },
+        "discoverable": {
+          "status": "PASS",
+          "evidence": "PASS [MEASURED]. unittest discover collects the 12 methods of tests/test_interrupted_summary.py, in 0.271 s, from the tests package with components/video-rea as top level and again by pattern from components/video-rea."
+        },
+        "dependent_module": {
+          "status": "PASS",
+          "evidence": "PASS [MEASURED]. test_parked_evidence_origin, which collects RoundtripCases, ran 41 tests in 3.322 s with rc 0 in the same memory scope. test_final_stat_identity with RoundtripCases ran 46 tests in 0.956 s with rc 0."
+        },
+        "frozen_owner": {
+          "path": "components/video-rea/slot_host/adapters/rea/UNIT_RESULT.json",
+          "unit": "Q1_STRICT_PORTABLE_MATRIX_READBACK",
+          "sha256": "58d234feb951503194d7685752feb52a0f63b4c721119a5d6ef35f2993e43424",
+          "bytes": 6945,
+          "cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 bwrap --ro-bind / / --dev /dev --unshare-net --tmpfs /tmp --ro-bind \"$PWD\" \"$PWD\" --bind \"$PWD/components/video-rea/slot_host/adapters/rea/tests\" \"$PWD/components/video-rea/slot_host/adapters/rea/tests\" --chdir \"$PWD\" --setenv TMPDIR /tmp --setenv PYTHONPATH components/video-rea python3 -B -m unittest -q slot_host.adapters.rea.tests.test_strict_portable_matrix slot_host.adapters.rea.tests.test_parked_evidence_origin slot_host.projections.tests.test_q1_exchange",
+          "status": "PASS",
+          "rc": 0,
+          "tests_run": 86,
+          "terminal": "OK",
+          "in_situ": {
+            "status": "DISPATCH_UNRECORDED",
+            "count": 1,
+            "credited": false,
+            "owner_sha256": "07edfc16e6a894814c963f8c03443db7c25394d82b9619448b3b8a6cef8171fb",
+            "arrival": {
+              "sandbox_words": 31,
+              "runner_words": 8
+            }
+          },
+          "evidence": "[MEASURED]. The command ran three times inside its declared systemd user scope and bwrap sandbox, from the repository root with isolated stdin, after the edits of this round: rc 0 each time. The second and the third run each printed Ran 86 tests, in 95.553 s and in 95.075 s, OK and exactly one attest line of 1019 ASCII characters, with an arrival of 31 sandbox words and 8 runner words."
+        },
+        "host_replay": {
+          "cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=components/video-rea python3 -B -m slot_host.adapters.rea.command_roundtrip </dev/null",
+          "schema": "rea.command_roundtrip/v2",
+          "status": "PASS",
+          "rc": 0,
+          "tests_run": 86,
+          "terminal": "OK",
+          "credited": true,
+          "parser_starts": 1,
+          "workload_starts": 1,
+          "in_situ": {
+            "count": 1,
+            "status": "ATTESTED",
+            "command_sha256": "07edfc16e6a894814c963f8c03443db7c25394d82b9619448b3b8a6cef8171fb",
+            "arrival": {
+              "sandbox": {
+                "words": 31,
+                "sha256": "9068387d887b03092eba44b4b7d135ae4f97a1a71ecb46e241d6a78ee1338c0c"
+              },
+              "runner": {
+                "words": 8,
+                "sha256": "2b507bd834b4f8bfc691c45f0f1de145d2403aa974b3a843c0bdef2b873a1cc5"
+              }
+            }
+          },
+          "evidence": "[MEASURED]. A one-off probe outside tests_cmd: the final module replayed the frozen owner command once through the default launcher. The attest line that the sandbox printed was read under the strict rule as one ATTESTED record, and the frozen selections ran 86 tests to OK with credit."
+        },
+        "frozen_receipt_fields": {
+          "status": "PASS",
+          "evidence": "PASS [MEASURED]. The program that added this record, and the program that later completed two of its durations, each ran frozen_receipt() on the receipt bytes before and after its write. The eight fields it checks are byte-identical: frozen_entry, launched_entry, frozen_bytes, launched_bytes, frozen_sha256, launched_sha256, owner_sha256_at_head and first_differing_offset. Every other top-level key is equal to its value before the write, and so are the six keys of the first round under interrupted_test_summary and every earlier suite_18. fix_round is the only key added. record stays 18 and status stays OPEN. A second program that only reads confirmed the same against the tracked blob at 095d96cb7."
+        },
+        "owner_file": {
+          "status": "PASS",
+          "evidence": "PASS [MEASURED]. UNIT_RESULT.json was absent in the fix-round worktree and is restored from its tracked blob at 095d96cb7: 6945 bytes, SHA-256 58d234feb951503194d7685752feb52a0f63b4c721119a5d6ef35f2993e43424, the bytes of the first round. RoundtripCases reads that file as the frozen owner command, so this record is stored under interrupted_test_summary.fix_round and the unit owns none of the bytes of that file."
+        },
+        "suite_18": {
+          "status": "OPEN",
+          "pending": "Inventory-owner replay",
+          "frozen_and_owner_sha256": "07edfc16e6a894814c963f8c03443db7c25394d82b9619448b3b8a6cef8171fb",
+          "historical_launched_sha256": "46c5cb4a79d92ee4eed919263be8dd3789eed264883dec186288bd84f7c4242a",
+          "historical_first_differing_offset": 0,
+          "historical_rc": 127,
+          "historical_tests_credited": 0,
+          "evidence": "[CITED: retained command_roundtrip_receipt.json, record 18 and interrupted_test_summary.suite_18]"
+        },
+        "live": {
+          "scope": "offline_fixture",
+          "status": "LIVE_EXECUTION_PARKED",
+          "admission_receipt": "AUSENTE"
+        }
+      },
+      "negatives": {
+        "B17-ATTESTATION-RECORD": "PASS [MEASURED]. On the module at 095d96cb7 an attestation record ending in CR CR LF, before the same passing run, gave PASS with credited=true at replay and credited=true at credit, and in_situ held the ATTESTED record: _lines removed one CR and json.loads took the other for whitespace. With the final module the same bytes give ATTESTATION_UNVERIFIED with credited=false at replay and at credit, and in_situ is one UNREADABLE record.",
+        "fails_without_code": "PASS [MEASURED]. The final tests against the module at 095d96cb7, SHA-256 13fb8e1ef6c36431446061222d2e7afc3b7d8d1e4130e582ede545f5d372bb98, loaded in memory: the two new methods fail, one as a whole and one with 16 of its 17 arms, and the other 47 methods pass. With the final module all 49 methods pass.",
+        "mutants": "PASS [MEASURED]. In memory, on the final tests, as failing methods and failed subtests of the new module and of RoundtripCases: the reviewed _reported restored (2, 16; 0, 0); leading whitespace admitted (2, 6; 0, 0); trailing JSON whitespace tolerated (2, 3; 0, 0); one trailing CR allowed after the object (1, 0; 0, 0); text allowed after the object (4, 15; 0, 0); bytes decoded as latin-1 (1, 1; 0, 0); any JSON value taken as a report (1, 5; 0, 0); duplicate keys kept (1, 1; 0, 0). No mutant changes a RoundtripCases result: the inherited cases hold no attestation record that the strict rule refuses.",
+        "frozen_receipt_fields": "PASS [MEASURED]. Verified by the program that added this record and by the program that completed its two durations, before and after each write, and by a second program that only reads: the eight fields frozen_receipt() checks are byte-identical, record 18 and status OPEN are unchanged, every earlier suite_18 is equal, and every key outside interrupted_test_summary.fix_round is equal to its value in the tracked blob at 095d96cb7.",
+        "owner_file_unchanged": "PASS [MEASURED]. UNIT_RESULT.json is 6945 bytes with SHA-256 58d234feb951503194d7685752feb52a0f63b4c721119a5d6ef35f2993e43424 before and after this record, equal to its tracked blob at 095d96cb7."
+      },
+      "notes": [
+        "Scope. Fix round of REA_INTERRUPTED_TEST_SUMMARY_B17. Owned files are command_roundtrip.py, tests/test_interrupted_summary.py and one key added under interrupted_test_summary of command_roundtrip_receipt.json. tests/command_roundtrip_cases.py is unedited. Affected dependents: replay and credit read attestation records through _reported; test_final_stat_identity and test_parked_evidence_origin import the cases, which call both; the frozen owner command runs that module inside bwrap. Completion condition: a record that opens with the attest prefix is a report only when one ASCII JSON object fills it from the byte after the prefix to its last byte. Verification gate: tests_cmd. Negative control: the final tests against the module at 095d96cb7, loaded in memory, and eight in-memory mutants.",
+        "Governing review. REVIEW_TO_FIX.json reviews 095d96cb7 [CITED], SHA-256 5eefaf59114900562203c2f540e6309bb28678000051fa3546ecd93a09ac36ea. It names one blocking item, B17-ATTESTATION-RECORD, and one nonblocking item, B17-COUNT-CONVERSION. This round closes the blocking item and changes nothing else. The fix-round brief repeats the unit row, which is AUSENTE in OVERNIGHT_STRATEGY_REA.md (REA joint strategy v2r1, SHA-256 e7bbdb102d52c2e321d524a555a112ec94ef08121fe803498a9c1fcd436384bd) and stands in the batch L17 plan [CITED: replan-1126/factory1128/batchL17/PLAN.md, REA_INTERRUPTED_TEST_SUMMARY_B17, SHA-256 d757d02621fea87a7a5ee5276c226792aa0ddf3baa72af3b60c9cd192a942f70]. RE_FACTORY_ARCHITECTURE_v5.md (SHA-256 5c6fdececa5dfbd4c874c59b1155e796a057d14c241fec4693f8f768fc2baef7) and ARCH_V5_PATCH.md (SHA-256 925ccde82a3a5714d9a657bcdd5797d519497de40a8a1aba0b29fa20a7746f2a), which wins on conflict, hold no section on the attestation record [MEASURED: neither names in_situ nor command_roundtrip]. The RF-Q row of the strategy keeps the scope offline_fixture and names the live gates, which are AUSENTE.",
+        "Rule. The bytes after the attest prefix are decoded as ASCII, and the JSON decoder reads one value from their first character: no space, tab or CR precedes it. The offset where the value ends must be the length of the record, and the value must be a dict. object_pairs_hook stays _unique, so a key that appears twice raises ValueError. Every other failure, the UnicodeDecodeError of a byte outside ASCII included, is a ValueError. All of them leave one UNREADABLE record. _lines has already removed one trailing CR, so a record that ends in CR LF is read and one that ends in CR CR LF is not. Before, json.loads read the bytes, detected UTF-16 and UTF-32 from them and skipped the whitespace around the value.",
+        "Not closed here. B17-COUNT-CONVERSION is the nonblocking item of the review and is not named for this round. It stays as reviewed [MEASURED]: on the final module a count record of Ran, 4301 ones and tests in 0.001s makes replay raise ValueError before it answers, while 4300 digits are converted. The module at 095d96cb7 behaves the same way.",
+        "Tests. The two new methods join InterruptedSummaryTests and use its fixture: the in-situ report is the attest verdict of the module itself over the pinned launch chain, and the launcher double answers with one attestation line and a passing summary, so the outer and the inner argv, the nonce and exit 0 agree. The first method credits the record that ends in CR LF, adds one CR before its LF and requires ATTESTATION_UNVERIFIED with one UNREADABLE record and a genuine terminal. The second holds seventeen forms of what may follow the prefix and requires the same refusal for each. The ten methods of the first round are unchanged.",
+        "Owner file. UNIT_RESULT.json is the inventory owner's record of Q1_STRICT_PORTABLE_MATRIX_READBACK. It was absent in the fix-round worktree, as in the first round, and is restored from the tracked blob at 095d96cb7: 6945 bytes, SHA-256 58d234feb951503194d7685752feb52a0f63b4c721119a5d6ef35f2993e43424. The record of this round is stored under interrupted_test_summary.fix_round, the way REA_FINAL_STAT_IDENTITY_B17 keeps its fix round under final_stat_identity.fix_round. The six keys above it are the record of the first round at 095d96cb7 and stay as written; where they describe how an attestation record is read, the counts of the files, or the number of methods, this record supersedes them.",
+        "Measurement order. The counts and durations above are from the runs that preceded this record. Running tests_cmd again on the final bytes is the reader's check; no claim here depends on its durations.",
+        "Checks. After the code and test edits, before this record, python3 route/route_query.py check printed ROUTE_OK and python3 tools/router_index.py --check printed METAVIEWER_ROUTER_COVERAGE 100% 3896 files [MEASURED]. tools/check_laws.py accepted the subject 'core: add RE factory night unit REA_INTERRUPTED_TEST_SUMMARY_B17 fix' through check_message [MEASURED]. The checks ran with bytecode writing off. This unit makes no commit.",
+        "Limits. The orchestrator gate reads tests_cmd from UNIT_RESULT.json, which keeps the owner command, so that gate runs the owner command and not the tests_cmd of this record. The owner command exercises the change through RoundtripCases; tests/test_interrupted_summary.py is discoverable and is run by the tests_cmd of this record. No refusal names the record that failed. The host replay and the run of the owner command are one-off measurements, not tests; each dispatched the frozen owner command inside its declared sandbox. No file was written outside the surface; the untracked .zcode directory at the root is the configuration of the session harness and not a file of this unit. No network, install, capsule boot, live capture or provider install was run."
+      ]
+    },
+    "nonfinite_record": {
+      "unit": "ATTESTATION_NONFINITE_RECORD_B19",
+      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 119s env PYTHONPATH=components/video-rea python3 -B -m unittest -v slot_host.adapters.rea.tests.test_interrupted_summary",
+      "files": [
+        "components/video-rea/slot_host/adapters/rea/command_roundtrip.py",
+        "components/video-rea/slot_host/adapters/rea/tests/test_interrupted_summary.py",
+        "components/video-rea/slot_host/adapters/rea/command_roundtrip_receipt.json"
+      ],
+      "oracles": {
+        "review_item": {
+          "id": "B17-ATTESTATION-RECORD",
+          "reviewed_commit": "13a8f5eb9",
+          "file": "components/video-rea/slot_host/adapters/rea/command_roundtrip.py",
+          "quote": "_JSON = json.JSONDecoder(object_pairs_hook=_unique)",
+          "status": "PASS",
+          "evidence": "PASS. _JSON now passes parse_constant=_reject_constant beside object_pairs_hook=_unique. The scanner calls the hook for NaN, Infinity and -Infinity alone [CITED: /usr/lib/python3.12/json/scanner.py], wherever one stands, and the hook raises ValueError. _reported catches ValueError, so such a record leaves one UNREADABLE report. UNREADABLE is not ATTESTED: replay answers ATTESTATION_UNVERIFIED and credit answers credited=false. In the module only _reject_constant with its docstring, the comment above _JSON, the decoder line and one sentence of the docstring of _reported changed. _lines, _terminal, _matching_attestation, replay, credit and frozen_receipt are unchanged."
+        },
+        "host_module": {
+          "cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 119s env PYTHONPATH=components/video-rea python3 -B -m unittest -v slot_host.adapters.rea.tests.test_interrupted_summary",
+          "status": "PASS",
+          "rc": 0,
+          "tests_run": 15,
+          "terminal": "OK",
+          "evidence": "[MEASURED]. 15 tests in 0.302 s, rc 0, in the requested systemd user scope: the 12 earlier methods of tests/test_interrupted_summary.py and the 3 new ones. Before the edits the same command ran 12 tests in 0.251 s."
+        },
+        "tested_files": {
+          "command_roundtrip.py": "70ad98ada5ae1e46169fdc29ba0a5131cadbbfd9dd355297b0044dff4e0ac861",
+          "tests/test_interrupted_summary.py": "0dc3915edb8f0040f9a5be6cb45f53445882ba3a3cd2756d65a9fdcf5b036d40",
+          "tests/command_roundtrip_cases.py": "374bc6a620a37e054415177710b153070751c80bf8a6dd331a01f8258d2821d4",
+          "baseline_command_roundtrip.py_at_4624a6b64": "1f67b8ad3c634ced4a1afd97364f04d692f471d848f19b67057cd98aa3ba4edd",
+          "baseline_tests/test_interrupted_summary.py_at_4624a6b64": "6bd9a9506352eaec65f63220a28b3dd4ec3b63d33c21eb9b99e9ac086b7d5ee8",
+          "evidence": "[MEASURED]. SHA-256 of the two files this unit wrote, of the unedited inherited cases, then of the same two files at 4624a6b64, the baseline of the original runs. The immediate parent of 9c5584301, the first commit of this unit, is 4baefcf8d498263d7eebef72c4ca0c04ecb234b7; there both files are equal to their blobs at 4624a6b64 and at 13a8f5eb9, the commit the review names."
+        },
+        "non_finite_constants": {
+          "status": "PASS",
+          "test": "test_non_finite_constant_in_an_object_leaves_one_unreadable_record",
+          "evidence": "PASS [MEASURED]. For each of NaN, Infinity and -Infinity, in an otherwise well-formed object at four places, _reported returns exactly one UNREADABLE record: the value of a member, of a nested member, an element of an array and deep in an object and an array, twelve arms. Three such records in one output leave three UNREADABLE reports and no other."
+        },
+        "credit": {
+          "status": "PASS",
+          "test": "test_one_non_finite_member_of_a_matching_attestation_costs_its_credit",
+          "evidence": "PASS [MEASURED]. The intact attestation earns credit. One member more inside its object, NaN, Infinity or -Infinity, and the record is one UNREADABLE report: ATTESTATION_UNVERIFIED with credited=false at replay and at credit, with rc 0, tests_run 3, stages 1 and terminal OK. Removed again, the member leaves the credited bytes."
+        },
+        "finite_and_quoted": {
+          "status": "PASS",
+          "test": "test_non_finite_constant_in_an_object_leaves_one_unreadable_record, test_one_non_finite_member_of_a_matching_attestation_costs_its_credit",
+          "evidence": "PASS [MEASURED]. A string holding NaN, NaN as a key, a string naming Infinity and -Infinity, and finite values, a float, a negative float, 1e308, an integer, null, false and true, each parse: the object is the one report. In the place of the refused member of a matching attestation, the string NaN, 1.5 or 10 leaves PASS with credited=true at replay and at credit, and in_situ holds that object."
+        },
+        "preserved_refusals": {
+          "status": "PASS",
+          "test": "test_non_finite_record_keeps_the_interrupted_terminal_and_trailing_byte_refusals",
+          "evidence": "PASS [MEASURED]. A non-finite record before a count that a cleanup traceback interrupts gives TESTS_FAILED with credited=false, and in_situ is one UNREADABLE record. A space, a tab or text after its object gives ATTESTATION_UNVERIFIED with one UNREADABLE record. The record closed by CR LF gives one UNREADABLE record: _lines removes the CR and the constant alone refuses it. The 12 earlier methods pass unchanged, with their interrupted-terminal and trailing-byte refusals."
+        },
+        "duplicate_key_hook": {
+          "status": "PASS",
+          "evidence": "PASS [MEASURED]. object_pairs_hook stays _unique. An object with one key twice leaves UNREADABLE in the first new method, and the earlier arm a key twice still refuses. In memory, the decoder without the hook fails both."
+        },
+        "discoverable": {
+          "status": "PASS",
+          "evidence": "PASS [MEASURED]. unittest discover collects the 15 methods of tests/test_interrupted_summary.py, in 0.298 s from the tests package with components/video-rea as top level and in 0.315 s by pattern from components/video-rea."
+        },
+        "dependent_modules": {
+          "status": "PASS",
+          "evidence": "PASS [MEASURED], rc 0 each, in the same memory scope, after the code and test edits: RoundtripCases 37 tests in 0.678 s; test_final_stat_identity with RoundtripCases 46 tests in 0.786 s; test_parked_evidence_origin 41 tests in 3.116 s. The latter two import the inherited cases, which call replay and credit."
+        },
+        "frozen_owner": {
+          "path": "components/video-rea/slot_host/adapters/rea/UNIT_RESULT.json",
+          "unit": "Q1_STRICT_PORTABLE_MATRIX_READBACK",
+          "sha256": "58d234feb951503194d7685752feb52a0f63b4c721119a5d6ef35f2993e43424",
+          "bytes": 6945,
+          "cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 bwrap --ro-bind / / --dev /dev --unshare-net --tmpfs /tmp --ro-bind \"$PWD\" \"$PWD\" --bind \"$PWD/components/video-rea/slot_host/adapters/rea/tests\" \"$PWD/components/video-rea/slot_host/adapters/rea/tests\" --chdir \"$PWD\" --setenv TMPDIR /tmp --setenv PYTHONPATH components/video-rea python3 -B -m unittest -q slot_host.adapters.rea.tests.test_strict_portable_matrix slot_host.adapters.rea.tests.test_parked_evidence_origin slot_host.projections.tests.test_q1_exchange",
+          "status": "PASS",
+          "rc": 0,
+          "tests_run": 86,
+          "terminal": "OK",
+          "in_situ": {
+            "status": "DISPATCH_UNRECORDED",
+            "count": 1,
+            "credited": false,
+            "owner_sha256": "07edfc16e6a894814c963f8c03443db7c25394d82b9619448b3b8a6cef8171fb"
+          },
+          "evidence": "[MEASURED]. The command ran once inside its declared systemd user scope and bwrap sandbox, from the repository root with isolated stdin, after the code and test edits and before this record: rc 0, Ran 86 tests in 95.284 s, OK and exactly one attest line of 1019 ASCII characters."
+        },
+        "frozen_receipt_fields": {
+          "status": "PASS",
+          "evidence": "[MEASURED]. The program that added this record ran frozen_receipt() on the receipt bytes before and after each of its writes: each run passes. The eight fields it checks are byte-identical, since the text outside the added key is: frozen_entry, launched_entry, frozen_bytes, launched_bytes, frozen_sha256, launched_sha256, owner_sha256_at_head and first_differing_offset. frozen_sha256 is 07edfc16e6a894814c963f8c03443db7c25394d82b9619448b3b8a6cef8171fb and launched_sha256 is 46c5cb4a79d92ee4eed919263be8dd3789eed264883dec186288bd84f7c4242a. The second new test method reads the same on the receipt as it stands."
+        },
+        "rest_of_receipt": {
+          "status": "PASS",
+          "parent": "4baefcf8d498263d7eebef72c4ca0c04ecb234b7",
+          "parent_receipt_sha256": "554c34270b80d32ac61708d3f49396f431ad9ee8d8fb5a6ca1f1b513ebf30703",
+          "evidence": "[MEASURED]. After each write, the program that made it and a second program that only reads parsed the receipt and compared it with the tracked blob at 4baefcf8d498263d7eebef72c4ca0c04ecb234b7, the immediate parent of 9c5584301, the first commit of this unit: every top-level key outside interrupted_test_summary is equal, and so are its seven earlier keys unit, tests_cmd, files, oracles, negatives, notes and fix_round. nonfinite_record is the only key added, and the text outside it is byte-identical. The receipt at 4624a6b64, the baseline of the original runs, is the same blob, SHA-256 554c34270b80d32ac61708d3f49396f431ad9ee8d8fb5a6ca1f1b513ebf30703. The fix round closes B19-RECEIPT-PARENT, the one blocking item of the review of 9c5584301 [CITED: E/night-1125/u/ATTESTATION_NONFINITE_RECORD_B19-fix/REVIEW_TO_FIX.json, 1081 bytes, SHA-256 ef84e31ff5b6f5f1058b5db349b00c2bb581f7f6b34d73e15e7bd7663df95e4b]: it sets this parent and corrects the wording of this evidence and of the evidence of tested_files, which named 4624a6b64 as the immediate parent. In the fix round nothing else in the receipt changes."
+        },
+        "owner_file": {
+          "status": "PASS",
+          "evidence": "[MEASURED]. UNIT_RESULT.json is the inventory owner's record of Q1_STRICT_PORTABLE_MATRIX_READBACK: 6945 bytes, SHA-256 58d234feb951503194d7685752feb52a0f63b4c721119a5d6ef35f2993e43424, equal to its tracked blob at 4624a6b64. It was absent in the worktree, as the launcher removes it, and is restored from that blob before the tests. The record of this unit is stored under interrupted_test_summary.nonfinite_record and the unit owns none of the bytes of that file."
+        },
+        "rerun_after_record": {
+          "status": "PASS",
+          "evidence": "[MEASURED]. After the first write of this record and before its wording was last revised, on the same code and tests: tests_cmd 15 tests in 0.338 s; RoundtripCases 37 tests in 0.724 s; test_final_stat_identity with RoundtripCases 46 tests in 0.699 s; test_parked_evidence_origin 41 tests in 3.089 s; unittest discover 15 tests in 0.306 s; each rc 0 in the same memory scope. The owner command ran again in its declared sandbox: rc 0, Ran 86 tests in 94.843 s, OK, one attest line with an arrival of 31 sandbox words and 8 runner words. python3 route/route_query.py check printed ROUTE_OK and python3 tools/router_index.py --check printed METAVIEWER_ROUTER_COVERAGE 100% 3896 files."
+        },
+        "suite_18": {
+          "status": "OPEN",
+          "pending": "Inventory-owner replay",
+          "frozen_and_owner_sha256": "07edfc16e6a894814c963f8c03443db7c25394d82b9619448b3b8a6cef8171fb",
+          "historical_launched_sha256": "46c5cb4a79d92ee4eed919263be8dd3789eed264883dec186288bd84f7c4242a",
+          "historical_first_differing_offset": 0,
+          "historical_rc": 127,
+          "historical_tests_credited": 0,
+          "evidence": "[CITED: retained command_roundtrip_receipt.json, record 18]. record stays 18, status stays OPEN, and the seven earlier suite_18 records stay OPEN [MEASURED]."
+        },
+        "live": {
+          "scope": "offline_fixture",
+          "status": "LIVE_EXECUTION_PARKED",
+          "admission_receipt": "AUSENTE"
+        }
+      },
+      "negatives": {
+        "B17-ATTESTATION-RECORD": "[MEASURED]. On the module at 4624a6b64, equal to the reviewed module at 13a8f5eb9, {\"value\":NaN}, {\"value\":Infinity} and {\"value\":-Infinity} after the attest prefix each came back from _reported as a dict holding a float, nested values included, where the contract requires one UNREADABLE record. A matching ATTESTED record with one more member NaN, Infinity or -Infinity earned PASS with credited=true at replay and at credit. With the final module each leaves one UNREADABLE record and earns ATTESTATION_UNVERIFIED with credited=false at replay and at credit.",
+        "fails_without_code": "[MEASURED]. The final tests against the module at 4624a6b64, SHA-256 1f67b8ad3c634ced4a1afd97364f04d692f471d848f19b67057cd98aa3ba4edd, loaded in memory: all three new methods fail. The first with its 12 constant arms and its last assertion, the second with its 3 constant arms, the third with 6 of its 15 arms and its last assertion: 23 failing entries. The other 12 methods pass and the 37 methods of RoundtripCases pass. With the final module all 15 methods pass.",
+        "mutants": "[MEASURED]. In memory, on the final tests, as failing entries of the 15 methods and of RoundtripCases: the constant hook removed (23, 0), the same as the reviewed module; the constant read as None instead of refused (23, 0); the hook raising RuntimeError instead of ValueError (32, 0); the duplicate-key hook removed (2, 0), the last control of the first method and the earlier arm a key twice; the constant names refused as text anywhere in the record (4, 0); every float refused (4, 0). No mutant changes a RoundtripCases result.",
+        "frozen_receipt_fields": "[MEASURED]. Verified after each write by the program that made it and by a second program that only reads: record 18 and status OPEN are unchanged, every earlier suite_18 is OPEN, and every key outside interrupted_test_summary.nonfinite_record is equal to its value in the tracked blob at 4624a6b64. The text outside the added key is byte-identical, so the eight fields frozen_receipt() checks are.",
+        "owner_file_unchanged": "[MEASURED]. UNIT_RESULT.json is 6945 bytes with SHA-256 58d234feb951503194d7685752feb52a0f63b4c721119a5d6ef35f2993e43424 before and after this record, equal to its tracked blob at 4624a6b64."
+      },
+      "notes": [
+        "Scope. Unit ATTESTATION_NONFINITE_RECORD_B19 closes blocking item B17-ATTESTATION-RECORD independently of the retention workspace: it edits neither tests/command_roundtrip_cases.py nor the retention fixture and runs no state workspace. Owned files are command_roundtrip.py, tests/test_interrupted_summary.py and one key added under interrupted_test_summary of command_roundtrip_receipt.json. Affected dependents: replay and credit read attestation records through _reported; test_final_stat_identity and test_parked_evidence_origin import the inherited cases, which call both; the frozen owner command runs that module inside bwrap. Completion condition: a record that opens with the attest prefix is a report only when one ASCII JSON object fills it from the byte after the prefix to its last byte, with no key twice and no NaN, Infinity or -Infinity at any depth. Verification gate: tests_cmd. Negative control: the final tests against the module at 4624a6b64, loaded in memory, and six in-memory mutants.",
+        "Governing review. The review of 13a8f5eb9 [CITED: E/night-1125/rev/REA_INTERRUPTED_TEST_SUMMARY_B17-fix/REVIEW.json, SHA-256 860d6209a91c3276851718efa4cd94541f4506d1e685c3e55a0afa83a91a7386] names one blocking item, B17-ATTESTATION-RECORD, the decoder still accepting NaN, Infinity and -Infinity inside an object, and one nonblocking item, B17-COUNT-CONVERSION. This unit closes the blocking item and changes nothing else. A row for this unit is AUSENTE in OVERNIGHT_STRATEGY_REA.md (REA joint strategy v2r1, SHA-256 e7bbdb102d52c2e321d524a555a112ec94ef08121fe803498a9c1fcd436384bd); the brief of the unit carries its text, SHA-256 98995f13f25353a9590d00e12ced681ba24f8b702f29cc0bc2e7818c6888144d. RE_FACTORY_ARCHITECTURE_v5.md (SHA-256 5c6fdececa5dfbd4c874c59b1155e796a057d14c241fec4693f8f768fc2baef7) has no section on the attestation record [MEASURED: neither it nor ARCH_V5_PATCH.md names command_roundtrip, in_situ or parse_constant]. Its section 2.4 makes a non-finite value rc 2 and accepts finite floats within their domain, and the RF-Q row supplies the scope offline_fixture and names the live gates, which are AUSENTE. ARCH_V5_PATCH.md (SHA-256 925ccde82a3a5714d9a657bcdd5797d519497de40a8a1aba0b29fa20a7746f2a), which wins on conflict, keeps RF-Q.",
+        "Rule. The bytes after the attest prefix are decoded as ASCII and read by one JSONDecoder with two hooks. object_pairs_hook stays _unique, so a key that appears twice raises ValueError. parse_constant is _reject_constant: the scanner calls it for NaN, Infinity and -Infinity alone [CITED: /usr/lib/python3.12/json/scanner.py], at any depth, and it raises ValueError. _reported catches ValueError and leaves one UNREADABLE record. Every other rule of the record is as the last round wrote it. Before, the decoder read the three constants as the floats nan, inf and -inf, so the object parsed and, inside a matching ATTESTED record, earned credit.",
+        "Tests. The three new methods join InterruptedSummaryTests and use its fixture: the in-situ report is the attest verdict of the module itself over the pinned launch chain, and the launcher double answers with one attestation line and a passing summary. The first calls _reported on each constant at four depths and requires one UNREADABLE record, then on a key twice and requires it again, on the quoted text and on finite numbers and requires the object, then on three records and requires three. The second requires that the owner bytes are the frozen entry of the retained receipt with record 18 and status OPEN, credits the intact record, refuses one non-finite member of it at replay and at credit, and credits the same member as JSON. The third sets the non-finite record before an interrupted terminal, with a byte after its object and closed by CR LF. The 12 earlier methods are unchanged.",
+        "Not closed here: a number that overflows. 1e999 is a number token and not one of the three constants, so parse_constant does not see it. On the final module {\"value\":1e999} is a report whose value is inf, and a matching attestation with that member earns PASS with credited=true at replay and at credit [MEASURED]. The review and the brief name the three constants alone, so this round leaves it as it was. It is named here for the next review.",
+        "Not closed here: B17-COUNT-CONVERSION. It is the nonblocking item of the review and is not named for this unit. It stays as reviewed [MEASURED]: on the final module a count record of Ran, 4301 ones and tests in 0.001s makes replay raise ValueError before it answers, while 4300 digits are converted.",
+        "Owner file. UNIT_RESULT.json is the inventory owner's record of Q1_STRICT_PORTABLE_MATRIX_READBACK. It was absent in the worktree, as the launcher removes it, and is restored from the tracked blob at 4624a6b64 before the tests: 6945 bytes, SHA-256 58d234feb951503194d7685752feb52a0f63b4c721119a5d6ef35f2993e43424. Three test modules and the launcher gate read that file as the frozen owner command, so it keeps the owner bytes. The JSON of this unit is this record, under interrupted_test_summary.nonfinite_record.",
+        "Measurement order. The counts and durations above are from the runs that preceded the last write of this record. Running tests_cmd again on the final bytes is the reader's check; no claim here depends on its durations.",
+        "Checks. After the code and test edits, before this record, python3 route/route_query.py check printed ROUTE_OK and python3 tools/router_index.py --check printed METAVIEWER_ROUTER_COVERAGE 100% 3896 files [MEASURED]. tools/check_laws.py accepted the subjects 'core: add RE factory night unit ATTESTATION_NONFINITE_RECORD_B19' and its ' fix' form through check_message [MEASURED]. The checks ran with bytecode writing off. This unit makes no commit.",
+        "Limits. The orchestrator gate reads tests_cmd from UNIT_RESULT.json, which keeps the owner command, so that gate runs the owner command and not the tests_cmd of this record. No refusal names the record that failed. The run of the owner command is a one-off measurement, not a test. The suites this unit ran write scratch copies under the system temporary directory and remove them, and the session harness saved two oversized command outputs under its own directory there; nothing else was written outside the surface. The untracked .zcode directory at the root is the configuration of the session harness and not a file of this unit. No network, install, capsule boot, live capture or provider install was run."
+      ]
+    },
+    "count_conversion": {
+      "unit": "SLOT_UNREPRESENTABLE_COUNT_B28",
+      "review_item": "B17-COUNT-CONVERSION",
+      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 timeout -s KILL 110s env PYTHONPATH=components/video-rea python3 -B -m unittest -v slot_host.adapters.rea.tests.test_interrupted_summary </dev/null",
+      "files": [
+        "components/video-rea/slot_host/adapters/rea/command_roundtrip.py",
+        "components/video-rea/slot_host/adapters/rea/tests/test_interrupted_summary.py",
+        "components/video-rea/slot_host/adapters/rea/command_roundtrip_receipt.json"
+      ],
+      "oracles": {
+        "review_item": {
+          "id": "B17-COUNT-CONVERSION",
+          "reviewed_commit": "13a8f5eb9",
+          "file": "components/video-rea/slot_host/adapters/rea/command_roundtrip.py",
+          "quote": "tests_run = int(_ran(lines[stages[-1]])[1]) if stages else 0",
+          "status": "PASS",
+          "evidence": "PASS. _terminal keeps that line, inside a try, and answers tests_run None when int() raises ValueError: that is how this interpreter refuses a decimal count above sys.set_int_max_str_digits(). The positivity the credit rule requires is now asked of a count that exists, so a null count is not compared with zero and cannot raise TypeError. The count is still converted once, from the last valid Ran record, and stages still counts every valid record. _ran stays lexical: it matches the record and the test/tests spelling and converts nothing. In the module only the docstring of _terminal, the try/except around that line and the passing expression changed."
+        },
+        "host_module": {
+          "cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 timeout -s KILL 110s env PYTHONPATH=components/video-rea python3 -B -m unittest -v slot_host.adapters.rea.tests.test_interrupted_summary </dev/null",
+          "status": "PASS",
+          "rc": 0,
+          "tests_run": 16,
+          "terminal": "OK",
+          "evidence": "[MEASURED]. 16 tests in 0.351 s and again in 0.367 s in the requested systemd user scope, rc 0 each: the 15 earlier methods of tests/test_interrupted_summary.py and the new one."
+        },
+        "dependent_modules": {
+          "status": "PASS",
+          "modules": [
+            "slot_host.adapters.rea.tests.test_interrupted_summary",
+            "slot_host.adapters.rea.tests.command_roundtrip_cases",
+            "slot_host.adapters.rea.tests.test_final_stat_identity"
+          ],
+          "tests": {
+            "test_interrupted_summary": 16,
+            "command_roundtrip_cases": 37,
+            "test_final_stat_identity": 9,
+            "total": 62
+          },
+          "evidence": "[MEASURED]. The 62 tests of the contrast below are the tests of the three modules named here, every count from a run in the requested systemd user scope with rc 0 and a bare OK: test_interrupted_summary 16 in 0.351 s and, in that order, command_roundtrip_cases 37 in 0.686 s and test_final_stat_identity 9 in 0.100 s, the last two together 46 in 0.789 s. 16 + 37 + 9 = 62."
+        },
+        "final_only_module": {
+          "status": "PASS",
+          "modules": [
+            "slot_host.adapters.rea.tests.test_parked_evidence_origin"
+          ],
+          "tests": 41,
+          "rc": 0,
+          "terminal": "OK",
+          "evidence": "[MEASURED]. test_parked_evidence_origin ran 41 tests in 3.162 s in the same scope, rc 0 and a bare OK, on the final version of the module. It is recorded apart from the three modules of the contrast because the module at 55cdf34ed was not run against it: this unit claims a final-version PASS for it and no baseline comparison."
+        },
+        "tested_files": {
+          "command_roundtrip.py": "a5a2d694a4d5525725c3f93bc59f07c6b3c5ff1c0825ce2474aca43dafdcd215",
+          "tests/test_interrupted_summary.py": "df88133ace5b63748ed55a9fc482aae859ec939323c85a5625e6d13f59403633",
+          "tests/command_roundtrip_cases.py": "374bc6a620a37e054415177710b153070751c80bf8a6dd331a01f8258d2821d4",
+          "baseline_command_roundtrip.py_at_55cdf34ed": "70ad98ada5ae1e46169fdc29ba0a5131cadbbfd9dd355297b0044dff4e0ac861",
+          "baseline_tests/test_interrupted_summary.py_at_55cdf34ed": "0dc3915edb8f0040f9a5be6cb45f53445882ba3a3cd2756d65a9fdcf5b036d40",
+          "evidence": "[MEASURED]. SHA-256 of the two files this unit wrote, of the unedited inherited cases, then of the same two files at 55cdf34ed, the baseline of the negative control."
+        },
+        "count_at_limit": {
+          "status": "PASS",
+          "test": "test_count_this_interpreter_refuses_to_convert_states_no_count_and_earns_no_credit",
+          "evidence": "PASS [MEASURED]. The limit L is sys.int_info.str_digits_check_threshold, 640 on this interpreter, which the test sets with sys.set_int_max_str_digits(L) and replaces with the limit it found in a finally. A count of L ones converts whole, so the run is PASS at replay and credited=true at credit, with that exact count, rc 0, stages 1 and terminal OK: L digits are a count the module can report."
+        },
+        "count_past_limit": {
+          "status": "PASS",
+          "test": "test_count_this_interpreter_refuses_to_convert_states_no_count_and_earns_no_credit",
+          "evidence": "PASS [MEASURED]. One digit more, L + 1 ones, and int() raises ValueError, which the test asserts of the bytes before it uses them. Replay reports TESTS_FAILED, and both interfaces of the same receipt, the replay report and the credit dict, give tests_run null, stages 1, rc 0, terminal 'OK' and credited=false. The report serialises the count as null rather than a number or zero. The record is still one count, so it is not the tests_run 0 and stages 0 of a line unittest cannot print."
+        },
+        "count_past_limit_before_clean_run": {
+          "status": "PASS",
+          "test": "test_count_this_interpreter_refuses_to_convert_states_no_count_and_earns_no_credit",
+          "evidence": "PASS [MEASURED]. The same oversized record prepended to the passing run: the last valid count is the 3, so replay reports TESTS_FAILED and both interfaces give tests_run 3, stages 2, rc 0, terminal 'OK' and credited=false."
+        },
+        "terminal_on_both_interfaces": {
+          "status": "PASS",
+          "test": "test_count_this_interpreter_refuses_to_convert_states_no_count_and_earns_no_credit",
+          "evidence": "PASS [MEASURED]. Each of the three arms is asserted on both interfaces. The replay report and the credit dict of the same receipt each carry terminal OK, rc 0, and the stages of the arm, and every arm asserts the status at replay: PASS for the count at the limit, TESTS_FAILED for the two past it."
+        },
+        "unchanged_pins": {
+          "frozen_entry": {
+            "bytes": 543,
+            "sha256": "07edfc16e6a894814c963f8c03443db7c25394d82b9619448b3b8a6cef8171fb"
+          },
+          "launched_entry": {
+            "bytes": 542,
+            "sha256": "46c5cb4a79d92ee4eed919263be8dd3789eed264883dec186288bd84f7c4242a"
+          },
+          "record": 18,
+          "status": "OPEN",
+          "owner_file": {
+            "bytes": 6945,
+            "sha256": "58d234feb951503194d7685752feb52a0f63b4c721119a5d6ef35f2993e43424"
+          },
+          "evidence": "[MEASURED]. Verified after the write by the program that made it and by a second program that only reads: frozen_receipt() accepts the retained bytes and returns the same frozen and launched entries with the same digests, record 18 keeps status OPEN, and UNIT_RESULT.json is byte-identical to its tracked blob."
+        }
+      },
+      "negatives": {
+        "fails_without_code": "[MEASURED]. The final tests against the module at 55cdf34ed, SHA-256 70ad98ada5ae1e46169fdc29ba0a5131cadbbfd9dd355297b0044dff4e0ac861, loaded in memory: 62 tests ran with 0 failures and 1 error, and the error is the new method, ValueError 'Exceeds the limit (640 digits) for integer string conversion'. The 15 earlier methods of the module, the 37 of RoundtripCases and the 9 of test_final_stat_identity pass. With the final module all 62 pass.",
+        "mutants": "[MEASURED]. In memory, on the final tests, three mutants each fail the new method: the null replaced by 0 (one failure), the null replaced by 1 (one failure), and the positivity guard without its null test (one error, TypeError). Each mutant was run against that method alone; the final module fails none of it.",
+        "unchanged_behaviour": "[MEASURED]. The modules of the baseline contrast are test_interrupted_summary with 16 tests, command_roundtrip_cases with 37 and test_final_stat_identity with 9, 62 in all. Against the module at 55cdf34ed, loaded in memory, those 62 tests ran with 0 failures and 1 error; against the final module the same 62 ran with 0 failures and 0 errors. The 61 earlier tests therefore answer on the final module exactly as on 55cdf34ed, and the one new method is the only entry that moved: it errors on 55cdf34ed and passes on the final module. No count, stage, verdict, attestation or credit answer of the earlier tests moved, and test_parked_evidence_origin is not one of these modules: its 41 tests are the final-version run recorded under oracles.final_only_module.",
+        "frozen_receipt_fields": "[MEASURED]. Every key outside interrupted_test_summary.count_conversion is byte-identical to the tracked blob at 55cdf34ed, so the eight fields frozen_receipt() checks are, and record 18 stays OPEN with both pins.",
+        "owner_file_unchanged": "[MEASURED]. UNIT_RESULT.json is 6945 bytes with SHA-256 58d234feb951503194d7685752feb52a0f63b4c721119a5d6ef35f2993e43424 before and after this entry, equal to its tracked blob at 55cdf34ed.",
+        "no_real_launch": "[MEASURED]. Every arm answers through the launcher double of the class fixture, which the helpers require to be called once with the owner bytes and the repository root. The only process is the one Bash expansion admission needs, so parser_starts is 1, workload_starts is 0 and no scope, sandbox, provider or capsule process started."
+      },
+      "notes": [
+        "Scope. Owned files are command_roundtrip.py, tests/test_interrupted_summary.py and one key added under interrupted_test_summary of command_roundtrip_receipt.json. tests/command_roundtrip_cases.py is unedited. Affected dependents: replay and credit count the summary through _terminal; test_final_stat_identity and test_parked_evidence_origin import the inherited cases, which call both; the frozen owner command runs that module inside bwrap. Completion condition: a valid Ran record whose decimal count this interpreter refuses to convert states no count, so the report says null and the run earns no credit. Verification gate: tests_cmd. Negative control: the same tests against the module at 55cdf34ed, loaded in memory, and three in-memory mutants.",
+        "Governing review. The review of 13a8f5eb9 [CITED: E/night-1125/rev/REA_INTERRUPTED_TEST_SUMMARY_B17-fix/REVIEW.json, SHA-256 860d6209a91c3276851718efa4cd94541f4506d1e685c3e55a0afa83a91a7386] lists B17-COUNT-CONVERSION as the nonblocking item left by the round that closed B17-ATTESTATION-RECORD: a decimal count above the configured conversion limit raises ValueError before replay can answer TESTS_FAILED, and its fix is to answer TESTS_FAILED with credited=false and cover it with an offline fixture. This unit closes that item alone and changes nothing else. A row for the unit is AUSENTE in OVERNIGHT_STRATEGY_REA.md (REA joint strategy v2r1, SHA-256 e7bbdb102d52c2e321d524a555a112ec94ef08121fe803498a9c1fcd436384bd); its RF-Q row supplies the offline_fixture scope and names the live gates, which are AUSENTE. RE_FACTORY_ARCHITECTURE_v5.md (SHA-256 5c6fdececa5dfbd4c874c59b1155e796a057d14c241fec4693f8f768fc2baef7) and ARCH_V5_PATCH.md (SHA-256 925ccde82a3a5714d9a657bcdd5797d519497de40a8a1aba0b29fa20a7746f2a), which wins on conflict, name no section on this summary or on command_roundtrip [MEASURED].",
+        "Fix round. The review of e346c418b [CITED: REVIEW_TO_FIX.json, SHA-256 090d3f39fe4e73c91bf0c80ebf6808c8b89ba9b705dde31ccc1f6e3f712aeec1] returns revise with one blocking item, B28-CONTRAST-COVERAGE, and one nonblocking item, B28-CREDIT-STATUS. The blocking item is an attribution error of this record and not of the code: the 62 tests of the contrast are the 16 of test_interrupted_summary, the 37 of command_roundtrip_cases and the 9 of test_final_stat_identity, while the dependent_modules list named test_parked_evidence_origin with its 41 tests instead of test_interrupted_summary, so the list, its evidence and unchanged_behaviour counted 46 and 41 where 16 and 46 belong. This round names the three contrast modules with their counts, records test_parked_evidence_origin apart as a final-version PASS, and states the credit answers of the two past-limit arms as replay status plus the fields both interfaces carry. The count-conversion implementation and its regression test are unchanged, and every measurement of this round is repeated here: the contrast is 62 with 0 failures and 1 error on the module at 55cdf34ed and 62 with 0 failures and 0 errors on the final module, and test_parked_evidence_origin runs 41 on the final module [MEASURED]. After this round's edit the route check printed ROUTE_OK and the router check printed METAVIEWER_ROUTER_COVERAGE 100% 3896 files, the frozen entry still reopened as 543 bytes with SHA-256 07edfc16e6a894814c963f8c03443db7c25394d82b9619448b3b8a6cef8171fb, record 18 stayed OPEN, and the scratch harness of the contrast was removed from the system temporary directory [MEASURED].",
+        "Rule. Python converts a decimal string of at most sys.get_int_max_str_digits() digits and raises ValueError above it [CITED: /usr/lib/python3/library/sys.html#sys.set_int_max_str_digits, 3.12]. The count grammar of _ran is unchanged: a record of another form is still no count, and tests_run 0 and stages 0 still describe it. A record _ran accepts whose count does not convert now counts as a stage whose count is unknown: tests_run is null, stages keeps the record, and the run is not credited. No count is guessed, clamped or invented, and no other requirement of the terminal changed: exactly one valid record, a positive count, the bare OK alone after it and no FAILED line.",
+        "Tests. The new method joins InterruptedSummaryTests and uses its fixture: the in-situ report is the attest verdict of the module itself over the pinned launch chain, and the launcher double answers with one attestation line and the summary under test. It sets the conversion limit to L = sys.int_info.str_digits_check_threshold, restores the limit it found in a finally, asserts that L digits convert and L + 1 raise, then asserts the count at the limit is PASS with credit and its exact count, the count past it is TESTS_FAILED with a null count, stages 1 and no credit, and that the same record before a clean run leaves tests_run 3 and stages 2 with no credit.",
+        "Live path. Nothing here admits one. The scope stays offline_fixture, the external_process profile is refused before any process starts, a relaxed sandbox stays LIVE_EXECUTION_PARKED, and the live admission receipt is AUSENTE. No live gate of the RF-Q row passed, and none is claimed.",
+        "Owner file. UNIT_RESULT.json is the frozen owner command of this surface: RoundtripCases and this module decode it as the bytes that must equal the retained frozen entry, and three test modules and the launcher gate read it. It was absent in the worktree and is restored from its tracked blob at 55cdf34ed before the tests: 6945 bytes, SHA-256 58d234feb951503194d7685752feb52a0f63b4c721119a5d6ef35f2993e43424. Writing this unit's record there would replace that command, refuse every credited replay with COMMAND_BYTES_DIFFER and break both pins, so the record of this unit is stored under interrupted_test_summary.count_conversion, as the two rounds before it stored theirs, and the owner file stays the pinned blob.",
+        "Checks. After the edits, with bytecode writing off, python3 route/route_query.py check printed ROUTE_OK and python3 tools/router_index.py --check printed METAVIEWER_ROUTER_COVERAGE 100% 3896 files [MEASURED]. This unit makes no commit and no push.",
+        "Limits. The orchestrator gate reads tests_cmd from UNIT_RESULT.json, which keeps the owner command, so that gate runs the owner command and not the tests_cmd of this record; the record names the command that runs this unit's tests. One scratch harness of the negative controls was written to the system temporary directory and removed at once. Nothing else was written outside the surface. No network, install, capsule boot, live capture or provider install was run."
+      ]
+    }
+  },
+  "discovery_launch_observations": {
+    "unit": "DISCOVERY_LAUNCH_OBSERVATIONS_B19",
+    "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 119s env -u RF_V_PUBLIC_EVIDENCE python3 -IB components/video-rea/slot_host/retention_fixture/run.py --workspace /home/OPERATOR/.local/state/rea-retention slot_host.adapters.rea.tests.test_parked_evidence_origin",
+    "files": [
+      "components/video-rea/slot_host/adapters/rea/tests/command_roundtrip_cases.py",
+      "components/video-rea/slot_host/adapters/rea/command_roundtrip_receipt.json"
+    ],
+    "oracles": {
+      "scoped_run": {
+        "status": "PASS [MEASURED]",
+        "module": "slot_host.adapters.rea.tests.test_parked_evidence_origin",
+        "terminal": "OK",
+        "assigned": 41,
+        "started": 41,
+        "passed": 41,
+        "skipped": 0,
+        "skip_reasons": [],
+        "missing_ids": [],
+        "unexpected_ids": [],
+        "ordered_assigned_ids_equal_started_ids": true,
+        "ordered_assigned_ids_equal_baseline": true,
+        "ordered_ids_sha256": "214b02e457918ff7472e052402aee3c79302ad1dfbf3e27f173ead038a543469",
+        "ordered_ids_encoding": "ASCII with LF after every ID",
+        "owner_command_roundtrip_ids_unchanged": 37
+      },
+      "repaired_ids": [
+        "slot_host.adapters.rea.tests.test_parked_evidence_origin.OwnerCommandRoundtripTests.test_boundary_capture_is_the_argv_the_scope_runs",
+        "slot_host.adapters.rea.tests.test_parked_evidence_origin.OwnerCommandRoundtripTests.test_changed_outer_launcher_is_not_attested",
+        "slot_host.adapters.rea.tests.test_parked_evidence_origin.OwnerCommandRoundtripTests.test_launched_mismatch_is_reported_not_attested",
+        "slot_host.adapters.rea.tests.test_parked_evidence_origin.OwnerCommandRoundtripTests.test_matching_limits_without_a_dispatch_record_are_not_attested"
+      ],
+      "matching_launch": "Matching fixture proc, argv, mount flags and cgroup files reach ATTESTED. A matching dispatch and a passing terminal reach PASS with credited=true.",
+      "fixture_dispatch": "Both the typed and absolute fixture launcher forms preserve the audited exec argv and handoff. The launcher writes one pending request to the private bus file. The fixture manager consumes that request, decodes its scope properties, writes the effective values to a distinct per-scope fixture and reopens those files for the arrival report.",
+      "review_fixes": {
+        "B19-SCOPE": "PASS [MEASURED]. The effective memory values reopened from the per-scope fixture match the requested positive case.",
+        "B19-BUS": "PASS [MEASURED]. The manager receives the current request only through the pending bus file and records it as consumed before reporting arrival.",
+        "B19-PROC": "PASS [MEASURED]. The production walk starts at RUNNER_PID in a fixture with distinct runner, shell and terminal PIDs. Simulating a host PID equal to either SHELL or INIT_PID still produces ATTESTED."
+      },
+      "owner_check": {
+        "command": "PYTHONPATH=components/video-rea python3 -B -m slot_host.adapters.rea.tests.command_roundtrip_cases",
+        "status": "Available outside bwrap. Genuine owner dispatch evidence is AUSENTE for this unit.",
+        "preserved_paths": [
+          "components/video-rea/slot_host/adapters/rea/command_roundtrip.py",
+          "components/video-rea/slot_host/adapters/rea/tests/test_parked_evidence_origin.py",
+          "components/video-rea/slot_host/adapters/rea/UNIT_RESULT.json"
+        ],
+        "owner_receipt_unit": "Q1_STRICT_PORTABLE_MATRIX_READBACK",
+        "owner_receipt_sha256": "58d234feb951503194d7685752feb52a0f63b4c721119a5d6ef35f2993e43424 [MEASURED]"
+      }
+    },
+    "negatives": {
+      "arrivals": {
+        "sandbox_executable": "LAUNCHED_COMMAND_DIFFERS",
+        "mount_word": "LAUNCHED_COMMAND_DIFFERS",
+        "runner_word": "LAUNCHED_COMMAND_DIFFERS",
+        "network_option": "LAUNCHED_COMMAND_DIFFERS",
+        "network_namespace": "SANDBOX_NOT_OFFLINE",
+        "swap_limit": "SANDBOX_NOT_OFFLINE",
+        "outer_argv": "LAUNCHED_COMMAND_DIFFERS",
+        "changed_outer_replay": "DISPATCH_RECEIPT_DIFFERS",
+        "absent_bwrap": "NOT_LAUNCHED_BY_OWNER_COMMAND"
+      },
+      "missing_dispatch": "DISPATCH_UNRECORDED inside and ATTESTATION_UNVERIFIED on replay with the same passing unittest terminal and credited=false.",
+      "baseline": "All four repaired methods failed on the baseline with /bin-first resolution and a simulated unavailable user bus [MEASURED]. Baseline errors included KeyError('sandbox') and KeyError('as typed').",
+      "review_controls": {
+        "B19-SCOPE": "Changing only MemorySwapMax=0 to MemorySwapMax=1 leaves the inner argv unchanged. The arrival and per-scope file both report memory.swap.max=1, and the matching-limit assertion rejects the arrival [MEASURED]. An injected fixed-zero swap value failed the test.",
+        "B19-BUS": "With the pending file absent, the manager exits with rc 1 and emits no arrival. The consumed log and scope set are unchanged [MEASURED]. An injected stale-request fallback failed the test.",
+        "B19-PROC": "Reintroducing the host PID dependency failed both collision controls with LAUNCHED_COMMAND_DIFFERS and NOT_LAUNCHED_BY_OWNER_COMMAND [MEASURED]."
+      },
+      "nested_launch": "Real nested launches in the repaired cases: 0 [MEASURED]. Attestations forbid subprocess starts. Boundary exec paths and fixture bus requests were checked independently.",
+      "unprotected_ancestor": {
+        "rc": 3,
+        "test_child_starts": 0,
+        "credit": false,
+        "status": "HOLD",
+        "reason": "workspace has an unprotected ancestor",
+        "path": "/home/OPERATOR/.local/state",
+        "evidence": "Group-writable mode simulated on the existing ancestor [MEASURED]."
+      },
+      "live": {
+        "status": "HOLD",
+        "reason": "LIVE_EXECUTION_PARKED",
+        "missing": {
+          "production MAIN enrolment": "AUSENTE",
+          "Tools T03/T05/T06": "AUSENTE",
+          "LocalOpenPolicy": "AUSENTE",
+          "rea.live_activation/v2": "AUSENTE",
+          "production v2 exchange schemas and pins": "AUSENTE",
+          "exact-operation retention deployment": "AUSENTE",
+          "fresh ConformanceReceipt": "AUSENTE",
+          "independent retained readback": "AUSENTE",
+          "separate host qualification": "AUSENTE"
+        },
+        "rc": 3,
+        "evidence": "[MEASURED]"
+      }
+    },
+    "notes": [
+      "The worktree /tmp/rfn-DISCOVERY_LAUNCH_OBSERVATIONS_B19 was detached at 5b0ae11ca [MEASURED].",
+      "The dedicated SUITE5 [32]/[discover] row is AUSENTE in OVERNIGHT_STRATEGY_REA.md [MEASURED]. BRIEF.md supplies the unit-specific acceptance conditions.",
+      "RF-Q in OVERNIGHT_STRATEGY_REA.md and the architecture at /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md, as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md, supply the offline and live boundary.",
+      "The fix-round worktree /tmp/rfn-DISCOVERY_LAUNCH_OBSERVATIONS_B19-fix was detached at 16277b121 [MEASURED]. REVIEW_TO_FIX.json limits the fix round to B19-SCOPE, B19-BUS and B19-PROC.",
+      "UNIT_RESULT.json was absent at checkout. The production verifier reads that exact path as its frozen owner command input, so the tracked Q1_STRICT_PORTABLE_MATRIX_READBACK bytes were restored. This unit result is recorded at command_roundtrip_receipt.json#discovery_launch_observations.",
+      "Full discovery and the genuine owner run remain owner gates. Measurements apply to the supplied offline fixture inputs and scoped module."
+    ]
+  }
+}

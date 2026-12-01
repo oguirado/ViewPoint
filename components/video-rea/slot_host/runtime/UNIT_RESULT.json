@@ -1,0 +1,172 @@
+{
+  "unit": "Q1_EXPORT_READ_FAILURE_B4",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u RF_V_PUBLIC_EVIDENCE python3 -IB components/video-rea/factory/re_factory/codefacts/run_offline.py && systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u RF_V_PUBLIC_EVIDENCE python3 -IB components/video-rea/slot_host/retention_fixture/run.py --workspace /home/OPERATOR/.local/state/rea-retention slot_host.runtime.tests.test_q1_export_read_failure",
+  "files": [
+    "components/video-rea/slot_host/runtime/exchange_fixture.py",
+    "components/video-rea/slot_host/runtime/tests/test_q1_export_read_failure.py",
+    "components/video-rea/slot_host/runtime/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "status": "PASS [MEASURED]",
+    "command_exit": "0 [MEASURED]",
+    "independent_acceptance_receipt": "AUSENTE",
+    "worktree": "/tmp/rfn-Q1_EXPORT_READ_FAILURE_B4 at 34b34203a1f6679a14b818f920f598b500748e42 [MEASURED]",
+    "repair": {
+      "file": "components/video-rea/slot_host/runtime/exchange_fixture.py",
+      "sha256": "5f0c1c01a0ea0830033281d3381b333cdecb193148de3a5ab29f0c80020a708a [MEASURED]",
+      "unrepaired_sha256": "6257ec25aff57b75e7d813fae3311fed0dad2d13fb3cd47cc67baeaaf9fd308e [MEASURED]",
+      "change": "_read_export wraps the single export read. A ContractError with code FIXTURE_EXPORT_PIN whose cause is a FileNotFoundError, raised by strict resolution or by the byte read of equal-content.receipt.json, becomes FixtureRejected FIXTURE_WITNESS_READ_FAILED raised from that FileNotFoundError. Every other ContractError is re-raised and keeps the existing generic rejection.",
+      "call_contract_kept": "read_file is still called once per validation as read_file(path, 'FIXTURE_EXPORT_PIN', pin) [MEASURED]"
+    },
+    "missing_export": {
+      "expected": "FIXTURE_WITNESS_READ_FAILED",
+      "faces": [
+        {
+          "face": "Q1 binary_model/model output",
+          "request": "urn:rea.slot_request:v2#slot=binary_model&operation=model",
+          "result": "urn:rea.slot_result:v2#slot=binary_model&operation=model",
+          "missing_at_strict_resolution": "FIXTURE_WITNESS_READ_FAILED [MEASURED]",
+          "disappeared_before_byte_read": "FIXTURE_WITNESS_READ_FAILED [MEASURED]",
+          "cause": "FixtureRejected.__cause__ is the raised FileNotFoundError [MEASURED]"
+        },
+        {
+          "face": "Q1 binary_model/emit input",
+          "request": "urn:rea.slot_request:v2#slot=binary_model&operation=emit",
+          "result": "urn:rea.slot_result:v2#slot=binary_model&operation=emit",
+          "missing_at_strict_resolution": "FIXTURE_WITNESS_READ_FAILED [MEASURED]",
+          "disappeared_before_byte_read": "FIXTURE_WITNESS_READ_FAILED [MEASURED]",
+          "cause": "FixtureRejected.__cause__ is the raised FileNotFoundError [MEASURED]"
+        }
+      ],
+      "independent_oracles": [
+        "factory.re_factory.codefacts.test_q1_handoff.Q1CodefactsHandoffTests.test_missing_export_receipt_refused_on_both_faces",
+        "factory.re_factory.codefacts.test_q1_handoff.Q1CodefactsHandoffTests.test_export_disappearing_after_resolution_refused_on_both_faces"
+      ]
+    },
+    "canonical_b3u_reopen": {
+      "exchange_generation": "82c107dabcb6b2fbebd73fef83ce54864cfe5b8731f5aeedad8ea7dd74f56a91 [MEASURED]",
+      "fixture_admission": "OK/0 [MEASURED]",
+      "admission_sha256": "5d49295cc2e737bb26533f97d53604d36fa4d2facb34f77b374cbdc2ea52a444 [MEASURED]",
+      "codefacts_sha256": "88d719c4c8c51185618ead5cca7bd0bf95113b9f6d5d2978a23b15ec3f0e3815 [MEASURED]",
+      "b3u_fixture_job_sha256": "aef900829ea9f91920c2d6641c96ce556a51f3473c666286734ca6f149a709bd [MEASURED]",
+      "artifact_and_round_trip_sha256": "fc3a07a9abffb8e1b915058f90aa916028051f8582a0abf33d7bb8c955fe9436 [MEASURED]",
+      "lineage_sha256": "39150ffbdf32c3c949c9b03af0f722ddf3a61d80e556c9d7d67bd564c279368a [MEASURED]",
+      "coverage": "43 of 50 bytes examined [MEASURED]",
+      "export_receipt": "components/video-rea/slot_host/adapters/craft-anything/equal-content.receipt.json",
+      "export_receipt_sha256": "9a3f40c6bc27d6a4c9f62229d0a57527ae04dbd309a38a53c6791db59a22d64f [MEASURED]",
+      "q1_shared_job_sha256": "ded5f7a37d0bf7a5ca416431eda1f2e43ef45a818c577985ea72aea2d523ab0f [MEASURED]",
+      "q1_shared_ir_sha256": "cfd092f61934726203b00724e84c2457fbdbd06b8c8812a557c7362863dfdb36 [MEASURED]",
+      "faces": [
+        {
+          "face": "Q1 binary_model/model output",
+          "result_status": "OK [MEASURED]",
+          "role": "binary_model [MEASURED]",
+          "execution_profile": "offline_fixture [MEASURED]",
+          "live_status": "LIVE_EXECUTION_PARKED [MEASURED]"
+        },
+        {
+          "face": "Q1 binary_model/emit input",
+          "result_status": "OK [MEASURED]",
+          "role": "binary_model [MEASURED]",
+          "execution_profile": "offline_fixture [MEASURED]",
+          "live_status": "LIVE_EXECUTION_PARKED [MEASURED]"
+        }
+      ],
+      "export_source": "Working copy bytes matched the blob at 5456659d1 [MEASURED].",
+      "inputs": "No file differs from 5456659d1 under contracts/ext, slot_host/adapters/craft-anything, slot_host/projections, factory/re_factory/codefacts, factory/re_factory/kernel or factory/re_factory/exchange_candidate [MEASURED].",
+      "agreement": "Every digest above equals the B3U-Q1-CODEFACTS record in components/video-rea/factory/re_factory/codefacts/UNIT_RESULT.json at 5456659d1 [MEASURED]."
+    },
+    "assignments": [
+      {
+        "command": "components/video-rea/factory/re_factory/codefacts/run_offline.py",
+        "scope_unit": "run-ra13fac7916a74603b1fcffd732b22d07.scope [MEASURED]",
+        "offline_filter": "AF_INET and AF_INET6 denied with EAFNOSUPPORT, AF_UNIX retained [MEASURED]",
+        "stages": [
+          {
+            "runner": "components/video-rea/slot_host/retention_fixture/run.py",
+            "modules": [
+              "factory.re_factory.codefacts.test_q1_handoff",
+              "factory.re_factory.codefacts.test_lineage"
+            ],
+            "status": "PASS",
+            "result": "26 assigned, 26 ran, 26 passed, 0 skipped, 0 failures, 0 errors [MEASURED]"
+          },
+          {
+            "runner": "python3 -B -m unittest -v",
+            "modules": [
+              "factory.re_factory.codefacts.test_codefacts"
+            ],
+            "status": "PASS",
+            "result": "25 ran, 25 passed [MEASURED]"
+          }
+        ]
+      },
+      {
+        "command": "components/video-rea/slot_host/retention_fixture/run.py --workspace /home/OPERATOR/.local/state/rea-retention",
+        "scope_unit": "run-rf12561c02a4f4dfbaf320f0f777fd5c1.scope [MEASURED]",
+        "modules": [
+          "slot_host.runtime.tests.test_q1_export_read_failure"
+        ],
+        "status": "PASS",
+        "result": "5 assigned, 5 ran, 5 passed, 0 skipped, 0 failures, 0 errors [MEASURED]"
+      }
+    ],
+    "wall_seconds": "91 [MEASURED]",
+    "memory_scope": "MemoryHigh=6G, MemoryMax=8G, MemorySwapMax=0 for both commands [MEASURED]",
+    "live": {
+      "status": "LIVE_EXECUTION_PARKED",
+      "installation": "not_installed",
+      "promotion": false,
+      "live_admission_receipt": "AUSENTE",
+      "gates": {
+        "U15 and a pinned capable provider": "AUSENTE",
+        "Tools T03/T05/T06 exact-operation retention": "AUSENTE",
+        "MAIN enrolment": "AUSENTE",
+        "production LocalOpenPolicy and rea.live_activation/v2": "AUSENTE",
+        "fresh ConformanceReceipt and independent retained readback": "AUSENTE"
+      }
+    }
+  },
+  "negatives": {
+    "without_repair": {
+      "brief_wrapper": "exit 1 [MEASURED]. Protected handoff and lineage: 26 assigned, 24 passed, 4 subtest failures across the two missing-export oracles. Codefacts baseline: 25 passed.",
+      "new_tests": "5 assigned, 0 passed, 11 failures, 0 errors against the unrepaired exchange_fixture.py with the final test file [MEASURED]. Each of the 5 tests failed on both faces.",
+      "observed": "FIXTURE_EXPORT_PIN: cannot read equal-content.receipt.json on both faces [MEASURED]"
+    },
+    "readable_substituted_export": {
+      "receipt": "components/video-rea/slot_host/adapters/craft-anything/retained-format.receipt.json returned by the export path",
+      "model": "FIXTURE_EXPORT_PIN: digest mismatch: equal-content.receipt.json [MEASURED]",
+      "emit": "FIXTURE_EXPORT_PIN: digest mismatch: equal-content.receipt.json [MEASURED]",
+      "cause": "FixtureRejected.__cause__ is the ContractError, which has no cause of its own [MEASURED]"
+    },
+    "over_broad_mapping": {
+      "mutant": "Map every export ContractError, whatever its cause",
+      "new_tests": "5 assigned, 4 passed, 2 failures; the substituted-export contrast failed on both faces [MEASURED]",
+      "independent_handoff": "12 assigned, 11 passed, 2 failures in test_admission_requires_independent_export_pin_and_canonical_body [MEASURED]"
+    },
+    "cause_not_preserved": {
+      "mutant": "Raise the refusal from the ContractError instead of the FileNotFoundError",
+      "new_tests": "5 assigned, 0 passed, 11 failures [MEASURED]",
+      "independent_handoff": "12 assigned, 10 passed, 4 failures in the two missing-export oracles [MEASURED]"
+    },
+    "private_job": "LIVE_EXECUTION_PARKED on model and emit before fact readback or spawn, with the export absent too. _admit_codefacts was not entered and its cause is not the FileNotFoundError [MEASURED].",
+    "missing_fixture_witness": "FIXTURE_WITNESS_READ_FAILED on both faces for a missing equal-content.fixture.json; the existing witness mapping is unchanged and test_missing_witness_refused_on_both_faces passed [MEASURED].",
+    "other_export_errors": "A digest mismatch and every ContractError outside the FileNotFoundError case keep their previous diagnostic; none is relabeled [MEASURED].",
+    "regression": {
+      "other_validate_fixture_users": "41 assigned, 41 passed, 0 skipped in slot_host.projections.tests.test_q1_exchange and test_series_guard [MEASURED]",
+      "complete_protected_runtime": "555 assigned, 555 ran, 534 passed, 21 skipped, 0 failures, 0 errors under --discover slot_host/runtime; the 5 new tests are among the assigned IDs [MEASURED]",
+      "skip_basis": "Runner-allowlisted owner-pending stubs: MAIN 6, T01 3, T03 3, T04 3, T05 2, T06 4 [MEASURED]"
+    },
+    "live": "No live gate was run. Private jobs stayed parked and no fake live pass was produced [MEASURED]."
+  },
+  "notes": [
+    "The unit row is AUSENTE in OVERNIGHT_STRATEGY_REA.md (REA joint strategy v2r1) [MEASURED]. BRIEF.md supplies the scope under RF-Q and RF-B, together with the runtime-owner handoff in the B3U_Q1_CODEFACTS_B3 result and REVIEW_TO_FIX.json at 5456659d1.",
+    "Governing architecture: /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md. Neither names FIXTURE_WITNESS_READ_FAILED or FIXTURE_EXPORT_PIN [MEASURED]; the diagnostics follow the existing witness mapping in exchange_fixture.py and the handoff.",
+    "Scope of the mapping is FileNotFoundError at the export read only, as the brief and handoff name it. An export read that fails with another errno keeps the previous generic FIXTURE_EXPORT_PIN: cannot read refusal. Any wider mapping is AUSENTE — no inventar.",
+    "Closure request: the canonical B3U OK/0 digest and both Q1 faces are reopened and tests_cmd is green. Closure is requested for B3U_Q1_CODEFACTS, B3U_Q1_CODEFACTS_B2 and B3U_Q1_CODEFACTS_B3 as they stand at 5456659d1. Those files are outside this surface: the three rows stay OPEN until their owner records the closure.",
+    "The independent codefacts tests are unchanged: no file differs from HEAD under factory/re_factory/codefacts, contracts/ext, slot_host/adapters or slot_host/projections [MEASURED].",
+    "tests_cmd is the brief's wrapper verbatim, then the protected runner on the new module under the same memory limits. The wrapper supplies --workspace /home/OPERATOR/.local/state/rea-retention to the protected runner.",
+    "The 5 new tests were written before the repair and measured red without it [MEASURED]. Their final file has SHA-256 d4797840e07e9a875dcff5e3e626a4ccf48cd3d112bb286f83f2ea2b5c46f103 [MEASURED].",
+    "Offline and fixture-only: no capture, capsule boot, network, provider install, git commit or remote git. Edits are confined to components/video-rea/slot_host/runtime."
+  ]
+}

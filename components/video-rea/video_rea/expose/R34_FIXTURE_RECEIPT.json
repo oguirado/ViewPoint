@@ -1,0 +1,1141 @@
+{
+  "catalog_sha256": "408e5411c4d89024335960dacce767cf66d0905ff4b79cfed92e9432ba997951",
+  "episode_fields": [
+    "run_id",
+    "step_id",
+    "blocking_predicate_id",
+    "original_request_id",
+    "occurrence"
+  ],
+  "live_status": "LIVE_EXECUTION_PARKED",
+  "operator_owned_steps": 0,
+  "operator_touches": 0,
+  "origin": "fixture",
+  "prompt_control": {
+    "observation": {
+      "episode": [
+        "31989bff-1385-445f-bd78-e825eabe782c",
+        "prompt_control",
+        "valid_selector_arguments",
+        "prompt_control",
+        1
+      ],
+      "events": [
+        {
+          "argv": [
+            "/usr/bin/python3",
+            "-B",
+            "-c",
+            "try:\n    input(\"Supply fixture arguments: \")\nexcept EOFError:\n    raise SystemExit(7)"
+          ],
+          "cwd": "/tmp/rfn-R34_EXPOSE_REFUSAL_ROUNDTRIP/components/video-rea",
+          "kind": "start"
+        },
+        {
+          "kind": "probe_ready"
+        },
+        {
+          "kind": "prompt",
+          "text": "Supply fixture arguments: "
+        },
+        {
+          "kind": "wait",
+          "source": "stdin"
+        },
+        {
+          "blocked": true,
+          "code": 7,
+          "kind": "exit"
+        },
+        {
+          "kind": "cleanup",
+          "reaped": true
+        }
+      ],
+      "exit_code": 7,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "75702b59531f28a386b336f5f96776cfcf48e81e763669f9600ddc9fcf263b58"
+    },
+    "operator_owned_steps": 0,
+    "operator_touches": 1
+  },
+  "run_id": "31989bff-1385-445f-bd78-e825eabe782c",
+  "steps": [
+    {
+      "catalog_response_sha256": "408e5411c4d89024335960dacce767cf66d0905ff4b79cfed92e9432ba997951",
+      "observations": [
+        {
+          "episode": [
+            "31989bff-1385-445f-bd78-e825eabe782c",
+            "cli_unknown_selector",
+            "known_selector",
+            "cli_unknown_selector",
+            1
+          ],
+          "events": [
+            {
+              "argv": [
+                "/usr/bin/python3",
+                "-B",
+                "-m",
+                "video_rea.expose.cli",
+                "call",
+                "rea.unknown",
+                "--args",
+                "{\"goal_id\":\"recover-session\",\"inputs\":[{\"bytes\":100,\"copy\":\"none\",\"locator\":\"af://sha256/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"media_type\":\"application/json\",\"schema\":\"vp.artifact_ref/v1\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"stage\":\"record\"}],\"op\":\"rea.unknown\"}",
+                "--dry-run"
+              ],
+              "cwd": "/tmp/rfn-R34_EXPOSE_REFUSAL_ROUNDTRIP/components/video-rea",
+              "kind": "start"
+            },
+            {
+              "kind": "probe_ready"
+            },
+            {
+              "blocked": false,
+              "code": 1,
+              "kind": "exit"
+            },
+            {
+              "kind": "cleanup",
+              "reaped": true
+            }
+          ],
+          "exit_code": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "133f7805b954f304cce556c2bf18ea1cb0395ce46115891d808a32462782a1b6"
+        },
+        {
+          "episode": [
+            "31989bff-1385-445f-bd78-e825eabe782c",
+            "cli_unknown_selector",
+            "known_selector",
+            "cli_unknown_selector",
+            1
+          ],
+          "events": [
+            {
+              "argv": [
+                "/usr/bin/python3",
+                "-B",
+                "-m",
+                "video_rea.expose.cli",
+                "list"
+              ],
+              "cwd": "/tmp/rfn-R34_EXPOSE_REFUSAL_ROUNDTRIP/components/video-rea",
+              "kind": "retry"
+            },
+            {
+              "kind": "probe_ready"
+            },
+            {
+              "blocked": false,
+              "code": 0,
+              "kind": "exit"
+            },
+            {
+              "kind": "cleanup",
+              "reaped": true
+            }
+          ],
+          "exit_code": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "408e5411c4d89024335960dacce767cf66d0905ff4b79cfed92e9432ba997951"
+        }
+      ],
+      "original_refusal": {
+        "code": "-32601",
+        "ok": false,
+        "refusal": {
+          "evidence": {
+            "catalog_sha256": "408e5411c4d89024335960dacce767cf66d0905ff4b79cfed92e9432ba997951",
+            "code": "-32601",
+            "original_request_sha256": "55f926ba6ad5bc7ca1f9a3a9dbae3cd300e47a87970c9ad040e6cbed9f0b41c2"
+          },
+          "failed_predicate": "known_selector",
+          "next_action": {
+            "argv": [
+              "/usr/bin/python3",
+              "-B",
+              "-m",
+              "video_rea.expose.cli",
+              "list"
+            ],
+            "cwd": "/tmp/rfn-R34_EXPOSE_REFUSAL_ROUNDTRIP/components/video-rea"
+          },
+          "original_request": {
+            "argv": [
+              "call",
+              "rea.unknown",
+              "--args",
+              "{\"goal_id\":\"recover-session\",\"inputs\":[{\"bytes\":100,\"copy\":\"none\",\"locator\":\"af://sha256/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"media_type\":\"application/json\",\"schema\":\"vp.artifact_ref/v1\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"stage\":\"record\"}],\"op\":\"rea.unknown\"}",
+              "--dry-run"
+            ]
+          },
+          "producer": "video_rea.expose.cli",
+          "retry_condition": {
+            "max_attempts": 1,
+            "predicate": "catalog_lists_available_selectors",
+            "timeout_ms": 5000
+          }
+        }
+      },
+      "step": "cli_unknown_selector"
+    },
+    {
+      "catalog_response_sha256": "5f52ee38c0cbc11dfe31480a814899f3b5aa68b83e20e8a2fc0c3abfb2118dac",
+      "observations": [
+        {
+          "episode": [
+            "31989bff-1385-445f-bd78-e825eabe782c",
+            "cli_invalid_arguments",
+            "valid_selector_arguments",
+            "cli_invalid_arguments",
+            1
+          ],
+          "events": [
+            {
+              "argv": [
+                "/usr/bin/python3",
+                "-B",
+                "-m",
+                "video_rea.expose.cli",
+                "call",
+                "rea.ingest",
+                "--args",
+                "{\"goal_id\":\"recover-session\",\"inputs\":[{\"bytes\":100,\"copy\":\"none\",\"locator\":\"af://sha256/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"media_type\":\"application/json\",\"schema\":\"vp.artifact_ref/v1\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"stage\":\"record\"}],\"op\":\"rea.ingest\",\"seed\":-1}",
+                "--dry-run"
+              ],
+              "cwd": "/tmp/rfn-R34_EXPOSE_REFUSAL_ROUNDTRIP/components/video-rea",
+              "kind": "start"
+            },
+            {
+              "kind": "probe_ready"
+            },
+            {
+              "blocked": false,
+              "code": 1,
+              "kind": "exit"
+            },
+            {
+              "kind": "cleanup",
+              "reaped": true
+            }
+          ],
+          "exit_code": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "1ecc535676066b675fea7394fabe8a6fdb4b806e72b88d7c49d61f5cf1b0262c"
+        },
+        {
+          "episode": [
+            "31989bff-1385-445f-bd78-e825eabe782c",
+            "cli_invalid_arguments",
+            "valid_selector_arguments",
+            "cli_invalid_arguments",
+            1
+          ],
+          "events": [
+            {
+              "argv": [
+                "/usr/bin/python3",
+                "-B",
+                "-m",
+                "video_rea.expose.cli",
+                "describe",
+                "--",
+                "rea.ingest"
+              ],
+              "cwd": "/tmp/rfn-R34_EXPOSE_REFUSAL_ROUNDTRIP/components/video-rea",
+              "kind": "retry"
+            },
+            {
+              "kind": "probe_ready"
+            },
+            {
+              "blocked": false,
+              "code": 0,
+              "kind": "exit"
+            },
+            {
+              "kind": "cleanup",
+              "reaped": true
+            }
+          ],
+          "exit_code": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "5f52ee38c0cbc11dfe31480a814899f3b5aa68b83e20e8a2fc0c3abfb2118dac"
+        }
+      ],
+      "original_refusal": {
+        "code": "-32602",
+        "effective_request_sha256": "358c10e2dce63257f34580f1cf33e4f93cc76c4f7cb0a7d69382402322366e7a",
+        "evidence": [],
+        "not_verified": [],
+        "ok": false,
+        "op": "vp_rea_call",
+        "refusal": {
+          "evidence": {
+            "args_schema": "vp_rea_call.rea.ingest.args/v1",
+            "args_schema_sha256": "0bd170a2179cccc57732c29b91839333835cc0604b33559d2a5bd6fc86c1c660",
+            "catalog_sha256": "408e5411c4d89024335960dacce767cf66d0905ff4b79cfed92e9432ba997951",
+            "code": "-32602",
+            "effective_request_sha256": "358c10e2dce63257f34580f1cf33e4f93cc76c4f7cb0a7d69382402322366e7a",
+            "original_request_sha256": "1ab1e028eacb9f2108f348aae6f25a4064d7a560b20d4727b7e64ae60e6f01b8",
+            "selector": "rea.ingest"
+          },
+          "failed_predicate": "valid_selector_arguments",
+          "next_action": {
+            "argv": [
+              "/usr/bin/python3",
+              "-B",
+              "-m",
+              "video_rea.expose.cli",
+              "describe",
+              "--",
+              "rea.ingest"
+            ],
+            "cwd": "/tmp/rfn-R34_EXPOSE_REFUSAL_ROUNDTRIP/components/video-rea"
+          },
+          "original_request": {
+            "argv": [
+              "call",
+              "rea.ingest",
+              "--args",
+              "{\"goal_id\":\"recover-session\",\"inputs\":[{\"bytes\":100,\"copy\":\"none\",\"locator\":\"af://sha256/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"media_type\":\"application/json\",\"schema\":\"vp.artifact_ref/v1\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"stage\":\"record\"}],\"op\":\"rea.ingest\",\"seed\":-1}",
+              "--dry-run"
+            ]
+          },
+          "producer": "video_rea.expose.cli",
+          "retry_condition": {
+            "max_attempts": 1,
+            "predicate": "catalog_describes_requested_selector",
+            "timeout_ms": 5000
+          }
+        },
+        "request_id": "32b9c21a-2dde-41fc-ac47-108e37c847f6",
+        "result": {},
+        "schema": "vp.control.reply/v1"
+      },
+      "step": "cli_invalid_arguments"
+    },
+    {
+      "observations": [
+        {
+          "episode": [
+            "31989bff-1385-445f-bd78-e825eabe782c",
+            "cli_live_refusal",
+            "live_execution_admitted",
+            "cli_live_refusal",
+            1
+          ],
+          "events": [
+            {
+              "argv": [
+                "/usr/bin/python3",
+                "-B",
+                "-m",
+                "video_rea.expose.cli",
+                "call",
+                "rea.ingest",
+                "--args",
+                "{\"goal_id\":\"recover-session\",\"inputs\":[{\"bytes\":100,\"copy\":\"none\",\"locator\":\"af://sha256/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"media_type\":\"application/json\",\"schema\":\"vp.artifact_ref/v1\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"stage\":\"record\"}],\"op\":\"rea.ingest\"}"
+              ],
+              "cwd": "/tmp/rfn-R34_EXPOSE_REFUSAL_ROUNDTRIP/components/video-rea",
+              "kind": "start"
+            },
+            {
+              "kind": "probe_ready"
+            },
+            {
+              "blocked": false,
+              "code": 1,
+              "kind": "exit"
+            },
+            {
+              "kind": "cleanup",
+              "reaped": true
+            }
+          ],
+          "exit_code": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "992e0477c2a7cfe2cf913c9743b506e3cae148a39f13c85d46fe34cb57ff6a7d"
+        }
+      ],
+      "original_refusal": {
+        "code": "HOLD",
+        "effective_request_sha256": "f8c6fc356f00f8b94bef4bd04ba5759853a6437c405301434fcc96764e3026db",
+        "evidence": [],
+        "not_verified": [],
+        "ok": false,
+        "op": "vp_rea_call",
+        "request_id": "b6e38dd5-e72a-45cc-813f-189dea8764a2",
+        "result": {
+          "plan": {
+            "args_schema": "vp_rea_call.rea.ingest.args/v1",
+            "binding": {
+              "kind": "none",
+              "name": "",
+              "source": null
+            },
+            "executed": false,
+            "op": "rea.ingest",
+            "produces": [
+              "rea.video_source/v1"
+            ],
+            "reply_schema": "vp_rea_call.rea.ingest.result/v1",
+            "risk_class": "leer",
+            "supported": false
+          }
+        },
+        "schema": "vp.control.reply/v1"
+      },
+      "original_request": {
+        "argv": [
+          "call",
+          "rea.ingest",
+          "--args",
+          "{\"goal_id\":\"recover-session\",\"inputs\":[{\"bytes\":100,\"copy\":\"none\",\"locator\":\"af://sha256/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"media_type\":\"application/json\",\"schema\":\"vp.artifact_ref/v1\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"stage\":\"record\"}],\"op\":\"rea.ingest\"}"
+        ]
+      },
+      "step": "cli_live_refusal"
+    },
+    {
+      "catalog_response_sha256": "408e5411c4d89024335960dacce767cf66d0905ff4b79cfed92e9432ba997951",
+      "observations": [
+        {
+          "episode": [
+            "31989bff-1385-445f-bd78-e825eabe782c",
+            "mcp_unknown_selector",
+            "known_selector",
+            "mcp_unknown_selector",
+            1
+          ],
+          "events": [
+            {
+              "argv": [
+                "/usr/bin/python3",
+                "-B",
+                "-m",
+                "video_rea.expose.mcp"
+              ],
+              "cwd": "/tmp/rfn-R34_EXPOSE_REFUSAL_ROUNDTRIP/components/video-rea",
+              "kind": "start"
+            },
+            {
+              "kind": "probe_ready"
+            },
+            {
+              "blocked": false,
+              "code": 0,
+              "kind": "exit"
+            },
+            {
+              "kind": "cleanup",
+              "reaped": true
+            }
+          ],
+          "exit_code": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "3b0ac2f606b1f4b2f38a3cfc7100a5f38df2237a22e303e4dcd27f6c6edd447f"
+        },
+        {
+          "episode": [
+            "31989bff-1385-445f-bd78-e825eabe782c",
+            "mcp_unknown_selector",
+            "known_selector",
+            "mcp_unknown_selector",
+            1
+          ],
+          "events": [
+            {
+              "argv": [
+                "/usr/bin/python3",
+                "-B",
+                "-m",
+                "video_rea.expose.cli",
+                "list"
+              ],
+              "cwd": "/tmp/rfn-R34_EXPOSE_REFUSAL_ROUNDTRIP/components/video-rea",
+              "kind": "retry"
+            },
+            {
+              "kind": "probe_ready"
+            },
+            {
+              "blocked": false,
+              "code": 0,
+              "kind": "exit"
+            },
+            {
+              "kind": "cleanup",
+              "reaped": true
+            }
+          ],
+          "exit_code": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "408e5411c4d89024335960dacce767cf66d0905ff4b79cfed92e9432ba997951"
+        }
+      ],
+      "original_refusal": {
+        "error": {
+          "code": -32601,
+          "data": {
+            "evidence": {
+              "catalog_sha256": "408e5411c4d89024335960dacce767cf66d0905ff4b79cfed92e9432ba997951",
+              "code": -32601,
+              "original_request_sha256": "3cafa218dd2c967b650228d2bc349fe696b17cfdb40263621fc3f108e643077c"
+            },
+            "failed_predicate": "known_selector",
+            "next_action": {
+              "argv": [
+                "/usr/bin/python3",
+                "-B",
+                "-m",
+                "video_rea.expose.cli",
+                "list"
+              ],
+              "cwd": "/tmp/rfn-R34_EXPOSE_REFUSAL_ROUNDTRIP/components/video-rea"
+            },
+            "original_request": {
+              "id": "mcp_unknown_selector",
+              "jsonrpc": "2.0",
+              "method": "tools/call",
+              "params": {
+                "arguments": {
+                  "dry_run": true,
+                  "goal_id": "recover-session",
+                  "inputs": [
+                    {
+                      "bytes": 100,
+                      "copy": "none",
+                      "locator": "af://sha256/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "media_type": "application/json",
+                      "schema": "vp.artifact_ref/v1",
+                      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "stage": "record"
+                    }
+                  ],
+                  "op": "rea.unknown",
+                  "request_id": "mcp_unknown_selector"
+                },
+                "name": "vp_rea_call"
+              }
+            },
+            "producer": "video_rea.expose.mcp",
+            "retry_condition": {
+              "max_attempts": 1,
+              "predicate": "catalog_lists_available_selectors",
+              "timeout_ms": 5000
+            }
+          },
+          "message": "Unknown selector"
+        },
+        "id": "mcp_unknown_selector",
+        "jsonrpc": "2.0"
+      },
+      "step": "mcp_unknown_selector"
+    },
+    {
+      "catalog_response_sha256": "5f52ee38c0cbc11dfe31480a814899f3b5aa68b83e20e8a2fc0c3abfb2118dac",
+      "observations": [
+        {
+          "episode": [
+            "31989bff-1385-445f-bd78-e825eabe782c",
+            "mcp_invalid_arguments",
+            "valid_selector_arguments",
+            "mcp_invalid_arguments",
+            1
+          ],
+          "events": [
+            {
+              "argv": [
+                "/usr/bin/python3",
+                "-B",
+                "-m",
+                "video_rea.expose.mcp"
+              ],
+              "cwd": "/tmp/rfn-R34_EXPOSE_REFUSAL_ROUNDTRIP/components/video-rea",
+              "kind": "start"
+            },
+            {
+              "kind": "probe_ready"
+            },
+            {
+              "blocked": false,
+              "code": 0,
+              "kind": "exit"
+            },
+            {
+              "kind": "cleanup",
+              "reaped": true
+            }
+          ],
+          "exit_code": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "2a5662898664b20f991bb1d66acbab5be22ff0530255a7f4ca07de4940161bdb"
+        },
+        {
+          "episode": [
+            "31989bff-1385-445f-bd78-e825eabe782c",
+            "mcp_invalid_arguments",
+            "valid_selector_arguments",
+            "mcp_invalid_arguments",
+            1
+          ],
+          "events": [
+            {
+              "argv": [
+                "/usr/bin/python3",
+                "-B",
+                "-m",
+                "video_rea.expose.cli",
+                "describe",
+                "--",
+                "rea.ingest"
+              ],
+              "cwd": "/tmp/rfn-R34_EXPOSE_REFUSAL_ROUNDTRIP/components/video-rea",
+              "kind": "retry"
+            },
+            {
+              "kind": "probe_ready"
+            },
+            {
+              "blocked": false,
+              "code": 0,
+              "kind": "exit"
+            },
+            {
+              "kind": "cleanup",
+              "reaped": true
+            }
+          ],
+          "exit_code": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "5f52ee38c0cbc11dfe31480a814899f3b5aa68b83e20e8a2fc0c3abfb2118dac"
+        }
+      ],
+      "original_refusal": {
+        "error": {
+          "code": -32602,
+          "data": {
+            "evidence": {
+              "args_schema": "vp_rea_call.rea.ingest.args/v1",
+              "args_schema_sha256": "0bd170a2179cccc57732c29b91839333835cc0604b33559d2a5bd6fc86c1c660",
+              "catalog_sha256": "408e5411c4d89024335960dacce767cf66d0905ff4b79cfed92e9432ba997951",
+              "code": -32602,
+              "effective_request_sha256": "c6db25256babe948d62dfe59b34ff476c463cbc4d3fab74dad66628a3b6a6685",
+              "original_request_sha256": "0900b9aa3ebf0913557c55e0d3dca271a491692e06bf461623c06172a3f2d310",
+              "selector": "rea.ingest"
+            },
+            "failed_predicate": "valid_selector_arguments",
+            "next_action": {
+              "argv": [
+                "/usr/bin/python3",
+                "-B",
+                "-m",
+                "video_rea.expose.cli",
+                "describe",
+                "--",
+                "rea.ingest"
+              ],
+              "cwd": "/tmp/rfn-R34_EXPOSE_REFUSAL_ROUNDTRIP/components/video-rea"
+            },
+            "original_request": {
+              "id": "mcp_invalid_arguments",
+              "jsonrpc": "2.0",
+              "method": "tools/call",
+              "params": {
+                "arguments": {
+                  "dry_run": true,
+                  "goal_id": "recover-session",
+                  "inputs": [
+                    {
+                      "bytes": 100,
+                      "copy": "none",
+                      "locator": "af://sha256/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "media_type": "application/json",
+                      "schema": "vp.artifact_ref/v1",
+                      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "stage": "record"
+                    }
+                  ],
+                  "op": "rea.ingest",
+                  "request_id": "mcp_invalid_arguments",
+                  "seed": -1
+                },
+                "name": "vp_rea_call"
+              }
+            },
+            "producer": "video_rea.expose.mcp",
+            "retry_condition": {
+              "max_attempts": 1,
+              "predicate": "catalog_describes_requested_selector",
+              "timeout_ms": 5000
+            }
+          },
+          "message": "Invalid params"
+        },
+        "id": "mcp_invalid_arguments",
+        "jsonrpc": "2.0"
+      },
+      "step": "mcp_invalid_arguments"
+    },
+    {
+      "observations": [
+        {
+          "episode": [
+            "31989bff-1385-445f-bd78-e825eabe782c",
+            "mcp_live_refusal",
+            "live_execution_admitted",
+            "mcp_live_refusal",
+            1
+          ],
+          "events": [
+            {
+              "argv": [
+                "/usr/bin/python3",
+                "-B",
+                "-m",
+                "video_rea.expose.mcp"
+              ],
+              "cwd": "/tmp/rfn-R34_EXPOSE_REFUSAL_ROUNDTRIP/components/video-rea",
+              "kind": "start"
+            },
+            {
+              "kind": "probe_ready"
+            },
+            {
+              "blocked": false,
+              "code": 0,
+              "kind": "exit"
+            },
+            {
+              "kind": "cleanup",
+              "reaped": true
+            }
+          ],
+          "exit_code": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "01eabf9bdf2284683abf9ab8232f11faeac346beff80426bdcab8d1b03e93485"
+        }
+      ],
+      "original_refusal": {
+        "code": "HOLD",
+        "effective_request_sha256": "1154eee7c37b119b7e0ca629b7f295ae5d3b82b93b1f75e49652af46721c9a0c",
+        "evidence": [],
+        "not_verified": [],
+        "ok": false,
+        "op": "vp_rea_call",
+        "request_id": "mcp_live_refusal",
+        "result": {
+          "plan": {
+            "args_schema": "vp_rea_call.rea.ingest.args/v1",
+            "binding": {
+              "kind": "none",
+              "name": "",
+              "source": null
+            },
+            "executed": false,
+            "op": "rea.ingest",
+            "produces": [
+              "rea.video_source/v1"
+            ],
+            "reply_schema": "vp_rea_call.rea.ingest.result/v1",
+            "risk_class": "leer",
+            "supported": false
+          }
+        },
+        "schema": "vp.control.reply/v1"
+      },
+      "original_request": {
+        "id": "mcp_live_refusal",
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "arguments": {
+            "dry_run": false,
+            "goal_id": "recover-session",
+            "inputs": [
+              {
+                "bytes": 100,
+                "copy": "none",
+                "locator": "af://sha256/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "media_type": "application/json",
+                "schema": "vp.artifact_ref/v1",
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "stage": "record"
+              }
+            ],
+            "op": "rea.ingest",
+            "request_id": "mcp_live_refusal"
+          },
+          "name": "vp_rea_call"
+        }
+      },
+      "step": "mcp_live_refusal"
+    },
+    {
+      "catalog_response_sha256": "5afce291371482882864ee265dd6984c97594ef7a110ef75a6b623baa412a493",
+      "observations": [
+        {
+          "episode": [
+            "31989bff-1385-445f-bd78-e825eabe782c",
+            "mcp_oversize_frame",
+            "valid_mcp_frame",
+            "mcp_oversize_frame",
+            1
+          ],
+          "events": [
+            {
+              "argv": [
+                "/usr/bin/python3",
+                "-B",
+                "-m",
+                "video_rea.expose.mcp"
+              ],
+              "cwd": "/tmp/rfn-R34_EXPOSE_REFUSAL_ROUNDTRIP/components/video-rea",
+              "kind": "start"
+            },
+            {
+              "kind": "probe_ready"
+            },
+            {
+              "blocked": false,
+              "code": 0,
+              "kind": "exit"
+            },
+            {
+              "kind": "cleanup",
+              "reaped": true
+            }
+          ],
+          "exit_code": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "713f3d30d90f28126bb5cae5d39e314f671a43c42810cf0b2397015290bd5f7a"
+        },
+        {
+          "episode": [
+            "31989bff-1385-445f-bd78-e825eabe782c",
+            "mcp_oversize_frame",
+            "valid_mcp_frame",
+            "mcp_oversize_frame",
+            1
+          ],
+          "events": [
+            {
+              "argv": [
+                "/usr/bin/python3",
+                "-B",
+                "-m",
+                "video_rea.expose.mcp"
+              ],
+              "cwd": "/tmp/rfn-R34_EXPOSE_REFUSAL_ROUNDTRIP/components/video-rea",
+              "kind": "retry"
+            },
+            {
+              "kind": "probe_ready"
+            },
+            {
+              "blocked": false,
+              "code": 0,
+              "kind": "exit"
+            },
+            {
+              "kind": "cleanup",
+              "reaped": true
+            }
+          ],
+          "exit_code": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "5afce291371482882864ee265dd6984c97594ef7a110ef75a6b623baa412a493"
+        }
+      ],
+      "original_refusal": {
+        "error": {
+          "code": -32700,
+          "data": {
+            "evidence": {
+              "catalog_sha256": "408e5411c4d89024335960dacce767cf66d0905ff4b79cfed92e9432ba997951",
+              "code": -32700,
+              "max_frame_bytes": 262144,
+              "newline_required": true,
+              "original_request_sha256": "0d5c2a138b3838bd4651e43f98ec1440ba4945ecea74ad48f9bb9fcdb7cf543e",
+              "session_closed": true
+            },
+            "failed_predicate": "valid_mcp_frame",
+            "next_action": {
+              "argv": [
+                "/usr/bin/python3",
+                "-B",
+                "-m",
+                "video_rea.expose.mcp"
+              ],
+              "cwd": "/tmp/rfn-R34_EXPOSE_REFUSAL_ROUNDTRIP/components/video-rea",
+              "stdin": "{\"id\":\"r34-reopen\",\"jsonrpc\":\"2.0\",\"method\":\"tools/list\"}\n"
+            },
+            "original_request": {
+              "complete_frame": false,
+              "frame_prefix_base64": "ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==",
+              "observed_bytes": 262145,
+              "observed_sha256": "27cb03b898e978f2493818e414119edabc05246a6697a65ea42b21b682dc07d4"
+            },
+            "producer": "video_rea.expose.mcp",
+            "retry_condition": {
+              "max_attempts": 1,
+              "predicate": "fresh_stdio_session_lists_tools",
+              "timeout_ms": 5000
+            }
+          },
+          "message": "Invalid frame"
+        },
+        "id": null,
+        "jsonrpc": "2.0"
+      },
+      "sent_bytes": 262204,
+      "sent_sha256": "147215cce7a6798e201c6c401428e90bd1650ede99f2da5cf73b9d2e12403ef4",
+      "step": "mcp_oversize_frame"
+    },
+    {
+      "catalog_response_sha256": "5afce291371482882864ee265dd6984c97594ef7a110ef75a6b623baa412a493",
+      "observations": [
+        {
+          "episode": [
+            "31989bff-1385-445f-bd78-e825eabe782c",
+            "mcp_unterminated_frame",
+            "valid_mcp_frame",
+            "mcp_unterminated_frame",
+            1
+          ],
+          "events": [
+            {
+              "argv": [
+                "/usr/bin/python3",
+                "-B",
+                "-m",
+                "video_rea.expose.mcp"
+              ],
+              "cwd": "/tmp/rfn-R34_EXPOSE_REFUSAL_ROUNDTRIP/components/video-rea",
+              "kind": "start"
+            },
+            {
+              "kind": "probe_ready"
+            },
+            {
+              "blocked": false,
+              "code": 0,
+              "kind": "exit"
+            },
+            {
+              "kind": "cleanup",
+              "reaped": true
+            }
+          ],
+          "exit_code": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "b29f059fa0fc8b566b6e5311ccae1edd0b743c6b92109295675d27da36b5e422"
+        },
+        {
+          "episode": [
+            "31989bff-1385-445f-bd78-e825eabe782c",
+            "mcp_unterminated_frame",
+            "valid_mcp_frame",
+            "mcp_unterminated_frame",
+            1
+          ],
+          "events": [
+            {
+              "argv": [
+                "/usr/bin/python3",
+                "-B",
+                "-m",
+                "video_rea.expose.mcp"
+              ],
+              "cwd": "/tmp/rfn-R34_EXPOSE_REFUSAL_ROUNDTRIP/components/video-rea",
+              "kind": "retry"
+            },
+            {
+              "kind": "probe_ready"
+            },
+            {
+              "blocked": false,
+              "code": 0,
+              "kind": "exit"
+            },
+            {
+              "kind": "cleanup",
+              "reaped": true
+            }
+          ],
+          "exit_code": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "5afce291371482882864ee265dd6984c97594ef7a110ef75a6b623baa412a493"
+        }
+      ],
+      "original_refusal": {
+        "error": {
+          "code": -32700,
+          "data": {
+            "evidence": {
+              "catalog_sha256": "408e5411c4d89024335960dacce767cf66d0905ff4b79cfed92e9432ba997951",
+              "code": -32700,
+              "max_frame_bytes": 262144,
+              "newline_required": true,
+              "original_request_sha256": "bf66e7e2ad564992b912f61abfa19547af0af4197389979f83c55dddac59eac0",
+              "session_closed": true
+            },
+            "failed_predicate": "valid_mcp_frame",
+            "next_action": {
+              "argv": [
+                "/usr/bin/python3",
+                "-B",
+                "-m",
+                "video_rea.expose.mcp"
+              ],
+              "cwd": "/tmp/rfn-R34_EXPOSE_REFUSAL_ROUNDTRIP/components/video-rea",
+              "stdin": "{\"id\":\"r34-reopen\",\"jsonrpc\":\"2.0\",\"method\":\"tools/list\"}\n"
+            },
+            "original_request": {
+              "complete_frame": false,
+              "frame_prefix_base64": "e30=",
+              "observed_bytes": 2,
+              "observed_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+            },
+            "producer": "video_rea.expose.mcp",
+            "retry_condition": {
+              "max_attempts": 1,
+              "predicate": "fresh_stdio_session_lists_tools",
+              "timeout_ms": 5000
+            }
+          },
+          "message": "Invalid frame"
+        },
+        "id": null,
+        "jsonrpc": "2.0"
+      },
+      "sent_bytes": 2,
+      "sent_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "step": "mcp_unterminated_frame"
+    },
+    {
+      "catalog_response_sha256": "5afce291371482882864ee265dd6984c97594ef7a110ef75a6b623baa412a493",
+      "observations": [
+        {
+          "episode": [
+            "31989bff-1385-445f-bd78-e825eabe782c",
+            "mcp_malformed_json",
+            "valid_mcp_json",
+            "mcp_malformed_json",
+            1
+          ],
+          "events": [
+            {
+              "argv": [
+                "/usr/bin/python3",
+                "-B",
+                "-m",
+                "video_rea.expose.mcp"
+              ],
+              "cwd": "/tmp/rfn-R34_EXPOSE_REFUSAL_ROUNDTRIP/components/video-rea",
+              "kind": "start"
+            },
+            {
+              "kind": "probe_ready"
+            },
+            {
+              "blocked": false,
+              "code": 0,
+              "kind": "exit"
+            },
+            {
+              "kind": "cleanup",
+              "reaped": true
+            }
+          ],
+          "exit_code": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "9e447223bd122f0b3586f367b82dd7ecd342568e69e4fafeba9da45adef87e89"
+        },
+        {
+          "episode": [
+            "31989bff-1385-445f-bd78-e825eabe782c",
+            "mcp_malformed_json",
+            "valid_mcp_json",
+            "mcp_malformed_json",
+            1
+          ],
+          "events": [
+            {
+              "argv": [
+                "/usr/bin/python3",
+                "-B",
+                "-m",
+                "video_rea.expose.mcp"
+              ],
+              "cwd": "/tmp/rfn-R34_EXPOSE_REFUSAL_ROUNDTRIP/components/video-rea",
+              "kind": "retry"
+            },
+            {
+              "kind": "probe_ready"
+            },
+            {
+              "blocked": false,
+              "code": 0,
+              "kind": "exit"
+            },
+            {
+              "kind": "cleanup",
+              "reaped": true
+            }
+          ],
+          "exit_code": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "5afce291371482882864ee265dd6984c97594ef7a110ef75a6b623baa412a493"
+        }
+      ],
+      "original_refusal": {
+        "error": {
+          "code": -32700,
+          "data": {
+            "evidence": {
+              "catalog_sha256": "408e5411c4d89024335960dacce767cf66d0905ff4b79cfed92e9432ba997951",
+              "code": -32700,
+              "max_frame_bytes": 262144,
+              "newline_required": true,
+              "original_request_sha256": "82ad2c66bfe044c7132e16e836336ef12dd10c3fb8bcb0c85120d653277ce733",
+              "session_closed": false
+            },
+            "failed_predicate": "valid_mcp_json",
+            "next_action": {
+              "argv": [
+                "/usr/bin/python3",
+                "-B",
+                "-m",
+                "video_rea.expose.mcp"
+              ],
+              "cwd": "/tmp/rfn-R34_EXPOSE_REFUSAL_ROUNDTRIP/components/video-rea",
+              "stdin": "{\"id\":\"r34-reopen\",\"jsonrpc\":\"2.0\",\"method\":\"tools/list\"}\n"
+            },
+            "original_request": {
+              "complete_frame": true,
+              "frame_prefix_base64": "eyJpZCI6MSwiaWQiOjJ9Cg==",
+              "observed_bytes": 16,
+              "observed_sha256": "f6eefd1e068afd3e3001528924ee58aa042e28dddfd01cebb243345a0bb51745"
+            },
+            "producer": "video_rea.expose.mcp",
+            "retry_condition": {
+              "max_attempts": 1,
+              "predicate": "fresh_stdio_session_lists_tools",
+              "timeout_ms": 5000
+            }
+          },
+          "message": "Parse error"
+        },
+        "id": null,
+        "jsonrpc": "2.0"
+      },
+      "sent_bytes": 74,
+      "sent_sha256": "8f46fe744f92f13b7b4eba64d59e311e0ae2c2463080e3a8d9d7de485339fc87",
+      "step": "mcp_malformed_json"
+    }
+  ]
+}

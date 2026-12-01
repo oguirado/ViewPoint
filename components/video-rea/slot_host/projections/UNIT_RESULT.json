@@ -1,0 +1,175 @@
+{
+  "unit": "PROJECTION_SINGLE_LINE_COMMAND_B22",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u RF_V_PUBLIC_EVIDENCE python3 -IB components/video-rea/slot_host/projections/run_offline_projection.py components/video-rea/slot_host/retention_fixture/run.py --workspace /home/OPERATOR/.local/state/rea-retention slot_host.projections.tests.test_projected_refusal_readback slot_host.projections.tests.test_fix_code",
+  "files": [
+    "components/video-rea/slot_host/projections/UNIT_RESULT.json",
+    "components/video-rea/slot_host/projections/run_offline_projection.py",
+    "components/video-rea/slot_host/projections/tests/test_offline_projection_launcher.py"
+  ],
+  "oracles": {
+    "helper_bytes": {
+      "status": "PASS [MEASURED]",
+      "test": "test_helper_bytes_preserve_the_decoded_inline_script",
+      "sha256": "f02843a0d4ff732063de9a7ea9a5c7c661b9c9b7ec94f6ef32b0ca7020e32c88 [MEASURED]",
+      "evidence": "The file equals the decoded -c argument at 0962741af, including the original EOF without a trailing newline."
+    },
+    "parent_receipt": {
+      "status": "PASS [MEASURED]",
+      "test": "test_parent_receipt_matches_pinned_git_object",
+      "reference": "0962741af8f68628f0466c98a08a525d2d8144bb:components/video-rea/slot_host/projections/UNIT_RESULT.json",
+      "sha256": "0f9aec31eeed7c889adb00231cdcf718ded85ac451c96650baa90288b51ff47b [MEASURED]",
+      "evidence": "The full SLOT_REFUSAL_READBACK_B2 object equals the parsed, digest-verified Git reference."
+    },
+    "single_line_command": {
+      "status": "PASS [MEASURED]",
+      "test": "test_active_command_is_one_line_with_pinned_argv",
+      "evidence": "The active command is one physical line and its full argv matches the pinned systemd scope, environment, helper, workspace and both fixture modules."
+    },
+    "exec_socket_probe": {
+      "status": "PASS [MEASURED]",
+      "test": "test_exec_probe_denies_internet_sockets_and_allows_unix",
+      "evidence": "python3 -IB ran the actual helper. Its os.execv child verified -IB and argument forwarding, received EAFNOSUPPORT for AF_INET and AF_INET6, and opened AF_UNIX."
+    },
+    "suite": {
+      "status": "PASS [MEASURED]",
+      "launcher": "6/6 passed [MEASURED]",
+      "launcher_scope": "run-r84e6558056cb4dd3bb7f6d3b0996661d.scope",
+      "launcher_invocation_id": "c2be14658293427bbdcbe809ee5afe66",
+      "fixture": "28/28 passed, 0 skipped [MEASURED]",
+      "fixture_scope": "run-r6f8c7f9f22d5402ba4f5675b6b84ad3d.scope",
+      "fixture_invocation_id": "dbacb646784a4647b59e2813bfb92ff5"
+    }
+  },
+  "negatives": {
+    "command_mutations": {
+      "status": "PASS [MEASURED]",
+      "test": "test_command_rejects_filter_bypass_and_either_missing_module",
+      "evidence": "The argv gate rejected each independent removal of the helper, slot_host.projections.tests.test_projected_refusal_readback and slot_host.projections.tests.test_fix_code."
+    },
+    "live_request": {
+      "status": "PASS [MEASURED]",
+      "test": "test_live_request_holds_with_named_missing_gates",
+      "evidence": "Through the helper, the accepted retention runner returned HOLD with reason LIVE_EXECUTION_PARKED and exit 3 [MEASURED]. It reported AUSENTE for production MAIN enrolment, Tools T03/T05/T06, LocalOpenPolicy, rea.live_activation/v2, production v2 exchange schemas and pins, exact-operation retention deployment, fresh ConformanceReceipt, independent retained readback and separate host qualification."
+    }
+  },
+  "notes": [
+    "Worktree /tmp/rfn-PROJECTION_SINGLE_LINE_COMMAND_B22 at 2963ea801 [MEASURED]. The fixed parent reference is read from Git history by the launcher test.",
+    "Overnight plan OVERNIGHT_STRATEGY_REA.md (REA joint-engine strategy v2r1), RF-Q row. Architecture RE_FACTORY_ARCHITECTURE_v5.md §§5.3, 5.4 and 11, as amended by ARCH_V5_PATCH.md [CITED].",
+    "The verification command in BRIEF.md runs the launcher tests first and then executes tests_cmd for the retained fixture workload. The accepted runner used its temporary fixture workspace under /home/OPERATOR/.local/state/rea-retention.",
+    "RF-Q Q2 live admission, owner-selected production installation and exact operation and transport admission, and independent candidate review remain AUSENTE — no inventar. Fixture status is LIVE_EXECUTION_PARKED with origin fixture and promotion false."
+  ],
+  "parent": {
+    "unit": "SLOT_REFUSAL_READBACK_B2",
+    "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u RF_V_PUBLIC_EVIDENCE python3 -IB -c 'import ctypes as c\nimport errno\nimport os\nimport socket\nimport sys\n\nclass Argument(c.Structure):\n    _fields_ = [(\"index\", c.c_uint), (\"op\", c.c_int), (\"value\", c.c_uint64), (\"unused\", c.c_uint64)]\n\nseccomp = c.CDLL(\"libseccomp.so.2\")\nseccomp.seccomp_init.restype = c.c_void_p\nseccomp.seccomp_syscall_resolve_name.argtypes = [c.c_char_p]\nseccomp.seccomp_rule_add_array.argtypes = [c.c_void_p, c.c_uint32, c.c_int, c.c_uint, c.POINTER(Argument)]\nseccomp.seccomp_load.argtypes = [c.c_void_p]\nseccomp.seccomp_release.argtypes = [c.c_void_p]\ncontext = seccomp.seccomp_init(0x7FFF0000)\nsocket_call = seccomp.seccomp_syscall_resolve_name(b\"socket\")\nif not context or socket_call < 0:\n    raise SystemExit(\"cannot prepare offline socket filter\")\nexcept_unix = Argument(0, 1, socket.AF_UNIX, 0)\nif seccomp.seccomp_rule_add_array(context, 0x00050000 | errno.EAFNOSUPPORT, socket_call, 1, c.byref(except_unix)) or seccomp.seccomp_load(context):\n    raise SystemExit(\"cannot install offline socket filter\")\nseccomp.seccomp_release(context)\nfor family in (socket.AF_INET, socket.AF_INET6):\n    try:\n        handle = socket.socket(family)\n    except OSError as error:\n        if error.errno != errno.EAFNOSUPPORT:\n            raise\n    else:\n        handle.close()\n        raise SystemExit(\"offline socket filter did not deny internet sockets\")\nos.execv(sys.executable, [sys.executable, \"-IB\", *sys.argv[1:]])' components/video-rea/slot_host/retention_fixture/run.py --workspace /home/OPERATOR/.local/state/rea-retention slot_host.projections.tests.test_projected_refusal_readback slot_host.projections.tests.test_fix_code",
+    "files": [
+      "components/video-rea/slot_host/projections/project.py",
+      "components/video-rea/slot_host/projections/mcp_lane.py",
+      "components/video-rea/slot_host/projections/tests/test_projected_refusal_readback.py",
+      "components/video-rea/slot_host/projections/tests/test_fix_code.py",
+      "components/video-rea/slot_host/projections/UNIT_RESULT.json"
+    ],
+    "oracles": {
+      "same_refusal_on_cli_and_mcp": {
+        "status": "PASS [MEASURED]",
+        "test": "test_cli_and_mcp_reproduce_one_parked_refusal_its_reason_and_zero_starts",
+        "evidence": "The parked host.behaviour.record request 12345678-args-test for local-2, with local-1 configured as the default, returned LIVE_EXECUTION_PARKED through the CLI (slot mini behaviour.record --args; exit 16; reply on stdout; both not_verified lines on stderr), MCP (rea_behaviour_record; isError; structuredContent equal to the JCS text) and JSON. The local retention probe and an offline owner raising _LocalRetentionParked after normalization each produced byte-identical replies on the three faces. Both origins and all faces reported effective_request_sha256 2a84028b24930a76052814791c2402d354c355621b4b6d21720006fb8288857f, the normalized request digest [MEASURED; CITED: u/PROJECTED_REFUSAL_IDENTITY_K3/BRIEF.md]. The carrier envelope digest of the same request is 78b0603b041722403cffffe42a55b46169d3fe5eb8be00e376d9bcaa7574ca79 [MEASURED; CITED: replan-1126/converge2-3/GLM_slothost.md]. The reason was failed_predicate local_open_retention_ready with automatic_retry false."
+      },
+      "independent_zero_start_witness": {
+        "status": "PASS [MEASURED]",
+        "test": "test_cli_and_mcp_reproduce_one_parked_refusal_its_reason_and_zero_starts",
+        "evidence": "A test-owned audit hook, armed per measured window, records subprocess.Popen, os.exec, os.posix_spawn, os.system, os.fork, os.forkpty and every socket.* event before the host is asked. It recorded 0 events in each window of the 6 new tests, and the effect dispatcher was called 0 times. A control os.execv of a nonexistent path raised 'reached the host: os.exec' and recorded exactly ['os.exec']."
+      },
+      "readback_reopened_on_both_faces": {
+        "status": "PASS [MEASURED]",
+        "test": "test_cli_and_mcp_reproduce_one_parked_refusal_its_reason_and_zero_starts",
+        "evidence": "The published readback host.slot.inspect for readback:2a84028b24930a76052814791c2402d354c355621b4b6d21720006fb8288857f (slot rea, installation local-2) returned OK through the CLI (slot inspect rea --installation local-2 --request-id; exit 0) and MCP (rea_slot_inspect), byte-identical. The response named the resolved slot, the enrolled manifest digest and selected_installation_ref local-2, and carried the digest of the normalized inspect request. project._inspect_binding now derives that binding again for every accepted response. The retained terminal keeps the K2 binding of selected installation, effective request digest, exchange generation, original attempt and retry policy by regenerate-and-compare."
+      },
+      "uncertain_fence_and_reservation": {
+        "status": "PASS [MEASURED]",
+        "test": "test_uncertain_outcome_keeps_its_fence_and_reservation_across_cli_and_mcp_retries",
+        "evidence": "After the parked refusal, a retention-ready owner received the host handoff, committed one claim for the normalized request and lost its start acknowledgement. Five calls (CLI, MCP, JSON, CLI, MCP) returned byte-identical UNCERTAIN_OUTCOME replies: CLI exit 13, MCP isError, result {}, not_verified [], effective_request_sha256 equal to the fenced claim's request digest. The claim stayed fenced with retirement unknown, its reservation stayed held, the store wrote once and launched 0 times [MEASURED]. A changed retry returned REQUEST_ID_CONFLICT (CLI exit 12) and released nothing."
+      },
+      "refusal_digest_boundary": {
+        "status": "PASS [MEASURED]",
+        "test": "test_only_refusals_before_normalization_keep_the_envelope_digest_on_both_faces",
+        "evidence": "An undeclared payload field refused during normalization kept the envelope digest on CLI and MCP (exit 14). REQUEST_ID_CONFLICT raised by the owner and AVAILABILITY_PARKED raised by the projector without a dispatcher, both after normalization, carried the normalized request digest on both faces."
+      },
+      "suite": {
+        "status": "PASS [MEASURED]",
+        "scope": "run-r02c7d271728d4c7bbf66958873a16d3f",
+        "invocation_id": "0bc5f38953e444e48f5724190261bef4",
+        "passed": "28/28 [MEASURED]",
+        "skipped": "0 [MEASURED]",
+        "evidence": "16 tests in test_projected_refusal_readback (10 preserved from REFUSAL_TARGET_AND_CAUSE_K2 and 6 new) and 12 in test_fix_code, which shares the surface. The refusal module alone passes 16/16 [MEASURED] with the plain pinned launcher (scope run-rb307451b906548d39557938790b84b77, invocation 396e66a230084a839b7af32f8b2a7288)."
+      },
+      "no_regression": {
+        "status": "PASS [MEASURED]",
+        "slot_host/projections": "discovery 125 assigned, 123 passed, 2 owner-pending MAIN skipped after; 119, 117 and 2 before, with 6 tests added. Scope run-rc58f2f9cd4474864b1d8f9e5b837df25, invocation e189c9a5389c4b73bb904ca4a773ccd7.",
+        "slot_host/runtime": "discovery 550 assigned, 529 passed, 21 owner-pending skipped before and after. Scope run-r78b636d46bb54234892b2afbea33b6c0, invocation 5c0e3d61e0844a9c9f42cf94a55fa549.",
+        "slot_host/compare": "discovery 49 of 49 before and after. Scope run-r0311c3384ce84fc790f100b183055ee0, invocation ba6bb356b3564662926da7be80c785b8.",
+        "slot_host/adapters/rea/tests": "discovery 57 of 57 before and after. Scope run-rc8b36618d6f44a3a9aa3a99ab35d856e, invocation 66a18cb3136f419da4722be085d99799.",
+        "slot_host.measure.tests.test_measure": "29 of 29 after the change; its slot.inspect face passes through the new binding. Scope run-rb899a2b6005b4862918e9fcd4745e6f3, invocation dfea215030cb4b4ebe4dff049127ea9b. Not measured before the change.",
+        "indexes": "python3 route/route_query.py check prints ROUTE_OK and python3 tools/router_index.py --check prints METAVIEWER_ROUTER_COVERAGE 100% on the candidate tree. Neither index was rebuilt."
+      }
+    },
+    "negatives": {
+      "REFUSAL-READBACK-WRONG-INSTALLATION": {
+        "status": "PASS [MEASURED]",
+        "test": "test_readback_response_for_another_target_or_attempt_is_rejected_on_both_faces",
+        "evidence": "The genuine owner answered local-1 under the readback request id. Returned as the local-2 readback, its authentic bytes and its copy re-bound to the readback digest (different from the accepted response only in selected_installation_ref) each returned SCHEMA_INVALID on CLI (exit 14) and MCP, byte-identical, naming the normalized inspect request. The genuine local-2 readback was accepted on both faces first.",
+        "disposition": "Reproduced at 96368d184: the re-bound local-1 readback returned OK on CLI and MCP. Closed on the candidate tree described in the notes."
+      },
+      "readback_target_substitutions": {
+        "status": "PASS [MEASURED]",
+        "test": "test_readback_response_for_another_target_or_attempt_is_rejected_on_both_faces",
+        "evidence": "Responses re-bound to the readback digest and differing only in slot.slot_id, only in slot.manifest_digest (an authentic response of a republished manifest) or issued for another readback id, returned SCHEMA_INVALID on both faces."
+      },
+      "PARKED-REPLY-EFFECTIVE-DIGEST": {
+        "status": "PASS [MEASURED]",
+        "tests": [
+          "test_cli_and_mcp_reproduce_one_parked_refusal_its_reason_and_zero_starts",
+          "test_readback_response_with_only_the_effective_digest_changed_is_rejected_on_both_faces",
+          "test_each_substituted_retained_terminal_is_rejected_on_cli_and_mcp",
+          "test_uncertain_outcome_keeps_its_fence_and_reservation_across_cli_and_mcp_retries",
+          "test_only_refusals_before_normalization_keep_the_envelope_digest_on_both_faces"
+        ],
+        "evidence": "An owner raising the parked refusal after normalization now reports the normalized digest, identical to the local path. A retained terminal carrying only the envelope digest 78b0603b041722403cffffe42a55b46169d3fe5eb8be00e376d9bcaa7574ca79 returned SCHEMA_INVALID on both faces. UNCERTAIN_OUTCOME, REQUEST_ID_CONFLICT and AVAILABILITY_PARKED raised after normalization name the normalized request as well.",
+        "disposition": "Reproduced at 96368d184: local 2a84028b24930a76052814791c2402d354c355621b4b6d21720006fb8288857f against owner-raised 78b0603b041722403cffffe42a55b46169d3fe5eb8be00e376d9bcaa7574ca79 for 12345678-args-test. Closed on the candidate tree described in the notes."
+      },
+      "readback_effective_digest_only": {
+        "status": "PASS [MEASURED]",
+        "test": "test_readback_response_with_only_the_effective_digest_changed_is_rejected_on_both_faces",
+        "evidence": "The accepted readback response with only effective_request_sha256 replaced by the inspect envelope digest, the parked request digest, null or an unrelated digest returned SCHEMA_INVALID on both faces. Null was already refused by the pinned MAIN reply schema before the change; the other three were accepted before it."
+      },
+      "retained_terminal_substitutions": {
+        "status": "PASS [MEASURED]",
+        "test": "test_each_substituted_retained_terminal_is_rejected_on_cli_and_mcp",
+        "evidence": "Eight substitutions of the retained parked terminal returned by an owner: next_action installation local-1, exchange generation 82c107dabcb6b2fbebd73fef83ce54864cfe5b8731f5aeedad8ea7dd74f56a91, original request id, original request digest, readback request id, failed predicate with its retry predicate, automatic_retry true, and effective_request_sha256 78b0603b041722403cffffe42a55b46169d3fe5eb8be00e376d9bcaa7574ca79. Each returned SCHEMA_INVALID on CLI and MCP with the normalized digest; the owner was consulted exactly once per face."
+      },
+      "uncertain_terminal_with_parked_readback": {
+        "status": "PASS [MEASURED]",
+        "test": "test_uncertain_outcome_keeps_its_fence_and_reservation_across_cli_and_mcp_retries",
+        "evidence": "An owner attaching the earlier parked readback record to the UNCERTAIN_OUTCOME terminal was refused SCHEMA_INVALID on both faces; the claim stayed fenced and its reservation held."
+      },
+      "baseline": {
+        "status": "FAIL [MEASURED]",
+        "scope": "run-r597c6a3b4da94c6684389b27640074ab",
+        "invocation_id": "615c13c5a432468296bfacc520b8f6a4",
+        "evidence": "Final test bytes over the unmodified project.py and mcp_lane.py at 96368d184: 28 assigned, 22 passed, 6 failed, 21 failing subtests. The 6 failures are exactly the new tests; the 12 updated test_fix_code tests and the 10 K2 tests passed."
+      }
+    },
+    "notes": [
+      "Worktree /tmp/rfn-SLOT_REFUSAL_READBACK_B2 detached at 96368d1848a38cdb750440e4e114b63304779f89, uncommitted. The candidate tree is that commit plus four changed files [MEASURED]: project.py 52dca2410371a5ae18ac38bc87bae4e7bb078808e5047b087fbb2d0a9bd1e76b, mcp_lane.py e79ab54f80c6184b669b54086719cf5918b4ef12db48ba26af0401ab04962cbf, tests/test_projected_refusal_readback.py 42f9d577c125110f1c5747ce23bbe56026d4258b63772bac30d7bd73c8af9eee, tests/test_fix_code.py 91f60d3354495242380fe81299ff84a07752423074a5ea8ea1b8e194a131a7fa. Candidate digest, the SHA-256 of their sorted sha256sum lines: 51591fc352a4bc9a321a258864668486ada837a5bda511c9d6f1555b91d4d7a9 [MEASURED]. cli.py is unchanged (cbbbe193743e8bd65a9068a4a8695f8dc10ffa2b9a862f549a7c884f00f3645c) and supplies the CLI face through main.",
+      "Disposition on the exact tree, PROJECTED_REFUSAL_IDENTITY_K3: no commit for it exists in any ref of this checkout and its worktree /tmp/rfn-PROJECTED_REFUSAL_IDENTITY_K3 is gone, so the K3 candidate is AUSENTE here — no inventar. On this tree mcp_lane.py and the test module were at the K2 state with 10 tests. This unit reimplements the K3 scope on 96368d184 and extends it to the CLI and MCP faces, the readback response digest and the UNCERTAIN_OUTCOME fence. The K3 receipt (PASS at 6f306cbff with 3 new tests) is CITED at /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/u/PROJECTED_REFUSAL_IDENTITY_K3/receipts/slot_001.receipt.json and stays an open, unintegrated candidate: integrate one of the two, not both.",
+      "Fixture mandate: BRIEF.md sha256 fe8ae4341a98466f2f85eec2443945a4d493c2f79ddd81179cd6a5aa79ab5f97 [MEASURED]. The pack's OVERNIGHT_STRATEGY_REA.md (REA joint-engine strategy v2r1, sha256 e7bbdb102d52c2e321d524a555a112ec94ef08121fe803498a9c1fcd436384bd) has no standalone SLOT_REFUSAL_READBACK_B2 row; the unit is governed by its RF-Q row: reject stale generations, wrong adapters, substituted inspectors and automatic replay of uncertain operations [CITED]. Architecture: RE_FACTORY_ARCHITECTURE_v5.md sha256 5c6fdececa5dfbd4c874c59b1155e796a057d14c241fec4693f8f768fc2baef7, sections 5.3 and 5.4, as amended by ARCH_V5_PATCH.md sha256 925ccde82a3a5714d9a657bcdd5797d519497de40a8a1aba0b29fa20a7746f2a [CITED].",
+      "Change: project._inspect_binding reopens the verified target of a normalized inspection (slot, enrolled manifest digest, resolved installation). SlotProjector._validate_result requires an accepted host.slot.inspect reply to name that target and the digest of the normalized request. SlotProjector.handle_envelope reuses the established normalized digest for every refusal raised after normalization and keeps the envelope digest only before it. The K2 regenerate-and-compare check of the parked record is unchanged.",
+      "Preserved: REFUSAL_TARGET_AND_CAUSE_K2. Its 10 tests pass; receipt 96368d184:components/video-rea/slot_host/projections/UNIT_RESULT.json sha256 721ed710dbca7a2b3bc5032fe41e00bd40ae78c2a85d313e4f3e3659a486ed11 [MEASURED]. Carrier rule components/video-rea/contracts/manifest/PROJECTIONS.md sha256 3c8f505abeb6e24faa28ebeb44e6be5baddb91442692cab076e04a591a8245b5 is unchanged [MEASURED]. It states the carrier-established effective digest and the inspect object, not the reply-side target binding; a sentence for that binding belongs to its owner, outside this surface. The compat fixture in tests/test_fix_code.py now echoes the resolved manifest digest, installation inventory, selected installation and effective digest; its exact-keys purpose is unchanged and it passed 12/12 over the original code too [MEASURED].",
+      "Launcher: the prescribed unshare --user --map-root-user --net command returns HOLD/3 'workspace has an unprotected ancestor' at / before discovery (scope run-rd3da6440a0a04277b889fb007ad2d8cc, invocation c2c856f15f814077a7807de9c9b17a77) [MEASURED]. retention_fixture/run.py _check_workspace rejects every ancestor owned outside the mapped root, so that launcher cannot pass on this host. tests_cmd keeps the systemd limits, env -u RF_V_PUBLIC_EVIDENCE and the pinned Tools 85d6cf9e launcher, and inherits a seccomp filter that refuses AF_INET and AF_INET6 sockets, as the accepted SLOT_EXACT_BINDING_B2 command does. The module also passes with the plain launcher.",
+      "The seccomp launcher suits only suites that open no sockets: applied to the runtime discovery before this change, it errored 4 tests in slot_host.runtime.tests.test_retention_service_e2e (scope run-r1bfab20b6422439cb5dde53fe4b0f01f) that pass with the plain launcher [MEASURED]. This module opens none.",
+      "Outside this surface and unchanged: components/video-rea/slot_host/qualify/workload.py:52 still returns the envelope digest on its own owner-returned refusals. The projector binds the digest of refusals it raises, of inspect replies and of parked readback records, not of an owner-returned refusal without a record; components/video-rea/slot_host/runtime/tests/test_owner_handoff.py:166 depends on that and is green. components/video-rea/slot_host/measure/harness.py:162 reports a null selected installation when its runtime is not ready; the projector now refuses that for a request that resolved an installation, while its ready path passes.",
+      "Retries must resupply the request id: the CLI issuer mints a new id only for a command without an argument document [CITED: contracts/manifest/PROJECTIONS.md]. The parked request carries its id in the document, so each face retries the same claim.",
+      "Not run: the rust-anything and craft-anything adapter gates. Their hyphenated module names are outside the fixture runner's grammar, and they normalize arguments without validating a projector reply [CITED: slot_host/adapters/rust-anything/fixture_observers.py].",
+      "Live admission remains LIVE_EXECUTION_PARKED with origin fixture and promotion false. Production MAIN enrolment, Tools T03/T05/T06, LocalOpenPolicy, rea.live_activation/v2, production v2 exchange schemas and pins, exact-operation retention deployment, fresh ConformanceReceipt, independent retained readback, separate host qualification, the RF-Q Q2 live admission receipt and the independent candidate review are AUSENTE — no inventar."
+    ]
+  }
+}

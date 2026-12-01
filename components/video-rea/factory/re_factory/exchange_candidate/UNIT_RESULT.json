@@ -1,0 +1,68 @@
+{
+  "unit": "X1",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- env PYTHONPATH=components/video-rea REA_RETENTION_SRC=/home/OPERATOR/Documentos/construct-rescate/build/rea/out/retention-src-85d6cf9e TMPDIR=\"$PWD/components/video-rea/factory/re_factory/exchange_candidate\" python3 -B -m unittest discover -s components/video-rea/factory/re_factory/exchange_candidate/tests -v",
+  "files": [
+    "components/video-rea/factory/re_factory/exchange_candidate/UNIT_RESULT.json",
+    "components/video-rea/factory/re_factory/exchange_candidate/__init__.py",
+    "components/video-rea/factory/re_factory/exchange_candidate/compatibility.json",
+    "components/video-rea/factory/re_factory/exchange_candidate/fixtures/exchanges.json",
+    "components/video-rea/factory/re_factory/exchange_candidate/identity.py",
+    "components/video-rea/factory/re_factory/exchange_candidate/schemas/rea.provider_v2.schema.json",
+    "components/video-rea/factory/re_factory/exchange_candidate/schemas/rea.slot_request_v2.schema.json",
+    "components/video-rea/factory/re_factory/exchange_candidate/schemas/rea.slot_result_v2.schema.json",
+    "components/video-rea/factory/re_factory/exchange_candidate/tests/test_candidate.py",
+    "components/video-rea/factory/re_factory/exchange_candidate/validate.py"
+  ],
+  "oracles": {
+    "schema_bodies": "PASS [MEASURED] — Draft 2020-12 bodies for rea.provider/v2, urn:rea.slot_request:v2 and urn:rea.slot_result:v2. The provider schema resource is urn:rea.provider:v2. All 20 v2 request role pointers resolve directly to closed params objects that match the pinned v1 constraints.",
+    "successor_fixtures": "PASS [MEASURED] — record, replay, compare and binary_lift validate offline against the local schema registry and independent fixture authority.",
+    "v1_byte_identity": "PASS [MEASURED] — BASE 1d1665116fdca4ae09be34c9b28be398cdefabfc matches components/video-rea/contracts/PINS.json, components/video-rea/contracts/ext/PINS.json and all 31 files under components/video-rea/contracts/ext/generations/6deabcc80b13c15c792858fb62c36a103bbf84d40691e32bc755785f12cd4d35/.",
+    "compatibility_matrix": "PASS [MEASURED] — replay covers record and replay, and verify covers compare. Each role has explicit v1 and v2 selectors. v1 stays offline_fixture.",
+    "registered_adapter_projections": "PASS [MEASURED] — slot_host.projections.generate and verify_publication pass for registered external_process fixtures upgraded via compatibility.json from components/video-rea/slot_host/adapters/rea/rea.slot.json and components/video-rea/slot_host/adapters/rust-anything/rust-anything.slot.json. Operation projections resolve the v2 role params pointers and report not_installed without a binding.",
+    "q1_verdict_parity": {
+      "status": "PASS against committed BASE receipts [MEASURED]. Overnight pinned receipt AUSENTE.",
+      "cases": [
+        "admit-and-project",
+        "outside-record-replay-compare",
+        "perception-and-pool",
+        "freshness-and-value-semantics",
+        "event-and-presentation-time",
+        "custody-and-wrong-binding",
+        "transport-parity-and-retry",
+        "oracle-independence-and-coverage",
+        "update-and-remove"
+      ],
+      "result": "18/18 nominal and negative verdicts match [MEASURED]. Both generated artifacts are byte-identical to BASE.",
+      "receipts": {
+        "components/video-rea/slot_host/adapters/rea/offline-receipts.json": "sha256:a8a41a4ef671ce981109e2da903e103cfc2295db66728b012268569a20cfe70f",
+        "components/video-rea/slot_host/adapters/rea/projections.json": "sha256:4693ec068016c28a130d2bcac420c95c54859a0ebf686338a46eeffb3f721b30"
+      }
+    }
+  },
+  "negatives": {
+    "wrong_binding": "REJECTED [MEASURED]",
+    "stale_conformance": "REJECTED [MEASURED] — expiry and registry generation.",
+    "vendoring": "REJECTED [MEASURED] — provider installation declarations.",
+    "ok_on_empty_evidence": "REJECTED [MEASURED] — missing outputs, receipts or evidence items.",
+    "v2_record_to_v1_selector": "REJECTED [MEASURED] — request and result selectors and mixed-version route.",
+    "modified_v1_pin_file": "REJECTED [MEASURED] — each parent PINS.json and the generation PINS.json changed independently.",
+    "mixed_projection_generation": "REJECTED [MEASURED] — independently substituting a v1 request, result or provider schema in each registered v2 external_process manifest fails generation and publication verification.",
+    "private_custody_receipt": "REJECTED [MEASURED] — authorized path and digest cannot expose rea.custody.wide_truth/v1, rea.custody.binary_truth/v1, rea.custody.phase_policy/v1 or rea.custody.phase_receipt/v1.",
+    "cross_version_ok_route": "REJECTED [MEASURED] — compare (verify) refuses both directions of a screen/game splice between rea.scaffold_receipt/v1 or /v2 and rea.verification/v1 or /v2.",
+    "timeout_ceilings": "REJECTED [MEASURED] — provider runtime, verified binding and declared operation timeout ceilings tested independently.",
+    "external_process_authorization": "REJECTED [MEASURED] — with empty tool_effects, ungranted operation effects or grants and missing process.spawn:child or grant.exec.external_process each fail independently.",
+    "noncanonical_profile_r_record": "REJECTED [MEASURED] — host JCS refuses precision-losing integers in provider, request and result records, including result selector and full exchange validation."
+  },
+  "notes": [
+    "REVIEW_TO_FIX.json verdict was revise. X1-B1, X1-B2 and X1-B3 are addressed. Carbon re-review is pending.",
+    "21/21 tests passed [MEASURED] under the required memory scope run-rad806ed67d40411d8f07210fc731ecf6.scope, invocation a071166eb1004279ad4904122a585448.",
+    "All 7 added tests failed [MEASURED] against the reviewed implementation at f48802e7407ef06fec4de7bf7443104ffa98111f in scope run-rf33ef97886eb41979373ca5f8e980eff.scope, invocation eef124538c5541b59cc774aa3a6f5827.",
+    "The overnight receipt at /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/seam/q1-pinned/ is AUSENTE. Parity uses the committed BASE offline receipt and projection bundle.",
+    "Candidate status is unpublished and unfrozen. The v2 exchange owner and ARCH-V4 receipt for V3-B1 are AUSENTE. The fixture authority and the candidate's page limit of 100 [TARGET] are local design choices.",
+    "Validation uses the existing contracts/ext/verify.py Catalog and the slot host's conformance and digest helpers. K1 Profile R acceptance is AUSENTE.",
+    "Scope follows OVERNIGHT_STRATEGY_REA.md §2.6 and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/arch/RE_FACTORY_ARCHITECTURE_v4.md §5.2 items 2–7.",
+    "The route comes from components/video-rea/slot_host/retention.local-open.v1.json. The reference contracts are components/video-rea/contracts/manifest/rea.slot_manifest_v2.schema.json, components/video-rea/contracts/manifest/PROJECTIONS.md and components/video-rea/contracts/evidence/STATUS_MAPPING.md.",
+    "The checked-in ext.rea declaration is not_installed with rea.provider/v1, provider_revision unpinned and offline_fixture contract rows [MEASURED].",
+    "The fix round changes UNIT_RESULT.json, schemas/rea.slot_request_v2.schema.json, tests/test_candidate.py and validate.py inside components/video-rea/factory/re_factory/exchange_candidate/ [MEASURED]."
+  ]
+}

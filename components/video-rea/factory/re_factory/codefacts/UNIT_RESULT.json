@@ -1,0 +1,218 @@
+{
+  "unit": "B3U_Q1_OWNER_READBACK_B5",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u RF_V_PUBLIC_EVIDENCE python3 -IB components/video-rea/factory/re_factory/codefacts/run_offline.py",
+  "files": [
+    "components/video-rea/factory/re_factory/codefacts/test_q1_handoff.py",
+    "components/video-rea/factory/re_factory/codefacts/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "status": "PASS [MEASURED]",
+    "command_exit": "0 [MEASURED]",
+    "tested_tree": {
+      "base": "4bc3322121190dd4a6b99eb648053a1f21aec909, detached worktree /tmp/rfn-B3U_Q1_OWNER_READBACK_B5 [MEASURED]",
+      "uncommitted": [
+        "components/video-rea/factory/re_factory/codefacts/test_q1_handoff.py",
+        "components/video-rea/factory/re_factory/codefacts/UNIT_RESULT.json"
+      ],
+      "reviewed_repair_is_ancestor": "7e4816434 is an ancestor of the tested base [MEASURED]",
+      "runtime_under_test": {
+        "file": "components/video-rea/slot_host/runtime/exchange_fixture.py",
+        "sha256": "5f0c1c01a0ea0830033281d3381b333cdecb193148de3a5ab29f0c80020a708a [MEASURED]",
+        "blob": "e38ab95455266237e9aae144826317a56e1f7871 at the tested base and at 7e4816434 [MEASURED]",
+        "unrepaired": "6257ec25aff57b75e7d813fae3311fed0dad2d13fb3cd47cc67baeaaf9fd308e, blob 67c9eb93733ba3717a67703a457885b0cf792c85 at 5ecadc32163bab5619e14b6e04ea0110550be029, the parent of 7e4816434 [MEASURED]"
+      },
+      "other_inputs": "No file differs from 7e4816434 at the tested base under contracts/ext, slot_host/adapters/craft-anything, slot_host/projections, slot_host/runtime, factory/re_factory/codefacts, factory/re_factory/kernel, factory/re_factory/exchange_candidate or binary/recognize [MEASURED]"
+    },
+    "reopened_review": {
+      "unit": "Q1_EXPORT_READ_FAILURE_B4",
+      "revision": "7e4816434dbcf319ab31b58c6b6c2a17edb0a598",
+      "receipt": "E/night-1125/rev/Q1_EXPORT_READ_FAILURE_B4/REVIEW.json",
+      "sha256": "47941db7e3530cc3542f35b32f8e44c6957344913490b213ebb74850c61a60d4 [MEASURED]",
+      "bytes": "1490 [MEASURED]",
+      "verdict": "accept [MEASURED]",
+      "blocking": "empty [MEASURED]",
+      "nonblocking": [
+        "PRIVATE_JOB_CAUSE_ASSERTION",
+        "MUTATION_RUN_EVIDENCE"
+      ],
+      "author_seat": "glm [CITED: E/night-1125/u/Q1_EXPORT_READ_FAILURE_B4/run.state.json]",
+      "review_seat": "astra-read [CITED: E/night-1125/rev/Q1_EXPORT_READ_FAILURE_B4/REVIEW_SEAT.txt]"
+    },
+    "offline_filter": {
+      "source": "96368d184, SLOT_EXACT_BINDING_B2, libseccomp.so.2 [CITED]",
+      "result": "AF_INET and AF_INET6 denied with EAFNOSUPPORT. AF_UNIX retained. [MEASURED]",
+      "memory_scope": "MemoryHigh=6G, MemoryMax=8G, MemorySwapMax=0 [MEASURED]"
+    },
+    "assignments": [
+      {
+        "runner": "components/video-rea/slot_host/retention_fixture/run.py",
+        "modules": [
+          "factory.re_factory.codefacts.test_q1_handoff",
+          "factory.re_factory.codefacts.test_lineage"
+        ],
+        "status": "PASS",
+        "result": "28 assigned, 28 ran, 28 passed, 0 skipped, 0 failures, 0 errors. Assigned and started test IDs matched in order [MEASURED].",
+        "skip_reasons": [],
+        "new_oracles": [
+          "factory.re_factory.codefacts.test_q1_handoff.Q1OwnerReadbackTests.test_each_face_refuses_a_missing_export_and_pins_a_readable_substitute",
+          "factory.re_factory.codefacts.test_q1_handoff.Q1OwnerReadbackTests.test_unrepaired_runtime_reproduces_the_recorded_first_failed_oracle"
+        ],
+        "first_failed_oracle": null
+      },
+      {
+        "runner": "python3 -B -m unittest -v",
+        "modules": [
+          "factory.re_factory.codefacts.test_codefacts"
+        ],
+        "status": "PASS",
+        "result": "25 ran, 25 passed [MEASURED].",
+        "skip_reasons": [],
+        "first_failed_oracle": null
+      }
+    ],
+    "wall_seconds": "82 [MEASURED]",
+    "B3U-Q1-CODEFACTS": {
+      "status": "PASS [MEASURED]",
+      "fixture_admission": "OK/0 [MEASURED]",
+      "origin": "fixture",
+      "execution_profile": "offline_fixture",
+      "canonical_profile": "S",
+      "record_schema": "re.codefacts/v1",
+      "promotion": false,
+      "export_receipt": "components/video-rea/slot_host/adapters/craft-anything/equal-content.receipt.json",
+      "export_receipt_sha256": "9a3f40c6bc27d6a4c9f62229d0a57527ae04dbd309a38a53c6791db59a22d64f [MEASURED]",
+      "admission_sha256": "5d49295cc2e737bb26533f97d53604d36fa4d2facb34f77b374cbdc2ea52a444 [CITED], equal to the admission reopened on the tested tree [MEASURED]",
+      "codefacts_sha256": "88d719c4c8c51185618ead5cca7bd0bf95113b9f6d5d2978a23b15ec3f0e3815 [CITED], equal to the body carried on both faces [MEASURED]",
+      "lineage_sha256": "39150ffbdf32c3c949c9b03af0f722ddf3a61d80e556c9d7d67bd564c279368a [MEASURED]",
+      "artifact_and_round_trip_sha256": "fc3a07a9abffb8e1b915058f90aa916028051f8582a0abf33d7bb8c955fe9436 [MEASURED]",
+      "b3u_fixture_job_sha256": "aef900829ea9f91920c2d6641c96ce556a51f3473c666286734ca6f149a709bd [MEASURED]",
+      "exchange_generation": "82c107dabcb6b2fbebd73fef83ce54864cfe5b8731f5aeedad8ea7dd74f56a91 [MEASURED]",
+      "coverage": "43 of 50 bytes examined [MEASURED]",
+      "opaque_residuals": [
+        "undecoded_range at offset 35, length 3 [MEASURED]",
+        "undecoded_range at offset 46, length 4 [MEASURED]"
+      ],
+      "export_source": "Working copy bytes matched the committed HEAD blob [MEASURED].",
+      "q1_job_ir_identity": "Both faces carried identical job and IR pins [MEASURED]."
+    },
+    "export_read": {
+      "witness": "components/video-rea/slot_host/adapters/craft-anything/equal-content.receipt.json",
+      "faces": [
+        {
+          "face": "Q1 binary_model/model output",
+          "codefacts_attachment": "result output",
+          "request": "urn:rea.slot_request:v2#slot=binary_model&operation=model",
+          "result": "urn:rea.slot_result:v2#slot=binary_model&operation=model",
+          "admitted": "OK [MEASURED]",
+          "missing_at_strict_resolution": "FIXTURE_WITNESS_READ_FAILED [MEASURED]",
+          "disappeared_before_byte_read": "FIXTURE_WITNESS_READ_FAILED [MEASURED]",
+          "readable_substitution": "FIXTURE_EXPORT_PIN: digest mismatch: equal-content.receipt.json [MEASURED]",
+          "cause": "Each missing case chains the raised FileNotFoundError. The substituted export keeps a ContractError with code FIXTURE_EXPORT_PIN and no further cause [MEASURED]"
+        },
+        {
+          "face": "Q1 binary_model/emit input",
+          "codefacts_attachment": "request input",
+          "request": "urn:rea.slot_request:v2#slot=binary_model&operation=emit",
+          "result": "urn:rea.slot_result:v2#slot=binary_model&operation=emit",
+          "admitted": "OK [MEASURED]",
+          "missing_at_strict_resolution": "FIXTURE_WITNESS_READ_FAILED [MEASURED]",
+          "disappeared_before_byte_read": "FIXTURE_WITNESS_READ_FAILED [MEASURED]",
+          "readable_substitution": "FIXTURE_EXPORT_PIN: digest mismatch: equal-content.receipt.json [MEASURED]",
+          "cause": "Each missing case chains the raised FileNotFoundError. The substituted export keeps a ContractError with code FIXTURE_EXPORT_PIN and no further cause [MEASURED]"
+        }
+      ]
+    },
+    "historical": {
+      "test": "factory.re_factory.codefacts.test_q1_handoff.Q1CodefactsHandoffTests.test_export_disappearing_after_resolution_refused_on_both_faces",
+      "operation": "model",
+      "at_5456659d1": "First failed oracle of the B3 fix. Protected assignment UNITTEST_FAILED: 26 assigned, 26 ran, 24 passed, 4 subtest failures across two tests. Model and emit both returned FIXTURE_EXPORT_PIN: cannot read equal-content.receipt.json [CITED: components/video-rea/factory/re_factory/codefacts/UNIT_RESULT.json at 5456659d1]",
+      "review_at_5456659d1": "revise with one blocker, missing_export [CITED: E/night-1125/rev/B3U_Q1_CODEFACTS_B3-fix/REVIEW.json SHA-256 739b0306cb0f61915bc11788648b547bc35ae3e88eff7d9ab132a43f4fa9aad0]",
+      "reproduced": "The runtime at 5ecadc32163bab5619e14b6e04ea0110550be029, the parent of 7e4816434, returns FIXTURE_EXPORT_PIN: cannot read equal-content.receipt.json on both faces [MEASURED]",
+      "on_tested_tree": "PASS. The same carrier returns FIXTURE_WITNESS_READ_FAILED on both faces, and so does the runtime reopened at 7e4816434 [MEASURED]"
+    },
+    "first_failed_oracle": null,
+    "live": {
+      "status": "LIVE_EXECUTION_PARKED",
+      "installation": "not_installed",
+      "promotion": false,
+      "live_admission_receipt": "AUSENTE",
+      "measured": "Private jobs on model and emit returned LIVE_EXECUTION_PARKED before fact readback or spawn in Q1CodefactsHandoffTests.test_nonfixture_job_is_parked_before_readback_or_spawn [MEASURED]",
+      "gates": {
+        "RF-Q/Q2 named installation, exact operation and transport, and pinned provider/implementation/adapter": "AUSENTE",
+        "production exchange owner, generation and re.codefacts/v1 pins": "AUSENTE",
+        "MAIN enrolment and C6 gb.decision/v1 and grant_ref": "AUSENTE",
+        "Tools T03/T05/T06 exact-operation retention, LocalOpenPolicy and rea.live_activation/v2": "AUSENTE",
+        "fresh ConformanceReceipt, independent retained readback and separate host qualification": "AUSENTE",
+        "Toro U0/U1a, U2/U3, U6-U8, U10 and U15 qualified handoffs": "AUSENTE",
+        "production effect mapping, staged executable custody and private namespace/role grants": "AUSENTE",
+        "applicable H-SEED, H-15, H-BB, H-EXT and D-TORO-STANDBY-NO-CONNECTION clearances": "AUSENTE",
+        "Atalaya U19 REA-CAPSULE C4/C5, applicable U9 CKPT-RESTORE, qualified Q8, RF-B private C7 and independent trace witness": "AUSENTE"
+      },
+      "gates_source": "RF-Q, RF-B, RF-D and the admission contract in OVERNIGHT_STRATEGY_REA.md (REA joint strategy v2r1) [CITED]"
+    },
+    "prior_rows": {
+      "B3U_Q1_CODEFACTS": "OPEN",
+      "B3U_Q1_CODEFACTS_B2": "OPEN",
+      "B3U_Q1_CODEFACTS_B3": "OPEN at 5456659d1",
+      "closure": {
+        "owner_evidence": "tests_cmd is green on the tested tree. Both missing-export scenarios and the readable-substitution contrast were verified on both faces [MEASURED].",
+        "required": "Clean Sol review by a reviewer who did not author 7e4816434.",
+        "sol_review_receipt": "AUSENTE",
+        "closed_by_this_unit": []
+      }
+    }
+  },
+  "negatives": {
+    "missing_export_at_strict_resolution": {
+      "model": "FIXTURE_WITNESS_READ_FAILED [MEASURED]",
+      "emit": "FIXTURE_WITNESS_READ_FAILED [MEASURED]"
+    },
+    "missing_export_before_byte_read": {
+      "model": "FIXTURE_WITNESS_READ_FAILED [MEASURED]",
+      "emit": "FIXTURE_WITNESS_READ_FAILED [MEASURED]"
+    },
+    "readable_substituted_export": {
+      "receipt": "components/video-rea/slot_host/adapters/craft-anything/retained-format.receipt.json, SHA-256 c270d89569ba55d8242e36382056959ac7b5a87150ca1bcc685a05c169f3941c, returned by the byte read of the export path [MEASURED]",
+      "model": "FIXTURE_EXPORT_PIN: digest mismatch: equal-content.receipt.json [MEASURED]",
+      "emit": "FIXTURE_EXPORT_PIN: digest mismatch: equal-content.receipt.json [MEASURED]"
+    },
+    "without_reviewed_repair": {
+      "runtime": "validate_fixture from exchange_fixture.py at 5ecadc32163bab5619e14b6e04ea0110550be029 (7e4816434^) in place of the tested one, in memory [MEASURED]",
+      "observed": "FIXTURE_EXPORT_PIN: cannot read equal-content.receipt.json on both faces [MEASURED]",
+      "new_oracles": "2 ran, 0 passed, 6 subtest failures across both tests, 0 errors [MEASURED]"
+    },
+    "over_broad_mapping": {
+      "mutant": "In memory, _read_export maps every export ContractError to FIXTURE_WITNESS_READ_FAILED [MEASURED]",
+      "new_oracles": "2 ran, 1 passed, 2 subtest failures in the readable-substitution contrast on both faces, 0 errors [MEASURED]"
+    },
+    "cause_not_preserved": {
+      "mutant": "In memory, _read_export raises FIXTURE_WITNESS_READ_FAILED from the ContractError instead of the FileNotFoundError [MEASURED]",
+      "new_oracles": "2 ran, 0 passed, 6 subtest failures across both tests, 0 errors [MEASURED]"
+    },
+    "rehashed_foreign_parent": {
+      "model": "FIXTURE_PARENT_MISMATCH [MEASURED]",
+      "emit": "FIXTURE_PARENT_MISMATCH [MEASURED]"
+    },
+    "missing_fixture_witness": {
+      "witness": "components/video-rea/slot_host/adapters/craft-anything/equal-content.fixture.json",
+      "model": "FIXTURE_WITNESS_READ_FAILED [MEASURED]",
+      "emit": "FIXTURE_WITNESS_READ_FAILED [MEASURED]"
+    },
+    "lineage": "Decoy family, substituted extent or source, omitted repeat, fake export and dropped residual were refused by test_lineage and test_codefacts on the tested tree [MEASURED].",
+    "live": "Private jobs on model and emit returned LIVE_EXECUTION_PARKED before fact readback or spawn. Fixture lineage and self-issued evidence could not open live admission [MEASURED]."
+  },
+  "notes": [
+    "The unit-specific row is AUSENTE in OVERNIGHT_STRATEGY_REA.md (REA joint strategy v2r1): the file names no B3U or Q1 unit [MEASURED]. BRIEF.md supplies the scope under RF-Q, RF-B and REA-CHANGE 3.",
+    "The governing architecture is replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md as amended by replan-joint/fix1/ARCH_V5_PATCH.md, both under the refactory-1124 root that holds E/. Section 5.2.1 places codefacts on the model output and the emit input of binary_model. Neither document names FIXTURE_WITNESS_READ_FAILED or FIXTURE_EXPORT_PIN [MEASURED]; the diagnostics follow the existing witness mapping in exchange_fixture.py and the B3 handoff.",
+    "This unit adds no product code. Admission, lineage and the live refusal are the accepted code at 5456659d1, and the runtime under test is the reviewed repair at 7e4816434 byte for byte [MEASURED].",
+    "The two new oracles are in test_q1_handoff.py because the protected runner admits only test_q1_handoff and test_lineage from this package [CITED: components/video-rea/slot_host/retention_fixture/run.py]. The matrix oracle reads a substituted export through the real byte read; the earlier B3 contrast replaced read_file itself.",
+    "Each new test was measured red without the reviewed repair and under the lost-cause mutant. The matrix oracle was also red under the over-broad mutant [MEASURED]. Mutants replaced _read_export in memory; no file outside this surface was edited.",
+    "The historical oracle reopens exchange_fixture.py from git at 7e4816434 and at its parent, as test_lineage already reopens pinned producer revisions. It needs that history in the checkout.",
+    "The per-face outcomes in this record were measured on the tested tree with the same probes as the matrix oracle [MEASURED].",
+    "Review note MUTATION_RUN_EVIDENCE: this readback independently reproduces the unrepaired diagnostic on both faces. The writer's failure counts for its own runtime test module were not recounted. Review note PRIVATE_JOB_CAUSE_ASSERTION concerns that module, which is outside this surface and was not changed.",
+    "The three prior rows stay OPEN. Their single blocker, missing_export, is answered by the owner evidence above, and closure still needs the clean Sol review by a non-author of 7e4816434. That receipt is AUSENTE and this unit closes nothing.",
+    "Every live gate is AUSENTE. No live gate was run and no fake live pass was produced [MEASURED].",
+    "tools/check_laws.py reports 470 findings on the branch history, none on this surface, and requires a changelog fragment for a commit of these two paths, as it does for 5456659d1 and 7e4816434 [MEASURED]. Route check printed ROUTE_OK and the router index check passed [MEASURED].",
+    "tests_cmd unsets RF_V_PUBLIC_EVIDENCE. Offline and fixture-only: no capture, capsule boot, network, provider install, git commit or remote git. Edits are confined to components/video-rea/factory/re_factory/codefacts [MEASURED]."
+  ]
+}

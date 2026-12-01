@@ -1,0 +1,225 @@
+{
+  "unit": "U01_MATRIX_ROUTE_SHAPE_BSC",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- bash components/video-rea/factory/re_factory/vision_sdk_units/U01/native_matrix/tests/run_scoped.sh",
+  "files": [
+    "components/vision-sdk/viewpoint_vision/schemas/native_matrix/__init__.py",
+    "components/video-rea/factory/re_factory/vision_sdk_units/U01/native_matrix/tests/test_native_operations.py",
+    "components/video-rea/factory/re_factory/vision_sdk_units/U01/native_matrix/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "scoped_run": {
+      "status": "PASS",
+      "rc": 0,
+      "tests": 66,
+      "scope": "run-rdc77133abe0b4c938e6ea13e7e5074a1.scope",
+      "invocation_id": "92608a9790274317b2cf44eb285ee55f",
+      "memory_high_bytes": 6442450944,
+      "memory_max_bytes": 8589934592,
+      "memory_swap_max_bytes": 0,
+      "evidence": "[MEASURED]"
+    },
+    "ready": "Synthetic vision.cli/look → observe passes in read_only, scratch_edit and isolated_gui with a typed Pin {name,version,commit,artifact_sha256}. Null commit accepts 0.4.2 and 7.2.0-r1+packaged [MEASURED].",
+    "schema": "vp.vision.observe/v1 in components/vision-sdk/viewpoint_vision/schemas/wire/wire.schema.json, SHA-256 e2294a2e1bbbfaaceb947a67f8601ef8bf95c09b0d7b92bb736f46fd62732306 [MEASURED].",
+    "inventory": "components/vision-sdk/viewpoint_vision/schemas/native_matrix/native_operations.json is byte-identical. 110 unavailable, 30 policy_denied, literal reasons, 0 ready, 0 callable [MEASURED]. File SHA-256 f53156a548c8ff230cb111a5a3796cc6998f27f9c4af575d59b020ad3a25f99e [MEASURED].",
+    "PRODUCER_CALL_OBSERVATION": "Hook detects visioncore.fixture.probe. Validation and reopen observed 0 watched Python producer calls [MEASURED]."
+  },
+  "negatives": {
+    "WIRE_VERB": "observe → ve.analyze flags verb with invalid_route_member and returns null.",
+    "READY_REASON": "Ready with operation_probe_missing reports reason_on_ready_operation and returns null.",
+    "EXACT_PACKAGE_VERSION": "1.x.0 with null commit reports invalid_pin_member on pin.version and returns null.",
+    "route": "Member findings and null routes for live/offline mode, null/placeholder Pin, null/malformed schema_sha256 and omitted members.",
+    "live": "Live qualification AUSENTE. --live and capture refused with rc 2 [MEASURED].",
+    "baseline": "Original 6036e69dfc implementation with updated tests: rc 1, 18 failures across 5 methods [MEASURED]."
+  },
+  "notes": [
+    "Complete staged patch vs 6036e69dfc: 14845 bytes [MEASURED], 15000 max [TARGET].",
+    "WRITE_SCOPE maps xsurf/__init__.py to the first path in files.",
+    "Unit rows AUSENTE in OVERNIGHT_STRATEGY_REA.md. Scope from BRIEF.md and REVIEW_TO_FIX.json.",
+    "Null commit requires a dotted numeric release with optional suffixes.",
+    "Verbatim HEAD history includes U01_MATRIX_CONTRACT_ROWS_BSC (506967639b), U01_MATRIX_CONTRACT_EXCERPT_BSC and U01_NATIVE_INVENTORY_BSB (49dd51bbd9).",
+    "Installed identity, per-operation qualification and independent review AUSENTE."
+  ],
+  "history": [
+{
+  "unit": "U01_MATRIX_ROUTE_SHAPE_BSC",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- bash components/video-rea/factory/re_factory/vision_sdk_units/U01/native_matrix/tests/run_scoped.sh",
+  "files": [
+    "components/vision-sdk/viewpoint_vision/schemas/native_matrix/__init__.py",
+    "components/video-rea/factory/re_factory/vision_sdk_units/U01/native_matrix/tests/test_native_operations.py",
+    "components/video-rea/factory/re_factory/vision_sdk_units/U01/native_matrix/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "scoped_run": {
+      "status": "PASS",
+      "rc": 0,
+      "tests": 65,
+      "evidence": "[MEASURED]"
+    },
+    "ready": "vision.cli/look → observe, wire schema digest and typed Pin in read_only, scratch_edit and isolated_gui. A concrete version admits null commit.",
+    "inventory": "Byte-identical fragment: 110 unavailable, 30 policy_denied, literal reasons, 0 callable routes, 0 observed producer calls [MEASURED]."
+  },
+  "negatives": {
+    "route": "live/offline, null/placeholder Pin, null/malformed schema_sha256, unknown verb, omitted members and version selectors: member findings and no callable route.",
+    "live": "AUSENTE — no inventar. --live and capture refused with rc 2 [MEASURED].",
+    "controls": "Updated suite against HEAD resolver: 3 failing methods. In-memory route/Pin validator bypass: 15 failing methods [MEASURED]."
+  },
+  "notes": [
+    "Complete staged patch vs 506967639b: 14929 bytes [MEASURED], 15000 max [TARGET].",
+    "Descriptor shape only. Installed identity and per-operation proof AUSENTE.",
+    "Unit row AUSENTE in OVERNIGHT_STRATEGY_REA.md. Scope from BRIEF.md. General route check rejects undeclared components/vision-sdk.",
+    "History preserves HEAD U01_MATRIX_CONTRACT_ROWS_BSC and nested 49dd51bbd9 U01_NATIVE_INVENTORY_BSB byte-for-byte."
+  ],
+  "history": [
+{
+  "unit": "U01_MATRIX_CONTRACT_ROWS_BSC",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- bash components/video-rea/factory/re_factory/vision_sdk_units/U01/native_matrix/tests/run_scoped.sh",
+  "files": [
+    "components/video-rea/factory/re_factory/vision_sdk_units/U01/native_matrix/fixtures/expected_matrix.tsv",
+    "components/video-rea/factory/re_factory/vision_sdk_units/U01/native_matrix/tests/test_native_operations.py",
+    "components/video-rea/factory/re_factory/vision_sdk_units/U01/native_matrix/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "scoped_run": {
+      "status": "PASS",
+      "rc": 0,
+      "tests": 64,
+      "evidence": "[MEASURED]"
+    },
+    "rows": "140 expanded rows agree with the TSV, pinned excerpt and native_operations.json [MEASURED].",
+    "vision.cli": {
+      "contract_line": 65,
+      "planned_sdk_verb": {
+        "start": "open",
+        "look": "observe",
+        "check": "verify",
+        "stop": "close"
+      },
+      "availability": "unavailable",
+      "route_verb": "-",
+      "reason": "operation_probe_missing",
+      "evidence": "[MEASURED]"
+    },
+    "pins": {
+      "source": "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/vision-sdk-1130/VISION_SDK_CONTRACT.md",
+      "span": "lines 54–70 inclusive, LF",
+      "source_sha256": "79386d797b5bf5fd37b3fa339d1433881553dda42963d2f3e0090135e6ab7924",
+      "excerpt_sha256": "b21afee636430a377ba892379b09c5ca2e28994eda16a94174753642266442f0",
+      "inventory_sha256": "f53156a548c8ff230cb111a5a3796cc6998f27f9c4af575d59b020ad3a25f99e",
+      "evidence": "[MEASURED]"
+    }
+  },
+  "negatives": {
+    "missing-planned-sdk-mappings": "Baseline rc 1 with all four subtests failing [MEASURED]. Clearing each corrected verb yields exactly contract_field_mismatch on its own planned_sdk_verb [MEASURED].",
+    "ve.vserve/hello": "Moving citation 56 to 55 yields only citation_name_absent on hello [MEASURED].",
+    "ve.vqa.frame/png_dir": "The joint rename to frames in the TSV copy and resealed catalogue yields only citation_name_absent on frames at line 59 [MEASURED].",
+    "live": "AUSENTE. --live and capture refused with rc 2 [MEASURED]."
+  },
+  "notes": [
+    "Complete fix-round staged patch vs 128df40be4 via temporary index: 7971 bytes [MEASURED], limit 15000 [TARGET]. Cumulative vs e9c25f59bc: 33228 bytes [MEASURED].",
+    "The unit row is AUSENTE in OVERNIGHT_STRATEGY_REA.md. BRIEF.md and REVIEW_TO_FIX.json specify scope. Context: CTX_ve.md:75–97 and CTX_wa.md:35–53.",
+    "The joint rename is the separate contrast to the citation move. Line 70 specifies BVQA mappings per adapter [CITED].",
+    "Receipt removal verified at lib_review.sh:36 [MEASURED], SHA-256 4fe901ade83391eb79e2fa90e34b97901f5202834ddd1d5277d96f701b51cd30.",
+    "History preserves the HEAD receipt verbatim, including U01_MATRIX_CONTRACT_EXCERPT_BSC and the decoded 49dd51bbd9 receipt [MEASURED]."
+  ],
+  "history": [
+{
+  "unit": "U01_MATRIX_CONTRACT_ROWS_BSC",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- bash components/video-rea/factory/re_factory/vision_sdk_units/U01/native_matrix/tests/run_scoped.sh",
+  "files": ["components/video-rea/factory/re_factory/vision_sdk_units/U01/native_matrix/tests/test_native_operations.py","components/video-rea/factory/re_factory/vision_sdk_units/U01/native_matrix/UNIT_RESULT.json"],
+  "oracles": {"pins":{"evidence":"[MEASURED]","source":"/home/OPERATOR/Documentos/construct-rescate/build/rea/out/vision-sdk-1130/VISION_SDK_CONTRACT.md","source_sha256":"79386d797b5bf5fd37b3fa339d1433881553dda42963d2f3e0090135e6ab7924","source_bytes":47868,"span":"lines 54-70 inclusive, LF","excerpt_sha256":"b21afee636430a377ba892379b09c5ca2e28994eda16a94174753642266442f0","excerpt_bytes":7207},"scoped_run":{"status":"PASS","rc":0,"tests":63,"evidence":"[MEASURED]"},"rows":"140 expanded rows match TSV and catalogue [MEASURED]."},
+  "negatives": {"ve.vserve/hello":"56→55 [MEASURED]: citation_name_absent on hello only.","ve.vqa.frame/png_dir":"TSV copy and resealed catalogue use frames. Only frames at line 59 reports citation_name_absent [MEASURED].","ve.vcore/analyze":"ve.pack on line 54 fails planned_sdk_verb on analyze only [MEASURED].","live":"AUSENTE. --live and capture refused, rc 2 [MEASURED]."},
+  "notes": ["Staged patch vs e9c25f59bc, temporary index: 14990 bytes [MEASURED], ≤15000 [TARGET].","Restored rows and pins PASS. CTX_ve.md:75–97, CTX_wa.md:35–53.","Baseline used auto-cleaned /tmp copies. Final copies stay in the surface.","Byte-exact HEAD and nested 49dd51bbd9 receipts in history. Removal at lib_review.sh:36.","Unit row AUSENTE in OVERNIGHT_STRATEGY_REA.md. Scope from BRIEF.md."],
+  "history": [
+{
+  "unit": "U01_MATRIX_CONTRACT_EXCERPT_BSC",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- bash components/video-rea/factory/re_factory/vision_sdk_units/U01/native_matrix/tests/run_scoped.sh",
+  "files": [
+    "components/video-rea/factory/re_factory/vision_sdk_units/U01/native_matrix/fixtures/contract_matrix.md",
+    "components/video-rea/factory/re_factory/vision_sdk_units/U01/native_matrix/tests/test_native_operations.py",
+    "components/video-rea/factory/re_factory/vision_sdk_units/U01/native_matrix/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "pins": {
+      "evidence": "[MEASURED]",
+      "source": "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/vision-sdk-1130/VISION_SDK_CONTRACT.md",
+      "source_sha256": "79386d797b5bf5fd37b3fa339d1433881553dda42963d2f3e0090135e6ab7924",
+      "source_bytes": 47868,
+      "span": "lines 54-70 inclusive, LF",
+      "excerpt_sha256": "b21afee636430a377ba892379b09c5ca2e28994eda16a94174753642266442f0",
+      "excerpt_bytes": 7207
+    },
+    "scoped_run": {
+      "evidence": "[MEASURED]",
+      "status": "PASS",
+      "rc": 0,
+      "tests": 61,
+      "memory_limits_bytes": {
+        "high": 6442450944,
+        "max": 8589934592,
+        "swap_max": 0
+      }
+    },
+    "citation_binding": {
+      "evidence": "[MEASURED]",
+      "test": "test_every_fixture_row_names_a_token_on_its_cited_line",
+      "rows": 140,
+      "covered_lines": "54-70 inclusive",
+      "unique_producer_operation_citations": 140,
+      "spellings": {
+        "literal": 120,
+        "folded": 2,
+        "qualified": 17,
+        "normalised": 1
+      }
+    }
+  },
+  "negatives": {
+    "swapped_citations": {
+      "evidence": "[MEASURED]",
+      "test": "test_swapped_citations_are_refused",
+      "code": "citation_name_absent",
+      "wrong_lines": {
+        "ve.visioncore/describe": 56,
+        "ve.vserve/describe": 55,
+        "ve.vcore/cite-check": 57,
+        "ve.vmem/route": 54
+      },
+      "same_name_control_before_fix": "FAIL, both findings missing"
+    },
+    "pins_refused": {
+      "evidence": "[MEASURED]",
+      "one_changed_byte": "excerpt_digest_mismatch",
+      "outside_span": "excerpt_span_mismatch",
+      "crlf_copy": "excerpt_not_lf_only",
+      "source_pin_substituted": "excerpt_digest_mismatch"
+    },
+    "live": {
+      "evidence": "[MEASURED]",
+      "input": "--live",
+      "status": "AUSENTE",
+      "rc": 2
+    }
+  },
+  "notes": [
+    "Measured using a temporary Git index and object directory under the assigned surface. From the repo root, set SURF to the common directory in files and run git diff --cached --no-color --no-ext-diff --no-textconv --full-index --binary BASE -- \"$SURF/fixtures/contract_matrix.md\" \"$SURF/tests/test_native_operations.py\" \"$SURF/UNIT_RESULT.json\" | wc -c",
+    "Complete staged patch from 20474ea8aacf2090d5ad4568ff9e0e58b919be83 (parent of 12c74c8dbc) is 65156 bytes [MEASURED], including the excerpt, tests and receipt. The cumulative test diff includes intervening accepted edits. Target 15000 bytes [TARGET], overrun 50156 bytes [MEASURED].",
+    "Fix-round staged patch from 5764d9fa863f65e74f1c2e3cb002abf700afafa5 is 10818 bytes [MEASURED]. That baseline already contains the pinned excerpt.",
+    "Recovered via git show 49dd51bbd9:$SURF/UNIT_RESULT.json after lib_review.sh:33. Decoded history matches the prior 11811 bytes [MEASURED].",
+    "A unit-specific row is AUSENTE in OVERNIGHT_STRATEGY_REA.md. BRIEF.md and REVIEW_TO_FIX.json specify the unit scope."
+  ],
+  "history": [
+    {
+      "source": "git show 49dd51bbd9:components/video-rea/factory/re_factory/vision_sdk_units/U01/native_matrix/UNIT_RESULT.json",
+      "sha256": "f39ba6a9e08eb72b652ef012f7784ee3c6091f7f9c6fde69888f1cc9e79faf8e",
+      "bytes": 11811,
+      "verbatim": "{\n  \"unit\": \"U01_NATIVE_INVENTORY_BSB\",\n  \"tests_cmd\": \"systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- bash components/video-rea/factory/re_factory/vision_sdk_units/U01/native_matrix/tests/run_scoped.sh\",\n  \"files\": [\n    \"components/vision-sdk/viewpoint_vision/schemas/native_matrix/__init__.py\",\n    \"components/vision-sdk/viewpoint_vision/schemas/native_matrix/native_operations.json\",\n    \"components/video-rea/factory/re_factory/vision_sdk_units/U01/native_matrix/tests/run_scoped.sh\",\n    \"components/video-rea/factory/re_factory/vision_sdk_units/U01/native_matrix/tests/test_native_operations.py\",\n    \"components/video-rea/factory/re_factory/vision_sdk_units/U01/native_matrix/fixtures/expected_matrix.tsv\",\n    \"components/video-rea/factory/re_factory/vision_sdk_units/U01/native_matrix/UNIT_RESULT.json\"\n  ],\n  \"oracles\": {\n    \"scoped_run\": {\n      \"evidence\": \"[MEASURED]\",\n      \"status\": \"PASS\",\n      \"rc\": 0,\n      \"tests\": 36,\n      \"scope\": \"run-r468c16141bfa4f2a80e2d8b6dff3c4ee.scope\",\n      \"invocation_id\": \"a01991dd51c04eafb0783a8d76148ced\",\n      \"memory_high_bytes\": 6442450944,\n      \"memory_max_bytes\": 8589934592,\n      \"memory_swap_max_bytes\": 0\n    },\n    \"inventory\": {\n      \"evidence\": \"[MEASURED]\",\n      \"records\": 140,\n      \"producers\": 29,\n      \"availability\": {\n        \"ready\": 0,\n        \"unavailable\": 110,\n        \"policy_denied\": 30\n      },\n      \"distinct_reasons\": 17,\n      \"inventory_sha256\": \"7051bf87a59ca28b104faf4bd2772aa7bfa72ffdb418e2411e4cac4cdff381b1\",\n      \"digest_contract\": \"CITED: VISION_SDK_CONTRACT.md:50\",\n      \"native_operations_sha256\": \"f53156a548c8ff230cb111a5a3796cc6998f27f9c4af575d59b020ad3a25f99e\",\n      \"loader_sha256\": \"669ca58033f51b8317fed1f212444787339e5bc1e9d562c00f3f649ba2544ab5\"\n    },\n    \"fixture_transcription\": {\n      \"evidence\": \"[MEASURED]\",\n      \"rows\": 140,\n      \"contract_lines\": \"54-70\",\n      \"names_literal_on_cited_line\": 120,\n      \"names_literal_after_dotted_qualifier\": 17,\n      \"documented_normalisations\": 3,\n      \"fixture_sha256\": \"472ce179ff04ad2eac2cee19d9264a0593a63370d02c35c0b4d8f7bf3e1b889f\",\n      \"verified\": \"every fixture row carries contract line, producer, case-preserved native name, availability, route verb and literal reason\"\n    },\n    \"keyed_set_comparison\": {\n      \"evidence\": \"[MEASURED]\",\n      \"direction\": \"fixture against manifest and manifest against fixture\",\n      \"compared_keys\": 140,\n      \"differences\": 0,\n      \"duplicates_rejected\": \"duplicate_native_operation on the key\"\n    },\n    \"expanded_groups_and_aliases\": {\n      \"evidence\": \"[MEASURED]\",\n      \"ve_vmem_read_operations\": 9,\n      \"ve_vmem_maintenance_operations\": 5,\n      \"ve_vserve_daemon_operations\": 9,\n      \"retained_alias_pairs\": [\n        \"cite-check / verify-citations / cite.verify_dir\",\n        \"analyze / pipeline.analyze\",\n        \"describe / Describe\",\n        \"mujoco / mujoco_sim\",\n        \"run_loop / cu_loop\"\n      ],\n      \"retained_case_pair\": \"ve.serve Start / Stop / SizeBytes / Reap against vision.cli stop and wender.session_registry stop\"\n    },\n    \"direct_daemon_calls\": {\n      \"evidence\": \"[MEASURED]\",\n      \"records\": 9,\n      \"availability\": \"unavailable\",\n      \"reason\": \"pooled_route_requires_in_process_ve\",\n      \"route\": null,\n      \"contract\": \"CITED: VISION_SDK_CONTRACT.md:56\"\n    },\n    \"canonical_digest\": {\n      \"evidence\": \"[MEASURED]\",\n      \"recomputer\": \"viewpoint_vision.wire.encoding.canonical_sha256\",\n      \"recomputed\": \"matches inventory_sha256\",\n      \"sensitivity\": \"any record edit changes the digest\",\n      \"contrast\": \"json.dumps(indent=2, sort_keys=True) bytes give a different digest\"\n    },\n    \"route_vectors\": {\n      \"evidence\": \"[MEASURED]\",\n      \"planned_verbs\": 15,\n      \"accepted_ready_routes\": 15,\n      \"verbs\": [\n        \"ax.read\",\n        \"dom.read\",\n        \"pixels.read\",\n        \"reopen\",\n        \"scene.read\",\n        \"ui.act\",\n        \"ui.observe\",\n        \"ve.analyze\",\n        \"ve.cite\",\n        \"ve.describe\",\n        \"ve.diff\",\n        \"ve.marks\",\n        \"ve.memory\",\n        \"ve.ocr\",\n        \"ve.pack\"\n      ]\n    },\n    \"live_path\": {\n      \"evidence\": \"[MEASURED]\",\n      \"argument\": [\n        \"--live\",\n        \"capture ve.vserve\"\n      ],\n      \"rc\": 2,\n      \"literal\": \"U01 native matrix inventory is fixture-only. Live execution is AUSENTE.\",\n      \"live_gates\": \"AUSENTE — no inventar\"\n    }\n  },\n  \"negatives\": {\n    \"in_suite_row_attribution\": {\n      \"evidence\": \"[MEASURED]\",\n      \"drop_describe\": {\n        \"key\": \"ve.vserve/Describe\",\n        \"failing_keys\": 1,\n        \"code\": \"missing_native_operation\"\n      },\n      \"drop_verify_citations\": {\n        \"key\": \"ve.vcore/verify-citations\",\n        \"failing_keys\": 1,\n        \"code\": \"missing_native_operation\"\n      },\n      \"route_on_denied_ingest\": {\n        \"key\": \"ve.vmem/ingest\",\n        \"failing_keys\": 1,\n        \"code\": \"route_on_denied_operation\",\n        \"reason_retained\": \"memory_store_write_not_granted\"\n      },\n      \"promote_daemon_hello\": {\n        \"key\": \"ve.vserve/hello\",\n        \"failing_keys\": 1,\n        \"code\": \"availability_mismatch\"\n      },\n      \"extra_record\": {\n        \"key\": \"ve.vcore/verify-citations-x\",\n        \"failing_keys\": 1,\n        \"code\": \"unexpected_native_operation\"\n      },\n      \"case_folding\": \"a case-folded key map reports one describe entry and hides the dropped Describe; the exact comparator reports exactly that row\"\n    },\n    \"shipped_artifact_controls\": {\n      \"evidence\": \"[MEASURED]\",\n      \"method\": \"each edit applied to native_operations.json, resealed, scoped suite run, artifact restored and digest rechecked\",\n      \"drop_describe\": {\n        \"rc\": 1,\n        \"failing_tests\": [\n          \"test_complete_keyed_set_matches\",\n          \"test_alias_groups_retain_every_spelling\",\n          \"test_grouped_operations_are_expanded\",\n          \"test_direct_daemon_calls_stay_unavailable\",\n          \"test_case_folding_would_hide_the_daemon_pair\"\n        ]\n      },\n      \"drop_verify_citations\": {\n        \"rc\": 1,\n        \"failing_tests\": [\n          \"test_complete_keyed_set_matches\",\n          \"test_alias_groups_retain_every_spelling\"\n        ]\n      },\n      \"route_on_denied_ingest\": {\n        \"rc\": 1,\n        \"refused_at_load\": true,\n        \"erroring_tests\": 11,\n        \"failing_tests\": 0\n      },\n      \"reason_swap\": {\n        \"rc\": 1,\n        \"failing_tests\": [\n          \"test_complete_keyed_set_matches\",\n          \"test_resolve_returns_the_recorded_disposition\"\n        ]\n      },\n      \"promote_daemon_hello\": {\n        \"rc\": 1,\n        \"failing_tests\": [\n          \"test_complete_keyed_set_matches\",\n          \"test_direct_daemon_calls_stay_unavailable\",\n          \"test_no_operation_is_ready\"\n        ]\n      },\n      \"restored_digest\": \"7051bf87a59ca28b104faf4bd2772aa7bfa72ffdb418e2411e4cac4cdff381b1\"\n    },\n    \"structural_refusals\": {\n      \"evidence\": \"[MEASURED]\",\n      \"codes\": [\n        \"duplicate_native_operation\",\n        \"unknown_availability\",\n        \"unknown_reason\",\n        \"grouped_native_name\",\n        \"invalid_native_name\",\n        \"missing_record_member\",\n        \"unknown_record_member\",\n        \"missing_route_verb\",\n        \"unknown_route_member\",\n        \"invalid_route_member\",\n        \"route_on_denied_operation\",\n        \"reason_on_ready_operation\",\n        \"unsupported_schema\",\n        \"missing_document_member\",\n        \"invalid_document\",\n        \"inventory_digest_mismatch\"\n      ],\n      \"verified_contrasts\": 16\n    }\n  },\n  \"notes\": [\n    \"Scope. Static inventory only. The manifest fragment transcribes VISION_SDK_CONTRACT.md:48-70; the rules paragraph at :46,50 governs the record shape. Installed-manifest reconciliation belongs to U03, dispatch to U10, and this lane reads the frozen contract directly with no schema-lane dependency.\",\n    \"Why no record is ready. VISION_SDK_CONTRACT.md:50 makes ready require a matching schema, authority, dependency and passing per-operation probe. No per-operation probe has run and no installed pin exists, so every record carries unavailable or policy_denied with a contract literal. Emitting a ready record here would be a fabricated live pass.\",\n    \"Reason selection. Where the matrix names a specific reason for an unmet precondition, that literal is used (memory_store_unqualified, memory_store_write_not_granted, lifecycle_scope_not_owned, alternate_action_gate, pooled_route_requires_in_process_ve, adapter_not_implemented, camera_scene_probe_missing, fixture_only, ambient_control, skill_store_not_enrolled, replay_has_effects, external_driver_authority, operator_browser_attach, operator_display_attach, external_launch_admission_evidence_absent, godot_action_gate_unqualified). Otherwise a mapped but unprobed operation is operation_probe_missing [CITED: VISION_SDK_CONTRACT.md:50].\",\n    \"Two literals are not used by any row. observation_binding_required is assigned to blind coordinates, which is a request shape and not a named native operation; perception_dependency_missing is the conditional reason for a measured missing dependency, which this lane cannot measure [CITED: VISION_SDK_CONTRACT.md:55,61]. Both remain in the closed reason set so a later reconciliation can use them.\",\n    \"Producer granularity. The producer is the narrowest native surface the matrix cell names (ve.vcore, ve.visioncore, ve.vserve, ve.vmem, ve.vqa.frame, ve.xfb, ve.x11_ramcap, ve.serve, ve.ramws, wender.session_registry, wender.state, wender.w8u_desktop, wender.act, wender.cdp_executor, wender.cdp_port, wender.godot, wender.blender_bpy, wender.plan, wender.tools, wender.learn.cu_loop, wender.learn.model_client, wender.learn.replay, wender.remember, wender.remember.skills, wender.trace, wender, vision.cli, bvqa, bvqa.adapters). It separates same-spelled names that would otherwise collide: describe appears under ve.visioncore and ve.vserve, status under ve.vserve and ve.ramws, stop under ve.serve as Stop, vision.cli and wender.session_registry.\",\n    \"Normalisation rules. Dotted qualification is added only where the cell groups verbs under one noun (pointer.*, key.*, text.*, run_ax_action.*). Plurals are singularised (bridges, controllers, helpers, queries, frames). Three names otherwise follow the cell's wording rather than its exact spelling: cli for the plan CLI, subprocess VE bridge and fake VE bridge for subprocess/fake VE bridges, web3d world query for Web3D world queries.\",\n    \"Transcription check. Each fixture name was compared with the contract line it cites: 120 appear literally, 17 appear as their final token after the dotted qualifier, and the 3 normalised names are listed above [MEASURED]. No name is asserted without a contract line.\",\n    \"Reuse. Canonical bytes and digests come from the accepted U01 encoder viewpoint_vision.wire.encoding (canonical_sha256, strict_loads). viewpoint_vision.schemas resolves through PEP 420, matching the accepted viewpoint_vision.wire layout, so no __init__.py was added above the assigned surface.\",\n    \"Fixture independence. expected_matrix.tsv is the labelled expectation: one row per native name with contract line, producer, name, availability, route verb, literal reason and the contract's planned SDK verb. The manifest is compared against it in both directions, and the adverse experiments rebuild the manifest from the fixture so every mutation fails on exactly its own row.\",\n    \"Planned SDK verbs are design intent from the matrix, not manifest truth. They feed a positive route vector only; the shipped records keep route null because no operation is ready.\",\n    \"Not performed. No live capture, capsule boot, provider install, network access, git commit or write outside the assigned surfaces. Independent review of this receipt is AUSENTE — no inventar.\"\n  ]\n}\n"
+    }
+  ]
+}
+  ]}
+  ]
+}
+  ]
+}
+  ]
+}

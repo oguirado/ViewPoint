@@ -1,0 +1,160 @@
+{
+  "unit": "FIX_SEAL_IDENTITY",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- env -u DISPLAY TMPDIR=\"$PWD/components/video-rea/factory/re_factory/measure_pilot\" REA_RETENTION_SRC=\"/home/OPERATOR/Documentos/construct-rescate/build/rea/out/retention-src-85d6cf9e\" PYTHONPATH=\"$PWD/components/video-rea:/home/OPERATOR/Música/ORQUESTADOR_WAVEMIND_PROYECTOS/campaigns/vp-medicion-0/engine-repo\" python3 -B -m unittest factory.re_factory.measure_pilot.test_measure_pilot factory.re_factory.measure_pilot2.test_measure_pilot2",
+  "files": [
+    "components/video-rea/factory/re_factory/measure_pilot/UNIT_RESULT.json",
+    "components/video-rea/factory/re_factory/measure_pilot/__init__.py",
+    "components/video-rea/factory/re_factory/measure_pilot/__main__.py",
+    "components/video-rea/factory/re_factory/measure_pilot/cells.py",
+    "components/video-rea/factory/re_factory/measure_pilot/revision.py",
+    "components/video-rea/factory/re_factory/measure_pilot/sealed-reconciled/M-CAP-60FPS.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot/sealed-reconciled/M-CAP-60FPS.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot/sealed-reconciled/M-CAP-60FPS.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot/sealed-reconciled/M-CAP-RJOURNAL.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot/sealed-reconciled/M-CAP-RJOURNAL.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot/sealed-reconciled/M-CAP-RJOURNAL.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot/sealed-reconciled/M-CAP-STOP.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot/sealed-reconciled/M-CAP-STOP.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot/sealed-reconciled/M-CAP-STOP.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot/sealed-reconciled/M-K-VALID.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot/sealed-reconciled/M-K-VALID.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot/sealed-reconciled/M-K-VALID.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot/sealed-reconciled/receipt.json",
+    "components/video-rea/factory/re_factory/measure_pilot/test_measure_pilot.py",
+    "components/video-rea/factory/re_factory/measure_pilot2/__init__.py",
+    "components/video-rea/factory/re_factory/measure_pilot2/__main__.py",
+    "components/video-rea/factory/re_factory/measure_pilot2/cells.py",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/M-A-OBS.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/M-A-OBS.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/M-A-OBS.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/M-K-CANON.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/M-K-CANON.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/M-K-CANON.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/M-Q-AGENT-LOOP.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/M-Q-AGENT-LOOP.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/M-Q-AGENT-LOOP.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/M-Q-DATA-MOVEMENT.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/M-Q-DATA-MOVEMENT.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/M-Q-DATA-MOVEMENT.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/M-SEAM-Q1.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/M-SEAM-Q1.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/M-SEAM-Q1.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/M-SEAM-Q1OPT.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/M-SEAM-Q1OPT.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/M-SEAM-Q1OPT.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/M-SEED-LOAD.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/M-SEED-LOAD.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/M-SEED-LOAD.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/M-V-Q4.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/M-V-Q4.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/M-V-Q4.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/M-V-Q6.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/M-V-Q6.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/M-V-Q6.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/M-V-Q7.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/M-V-Q7.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/M-V-Q7.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/Q-TORO-1.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/Q-TORO-1.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/Q-TORO-1.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/Q-TORO-3.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/Q-TORO-3.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/Q-TORO-3.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/Q-TORO-6.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/Q-TORO-6.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/Q-TORO-6.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-reconciled/receipt.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/test_measure_pilot2.py"
+  ],
+  "oracles": {
+    "X2": {
+      "status": "PASS",
+      "provenance": "[MEASURED]",
+      "schema": "re.measure-pilot-seal/v1",
+      "MCAP": {
+        "slot": "MCAP",
+        "request_id": "MCAP",
+        "path": "components/video-rea/factory/re_factory/measure_pilot/sealed/receipt.json",
+        "sha256": "392955c09fb6ee077c024cbc64385a7709d44011996cff2b493c7e6ceaaa5776",
+        "members": 12
+      },
+      "MCAP2": {
+        "slot": "MCAP2",
+        "request_id": "MCAP2",
+        "path": "components/video-rea/factory/re_factory/measure_pilot2/sealed/receipt.json",
+        "sha256": "18334cdb89f02757637d2fe42d9e513a5ed9b352218a775b7e8a82cf135470a8",
+        "members": 39
+      },
+      "consumers": [
+        "MCAP2 duplicate-cell guard",
+        "components/video-rea/factory/re_factory/trials/__init__.py",
+        "components/video-rea/factory/re_factory/playbox/replay.py"
+      ],
+      "publication_scope": "run-r89cea032636d414a85d6a9021919ea44.scope"
+    },
+    "X4": {
+      "status": "PASS",
+      "provenance": "[MEASURED]",
+      "MCAP_REA_REVISION": "5730aa005cd88be3682e857bb07a679f9d243a95",
+      "MCAP2_REA_REVISION": "495a5bb21766615cabf8baada4cc8d5efa1da1d9",
+      "MEDICION_REVISION": "1692fd598624245ca0c239b67c4e23ba7cee5f26"
+    },
+    "targeted_tests": {
+      "status": "PASS",
+      "provenance": "[MEASURED]",
+      "tests": 33,
+      "scope": "run-r854869f360ba462da29f1aefa9bf0dfc.scope"
+    },
+    "discovery": {
+      "status": "PASS",
+      "command": "cd components/video-rea && python3 -m unittest discover -s . -t . -p 'test_*.py'",
+      "provenance": "[MEASURED]",
+      "scope": "run-r0e05827923bf44c4abc0e5c6028ec837.scope",
+      "memory_high_bytes": 6442450944,
+      "memory_max_bytes": 8589934592,
+      "memory_swap_max_bytes": 0,
+      "tests_run": 867,
+      "skipped": 29,
+      "failures": 0,
+      "errors": 0
+    }
+  },
+  "negatives": {
+    "duplicate_identity": {
+      "status": "REFUSED",
+      "error": "seal_bytes_mismatch: receipt.json"
+    },
+    "mismatched_revision_pin": {
+      "status": "REFUSED",
+      "error": "revision_pin_mismatch"
+    },
+    "corrupt_mcap_member": {
+      "status": "REFUSED",
+      "error": "seal_bytes_mismatch: M-K-VALID.contract.json"
+    },
+    "live_cli": {
+      "status": "REFUSED",
+      "error": "LIVE_EXECUTION_PARKED",
+      "rc": 2,
+      "provenance": "[MEASURED]"
+    },
+    "baseline_regressions": {
+      "status": "EXPECTED_FAILURE",
+      "provenance": "[MEASURED]",
+      "tests": 7,
+      "failures": 5,
+      "errors": 2,
+      "scope": "run-r27103d100a444bd2ab4972b9002fe25b.scope"
+    }
+  },
+  "notes": [
+    "GLM_factory X2 and X4 reproduced at cf77c81fa [MEASURED]. The old default reopened the alternate receipts 22eaade17fb0c472c383a7884335afc75ea62d8a7bb86535f450435c7450109d and 0c8ea4fca30472c1208a56030f09da7f16aa765e2140956edb73a21cfdb86f53. Verification of the historical paths failed on gates/test_gates.py and slot_host/adapters/rea/adapter_gate.py. The alternate pins for those paths and game/scene/reconstruct.py differed from the blobs at the recorded revisions. Review: /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/branch-check/GLM_factory.md.",
+    "FIX_SEAL_IDENTITY has no dedicated row in /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/u/FIX_SEAL_IDENTITY/OVERNIGHT_STRATEGY_REA.md. BRIEF.md defines the unit within the MCAP, MCAP2 and RF-M fixture scope of /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+    "The product keeps the original sealed/ publications with their exact bytes. Both module CLIs reproduced those bytes through K2 registration and K1 receipt-last publication in scratch space [MEASURED]. Revision verification requires the recorded commits and blobs in local Git.",
+    "Trials and playbox still perform their own receipt and member checks. The comparison tests prove that both consume the same artifacts verified by the pilot modules. A direct revision-pin check inside trials._reopen_pilot would require editing the trials surface.",
+    "Historical values and dispositions were preserved byte for byte. M-K-CANON and M-SEAM-Q1 retain fixture NOISE_FLOOR and native OPEN. M-SEAM-Q1OPT retains q1opt:sha256:f62662bed39eb3d75d4dbd6940096d1a581e9b6f3bce5d051abd2038767be592, fixture INSUFFICIENT, native OPEN and collector_binding_absent.",
+    "Both publications remain fixture, queued and promotion=false. Live capture, production admission, the signed live baseline and Toro physical clearance remain AUSENTE — no inventar.",
+    "Full discovery uses a copy of the worktree and sibling fixture dependencies. Its private /tmp and state directories are backed by scratch space inside measure_pilot.",
+    "M-K-VALID remains the historical fixture preregistration at MCAP REA revision 5730aa005cd88be3682e857bb07a679f9d243a95. Its gates/test_gates.py raw pin is 2c1dfbd27fa65b715e97040cec9741f34f467befd65d141a82654aa07d74eef3 [MEASURED]. Current validation uses the Q1 and Q1OPT source dependency in K1 and K3."
+  ]
+}

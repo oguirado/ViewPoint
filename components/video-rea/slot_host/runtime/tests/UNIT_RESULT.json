@@ -1,0 +1,89 @@
+{
+  "unit": "D3_AUTHENTICATED_IMPORT",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 python3 -IB components/video-rea/slot_host/retention_fixture/run.py --workspace /home/OPERATOR/.local/state/rea-retention slot_host.runtime.tests.test_retention_source_auth slot_host.runtime.tests.test_retfix_regressions slot_host.runtime.tests.test_retention_service_e2e slot_host.runtime.tests.test_local_open_qualification slot_host.runtime.tests.test_retention_integration && systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 python3 -IB components/video-rea/slot_host/retention_fixture/run.py --workspace /home/OPERATOR/.local/state/rea-retention --discover slot_host/runtime && systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 python3 -IB components/video-rea/slot_host/retention_fixture/run.py --workspace /home/OPERATOR/.local/state/rea-retention tests.retention_store.test_store",
+  "files": [
+    "components/video-rea/slot_host/qualify/__main__.py",
+    "components/video-rea/slot_host/runtime/retention_deployment.py",
+    "components/video-rea/slot_host/runtime/retention_source.py",
+    "components/video-rea/slot_host/runtime/tests/test_local_open_qualification.py",
+    "components/video-rea/slot_host/runtime/tests/test_retention_service_e2e.py",
+    "components/video-rea/slot_host/runtime/tests/test_retention_source_auth.py",
+    "components/video-rea/slot_host/runtime/tests/test_retfix_regressions.py",
+    "components/video-rea/slot_host/runtime/tests/UNIT_RUN_RECEIPTS.json",
+    "components/video-rea/slot_host/runtime/tests/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "focused_protected_runtime": {
+      "status": "PASS [MEASURED]",
+      "assigned": "61 [MEASURED]",
+      "tests_run": "61 [MEASURED]",
+      "passed": "61 [MEASURED]",
+      "skipped": "0 [MEASURED]",
+      "failures": "0 [MEASURED]",
+      "errors": "0 [MEASURED]",
+      "missing_ids": "0 [MEASURED]",
+      "unexpected_ids": "0 [MEASURED]",
+      "receipt": "components/video-rea/slot_host/runtime/tests/UNIT_RUN_RECEIPTS.json#focused_protected_runtime"
+    },
+    "complete_protected_runtime": {
+      "status": "PASS [MEASURED]",
+      "assigned": "546 [MEASURED]",
+      "tests_run": "546 [MEASURED]",
+      "passed": "525 [MEASURED]",
+      "skipped": "21 [MEASURED]",
+      "failures": "0 [MEASURED]",
+      "errors": "0 [MEASURED]",
+      "missing_ids": "0 [MEASURED]",
+      "unexpected_ids": "0 [MEASURED]",
+      "receipt": "components/video-rea/slot_host/runtime/tests/UNIT_RUN_RECEIPTS.json#complete_protected_runtime",
+      "skip_basis": "Runner-allowlisted live stubs for MAIN and Tools T01/T03/T04/T05/T06."
+    },
+    "standalone_tools_fixture": {
+      "status": "PASS [MEASURED]",
+      "assigned": "32 [MEASURED]",
+      "tests_run": "32 [MEASURED]",
+      "passed": "32 [MEASURED]",
+      "skipped": "0 [MEASURED]",
+      "failures": "0 [MEASURED]",
+      "errors": "0 [MEASURED]",
+      "missing_ids": "0 [MEASURED]",
+      "unexpected_ids": "0 [MEASURED]",
+      "receipt": "components/video-rea/slot_host/runtime/tests/UNIT_RUN_RECEIPTS.json#standalone_tools_fixture"
+    },
+    "local_composition": "PASS [MEASURED]. Protected fixtures exercised distinct writer, inspector and denial clients, the REA witness, CLI and MCP, and independent retained readback after an authenticated restart.",
+    "verified_source": "PASS [MEASURED]. Parent and transitive initializers execute captured bytes from the verified Tools manifest. Deferred imports and qualification children reopen the same source binding."
+  },
+  "negatives": {
+    "D3-CACHE": "PASS [MEASURED]. Deferred Tools import statements and importlib.import_module refused a foreign cached module before a dependent initializer ran. A from-import also refused a foreign package binding.",
+    "D3-FIXTURE": "PASS [MEASURED]. Runtime composition and the runtime witness loader refused previously admitted tests.retention_store and Tools test modules. The explicitly enabled offline witness and the standalone tests.retention_store.test_store suite passed.",
+    "D3-ROLLBACK": "PASS [MEASURED]. A failed deferred initializer restored sys.modules, importer provenance and the parent package bindings after a dependency loaded. A clean retry succeeded.",
+    "D3-SCOPE": "PASS [MEASURED]. Moved shared source authentication and child bootstrap into components/video-rea/slot_host/runtime/retention_deployment.py, updated callers and removed components/video-rea/slot_host/runtime/retention_source.py.",
+    "changed_source": "PASS [MEASURED]. Changed dependency bytes, writable mode, a foreign opened-file owner, symlink substitution and byte-identical source replacement were refused.",
+    "live_route": {
+      "command": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 python3 -IB components/video-rea/slot_host/retention_fixture/run.py --live",
+      "status": "HOLD",
+      "exit": "3 [MEASURED]",
+      "reason": "LIVE_EXECUTION_PARKED",
+      "missing": {
+        "production MAIN enrolment": "AUSENTE",
+        "Tools T03/T05/T06": "AUSENTE",
+        "LocalOpenPolicy": "AUSENTE",
+        "rea.live_activation/v2": "AUSENTE",
+        "production v2 exchange schemas and pins": "AUSENTE",
+        "exact-operation retention deployment": "AUSENTE",
+        "fresh ConformanceReceipt": "AUSENTE",
+        "independent retained readback": "AUSENTE",
+        "separate host qualification": "AUSENTE"
+      },
+      "receipt": "components/video-rea/slot_host/runtime/tests/UNIT_RUN_RECEIPTS.json#live_route"
+    }
+  },
+  "notes": [
+    "Fix-round worktree /tmp/rfn-D3_AUTHENTICATED_IMPORT-fix at detached feaa52d60a700051d663d9457b3474aeff84ef39 [MEASURED].",
+    "Dedicated D3_AUTHENTICATED_IMPORT row in OVERNIGHT_STRATEGY_REA.md is AUSENTE [MEASURED]. BRIEF.md, REVIEW_TO_FIX.json and the RF-Q retention requirements govern this fix.",
+    "Architecture references are /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+    "The accepted RETENTION_RUNNER_PARITY runner stages Tools revision 85d6cf9e55b03f07ab879946da8d943bb10d5911 [CITED] from /home/OPERATOR/Documentos/construct-rescate/build/rea/out/retention-src-85d6cf9e. components/video-rea/slot_host/retention_fixture/tools-85d6cf9e.manifest.json has SHA-256 2bdf1f34ce67604383cf4faa413407edc08d6954464db6c8b159b880601a84c4 [MEASURED].",
+    "All 3 new regression tests failed on the previous implementation [MEASURED]. All 3 passed on the fix in both protected runtime selections [MEASURED].",
+    "The earlier 61-test OK [CITED] and the later complete-runtime result with 2 failures and 15 errors [CITED] are distinct historical runs. The prior fix review separately cites 58 focused tests, 543 complete-runtime tests with 21 skips and 32 standalone fixture tests [CITED]."
+  ]
+}

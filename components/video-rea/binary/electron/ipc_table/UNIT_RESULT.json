@@ -1,0 +1,530 @@
+{
+  "unit": "IPC_RESTRICTED_RETURN_BODY_B25",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 119s env TMPDIR=\"$PWD/components/video-rea/binary/electron/ipc_table\" PYTHONPATH=components/video-rea python3 -B -m unittest -v binary.electron.ipc_table.test_literal_ipc",
+  "files": [
+    "components/video-rea/binary/electron/ipc_table/__init__.py",
+    "components/video-rea/binary/electron/ipc_table/test_literal_ipc.py",
+    "components/video-rea/binary/electron/ipc_table/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "scoped_tests": "PASS [MEASURED]. All 40 tests passed using the unchanged tests_cmd.",
+    "LOOP_BODY_ENDS_LATE_RETURN": "PASS [MEASURED]. Inspect and reopen keep inner unresolved_binding for ipcRenderer.send and win.webContents.send. Inserting a newline inside the comment after return, or using a plain newline, resolves after outside the loop at its exact ASAR span and original declaration. The BrowserWindow row also binds constructor_import. An explicit semicolon on its own line is consumed before pending if/else processing.",
+    "pending_else_and_terminal_return": "PASS [MEASURED]. Inspect and reopen keep inner and else unresolved_binding for ipcRenderer.send and win.webContents.send with return followed by else, a same-line semicolon, or a semicolon on its own line. In each case after resolves at its exact ASAR span to its original declaration, with constructor_import for win.webContents.send. A terminal return ends at the enclosing loop scan limit and at the end of the token list.",
+    "history": {
+      "unit": "IPC_COMMA_OF_BEFORE_UPDATE_B25",
+      "commit": "519dfd7add185d4c57c5a83e0d5b425bddead446",
+      "sha256": "a10b3af07950f772e3352f51a8ba37eed898853032e490d7f79238dcf0462df5",
+      "status": "PASS [MEASURED]. The complete canonical parent is pinned from the accepted commit and the detached base 47a874a409469b050eb3e07eb43f178b92a42e03 contains the same blob. The older receipt digests and inherited tests_cmd match."
+    },
+    "receipt_compatibility": {
+      "ELECTRON_LITERAL_IPC_RECEIPT_B17": {
+        "package_sha256": "7be7ea3e3efcca3e58dfdc558730dd22772a36b55712d281b12d1e34a1f220f7",
+        "receipt_sha256": "8cef6dc7129c64a7611d345c63f2719a1048c74cd71867adb9ab7c91df7a69df"
+      },
+      "LV_ELECTRON_STATIC": {
+        "package_sha256": "b67c4c740c969ae226ac4450e02639b5362114cadbfcb430a506e141363affc8",
+        "receipt_sha256": "c639c85dccd3bb4574949dbb5a41729ba3f7584d73d10c45a34a24d993d6a81a"
+      },
+      "FIXTURE_EXAMPLE": {
+        "package_sha256": "da3dfa960dfc114a52de439afed0e76c55d0c5b7278148ce68972344bed60b86",
+        "receipt_sha256": "f9273b42913f9b87b95c002d13f12f7abe0942f3a134a1a666222c1ac344e06b"
+      },
+      "status": "PASS [MEASURED]. B17 and both default package receipts reopened at their original pins."
+    }
+  },
+  "negatives": {
+    "parent_regression": "PASS [MEASURED]. With the parent parser and the new test, after was incorrectly unresolved_binding in all 4 newline cases.",
+    "joined_return": "PASS [MEASURED]. A same-line return keeps after unresolved_binding for both receivers with an inline block comment or a space.",
+    "receipt_readback_mismatch": "PASS [MEASURED]. Reopen rejects 4 resealed joined-arm promotions, 4 resealed split-arm omissions and 4 resealed split-arm demotions with receipt_readback_mismatch.",
+    "pending_else_and_limit_controls": "PASS [CITED]. The previous round measured 4 original else cases failing when pending if/else processing was bypassed, and the terminal token-list case failing when the limit guard was removed.",
+    "LIVE_EXECUTION_PARKED": "PASS [MEASURED]. Inspect and reopen refuse the live selector. Reopen also refuses a resealed live origin. Live admission is AUSENTE — no inventar.",
+    "carbon_review_regression": "PASS [MEASURED]. At ab468559c the new split_semicolon_else subtest failed for ipcRenderer and win because the else send was missing from unresolved. Both subtests passed after the _statement_end fix."
+  },
+  "notes": [
+    "The unit-specific row is AUSENTE — no inventar in OVERNIGHT_STRATEGY_REA.md. BRIEF.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/factory1128/batchL25/PLAN.md:37 specify the same unit [CITED].",
+    "The fixture scope follows /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md [CITED]. The rea.electron.literal_ipc/v1 receipt carries origin=private, input_origin=fixture, profile=offline_fixture and promotion=false.",
+    "Live admission and independent acceptance of IPC_RESTRICTED_RETURN_BODY_B25 are AUSENTE — no inventar.",
+    "REVIEW_TO_FIX.json [CITED] identified LOOP_BODY_ENDS_LATE_RETURN as blocking for return followed by a newline, an explicit semicolon and else. The parser checks the token limit first, then consumes an explicit semicolon before checking for a line break before the return expression."
+  ],
+  "history": [
+    {
+      "unit": "IPC_COMMA_OF_BEFORE_UPDATE_B25",
+      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 119s env TMPDIR=\"$PWD/components/video-rea/binary/electron/ipc_table\" PYTHONPATH=components/video-rea python3 -B -m unittest -v binary.electron.ipc_table.test_literal_ipc",
+      "files": [
+        "components/video-rea/binary/electron/ipc_table/__init__.py",
+        "components/video-rea/binary/electron/ipc_table/test_literal_ipc.py",
+        "components/video-rea/binary/electron/ipc_table/UNIT_RESULT.json"
+      ],
+      "oracles": {
+        "scoped_tests": "PASS [MEASURED]. All 39 tests passed in the prescribed systemd scope.",
+        "CONTEXTUAL_IDENTIFIER_BEFORE_PREFIX_UPDATE": "PASS [MEASURED]. Across 4 synthetic ASAR cases [MEASURED], inspect and reopen resolve after in renderer_channels or main_senders across a line break before either ++ or --. The after span and original declaration are exact, with constructor_import for win.webContents.send. The inner span remains exactly unresolved_binding.",
+        "ordinary_identifier": "PASS [MEASURED]. The ordinary parameter gives the same resolution as of for both receivers and both update operators.",
+        "loop_scope_controls": "PASS [MEASURED]. for-of shadows the inner receiver. Same-line return and throw keep the following comma-send in the loop when the operand begins on the next line. A line break immediately after return ends the loop body.",
+        "history": {
+          "unit": "IPC_POSTFIX_LOOP_BOUNDARY_B24",
+          "commit": "c0eb5d1673c802c94371098c17c70de883e0e0cb",
+          "sha256": "ca1b59df14ba3e8303f446a93e358dfa5442e4ea4e89f544d42203a9a578248b",
+          "status": "PASS [MEASURED]. The complete canonical B24 parent matches the pinned Git bytes and tests_cmd."
+        },
+        "brace_classification": "PASS [MEASURED]. The existing statement-brace test checks _NON_BLOCK_BRACE_PREFIXES. Its assertions detect removal of the prefix exclusions.",
+        "receipt_compatibility": {
+          "ELECTRON_LITERAL_IPC_RECEIPT_B17": {
+            "package_sha256": "7be7ea3e3efcca3e58dfdc558730dd22772a36b55712d281b12d1e34a1f220f7",
+            "receipt_sha256": "8cef6dc7129c64a7611d345c63f2719a1048c74cd71867adb9ab7c91df7a69df"
+          },
+          "LV_ELECTRON_STATIC": {
+            "package_sha256": "b67c4c740c969ae226ac4450e02639b5362114cadbfcb430a506e141363affc8",
+            "receipt_sha256": "c639c85dccd3bb4574949dbb5a41729ba3f7584d73d10c45a34a24d993d6a81a"
+          },
+          "FIXTURE_EXAMPLE": {
+            "package_sha256": "da3dfa960dfc114a52de439afed0e76c55d0c5b7278148ce68972344bed60b86",
+            "receipt_sha256": "f9273b42913f9b87b95c002d13f12f7abe0942f3a134a1a666222c1ac344e06b"
+          },
+          "status": "PASS [MEASURED]. The canonical B24 receipt and 8 older receipt pins matched. B17 and both default package receipts reopened byte-exact."
+        }
+      },
+      "negatives": {
+        "parent_regression": "PASS [MEASURED]. The c0eb5d167 scanner loaded in memory marks after as unresolved_binding in all 4 contextual cases [MEASURED]. The new regression fails on the unchanged B24 product source in exactly those cases.",
+        "void_prefix": "PASS [MEASURED]. Both sends remain unresolved_binding across void followed by a line break and ++ or --, for ipcRenderer.send and win.webContents.send.",
+        "receipt_readback_mismatch": "PASS [MEASURED]. Reopen rejects 4 resealed inner promotions [MEASURED] that use the authentic inner span and a recomputed receipt digest. Bypassing the canonical readback comparison causes the regression to fail.",
+        "prefix_and_return_controls": "PASS [MEASURED]. In-memory mutations exposed the void comma-send, joined a return across a line break, or treated same-line return and throw as postfix operands. The fixture matrix detected each mutation.",
+        "history_tampering": "PASS [MEASURED]. The history test passed through nested synthetic successors and rejected duplicate B24 entries and an altered older receipt.",
+        "LIVE_EXECUTION_PARKED": "PASS [MEASURED]. Inspect and reopen refuse the live selector, and reopen refuses a resealed live origin. Live admission is AUSENTE — no inventar."
+      },
+      "notes": [
+        "The B25 row is AUSENTE — no inventar in OVERNIGHT_STRATEGY_REA.md. BRIEF.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/factory1128/batchL25/PLAN.md:34 specify the same unit [CITED].",
+        "Fixture scope follows /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md [CITED]. The rea.electron.literal_ipc/v1 evidence uses origin=private, input_origin=fixture, profile=offline_fixture and promotion=false.",
+        "The scanner applies contextual identifier handling to line-break detection before a lexically adjacent update pair in a statement expression.",
+        "Live admission and independent B25 acceptance receipts are AUSENTE — no inventar."
+      ],
+      "history": [
+        {
+          "unit": "IPC_POSTFIX_LOOP_BOUNDARY_B24",
+          "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 119s env TMPDIR=\"$PWD/components/video-rea/binary/electron/ipc_table\" PYTHONPATH=components/video-rea python3 -B -m unittest -v binary.electron.ipc_table.test_literal_ipc",
+          "files": [
+            "components/video-rea/binary/electron/ipc_table/__init__.py",
+            "components/video-rea/binary/electron/ipc_table/test_literal_ipc.py",
+            "components/video-rea/binary/electron/ipc_table/UNIT_RESULT.json"
+          ],
+          "oracles": {
+            "scoped_tests": "PASS [MEASURED]. All 38 tests passed under the prescribed systemd scope.",
+            "LOOP_BODY_ENDS_LATE_POSTFIX": "PASS [MEASURED]. Inspect and reopen resolved after to the original declaration and applicable constructor_import across 28 synthetic ASAR cases [MEASURED] for ipcRenderer.send and win.webContents.send. Each exact inner byte span remained unresolved_binding.",
+            "loop_continuations": "PASS [MEASURED]. In 18 synthetic ASAR cases [MEASURED], inspect and reopen kept the exact inner send unresolved and resolved after across prefix updates, binary and separated signs, return/throw/void, and legal continuation across LF after a postfix update.",
+            "history": {
+              "unit": "IPC_LOOP_HEADER_BINDINGS_B23",
+              "commit": "7351153130e06c7f7142acc2adbc007125383cd0",
+              "sha256": "0943d8463f9dad8231242ab35f21b82ff7dc302afb8fdd1b7277eaa67c19e44c",
+              "status": "PASS [MEASURED]. Canonical serialization of the single complete parent equals the pinned Git file byte for byte. The active tests_cmd is identical."
+            },
+            "receipt_compatibility": {
+              "ELECTRON_LITERAL_IPC_RECEIPT_B17": {
+                "package_sha256": "7be7ea3e3efcca3e58dfdc558730dd22772a36b55712d281b12d1e34a1f220f7",
+                "receipt_sha256": "8cef6dc7129c64a7611d345c63f2719a1048c74cd71867adb9ab7c91df7a69df"
+              },
+              "LV_ELECTRON_STATIC": {
+                "package_sha256": "b67c4c740c969ae226ac4450e02639b5362114cadbfcb430a506e141363affc8",
+                "receipt_sha256": "c639c85dccd3bb4574949dbb5a41729ba3f7584d73d10c45a34a24d993d6a81a"
+              },
+              "FIXTURE_EXAMPLE": {
+                "package_sha256": "da3dfa960dfc114a52de439afed0e76c55d0c5b7278148ce68972344bed60b86",
+                "receipt_sha256": "f9273b42913f9b87b95c002d13f12f7abe0942f3a134a1a666222c1ac344e06b"
+              },
+              "status": "PASS [MEASURED]. The 8 inherited history entries [MEASURED] matched their pins. The B17 synthetic fixture and both pinned default package receipts reopened byte-exact."
+            },
+            "POSTFIX_CONTEXTUAL_IDENTIFIER": "PASS [MEASURED]. The of++ and of-- cases resolved after and retained the exact unresolved_binding inner for both receivers through inspect and reopen.",
+            "POSTFIX_FOLLOWING_STATEMENT": "PASS [MEASURED]. Parenthesized and array statements following either postfix sign across LF resolved after for both receivers through inspect and reopen."
+          },
+          "negatives": {
+            "parent_regression": "PASS [MEASURED]. An in-memory substitution of the 735115313 statement scanner lost the resolved after send in all 28 postfix boundary cases [MEASURED].",
+            "prefix_and_sign_controls": "PASS [MEASURED]. Allowing separated signs to form an update exposed inner in 2 cases [MEASURED]. Removing the prefix keyword exclusions exposed inner in 6 cases [MEASURED].",
+            "receipt_readback_mismatch": "PASS [MEASURED]. Reopen refused all 46 resealed promotions [MEASURED] with recomputed receipt digests. Each corresponding test failed when the canonical readback comparison was bypassed.",
+            "LIVE_EXECUTION_PARKED": "PASS [MEASURED]. Inspect and reopen refused the live selector. Reopen refused a resealed live origin. Live admission evidence is AUSENTE — no inventar.",
+            "POSTFIX_CONTEXTUAL_IDENTIFIER": "PASS [MEASURED]. Restoring the contextual-identifier exclusion lost after in 4 cases [MEASURED].",
+            "POSTFIX_FOLLOWING_STATEMENT": "PASS [MEASURED]. Restoring generic continuation after postfix lost after in 8 cases [MEASURED]. Cutting the legal binary continuation resolved inner in 2 cases [MEASURED]."
+          },
+          "notes": [
+            "Worktree /tmp/rfn-IPC_POSTFIX_LOOP_BOUNDARY_B24-fix started at 142a0061d [MEASURED]. UNIT_RESULT.json was absent at entry.",
+            "The B24 row is AUSENTE — no inventar in OVERNIGHT_STRATEGY_REA.md. BRIEF.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/factory1128/batchL24/PLAN.md:34 specify the same IPC unit [CITED].",
+            "Evidence covers rea.electron.literal_ipc/v1 with origin=private, input_origin=fixture, profile=offline_fixture and promotion=false, within the scope of /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md [CITED].",
+            "REVIEW_TO_FIX.json has verdict revise [CITED]. Both blocking findings were reproduced before the edit in 12 synthetic ASAR cases [MEASURED]. The subsequent mutation runs used in-memory controls.",
+            "Synthetic ASAR scratch was removed. Target execution count was 0 [MEASURED]. Live admission and independent acceptance receipts are AUSENTE — no inventar."
+          ],
+          "history": [
+            {
+              "unit": "IPC_LOOP_HEADER_BINDINGS_B23",
+              "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 119s env TMPDIR=\"$PWD/components/video-rea/binary/electron/ipc_table\" PYTHONPATH=components/video-rea python3 -B -m unittest -v binary.electron.ipc_table.test_literal_ipc",
+              "files": [
+                "components/video-rea/binary/electron/ipc_table/__init__.py",
+                "components/video-rea/binary/electron/ipc_table/test_literal_ipc.py",
+                "components/video-rea/binary/electron/ipc_table/UNIT_RESULT.json"
+              ],
+              "oracles": {
+                "scoped_tests": "PASS [MEASURED]. All 37 tests passed under the prescribed systemd scope.",
+                "loop_bindings": "PASS [MEASURED]. All 132 synthetic ASAR cases cover const and let in for...of, for...in and for await...of inside an async function for both tracked receivers.",
+                "outer_sends": "PASS [MEASURED]. Inspect and reopen retain only the sends before and after each loop in main_senders or renderer_channels, with original declaration byte spans and constructor_import byte spans for BrowserWindow.webContents.send.",
+                "history": {
+                  "unit": "IPC_CONTEXTUAL_OF_BINDING_B23",
+                  "commit": "8b2e20daf768a4d749304340388b205eca794f99",
+                  "sha256": "1572d6b7088a0cb431f1215997f6d1feb529f5512e60ef0d837ece7bdecb91ed",
+                  "status": "PASS [MEASURED]. The single history entry equals the complete receipt from the preceding accepted unit in Git. The active tests_cmd matches that receipt."
+                },
+                "receipt_compatibility": {
+                  "ELECTRON_LITERAL_IPC_RECEIPT_B17": {
+                    "package_sha256": "7be7ea3e3efcca3e58dfdc558730dd22772a36b55712d281b12d1e34a1f220f7",
+                    "receipt_sha256": "8cef6dc7129c64a7611d345c63f2719a1048c74cd71867adb9ab7c91df7a69df"
+                  },
+                  "LV_ELECTRON_STATIC": {
+                    "package_sha256": "b67c4c740c969ae226ac4450e02639b5362114cadbfcb430a506e141363affc8",
+                    "receipt_sha256": "c639c85dccd3bb4574949dbb5a41729ba3f7584d73d10c45a34a24d993d6a81a"
+                  },
+                  "FIXTURE_EXAMPLE": {
+                    "package_sha256": "da3dfa960dfc114a52de439afed0e76c55d0c5b7278148ce68972344bed60b86",
+                    "receipt_sha256": "f9273b42913f9b87b95c002d13f12f7abe0942f3a134a1a666222c1ac344e06b"
+                  },
+                  "status": "PASS [MEASURED]. The pinned B17 fixture and both default package receipts reopened byte-exact."
+                },
+                "LOOP_BODY_ENDS_EARLY": "PASS [MEASURED]. In 12 ASAR cases a var binding starts on the next line. Inspect and reopen report the initializer send as unresolved_binding at its exact source range.",
+                "LOOP_BODY_ENDS_LATE": "PASS [MEASURED]. In 24 ASAR cases a newline before unary ! ends the loop body. Inspect and reopen resolve the following send to the outer declaration and applicable constructor_import. The 12 cases with a preceding multiline !== expression keep both operand sends inside the loop."
+              },
+              "negatives": {
+                "unresolved_binding": "PASS [MEASURED]. Inspect and reopen return the exact unresolved_binding operation and ASAR byte spans for all in-loop sends.",
+                "parent_regression": "PASS [MEASURED]. All 132 cases reject the preceding accepted unit at 8b2e20daf768a4d749304340388b205eca794f99. All 36 added cases reject the pre-fix head at 3e4d773f6910402c642e3cf32d6267e0e8a88d9f.",
+                "separator_recognition": "PASS [MEASURED]. All 132 cases reject a scanner with iteration-separator recognition disabled.",
+                "scope_extension": "PASS [MEASURED]. All 132 cases reject a shadow that extends beyond the loop body.",
+                "receipt_readback_mismatch": "PASS [MEASURED]. Reopen rejects the resealed promotions with recomputed digests in all 132 cases. All 132 cases fail when the canonical readback comparison is disabled.",
+                "LIVE_EXECUTION_PARKED": "PASS [MEASURED]. Inspect and reopen refuse the live selector, and reopen refuses a resealed live origin. Live admission evidence is AUSENTE — no inventar.",
+                "LOOP_BODY_ENDS_EARLY": "PASS [MEASURED]. Treating var as the first expression token reproduces the failure in 12 cases.",
+                "LOOP_BODY_ENDS_LATE": "PASS [MEASURED]. Admitting unary ! as a continuation fails 24 cases. Refusing !== as a continuation fails the 12 inequality cases."
+              },
+              "notes": [
+                "Worktree /tmp/rfn-IPC_LOOP_HEADER_BINDINGS_B23-fix at 3e4d773f6910402c642e3cf32d6267e0e8a88d9f [MEASURED]. The receipt keeps IPC_CONTEXTUAL_OF_BINDING_B23 as the preceding accepted unit. UNIT_RESULT.json was missing at entry and was restored from Git.",
+                "The unit row is AUSENTE — no inventar in OVERNIGHT_STRATEGY_REA.md. BRIEF.md matches /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/factory1128/batchL23/PLAN.md:42 [CITED].",
+                "The fixture matrix exercises braced bodies, single-line bodies, implicit semicolons, following standalone blocks, if/else, do/while, try/finally, nested loops, multiline var bindings, unary statements and multiline inequality.",
+                "Evidence is scoped to owned synthetic ASARs and rea.electron.literal_ipc/v1 with origin=private, input_origin=fixture, profile=offline_fixture and promotion=false under /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md [CITED].",
+                "REVIEW_TO_FIX.json records Carbon verdict revise [CITED]. This fix closes the two blocking findings at fixture scope. Independent acceptance for the fix is AUSENTE — no inventar."
+              ],
+              "history": [
+                {
+                  "unit": "IPC_CONTEXTUAL_OF_BINDING_B23",
+                  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 119s env TMPDIR=\"$PWD/components/video-rea/binary/electron/ipc_table\" PYTHONPATH=components/video-rea python3 -B -m unittest -v binary.electron.ipc_table.test_literal_ipc",
+                  "files": [
+                    "components/video-rea/binary/electron/ipc_table/__init__.py",
+                    "components/video-rea/binary/electron/ipc_table/test_literal_ipc.py",
+                    "components/video-rea/binary/electron/ipc_table/UNIT_RESULT.json"
+                  ],
+                  "oracles": {
+                    "scoped_tests": "PASS [MEASURED]. All 36 tests passed in the prescribed systemd scope.",
+                    "main_senders": "PASS [MEASURED]. After let ready=of, let ready=as or let ready=assert, inspect and reopen retain only the outer BrowserWindow.webContents.send while the bare let win is in scope. Moving the same call beyond the statement block or function restores the original const declaration and constructor_import byte spans.",
+                    "renderer_channels": "PASS [MEASURED]. The same matrix keeps only the outer ipcRenderer.send while the bare let ipcRenderer is in scope. Moving the same call beyond that scope restores the original named import byte span.",
+                    "history": {
+                      "unit": "IPC_LET_STATEMENT_BLOCK_B22",
+                      "commit": "af8711030",
+                      "sha256": "35116be1be4fe56823bb0fd74c9a1abdc48bd142698535742735416b63faff12",
+                      "status": "PASS [MEASURED]. The complete parent reproduces the pinned Git bytes with B21 and B20 nested beneath it. tests_cmd matches the parent."
+                    },
+                    "receipt_compatibility": {
+                      "ELECTRON_LITERAL_IPC_RECEIPT_B17": {
+                        "package_sha256": "7be7ea3e3efcca3e58dfdc558730dd22772a36b55712d281b12d1e34a1f220f7",
+                        "receipt_sha256": "8cef6dc7129c64a7611d345c63f2719a1048c74cd71867adb9ab7c91df7a69df"
+                      },
+                      "LV_ELECTRON_STATIC": {
+                        "package_sha256": "b67c4c740c969ae226ac4450e02639b5362114cadbfcb430a506e141363affc8",
+                        "receipt_sha256": "c639c85dccd3bb4574949dbb5a41729ba3f7584d73d10c45a34a24d993d6a81a"
+                      },
+                      "FIXTURE_EXAMPLE": {
+                        "package_sha256": "da3dfa960dfc114a52de439afed0e76c55d0c5b7278148ce68972344bed60b86",
+                        "receipt_sha256": "f9273b42913f9b87b95c002d13f12f7abe0942f3a134a1a666222c1ac344e06b"
+                      },
+                      "status": "PASS [MEASURED]. The pinned B17 fixture and both default package receipts reopened byte-exact."
+                    }
+                  },
+                  "negatives": {
+                    "unresolved_binding": "PASS [MEASURED]. Inspect and reopen return the exact inner call byte span as unresolved_binding in every in-scope case. The matrix covers 24 placements [MEASURED] across the contextual identifiers, receivers and lexical layouts.",
+                    "receipt_readback_mismatch": "PASS [MEASURED]. Reopen rejects all 12 resealed false promotions [MEASURED] with the authentic call span, original binding evidence and recomputed receipt digest.",
+                    "parent_regression": {
+                      "commit": "af8711030",
+                      "exit_code": 1,
+                      "status": "PASS [MEASURED]. The new matrix failed in 9 subtests against B22. The block cases falsely resolved the inner BrowserWindow call or lost valid renderer calls."
+                    },
+                    "LIVE_EXECUTION_PARKED": "PASS [MEASURED]. Inspect and reopen refuse the live selector, and reopen refuses a resealed live origin. Live admission evidence is AUSENTE — no inventar."
+                  },
+                  "notes": [
+                    "The worktree is /tmp/rfn-IPC_CONTEXTUAL_OF_BINDING_B23 at 620e5f276 [MEASURED].",
+                    "The unit row is AUSENTE — no inventar in OVERNIGHT_STRATEGY_REA.md. BRIEF.md matches /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/factory1128/batchL23/PLAN.md:34 [CITED].",
+                    "The shared line-break check recognizes of, as and assert as identifiers immediately after =. Their continuation roles remain in the prefix sets.",
+                    "Evidence is scoped to owned synthetic ASARs and rea.electron.literal_ipc/v1 with origin=private, input_origin=fixture, profile=offline_fixture and promotion=false under /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md [CITED]."
+                  ],
+                  "history": [
+                    {
+                      "unit": "IPC_LET_STATEMENT_BLOCK_B22",
+                      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 119s env TMPDIR=\"$PWD/components/video-rea/binary/electron/ipc_table\" PYTHONPATH=components/video-rea python3 -B -m unittest -v binary.electron.ipc_table.test_literal_ipc",
+                      "files": [
+                        "components/video-rea/binary/electron/ipc_table/__init__.py",
+                        "components/video-rea/binary/electron/ipc_table/test_literal_ipc.py",
+                        "components/video-rea/binary/electron/ipc_table/UNIT_RESULT.json"
+                      ],
+                      "oracles": {
+                        "scoped_tests": "PASS. All 35 tests passed in the prescribed systemd scope [MEASURED].",
+                        "main_senders": "PASS [MEASURED]. Inspect and reopen keep only outer with the exact call, declaration and constructor_import source spans while the bare let win is in scope. Moving the same call beyond the block restores the original BrowserWindow binding.",
+                        "renderer_channels": "PASS [MEASURED]. The imported ipcRenderer resolves outer with its exact original declaration. Initialized and bare inner let bindings shadow only inside the statement block. Beyond it, the same call resolves to the import.",
+                        "history": {
+                          "unit": "IPC_WINDOW_DECLARATION_READ_B21",
+                          "commit": "b901443ce",
+                          "sha256": "83b9bac9040ff62f268f9dfa9970f262f1721ceec3180fa4a7bac799898ed06e",
+                          "status": "PASS [MEASURED]. The complete parent JSON, including its nested history, reproduces the pinned Git bytes."
+                        },
+                        "receipt_compatibility": {
+                          "ELECTRON_LITERAL_IPC_RECEIPT_B17": "8cef6dc7129c64a7611d345c63f2719a1048c74cd71867adb9ab7c91df7a69df",
+                          "LV_ELECTRON_STATIC": "c639c85dccd3bb4574949dbb5a41729ba3f7584d73d10c45a34a24d993d6a81a",
+                          "FIXTURE_EXAMPLE": "f9273b42913f9b87b95c002d13f12f7abe0942f3a134a1a666222c1ac344e06b",
+                          "status": "PASS. The pinned fixture and default receipts reopened byte-exact. The nested-var, initializer-read and member-call controls passed [MEASURED]."
+                        },
+                        "B22-FALSE-PROMOTION": "PASS [MEASURED]. For settings.default, settings?.default and settings.new, inspect and reopen retain only outer in main_senders with its original declaration and constructor_import spans. Moving the same call after the block restores the outer binding.",
+                        "B22-METHOD-VAR-SCOPE": "PASS [MEASURED]. The if() and ['method']() class methods retain exactly the inner unresolved_binding row through inspect and reopen. The outside call produces no occurrence.",
+                        "B22-PARENT-RUN-EVIDENCE": {
+                          "implementation_commit": "b901443ce",
+                          "test_commit": "acf6ce9a3",
+                          "status": "PASS [MEASURED]. The unmodified B22 tests exercised the Git-pinned B21 implementation in memory and all four selected tests failed as expected.",
+                          "scope": "Running as unit: run-rb802d4ec206e411eab3cbc6180e8d99a.scope; invocation ID: 59c0732526e84ff286742a8b5c023174",
+                          "output_excerpt": [
+                            "FAIL: test_main_sender_let_after_semicolon_free_statement (binary.electron.ipc_table.test_literal_ipc.LiteralIPCTests.test_main_sender_let_after_semicolon_free_statement) (outside=False)",
+                            "FAIL: test_renderer_let_after_semicolon_free_statement (binary.electron.ipc_table.test_literal_ipc.LiteralIPCTests.test_renderer_let_after_semicolon_free_statement) (binding=b'let ipcRenderer=fake;\\n', outside=False)",
+                            "FAIL: test_renderer_let_after_semicolon_free_statement (binary.electron.ipc_table.test_literal_ipc.LiteralIPCTests.test_renderer_let_after_semicolon_free_statement) (binding=b'let ipcRenderer=fake;\\n', outside=True)",
+                            "FAIL: test_renderer_let_after_semicolon_free_statement (binary.electron.ipc_table.test_literal_ipc.LiteralIPCTests.test_renderer_let_after_semicolon_free_statement) (binding=b'let ipcRenderer\\n[].forEach(noop);', outside=False)",
+                            "FAIL: test_renderer_let_after_semicolon_free_statement (binary.electron.ipc_table.test_literal_ipc.LiteralIPCTests.test_renderer_let_after_semicolon_free_statement) (binding=b'let ipcRenderer\\n[].forEach(noop);', outside=True)",
+                            "FAIL: test_only_statement_braces_host_lexical_blocks (binary.electron.ipc_table.test_literal_ipc.LiteralIPCTests.test_only_statement_braces_host_lexical_blocks)",
+                            "FAIL: test_main_sender_var_stays_inside_multiline_class_method (binary.electron.ipc_table.test_literal_ipc.LiteralIPCTests.test_main_sender_var_stays_inside_multiline_class_method) (header=b'class Example extends Base\\n')",
+                            "FAIL: test_main_sender_var_stays_inside_multiline_class_method (binary.electron.ipc_table.test_literal_ipc.LiteralIPCTests.test_main_sender_var_stays_inside_multiline_class_method) (header=b'class Example extends decorate(Base)\\n')",
+                            "Ran 4 tests in 0.006s",
+                            "FAILED (failures=8)"
+                          ],
+                          "exit_code": 1
+                        }
+                      },
+                      "negatives": {
+                        "unresolved_binding": "PASS [MEASURED]. Inspect and reopen retain the exact inner BrowserWindow and ipcRenderer calls as unresolved_binding, including after a keyword-named property in the BrowserWindow fixture.",
+                        "receipt_readback_mismatch": "PASS [MEASURED]. Reopen rejects resealed promotions of both inner calls, including the BrowserWindow keyword-property fixtures, with authentic call spans and a fresh digest.",
+                        "brace_classification": "PASS [MEASURED]. Class bodies, named import braces, const and let destructuring braces, and an object initializer stay outside the statement-block map. Class method bodies retain their lexical scopes. A method-local var panel=new BrowserWindow() produces no outside call row.",
+                        "LIVE_EXECUTION_PARKED": "PASS [MEASURED]. Inspect and reopen refuse live selectors, and reopen refuses a resealed live origin. Live admission evidence is AUSENTE — no inventar.",
+                        "review_baseline": {
+                          "commit": "acf6ce9a3",
+                          "status": "PASS [MEASURED]. Both new regression tests failed against the pinned implementation with five failing subtests. The three property cases emitted an extra resolved shadow row. Both class methods emitted an extra outside unresolved_binding row."
+                        }
+                      },
+                      "notes": [
+                        "The fix worktree is /tmp/rfn-IPC_LET_STATEMENT_BLOCK_B22-fix at acf6ce9a3 [MEASURED].",
+                        "The B22 row is AUSENTE — no inventar in OVERNIGHT_STRATEGY_REA.md. BRIEF.md matches /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/factory1128/batchL22/PLAN.md:45 [CITED].",
+                        "Owned synthetic ASARs use real line breaks. Evidence uses rea.electron.literal_ipc/v1 with origin=private, input_origin=fixture, profile=offline_fixture and promotion=false under /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md [CITED].",
+                        "REVIEW_TO_FIX.json cites 33 passing tests on the previous candidate [CITED].",
+                        "REVIEW_TO_FIX.json records Carbon's revise verdict on the prior candidate. An independent fix-round acceptance receipt is AUSENTE — no inventar."
+                      ],
+                      "history": [
+                        {
+                          "unit": "IPC_WINDOW_DECLARATION_READ_B21",
+                          "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 119s env TMPDIR=\"$PWD/components/video-rea/binary/electron/ipc_table\" PYTHONPATH=components/video-rea python3 -B -m unittest -v binary.electron.ipc_table.test_literal_ipc",
+                          "files": [
+                            "components/video-rea/binary/electron/ipc_table/__init__.py",
+                            "components/video-rea/binary/electron/ipc_table/test_literal_ipc.py",
+                            "components/video-rea/binary/electron/ipc_table/UNIT_RESULT.json"
+                          ],
+                          "oracles": {
+                            "scoped_tests": "PASS. All 29 tests passed under the prescribed systemd scope [MEASURED]. The retained checks reproduced the pinned B17, LV_ELECTRON_STATIC and FIXTURE_EXAMPLE receipts.",
+                            "bare_let_and_var_scope": "PASS. The private ASAR fixtures retain only 'outer' in main_senders and reopen the exact 'shadow' call as unresolved_binding for a bare let and both nested bare var cases. A newline after let ready=true leaves the nested var scoped to its enclosing function.",
+                            "const_initializer_read": "PASS. const saved=win preserves the status sender and its BrowserWindow binding.",
+                            "inspect_reopen": "PASS. Fixture inspection and independent readback match the exact half-open call, declaration and constructor_import spans, member and package digests, and unresolved occurrences in rea.electron.literal_ipc/v1.",
+                            "history": {
+                              "unit": "ELECTRON_WEBCONTENTS_SEND_B20",
+                              "commit": "30e6c0565",
+                              "sha256": "947b8c96ebaa7933f32d169178b7570eab77b4158a5dd00e2e0a74b81a4fab3f",
+                              "status": "PASS. Existing IPC serialization reproduces the complete parent bytes, including nested receipts [MEASURED]."
+                            }
+                          },
+                          "negatives": {
+                            "reassignment": "PASS. const saved=win=other leaves reassigned at unresolved_binding and emits no main_senders row.",
+                            "self_initializer_tdz": "PASS. The exact tdz call in the block with const win=win is unresolved_binding. The outer status call retains its original declaration and constructor_import.",
+                            "receipt_readback_mismatch": "PASS. Reopening each shadow fixture rejects a resealed false promotion with the exact shadow call span and a resealed omission of the genuine outer sender.",
+                            "LIVE_EXECUTION_PARKED": "PASS. Live inspect and reopen selectors and a resealed live origin are refused by the inherited controls. Live admission evidence is AUSENTE — no inventar.",
+                            "nested_var_false_promotion": "PASS. Carbon's REVIEW_TO_FIX.json case emitted an extra 'shadow' sender on 884ca9f2e [MEASURED]. The regression passes with the fix."
+                          },
+                          "notes": [
+                            "The fix worktree /tmp/rfn-IPC_WINDOW_DECLARATION_READ_B21-fix is detached at b33ed07f1 [MEASURED]. The IPC surface matched 884ca9f2e. UNIT_RESULT.json was absent at entry and was restored with the complete pinned parent from Git.",
+                            "The B21 row is AUSENTE — no inventar in OVERNIGHT_STRATEGY_REA.md. BRIEF.md matches /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/factory1128/batchL21/PLAN.md:18 [CITED].",
+                            "The fixture boundary follows /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md [CITED]. Receipts retain origin=private, input_origin=fixture, profile=offline_fixture and promotion=false.",
+                            "Independent B21 candidate acceptance receipt is AUSENTE — no inventar."
+                          ],
+                          "history": [
+                            {
+                              "unit": "ELECTRON_WEBCONTENTS_SEND_B20",
+                              "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 119s env TMPDIR=\"$PWD/components/video-rea/binary/electron/ipc_table\" PYTHONPATH=components/video-rea python3 -B -m unittest -v binary.electron.ipc_table.test_literal_ipc",
+                              "files": [
+                                "components/video-rea/binary/electron/ipc_table/__init__.py",
+                                "components/video-rea/binary/electron/ipc_table/test_literal_ipc.py",
+                                "components/video-rea/binary/electron/ipc_table/UNIT_RESULT.json"
+                              ],
+                              "oracles": {
+                                "scoped_tests": "PASS. All 26 tests passed in the prescribed systemd scope [MEASURED]. The six new regression tests failed on bee5c946c before the scanner edit [MEASURED].",
+                                "main_senders": "PASS. The private test-built ASAR yields BrowserWindow.webContents.send with direction=main_to_renderer and label=status in rea.electron.literal_ipc/v1. The package pin and all half-open call, const declaration and constructor import spans match the source bytes. Sender rows add no correspondence edge [MEASURED].",
+                                "inspect_reopen": "PASS. Reopen reproduces the canonical fixture receipt, including distinct spans for repeated sends and support for an aliased named import and block-local const [MEASURED].",
+                                "history": "PASS. The complete IPC_MEMBER_CALL_BLOCK_B19 object at 16277b121, including its embedded B17 and B18 history, reproduces UTF-8 JSON with indent=2, ensure_ascii=False and a trailing LF at SHA-256 81322c495b147366d0c954a26ac89ad7b0b18e408d78a147f056d44a44c7e9f7 [MEASURED].",
+                                "ELECTRON_LITERAL_IPC_RECEIPT_B17": "PASS. The pinned synthetic B17 archive and literal IPC receipt reopened byte-exact at their B19 pins [MEASURED].",
+                                "LV_ELECTRON_STATIC": "PASS. The default package receipt reopened byte-exact at its B19 pins [MEASURED].",
+                                "FIXTURE_EXAMPLE": "PASS. The committed default package receipt reopened byte-exact at its B19 pins [MEASURED].",
+                                "ordinary_receiver_read": "PASS. win.show() preserves the exact literal sender row. win.webContents.send(win.id, value) produces the exact nonliteral_name row with declaration and constructor import spans [MEASURED].",
+                                "nearest_receiver_binding": "PASS. The inner const win produces the literal sender with its own exact declaration span [MEASURED].",
+                                "catch_block_receiver": "PASS. A catch clause with an omitted binding yields a sender with exact call, const declaration and constructor import spans on inspect and reopen [MEASURED]."
+                              },
+                              "negatives": {
+                                "unresolved_binding": "PASS. A shadowed receiver or constructor and mutable let and var receivers produce exact unresolved_binding rows. A nested var candidate follows its containing function scope [MEASURED].",
+                                "nonliteral_name": "PASS. A computed channel on a proven receiver produces an exact nonliteral_name row with its declaration and constructor evidence [MEASURED].",
+                                "unrelated_lookalike": "PASS. Unrelated receivers and property-qualified lookalikes are omitted. ipc_table.main_senders is absent whenever there are no resolved senders [MEASURED].",
+                                "resealed_omission": "PASS. Removing ipc_table.main_senders and recomputing the seal raises receipt_readback_mismatch [MEASURED].",
+                                "resealed_shifted_span": "PASS. Substituting the authentic span of a different occurrence and recomputing the seal raises receipt_readback_mismatch [MEASURED].",
+                                "LIVE_EXECUTION_PARKED": "PASS. Live inspect and reopen selectors and a resealed live origin are refused [MEASURED]. Live admission evidence is AUSENTE — no inventar.",
+                                "nearest_receiver_binding": "PASS. The call on the parameter after the inner block produces exactly unresolved_binding [MEASURED].",
+                                "method_var_scope": "PASS. A var inside the multiline object method produces an exact unresolved_binding row. The unrelated parameter's call is omitted and the standalone-block control passes [MEASURED].",
+                                "mutable_loop_receiver": "PASS. A let in a braced for loop produces exact unresolved_binding rows for the body and update calls. The unrelated same-name parameter's call is omitted [MEASURED]."
+                              },
+                              "notes": [
+                                "Worktree /tmp/rfn-ELECTRON_WEBCONTENTS_SEND_B20-fix is detached at bee5c946cd2de3b1d0d99222bc6daa22981534f3 [MEASURED]. UNIT_RESULT.json was deleted in the working copy at entry and was restored with the pinned history.",
+                                "REVIEW_TO_FIX.json has verdict revise. The supplied SHA-256 a1b41df8c67c661bf3ffa153126aa5f70781a97cd894dff007a206d6a197f2dc matches the on-disk review with a final LF added [MEASURED].",
+                                "The B20 unit row in OVERNIGHT_STRATEGY_REA.md is AUSENTE — no inventar. BRIEF.md matches the B20 row in /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/factory1128/batchL20/PLAN.md [CITED].",
+                                "The fixture boundary follows /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md [CITED]. The receipt uses origin=private, input_origin=fixture, profile=offline_fixture and promotion=false.",
+                                "The bounded detector recognizes direct named Electron imports, simple named object methods and counted for initializers with a braced body. Independent post-fix acceptance receipt is AUSENTE — no inventar."
+                              ],
+                              "history": [
+                                {
+                                  "unit": "IPC_MEMBER_CALL_BLOCK_B19",
+                                  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 119s env TMPDIR=\"$PWD/components/video-rea/binary/electron/ipc_table\" PYTHONPATH=components/video-rea python3 -B -m unittest -v binary.electron.ipc_table.test_literal_ipc",
+                                  "files": [
+                                    "components/video-rea/binary/electron/ipc_table/__init__.py",
+                                    "components/video-rea/binary/electron/ipc_table/test_literal_ipc.py",
+                                    "components/video-rea/binary/electron/ipc_table/UNIT_RESULT.json"
+                                  ],
+                                  "oracles": {
+                                    "scoped_tests": "PASS. All 16 tests passed under the prescribed systemd scope [MEASURED]. The new regression failed on 65946fe8e because both renderer rows were absent [MEASURED].",
+                                    "ordinary_read_suppresses_calls": "PASS. The qualified-call check lets bus.observe(ipcRenderer) before a standalone block count as an ordinary read in private/main.cjs. Receipt readback resolves the before and after sends with distinct exact byte spans and their shared CommonJS declaration [MEASURED].",
+                                    "catch_call_shadows_arguments": "PASS. With promise.catch(handler) before a standalone block, readback reopens exactly one renderer channel [MEASURED]. The outer row binds ipcRenderer.send to the original CommonJS declaration and the exact bytes of arguments.send('outer'). Optional member access and optional invocation pass the same control [MEASURED].",
+                                    "ternary_arrow_control": "PASS. The existing simple, nested conditional and nullish coalescing fixtures retain their scoped bindings and receipt rejection controls [MEASURED].",
+                                    "prior_unit_result_overwritten": "PASS. The complete ELECTRON_LITERAL_IPC_RECEIPT_B17 and IPC_LITERAL_RECEIVER_SCOPE_B18 records match Git at 869511d53 and f4343543a, respectively [MEASURED]. The B17 synthetic ASAR and rea.electron.literal_ipc/v1 receipt independently reopen at their recorded SHA-256 pins [MEASURED].",
+                                    "default_package_compatibility": "PASS. LV_ELECTRON_STATIC and FIXTURE_EXAMPLE reproduce their committed default receipt bytes [MEASURED]."
+                                  },
+                                  "negatives": {
+                                    "object_catch_method": "PASS. The object's catch method keeps arguments.send('inner') at unresolved_binding and reopens its exact byte span [MEASURED].",
+                                    "resealed_wrong_span": "PASS. Replacing the outer row's source with the authentic inner span and recomputing the seal raises receipt_readback_mismatch [MEASURED].",
+                                    "resealed_missing_outer_row": "PASS. Removing the outer row and recomputing the seal raises receipt_readback_mismatch [MEASURED].",
+                                    "LIVE_EXECUTION_PARKED": "PASS. Existing live inspect and reopen selectors and a resealed live origin are refused [MEASURED]. Live admission evidence is AUSENTE — no inventar."
+                                  },
+                                  "notes": [
+                                    "Worktree /tmp/rfn-IPC_MEMBER_CALL_BLOCK_B19-fix is detached at 556a20c5b [MEASURED]. UNIT_RESULT.json was deleted in the working copy at entry and was restored with both complete history records.",
+                                    "REVIEW_TO_FIX.json had verdict revise and named ordinary_read_suppresses_calls. The fix shares qualified-call detection between _parameter_ranges and _plain_call_argument.",
+                                    "The B19 row in OVERNIGHT_STRATEGY_REA.md is AUSENTE — no inventar. BRIEF.md matches /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/factory1128/batchL19/PLAN.md:53 [CITED].",
+                                    "Static streamed fixture inspection follows /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md [CITED]. The receipt carries origin=private, input_origin=fixture, profile=offline_fixture and promotion=false.",
+                                    "Independent candidate acceptance receipt is AUSENTE — no inventar."
+                                  ],
+                                  "history": [
+                                    {
+                                      "unit": "ELECTRON_LITERAL_IPC_RECEIPT_B17",
+                                      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 120s env PYTHONPATH=components/video-rea python3 -B -m unittest binary.electron.ipc_table.test_literal_ipc",
+                                      "files": [
+                                        "components/video-rea/binary/electron/ipc_table/__init__.py",
+                                        "components/video-rea/binary/electron/ipc_table/test_literal_ipc.py",
+                                        "components/video-rea/binary/electron/ipc_table/UNIT_RESULT.json"
+                                      ],
+                                      "oracles": {
+                                        "scoped_tests": "PASS. 12 tests [MEASURED].",
+                                        "literal_ipc": "PASS. inspect and reopen reproduce rea.electron.literal_ipc/v1 and ipc_table for private synthetic preload, renderer and main members. Rows bind declaration and operation locations, half-open byte spans and package and member SHA-256 digests. Static correspondence pairs ipcRenderer.send with ipcMain.on and ipcRenderer.invoke with ipcMain.handle by exact channel. contextBridge.exposeInMainWorld keys have their own rows.",
+                                        "ordinary_read_suppresses_calls": "PASS. Passing ipcRenderer to observe preserves both repeated sends, their shared declaration and their distinct operation spans.",
+                                        "synthetic_receipt": {
+                                          "package_sha256": "7be7ea3e3efcca3e58dfdc558730dd22772a36b55712d281b12d1e34a1f220f7",
+                                          "receipt_sha256": "8cef6dc7129c64a7611d345c63f2719a1048c74cd71867adb9ab7c91df7a69df",
+                                          "verification": "PASS. Canonical receipt bytes independently reopened [MEASURED]."
+                                        },
+                                        "default_compatibility": {
+                                          "LV_ELECTRON_STATIC": {
+                                            "package_sha256": "b67c4c740c969ae226ac4450e02639b5362114cadbfcb430a506e141363affc8",
+                                            "receipt_sha256": "c639c85dccd3bb4574949dbb5a41729ba3f7584d73d10c45a34a24d993d6a81a",
+                                            "verification": "PASS. inspect_package, encode_package_receipt and verify_package_receipt reproduce the pinned receipt bytes [MEASURED]."
+                                          },
+                                          "FIXTURE_EXAMPLE": {
+                                            "package": "components/video-rea/factory/re_factory/live_observe/fixture_example/code/app.asar",
+                                            "receipt": "components/video-rea/factory/re_factory/live_observe/fixture_example/code/package.receipt.json",
+                                            "package_sha256": "da3dfa960dfc114a52de439afed0e76c55d0c5b7278148ce68972344bed60b86",
+                                            "receipt_sha256": "f9273b42913f9b87b95c002d13f12f7abe0942f3a134a1a666222c1ac344e06b",
+                                            "verification": "PASS. Default inspection and readback reproduce the committed receipt byte for byte [MEASURED]."
+                                          }
+                                        }
+                                      },
+                                      "negatives": {
+                                        "implicit_arguments_shadow": "PASS. The ordinary function and its nested arrow emit unresolved_binding. The outer arrow and direct call bind to the CommonJS declaration with exact spans.",
+                                        "arrow_scope_crosses_statement": "PASS. Concise arrows retain unresolved_binding across continued expressions and stop at the semicolon-free statement boundary. Outer sends bind to the import with exact spans.",
+                                        "executed_claim_in_list": "PASS. Resealed string claims in flat and nested lists raise PackageRefusal('dynamic_execution_claim') before inspect. The honest absent entry for runtime_execution reopens.",
+                                        "receipt_readback_mismatch": "PASS. Independent regeneration rejects resealed omissions of ipc_table, a repeat or a correspondence, and swaps of operation or declaration spans across members with the same label and operation.",
+                                        "dynamic_execution_claim": "PASS. Executed-message claims are refused before comparison.",
+                                        "promotion_forbidden": "PASS. Top-level and nested promotion=true are refused before comparison.",
+                                        "LIVE_EXECUTION_PARKED": "PASS. The live selector and a resealed live origin are refused. Live gates are AUSENTE.",
+                                        "scope_and_pins": "PASS. Shadowed bindings and computed names stay unresolved. Unselected members are excluded. Invalid selections, oversized members and wrong package or receipt pins are refused."
+                                      },
+                                      "notes": [
+                                        "Worktree /tmp/rfn-ELECTRON_LITERAL_IPC_RECEIPT_B17-fix at e55e76abe [MEASURED]. Fixture scratch stayed inside components/video-rea/binary/electron/ipc_table. Compatibility tests call the default functions directly.",
+                                        "Each regression for the blocking findings in REVIEW_TO_FIX.json, verdict revise, failed on the prior implementation and passed after the fix [MEASURED]. Post-fix independent review receipt is AUSENTE.",
+                                        "BRIEF.md supplies the unit contract. The unit row is AUSENTE in OVERNIGHT_STRATEGY_REA.md. The matching row and skipped compatibility pins are in /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/factory1128/batchL17/PLAN.md [CITED].",
+                                        "The fixture evidence boundary follows /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md [CITED].",
+                                        "The bounded recognizer resolves direct calls on root named Electron imports and immutable require bindings. Ambiguous bindings stay unresolved and members outside the accepted lexer syntax stay opaque. Receipts use origin=private, input_origin=fixture, profile=offline_fixture and promotion=false."
+                                      ]
+                                    },
+                                    {
+                                      "unit": "IPC_LITERAL_RECEIVER_SCOPE_B18",
+                                      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 120s env TMPDIR=\"$PWD/components/video-rea/binary/electron/ipc_table\" PYTHONPATH=components/video-rea python3 -B -m unittest binary.electron.ipc_table.test_literal_ipc",
+                                      "files": [
+                                        "components/video-rea/binary/electron/ipc_table/__init__.py",
+                                        "components/video-rea/binary/electron/ipc_table/test_literal_ipc.py",
+                                        "components/video-rea/binary/electron/ipc_table/UNIT_RESULT.json"
+                                      ],
+                                      "oracles": {
+                                        "scoped_tests": "PASS. 14 tests [MEASURED]. Both new regression tests failed on the pinned baseline [MEASURED].",
+                                        "implicit_arguments_shadow": "PASS. The catch() object method and its nested arrow report unresolved_binding. A catch clause attached to a try block and its nested arrow retain the enclosing CommonJS binding.",
+                                        "arrow_scope_crosses_conditional_branch": "PASS. Only outer resolves in the simple, nested-conditional and nullish-coalescing fixtures. The conditional within the arrow keeps both of its branches in scope.",
+                                        "independent_readback": "PASS. rea.electron.literal_ipc/v1 regenerates from the pinned owned ASAR. The tests read the archive from disk and independently verify member digests and exact half-open declaration, call and unresolved spans.",
+                                        "LV_ELECTRON_STATIC": {
+                                          "status": "PASS. Byte-exact default receipt readback [MEASURED].",
+                                          "package_sha256": "b67c4c740c969ae226ac4450e02639b5362114cadbfcb430a506e141363affc8",
+                                          "receipt_sha256": "c639c85dccd3bb4574949dbb5a41729ba3f7584d73d10c45a34a24d993d6a81a"
+                                        },
+                                        "FIXTURE_EXAMPLE": {
+                                          "status": "PASS. Byte-exact default receipt readback against the committed receipt [MEASURED].",
+                                          "package": "components/video-rea/factory/re_factory/live_observe/fixture_example/code/app.asar",
+                                          "receipt": "components/video-rea/factory/re_factory/live_observe/fixture_example/code/package.receipt.json",
+                                          "package_sha256": "da3dfa960dfc114a52de439afed0e76c55d0c5b7278148ce68972344bed60b86",
+                                          "receipt_sha256": "f9273b42913f9b87b95c002d13f12f7abe0942f3a134a1a666222c1ac344e06b"
+                                        }
+                                      },
+                                      "negatives": {
+                                        "resealed_inner_row": "PASS. Promoting the shadowed inner call using its authentic source span and a fresh receipt digest raises receipt_readback_mismatch.",
+                                        "resealed_missing_outer_row": "PASS. Omitting outer and resealing raises receipt_readback_mismatch.",
+                                        "LIVE_EXECUTION_PARKED": "PASS. The live inspect and reopen selectors and a resealed live origin are refused. Live admission evidence is AUSENTE — no inventar."
+                                      },
+                                      "notes": [
+                                        "Worktree /tmp/rfn-IPC_LITERAL_RECEIVER_SCOPE_B18 is detached at 13a8f5eb949b0255fcd85303e650432bef821bf2. The baseline IPC surface matched 869511d53 [MEASURED].",
+                                        "The B18 row in the supplied OVERNIGHT_STRATEGY_REA.md is AUSENTE — no inventar. BRIEF.md agrees with /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/factory1128/batchL18/PLAN.md:53 [CITED].",
+                                        "Fixture evidence follows /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md [CITED]. The receipt uses origin=private, input_origin=fixture, profile=offline_fixture, and promotion=false. Generated RPC is outside the literal IPC view.",
+                                        "Independent candidate acceptance receipt is AUSENTE — no inventar."
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "unit": "B2U_EQUAL_CONTENT_EXPORT",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env PYTHONPATH=components/video-rea python3 -B -m unittest -q slot_host.adapters.craft-anything.tests.test_adapter_gate slot_host.adapters.craft-anything.tests.test_fixture_format slot_host.adapters.craft-anything.tests.test_equal_content binary.recognize.test_inventory factory.re_factory.codefacts.test_codefacts",
+  "files": [
+    "components/video-rea/slot_host/adapters/craft-anything/UNIT_RESULT.json",
+    "components/video-rea/slot_host/adapters/craft-anything/UPSTREAM.md",
+    "components/video-rea/slot_host/adapters/craft-anything/adapter_gate.py",
+    "components/video-rea/slot_host/adapters/craft-anything/equal-content.fixture.json",
+    "components/video-rea/slot_host/adapters/craft-anything/equal-content.receipt.json",
+    "components/video-rea/slot_host/adapters/craft-anything/fixture_format.py",
+    "components/video-rea/slot_host/adapters/craft-anything/format_reference.py",
+    "components/video-rea/slot_host/adapters/craft-anything/tests/test_equal_content.py"
+  ],
+  "oracles": {
+    "tests": "PASS. 77 tests passed [MEASURED] in the required systemd user scope.",
+    "ordered_occurrences": "PASS. container_walk, game_assets_list and game_assets_export reopened on the same pinned b2uf/b2uf-v1 source. Asset ordinals 0 and 2 occupy offsets 27 and 38 respectively [MEASURED] and have identical payload digests. The ordered member table is [0, 2, 1, 0, 2, 3, 0] [MEASURED]. The asset listing keeps each original sequence number.",
+    "round_trip": "PASS. The independent B2UF reader reopened the directory ordinals, extents, ordered occurrences, exported payloads and opaque residuals. It reconstructed the source from metadata and all exported member payloads. Coverage is partial. The undecoded_range extents are (35, 3) and (46, 4) as (offset, length) [MEASURED].",
+    "equal_content_pins": {
+      "source_sha256": "fc3a07a9abffb8e1b915058f90aa916028051f8582a0abf33d7bb8c955fe9436 [MEASURED]",
+      "fixture_witness_sha256": "7f4cd35875984f8c1e35a072f86e62bb654162773aca73985f6349699358d738 [MEASURED]",
+      "retained_export_file_sha256": "9a3f40c6bc27d6a4c9f62229d0a57527ae04dbd309a38a53c6791db59a22d64f [MEASURED]",
+      "b3u_canonical_receipt_sha256": "d0e35a367b8bdd220d3ba96425bde546ac1c98de6d8daa8c5252df59396cd199 [MEASURED]"
+    },
+    "frozen_compatibility": "PASS. components/video-rea/slot_host/adapters/craft-anything/retained-format.fixture.json and components/video-rea/slot_host/adapters/craft-anything/retained-format.receipt.json match the frozen inputs. The legacy default regenerates the retained export file with SHA-256 c270d89569ba55d8242e36382056959ac7b5a87150ca1bcc685a05c169f3941c [MEASURED]. B3U_RECEIPT_READBACK at 4c12a2081 [MEASURED] replays the legacy receipt and independently verifies the equal-content re.codefacts.fixture_admission/v1 receipt with OK/0 [MEASURED], origin=fixture, offline_fixture and promotion=false."
+  },
+  "negatives": {
+    "identical_payload_substitution": "PASS. Readback rejects substituting a byte-identical sibling in a rehashed occurrence or asset listing. Swapping the two sibling references also fails with the per-member counts, payload digests, extents and archive bytes preserved.",
+    "opaque_merge": "PASS. Readback rejects rehashed opaque residuals merged across the intervening asset with the archive and exported payloads preserved.",
+    "export_and_witness": "PASS. A substituted export ordinal, altered opaque payload, unknown witness pin, substituted legacy witness pin and mixed legacy/new source reports are refused.",
+    "independent_reader": "PASS. Both producer-error controls failed when the reader was replaced in memory with the producer projection. All 8 new tests failed against the frozen b9a5b3d09 implementation [MEASURED].",
+    "live_refusal": "PASS. All three format operations remain not_installed and LIVE_EXECUTION_PARKED on live admission. Missing live prerequisites return AUSENTE. Digest-shaped fixture references return UNVERIFIED and fixture-origin requests receive LIVE_ROUTE_MISMATCH."
+  },
+  "notes": [
+    "RF-B/B2u worktree /tmp/rfn-B2U_EQUAL_CONTENT_EXPORT at d2ec9c6ec [MEASURED]. Result at /tmp/rfn-B2U_EQUAL_CONTENT_EXPORT/components/video-rea/slot_host/adapters/craft-anything/UNIT_RESULT.json.",
+    "The legacy retained-format case stays the default. Use --fixture-case equal-content with --fixture-operation to select the new case. reopen_format uses the report's witness pin to select an allowlisted fixture and verifies the full result against that source.",
+    "RF-J occurrence and extent evidence and RF-D format evidence are scoped to origin=fixture, offline_fixture and promotion=false. Authentic export, production fact admission, RF-Q live qualification, applicable MAIN enrolment and MAIN C6, Tools T03/T05/T06, LocalOpenPolicy, rea.live_activation/v2, ConformanceReceipt, exact-operation retained readback, U0/U1a digests, U6/U7/U8 qualifications, U10/U15 receipts, C7 capture and independent wave review are AUSENTE.",
+    "Mandate /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/u/B2U_EQUAL_CONTENT_EXPORT/BRIEF.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/u/B2U_EQUAL_CONTENT_EXPORT/OVERNIGHT_STRATEGY_REA.md, REA joint strategy v2r1.",
+    "Architecture /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md."
+  ]
+}

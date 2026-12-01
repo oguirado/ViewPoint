@@ -1,0 +1,273 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:rea.loop9.inventory:v1",
+  "title": "rea.loop9.inventory/v1",
+  "description": "Passive same-build inventory and covered or opaque byte ranges.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "run_id",
+    "generation",
+    "contract_manifest_sha256",
+    "schema_sha256",
+    "inventory_id",
+    "build",
+    "file_sha256",
+    "file_size",
+    "family",
+    "reader",
+    "rights",
+    "container",
+    "ranges"
+  ],
+  "properties": {
+    "schema": {
+      "const": "rea.loop9.inventory/v1"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "contract_manifest_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "schema_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "inventory_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "build": {
+      "$ref": "#/$defs/build"
+    },
+    "file_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "file_size": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "family": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reader": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "rights": {
+      "$ref": "#/$defs/record"
+    },
+    "container": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/record"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "ranges": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "span",
+              "disposition"
+            ],
+            "properties": {
+              "span": {
+                "$ref": "#/$defs/byte_range"
+              },
+              "disposition": {
+                "const": "covered"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "span",
+              "disposition",
+              "residual_reason"
+            ],
+            "properties": {
+              "span": {
+                "$ref": "#/$defs/byte_range"
+              },
+              "disposition": {
+                "const": "opaque"
+              },
+              "residual_reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        ]
+      },
+      "uniqueItems": true
+    }
+  },
+  "$defs": {
+    "build": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "sha256",
+            "evidence"
+          ],
+          "properties": {
+            "status": {
+              "const": "known"
+            },
+            "sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "missing"
+          ],
+          "properties": {
+            "status": {
+              "const": "unknown"
+            },
+            "missing": {
+              "$ref": "#/$defs/missing"
+            }
+          }
+        }
+      ]
+    },
+    "byte_range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "offset",
+        "length"
+      ],
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "length": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact",
+        "coordinate"
+      ],
+      "properties": {
+        "artifact": {
+          "$ref": "#/$defs/record"
+        },
+        "coordinate": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "missing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "reason",
+        "claim_id"
+      ],
+      "properties": {
+        "status": {
+          "const": "AUSENTE — no inventar"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "claim_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "sha256",
+        "producer"
+      ],
+      "properties": {
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "producer": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,414 @@
+{
+  "unit": "RV_SCALED_POSE_RESIDUALS_BRC",
+  "receipt": "/tmp/rfn-RV_SCALED_POSE_RESIDUALS_BRC-fix/components/video-rea/review/pose_residuals/UNIT_RESULT.json",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 timeout 60s env TMPDIR=\"$PWD/components/video-rea/review/pose_residuals\" REA_RETENTION_SRC=/home/OPERATOR/Documentos/construct-rescate/build/rea/out/retention-src-85d6cf9e PYTHONPATH=components/video-rea python3 -B -m unittest review.pose_residuals.test_residuals review.face_centred.test_detector review.posed.test_posed",
+  "files": [
+    "components/video-rea/review/pose_residuals/geometry.py",
+    "components/video-rea/review/pose_residuals/face_centred.py",
+    "components/video-rea/review/pose_residuals/eye_symmetry.py",
+    "components/video-rea/review/pose_residuals/test_residuals.py",
+    "components/video-rea/review/pose_residuals/UNIT_RESULT.json"
+  ],
+  "suite": {
+    "worktree": "/tmp/rfn-RV_SCALED_POSE_RESIDUALS_BRC-fix",
+    "base_revision": "506967639b1960cafead552ed357e45b99b72e54",
+    "reviewed_unit_revision": "812cad745ff31745ccdf270a847a9a3ce3355773",
+    "result": "OK [MEASURED]",
+    "total_tests": 117,
+    "tests_by_suite": {
+      "review.pose_residuals.test_residuals": {
+        "before": {
+          "tests": 59,
+          "errors": 0,
+          "failures": 0,
+          "skips": 0
+        },
+        "after": {
+          "tests": 62,
+          "errors": 0,
+          "failures": 0,
+          "skips": 0
+        },
+        "provenance": "[MEASURED]"
+      },
+      "review.face_centred.test_detector": {
+        "before": {
+          "tests": 25,
+          "errors": 31,
+          "failures": 0,
+          "skips": 0
+        },
+        "after": {
+          "tests": 25,
+          "errors": 0,
+          "failures": 0,
+          "skips": 0
+        },
+        "provenance": "[MEASURED]"
+      },
+      "review.posed.test_posed": {
+        "before": {
+          "tests": 30,
+          "errors": 31,
+          "failures": 0,
+          "skips": 0
+        },
+        "after": {
+          "tests": 30,
+          "errors": 0,
+          "failures": 0,
+          "skips": 0
+        },
+        "provenance": "[MEASURED]"
+      }
+    },
+    "tested_file_sha256": {
+      "geometry.py": "f3f1e35e40a1c23774c5aa84bb60b69f1321d22921a041c37c3691dce7c18d61",
+      "face_centred.py": "715b846f1acdde4599b7fe1f4ac49a23fea8c29b49d548b837a78d5fdd5001ef",
+      "eye_symmetry.py": "252e6639b8684ca5bb5fedeb571a6fbb74550638ae2e8300748c4939abd25e4d",
+      "test_residuals.py": "3af0697c706e61176d112ad1cd6011ecde66c6fe527fe3022dcde9823b1a9f93"
+    },
+    "provenance": "[MEASURED]"
+  },
+  "oracles": {
+    "SHARED_REST_BASIS_SETTINGS_REGRESSION": {
+      "implementation": "geometry.py:352",
+      "test": "RestAndPose.test_legacy_rest_basis_limit_bounds_skew",
+      "result": "The legacy rest_basis_deg bound admits the valid basis and rejects excess skew. An explicit rest_skew_deg supplies its own bound."
+    },
+    "DUPLICATE_EYE_MASKS_PASS": {
+      "test": "EyeMaskEvidence.test_close_projections_require_two_distinct_eye_masks",
+      "evaluators": [
+        "face_centred.evaluate",
+        "eye_symmetry.evaluate"
+      ],
+      "frame": 7,
+      "yaw_deg": 88.0,
+      "genuine_masks_verdict": "pass",
+      "provenance": "[MEASURED]"
+    },
+    "face_centred_rolled_symmetric_fixture": {
+      "test": "FacePositive.test_rolled_symmetric_fixture_passes_with_mask_evidence",
+      "verdict": "pass",
+      "mask_areas_px": {
+        "visor": 453,
+        "eye-right": 202,
+        "eye-left": 202
+      },
+      "worst_crosscheck_error_px": 0.068755,
+      "provenance": "[MEASURED]"
+    },
+    "eye_symmetry_rolled_symmetric_fixture": {
+      "test": "EyePositive.test_rolled_symmetric_fixture_passes_with_mask_evidence",
+      "verdict": "pass",
+      "mask_areas_px": {
+        "eye-left": 202,
+        "eye-right": 202
+      },
+      "worst_crosscheck_error_px": 0.068755,
+      "provenance": "[MEASURED]"
+    },
+    "scaled_affines_and_posed_head_centre": {
+      "tests": [
+        "RecordedAffine.test_the_pinned_record_is_the_lane_file",
+        "FacePositive.test_rest_centre_transport_is_load_bearing"
+      ],
+      "lane_facts": {
+        "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1b/facts/0089.json",
+        "bytes": 8601,
+        "sha256": "fc031be6b1ab8134f121952f272f304689c8017e56781ccb02291d408146d53f",
+        "provenance": "[MEASURED]"
+      },
+      "ocular_affine_lengths": {
+        "VIEW | Right ocular": 16,
+        "VIEW | Left ocular": 16
+      },
+      "ocular_origin_separation_mm": 191.359984,
+      "visor_forward_world": "AUSENTE — no inventar",
+      "provenance": "[MEASURED]"
+    },
+    "B2_FIXTURE_DOCSTRING": {
+      "test": "EyeNegative.test_an_unprojectable_mirror_reports_its_status_and_no_pixel_mirror",
+      "left_lens_x_px": 135.86,
+      "right_lens_x_px": 214.03,
+      "reflected_status": "outside_crop",
+      "provenance": "[MEASURED]"
+    }
+  },
+  "negatives": {
+    "SHARED_REST_BASIS_SETTINGS_REGRESSION": {
+      "baseline_exception": "KeyError: 'rest_skew_deg'",
+      "legacy_skew_deg": 2.0,
+      "legacy_limit_deg": 1.0,
+      "explicit_limit_deg": 3.0,
+      "provenance": "[MEASURED]"
+    },
+    "DUPLICATE_EYE_MASKS_PASS": {
+      "baseline_aliased_and_copied_verdict": "pass",
+      "fixed_aliased_and_copied_verdict": "unknown",
+      "metric": "distinct_eye_masks",
+      "frame": 7,
+      "bbox": [
+        194,
+        108,
+        210,
+        124
+      ],
+      "distinct_mask_count": 1,
+      "required_count": 2,
+      "shared_observed_centroid_px": [
+        201.862745,
+        116.0
+      ],
+      "left_reprojection_px": 0.931767,
+      "right_reprojection_px": 0.015253,
+      "reprojection_limit_px": 1.0,
+      "provenance": "[MEASURED]"
+    },
+    "duplicate_masks_with_proven_breach": {
+      "test": "EyeMaskEvidence.test_duplicate_eye_masks_preserve_geometric_breaches",
+      "verdict": "fail",
+      "retained_metrics": [
+        "visor_forward_deg",
+        "eye_mirror_mm"
+      ],
+      "eye_mirror_px": "AUSENTE — no inventar"
+    },
+    "LIVE_REFUSAL_ORACLE_INCOMPLETE": {
+      "test": "Contract.test_live_path_is_refused_by_literal_before_any_read",
+      "selectors": [
+        "origin",
+        "media",
+        "capture",
+        "device",
+        "live",
+        "url",
+        "stream",
+        "session"
+      ],
+      "evaluators": [
+        "face_centred.evaluate",
+        "eye_symmetry.evaluate"
+      ],
+      "exception": "geometry.Refused",
+      "message": "LIVE_EXECUTION_PARKED",
+      "live_gates": "AUSENTE — no inventar",
+      "mutation_controls": {
+        "changed_literal_subtest_failures": 16,
+        "removed_selector_subtest_failures_per_selector": 2,
+        "tested_selector_removals": [
+          "media",
+          "capture",
+          "device",
+          "live",
+          "url",
+          "stream",
+          "session"
+        ],
+        "frame_iteration_before_refusal_subtest_failures": 16,
+        "provenance": "[MEASURED]"
+      }
+    },
+    "visor_rotated_alone": {
+      "test": "FaceNegative.test_visor_rotated_alone_fails_forward_with_quiet_pixels",
+      "verdict": "fail",
+      "visor_forward_deg": 12.0,
+      "limit_deg": 3.0,
+      "provenance": "[MEASURED]"
+    },
+    "left_eye_shifted_12_mm": {
+      "test": "EyeNegative.test_shifted_eye_fails_in_mm_and_in_px",
+      "verdict": "fail",
+      "eye_mirror_mm": 12.0,
+      "eye_mirror_px": 2.042415,
+      "provenance": "[MEASURED]"
+    },
+    "distinct_failures_reopen_at_own_coordinates": [
+      "FaceNegative.test_distinct_failures_on_distinct_frames_reopen_at_their_own_coordinates",
+      "EyeNegative.test_distinct_failures_on_distinct_frames_reopen_at_their_own_coordinates"
+    ],
+    "missing_or_degenerate_rest_yields_unknown": [
+      "RestAndPose.test_missing_rest_yields_unknown_in_both_evaluators",
+      "RestAndPose.test_contradictory_or_degenerate_rest_yields_unknown"
+    ],
+    "geometry_breach_survives_missing_pixel_witness": [
+      "FaceNegative.test_geometry_breach_survives_a_missing_calibration",
+      "FaceNegative.test_geometry_breach_survives_a_missing_mask",
+      "EyeNegative.test_shifted_eye_survives_a_missing_mask"
+    ]
+  },
+  "provenance": {
+    "evidence_root": "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125",
+    "brief": {
+      "path": "u/RV_SCALED_POSE_RESIDUALS_BRC-fix/BRIEF.md",
+      "bytes": 24828,
+      "sha256": "bc4a4c4cde2ee75de9fcb5fa17b06170acfb77d2cb03c823c4b2ecfdffe128a2",
+      "provenance": "[MEASURED]"
+    },
+    "plan": {
+      "path": "u/RV_SCALED_POSE_RESIDUALS_BRC-fix/OVERNIGHT_STRATEGY_REA.md",
+      "bytes": 41855,
+      "sha256": "e7bbdb102d52c2e321d524a555a112ec94ef08121fe803498a9c1fcd436384bd",
+      "provenance": "[MEASURED]"
+    },
+    "architecture": {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md",
+      "bytes": 344385,
+      "sha256": "5c6fdececa5dfbd4c874c59b1155e796a057d14c241fec4693f8f768fc2baef7",
+      "provenance": "[MEASURED]"
+    },
+    "controlling_patch": {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md",
+      "bytes": 23027,
+      "sha256": "925ccde82a3a5714d9a657bcdd5797d519497de40a8a1aba0b29fa20a7746f2a",
+      "provenance": "[MEASURED]"
+    },
+    "context": [
+      {
+        "path": "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/factory1128/review_ctx/CTX_RV_inputs3d.md",
+        "bytes": 24449,
+        "sha256": "85e911453bb06b95951f7b68eb3607d073b3007c64138b742978cd9c02dd72ff",
+        "provenance": "[MEASURED]",
+        "lines": "59–131, 228–244"
+      },
+      {
+        "path": "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/factory1128/review_ctx/CTX_RV_fixtures.md",
+        "bytes": 12009,
+        "sha256": "17b7211c883eaa6c48485940cb1ddf52ab844b15f8c91b0407e7e3b001aa0b51",
+        "provenance": "[MEASURED]",
+        "lines": "108–134"
+      }
+    ],
+    "blocking_review": {
+      "path": "u/RV_SCALED_POSE_RESIDUALS_BRC-fix/REVIEW_TO_FIX.json",
+      "bytes": 6088,
+      "sha256": "973a6a45993557858eb6d12dc36c415c6b9b5fbd79393e525441ec659b504ea4",
+      "provenance": "[MEASURED]",
+      "verdict": "revise",
+      "blocking": [
+        "SHARED_REST_BASIS_SETTINGS_REGRESSION",
+        "DUPLICATE_EYE_MASKS_PASS",
+        "LIVE_REFUSAL_ORACLE_INCOMPLETE",
+        "B6_PROVENANCE_REFERENCES_UNREOPENABLE"
+      ],
+      "nonblocking": [
+        "B2_FIXTURE_DOCSTRING",
+        "VERIFICATION_SCOPE"
+      ]
+    },
+    "identical_review": {
+      "path": "rev/RV_SCALED_POSE_RESIDUALS_BRC/REVIEW.json",
+      "bytes": 6088,
+      "sha256": "973a6a45993557858eb6d12dc36c415c6b9b5fbd79393e525441ec659b504ea4",
+      "provenance": "[MEASURED]"
+    },
+    "predecessor_reviews": {
+      "RV_FACE_CENTRED_BRA": {
+        "revision": "51602b4ed9",
+        "status": "OPEN",
+        "status_provenance": "[CITED]",
+        "review": {
+          "path": "rev/RV_FACE_CENTRED_BRA/REVIEW.json",
+          "bytes": 2787,
+          "sha256": "fa85d2e82e6e6edfd6bdecfba996c7a1a219c608b23429a8af43ff725b417bd7",
+          "provenance": "[MEASURED]",
+          "verdict": "revise",
+          "blocking": [
+            "B-POSE-SETTINGS",
+            "B-LIVE-SESSION",
+            "B-EYE-MASK-FLOOR"
+          ],
+          "nonblocking": []
+        },
+        "pre_review": {
+          "path": "rev/RV_FACE_CENTRED_BRA-pre/PRE_REVIEW.txt",
+          "bytes": 5000,
+          "sha256": "cdbe1e59a5c4d54cca59847ba807bd8b8e7e6b17f89a47b2adb7c93a2f7398cb",
+          "provenance": "[MEASURED]",
+          "verdict": "AUSENTE — no inventar"
+        }
+      },
+      "RV_EYE_SYMMETRY_BRA": {
+        "revision": "0f2fd9c707",
+        "status": "OPEN",
+        "status_provenance": "[CITED]",
+        "review": {
+          "path": "rev/RV_EYE_SYMMETRY_BRA/REVIEW.json",
+          "bytes": 3317,
+          "sha256": "71f33894a2ac8d54601315d5fbce8f994f1dbb79379d8a7790ed5ead589cf61b",
+          "provenance": "[MEASURED]",
+          "verdict": "revise",
+          "blocking": [
+            "B1",
+            "B2",
+            "B3",
+            "B4"
+          ],
+          "nonblocking": [
+            "N1"
+          ]
+        },
+        "pre_review": {
+          "path": "rev/RV_EYE_SYMMETRY_BRA-pre/PRE_REVIEW.txt",
+          "bytes": 240,
+          "sha256": "83f6c400e94f6a1a87bb89838d1c98128417a220b1b3e0a6879e2082f6736d35",
+          "provenance": "[MEASURED]",
+          "verdict": "AUSENTE — no inventar"
+        }
+      },
+      "RV_POSED_FACE_AND_EYE_READBACK_BRB": {
+        "revision": "25d91bcf4f",
+        "status": "OPEN/revise",
+        "status_provenance": "[CITED]",
+        "review": {
+          "path": "rev/RV_POSED_FACE_AND_EYE_READBACK_BRB/REVIEW.json",
+          "bytes": 6200,
+          "sha256": "b563ecd33cd2b48586861bc365c450948adb5ee8ccdccc98f4a1fd3f0e651a86",
+          "provenance": "[MEASURED]",
+          "verdict": "revise",
+          "blocking": [
+            "B11",
+            "B08",
+            "B12",
+            "B03",
+            "B13",
+            "B09",
+            "B10"
+          ],
+          "nonblocking": []
+        }
+      }
+    },
+    "unavailable_historical_pins": [
+      {
+        "paths": [
+          "u/RV_SCALED_POSE_RESIDUALS_BRC-fix/REVIEW_TO_FIX.json",
+          "rev/RV_SCALED_POSE_RESIDUALS_BRC/REVIEW.json"
+        ],
+        "cited_bytes": 5405,
+        "cited_sha256": "4787a9baa41222a3f0affa06027c39c1332f0f14eb3916b249ac6d56d312fbb2",
+        "status_at_cited_paths": "AUSENTE — no inventar"
+      },
+      {
+        "path": "rev/RV_EYE_SYMMETRY_BRA/REVIEW.json",
+        "cited_bytes": 6020,
+        "cited_sha256": "e38db20cbd9fbe7a855d044dca3b7bff9a2067a8b8968b80be4aced697d3a9e9",
+        "status_at_cited_path": "AUSENTE — no inventar"
+      },
+      {
+        "paths": [
+          "u/RV_FACE_CENTRED_BRA/REVIEW.json",
+          "u/RV_EYE_SYMMETRY_BRA/REVIEW.json"
+        ],
+        "status_at_cited_paths": "AUSENTE — no inventar"
+      }
+    ]
+  },
+  "notes": [
+    "B6_PROVENANCE_REFERENCES_UNREOPENABLE uses reopened, digest-pinned disk reviews. Packaged BRIEF.md and REVIEW_TO_FIX.json each add a trailing newline [MEASURED].",
+    "VERIFICATION_SCOPE uses the assigned detached worktree. The curation checkout's de575e4a0d [CITED] is a separate revision.",
+    "A dedicated unit row in OVERNIGHT_STRATEGY_REA.md is AUSENTE — no inventar. BRIEF.md and REVIEW_TO_FIX.json supply the offline fixture criteria.",
+    "Duplicated rasters are incomplete evidence. Per-role reprojection diagnostics and established breaches remain available when measured.",
+    "The first baseline diagnostic used Python's default temporary directory. The pinned baseline and final suites were replayed with TMPDIR inside the owned surface."
+  ]
+}

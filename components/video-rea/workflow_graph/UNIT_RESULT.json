@@ -1,0 +1,980 @@
+{
+  "unit": "LOINTAKE_SELECTABLE_TIMELINE_B11",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u RF_V_PUBLIC_EVIDENCE bash components/video-rea/workflow_graph/tests/run_scoped.sh",
+  "files": [
+    "components/video-rea/workflow_graph/__main__.py",
+    "components/video-rea/workflow_graph/tests/test_selectable_timeline.py",
+    "components/video-rea/workflow_graph/tests/test_transition_lookup.py",
+    "components/video-rea/workflow_graph/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "scoped_suite": "PASS. All 95 tests passed in the required systemd scope [MEASURED].",
+    "timeline": "PASS. The CLI matched the independently pinned annotation for all 12 occurrences, 2 chain starts and 4 transition pairs [MEASURED]. It retained integer parent ordinals, integer PTS, the rational time base, manifest-qualified screen references, action=unknown, visibility=private and promotion=false.",
+    "equal_pixels": "PASS. sample-4 and sample-5 reopened independently through --occurrence with equal pixels and distinct parent ordinals, PTS and screen pointers.",
+    "boundary": "PASS. The pair from --timeline reopened through --transition sample-5 sample-6 with both occurrence witnesses and cut-1/gui/segmentation.json#/boundaries/0.",
+    "screen_sources": "PASS. sample-2 and sample-8 retain distinct manifest pins and sealed inventory references for the reused cut-local screen ID segment-0.",
+    "prior_receipt": "PASS. LOINTAKE_OCCURRENCE_INVENTORY_B10 at 9c8486718 is preserved under prior_receipts with all earlier receipts.",
+    "fixture_pins": {
+      "components/video-rea/workflow_graph/tests/fixtures/lointake/timeline.json": "08a3042aefd2ebba3485c9df94ad8d03fe3caecb0e2888091f4ed550fd8ce9c8 [MEASURED]",
+      "components/video-rea/workflow_graph/tests/fixtures/lointake/parent.tsv": "3649e378c3dd74792ca187aa57f6cc0f87c29769d33e3513e2db750a761ecf61 [MEASURED]",
+      "components/video-rea/workflow_graph/tests/fixtures/lointake/kept.tsv": "2399514939be882716312901fcb5f4d1404eb85a7f5749da0f4a94a56042214b [MEASURED]",
+      "components/video-rea/workflow_graph/tests/fixtures/lointake/pixels.framehash": "11f01a4b5afa4c27146d3f17306107b49dfd1db3211d37960e5f8b70e7c9f18c [MEASURED]",
+      "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-0/segment.json": "90e6fe9e16bd2efbb2f79cbf606b2d75d1642c8c746a4d9edc1003a17cb72717 [MEASURED]",
+      "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-0/gui/segmentation.json": "27b7dfb6019c7d55b350449d061dd66d433b27790f7a746e7876b5193270bea3 [MEASURED]",
+      "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-1/segment.json": "110c6e011618168b3a252d334043f89f7166582ebd404bf4a3e3c13b4d223ef5 [MEASURED]",
+      "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-1/gui/segmentation.json": "d0df5a6ce59c9a02416560f9569769b2f0eb00883968e956f13f21a04ef1ed35 [MEASURED]",
+      "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-2/segment.json": "39146786ce36d611586ea80fdb6aa5dafeddbf3371950c57f2e70c9e7754697e [MEASURED]",
+      "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-2/gui/segmentation.json": "a5dbbfcff856bf856669d7ba199a7cbf7d18f6d4f609f7ddee7d65b7af9d0757 [MEASURED]"
+    }
+  },
+  "negatives": {
+    "baseline": "PASS. All 9 new tests failed on the unchanged CLI at 0f26a9082 when it rejected --timeline. The 86 existing tests passed [MEASURED].",
+    "gap": "PASS. sample-4 is a chain start. The sample-3 to sample-4 transition is absent from --timeline and --transition refused it with empty stdout.",
+    "removed_repeat": "PASS. Removing sample-4 from the saved workflow_graph.json made --timeline refuse with empty stdout. The saved bytes were unchanged.",
+    "missing_delivery": "PASS. --timeline refused a missing delivery with empty stdout and left the destination absent.",
+    "ambiguous_ids": "PASS. A verified second epoch reusing occurrence IDs made --timeline refuse with empty stdout. The existing selectors take unqualified occurrence IDs.",
+    "live": "PASS. --live and a re-pinned manifest claiming live origin both returned LIVE_EXECUTION_PARKED with empty stdout."
+  },
+  "notes": [
+    "The B11 row is AUSENTE — no inventar in OVERNIGHT_STRATEGY_REA.md. BRIEF.md supplied the unit acceptance criteria.",
+    "Architecture references were /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and the overriding /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+    "--timeline uses the existing pinned rea.workflow_graph/v1 replay and verifies workflow_graph.json byte for byte before emitting selectors.",
+    "Live admission and independent wave review receipts are AUSENTE — no inventar. The verified scope is the offline fixture bank."
+  ],
+  "prior_receipts": {
+    "LOINTAKE_OCCURRENCE_INVENTORY_B10": {
+      "commit": "9c84867183f0c93b012968e4d4f5820a980d0106",
+      "git_blob": "eae4d4b6047a00c810af7622e17d09c9f5915f7b",
+      "sha256": "d03b6e2267a2e06a3e6e59074dcea1407757bd458f0f9f0dfea26322de80c826",
+      "amendments": {},
+      "record": {
+        "unit": "LOINTAKE_OCCURRENCE_INVENTORY_B10",
+        "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u RF_V_PUBLIC_EVIDENCE bash components/video-rea/workflow_graph/tests/run_scoped.sh",
+        "files": [
+          "components/video-rea/workflow_graph/__main__.py",
+          "components/video-rea/workflow_graph/tests/test_occurrence_inventory.py",
+          "components/video-rea/workflow_graph/tests/test_transition_lookup.py",
+          "components/video-rea/workflow_graph/UNIT_RESULT.json"
+        ],
+        "oracles": {
+          "scoped_suite": "PASS. The final scoped suite passed 86 tests in 20.509 s [MEASURED].",
+          "occurrence_inventory": "PASS. CLI lookups independently matched the sealed screen, elements, surfaces, OCR reason, original ordinal, integer PTS and PNG bytes for sample-0, sample-4, sample-5 and sample-11 across all three vp.live_observe.segment/v1 manifests [MEASURED]. Each lookup returned origin=fixture, visibility=private, action=unknown, promotion=false and ocr_reason=tessdata_absent.",
+          "repeat_and_gap": "PASS. Equal-pixel sample-4 and sample-5 have separate cut-1 inventory pointers /frames/0 and /frames/1, parent ordinals 8 and 10, and PTS 1900 and 2100 in time base 1/1000 [MEASURED]. Both reference PNG SHA-256 828beea97b933b3b63983602f4e351a50180a8a5b44249eec0dcbbdc32d84510 [MEASURED]. Sample-4 opens the chain after sample-3, has prev=null and has no incident transition.",
+          "saved_graph": "PASS. Lookup compares the existing workflow_graph.json to the pinned rea.workflow_graph/v1 replay. Fixture lookup left the saved delivery byte-identical at SHA-256 40e16d8a4c69e9bfaac7afe56712f7b76bf5f6fb1307960578c13dd4b22ed949 [MEASURED].",
+          "COMMITTED_MANIFEST_INTEGRATION": "PASS. The accepted B9 integration and --transition regression tests passed. Sample-5 → sample-6 still reopens both witnesses and cut-1/gui/segmentation.json#/boundaries/0.",
+          "fixture_pins": {
+            "components/video-rea/workflow_graph/tests/fixtures/lointake/timeline.json": "08a3042aefd2ebba3485c9df94ad8d03fe3caecb0e2888091f4ed550fd8ce9c8 [MEASURED]",
+            "components/video-rea/workflow_graph/tests/fixtures/lointake/parent.tsv": "3649e378c3dd74792ca187aa57f6cc0f87c29769d33e3513e2db750a761ecf61 [MEASURED]",
+            "components/video-rea/workflow_graph/tests/fixtures/lointake/kept.tsv": "2399514939be882716312901fcb5f4d1404eb85a7f5749da0f4a94a56042214b [MEASURED]",
+            "components/video-rea/workflow_graph/tests/fixtures/lointake/pixels.framehash": "11f01a4b5afa4c27146d3f17306107b49dfd1db3211d37960e5f8b70e7c9f18c [MEASURED]",
+            "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-0/segment.json": "90e6fe9e16bd2efbb2f79cbf606b2d75d1642c8c746a4d9edc1003a17cb72717 [MEASURED]",
+            "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-0/gui/segmentation.json": "27b7dfb6019c7d55b350449d061dd66d433b27790f7a746e7876b5193270bea3 [MEASURED]",
+            "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-1/segment.json": "110c6e011618168b3a252d334043f89f7166582ebd404bf4a3e3c13b4d223ef5 [MEASURED]",
+            "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-1/gui/segmentation.json": "d0df5a6ce59c9a02416560f9569769b2f0eb00883968e956f13f21a04ef1ed35 [MEASURED]",
+            "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-2/segment.json": "39146786ce36d611586ea80fdb6aa5dafeddbf3371950c57f2e70c9e7754697e [MEASURED]",
+            "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-2/gui/segmentation.json": "a5dbbfcff856bf856669d7ba199a7cbf7d18f6d4f609f7ddee7d65b7af9d0757 [MEASURED]"
+          },
+          "baseline_contrast": "At cd11ea1e15572871ef8c43ae02a112869bc12605 with the accepted B9 receipt restored, the same scoped command ran 86 tests in 19.634 s [MEASURED]. All 8 OccurrenceInventoryTests methods received argument parser exit 2 for --occurrence. One method exercised two subtests, yielding 9 assertion failures and no errors [MEASURED]."
+        },
+        "negatives": {
+          "substituted_occurrence": "PASS. Replacing sample-4 coordinates with the equal-pixel sample-5 coordinates in the saved graph refused with 'workflow graph disagrees with replay'.",
+          "changed_inventory": "PASS. Changing cut-1/gui/segmentation.json under the original manifest pin refused with 'digest mismatch for segmentation.json'.",
+          "cross_gap": "PASS. --transition sample-3 sample-4 refused with 'no verified transition'.",
+          "lookup_target": "PASS. An unknown occurrence and a missing delivery both refused. The lookup created no directory or graph.",
+          "live": "PASS. --live and an independently repinned live-origin manifest returned LIVE_EXECUTION_PARKED."
+        },
+        "notes": [
+          "Run from components/video-rea and add --occurrence ID to the pinned workflow_graph invocation with --out set to an existing graph.",
+          "All refusal probes checked empty stdout and verified that the published delivery remained byte-identical.",
+          "The B10 row is AUSENTE — no inventar in OVERNIGHT_STRATEGY_REA.md (REA joint strategy v2r1). BRIEF.md supplies the B10 acceptance criteria.",
+          "Architecture references are /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and the overriding /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+          "Live admission and independent wave-review receipts are AUSENTE — no inventar. All results are scoped to the committed offline fixture bank.",
+          "UNIT_RESULT.json was missing from the worktree at entry. The complete LOINTAKE_TRANSITION_RECEIPTS_B9 record was restored from Git and reserializes byte for byte to the accepted Git object. The existing transition receipt tests read that embedded record.",
+          "Full receipt and archived B9 record are in /tmp/rfn-LOINTAKE_OCCURRENCE_INVENTORY_B10/components/video-rea/workflow_graph/UNIT_RESULT.json."
+        ],
+        "prior_receipts": {
+          "LOINTAKE_TRANSITION_RECEIPTS_B9": {
+            "commit": "8b050bab2b61f677138371775639cc7fd0e06977",
+            "git_blob": "db83b166b72f2eafa51f4135e007138775f6f7b9",
+            "sha256": "cf4cb6b292acb6072becb80ac78a35542254f6e19dbf89832bd8302728e3a01b",
+            "amendments": {},
+            "record": {
+              "unit": "LOINTAKE_TRANSITION_RECEIPTS_B9",
+              "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u RF_V_PUBLIC_EVIDENCE bash components/video-rea/workflow_graph/tests/run_scoped.sh",
+              "files": [
+                "components/video-rea/workflow_graph/tests/test_transition_lookup.py",
+                "components/video-rea/workflow_graph/UNIT_RESULT.json"
+              ],
+              "oracles": {
+                "scoped_suite": "PASS. 78 tests passed in 20.358 s [MEASURED]. All 10 new test methods failed on the baseline receipt, the B8-only UNIT_RESULT.json of 68a6d66e8, before this record was written [MEASURED].",
+                "baseline_contrast": {
+                  "baseline_commit": "68a6d66e82cbbae70caf9151ba0c363b52b9b232",
+                  "baseline_receipt": "the B8-only UNIT_RESULT.json, git blob 5e8385d12c4bf9b2372c99d936d0cb28350f1121, restored from HEAD before this record was written",
+                  "selection": "test_transition_lookup.TransitionReceiptTests",
+                  "baseline_receipt_sha256": "5ee427ae8fc2a222c66b031e757a01b8df675d4841264387fe16b7e0bec0d23b",
+                  "test_file_sha256": "25a92d98c7a6a8cfd069a0eb94522a4efb8c7b69e78fa09006608d82586cc2db",
+                  "command": "python3 -B -m unittest discover -s workflow_graph/tests -v -k TransitionReceiptTests, inside the systemd scope and namespace of tests/run_scoped.sh",
+                  "summary": "Ran 10 tests in 2.261s",
+                  "outcome": "FAILED (failures=10)",
+                  "refusal": "UNIT_RESULT.json#/unit: annotation 'LOINTAKE_TRANSITION_RECEIPTS_B9', source 'LOINTAKE_TRANSITION_WITNESSES_B8'",
+                  "failed": [
+                    "test_b7_record_equals_its_git_object_in_every_oracle_and_adverse_case",
+                    "test_b8_candidate_result_equals_its_git_object_with_only_the_declared_amendments",
+                    "test_baseline_contrast_names_every_new_test_method",
+                    "test_changed_integration_record_fails_the_comparison",
+                    "test_committed_manifest_integration_reopens_the_cut_boundary_and_both_witnesses",
+                    "test_dropping_b8_or_restoring_its_baseline_claim_fails_the_receipt_comparison",
+                    "test_equal_pixel_substitution_and_gap_refuse_through_the_entry_point",
+                    "test_receipt_is_one_consumer_document_with_both_prior_records",
+                    "test_removing_a_b7_negative_fails_the_receipt_comparison",
+                    "test_removing_or_changing_a_b7_oracle_fails_the_receipt_comparison"
+                  ],
+                  "output_sha256": "eb2f096f801dd8427971c64cf7cd71a639335aacd8dacab78f312056e44c977d"
+                },
+                "receipt_history": "PASS. UNIT_RESULT.json is one JSON object. Its six consumer members stay at the top level and prior_receipts holds two entries. LOINTAKE_TIMELINE_READBACK_B7 is the complete record of 00beb18a7, git blob 52f5b78eb41eec7446a90d423e9be8f3f10dd0e6, carried without amendment: 4 oracles and 5 adverse cases [MEASURED]. LOINTAKE_TRANSITION_WITNESSES_B8 is the record of 17792966c, git blob 5e8385d12c4bf9b2372c99d936d0cb28350f1121, with its measured candidate result; it differs from that object only at oracles/scoped_suite and baseline_run_receipt [MEASURED].",
+                "COMMITTED_MANIFEST_INTEGRATION": {
+                  "verdict": "PASS. The ordinary entry point replayed the committed bank: 3 vp.live_observe.segment/v1 manifests with one --pin each, pixels.framehash, parent.tsv and kept.tsv, and the sealed gui/segmentation.json of each cut. The graph is rea.workflow_graph/v1 with 12 ordered occurrences, 4 transitions and starts_or_gaps [sample-0, sample-4] [MEASURED]. Lookup sample-5 → sample-6 returned the cut-1 boundary /boundaries/0 and both witnesses with parent ordinals 10 and 12, PTS 2100 and 2300 in time base 1/1000, and cut-local PTS 200 ms and 400 ms [MEASURED]. 8 recorded refusals were reproduced, each with empty stdout [MEASURED].",
+                  "action": "unknown",
+                  "cut_boundary": {
+                    "action": "unknown",
+                    "after": "sample-6",
+                    "before": "sample-5",
+                    "boundary": {
+                      "path": "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-1/gui/segmentation.json",
+                      "pointer": "/boundaries/0",
+                      "sha256": "8671f065115c32c060ea310019edec1e37acc6b1320aef72c3f1708e58d0a4ff"
+                    },
+                    "kind": "inventory_boundary",
+                    "lookup_projection_sha256": "3b54bfec00d3667c75190b93a3338fdd40a8dd6d754976f4f6b041dcf656d056",
+                    "scope": "within_cut",
+                    "witnesses": {
+                      "after": {
+                        "elements": [
+                          [
+                            "text",
+                            [
+                              19,
+                              57,
+                              9,
+                              7
+                            ]
+                          ],
+                          [
+                            "button",
+                            [
+                              23,
+                              0,
+                              13,
+                              48
+                            ]
+                          ],
+                          [
+                            "button",
+                            [
+                              35,
+                              0,
+                              13,
+                              48
+                            ]
+                          ],
+                          [
+                            "text",
+                            [
+                              36,
+                              54,
+                              44,
+                              10
+                            ]
+                          ],
+                          [
+                            "button",
+                            [
+                              48,
+                              0,
+                              12,
+                              48
+                            ]
+                          ],
+                          [
+                            "button",
+                            [
+                              59,
+                              0,
+                              14,
+                              48
+                            ]
+                          ],
+                          [
+                            "text",
+                            [
+                              74,
+                              57,
+                              16,
+                              7
+                            ]
+                          ],
+                          [
+                            "text",
+                            [
+                              79,
+                              42,
+                              14,
+                              7
+                            ]
+                          ]
+                        ],
+                        "frame": 2,
+                        "frame_sha256": "35ab7412edd6f049fb2ecbb9f42cb27957818542c2963df87be748f1d6be3b58",
+                        "inventory": {
+                          "path": "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-1/gui/segmentation.json",
+                          "pointer": "/frames/2",
+                          "ref": "af://sha256/d0df5a6ce59c9a02416560f9569769b2f0eb00883968e956f13f21a04ef1ed35"
+                        },
+                        "manifest": {
+                          "path": "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-1/segment.json",
+                          "sha256": "110c6e011618168b3a252d334043f89f7166582ebd404bf4a3e3c13b4d223ef5"
+                        },
+                        "occurrence": "sample-6",
+                        "ocr_reason": "tessdata_absent",
+                        "parent_ordinal": 12,
+                        "pts": 2300,
+                        "screen_id": "segment-1",
+                        "segment": "cut-1",
+                        "time_base": {
+                          "denominator": 1000,
+                          "numerator": 1
+                        }
+                      },
+                      "before": {
+                        "elements": [
+                          [
+                            "button",
+                            [
+                              23,
+                              16,
+                              13,
+                              48
+                            ]
+                          ],
+                          [
+                            "button",
+                            [
+                              35,
+                              16,
+                              13,
+                              48
+                            ]
+                          ],
+                          [
+                            "text",
+                            [
+                              48,
+                              0,
+                              12,
+                              7
+                            ]
+                          ],
+                          [
+                            "button",
+                            [
+                              48,
+                              16,
+                              12,
+                              48
+                            ]
+                          ],
+                          [
+                            "button",
+                            [
+                              59,
+                              16,
+                              14,
+                              48
+                            ]
+                          ],
+                          [
+                            "text",
+                            [
+                              74,
+                              0,
+                              16,
+                              7
+                            ]
+                          ],
+                          [
+                            "text",
+                            [
+                              79,
+                              15,
+                              14,
+                              7
+                            ]
+                          ]
+                        ],
+                        "frame": 1,
+                        "frame_sha256": "828beea97b933b3b63983602f4e351a50180a8a5b44249eec0dcbbdc32d84510",
+                        "inventory": {
+                          "path": "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-1/gui/segmentation.json",
+                          "pointer": "/frames/1",
+                          "ref": "af://sha256/d0df5a6ce59c9a02416560f9569769b2f0eb00883968e956f13f21a04ef1ed35"
+                        },
+                        "manifest": {
+                          "path": "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-1/segment.json",
+                          "sha256": "110c6e011618168b3a252d334043f89f7166582ebd404bf4a3e3c13b4d223ef5"
+                        },
+                        "occurrence": "sample-5",
+                        "ocr_reason": "tessdata_absent",
+                        "parent_ordinal": 10,
+                        "pts": 2100,
+                        "screen_id": "segment-0",
+                        "segment": "cut-1",
+                        "time_base": {
+                          "denominator": 1000,
+                          "numerator": 1
+                        }
+                      }
+                    }
+                  },
+                  "graph": {
+                    "schema": "rea.workflow_graph/v1",
+                    "sha256": "40e16d8a4c69e9bfaac7afe56712f7b76bf5f6fb1307960578c13dd4b22ed949"
+                  },
+                  "inputs": {
+                    "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-0/gui/segmentation.json": "27b7dfb6019c7d55b350449d061dd66d433b27790f7a746e7876b5193270bea3 [MEASURED]",
+                    "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-0/segment.json": "90e6fe9e16bd2efbb2f79cbf606b2d75d1642c8c746a4d9edc1003a17cb72717 [MEASURED]",
+                    "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-1/gui/segmentation.json": "d0df5a6ce59c9a02416560f9569769b2f0eb00883968e956f13f21a04ef1ed35 [MEASURED]",
+                    "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-1/segment.json": "110c6e011618168b3a252d334043f89f7166582ebd404bf4a3e3c13b4d223ef5 [MEASURED]",
+                    "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-2/gui/segmentation.json": "a5dbbfcff856bf856669d7ba199a7cbf7d18f6d4f609f7ddee7d65b7af9d0757 [MEASURED]",
+                    "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-2/segment.json": "39146786ce36d611586ea80fdb6aa5dafeddbf3371950c57f2e70c9e7754697e [MEASURED]",
+                    "components/video-rea/workflow_graph/tests/fixtures/lointake/kept.tsv": "2399514939be882716312901fcb5f4d1404eb85a7f5749da0f4a94a56042214b [MEASURED]",
+                    "components/video-rea/workflow_graph/tests/fixtures/lointake/parent.tsv": "3649e378c3dd74792ca187aa57f6cc0f87c29769d33e3513e2db750a761ecf61 [MEASURED]",
+                    "components/video-rea/workflow_graph/tests/fixtures/lointake/pixels.framehash": "11f01a4b5afa4c27146d3f17306107b49dfd1db3211d37960e5f8b70e7c9f18c [MEASURED]",
+                    "components/video-rea/workflow_graph/tests/fixtures/lointake/timeline.json": "08a3042aefd2ebba3485c9df94ad8d03fe3caecb0e2888091f4ed550fd8ce9c8 [MEASURED]"
+                  },
+                  "origin": "fixture",
+                  "promotion": false,
+                  "refusals": [
+                    {
+                      "after": "sample-6",
+                      "before": "sample-4",
+                      "diagnostic": "workflow graph refused: no verified transition for 'sample-4' -> 'sample-6'",
+                      "exit": 1,
+                      "fixture": "committed",
+                      "live": false,
+                      "name": "equal_pixel_lookup",
+                      "stdout": ""
+                    },
+                    {
+                      "after": "sample-5",
+                      "before": "sample-6",
+                      "diagnostic": "workflow graph refused: no verified transition for 'sample-6' -> 'sample-5'",
+                      "exit": 1,
+                      "fixture": "committed",
+                      "live": false,
+                      "name": "reversed_lookup",
+                      "stdout": ""
+                    },
+                    {
+                      "after": "sample-6",
+                      "before": "sample-5",
+                      "diagnostic": "workflow graph refused: workflow graph disagrees with replay",
+                      "exit": 1,
+                      "fixture": "substituted_edge",
+                      "live": false,
+                      "name": "substituted_edge_coordinate",
+                      "stdout": ""
+                    },
+                    {
+                      "after": "sample-6",
+                      "before": "sample-5",
+                      "diagnostic": "workflow graph refused: fixture report disagrees with replay",
+                      "exit": 1,
+                      "fixture": "resealed_boundary",
+                      "live": false,
+                      "name": "resealed_boundary_coordinate",
+                      "stdout": ""
+                    },
+                    {
+                      "after": "sample-6",
+                      "before": "sample-5",
+                      "diagnostic": "workflow graph refused: original PTS or retained ordinal mismatch",
+                      "exit": 1,
+                      "fixture": "neighbor_pts_manifest",
+                      "live": false,
+                      "name": "neighbor_pts_manifest",
+                      "stdout": ""
+                    },
+                    {
+                      "after": "sample-6",
+                      "before": "sample-5",
+                      "diagnostic": "workflow graph refused: digest mismatch for segment.json",
+                      "exit": 1,
+                      "fixture": "changed_manifest_bytes",
+                      "live": false,
+                      "name": "changed_manifest_bytes",
+                      "stdout": ""
+                    },
+                    {
+                      "after": "sample-4",
+                      "before": "sample-3",
+                      "diagnostic": "workflow graph refused: no verified transition for 'sample-3' -> 'sample-4'",
+                      "exit": 1,
+                      "fixture": "committed",
+                      "live": false,
+                      "name": "gap",
+                      "stdout": ""
+                    },
+                    {
+                      "after": "sample-6",
+                      "before": "sample-5",
+                      "diagnostic": "workflow graph refused: LIVE_EXECUTION_PARKED",
+                      "exit": 3,
+                      "fixture": "committed",
+                      "live": true,
+                      "name": "live_route",
+                      "stdout": ""
+                    }
+                  ],
+                  "scope": "fixture",
+                  "recorded": "Independent side: rea.timeline_annotation/v1 timeline.json, transitions/1 = [5, 6, \"/boundaries/0\"]. The reopened bank verifies both PNGs, the screens and visible elements of sample-5 and sample-6, their parent ordinals and integer PTS, and the sealed native boundary.",
+                  "replayed": "Entry-point side: python3 -B -m workflow_graph with the three ordered manifests and one independent --pin per manifest, --out on the committed delivery and --transition sample-5 sample-6. The lookup receipt carries origin=fixture, visibility=private, promotion=false, action=unknown and ocr_reason=tessdata_absent. lookup_projection_sha256 is the digest of that receipt with bank paths reduced to <bank>."
+                },
+                "fixture_pins": {
+                  "components/video-rea/workflow_graph/tests/fixtures/lointake/timeline.json": "08a3042aefd2ebba3485c9df94ad8d03fe3caecb0e2888091f4ed550fd8ce9c8 [MEASURED]",
+                  "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-0/segment.json": "90e6fe9e16bd2efbb2f79cbf606b2d75d1642c8c746a4d9edc1003a17cb72717 [MEASURED]",
+                  "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-1/segment.json": "110c6e011618168b3a252d334043f89f7166582ebd404bf4a3e3c13b4d223ef5 [MEASURED]",
+                  "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-2/segment.json": "39146786ce36d611586ea80fdb6aa5dafeddbf3371950c57f2e70c9e7754697e [MEASURED]",
+                  "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-1/gui/segmentation.json": "d0df5a6ce59c9a02416560f9569769b2f0eb00883968e956f13f21a04ef1ed35 [MEASURED]",
+                  "components/video-rea/workflow_graph/tests/fixtures/lointake/pixels.framehash": "11f01a4b5afa4c27146d3f17306107b49dfd1db3211d37960e5f8b70e7c9f18c [MEASURED]"
+                }
+              },
+              "negatives": {
+                "b7_negative_removed": "PASS. Removing any one of the 5 B7 adverse cases, rewriting its PASS verdict, or removing the whole negatives member fails the receipt comparison at the named coordinate [MEASURED].",
+                "b7_oracle_changed": "PASS. Removing any one of the 4 B7 oracles, changing a fixture pin or the independent_readback text, adding an oracle, emptying the oracles, or replacing the record by its Git coordinate fails the comparison [MEASURED].",
+                "b8_dropped_or_baseline_claim_restored": "PASS. Dropping B8, reordering or adding a prior record, presenting the committed B8-only document, restoring the baseline sentence with or without its amendment, appending that sentence to the notes, or amending any other member of B7 or B8 fails the comparison [MEASURED]. An edited B8 candidate pin or another commit for B8 also fails [MEASURED].",
+                "equal_pixel_sample4_substitution": "PASS. sample-4 has the pixels of sample-5 at another coordinate. Six substitutions were refused with empty stdout: lookup sample-4 → sample-6 and the reversed sample-6 → sample-5 on the committed bank; the equal-pixel coordinate in the delivered sample-5 → sample-6 edge, workflow graph disagrees with replay; that coordinate in a resealed cut-1 boundary, fixture report disagrees with replay; sample-5 carrying the PTS of sample-4 in a repinned manifest, original PTS or retained ordinal mismatch; and those changed manifest bytes under the committed pin, digest mismatch for segment.json [MEASURED].",
+                "gap_sample3_sample4": "PASS. sample-3 → sample-4 was refused across the independently annotated gap with exit 1, empty stdout and the diagnostic no verified transition for 'sample-3' -> 'sample-4'; the delivery stayed byte-identical [MEASURED].",
+                "integration_record_changed": "PASS. 18 in-memory changes of COMMITTED_MANIFEST_INTEGRATION each fail the comparison with the replayed record at the named member: promotion=true, a guessed action, a live origin or scope, a changed manifest, framehash or annotation pin, another graph digest, boundary pointer or digest, the sample-4 frame or a neighbor PTS in a witness, swapped witness sides, another lookup projection digest, a dropped or passing refusal, refusal stdout, and an extra member [MEASURED].",
+                "live": "PASS. --live returned LIVE_EXECUTION_PARKED with exit 3 and empty stdout [MEASURED]. Live admission is AUSENTE — no inventar; COMMITTED_MANIFEST_INTEGRATION stays at fixture scope."
+              },
+              "notes": [
+                "Closes B8-RECEIPT, the blocking item of the Carbon review of 17792966c: that commit had replaced the accepted B7 receipt. UNIT_RESULT.json is one JSON object again. Its consumer members stay at the top level, and prior_receipts carries the complete LOINTAKE_TIMELINE_READBACK_B7 record from 00beb18a7 first and LOINTAKE_TRANSITION_WITNESSES_B8 from 17792966c second.",
+                "Reading a prior record: prior_receipts[<unit>].record is the parsed receipt at commit, identified by git_blob and sha256, with the declared amendments applied. B7 has none. B8 differs only at oracles/scoped_suite, which keeps the measured candidate run and drops the baseline sentence, and at baseline_run_receipt.",
+                "B8's candidate run is corroborated: E/night-1125/u/LOINTAKE_TRANSITION_WITNESSES_B8/slots/slot_001.json JSON list item 117 (zero-based) is exit 0, Ran 68 tests in 17.881s, OK.",
+                "B8's baseline-run receipt is recovered from the retained worker transcripts; see baseline_run_receipt. The original run holds one setUpClass error, not seven failing methods. The fix-round contrast shows all seven failing on the B7 entry point, and B9 repeated it inside the scoped runner: 7 methods, 10 assertion failures, 0 errors, 10 probes exiting 2 on an unrecognized --transition [MEASURED].",
+                "E/ is /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence, cited read-only.",
+                "This unit edited only tests/test_transition_lookup.py and UNIT_RESULT.json. __main__.py, __init__.py, evidence.py and the fixture bank are those of 68a6d66e8.",
+                "From components/video-rea, pass the three ordered manifests and then one independent --pin per manifest to python3 -B -m workflow_graph, with --out on the delivery and --transition BEFORE AFTER. A manifest placed after a --pin is refused as an unrecognized argument [MEASURED].",
+                "The B9 row is AUSENTE — no inventar in OVERNIGHT_STRATEGY_REA.md (REA joint strategy v2r1). BRIEF.md supplied the acceptance criteria.",
+                "Architecture references were /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and the overriding /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md. Section 8.4 Receipts governs: a record carries no verdict and a compare carries the verdict plus both sides.",
+                "Live admission and independent wave review receipts are AUSENTE — no inventar. COMMITTED_MANIFEST_INTEGRATION is fixture scope only, action=unknown and promotion=false; --live stays LIVE_EXECUTION_PARKED."
+              ],
+              "prior_receipts": {
+                "LOINTAKE_TIMELINE_READBACK_B7": {
+                  "commit": "00beb18a7eb456255569e33233a5c5582a2609a5",
+                  "git_blob": "52f5b78eb41eec7446a90d423e9be8f3f10dd0e6",
+                  "sha256": "16be149cbbe8b90f195fb0ad775aed0279d00e76d615d965d6225b40bab6fdd1",
+                  "amendments": {},
+                  "record": {
+                    "unit": "LOINTAKE_TIMELINE_READBACK_B7",
+                    "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u RF_V_PUBLIC_EVIDENCE bash components/video-rea/workflow_graph/tests/run_scoped.sh",
+                    "files": [
+                      "components/video-rea/workflow_graph/tests/test_timeline_readback.py",
+                      "components/video-rea/workflow_graph/UNIT_RESULT.json"
+                    ],
+                    "oracles": {
+                      "scoped_suite": "PASS. 61 tests passed in 15.091 s [MEASURED]. A temporary reader that bypassed the comparison failed all 4 new tests [MEASURED].",
+                      "publication": "PASS. python3 -B -m workflow_graph ran from components/video-rea with the ordered vp.live_observe.segment/v1 manifests and one independent --pin per cut. workflow_graph.json is rea.workflow_graph/v1 with origin=private, visibility=private, profile=offline_fixture and promotion=false. SHA-256 40e16d8a4c69e9bfaac7afe56712f7b76bf5f6fb1307960578c13dd4b22ed949 [MEASURED].",
+                      "fixture_pins": {
+                        "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-0/segment.json": "90e6fe9e16bd2efbb2f79cbf606b2d75d1642c8c746a4d9edc1003a17cb72717 [MEASURED]",
+                        "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-1/segment.json": "110c6e011618168b3a252d334043f89f7166582ebd404bf4a3e3c13b4d223ef5 [MEASURED]",
+                        "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-2/segment.json": "39146786ce36d611586ea80fdb6aa5dafeddbf3371950c57f2e70c9e7754697e [MEASURED]",
+                        "components/video-rea/workflow_graph/tests/fixtures/lointake/timeline.json": "08a3042aefd2ebba3485c9df94ad8d03fe3caecb0e2888091f4ed550fd8ce9c8 [MEASURED]"
+                      },
+                      "independent_readback": "PASS. A fresh Python process with workflow_graph imports blocked reopens the delivery and the pinned rea.timeline_annotation/v1 witnesses. It verifies screens and visible elements, 12 ordered occurrences [MEASURED] with parent ordinals, PTS, pixels and equal-pixel repeats, starts_or_gaps [sample-0, sample-4], and 4 transitions [MEASURED]. sample-5 → sample-6 binds to cut-1/gui/segmentation.json#/boundaries/0 with scope=within_cut, action=unknown and cut-local PTS 200 ms and 400 ms [MEASURED]."
+                    },
+                    "negatives": {
+                      "dropped_equal_pixel_repeat": "PASS. Dropping sample-1 first differs at workflow_graph.json#/occurrences/1/id [MEASURED].",
+                      "neighbor_pts": "PASS. Substituting sample-0 PTS for sample-1 first differs at workflow_graph.json#/occurrences/1/pts [MEASURED].",
+                      "edge_across_gap": "PASS. Adding sample-3 → sample-4 in timeline order first differs at workflow_graph.json#/transitions/1/before [MEASURED].",
+                      "manifest_integrity": "PASS. Each corruption was confined to a separate delivered copy. The ordered segment.json inputs retained their original bytes [MEASURED].",
+                      "live_refusal": "PASS. The inherited checks verify LIVE_EXECUTION_PARKED on --live and refusal of resealed live-origin evidence [MEASURED]."
+                    },
+                    "notes": [
+                      "Applied after LOINTAKE_REQUIRED_MEMBERS_B7 at 5d415cef2. The cut bank matches 68840bde9, the semantic refusal suite from 29a4bba39 passed, and the timeline.json pin matches the freeze at e9eed998b [MEASURED].",
+                      "The readback reuses the independent verifier in tests/test_timeline_annotation.py to reopen parent.tsv, kept.tsv, pixels.framehash, gui/segmentation.json and w1/artifacts/*.png. The fresh reader comparison runs with workflow_graph.build_graph and workflow_graph.evidence unavailable and uses no --self-check.",
+                      "The LOINTAKE_TIMELINE_READBACK_B7 row is AUSENTE — no inventar in OVERNIGHT_STRATEGY_REA.md (REA joint strategy v2r1). Implementation follows the explicit acceptance criteria in BRIEF.md.",
+                      "Architecture references were /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and its overriding amendment /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+                      "Live admission and independent wave review receipts are AUSENTE — no inventar. This result covers offline fixtures."
+                    ]
+                  }
+                },
+                "LOINTAKE_TRANSITION_WITNESSES_B8": {
+                  "commit": "17792966c3682bd24552d476b443c5629da0207f",
+                  "git_blob": "5e8385d12c4bf9b2372c99d936d0cb28350f1121",
+                  "sha256": "5ee427ae8fc2a222c66b031e757a01b8df675d4841264387fe16b7e0bec0d23b",
+                  "amendments": {
+                    "oracles/scoped_suite": "PASS. 68 tests passed in 17.881 s [MEASURED].",
+                    "baseline_run_receipt": {
+                      "status": "RECOVERED",
+                      "claim_not_carried": "All 7 new test methods failed on the accepted baseline before implementation [MEASURED].",
+                      "original_run": "E/night-1125/u/LOINTAKE_TRANSITION_WITNESSES_B8/slots/slot_001.json, SHA-256 284cefc8a4236ef106dfe0ee4e1fca9d7b63a49e20a4033766d1ed5c507a3822, JSON list item 92 (zero-based): exit 1, Ran 61 tests in 15.257s, FAILED (errors=1), ERROR: setUpClass (test_transition_lookup.TransitionLookupTests). The seven methods did not run one by one, so B8's sentence is not carried as a measured fact.",
+                      "fresh_contrast": "E/night-1125/u/LOINTAKE_TRANSITION_WITNESSES_B8-fix/slots/slot_001.json, SHA-256 9a856155209a901c1d7e939a4c20c0e571f9befe4ea403ca68c17bec2f17bcce, JSON list item 53 (zero-based): exit 0. 7 B8 test methods failed on the accepted B7 entry point 00beb18a7:components/video-rea/workflow_graph/__main__.py, SHA-256 34b64fa1ee951e0f9595760f1d23791cb5d0705c1daa9598773c005dee6b989c, with 10 assertion failures and 0 errors.",
+                      "b9_repeat": {
+                        "method": "The fix-round script, run again at 68a6d66e8 inside the systemd scope and namespace of tests/run_scoped.sh with the committed test module.",
+                        "output": [
+                          "7 B8 test methods failed on the accepted B7 entry point, with 10 assertion failures and 0 errors.",
+                          "10 transition probes exited 2 with empty stdout and unrecognized arguments: --transition.",
+                          "Accepted B7 entry point SHA-256 34b64fa1ee951e0f9595760f1d23791cb5d0705c1daa9598773c005dee6b989c",
+                          "HEAD 68a6d66e82cbbae70caf9151ba0c363b52b9b232",
+                          "test_cut_one_boundary_reopens_each_verified_endpoint",
+                          "test_equal_pixel_coordinate_substitution_in_the_delivered_edge_refuses",
+                          "test_equal_pixels_cannot_select_a_different_occurrence",
+                          "test_gap_refuses_without_emitting_a_pair",
+                          "test_live_flag_and_repinned_live_origin_refuse",
+                          "test_resealed_boundary_with_equal_pixel_neighbor_refuses",
+                          "test_verified_visual_changes_reopen_without_an_inventory_boundary"
+                        ],
+                        "output_sha256": "e0f91f3c05d6c068b33ef0ac5375fde1bb13314f968d6d57aeb340d6de82527a"
+                      },
+                      "harness_capture": "AUSENTE — no inventar: E/night-1125/u/LOINTAKE_TRANSITION_WITNESSES_B8.testout.txt is 0 bytes."
+                    }
+                  },
+                  "record": {
+                    "unit": "LOINTAKE_TRANSITION_WITNESSES_B8",
+                    "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u RF_V_PUBLIC_EVIDENCE bash components/video-rea/workflow_graph/tests/run_scoped.sh",
+                    "files": [
+                      "components/video-rea/workflow_graph/__main__.py",
+                      "components/video-rea/workflow_graph/tests/test_transition_lookup.py",
+                      "components/video-rea/workflow_graph/UNIT_RESULT.json"
+                    ],
+                    "oracles": {
+                      "scoped_suite": "PASS. 68 tests passed in 17.881 s [MEASURED].",
+                      "cut_boundary": "PASS. sample-5 → sample-6 resolved to cut-1/gui/segmentation.json#/boundaries/0, SHA-256 8671f065115c32c060ea310019edec1e37acc6b1320aef72c3f1708e58d0a4ff [MEASURED]. The independent rea.timeline_annotation/v1 reader verified both PNGs, screens and UI inventories, parent ordinals 10 and 12, integer PTS 2100 and 2300, time base 1/1000 and cut-local times 200 ms and 400 ms [MEASURED]. The result carries action=unknown, ocr_reason=tessdata_absent, origin=fixture and promotion=false.",
+                      "visual_changes": "PASS. sample-1 → sample-2, sample-7 → sample-8 and sample-9 → sample-10 each reopened both witnesses and returned boundary=null [MEASURED].",
+                      "entry_points": "PASS. Ordinary build and --self-check passed. Lookup compared the existing rea.workflow_graph/v1 delivery to the replay of the pinned vp.live_observe.segment/v1 manifests, parent.tsv, kept.tsv, pixels.framehash and sealed gui/segmentation.json inputs. Lookup left workflow_graph.json byte-identical [MEASURED].",
+                      "fixture_pins": {
+                        "components/video-rea/workflow_graph/tests/fixtures/lointake/timeline.json": "08a3042aefd2ebba3485c9df94ad8d03fe3caecb0e2888091f4ed550fd8ce9c8 [MEASURED]",
+                        "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-0/segment.json": "90e6fe9e16bd2efbb2f79cbf606b2d75d1642c8c746a4d9edc1003a17cb72717 [MEASURED]",
+                        "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-1/segment.json": "110c6e011618168b3a252d334043f89f7166582ebd404bf4a3e3c13b4d223ef5 [MEASURED]",
+                        "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-2/segment.json": "39146786ce36d611586ea80fdb6aa5dafeddbf3371950c57f2e70c9e7754697e [MEASURED]",
+                        "components/video-rea/workflow_graph/tests/fixtures/lointake/cut-1/gui/segmentation.json": "d0df5a6ce59c9a02416560f9569769b2f0eb00883968e956f13f21a04ef1ed35 [MEASURED]",
+                        "components/video-rea/workflow_graph/tests/fixtures/lointake/pixels.framehash": "11f01a4b5afa4c27146d3f17306107b49dfd1db3211d37960e5f8b70e7c9f18c [MEASURED]"
+                      }
+                    },
+                    "negatives": {
+                      "equal_pixel_occurrences": "PASS. sample-4 → sample-6 and the reversed sample-6 → sample-5 were refused. Substituting the equal-pixel sample-4 coordinate in the delivered sample-5 → sample-6 edge or in a resealed native boundary was also refused. Each refusal left stdout empty [MEASURED].",
+                      "gap": "PASS. sample-3 → sample-4 was refused across the independently annotated gap with empty stdout and an unchanged delivery [MEASURED].",
+                      "live": "PASS. --live and a repinned live-origin manifest both returned LIVE_EXECUTION_PARKED and empty stdout [MEASURED]."
+                    },
+                    "notes": [
+                      "The assigned workflow graph tree at 5ed00bcf6 matched accepted LOINTAKE_TIMELINE_READBACK_B7 at 00beb18a7 [MEASURED].",
+                      "From components/video-rea, pass the ordered manifests and independent pins to python3 -B -m workflow_graph with --out pointing to the existing delivery and --transition BEFORE AFTER.",
+                      "The B8 row is AUSENTE — no inventar in OVERNIGHT_STRATEGY_REA.md (REA joint strategy v2r1). BRIEF.md supplied the acceptance criteria.",
+                      "Architecture references were /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and the overriding /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+                      "Live admission and independent wave review receipts are AUSENTE — no inventar. This unit covers the committed offline fixture bank."
+                    ],
+                    "baseline_run_receipt": {
+                      "status": "RECOVERED",
+                      "claim_not_carried": "All 7 new test methods failed on the accepted baseline before implementation [MEASURED].",
+                      "original_run": "E/night-1125/u/LOINTAKE_TRANSITION_WITNESSES_B8/slots/slot_001.json, SHA-256 284cefc8a4236ef106dfe0ee4e1fca9d7b63a49e20a4033766d1ed5c507a3822, JSON list item 92 (zero-based): exit 1, Ran 61 tests in 15.257s, FAILED (errors=1), ERROR: setUpClass (test_transition_lookup.TransitionLookupTests). The seven methods did not run one by one, so B8's sentence is not carried as a measured fact.",
+                      "fresh_contrast": "E/night-1125/u/LOINTAKE_TRANSITION_WITNESSES_B8-fix/slots/slot_001.json, SHA-256 9a856155209a901c1d7e939a4c20c0e571f9befe4ea403ca68c17bec2f17bcce, JSON list item 53 (zero-based): exit 0. 7 B8 test methods failed on the accepted B7 entry point 00beb18a7:components/video-rea/workflow_graph/__main__.py, SHA-256 34b64fa1ee951e0f9595760f1d23791cb5d0705c1daa9598773c005dee6b989c, with 10 assertion failures and 0 errors.",
+                      "b9_repeat": {
+                        "method": "The fix-round script, run again at 68a6d66e8 inside the systemd scope and namespace of tests/run_scoped.sh with the committed test module.",
+                        "output": [
+                          "7 B8 test methods failed on the accepted B7 entry point, with 10 assertion failures and 0 errors.",
+                          "10 transition probes exited 2 with empty stdout and unrecognized arguments: --transition.",
+                          "Accepted B7 entry point SHA-256 34b64fa1ee951e0f9595760f1d23791cb5d0705c1daa9598773c005dee6b989c",
+                          "HEAD 68a6d66e82cbbae70caf9151ba0c363b52b9b232",
+                          "test_cut_one_boundary_reopens_each_verified_endpoint",
+                          "test_equal_pixel_coordinate_substitution_in_the_delivered_edge_refuses",
+                          "test_equal_pixels_cannot_select_a_different_occurrence",
+                          "test_gap_refuses_without_emitting_a_pair",
+                          "test_live_flag_and_repinned_live_origin_refuse",
+                          "test_resealed_boundary_with_equal_pixel_neighbor_refuses",
+                          "test_verified_visual_changes_reopen_without_an_inventory_boundary"
+                        ],
+                        "output_sha256": "e0f91f3c05d6c068b33ef0ac5375fde1bb13314f968d6d57aeb340d6de82527a"
+                      },
+                      "harness_capture": "AUSENTE — no inventar: E/night-1125/u/LOINTAKE_TRANSITION_WITNESSES_B8.testout.txt is 0 bytes."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "successor_receipts": {
+    "LOINTAKE_SCREEN_INVENTORY_B12": {
+      "unit": "LOINTAKE_SCREEN_INVENTORY_B12",
+      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 bash components/video-rea/workflow_graph/tests/run_scoped.sh",
+      "files": [
+        "components/video-rea/workflow_graph/__main__.py",
+        "components/video-rea/workflow_graph/tests/test_selectable_timeline.py",
+        "components/video-rea/workflow_graph/README.md",
+        "components/video-rea/workflow_graph/UNIT_RESULT.json"
+      ],
+      "oracles": {
+        "scoped_suite": "PASS. All 100 tests passed in the required systemd scope, including all ten historical receipt tests [MEASURED].",
+        "screen_inventory": "PASS. Verified replay used the committed vp.live_observe.segment/v1 manifests, pixels.framehash and sealed gui/segmentation.json reports. The independent reader matched all 12 distinct screen records and 12 ordered occurrences against timeline.json and the reports. Each ID reopened through --occurrence with the expected screen and elements [MEASURED].",
+        "exact_record_grouping": "PASS. Replaying the same sealed cut in another fixture epoch grouped identical canonical records, kept both occurrence IDs in replay order, and retained the first witness even with reversed manifest arguments [MEASURED].",
+        "saved_graph": "PASS. --screens verified the published rea.workflow_graph/v1 bytes at SHA-256 40e16d8a4c69e9bfaac7afe56712f7b76bf5f6fb1307960578c13dd4b22ed949 [MEASURED]. The receipt carries origin=fixture, visibility=private, promotion=false and action=unknown.",
+        "prior_receipts": "PASS. Removing the successor_receipts member and serializing the remaining fields as UTF-8 JSON with two-space indentation and a final newline reproduces the accepted LOINTAKE_SELECTABLE_TIMELINE_B11 receipt at 7308f4acf byte for byte, including every nested receipt [MEASURED].",
+        "write_scope": "PASS. components/video-rea/workflow_graph/tests/test_transition_lookup.py matches 7308f4acf byte for byte. The historical reader opened the compatibility layout without code changes [MEASURED]."
+      },
+      "negatives": {
+        "baseline": "PASS. The 7308f4acf CLI with its accepted UNIT_RESULT.json produced eight selector failures with unrecognized arguments: --screens. All ten historical receipt tests passed in that same scoped run [MEASURED].",
+        "substituted_reference": "PASS. Independent readback refused a screen pointer substituted from equal-pixel sample-5 for sample-4 and a report reference substituted from same-screen-ID sample-8 for sample-2 [MEASURED].",
+        "missing_or_changed_delivery": "PASS. A missing delivery and a substituted report ref in workflow_graph.json both failed with empty stdout. The lookup created no missing delivery and left the changed file intact [MEASURED].",
+        "gap": "PASS. sample-4 and sample-5 stayed separately selectable despite equal pixels. The sample-3 to sample-4 transition was refused and the occurrence after the gap had no predecessor [MEASURED].",
+        "ambiguous_ids": "PASS. --screens refused a replay containing ambiguous occurrence IDs [MEASURED].",
+        "live": "PASS. --screens --live and a repinned manifest with origin=live returned LIVE_EXECUTION_PARKED and empty stdout [MEASURED].",
+        "receipt_layout": "PASS. The previous B12-at-root receipt from 62ecb1e57 caused all ten historical receipt tests to fail with the accepted reader and the current CLI. Those were the only failures [MEASURED]."
+      },
+      "notes": [
+        "The B12 row is AUSENTE — no inventar in OVERNIGHT_STRATEGY_REA.md (REA joint strategy v2r1). BRIEF.md supplied the acceptance criteria.",
+        "Architecture references were /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and the overriding /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+        "The sealed reference names the first occurrence of each distinct canonical screen digest in replay order. Pass any occurrence_ids entry to --occurrence to reopen that occurrence.",
+        "Live admission and independent wave review receipts are AUSENTE — no inventar. The verified scope is the committed offline fixture bank.",
+        "The on-disk LOINTAKE_SCREEN_INVENTORY_B12 record is at /successor_receipts/LOINTAKE_SCREEN_INVENTORY_B12 in components/video-rea/workflow_graph/UNIT_RESULT.json. The root retains the accepted B11 fields for tests/test_transition_lookup.py.",
+        "REVIEW_TO_FIX.json recorded revise for 62ecb1e57. This fix addresses write-scope and includes the baseline-evidence rerun.",
+        "Worktree receipt at /tmp/rfn-LOINTAKE_SCREEN_INVENTORY_B12-fix/components/video-rea/workflow_graph/UNIT_RESULT.json."
+      ],
+      "prior_receipts": {
+        "LOINTAKE_SELECTABLE_TIMELINE_B11": {
+          "commit": "7308f4acf3c4693e5cb33471fc67be9260e50e96",
+          "git_blob": "468aff14cb59aa3ad2d7f3a38a39b7a770176038",
+          "sha256": "f9e56d654dc4a021eefad0b3092b09fb21ffdae3673c446e2cd43ffa5470f6ec",
+          "amendments": {},
+          "record_pointer": "",
+          "excluded_members": [
+            "successor_receipts"
+          ]
+        }
+      }
+    },
+    "LOINTAKE_ELEMENT_INVENTORY_B13": {
+      "unit": "LOINTAKE_ELEMENT_INVENTORY_B13",
+      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u RF_V_PUBLIC_EVIDENCE bash components/video-rea/workflow_graph/tests/run_scoped.sh",
+      "files": [
+        "components/video-rea/workflow_graph/__main__.py",
+        "components/video-rea/workflow_graph/README.md",
+        "components/video-rea/workflow_graph/tests/test_selectable_timeline.py",
+        "components/video-rea/workflow_graph/UNIT_RESULT.json"
+      ],
+      "oracles": {
+        "scoped_suite": "PASS. All 105 tests passed in the required systemd scope, including 10 historical receipt tests [MEASURED].",
+        "element_inventory": "PASS. The independent reader matched all 94 element rows across 12 ordered occurrences against the pinned gui/segmentation.json reports [MEASURED]. Reversing the manifest arguments yielded the same inventory. Each occurrence binds its manifest pin and report ref. Each element carries its reported bounds, kind, text, degradation and exact JSON pointer.",
+        "repeat_and_empty": "PASS. sample-4 and sample-5 share a pixels.framehash digest and reopened separately through --occurrence at cut-1/gui/segmentation.json#/frames/0 and #/frames/1. A fully masked, resealed cut retained all 4 occurrences with empty element inventories [MEASURED].",
+        "saved_graph": "PASS. --elements verified the saved rea.workflow_graph/v1 against replay at SHA-256 40e16d8a4c69e9bfaac7afe56712f7b76bf5f6fb1307960578c13dd4b22ed949 [MEASURED]. The response carries origin=fixture, visibility=private, action=unknown and promotion=false.",
+        "prior_receipts": "PASS. Removing /successor_receipts/LOINTAKE_ELEMENT_INVENTORY_B13 reproduces the accepted UNIT_RESULT.json at 4d9e5ae1e byte for byte, including LOINTAKE_SELECTABLE_TIMELINE_B11 and LOINTAKE_SCREEN_INVENTORY_B12. Its SHA-256 is 7a0f4417bbadc7c9568e4b3b68abe8359da7854a451ad37c257472edb819a57f [MEASURED]."
+      },
+      "negatives": {
+        "baseline": "PASS. Against 4d9e5ae1e, all 5 new tests and the added live-refusal case failed with unrecognized arguments: --elements. Those were the only failures [MEASURED].",
+        "substituted_pointer": "PASS. The independent reader refused at occurrences/4/elements/0/pointer after replacing /frames/0/elements/0 with /frames/1/elements/0 and retaining the element payload [MEASURED].",
+        "missing_or_changed_graph": "PASS. --elements refused a missing output directory, a missing graph in an existing directory and a saved graph with a substituted equal-pixel occurrence witness. Each refusal had empty stdout. No missing graph was created, and the changed file kept its bytes [MEASURED].",
+        "live": "PASS. --elements --live and a repinned origin=live manifest returned LIVE_EXECUTION_PARKED with empty stdout [MEASURED]."
+      },
+      "notes": [
+        "Built on LOINTAKE_COMMITTED_GRAPH_B3@68840bde9 and LOINTAKE_SCREEN_INVENTORY_B12@4d9e5ae1e.",
+        "The B13 row is AUSENTE in OVERNIGHT_STRATEGY_REA.md (REA joint strategy v2r1). BRIEF.md supplied the acceptance criteria.",
+        "Architecture references were /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and the overriding /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+        "The committed vp.live_observe.segment/v1 inputs are tests/fixtures/lointake/cut-0/segment.json, cut-1/segment.json and cut-2/segment.json under components/video-rea/workflow_graph. Their shared pixels.framehash and each cut's sealed gui/segmentation.json bind the occurrence coordinates.",
+        "Element rows are grouped by occurrence to retain empty inventories and keep the occurrence's manifest and report references together. Live admission and independent wave review receipts are AUSENTE.",
+        "Receipt path is /tmp/rfn-LOINTAKE_ELEMENT_INVENTORY_B13/components/video-rea/workflow_graph/UNIT_RESULT.json at /successor_receipts/LOINTAKE_ELEMENT_INVENTORY_B13."
+      ]
+    },
+    "LOINTAKE_CUT_MANIFEST_COMPOSER_B17": {
+      "unit": "LOINTAKE_CUT_MANIFEST_COMPOSER_B17",
+      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- bash components/video-rea/workflow_graph/tests/run_scoped.sh",
+      "files": [
+        "components/video-rea/workflow_graph/compose.py",
+        "components/video-rea/workflow_graph/tests/test_compose.py",
+        "components/video-rea/workflow_graph/UNIT_RESULT.json"
+      ],
+      "oracles": {
+        "scoped_suite": "PASS. All 115 tests passed in 41.058 s in the required systemd scope [MEASURED].",
+        "composition": "PASS. Closed cut inputs began without segment.json. The composer published regular copies of w1/ including ui-state-fixture.json, gui/segmentation.json, sibling vp.live_observe.segment/v1 manifests, parent.tsv, kept.tsv, pixels.framehash and pins.json in one directory rename after verification.",
+        "graph_cli": "PASS. The emitted manifest paths and pins worked with python3 -B -m workflow_graph against a separate empty --out. --self-check reopened the saved rea.workflow_graph/v1 with identical bytes.",
+        "independent_readback": "PASS. The frozen timeline.json matched all 12 ordered occurrences, 2 chain starts and 4 transitions [MEASURED], including equal-pixel sample-0 and sample-1 with distinct original ordinals and PTS. --transition sample-5 sample-6 reopened cut-1/gui/segmentation.json#/boundaries/0 with both independently annotated endpoints. A pinned explicit gap also suppressed sample-7 → sample-8.",
+        "accepted_pins": "PASS. The emitted cut-0/segment.json, cut-1/segment.json and cut-2/segment.json reproduced the accepted LoIntake pins byte for byte. The independent reader verified the retained clock and GUI pins against timeline.json.",
+        "prior_receipts": "PASS. Removing /successor_receipts/LOINTAKE_CUT_MANIFEST_COMPOSER_B17 reconstructs UNIT_RESULT.json at 1b127b439 byte for byte, preserving LOINTAKE_SELECTABLE_TIMELINE_B11, LOINTAKE_SCREEN_INVENTORY_B12, LOINTAKE_ELEMENT_INVENTORY_B13 and their prior receipts. SHA-256 da926840f22f1913adb7300e91a07646a708ef6462b27e745be456c255fc36fc [MEASURED]."
+      },
+      "negatives": {
+        "shifted_equal_pixel_pts": "PASS. A shifted equal-pixel PTS with consistently re-pinned chronology refused on disagreement with W1 PTS.",
+        "removed_repeat": "PASS. A dropped repeat with re-pinned clocks and ranges refused on the W1 and GUI occurrence counts.",
+        "swapped_gui": "PASS. Swapped GUI reports refused on the report digest with the original pins and on the fixture scope pin with substituted report pins.",
+        "absent_parent_and_bad_pin": "PASS. The composer refused a missing parent.tsv, a missing parent clock pin and an altered cut-ranges record under its original --pin.",
+        "symlinks_and_closed_inputs": "PASS. Symlinked range, timing, cut directory, report and W1 artifact inputs refused. An existing segment.json or missing ui-state-fixture.json also refused.",
+        "publication": "PASS. Refusals left no committed bank, no emitted pins and no scratch directory. A repeat invocation preserved the existing bank and pins.",
+        "live": "PASS. --live, origin=live cut ranges and a re-pinned origin=live report returned LIVE_EXECUTION_PARKED with exit 3 [MEASURED]. Live admission is AUSENTE.",
+        "baseline": "PASS. With compose.py removed, all 10 new test methods failed at the missing workflow_graph.compose entry point. The 105 inherited tests passed [MEASURED]."
+      },
+      "notes": [
+        "The LOINTAKE_CUT_MANIFEST_COMPOSER_B17 row is AUSENTE in OVERNIGHT_STRATEGY_REA.md (REA joint strategy v2r1). BRIEF.md supplies the unit contract.",
+        "Applied /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md with the overriding /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+        "python3 -B -m workflow_graph.compose SOURCE --cut-ranges FILE --pin SHA256 --out BANK uses a rea.workflow_graph.cut_ranges/v1 record with SHA-256 pins and half-open kept.tsv row intervals. pins.json carries the input record digest and bank-relative segment.json paths with their pins.",
+        "Restored the missing worktree receipt from HEAD before appending this unit. The receipt is /tmp/rfn-LOINTAKE_CUT_MANIFEST_COMPOSER_B17/components/video-rea/workflow_graph/UNIT_RESULT.json at /successor_receipts/LOINTAKE_CUT_MANIFEST_COMPOSER_B17.",
+        "The bank is origin=fixture, visibility=private and promotion=false. The graph records action=unknown. Independent wave review is AUSENTE."
+      ]
+    },
+    "LOINTAKE_CUT_MANIFEST_COMPOSER_B17-fix": {
+      "unit": "LOINTAKE_CUT_MANIFEST_COMPOSER_B17",
+      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- bash components/video-rea/workflow_graph/tests/run_scoped.sh",
+      "files": [
+        "components/video-rea/workflow_graph/compose.py",
+        "components/video-rea/workflow_graph/tests/test_compose.py",
+        "components/video-rea/workflow_graph/UNIT_RESULT.json"
+      ],
+      "oracles": {
+        "B17-PUBLISH": "PASS. After graph verification and staging pins.json, the composer uses the factory kernel's renameat2(RENAME_NOREPLACE) to publish the bank atomically.",
+        "scoped_suite": "PASS. All 116 tests passed in 43.482 s [MEASURED]. The scoped invocation ID was 224e86acd04b46429c06a57b8f1fce4d.",
+        "fixture_readback": "PASS. The composer reproduced the accepted LoIntake manifest pins. The ordinary workflow_graph CLI used a separate empty --out and passed --self-check. Independent readback matched 12 ordered occurrences, 2 chain starts and 4 transitions [MEASURED], including the equal-pixel repeat and the annotated sample-5 to sample-6 boundary at cut-1/gui/segmentation.json#/boundaries/0.",
+        "prior_receipts": "PASS. The first suite run found UNIT_RESULT.json absent. Restoring it from 2013fb3e31804673246eff34c8deace7423a6dfd resolved those failures. Removing /successor_receipts/LOINTAKE_CUT_MANIFEST_COMPOSER_B17-fix recovers the original bytes."
+      },
+      "negatives": {
+        "publication_race": "PASS. test_empty_destination_created_at_publication_is_never_replaced created an empty --out at the rename boundary. The CLI refused with exit 1 [MEASURED], empty stdout, the original destination inode and empty directory preserved, and scratch removed.",
+        "race_baseline": "PASS. The same test against 2013fb3e31804673246eff34c8deace7423a6dfd failed at AssertionError: 0 != 1 [MEASURED]. The scoped invocation ID was e0554b1dabb0436ba7ad66fd46977b88.",
+        "fixture_controls": "PASS. Shifted equal-pixel PTS, removed repeat, swapped GUI reports, absent parent timing and symlinked inputs all refused. The live route returned LIVE_EXECUTION_PARKED."
+      },
+      "notes": [
+        "REVIEW_TO_FIX.json recorded revise and identified B17-PUBLISH as blocking. BRIEF.md scopes this fix to blocking findings. B17-REPORT and B17-BASELINE are nonblocking.",
+        "The existing no-replace primitive is _rename_directory in components/video-rea/factory/re_factory/kernel/publication.py.",
+        "The LOINTAKE_CUT_MANIFEST_COMPOSER_B17 row is AUSENTE in OVERNIGHT_STRATEGY_REA.md. BRIEF.md supplies the fixture contract.",
+        "Architecture references are /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+        "Live admission and independent acceptance of this revision are AUSENTE."
+      ]
+    },
+    "PRIVATE_RECORDING_GRAPH_B17": {
+      "unit": "PRIVATE_RECORDING_GRAPH_B17",
+      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- bash components/video-rea/workflow_graph/tests/run_scoped.sh",
+      "files": [
+        "components/video-rea/segment/__main__.py",
+        "components/video-rea/segment/inputs.py",
+        "components/video-rea/segment/provider.py",
+        "components/video-rea/segment/recording_policy.py",
+        "components/video-rea/workflow_graph/__init__.py",
+        "components/video-rea/workflow_graph/__main__.py",
+        "components/video-rea/workflow_graph/compose.py",
+        "components/video-rea/workflow_graph/evidence.py",
+        "components/video-rea/workflow_graph/tests/test_private_recording.py",
+        "components/video-rea/workflow_graph/UNIT_RESULT.json"
+      ],
+      "oracles": {
+        "scoped_suite": "PASS [MEASURED]. All 127 workflow graph tests passed in 93.044 seconds. Systemd invocation 727f713a64794688afb1278f4b0506b1.",
+        "segment_suite": "PASS [MEASURED]. All 51 segment regression tests passed in 9.865 seconds. Systemd invocation 65679e8ad2024db0a7098730e232aa27.",
+        "private_graph": "PASS [MEASURED]. The ordinary CLI created and reopened rea.workflow_graph/v1 with profile=private_recording, origin=recording, visibility=private and promotion=false. --occurrence, --timeline, --screens, --elements and --transition carried the same provenance and graph digest.",
+        "chronology": "PASS [MEASURED]. Equal-pixel occurrences sample-4 and sample-5 kept distinct parent ordinals, PTS and inventory pointers. sample-5 → sample-6 reopened cut-1/gui/segmentation.json#/boundaries/0 with action=unknown. The sampling gap before sample-4 and the approved gap before sample-8 started separate chains.",
+        "no_ocr": "PASS [MEASURED]. With pinned English tessdata present and AF_PROC_BACKEND unset, segment made zero calls to open_ocr or OCRProcess. The compose and self-check audits also observed zero calls. Segment created gui/ with mode 0700. The independent PNG reader reproduced every masked RGB digest in the checked cut. Every element text value was null.",
+        "fixture_parity": "PASS [MEASURED]. The accepted fixture graph reopened byte-for-byte at SHA-256 40e16d8a4c69e9bfaac7afe56712f7b76bf5f6fb1307960578c13dd4b22ed949.",
+        "prior_receipts": "PASS [MEASURED]. Removing /successor_receipts/PRIVATE_RECORDING_GRAPH_B17 reproduces the accepted UNIT_RESULT.json at HEAD 4b563cb17 byte-for-byte. SHA-256 485d4e9f3ef3f2b0b52542a057c21320823281e9a4c31cd5afd00e240e94abdb."
+      },
+      "negatives": {
+        "authority": "PASS [MEASURED]. Missing policy inputs, stale epochs, a substituted privacy-state path and a policy stored inside the bank refused.",
+        "binding": "PASS [MEASURED]. Wrong clip, changed kept.tsv pin, changed cut gap, mixed fixture and recording cuts, mixed banks and incomplete cut coverage refused.",
+        "publication": "PASS [MEASURED]. Public destinations, a symlink destination, a public visibility claim and promotion refused.",
+        "tamper": "PASS [MEASURED]. Resealed OCR text, masked RGB digests, boundaries, predecessors and a delivered gap-spanning edge refused.",
+        "live": "PASS [MEASURED]. All three CLIs returned LIVE_EXECUTION_PARKED before reading evidence or operator controls.",
+        "baseline": "PASS [MEASURED]. All 11 new test methods failed against 4b563cb17, with 13 failing assertions including parameterized live controls. Systemd invocation 4834ec5782ae4022b43a129f9a84646e."
+      },
+      "notes": [
+        "The unit row is AUSENTE in OVERNIGHT_STRATEGY_REA.md. BRIEF.md supplied the acceptance criteria.",
+        "Architecture sources [CITED] were /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and the overriding /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+        "The brief leaves the policy schema unspecified. The implementation defines canonical rea.workflow_graph.recording_policy/v1 for owned_synthetic_fixture inputs. It binds each cut's clip digest and W1 refs.json, the session, the shared parent.tsv, kept.tsv and pixels.framehash pins, intervals, gaps, masks, private root and authoritative privacy-state path. Pass --recording-policy FILE --policy-sha256 HEX --privacy-state FILE on the recording route. The privacy state is canonical JSON with privacy_epoch.",
+        "The segment CLI requires explicit admission via the recording switches or the existing --fixture-scope-sha256 switch.",
+        "Live admission and independent wave review receipts are AUSENTE. Verified scope is synthetic offline evidence.",
+        "The unit record is at /successor_receipts/PRIVATE_RECORDING_GRAPH_B17 in /tmp/rfn-PRIVATE_RECORDING_GRAPH_B17/components/video-rea/workflow_graph/UNIT_RESULT.json."
+      ]
+    },
+    "PRIVATE_RECORDING_GRAPH_B17-fix": {
+      "unit": "PRIVATE_RECORDING_GRAPH_B17",
+      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- bash components/video-rea/workflow_graph/tests/run_scoped.sh && systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 --expand-environment=no -- bash -c 'exec 9</proc; exec unshare --user --map-root-user --net --pid --fork --mount-proc --kill-child -- env -u DISPLAY -u WAYLAND_DISPLAY -u XAUTHORITY AF_PROC_BACKEND=pidns AF_PROC_PIDNS_PROC=/proc/1/fd/9 TMPDIR=\"$PWD/components/video-rea/segment\" PYTHONPATH=components/video-rea python3 -B -m unittest discover -s components/video-rea/segment/tests -q'",
+      "files": [
+        "components/video-rea/segment/__main__.py",
+        "components/video-rea/segment/provider.py",
+        "components/video-rea/segment/recording_policy.py",
+        "components/video-rea/segment/retained_clock.py",
+        "components/video-rea/segment/tests/test_inputs.py",
+        "components/video-rea/segment/tests/test_rp1.py",
+        "components/video-rea/workflow_graph/evidence.py",
+        "components/video-rea/workflow_graph/tests/test_private_recording.py",
+        "components/video-rea/workflow_graph/UNIT_RESULT.json"
+      ],
+      "oracles": {
+        "B17-PROVIDER-ADMISSION": "PASS [MEASURED]. The CLI and callable rea.segment share admission. An approved direct call used NoOCR, recorded null text, and returned a digest that matched gui/segmentation.json in an approved gui/ directory with mode 0700. The CLI audit used pinned tessdata with AF_PROC_BACKEND unset and observed zero open_ocr and OCRProcess calls. The explicitly pinned fixture route passed its regressions.",
+        "B17-SEGMENT-CLOCK": "PASS [MEASURED]. Segment and graph replay share ParentClock validation of parent.tsv, kept.tsv and pixels.framehash. Segment checks the approved W1 interval, cut-relative PTS, decoded dimensions and BGRA SHA-256 before publication.",
+        "scoped_suite": "PASS [MEASURED]. 130 workflow graph tests passed in 55.950 seconds. Systemd invocation 08078136419b45c4af18c8cf53221af5.",
+        "segment_suite": "PASS [MEASURED]. 51 segment tests passed in 2.020 seconds. Systemd invocation a85bc43547824375bd000f855cbedfc2.",
+        "private_graph": "PASS [MEASURED]. The normal CLI, --self-check, --occurrence, --timeline, --screens, --elements and --transition verified rea.workflow_graph/v1 with profile=private_recording, origin=recording, visibility=private and promotion=false. Equal-pixel repeats retained distinct occurrences, observed transitions carried action=unknown, and gaps started new chains.",
+        "fixture_parity": "PASS [MEASURED]. The accepted fixture graph reopened byte-for-byte at SHA-256 40e16d8a4c69e9bfaac7afe56712f7b76bf5f6fb1307960578c13dd4b22ed949.",
+        "prior_receipts": "PASS [MEASURED]. Removing /successor_receipts/PRIVATE_RECORDING_GRAPH_B17-fix reproduces UNIT_RESULT.json from 7165ba77b14ad6bd0d86895581623e59ab42f274 byte-for-byte. SHA-256 e702a7d584aa62fb8b94286c4160c5ebcf95d962b1e3d734e036a41d44345ddd."
+      },
+      "negatives": {
+        "B17-PROVIDER-ADMISSION": "PASS [MEASURED]. The direct provider refused recording W1 without operator controls. Its open_ocr, OCRProcess and sink.write spies recorded zero calls.",
+        "B17-SEGMENT-CLOCK": "PASS [MEASURED]. Three internally consistent clocks with correct pins independently changed pixels, relative PTS or dimensions. Each was refused with empty stdout and gui/ absent.",
+        "existing_controls": "PASS [MEASURED]. Missing policy, rotated epoch, wrong clip, public output, promotion, mixed cuts, resealed OCR text or boundaries and gap-spanning edges refused. --live returned LIVE_EXECUTION_PARKED before reads.",
+        "baseline": "PASS [MEASURED]. All 3 new test methods failed against 7165ba77b14ad6bd0d86895581623e59ab42f274. The unapproved provider reached open_ocr, the approved provider call rejected its options, and the original CLI published for each of the 3 mismatched clocks. Baseline systemd invocation 5492ebb84ec84c94a9a0d0ae43b2aab1. The targeted candidate run passed under invocation 91870d98680e4813b392856b4cf9e9ec."
+      },
+      "notes": [
+        "REVIEW_TO_FIX.json recorded revise. This fix addresses its blocking B17-PROVIDER-ADMISSION and B17-SEGMENT-CLOCK findings.",
+        "Private recording admission uses --recording-policy FILE --policy-sha256 HEX --privacy-state FILE and the approved local W1 and gui/ paths. The callable takes the corresponding recording_policy, policy_sha256 and privacy_state options. Explicit fixture admission still uses fixture_scope_sha256 and supports transport-provided readers and sinks.",
+        "The PRIVATE_RECORDING_GRAPH_B17 row is AUSENTE in OVERNIGHT_STRATEGY_REA.md. BRIEF.md supplies the unit acceptance criteria. Architecture references were /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and the overriding /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+        "B17-VERIFICATION [CITED] recorded an independent pass of 127 workflow graph tests in 62.237 seconds [MEASURED] at a3fb2eec21d1ef9da8d97194a6ea24866b1dc938. The historical independent output for segment invocation 65679e8ad2024db0a7098730e232aa27 and baseline invocation 4834ec5782ae4022b43a129f9a84646e is AUSENTE. The current scoped runs are recorded above.",
+        "Live admission and independent acceptance of this fix are AUSENTE. Verification used synthetic offline evidence."
+      ]
+    },
+    "CLOSED_CUT_POLICY_WRITER_B19": {
+      "unit": "CLOSED_CUT_POLICY_WRITER_B19",
+      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- env -u RF_V_PUBLIC_EVIDENCE bash components/video-rea/workflow_graph/tests/run_scoped.sh",
+      "files": [
+        "components/video-rea/workflow_graph/recording_policy.py",
+        "components/video-rea/workflow_graph/tests/test_recording_policy_composer.py",
+        "components/video-rea/workflow_graph/README.md",
+        "components/video-rea/workflow_graph/UNIT_RESULT.json"
+      ],
+      "oracles": {
+        "scoped_suite": {
+          "status": "PASS [MEASURED]",
+          "result": "145 tests passed in 86.266 s [MEASURED].",
+          "scope_unit": "run-r9c3c1a103c224c548dae522ff57f279c.scope",
+          "invocation_id": "999a4d7ba92041289a2e814c3d6f23ec"
+        },
+        "policy_readback": "PASS [MEASURED]. The CLI reopened refs.json, parent.tsv, kept.tsv and pixels.framehash for the closed synthetic W1 fixture. The canonical rea.workflow_graph.recording_policy/v1, privacy_state.json and pins.json matched independently constructed bytes and SHA-256 digests. RecordingPolicy.from_controls reopened the published policy.",
+        "publication": "PASS [MEASURED]. recording_policy.json, privacy_state.json and pins.json appeared together in a fresh 0700 directory with 0600 files. Stdout matched pins.json. The closed inputs and the supplied owner controls were preserved.",
+        "receipt_history": "PASS [MEASURED]. Removing /successor_receipts/CLOSED_CUT_POLICY_WRITER_B19 recovers UNIT_RESULT.json at 7db2511b5f79d7fca4b4a8b3a9dc37de00d8f610 byte for byte, including its owner tests_cmd. SHA-256 8f5e2f93da5a32acc19cc03d9e2067a043f1e0e05bee5d4b17253e032cdff810."
+      },
+      "negatives": {
+        "baseline": "PASS [MEASURED]. All 12 new test methods failed with the writer module absent. Scope run-r01d9f01e41ed4b5f94e9301df9c3126e.scope, invocation 19e8a2e6d9f647f89787f7ef14535198.",
+        "pins_and_ranges": "PASS [MEASURED]. A missing scope, bad designation pin, change to any clock file, re-pinned wrong pixel witness, wrong clip or refs pin, repeated cut ID or uncovered retained range refused before publication.",
+        "state_and_conflict": "PASS [MEASURED]. A stale epoch and a rotation during verification refused. Rotation of the published state invalidated consumer readback. An existing state and an empty directory created by a concurrent writer were each preserved.",
+        "live": "PASS [MEASURED]. --live, a live designation and a re-pinned live_tap W1 source returned LIVE_EXECUTION_PARKED."
+      },
+      "notes": [
+        "CLOSED_CUT_POLICY_WRITER_B19 is AUSENTE — no inventar in OVERNIGHT_STRATEGY_REA.md. BRIEF.md supplied the unit acceptance criteria.",
+        "The accepted predecessor is PRIVATE_POLICY_SCOPE_READBACK_B19 at 556a20c5bb72c67eaa2238db8aa15d05175ea1fb. Its reader is components/video-rea/segment/recording_policy.py and its receipt is in components/video-rea/segment/UNIT_RESULT.json.",
+        "The CLI accepts a separately pinned owner designation and current owner state. The emitted privacy_state.json becomes the state for the published policy and privacy_state_sha256 identifies its initial bytes.",
+        "Architecture references were /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+        "Verification used offline fixtures. Live admission and independent wave review receipts are AUSENTE — no inventar."
+      ]
+    },
+    "CLOSED_CUT_POLICY_WRITER_B19-fix": {
+      "unit": "CLOSED_CUT_POLICY_WRITER_B19",
+      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- env -u RF_V_PUBLIC_EVIDENCE bash components/video-rea/workflow_graph/tests/run_scoped.sh",
+      "files": [
+        "components/video-rea/workflow_graph/recording_policy.py",
+        "components/video-rea/workflow_graph/tests/test_recording_policy_composer.py",
+        "components/video-rea/workflow_graph/README.md",
+        "components/video-rea/workflow_graph/UNIT_RESULT.json"
+      ],
+      "oracles": {
+        "scoped_suite": {
+          "status": "PASS [MEASURED]",
+          "result": "147 tests passed in 93.904 s [MEASURED].",
+          "scope_unit": "run-r020c593189f248ad956eb686707383dc.scope",
+          "invocation_id": "d0804b235a954bbdbffdecd78c054645"
+        },
+        "policy_readback": "PASS [MEASURED]. The CLI python3 -B -m workflow_graph.recording_policy reopened refs.json, parent.tsv, kept.tsv and pixels.framehash. The published rea.workflow_graph.recording_policy/v1, privacy_state.json and pins.json matched independently constructed bytes and SHA-256 digests. RecordingPolicy.from_controls reopened the exact staged and published policy against the authoritative --current-state. A long --out path left the policy readable at the encoded size limit.",
+        "receipt_history": "PASS [MEASURED]. Removing /successor_receipts/CLOSED_CUT_POLICY_WRITER_B19-fix recovers the full prior UNIT_RESULT.json, including its owner tests_cmd, byte for byte from 4624a6b64da223e1cbef189252cd6693ec1b677a. Prior SHA-256 6e7130f64029ba78c8353b495612ea6ec62e6a1f24f77a61ad4013072139d576.",
+        "receipt_consumer": {
+          "status": "PASS [MEASURED]",
+          "result": "10 TransitionReceiptTests passed in 2.337 s after the append [MEASURED].",
+          "scope_unit": "run-r9b52267615fb49e28a06fd9937c3de5c.scope",
+          "invocation_id": "a771f04430414cc1b87272a0d9a76ce4"
+        }
+      },
+      "negatives": {
+        "B19-EPOCH": "PASS [MEASURED]. Atomic owner-state rotation immediately before the no-replace rename made published readback refuse with PRIVACY_EPOCH_STALE. Passing the emitted privacy_state.json as authority also refused. The directory contained all controls and the snapshot retained the original epoch.",
+        "B19-READBACK": "PASS [MEASURED]. When the exact encoded policy alone exceeded the reader limit, composition refused and the destination remained absent. With the exact policy at the limit, a long --out path published a policy the reader reopened successfully.",
+        "baseline": {
+          "status": "PASS [MEASURED]",
+          "result": "Both added regressions failed against the original writer at 4624a6b64da223e1cbef189252cd6693ec1b677a. The rename-boundary case returned success and the former output-bound policy exceeded the reader limit after publication.",
+          "scope_unit": "run-r5d885f00472049fc82af7b0ac48c8ac2.scope",
+          "invocation_id": "b364f51d120c48f99afe23d989f8f09b"
+        },
+        "existing_negatives": "PASS [MEASURED]. Changed clock, wrong clip or refs pin, repeated cut ID, stale epoch and conflicting destination refused. Live requests returned LIVE_EXECUTION_PARKED."
+      },
+      "notes": [
+        "Appended at /successor_receipts/CLOSED_CUT_POLICY_WRITER_B19-fix in /tmp/rfn-CLOSED_CUT_POLICY_WRITER_B19-fix/components/video-rea/workflow_graph/UNIT_RESULT.json. The worktree receipt was missing at start and was recovered from HEAD before the append.",
+        "CLOSED_CUT_POLICY_WRITER_B19 and PRIVATE_POLICY_SCOPE_READBACK_B19 are AUSENTE — no inventar in OVERNIGHT_STRATEGY_REA.md. BRIEF.md and the Carbon blockers in REVIEW_TO_FIX.json supplied the fix criteria.",
+        "The accepted predecessor PRIVATE_POLICY_SCOPE_READBACK_B19 at 556a20c5bb72c67eaa2238db8aa15d05175ea1fb supplies components/video-rea/segment/recording_policy.py and its receipt in components/video-rea/segment/UNIT_RESULT.json.",
+        "Architecture references were /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+        "The published policy binds the canonical --current-state path. Downstream callers pass that file as --privacy-state. A rotation at the rename boundary can leave a complete, revoked output directory. The emitted privacy_state.json is the pinned epoch snapshot.",
+        "Carbon reported 145 tests passed in 113.920 s [MEASURED] for the prior writer. Its historical scope/invocation pairs run-r9c3c1a103c224c548dae522ff57f279c.scope / 999a4d7ba92041289a2e814c3d6f23ec and run-r01d9f01e41ed4b5f94e9301df9c3126e.scope / 19e8a2e6d9f647f89787f7ef14535198 are [CITED]. Independent output for those two invocations is AUSENTE — no inventar.",
+        "Verification used offline fixtures. Live admission and independent review of this fix are AUSENTE — no inventar."
+      ]
+    },
+    "GENERATED_CLIP_POLICY_TO_GRAPH_B19": {
+      "unit": "GENERATED_CLIP_POLICY_TO_GRAPH_B19",
+      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- env -u RF_V_PUBLIC_EVIDENCE bash components/video-rea/workflow_graph/tests/run_scoped.sh",
+      "files": [
+        "components/video-rea/workflow_graph/tests/test_recording_policy_pipeline.py",
+        "components/video-rea/workflow_graph/UNIT_RESULT.json"
+      ],
+      "oracles": {
+        "scoped_suite": {
+          "status": "PASS [MEASURED]",
+          "result": "150 tests passed in 73.994 s [MEASURED].",
+          "scope_unit": "run-r1f569b90a9584db280f986293c6e28a6.scope",
+          "invocation_id": "af77f54e1805418ebfe16b781c7b50ee"
+        },
+        "source_and_policy": "PASS [MEASURED]. The source CLI ingested three fresh cuts of an owned FFV1 clip [MEASURED]. The fixture authored and pinned parent.tsv, kept.tsv and pixels.framehash independently of W1. workflow_graph.recording_policy published rea.workflow_graph.recording_policy/v1, recording_policy.json, privacy_state.json and pins.json from the independently pinned owner designation and current privacy state.",
+        "segmentation_and_graph": "PASS [MEASURED]. segment used --recording-policy, --policy-sha256 and --privacy-state. rea.workflow_graph.cut_ranges/v1 bound the receipt digests of the fresh gui/segmentation.json reports. workflow_graph.compose committed pinned vp.live_observe.segment/v1 manifests. workflow_graph --self-check reopened rea.workflow_graph/v1 and left workflow_graph.json byte-for-byte intact. The evidence retained origin=recording, visibility=private and promotion=false.",
+        "visual_witnesses": "PASS [MEASURED]. Both PNGs and their pinned inventory rows reopened for the sample-2 to sample-3 transition. sample-0 and sample-1 retained identical PNG and visual-state digests with distinct parent ordinals, PTS and witnesses.",
+        "receipt_history": "PASS [MEASURED]. Removing /successor_receipts/GENERATED_CLIP_POLICY_TO_GRAPH_B19 recovers UNIT_RESULT.json at 8f9573ec76cb3f00e2675525573eb504be4f77c6 byte for byte. Prior SHA-256 ee73ef428e5c76cc0e5d0ffc44bc34896cf4e36bacfae945eb7a1b5173c8dd8b."
+      },
+      "negatives": {
+        "gap": "PASS [MEASURED]. The declared gap blocked sample-5 to sample-6 despite normal cadence and different visual states. The transition lookup refused.",
+        "shifted_pts": "PASS [MEASURED]. A re-pinned manifest shifted sample-1 by one tick [MEASURED] on identical pixels. Self-check refused with original PTS or retained ordinal mismatch. The authentic graph reopened after the original manifest was restored.",
+        "live": "PASS [MEASURED]. The policy writer, segment, workflow_graph.compose and workflow_graph returned LIVE_EXECUTION_PARKED with empty stdout and created no output.",
+        "baseline": {
+          "status": "PASS [MEASURED]",
+          "result": "All three integration tests [MEASURED] failed at the missing workflow_graph.recording_policy module with the pre-writer workflow_graph tree at 16277b1210cf824944101283c6d4c2cb35381f57 and the current accepted source and segment packages.",
+          "scope_unit": "run-r798b4ddb21a3478f9c87e54ab0f2fede.scope",
+          "invocation_id": "65ab4c7be5b749ac96c43872b5c3d31b"
+        }
+      },
+      "notes": [
+        "Appended under /successor_receipts/GENERATED_CLIP_POLICY_TO_GRAPH_B19 in /tmp/rfn-GENERATED_CLIP_POLICY_TO_GRAPH_B19/components/video-rea/workflow_graph/UNIT_RESULT.json. The worktree receipt was absent at start and recovered from HEAD before the append.",
+        "GENERATED_CLIP_POLICY_TO_GRAPH_B19 is AUSENTE — no inventar in OVERNIGHT_STRATEGY_REA.md. BRIEF.md supplied the acceptance criteria.",
+        "Architecture references were /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+        "The accepted CLOSED_CUT_POLICY_WRITER_B19-fix supplied the policy CLI. All media and pipeline outputs were generated in private test scratch. Live admission and independent wave review receipts are AUSENTE — no inventar."
+      ]
+    },
+    "MP4_RECORDED_TRANSITION_B20": {
+      "unit": "MP4_RECORDED_TRANSITION_B20",
+      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- env -u RF_V_PUBLIC_EVIDENCE bash components/video-rea/workflow_graph/tests/run_scoped.sh",
+      "files": [
+        "components/video-rea/workflow_graph/tests/test_recording_policy_pipeline.py",
+        "components/video-rea/workflow_graph/UNIT_RESULT.json"
+      ],
+      "oracles": {
+        "scoped_suite": {
+          "status": "PASS [MEASURED]",
+          "result": "152 tests passed in 83.717 s with zero skips [MEASURED]. Both B20 tests reported ok.",
+          "scope_unit": "run-r937c4fc4471d473e8b1fa12fdfed6601.scope",
+          "invocation_id": "d1d1af6ffdc64be0a013ad05098f9012"
+        },
+        "mp4_media": "PASS [MEASURED]. /usr/bin/ffmpeg used lossless all-intra libx264rgb for parent.mp4 and both cut.mp4 files. /usr/bin/ffprobe independently confirmed finalized integer PTS and the parent and cut time bases of 1/1000 and 1/2000 respectively [MEASURED]. RGB24 decode used sws_flags=bicubic;format=rgb24. The parent matched the authored pixels and each cut matched its selected parent occurrences. RGB-to-BGRA conversion of retained parent frames produced pixels.framehash.",
+        "policy_and_graph": "PASS [MEASURED]. source ingests the cuts. workflow_graph.recording_policy publishes rea.workflow_graph.recording_policy/v1 with recording_policy.json, privacy_state.json and pins.json. segment seals gui/segmentation.json, and workflow_graph.compose binds the reports and parent.tsv, kept.tsv and pixels.framehash via rea.workflow_graph.cut_ranges/v1 and vp.live_observe.segment/v1. The workflow_graph CLI publishes and reopens rea.workflow_graph/v1 with origin=recording, visibility=private and promotion=false.",
+        "native_boundary": "PASS [MEASURED]. A fresh workflow_graph reader reopens both PNG and report witnesses for sample-1 to sample-2 at gui/segmentation.json#/boundaries/0. The expected geometry is authored outside the privacy mask. The edge has scope=within_cut, kind=inventory_boundary and action=unknown. NoOCR yields text=null and ocr_reason=ocr_disabled_private_recording.",
+        "receipt_history": "PASS [MEASURED]. Removing /successor_receipts/MP4_RECORDED_TRANSITION_B20 reproduces the complete 4baefcf8d UNIT_RESULT.json with SHA-256 6dc9aa99faeac3f922f5a66819878cd24ed30265d40589e49e02b59c291ca60c [MEASURED], using UTF-8, indent=2, ensure_ascii=False and a trailing LF."
+      },
+      "negatives": {
+        "shifted_pts": "PASS [MEASURED]. The equal-pixel sample-0 and sample-1 retain distinct occurrence coordinates. Fresh lookup with the re-pinned sample-1 PTS mutation refuses with original PTS or retained ordinal mismatch.",
+        "cross_gap": "PASS [MEASURED]. The declared gap leaves sample-3 without a predecessor even at ordinary cadence and with a changed visual state. Lookup refuses with no verified transition for 'sample-2' -> 'sample-3'.",
+        "live": "PASS [MEASURED]. workflow_graph.recording_policy, segment, workflow_graph.compose and workflow_graph return LIVE_EXECUTION_PARKED with empty stdout and no publication.",
+        "codec_and_skip": "PASS [MEASURED]. The MP4 test failed on an unavailable encoder in the negative control and reported ok in the full suite.",
+        "receipt_presence": "PASS [MEASURED]. The append-preservation test failed when given the accepted receipt without the B20 entry."
+      },
+      "notes": [
+        "Worktree /tmp/rfn-MP4_RECORDED_TRANSITION_B20 was detached at f7c061857 [MEASURED]. The B20 receipt is appended at /successor_receipts/MP4_RECORDED_TRANSITION_B20 in /tmp/rfn-MP4_RECORDED_TRANSITION_B20/components/video-rea/workflow_graph/UNIT_RESULT.json.",
+        "MP4_RECORDED_TRANSITION_B20 is AUSENTE — no inventar in OVERNIGHT_STRATEGY_REA.md (REA joint-engine strategy v2r1). BRIEF.md supplied the unit acceptance criteria.",
+        "Architecture references were /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+        "The test generates owned synthetic recording media in private test scratch. Live admission and independent wave review receipts are AUSENTE — no inventar."
+      ]
+    }
+  }
+}

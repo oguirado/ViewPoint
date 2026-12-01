@@ -1,0 +1,497 @@
+{
+  "unit": "SPEC_GIT_READER_ISOLATION_B21",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- bash components/video-rea/factory/re_factory/live_observe/fixture_spec/run_scoped.sh",
+  "prior_results": [
+    {
+      "unit": "RFJ_FIXTURE_SPEC",
+      "revision": "30bcfe72f",
+      "sha256": "01c4e7ca420cae75beb4bcf79d18026ef7ed2c0f1ba5ba48cc14b4d2e4c36a03",
+      "result": {
+        "unit": "RFJ_FIXTURE_SPEC",
+        "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 bash components/video-rea/factory/re_factory/live_observe/fixture_spec/run_scoped.sh",
+        "files": [
+          "components/video-rea/factory/re_factory/live_observe/fixture_spec/README.md",
+          "components/video-rea/factory/re_factory/live_observe/fixture_spec/UNIT_RESULT.json",
+          "components/video-rea/factory/re_factory/live_observe/fixture_spec/__init__.py",
+          "components/video-rea/factory/re_factory/live_observe/fixture_spec/__main__.py",
+          "components/video-rea/factory/re_factory/live_observe/fixture_spec/evidence.py",
+          "components/video-rea/factory/re_factory/live_observe/fixture_spec/run_scoped.sh",
+          "components/video-rea/factory/re_factory/live_observe/fixture_spec/test_fixture_spec.py"
+        ],
+        "oracles": {
+          "scoped_suite": {
+            "status": "PASS [MEASURED]",
+            "result": "13 tests passed [MEASURED].",
+            "scope_unit": "run-ra97cd6a41157434c900057b611239c03.scope",
+            "invocation_id": "293514e4dd1d4087aecacbfc9341ae3c"
+          },
+          "joined": "OK [MEASURED]. Independently reopened rea.workflow_graph/v1 and exact-executed package facts produced 8 occurrences, 3 visible states and 6 journal-backed transition links [MEASURED]. The spec retained the repeat, both visible alternatives, the pixel-verified layout and unsupported member ranges.",
+          "link_provenance": "PASS [MEASURED]. Each link carries both graph occurrence IDs, ordinals, absolute PTS, pixel witnesses, archive digest, member and byte span, the same-build OWNED_WORKFLOW receipt and the action journal coordinate.",
+          "withdrawals": "PASS [MEASURED]. Video-only preserved the joined visual projection exactly with the archive and facts physically withheld. Code-only preserved static facts exactly with graph and capture files physically withheld.",
+          "independent_readback": "PASS [MEASURED]. A fresh CLI process recomputed re.live_observe.fixture_spec/v1 and reopened re.live_observe.fixture_spec_receipt/v1 at its external pin.",
+          "compatibility": {
+            "status": "PASS [MEASURED]",
+            "slot": "LV_WORKFLOW_JOIN",
+            "terminal": "OK",
+            "receipt": "components/video-rea/factory/re_factory/live_observe/fixture_example/result/receipt.json",
+            "receipt_sha256": "2a0d981b8a36f9757d1df604fd4a9391255603884e26b41dadab51b2776c6afb",
+            "result": "Reopened the exact pinned legacy receipt and report. A scratch copy with an updated synthetic path approval replayed byte-identical pilot.json."
+          }
+        },
+        "negatives": {
+          "malformed_capture_aborts_join": "INCOMPLETE [MEASURED]. A repinned JSON array produced video REFUSED (invalid_capture_witness), code OK, unchanged static_facts and empty links. The regression reproduced the escaping AttributeError before the fix.",
+          "same_label_wrong_build": "INCOMPLETE [MEASURED]. An independently captured same-label build with identical frames and different archive bytes retained both projections and yielded no link.",
+          "ambiguous_handler": "INCOMPLETE [MEASURED]. The joined run refused code for the repinned duplicate-handler archive, and the package reader raised ValueError with the exact message duplicate literal action. Disabling that check in memory made the revised test fail at the specific assertion with ValueError not raised [MEASURED].",
+          "missing_repeat": "INCOMPLETE [MEASURED]. A repinned graph with a dropped repeat failed graph replay. A journal that omitted the repeat action also failed.",
+          "edge_across_gap": "INCOMPLETE [MEASURED]. An accepted chain break preserved the timeline and removed the edge across the gap. A repinned graph with that edge restored failed replay.",
+          "shifted_pts": "INCOMPLETE [MEASURED]. A reopened graph with shifted PTS and byte-identical pixel witnesses failed the original capture binding.",
+          "action_journal": "INCOMPLETE [MEASURED]. Withheld, wrong-run, wrong-pin and conflicting-action journals produced no links.",
+          "artifact_integrity": "PASS [MEASURED]. Repinned tampered member spans, modified published spec bytes and duplicate publication were refused.",
+          "live": "LIVE_EXECUTION_PARKED [MEASURED]. The fixture entry point refused live evaluation before reading any evidence or creating output. Live admission is AUSENTE."
+        },
+        "notes": [
+          "Worktree /tmp/rfn-RFJ_FIXTURE_SPEC-fix at 65fa37127 [MEASURED]. Fixed malformed_capture_aborts_join and ambiguous_handler_test_passes_for_stale_facts from REVIEW_TO_FIX.json.",
+          "RFJ_FIXTURE_SPEC is AUSENTE in OVERNIGHT_STRATEGY_REA.md. The explicit BRIEF.md requirements and the matching dispatch row in /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/factory1128/ASTRA_RESULT.md governed this unit.",
+          "Applied /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md with /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md. Reused components/video-rea/demo/owned_workflow/, components/video-rea/workflow_graph/ and LV_WORKFLOW_JOIN read-only.",
+          "The verifier supplies the journal digest and its association with rea.owned_workflow.fixture_receipt/v1 out of band. Layout recognition uses the accepted owned fixture's pinned Pillow renderer.",
+          "Scope is origin=private_fixture, profile=offline_fixture, visibility=private and promotion=false. Formal RF-J and production review receipts are AUSENTE."
+        ]
+      }
+    },
+    {
+      "unit": "JOINED_SPEC_SUITE_B14",
+      "revision": "8d04064c9",
+      "sha256": "70ba41bcfdffbd7583dec8d4f842e9a1a212aa832b7d85953d393c00921c5268",
+      "result": {
+        "unit": "JOINED_SPEC_SUITE_B14",
+        "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 bash components/video-rea/factory/re_factory/live_observe/fixture_spec/run_scoped.sh",
+        "files": [
+          "components/video-rea/factory/re_factory/live_observe/fixture_spec/test_fixture_spec.py",
+          "components/video-rea/factory/re_factory/live_observe/fixture_spec/UNIT_RESULT.json"
+        ],
+        "oracles": {
+          "scoped_suite": {
+            "evidence": "[MEASURED]",
+            "terminal": "OK",
+            "exit_code": 0,
+            "passed": 13,
+            "failed": 0,
+            "elapsed_seconds": 7.311,
+            "scope_unit": "run-r6820c047960c45ecb365e5c9fa5795af.scope",
+            "invocation_id": "d228cfce64c84c158729f6b78c26e28b"
+          },
+          "joined": {
+            "evidence": "[MEASURED]",
+            "slot": "RFJ_FIXTURE_SPEC",
+            "terminal": "OK",
+            "rc": 0,
+            "schema": "re.live_observe.fixture_spec/v1",
+            "receipt_schema": "re.live_observe.fixture_spec_receipt/v1",
+            "origin": "private_fixture",
+            "profile": "offline_fixture",
+            "visibility": "private",
+            "promotion": false,
+            "result": "A fresh CLI process reopened and recomputed the published spec at the external receipt pin. It verified 8 occurrences, 3 visible states, the repeated state, both branches and 6 journal-backed links to exact package byte spans."
+          },
+          "withdrawals": "PASS [MEASURED]. Withholding code preserved the exact joined visual projection. Withholding video preserved the exact joined static facts. Both unimodal modes returned OK with empty links.",
+          "legacy": {
+            "evidence": "[MEASURED]",
+            "test": "test_legacy_receipt_pin_and_behavior_reopen",
+            "slot": "LV_WORKFLOW_JOIN",
+            "terminal": "OK",
+            "rc": 0,
+            "receipt": "components/video-rea/factory/re_factory/live_observe/fixture_example/result/receipt.json",
+            "receipt_schema": "re.live_observe.receipt/v1",
+            "receipt_sha256": "2a0d981b8a36f9757d1df604fd4a9391255603884e26b41dadab51b2776c6afb",
+            "report": "components/video-rea/factory/re_factory/live_observe/fixture_example/result/pilot.json",
+            "report_schema": "re.live_observe.pilot/v1",
+            "report_sha256": "fcaed9b9d8eb238529adcd5de9b4cf0773de5c385916ec9336c3cc6f79962f2f",
+            "result": "Reopened the archived receipt and report at their retained pins. An offline export of the same synthetic clip in private scratch obtained current approval and preflight. The replay reopened at a distinct receipt pin and matched the archived report with only video.clip_receipt_sha256 and video.unavailable updated for the current approval."
+          }
+        },
+        "negatives": {
+          "original_selection": {
+            "evidence": "[MEASURED]",
+            "test": "FixtureSpecTest.test_legacy_receipt_pin_and_behavior_reopen",
+            "suite_terminal": "FAILED",
+            "exit_code": 1,
+            "tests": 13,
+            "failures": 1,
+            "scope_unit": "run-rfa2f1d4fb6e142b78f2b3e5ec9236314.scope",
+            "invocation_id": "d4e5c8e9905a4351836d4b35b3afbc77",
+            "expected": {
+              "terminal": "OK",
+              "rc": 0,
+              "links": 1,
+              "pilot_sha256": "fcaed9b9d8eb238529adcd5de9b4cf0773de5c385916ec9336c3cc6f79962f2f"
+            },
+            "actual": {
+              "terminal": "INCOMPLETE",
+              "rc": 3,
+              "links": 0,
+              "pilot_sha256": "baa3fd31c633a3c96f3b39bb8557f7e1ddcc527c95be1ea0e27b282824439649",
+              "video": "REFUSED/video_pins_required",
+              "binding": "INCOMPLETE/parents_unavailable"
+            }
+          },
+          "archived_video_without_preflight": "INCOMPLETE [MEASURED]. Video refused with video_pins_required. The independently reopened package matched the archived report and the join emitted no links.",
+          "same_label_wrong_build": "INCOMPLETE [MEASURED]. same_build_mismatch refused the join despite identical captured frames and matching labels.",
+          "gap_crossing_action": "INCOMPLETE [MEASURED]. unavailable_visual_occurrence refused the action join. A repinned graph with the gap-crossing edge restored failed workflow_graph_replay_mismatch.",
+          "remaining_controls": "PASS [MEASURED]. The suite refused duplicate literal handlers, a dropped repeat, tampered member spans, a malformed capture, shifted PTS on identical pixels, missing or conflicting journals, duplicate publication and modified spec bytes.",
+          "live": {
+            "evidence": "[MEASURED]",
+            "admission": "AUSENTE",
+            "terminal": "LIVE_EXECUTION_PARKED",
+            "rc": 3,
+            "result": "Refused before evidence reads or output creation."
+          }
+        },
+        "notes": [
+          "Worktree /tmp/rfn-JOINED_SPEC_SUITE_B14 at e3fc04587 [MEASURED]. The gate ran the original components/video-rea/factory/re_factory/live_observe/fixture_spec/run_scoped.sh selection and assignments.",
+          "JOINED_SPEC_SUITE_B14 is AUSENTE in OVERNIGHT_STRATEGY_REA.md. The explicit BRIEF.md requirements govern this repair. The matching RFJ_FIXTURE_SPEC row is in /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/factory1128/ASTRA_RESULT.md.",
+          "Applied /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md. Formal RF-J and live qualification receipts are AUSENTE."
+        ]
+      }
+    },
+    {
+      "unit": "SPEC_LEGACY_AND_FRESH_READBACK_B18",
+      "revision": "5b0ae11ca",
+      "sha256": "d9b088ae3fa1dab1104f46e945321b894bb0f4616dab54a981453f3833a40f3e",
+      "result": {
+        "unit": "SPEC_LEGACY_AND_FRESH_READBACK_B18",
+        "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- bash components/video-rea/factory/re_factory/live_observe/fixture_spec/run_scoped.sh",
+        "files": [
+          "components/video-rea/factory/re_factory/live_observe/fixture_spec/test_fixture_spec.py",
+          "components/video-rea/factory/re_factory/live_observe/fixture_spec/UNIT_RESULT.json"
+        ],
+        "oracles": {
+          "scoped_suite": {
+            "evidence": "[MEASURED]",
+            "terminal": "OK",
+            "exit_code": 0,
+            "passed": 13,
+            "failed": 0,
+            "elapsed_seconds": 13.105,
+            "scope_unit": "run-r34ded8b28ffb4503b93f5afabba1c2be.scope",
+            "invocation_id": "74d11996a24a491c84d7cd71fa182895"
+          },
+          "legacy_readback": {
+            "evidence": "[MEASURED]",
+            "test": "test_legacy_receipt_pin_and_behavior_reopen",
+            "slot": "LV_WORKFLOW_JOIN",
+            "terminal": "OK",
+            "rc": 0,
+            "receipt": "components/video-rea/factory/re_factory/live_observe/fixture_example/result/receipt.json",
+            "receipt_schema": "re.live_observe.receipt/v1",
+            "LEGACY_PIN": "2a0d981b8a36f9757d1df604fd4a9391255603884e26b41dadab51b2776c6afb",
+            "pilot": "components/video-rea/factory/re_factory/live_observe/fixture_example/result/pilot.json",
+            "pilot_schema": "re.live_observe.pilot/v1",
+            "pilot_sha256": "fcaed9b9d8eb238529adcd5de9b4cf0773de5c385916ec9336c3cc6f79962f2f"
+          },
+          "fresh_readback": {
+            "evidence": "[MEASURED]",
+            "terminal": "OK",
+            "rc": 0,
+            "receipt_sha256": "d67af1130c6df7f79ac3292c06873910f3e6974d6e17c54ab52b1bb93992fcbe",
+            "pilot_sha256": "1b26cd60c3ff0435e8e448bef35b72c199bdf6e12de79224a5ea0d413a47461e",
+            "request_id": "966dc9f233243ac68801496190663f0ee958e2d5120d270173f177c23dd397a0",
+            "clip": "components/video-rea/factory/re_factory/live_observe/fixture_example/video/clip.mkv",
+            "source_sha256": "94522619c08cce07aaaeaa45d4c1b72735c507969af2dff93f938cadf5d32fa6",
+            "binding_receipt_sha256": "1ee7d3a0baed4f8d228cc1a6c2c6d37eb01bdfac30545e521a49fc315479d9f6",
+            "original_package_receipt": "components/video-rea/factory/re_factory/live_observe/fixture_example/code/package.receipt.json",
+            "original_package_receipt_sha256": "f9273b42913f9b87b95c002d13f12f7abe0942f3a134a1a666222c1ac344e06b",
+            "original_package": "components/video-rea/factory/re_factory/live_observe/fixture_example/code/app.asar",
+            "original_package_sha256": "da3dfa960dfc114a52de439afed0e76c55d0c5b7278148ce68972344bed60b86",
+            "result": "publish_pilot wrote the independently derived canonical pilot.json. reopen_pilot returned the same report with the original package and a static_correspondence link between the HOME and SETTINGS occurrences. The receipt digest binds the scratch-path approval for this run.",
+            "repeat_origins": [
+              null,
+              0,
+              null,
+              2
+            ],
+            "pts_ticks": [
+              0,
+              250,
+              500,
+              750
+            ],
+            "changed_pilot_fields": [
+              "video.recording_sha256",
+              "video.segmentation_sha256",
+              "video.clip_receipt_sha256",
+              "video.unavailable"
+            ],
+            "changed_receipt_fields": [
+              "request_id",
+              "receipts[0].sha256",
+              "parents.video",
+              "parents.binding",
+              "parents.recording",
+              "parents.clip_receipt",
+              "parents.fixture_scope",
+              "parents.annotations",
+              "parents.fixture_admission"
+            ],
+            "added_receipt_fields": [
+              "parents.obs_preflight"
+            ]
+          }
+        },
+        "negatives": {
+          "baseline": "FAILED [MEASURED]. The scoped suite had one failure at the obsolete assertion equating fresh and archived segmentation digests.",
+          "archived_parents": "INCOMPLETE/3 [MEASURED]. Video returned REFUSED/video_pins_required, binding returned INCOMPLETE/parents_unavailable, links were empty, and the reopened original package was preserved.",
+          "stale_binding": "INCOMPLETE/3 [MEASURED]. The archived binding returned REFUSED/foreign_recording. The verified video, rebuild spec and original package survived with empty links.",
+          "changed_package": "INCOMPLETE/3 [MEASURED]. A verified and freshly bound package with a changed renderer target extent yielded unmatched_renderer and empty links. The video, rebuild spec and substituted package survived.",
+          "video_only": "OK/0 [MEASURED]. With code and binding withheld, the verified video and rebuild spec survived with empty links.",
+          "code_only": "OK/0 [MEASURED]. With video and binding withheld, the original package survived with empty links.",
+          "live": "LIVE_EXECUTION_PARKED/3 [MEASURED]. Both fixture entry points refused before reading evidence. Live admission and runtime IPC are AUSENTE."
+        },
+        "notes": [
+          "JOIN_FRESH_RECORDING_LINEAGE_B18 passed its scoped suite in components/video-rea/factory/re_factory/live_observe/UNIT_RESULT.json [CITED]. Reused create_video, create_binding and the ReceiptPin from components/video-rea/factory/re_factory/live_observe/test_live_observe.py.",
+          "SPEC_LEGACY_AND_FRESH_READBACK_B18, JOIN_FRESH_RECORDING_LINEAGE_B18 and SUITE5 are AUSENTE — no inventar in OVERNIGHT_STRATEGY_REA.md. Applied the explicit BRIEF.md requirements and the strategy's RF-J withdrawal rule.",
+          "Applied /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md. Formal RF-J and live qualification receipts are AUSENTE."
+        ]
+      }
+    }
+  ],
+  "files": [
+    "components/video-rea/factory/re_factory/live_observe/fixture_spec/test_fixture_spec.py",
+    "components/video-rea/factory/re_factory/live_observe/fixture_spec/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "scoped_suite": {
+      "evidence": "[MEASURED]",
+      "terminal": "OK",
+      "exit_code": 0,
+      "tests": 26,
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "new_tests": 3,
+      "elapsed_seconds": 13.219,
+      "scope_unit": "run-ra80cee12e6744ab1a088a1001527c84b.scope",
+      "invocation_id": "4c8f653da46a44e1a586dbb4a258024a"
+    },
+    "result_layout": {
+      "evidence": "[MEASURED]",
+      "test": "test_result_keeps_the_active_command_and_three_pinned_parents_in_order",
+      "unit": "SPEC_RECEIPT_PARENT_EQUALITY_B20",
+      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- bash components/video-rea/factory/re_factory/live_observe/fixture_spec/run_scoped.sh",
+      "keys": [
+        "unit",
+        "tests_cmd",
+        "prior_results",
+        "files",
+        "oracles",
+        "negatives",
+        "notes"
+      ],
+      "prior_results": [
+        "RFJ_FIXTURE_SPEC@30bcfe72f",
+        "JOINED_SPEC_SUITE_B14@8d04064c9",
+        "SPEC_LEGACY_AND_FRESH_READBACK_B18@5b0ae11ca"
+      ]
+    },
+    "parent_equality": {
+      "evidence": "[MEASURED]",
+      "digest_method": "sha256 of UTF-8 json.dumps(obj, indent=2, ensure_ascii=False) plus a newline, in original key order",
+      "tests": [
+        "test_stored_parents_equal_the_git_objects_where_accessible",
+        "test_fixed_digests_need_original_key_order_indent_2_and_the_trailing_newline"
+      ],
+      "RFJ_FIXTURE_SPEC@30bcfe72f": {
+        "sha256": "01c4e7ca420cae75beb4bcf79d18026ef7ed2c0f1ba5ba48cc14b4d2e4c36a03",
+        "git_stores": true,
+        "stored_digest": "equal",
+        "git_object_bytes": 5504,
+        "git_object": "equal"
+      },
+      "JOINED_SPEC_SUITE_B14@8d04064c9": {
+        "sha256": "70ba41bcfdffbd7583dec8d4f842e9a1a212aa832b7d85953d393c00921c5268",
+        "git_stores": true,
+        "stored_digest": "equal",
+        "git_object_bytes": 5314,
+        "git_object": "equal"
+      },
+      "SPEC_LEGACY_AND_FRESH_READBACK_B18@5b0ae11ca": {
+        "sha256": "d9b088ae3fa1dab1104f46e945321b894bb0f4616dab54a981453f3833a40f3e",
+        "git_stores": true,
+        "stored_digest": "equal",
+        "git_object_bytes": 5620,
+        "git_object": "equal"
+      },
+      "result": "Each stored parent re-serialized to its fixed digest and equaled the parsed git show object inside the scoped runner, nested oracles and negatives included. Each git show blob has the fixed digest of its stored parent, so the two serializations are byte-identical."
+    },
+    "git_availability": {
+      "evidence": "[MEASURED]",
+      "test": "test_availability_probe_reads_git_and_never_the_reader",
+      "probe": "git cat-file -e <revision>:<path> for each parent in turn; it never calls git_original",
+      "stored": {
+        "RFJ_FIXTURE_SPEC@30bcfe72f": true,
+        "JOINED_SPEC_SUITE_B14@8d04064c9": true,
+        "SPEC_LEGACY_AND_FRESH_READBACK_B18@5b0ae11ca": true
+      },
+      "unchanged_with_reader_replaced": true,
+      "null_object_id": false,
+      "absent_path_at_a_stored_revision": false,
+      "head_commit_inside_the_checkout": true,
+      "result": "Git alone answered which parents are stored, also under a reader that returns nothing. A null object id and an absent path at a stored revision are not stored. The checkout's HEAD commit is, which a blind probe cannot report."
+    },
+    "legacy_readback": {
+      "evidence": "[MEASURED]",
+      "test": "test_retained_legacy_readback_pins_equal_the_stored_b18_parent",
+      "slot": "LV_WORKFLOW_JOIN",
+      "terminal": "OK",
+      "rc": 0,
+      "LEGACY_PIN": "2a0d981b8a36f9757d1df604fd4a9391255603884e26b41dadab51b2776c6afb",
+      "pilot_sha256": "fcaed9b9d8eb238529adcd5de9b4cf0773de5c385916ec9336c3cc6f79962f2f",
+      "result": "The archived receipt and pilot.json reopened at the retained pins. Both equal the legacy pins stored in the B18 parent."
+    },
+    "fresh_readback": {
+      "evidence": "[MEASURED]",
+      "test": "test_legacy_receipt_pin_and_behavior_reopen",
+      "pilot_sha256": "1b26cd60c3ff0435e8e448bef35b72c199bdf6e12de79224a5ea0d413a47461e",
+      "repeat_origins": [
+        null,
+        0,
+        null,
+        2
+      ],
+      "pts_ticks": [
+        0,
+        250,
+        500,
+        750
+      ],
+      "changed_pilot_fields": [
+        "video.recording_sha256",
+        "video.segmentation_sha256",
+        "video.clip_receipt_sha256",
+        "video.unavailable"
+      ],
+      "changed_receipt_fields": [
+        "request_id",
+        "receipts[0].sha256",
+        "parents.video",
+        "parents.binding",
+        "parents.recording",
+        "parents.clip_receipt",
+        "parents.fixture_scope",
+        "parents.annotations",
+        "parents.fixture_admission"
+      ],
+      "added_receipt_fields": [
+        "parents.obs_preflight"
+      ],
+      "receipt_sha256_differs": true,
+      "request_id_differs": true,
+      "result": "This run's fresh pilot.json digest, repeat origins, ticks and changed and added fields equal the values stored in the B18 parent. The fresh receipt digest and the request id are each asserted unequal to their stored B18 values. They bind each run's scratch approval, so they are not equality pins."
+    },
+    "review_closure": {
+      "evidence": "[MEASURED]",
+      "review": "REVIEW_TO_FIX.json, verdict revise, 1 blocking and 1 nonblocking item. The copy packed with BRIEF.md is 1685 bytes with SHA-256 8466f8fcc5ee7f25a244c8bc30749452815daf0a37b5d5f187e96a1de495d43b. The on-disk copy is the same text without the trailing newline: 1684 bytes, SHA-256 7aa7ce89857b7737a8001c10f6c3011d7c3067bfac3e43b1819770bc98c9fed5.",
+      "git_reader_false_pass": {
+        "blocking": true,
+        "closed": true,
+        "by": [
+          "git_stores: git cat-file -e per revision:path, never the reader's answer",
+          "ReceiptParentEqualityTest.original: a stored parent whose reader returns nothing fails",
+          "test_stored_parents_equal_the_git_objects_where_accessible: digest first, per-parent skip",
+          "test_availability_probe_reads_git_and_never_the_reader",
+          "test_git_reader_returning_nothing_fails_each_comparison_of_a_stored_parent",
+          "test_unavailable_parent_skips_only_its_own_git_comparison"
+        ]
+      },
+      "fresh_readback_pair": {
+        "blocking": false,
+        "closed": true,
+        "by": "test_legacy_receipt_pin_and_behavior_reopen asserts the receipt digest and the request id unequal to their stored B18 values in two separate statements"
+      }
+    },
+    "b21_scoped_suite": {
+      "evidence": "[MEASURED]",
+      "terminal": "OK",
+      "exit_code": 0,
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_seconds": 12.881,
+      "scope_unit": "run-r0b0b72328b1c406ab7aef51a1c10ff98.scope",
+      "invocation_id": "e46e7f7457344241bb91e1256467e1e5"
+    },
+    "b21_fixed_comparisons": "PASS [MEASURED]. With Git queries, the availability probe and the reader disabled, the fixed digests, active command, receipt order, history_legs, label and serialization controls, and the archived fixture pins passed. The with_git=False mutation arms ran before any Git access and checked the fixed legs of every parent.",
+    "b21_subject_only_git": "PASS [MEASURED]. The primary comparison probed and read each parent in its own Git subtest. The B14 deletion and B18 pin mutations probed and read only their respective subjects. The repinned mutation probed and read only B18.",
+    "b21_unborn_checkout": "PASS [MEASURED]. git init under the scoped TMPDIR yielded symbolic HEAD refs/heads/fixture. HEAD^{commit} and every parent blob were absent. The fixed checks passed and only unavailable Git subtests skipped with their existing parent-specific reasons. The legacy receipt and pilot were read in place under components/video-rea/factory/re_factory/live_observe/fixture_example/result/.",
+    "b21_independent_controls": {
+      "evidence": "[MEASURED]",
+      "terminal": "OK",
+      "scope_unit": "run-rc3e7824e8623432fb12b48ed48f2605d.scope",
+      "invocation_id": "0d5a1a28269a4c60a61645c07ca4e854",
+      "result": "Confirmed availability of all real parent blobs before injecting the B14 JSONDecodeError. Also confirmed isolation from an inherited object directory and from the real checkout supplied as an inherited alternate."
+    }
+  },
+  "negatives": {
+    "git_reader_returns_nothing": "REFUSED [MEASURED]. Replacing git_original with a reader that always returns None failed 8 of 26 tests over 47 failure records and skipped none: the six Git comparisons and the two controls that re-run them. The previous commit's test module under the same reader ran 23 tests, failed none and skipped the 2 Git comparisons.",
+    "unstored_parent_skips_only_its_own_comparison": "OK [MEASURED]. With the probe alone reporting one parent unstored and the real reader intact, each of the 6 Git comparisons ran on a fresh test and none failed. RFJ unstored skipped 1 comparison, JOINED_SPEC_SUITE_B14 2 and SPEC_LEGACY_AND_FRESH_READBACK_B18 3, each with a reason naming that parent. The central comparison still ran the fixed digest of every parent. The B14 deletion and the B18 pin change still failed their digest comparisons in every case.",
+    "comparator_knockouts": {
+      "evidence": "[MEASURED]",
+      "control": {
+        "tests": 26,
+        "failed": 0,
+        "skipped": 0
+      },
+      "knockouts": 13,
+      "killed": 12,
+      "failed_tests": {
+        "reader_returns_nothing": 8,
+        "probe_always_true": 1,
+        "probe_always_false": 1,
+        "probe_asks_reader": 2,
+        "accessor_returns_raw": 2,
+        "accessor_trusts_reader": 1,
+        "access_from_reader": 2,
+        "skip_reason_nameless": 1,
+        "central_skips_whole_test": 1,
+        "rerun_returns_empty": 2,
+        "failures_hidden": 1,
+        "skips_hidden": 1
+      },
+      "survivor": "git_silent, where every Git query returns nothing: 0 failed and 5 tests skipped with 7 skip records. Three reasons named the three parents and the fourth said no Git object was accessible, for the reader control. That is the repository-without-Git case, which no comparison can tell from a repository that stores no parent.",
+      "result": "Each knockout replaced one function of the new comparison code in memory and ran the 26 tests inside the scope. The previous round's whole-test skip is the central_skips_whole_test row."
+    },
+    "git_objects_inaccessible": "OK (7 skip records over 5 tests)/0 [MEASURED]. With every Git query silenced, 21 tests passed. Three skip reasons named RFJ_FIXTURE_SPEC, JOINED_SPEC_SUITE_B14 and SPEC_LEGACY_AND_FRESH_READBACK_B18. The fourth said no Git object was accessible, for the reader control. Both in-memory mutations still failed their digest comparisons, and the fixed digests of all three stored parents still ran.",
+    "without_result": "FAILED/1 [MEASURED]. With UNIT_RESULT.json absent, 13 of 26 tests failed over 35 failure records: the twelve record comparisons and the extended legacy readback, each at the absent result. The twelve unchanged fixture tests and the probe test passed.",
+    "overwritten_history": "FAILED/1 [MEASURED]. With the 5b0ae11ca record in place, 13 of 26 tests failed over 35 failure records. The layout comparison reported layout, unit and parents. The other twelve reported that the record stores no three parents.",
+    "on_disk_tamper": "FAILED/1 [MEASURED]. With the stored B18 parent's legacy pilot pin changed on disk, 10 of 26 tests failed over 44 failure records. The record was restored byte for byte afterwards.",
+    "deleted_b14_negative": "REFUSED [MEASURED]. Deleting each of the 6 B14 negatives in memory failed only the B14 comparison: on the digest leg with and without Git, and on the parsed-object leg with Git. RFJ and B18 stayed equal and the on-disk bytes did not change.",
+    "changed_b18_readback_pin": "REFUSED [MEASURED]. Changing the first character of each of the 4 stored B18 readback pins in memory failed only the B18 comparison on the same legs. RFJ and B14 stayed equal and the on-disk bytes did not change.",
+    "repinned_mutation": "REFUSED [MEASURED]. A re-pinned label and pin let a changed B18 parent pass the digest comparison. Only the parsed Git object refused it, and the re-pinned digest did not describe the stored parent.",
+    "mislabelled_parent": "REFUSED [MEASURED]. Relabelling any parent's unit or revision failed only that parent's identity comparison.",
+    "history_mutations": "REFUSED [MEASURED]. A parent unit as the top-level unit, the command without --, a dropped founding parent and reordered parents each failed only its history comparison.",
+    "serialization": "REFUSED [MEASURED]. Sorted keys, indent 4 and a missing trailing newline reproduced none of the 3 fixed digests. ASCII escaping reproduced the RFJ and B14 digests and not the B18 digest, which it changed to 5e681f902e1f44ef36d94de6206c08b577283f1a560ea17320ca1506fa75e59a.",
+    "fresh_readback_each_field_differs": "REFUSED [MEASURED]. With only the stored B18 receipt digest replaced in memory by this run's fresh value, the legacy readback failed at the receipt digest inequality. With only the request id replaced, it failed at the request id inequality. The earlier tuple inequality passed in both cases.",
+    "live": "LIVE_EXECUTION_PARKED/3 [MEASURED]. The existing live refusal test passed unchanged: both fixture entry points refused live evaluation before reading evidence or creating output. Live admission is AUSENTE.",
+    "b21_malformed_b14_original": "REFUSED [MEASURED]. With all parent Git blobs available, injecting JSONDecodeError for JOINED_SPEC_SUITE_B14@8d04064c9 failed only its original Git comparison and its deletion mutation's Git arm. All fixed digests passed, RFJ and B18 originals compared, and no comparison skipped.",
+    "b21_available_reader_returns_none": "REFUSED [MEASURED]. An available blob whose reader returned None failed each affected Git subtest and produced no skip.",
+    "b21_unborn_parent_tamper": "REFUSED [MEASURED]. Deleting the stored B14 live negative in a scratch copy failed its fixed digest while unavailable Git comparisons still skipped with their existing reasons.",
+    "b21_eager_setup_regression": "REFUSED [MEASURED]. All three B21 regression tests failed when the B20 eager setUp was restored in memory.",
+    "b21_live": "LIVE_EXECUTION_PARKED/3 [MEASURED]. The existing refusal passed for the specification and legacy pilot. Live admission and formal RF-J qualification are AUSENTE."
+  },
+  "notes": [
+    "Fix round in the worktree /tmp/rfn-SPEC_RECEIPT_PARENT_EQUALITY_B20-fix detached at 4d34dec0d [MEASURED]. Before the edit the scoped suite passed 23 tests in 14.668 s [MEASURED]. After it, 26 passed in 13.219 s.",
+    "Closed both items of REVIEW_TO_FIX.json, the blocking git_reader_false_pass and the nonblocking fresh_readback_pair, and changed nothing else. Three tests were added, one for each new piece of the fix.",
+    "SPEC_RECEIPT_PARENT_EQUALITY_B20 is AUSENTE in the packed OVERNIGHT_STRATEGY_REA.md, which has no row for it. The explicit BRIEF.md requirements and the strategy's RF-J withdrawal rule govern this unit.",
+    "Applied RE_FACTORY_ARCHITECTURE_v5.md as amended by ARCH_V5_PATCH.md, both cited in BRIEF.md. Section 8.4 makes rc 0 without a receipt invalid. The fix holds the Git comparison to that rule: it must run wherever Git stores its parent. Formal RF-J and live qualification receipts are AUSENTE.",
+    "Availability is now git cat-file -e for each revision:path and never the reader's answer. A stored parent whose reader returns nothing fails its comparison. A parent Git does not store loses its Git comparison alone, with a skip reason naming it, and keeps its fixed digest.",
+    "The fixed digests are constants in test_fixture_spec.py taken from BRIEF.md. A stored sha256 label is compared against them and is never its own reference. Where Git stores a parent the parsed git show object is the independent original. Hashes bind content, not authenticity.",
+    "prior_results stores each earlier result as a full parsed object with its unit, revision and fixed SHA-256, in receipt order. The three objects come from git show at their revisions, and each blob's SHA-256 equals its fixed digest [MEASURED].",
+    "Every in-memory control mutates a deep copy. The three on-disk controls each ran once against the record with UNIT_RESULT.json absent, replaced or changed, and the record was restored byte for byte [MEASURED].",
+    "The scoped run recorded in oracles used the final test file and a record whose oracles, negatives and notes were placeholders. This record differs from it only in that measured text. The knockout table and the two re-run measurements used the same final test file.",
+    "The fresh pilot.json digest equaled the stored B18 parent's value in this worktree's run [MEASURED]. The fresh receipt digest and request id are run-scoped and are not pinned.",
+    "No file was written outside the surface. The runner's scratch directory and the temporary copies of the on-disk controls stayed inside it and were removed. Early git status calls may have refreshed Git's own index for the worktree; later Git calls used --no-optional-locks or only read.",
+    "B21 was implemented in /tmp/rfn-SPEC_GIT_READER_ISOLATION_B21 at 0ebb97536 [MEASURED]. UNIT_RESULT.json was absent at entry. The tracked B20 record supplied the preserved prior_results, oracles, negatives and notes.",
+    "SPEC_GIT_READER_ISOLATION_B21 is AUSENTE in the supplied OVERNIGHT_STRATEGY_REA.md. The unit-specific requirements in BRIEF.md, the strategy's RF-J withdrawal rule, and RE_FACTORY_ARCHITECTURE_v5.md section 8.4 and the RF-J roadmap as amended by ARCH_V5_PATCH.md governed the fixture checks.",
+    "The standalone repository received explicit GIT_DIR, GIT_WORK_TREE, GIT_CEILING_DIRECTORIES and GIT_CONFIG_NOSYSTEM=1. Inherited GIT_ variables were removed before the explicit environment was set. The positive HEAD^{commit} check depended on successful independent commit resolution.",
+    "The first git status used Git's default index-refresh behavior for the linked worktree. The verified deliverable changes are confined to the two assigned files."
+  ]
+}

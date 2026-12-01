@@ -1,0 +1,34 @@
+{
+  "unit": "RV_QUICK_COMMAND_REOPEN_BRC",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 timeout 60s env PYTHONPATH=components/video-rea python3 -B -m unittest review.kinds.test_cli",
+  "files": [
+    "components/video-rea/review/kinds/rea",
+    "components/video-rea/review/kinds/cli.py",
+    "components/video-rea/review/kinds/face_centred.py",
+    "components/video-rea/review/kinds/eye_symmetry.py",
+    "components/video-rea/review/kinds/plate_free.py",
+    "components/video-rea/review/kinds/gaze_on_target.py",
+    "components/video-rea/review/kinds/contact_reads.py",
+    "components/video-rea/review/kinds/test_cli.py",
+    "components/video-rea/review/kinds/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "suite": "PASS [MEASURED]. 22 tests ran in 14.108 s in the required systemd scope.",
+    "B1-facts-route-unreachable": "PASS [MEASURED]. The shipped rea executable used review.recorded_gate.binding.load_inputs and the real gaze_on_target evaluator to publish pass/0 with evidence and a facts_crosscheck. verify_receipt reopened the published result with the same witness and fixture identity. A separate in-process delivery fixture exercised --recording through the real gate with a stubbed plate_free evaluator.",
+    "dispatch": "PASS [MEASURED]. face_centred, eye_symmetry, plate_free, gaze_on_target and contact_reads each returned pass/0 and fail/1 on owned controls through in-process argv with a stubbed recorded gate and real evaluators. The shipped executable also returned fail/1 on the adverse witnessed gaze_on_target fixture.",
+    "media_and_publication": "PASS [MEASURED]. Ordered numbered PNG and finalized MP4 fixtures preserved RGB pairs. Shot selection retained exact ordinals in the journal. Tests reopened the compact sorted UTF-8 body hash, inputs and PNG crops for rea.review.result.v0."
+  },
+  "negatives": {
+    "B1-facts-route-unreachable": "PASS [MEASURED]. Withholding --witness returned witness_absent/3 with no result or evidence directory. Reopening with a withheld or modified witness failed. Rehashing the journal and result after removing the witness pin also failed. A mismatched --recording digest returned producer_mismatch/3.",
+    "B2-oracle-crash-exits-1": "PASS [MEASURED]. The shipped executable returned oracle_error/3 for both a list and an object in params.eye_side, with no traceback, result or evidence directory. Both inputs returned Python exit 1 on the previous CLI.",
+    "admission_and_readback": "PASS [MEASURED]. Missing kinds, invalid shot selections, over-budget raster sets, tampered crops, changed input pins and stale receipts could not pass.",
+    "usage_incomplete_refusal": "PASS [MEASURED]. Usage returned 2, incomplete returned 3, and full and live requests returned LIVE_EXECUTION_PARKED/5."
+  },
+  "notes": [
+    "Worktree /tmp/rfn-RV_QUICK_COMMAND_REOPEN_BRC-fix at detached 6036e69dfc [MEASURED]. Fix-round changes are confined to cli.py, test_cli.py and UNIT_RESULT.json under components/video-rea/review/kinds.",
+    "The CLI accepts --witness PATH, --fixture --calibrated NAME SHA256 and optional --recording PRODUCER SHA256. Receipt reopening re-admits recorded inputs and checks that every newly admitted pin appears in the journal.",
+    "RV_REVIEW_CLI_BRA and RV_QUICK_REVIEW_ENTRY_RECEIPT_BRB are OPEN without candidates in BRIEF.md [CITED]. Independent RV_U3_CHECK_AND_WITHDRAWAL_BRC acceptance and review.media_gate.boundary are AUSENTE in the pinned worktree. The suite exercised the accepted review.media APIs.",
+    "The repository route check failed on the undeclared components/vision-sdk/viewpoint_vision/schemas/native_matrix/__init__.py ownership entry [MEASURED]. The fix was verified directly against the source, contract and scoped tests.",
+    "Live qualification and a resumable queue are AUSENTE. Exit 75 is reserved for genuine pending work [CITED]."
+  ]
+}

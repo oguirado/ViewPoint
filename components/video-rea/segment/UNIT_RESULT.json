@@ -1,0 +1,79 @@
+{
+  "unit": "LV_UI_STATES",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 --expand-environment=no -- bash -c 'exec 9</proc; exec unshare --user --map-root-user --net --pid --fork --mount-proc --kill-child -- env -u DISPLAY -u WAYLAND_DISPLAY -u XAUTHORITY AF_PROC_BACKEND=pidns AF_PROC_PIDNS_PROC=/proc/1/fd/9 TMPDIR=\"$PWD/components/video-rea/segment\" PYTHONPATH=components/video-rea python3 -B -m unittest discover -s components/video-rea/segment/tests -q'",
+  "files": [
+    "components/video-rea/segment/UNIT_RESULT.json",
+    "components/video-rea/segment/fixture_ocr.py",
+    "components/video-rea/segment/fixture_scope.py",
+    "components/video-rea/segment/provider.py",
+    "components/video-rea/segment/tests/test_lv_ui_states.py"
+  ],
+  "oracles": {
+    "scoped_suite": {
+      "status": "PASS [MEASURED]",
+      "result": "51 segmentation tests passed [MEASURED].",
+      "scope_unit": "run-r5b0203f364434d7d95ffb58f1e37f395.scope",
+      "invocation_id": "76f38085c3b44e118cc7b54d8a604fa0"
+    },
+    "ordered_screens_and_transition": "PASS [MEASURED]. The private W1 PNG fixture reopens to 10 ordered occurrences, 3 screen IDs and 1 PTS-bracketed rea.transition/v1 with an unknown trigger [MEASURED].",
+    "transient-ocr-replay": "PASS [MEASURED]. Readback preserves a publication-time ocr_timeout and subsequent recognized text, and makes zero fresh OCR calls [MEASURED]. OCR outcomes are bound to the sealed occurrence, element and padded crop.",
+    "partially-masked-visible-region": "PASS [MEASURED]. The independently annotated fixture reopens with the exact dialog fragments, exposed parent regions and visible parent control.",
+    "degraded_and_masked_evidence": "PASS [MEASURED]. Unavailable tessdata, timeouts, and privacy masks have explicit reasons. Padded crops that intersect masks bypass OCR sampling and replay."
+  },
+  "negatives": {
+    "fixture-pin-omission": "PASS [MEASURED]. Both the CLI and provider refuse the masked recording before PNG decoding, OCR or sink publication when its independent ui-state-fixture.json pin is omitted.",
+    "forged_ocr": "PASS [MEASURED]. Rehashed output with forged text, altered OCR occurrence or crop bindings, or a visible region claimed under a mask refuses on replay.",
+    "cursor_and_caret": "PASS [MEASURED]. Moving pointer and blinking caret produce no transition.",
+    "missing_repeat_or_shifted_pts": "PASS [MEASURED]. Rehashed reports with a missing repeated occurrence or shifted PTS refuse on replay.",
+    "spurious_hold_continuity": "PASS [MEASURED]. Equal frames across the hold have distinct screen IDs and no transition edge. Invented continuity, unpaired holds and frames within a hold refuse.",
+    "invalid_scope_or_live": "PASS [MEASURED]. Wrong and explicit-null scope pins, recording pin mismatch and out-of-bounds masks refuse. rea.live.tap and --live return LIVE_EXECUTION_PARKED."
+  },
+  "notes": [
+    "REVIEW_TO_FIX.json requested fixture-pin-omission, transient-ocr-replay and partially-masked-visible-region. All reproduced against the original implementation in run-r07bf1490c8b345aaa40092a4a80c2065.scope, invocation 87515de3e984446693ba023bdf6f3444 [MEASURED].",
+    "The earlier rf/night-1125 result for dacc9528700c03fe9842a996d18916a31d973dbf reported 49 tests OK [CITED] in run-r5144c3e5c9aa43a582d37d71ec1b8395.scope, invocation 96d93d36356c42438d41effece200e29.",
+    "The CLI accepts --fixture-scope-sha256 and the provider accepts fixture_scope_sha256. The rea.segmentation/v1 report remains origin=fixture, visibility=private, promotion=false, status=fixture_candidate. segment.provider.reopen_fixture uses the independently retained segmentation.json digest to authenticate OCR observations and recomputes geometry and transitions from the pinned recording. Pre-fix private reports require republishing to carry the crop-bound OCR evidence.",
+    "LV-OBS-INGEST real acceptance, live admission and independent Carbon review are AUSENTE — no inventar."
+  ],
+  "successor_receipts": {
+    "PRIVATE_POLICY_SCOPE_READBACK_B19": {
+      "unit": "PRIVATE_POLICY_SCOPE_READBACK_B19",
+      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- env -u RF_V_PUBLIC_EVIDENCE bash components/video-rea/workflow_graph/tests/run_scoped.sh",
+      "files": [
+        "components/video-rea/segment/recording_policy.py",
+        "components/video-rea/workflow_graph/tests/test_private_recording.py",
+        "components/video-rea/segment/UNIT_RESULT.json"
+      ],
+      "oracles": {
+        "scoped_suite": {
+          "status": "PASS [MEASURED]",
+          "result": "133 workflow graph tests passed [MEASURED].",
+          "scope_unit": "run-r72fa320ab77747a39164048cf7b48eee.scope",
+          "invocation_id": "fd9fbb28f7e1486e8a3998e3dbcba82e"
+        },
+        "parent_suite": {
+          "status": "PASS [MEASURED]",
+          "result": "51 segmentation tests passed [MEASURED].",
+          "scope_unit": "run-ra9e54bf120054de58c593f3f9eba9a7c.scope",
+          "invocation_id": "ce34bfb67e904e5b9013ed845cdbd33c"
+        },
+        "owner_designated_private_file": "PASS [MEASURED]. Generated media sealed at W1 passed segment, workflow_graph.compose and workflow_graph. The graph reopened byte-for-byte with the independent policy pin, private root, session, current epoch, cut, clock and masked visual-state bindings. Readback retained origin=recording, visibility=private and promotion=false. OCR remained disabled.",
+        "legacy_fixture_readback": "PASS [MEASURED]. The owned_synthetic_fixture policy still admits its private recordings. The legacy fixture graph retained SHA-256 40e16d8a4c69e9bfaac7afe56712f7b76bf5f6fb1307960578c13dd4b22ed949.",
+        "parent_receipt": "PASS [MEASURED]. Removing the appended successor_receipts member recovers the complete LV_UI_STATES receipt and its active tests_cmd byte-for-byte from 5b0ae11ca. Parent SHA-256 af6995988687fad2a7b075af4d7237422eb6fd05b27caba25fa24446605dc9fb."
+      },
+      "negatives": {
+        "foreign_clip": "PASS [MEASURED]. The segment consumer refused a foreign clip digest. Segment, compose and graph refused substituted sealed W1 evidence without publishing output.",
+        "missing_designation": "PASS [MEASURED]. Missing policy controls, missing or unknown scope and a mismatched independent policy pin refused without publishing output.",
+        "stale_privacy_state": "PASS [MEASURED]. Rotating the authoritative privacy state produced PRIVACY_EPOCH_STALE at all three consumers without publishing output.",
+        "live_origin": "PASS [MEASURED]. Policy origin=live returned LIVE_EXECUTION_PARKED at all three consumers without publishing output.",
+        "promotion_request": "PASS [MEASURED]. All three consumers refused promotion=true in the policy. Compose and graph also refused independently repinned promotional evidence without publishing output.",
+        "baseline_contrast": "The three new tests failed [MEASURED] with the original scope parser in run-rb1bfdf338c924a98814f209fd4f5f508.scope, invocation f57664e4de8c43e78bd82fe6f66e96c5."
+      },
+      "notes": [
+        "The independent owner-controlled rea.workflow_graph.recording_policy/v1 file designates the clip and its sealed W1 evidence by digest under scope=owner_designated_private_file [TARGET].",
+        "PRIVATE_POLICY_SCOPE_READBACK_B19 is AUSENTE — no inventar in OVERNIGHT_STRATEGY_REA.md. BRIEF.md supplies the acceptance criteria. The offline and privacy boundaries come from /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+        "This verification used generated media. Live admission and operational real-file qualification are AUSENTE — no inventar.",
+        "This result is at /successor_receipts/PRIVATE_POLICY_SCOPE_READBACK_B19 in /tmp/rfn-PRIVATE_POLICY_SCOPE_READBACK_B19/components/video-rea/segment/UNIT_RESULT.json."
+      ]
+    }
+  }
+}

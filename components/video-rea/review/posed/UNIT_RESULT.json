@@ -1,0 +1,43 @@
+{
+  "unit": "RV_POSED_FACE_AND_EYE_READBACK_BRB",
+  "round": "fix",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 timeout 60s env PYTHONPATH=components/video-rea python3 -B -m unittest review.posed.test_posed",
+  "files": [
+    "components/video-rea/review/posed/face_centred.py",
+    "components/video-rea/review/posed/eye_symmetry.py",
+    "components/video-rea/review/posed/test_posed.py",
+    "components/video-rea/review/posed/UNIT_RESULT.json"
+  ],
+  "suite": {
+    "detached": "38 tests passed in 0.840 s at 506967639b1960cafead552ed357e45b99b72e54 plus the fixed working files [MEASURED].",
+    "rf/night-1125": "38 tests passed in 0.703 s at aa7ffaee309b2e70ad10f68fb76c9e4a12e8dd54 [MEASURED]. The run used the branch checkout and its dependencies with only review.posed loaded from the assigned fix worktree.",
+    "baseline_controls": "The 8 added tests each rejected the original detached detectors [MEASURED]. Carbon recorded 30 tests passing at dca86887db and with the adapter from 25d91bcf4f, then 31 errors across 30 tests at 506967639b after the geometry API changed [CITED: REVIEW_TO_FIX.json B11]."
+  },
+  "oracles": {
+    "rolled_cropped_face": "pass on frame 7 with visor and eye midpoint each at 0.000 mm, and forward angle 0.000000 degrees. Visor bbox [227, 104, 251, 128], projected [238.662137, 116.0], observed [238.699115, 116.0], 0.036978 px against 4.0 px [MEASURED].",
+    "mirrored_eyes": "pass on frame 7 at 0.000000 mm, 0.068755 px, mirror bbox [181, 103, 220, 129]. Left lens bbox [181, 113, 197, 129], projected [189.175068, 120.847285], observed [189.168317, 120.881188], 0.034569 px against 1.0 px. Right lens bbox [204, 103, 220, 119], projected [211.992628, 111.251527], observed [212.0, 111.183168], 0.068755 px against 1.0 px. [MEASURED].",
+    "B09_independent_evaluators": "Each evaluate(frames,facts,view,params) was imported and run to pass in a fresh subprocess with its sibling unavailable [MEASURED].",
+    "B11_shared_pose_limits": "Both evaluators use geometry.limits. Invalid rest_skew_deg and min_separation_mm were rejected, and the rest-skew and posed-separation evidence echoed the thresholds [MEASURED].",
+    "B12_scale_invariance": "Both default passes retained identical complete results and crosschecks under valid head-bone scales 0.92, 1.0 and 1.25, with bone origins, landmarks and masks fixed [MEASURED].",
+    "adapter_and_evidence": "Tests exercise review.inputs.adapter.View.project and crop-local 2-D masks. They independently reopen frame numbers, half-open bboxes, pinhole projections and centroids, and validate each result through review.media.validate.check_result [MEASURED]."
+  },
+  "negatives": {
+    "B03_in_plane_angle": "fail on frame 7 at 9.727579 degrees against 3.000000 degrees with 0.000 mm sagittal offset. Visor bbox [223, 92, 247, 115], projected [234.859325, 103.499544], observed [234.873333, 103.5], 0.014015 px against 4.0 px [MEASURED].",
+    "honest_off_plane_visor": "fail on frame 7 at 60.000 mm with zero reprojection error. Visor bbox [236, 99, 261, 124], projected [248.5, 111.5], observed [248.5, 111.5], 0.000000 px against 4.0 px [MEASURED].",
+    "B08_whole_eye_and_calibration_substitution": "fail on frame 7 at 17.000000 mm, 3.191501 px, mirror bbox [181, 102, 223, 129], with equal 202 px masks and unchanged results when the legacy calibration was omitted, supplied, or shifted -8.5 mm in X. Left lens bbox [181, 113, 197, 129], projected [189.175068, 120.847285], observed [189.168317, 120.881188], 0.034569 px against 1.0 px. Right lens bbox [207, 102, 223, 118], projected [214.700149, 110.112898], observed [215.0, 110.183168], 0.307975 px against 1.0 px. [MEASURED].",
+    "B10_asymmetric_eye_centres": "Synthetic reconstruction of the right eye mesh displacement in view-u1b/scene_gate.py. fail on frame 7 at 12.000016 mm, 2.144078 px, mirror bbox [181, 102, 222, 129] [MEASURED]. view-u1b/evidence/gate-negative-scene.json is NEGATIVES_REJECTED. checks.negative_controls[2] is asymmetric_eye_centres, face_axis.eye_mirror, 12.000016 mm, REJECT [CITED].",
+    "B13_close_duplicate_mask": "fail on frame 7 at 88 degrees yaw, solely on eye_mask_reuse. Left lens bbox [194, 108, 210, 124], projected [200.930978, 116.0], observed [201.862745, 116.0], 0.931767 px against 1.0 px. Right lens bbox [194, 108, 210, 124], projected [201.847492, 116.0], observed [201.862745, 116.0], 0.015253 px against 1.0 px. [MEASURED].",
+    "B13_unresolved_distinct_masks": "unknown on frame 7 at 0.862745 px centroid separation against a 1.000000 px tolerance. Left lens bbox [193, 108, 209, 124], projected [200.930978, 116.0], observed [201.0, 116.0], 0.069022 px against 1.0 px. Right lens bbox [194, 108, 210, 124], projected [201.847492, 116.0], observed [201.862745, 116.0], 0.015253 px against 1.0 px. [MEASURED].",
+    "well_separated_duplicate_mask": "fail on frame 7 on mask reuse and a left own-projection error of 24.786542 px [MEASURED].",
+    "missing_or_malformed_pose": "Both evaluators returned unknown with frame 7 ROI [0, 0, 320, 180] for missing pose. Missing and malformed head or ocular transforms and missing rest bindings were also rejected [MEASURED].",
+    "retained_controls": "Paired eye translation, crop substitution, and geometry breaches with partial observations remain covered. Live inputs raise LIVE_EXECUTION_PARKED before evidence access [MEASURED]. Live gates are AUSENTE."
+  },
+  "notes": [
+    "REVIEW_TO_FIX.json verdict revise lists B03, B08, B09, B10, B11, B12 and B13 [CITED]. Independent review of this fix is AUSENTE.",
+    "geometry.head_frame binds the rest landmarks and same-frame forward and ocular axes. The plane passes through the same-frame bone_5 origin so a displaced ocular bone cannot move the plane laterally. The lateral offset between bone_5 and the ocular midpoint was below 0.025 mm across all 288 recorded view-u1b facts [MEASURED]. The angular check uses the carried rest centre and visor_landmark_m.",
+    "RV_FACE_CENTRED_BRA 51602b4ed9 OPEN and RV_EYE_SYMMETRY_BRA 0f2fd9c707 OPEN [CITED]. Reopened ../../rev/RV_FACE_CENTRED_BRA-pre/PRE_REVIEW.txt and ../../rev/RV_EYE_SYMMETRY_BRA-pre/PRE_REVIEW.txt from the brief directory. components/video-rea/review/face_centred/detector.py, components/video-rea/review/face_centred/UNIT_RESULT.json, components/video-rea/review/eye_symmetry/detector.py and components/video-rea/review/eye_symmetry/UNIT_RESULT.json match the detached base bytes [MEASURED].",
+    "The unit row is AUSENTE in OVERNIGHT_STRATEGY_REA.md and is specified in replan-1126/factory1128/batchRV2RB/PLAN.md:13-18 [CITED]. Read review_ctx/CTX_RV_inputs3d.md:59-130,145-154, review_ctx/CTX_RV_fixtures.md:108-118 and REA_REVIEW_CONTRACT.md [CITED].",
+    "Architecture references are /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md [CITED].",
+    "The initial unpatched branch reproduction created and cleaned transient fixture files under the branch checkout. The fixed branch run directed fixture writes to the assigned worktree."
+  ]
+}

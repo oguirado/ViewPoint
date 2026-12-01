@@ -1,0 +1,314 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:rea.loop9.render_map:v1",
+  "title": "rea.loop9.render_map/v1",
+  "description": "Layout region or rendering branch bound to inventory and build evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "run_id",
+    "generation",
+    "contract_manifest_sha256",
+    "schema_sha256",
+    "render_id",
+    "inventory_id",
+    "inventory_sha256",
+    "build",
+    "file_sha256",
+    "byte_range",
+    "kind",
+    "symbol",
+    "licence",
+    "build_match",
+    "branch_witness",
+    "visual"
+  ],
+  "properties": {
+    "schema": {
+      "const": "rea.loop9.render_map/v1"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "contract_manifest_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "schema_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "render_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "inventory_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "inventory_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "build": {
+      "$ref": "#/$defs/build"
+    },
+    "file_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "byte_range": {
+      "$ref": "#/$defs/byte_range"
+    },
+    "kind": {
+      "enum": [
+        "layout_region",
+        "rendering_branch"
+      ]
+    },
+    "symbol": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "licence": {
+      "$ref": "#/$defs/record"
+    },
+    "build_match": {
+      "$ref": "#/$defs/evidence"
+    },
+    "branch_witness": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/evidence"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "visual": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "build_sha256",
+            "region_id",
+            "occurrence",
+            "witness"
+          ],
+          "properties": {
+            "build_sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "region_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "occurrence": {
+              "$ref": "#/$defs/occurrence"
+            },
+            "witness": {
+              "$ref": "#/$defs/evidence"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "rendering_branch"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "branch_witness": {
+            "$ref": "#/$defs/evidence"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "build": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "sha256",
+            "evidence"
+          ],
+          "properties": {
+            "status": {
+              "const": "known"
+            },
+            "sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "missing"
+          ],
+          "properties": {
+            "status": {
+              "const": "unknown"
+            },
+            "missing": {
+              "$ref": "#/$defs/missing"
+            }
+          }
+        }
+      ]
+    },
+    "byte_range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "offset",
+        "length"
+      ],
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "length": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact",
+        "coordinate"
+      ],
+      "properties": {
+        "artifact": {
+          "$ref": "#/$defs/record"
+        },
+        "coordinate": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "missing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "reason",
+        "claim_id"
+      ],
+      "properties": {
+        "status": {
+          "const": "AUSENTE — no inventar"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "claim_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "occurrence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stream",
+        "ingest_generation",
+        "decode_ordinal"
+      ],
+      "properties": {
+        "stream": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ingest_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "decode_ordinal": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "sha256",
+        "producer"
+      ],
+      "properties": {
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "producer": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

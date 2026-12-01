@@ -1,0 +1,202 @@
+{
+  "unit": "RV_EYE_SYMMETRY_BRA",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 timeout 60s env PYTHONPATH=components/video-rea python3 -B -m unittest review.eye_symmetry.test_detector",
+  "files": [
+    "components/video-rea/review/eye_symmetry/detector.py",
+    "components/video-rea/review/eye_symmetry/test_detector.py",
+    "components/video-rea/review/eye_symmetry/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "scoped_suite": "65 tests passed under the requested systemd scope, rc 0 [MEASURED].",
+    "axis_aligned_mirror": "pass at 0 mm and 0 px with 208 px per mask and separate half-open, crop-local boxes [MEASURED].",
+    "oblique_mirror": "pass at 0 mm and 0.048718 px. The posed forward/up pair and an explicit posed normal both resolve the plane [MEASURED].",
+    "calibrated_crop": "The adapter View and mapping shot both pass with delivery window [298,172,342,188], 0 px mirror error, full-raster crosscheck coordinates and crop-local evidence boxes [MEASURED].",
+    "input_and_result_contract": "Valid NumPy RGB and pixel pairs, plain-list RGB and masks, nonzero integer mask passes, requested-frame keying, flat and nested thresholds, repeatability and exact result keys pass [MEASURED].",
+    "result_readback": "Ten serialized fixture rows validate against components/video-rea/review/media/result.schema.json through components/video-rea/review/media/validate.py [MEASURED]. The validator aggregates unknown as incomplete and refuses a tampered pixel distance with crosscheck_error_mismatch [MEASURED].",
+    "B4_rest_baseline": "A passing fixture reads facts.rest once and reports eye_mirror_error_mm as eye_mirror_rest_mm with its original precision, the requested threshold and the inspected crop. An above-limit rest baseline leaves the posed verdict at pass [MEASURED]."
+  },
+  "negatives": {
+    "live_and_captured": "Refused(LIVE_EXECUTION_PARKED) before reading frames, facts or view. Missing, empty or non-string fixture ids raise ValueError [MEASURED].",
+    "asymmetric_eye_masks": "A 2 px displacement on either side fails with equal mask areas and 0 mm mirror error. Copying the right disc into the left role fails at 28 px [MEASURED].",
+    "outside_calibrated_raster": "An original left landmark outside the frame yields unknown even when its reflection matches the right landmark. A 640x360 adapter View against a 641x360 frame yields unknown [MEASURED].",
+    "twelve_mm_offset": "fail at 12 mm and 3 px with areas 196/196 px, both boxes, and two 3 px crosschecks against measured centroids. Default limits are 1 mm [CITED: view-u1b/face_axis.py:14] and 1 px [TARGET]. Both gates fail independently in their isolated controls [MEASURED].",
+    "missing_mask": "unknown cites the inspected ROI and preserves the 12 mm residual and its threshold when the left mask is missing. Centroid crosschecks are empty for the incomplete pair [MEASURED].",
+    "missing_pose_or_eye": "Missing eye facts, a missing posed head axis and degenerate posed geometry yield unknown. The rolled fixture stays unknown with only neutral up available [MEASURED].",
+    "malformed_data": "Four-dimensional uint8 RGB is refused. Malformed delegated pixel pairs and explicit projection statuses other than in_frame yield unknown. Missing frame, view and mask data preserve the inspected ROI where available [MEASURED].",
+    "previous_detector": "Substituting detector.py from 9c79804bd5 in memory against the current suite causes 58 failures and 3 errors, including subtests [MEASURED]. The Carbon review reproduced 35 failures and 1 error against the earlier suite [CITED: REVIEW_TO_FIX.json].",
+    "mutant_controls": {
+      "status": "Historical N1 record. The prior UNIT_RESULT.json reports 31 individual in-memory mutations against the 58-test suite at ef4550cf6d90154b4f0375431a817208fa200c5b [CITED: prior UNIT_RESULT.json and REVIEW_TO_FIX.json]. Individual mutation replay in this round is AUSENTE.",
+      "results": {
+        "omit_fixture_gate": {
+          "mutation": "Remove the fixture gate call",
+          "failures": 9,
+          "errors": 1
+        },
+        "fixture_gate_after_id": {
+          "mutation": "Validate the id before refusing live requests",
+          "failures": 0,
+          "errors": 1
+        },
+        "accept_any_present_id": {
+          "mutation": "Accept any id value when the key is present",
+          "failures": 4,
+          "errors": 0
+        },
+        "skip_actual_left_projection": {
+          "mutation": "Skip the original left landmark projection",
+          "failures": 1,
+          "errors": 0
+        },
+        "ignore_left_centroid_in_verdict": {
+          "mutation": "Use the right mask residual alone for eye_mirror_px",
+          "failures": 2,
+          "errors": 0
+        },
+        "replace_right_observation": {
+          "mutation": "Substitute the actual right landmark projection for the right mask centroid",
+          "failures": 1,
+          "errors": 0
+        },
+        "fabricate_mm_pixel_observation": {
+          "mutation": "Insert the former pixel crosscheck with the actual right lens projection in observed_px",
+          "failures": 2,
+          "errors": 0
+        },
+        "discard_mm_on_mask_unknown": {
+          "mutation": "Publish the millimetre evidence only after both masks are admitted",
+          "failures": 0,
+          "errors": 3
+        },
+        "remove_mm_gate": {
+          "mutation": "Decide pass from the pixel gate alone",
+          "failures": 1,
+          "errors": 0
+        },
+        "remove_px_gate": {
+          "mutation": "Decide pass from the millimetre gate alone",
+          "failures": 4,
+          "errors": 0
+        },
+        "mapping_only_raster_gate": {
+          "mutation": "Use the frame extent without checking the raster for all object shots",
+          "failures": 2,
+          "errors": 0
+        },
+        "ignore_crop_origin": {
+          "mutation": "Omit the calibration crop origin when reporting pixel pairs",
+          "failures": 2,
+          "errors": 0
+        },
+        "one_sided_crop_origin": {
+          "mutation": "Translate the projection but leave the observation in crop-local pixels",
+          "failures": 2,
+          "errors": 0
+        },
+        "use_rest_up": {
+          "mutation": "Restore the neutral rest up fallback",
+          "failures": 2,
+          "errors": 0
+        },
+        "use_neutral_frame_up": {
+          "mutation": "Restore the frame up_world fallback",
+          "failures": 1,
+          "errors": 0
+        },
+        "use_body_forward": {
+          "mutation": "Replace missing posed head forward with the body forward",
+          "failures": 1,
+          "errors": 0
+        },
+        "admit_4d_rgb": {
+          "mutation": "Allow arrays deeper than HxWx3 and read only their leading dimensions",
+          "failures": 1,
+          "errors": 0
+        },
+        "truncate_delegated_pixel": {
+          "mutation": "Take the first two components of a delegated pixel",
+          "failures": 1,
+          "errors": 0
+        },
+        "unguarded_pixel_indexing": {
+          "mutation": "Read delegated pixel coordinates by unguarded indexing",
+          "failures": 1,
+          "errors": 2
+        },
+        "boolean_mask_only": {
+          "mutation": "Require a value equal to True to count mask coverage",
+          "failures": 5,
+          "errors": 0
+        },
+        "reject_project_object": {
+          "mutation": "Accept only mapping or callable shots",
+          "failures": 9,
+          "errors": 0
+        },
+        "delegate_triple_as_xy": {
+          "mutation": "Read an adapter triple as x, y, status",
+          "failures": 3,
+          "errors": 0
+        },
+        "ignore_projection_status": {
+          "mutation": "Ignore the status of delegated projections",
+          "failures": 5,
+          "errors": 0
+        },
+        "accept_status_alias": {
+          "mutation": "Treat visible as an in-frame projection status",
+          "failures": 1,
+          "errors": 0
+        },
+        "key_facts_n_plus_one": {
+          "mutation": "Read facts[number + 1]",
+          "failures": 51,
+          "errors": 1
+        },
+        "key_view_n_plus_one": {
+          "mutation": "Read view(number + 1, 'shot')",
+          "failures": 43,
+          "errors": 1
+        },
+        "let_projection_runtime_error_escape": {
+          "mutation": "Remove RuntimeError from the delegated projection exception guard",
+          "failures": 0,
+          "errors": 1
+        },
+        "truth_test_projection_pixel": {
+          "mutation": "Use truthiness instead of an explicit None check for a delegated pixel",
+          "failures": 1,
+          "errors": 0
+        },
+        "lose_empty_mask_reason": {
+          "mutation": "Replace the empty-mask reason literal",
+          "failures": 1,
+          "errors": 0
+        },
+        "wrap_shot_level_refusal": {
+          "mutation": "Prefix every projection refusal with a landmark label",
+          "failures": 1,
+          "errors": 0
+        },
+        "flip_vertical_projection": {
+          "mutation": "Reverse the vertical term of the mapping camera projection",
+          "failures": 3,
+          "errors": 0
+        }
+      }
+    },
+    "B1_declared_clip_interval": "Mapping near/far and the accepted View agree. Eyes at 3.2 m with near=3.3 m or far=3.0 m yield unknown with non_in_frame and clipped_depth, inspected ROI evidence and empty facts_crosscheck. Exact clip-plane boundaries pass. Malformed mapping bounds yield unknown [MEASURED].",
+    "B2_explicit_null_status": "Delegated mapping, flat tuple and adapter triple projections with a valid pixel and explicit null status yield unknown with inspected ROI evidence and empty facts_crosscheck. Legacy status-free pixel/depth pairs pass [MEASURED].",
+    "B3_mask_grid": "Paired zero uint8 masks of shape (16,16) or (16,16,1) yield unknown with zero area rows and no centroid crosschecks. A ragged crop yields unknown and only the valid opposite mask has area evidence [MEASURED].",
+    "B4_missing_rest_baseline": "A missing or invalid eye_mirror_error_mm yields unknown with inspected ROI, preserved posed millimetre evidence and empty facts_crosscheck. The neutral-only plane control still yields unknown [MEASURED].",
+    "baseline_detector": "Substituting detector.py from de575e4a0dcc5dc04f26afeb3852462baadf5872 in memory causes 26 failures and 0 errors across 9 methods, including all 7 new regression tests, with subtests counted individually [MEASURED]."
+  },
+  "notes": [
+    "Closed B1 through B4 from the Carbon revise review in REVIEW_TO_FIX.json. The assigned surface is components/video-rea/review/eye_symmetry in /tmp/rfn-RV_EYE_SYMMETRY_BRA-fix at de575e4a0dcc5dc04f26afeb3852462baadf5872 [MEASURED].",
+    "The unit row is AUSENTE in OVERNIGHT_STRATEGY_REA.md. The explicit unit contract in BRIEF.md and the blocking review items governed this fix, with RE_FACTORY_ARCHITECTURE_v5.md as amended by ARCH_V5_PATCH.md.",
+    "Contract coordinates were verified in REA_REVIEW_CONTRACT.md:14-24, CTX_RV_reacli.md:9-21 and :102-119, CTX_RV_inputs3d.md:82-130 and CTX_RV_fixtures.md:91-118 [MEASURED]. The rest baseline is 4.214684851089403e-05 mm [CITED: CTX_RV_inputs3d.md:123].",
+    "Retained the equal-area negative at 2.56 m [MEASURED]. Redrawing the displaced-eye discs at the cited 3.2 m gave 198/208 covered pixels and a maximum bidirectional residual of 2.419192 px [MEASURED]. The fixture note states 208/208 pixels and 2.367 px [CITED: CTX_RV_fixtures.md:113].",
+    "The fixture gate mirrors components/video-rea/review/pose_residuals/geometry.py and detector.py uses the standard library. The tests exercise the accepted View in components/video-rea/review/inputs/adapter.py. The pixel verdict uses the larger of lens_centroid_mirror_px and lens_centroid_mirror_px_reverse.",
+    "The repository route check errors on the undeclared components/vision-sdk/viewpoint_vision/schemas/native_matrix/__init__.py [MEASURED]. Verification used the assigned source and contract directly.",
+    "Live-gate and independent review receipts for this revision are AUSENTE. This result is scoped to the supplied offline fixtures and scoped verification."
+  ]
+}

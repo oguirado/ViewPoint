@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:rea.review.questions:v0",
+  "title": "rea.review.questions.v0",
+  "description": "One row per claim for `rea review`. The reader enforces ordered one-based inclusive frames [first, last] and unique question ids. Result rows join by question id. Quick dispatch applies oracle availability after schema validation.",
+  "$defs": {
+    "question": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*(?![\\s\\S])"
+        },
+        "kind": {
+          "description": "Recognized kinds include drafts. Quick dispatch requires an implemented oracle.",
+          "enum": [
+            "face_readable",
+            "gaze_matches_facts",
+            "action_reads",
+            "artefact_free",
+            "continuity_across_cut",
+            "custom",
+            "face_centred",
+            "eye_symmetry",
+            "plate_free",
+            "gaze_on_target",
+            "contact_reads"
+          ]
+        },
+        "shots": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "frames": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "subject": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "shots",
+        "frames"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "rea.review.questions.v0"
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:rea.review.questions:v0#/$defs/question"
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schema",
+    "questions"
+  ],
+  "additionalProperties": false
+}

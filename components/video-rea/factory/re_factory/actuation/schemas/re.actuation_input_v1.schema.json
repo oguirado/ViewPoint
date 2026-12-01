@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "re.actuation_input/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "step", "tick", "prev_sha256", "action"],
+  "properties": {
+    "schema": {"const": "re.actuation_input/v1"},
+    "step": {"type": "integer"},
+    "tick": {"type": "integer"},
+    "prev_sha256": {"type": "string"},
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["op", "target", "args", "irreversible"],
+      "properties": {
+        "op": {"type": "string"},
+        "target": {"type": "string"},
+        "args": {"type": "object"},
+        "irreversible": {"type": "boolean"}
+      }
+    }
+  }
+}

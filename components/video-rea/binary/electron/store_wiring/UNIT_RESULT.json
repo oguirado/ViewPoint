@@ -1,0 +1,951 @@
+{
+  "unit": "MOBX_OBSERVABLE_IMPORT_B29",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 119s env TMPDIR=\"$PWD/components/video-rea/binary/electron/store_wiring\" PYTHONPATH=components/video-rea python3 -B -m unittest -v binary.electron.store_wiring.test_constructor",
+  "files": [
+    "components/video-rea/binary/electron/store_wiring/__init__.py",
+    "components/video-rea/binary/electron/store_wiring/test_constructor.py",
+    "components/video-rea/binary/electron/store_wiring/MOBX_OBSERVABLE_IMPORT_B29.json",
+    "components/video-rea/binary/electron/store_wiring/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "scoped_tests": "PASS [MEASURED]. All 64 tests passed with tests_cmd.",
+    "mobx_observable": "PASS [MEASURED]. inspect and reopen agree on a mobx_observable row for prefs in private/prefs.mjs, including the member SHA-256 and exact import_span and call_span with permitted trivia.",
+    "legacy_parity": "PASS [MEASURED]. The electron-store, Zustand, Pinia and Redux rows retain their values and order in the mixed archive. identifier_ranges.py retains its pinned SHA-256.",
+    "predecessor": {
+      "unit": "REDUX_CONFIGURE_STORE_IMPORT_B28",
+      "location": "prior_results[0]",
+      "sha256_measured": "31f8e8521da5eb92dc4d53ffdeeb238e47b5d1a106fcb00b1229d7d9fe8cfbc5"
+    },
+    "receipt_sha256_measured": {
+      "nominal": "7831bd618f3aedb637fab320bc9950709bfa66085c23c56106dfed976353c7f2",
+      "permitted_trivia": "9651f157addba93ad83a43589ee5425202d213c89320327a75f875d560019e64",
+      "same_length_foreign_package": "b69a226da55c27f26957e8e7838bd51aa1480228dbdb15c48a07e6d5a3159c81",
+      "transplanted_row": "1b88f64fbd98829e9443a6c2ddf1153f2b97d11c614c774973c50867c35b3d4a"
+    }
+  },
+  "negatives": {
+    "same_length_foreign_package": "PASS [MEASURED]. Replacing mobx with fake changes only the package name bytes. inspect and reopen return empty rows.",
+    "resealed_row": "PASS [MEASURED]. reopen returns receipt_readback_mismatch after transplanting the genuine row and resealing with the foreign member and span hashes.",
+    "outside_allowlist_or_grammar": "PASS [MEASURED]. Unselected members, .js and .cjs members, aliased imports, escaped package names, alternate bindings, nonempty or extra arguments and incomplete or extra statements yield empty rows.",
+    "live": "PASS [MEASURED]. Live caller selectors and resealed live receipt scopes return LIVE_EXECUTION_PARKED before archive access. Promotion returns promotion_forbidden. Live admission evidence is AUSENTE.",
+    "predecessor_control": "PASS [MEASURED]. All 4 new MobX tests failed against 80248042b6c61fa18d84602d1fdf1143bde9d179 because the expected MobX row was absent. The 60 accepted tests passed."
+  },
+  "notes": [
+    "Worktree /tmp/rfn-MOBX_OBSERVABLE_IMPORT_B29 is detached at 80248042b6c61fa18d84602d1fdf1143bde9d179 [MEASURED].",
+    "The MobX unit row is AUSENTE in /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/u/MOBX_OBSERVABLE_IMPORT_B29/OVERNIGHT_STRATEGY_REA.md [MEASURED]. Its adjacent BRIEF.md supplies the unit criteria.",
+    "Architecture sources are /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+    "The matcher treats literal prefs as the allowed binding and accepts either quote delimiter around the literal mobx package, consistent with the neighboring import forms. It reads the synthetic member with the existing byte tokenizer.",
+    "Independent candidate review is AUSENTE.",
+    "This result is scoped to BRIEF.md, the supplied strategy, the amended architecture, the pinned predecessor and private synthetic offline fixtures."
+  ],
+  "prior_results": [
+    {
+      "unit": "REDUX_CONFIGURE_STORE_IMPORT_B28",
+      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 119s env TMPDIR=\"$PWD/components/video-rea/binary/electron/store_wiring\" PYTHONPATH=components/video-rea python3 -B -m unittest -v binary.electron.store_wiring.test_constructor",
+      "files": [
+        "components/video-rea/binary/electron/store_wiring/__init__.py",
+        "components/video-rea/binary/electron/store_wiring/test_constructor.py",
+        "components/video-rea/binary/electron/store_wiring/UNIT_RESULT.json"
+      ],
+      "oracles": {
+        "scoped_tests": "PASS [MEASURED]. All 60 tests passed with tests_cmd, including both history checks.",
+        "redux_configure_store": "PASS [MEASURED]. inspect and reopen return the same ordered rea.electron.store_wiring/v1 row for a selected synthetic .mjs member. Both quotes and decoded module bindings are covered. The tests independently hash the archived member and slice the import through its semicolon and the call through its closing parenthesis.",
+        "receipt_examples_measured": {
+          "private/store.mjs": {
+            "package_sha256": "713832c188c731e5a50a18797ccf56b052b0d865d0d450aff067cfb0d36777a0",
+            "receipt_sha256": "ed433ed0bfbdb8bf88261b0d436ff80bba933955c1d0a529f22ca7117bc541d5",
+            "row": {
+              "member_id": "private/store.mjs",
+              "member_sha256": "ea636ad14d0a239555d13b92e632d817ed0cb75058c6f9fb3ae0a0a92c9a396e",
+              "kind": "redux_configure_store",
+              "store_name": "store",
+              "import_span": {
+                "start": 0,
+                "end": 50,
+                "sha256": "6532a20444527940c5915fca2b62a1aa4feb778c5ae99fc0c2f995d0ad8b586c"
+              },
+              "call_span": {
+                "start": 65,
+                "end": 83,
+                "sha256": "d106ebc91b8e2638cb8cdc36e93b20ebde9da55455d4d1a8b8a4922b07d98dff"
+              }
+            }
+          }
+        },
+        "legacy_parity": "PASS [MEASURED]. Mixed archive readback preserves electron-store, Zustand and Pinia row values and order.",
+        "predecessor": {
+          "unit": "PINIA_LITERAL_STORE_ID_B27",
+          "location": "prior_results[0]",
+          "sha256_measured": "5dbd36fa93c061ccdc7dd8bd1a834510c4f356db8a1ed5342017702ff672a92f"
+        }
+      },
+      "negatives": {
+        "unsupported_grammar": "PASS [MEASURED]. .js, .cjs, wrong or escaped package, alias, escaped configureStore, export const, let, var, nonempty options, extra arguments and trailing statements produce empty rows. The workflow allowlist excludes unselected members.",
+        "invalid_bindings": "PASS [MEASURED]. Invalid, reserved and decoded-colliding bindings produce empty rows.",
+        "receipt_tampering": "PASS [MEASURED]. A Redux row resealed on a wrong-package receipt with current package, member, span and receipt hashes returns receipt_readback_mismatch.",
+        "predecessor_detector": "PASS [MEASURED]. All 7 new Redux tests failed by assertion against the pinned predecessor implementation.",
+        "live": "Live admission evidence is AUSENTE. Live selectors return LIVE_EXECUTION_PARKED and promotion returns promotion_forbidden before archive access [MEASURED]."
+      },
+      "notes": [
+        "Worktree /tmp/rfn-REDUX_CONFIGURE_STORE_IMPORT_B28 is detached at 55cdf34edd15c6508950e0d34ef6cb2ff27baa06 [MEASURED].",
+        "The unit row is AUSENTE in /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/u/REDUX_CONFIGURE_STORE_IMPORT_B28/OVERNIGHT_STRATEGY_REA.md [MEASURED]. Its adjacent BRIEF.md supplies the unit criteria.",
+        "Architecture applied from /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+        "The matcher reuses the tokenizer and identifier decoder and reads JavaScript as bytes.",
+        "Independent candidate review is AUSENTE.",
+        "This result is scoped to the brief, supplied strategy, amended architecture, pinned predecessor and private synthetic offline fixtures."
+      ],
+      "prior_results": [
+        {
+          "unit": "PINIA_LITERAL_STORE_ID_B27",
+          "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 119s env TMPDIR=\"$PWD/components/video-rea/binary/electron/store_wiring\" PYTHONPATH=components/video-rea python3 -B -m unittest -v binary.electron.store_wiring.test_constructor",
+          "files": [
+            "components/video-rea/binary/electron/store_wiring/__init__.py",
+            "components/video-rea/binary/electron/store_wiring/test_constructor.py",
+            "components/video-rea/binary/electron/store_wiring/UNIT_RESULT.json"
+          ],
+          "oracles": {
+            "scoped_tests": "PASS [MEASURED]. 53 tests passed with tests_cmd.",
+            "pinia_define_store": "PASS [MEASURED]. inspect and reopen agree on the exact row for selected .mjs members. The tests independently slice import_span through the import semicolon, call_span through the closing parenthesis and span through both ID quotes from the owned synthetic ASAR. Trivia, escaped bindings, Unicode scalar decoding and an empty quoted ID are covered.",
+            "receipt_examples_measured": {
+              "private/counter.mjs": {
+                "package_sha256": "d223c1048a757a743e90bf0f961586e117f194f15788e4e3b825ee09cde5de8d",
+                "receipt_sha256": "ff64890cfc54ce83711460c1de5d62255a308cc26965613a3e6acca4d461b247",
+                "row": {
+                  "member_id": "private/counter.mjs",
+                  "member_sha256": "c23fb6dcf21744b9214f5d29890ff1147c277ed8eeb0ff1e6cd4742c36592ecc",
+                  "kind": "pinia_define_store",
+                  "store_name": "useCounter",
+                  "literal_value": "counter",
+                  "import_span": {
+                    "start": 0,
+                    "end": 34,
+                    "sha256": "a558ecd4ff5b037609aa932789242948e6db321995cc611fc501f555d4fcb7ee"
+                  },
+                  "call_span": {
+                    "start": 61,
+                    "end": 87,
+                    "sha256": "9e72d8c04dffaac28224c39ab06e2f108b1088ebd88ee70a666013877388e6f8"
+                  },
+                  "span": {
+                    "start": 73,
+                    "end": 82,
+                    "sha256": "581fb5bd9d6a29951b11e0df5cdcbf0009de9c5244cda3e468af4a088e568d82"
+                  }
+                }
+              }
+            },
+            "legacy_parity": "PASS [MEASURED]. Zustand and electron-store rows preserve their values and order in a mixed archive. CONSTRUCTOR_ONLY_RECEIPTS and the B20 set_key receipt match their original pins. The history and Unicode table tests reach STORE_IDENTIFIER_TABLE_PARITY_B21 through B26.",
+            "predecessor": {
+              "unit": "ELECTRON_ZUSTAND_CREATE_BINDING_B26",
+              "location": "prior_results[0]",
+              "sha256_measured": "8a76075d9d7f1a55d25a4556d65f24b2daeb03315ff05a03cdce4c62bc99d316"
+            }
+          },
+          "negatives": {
+            "unsupported_modules": "PASS [MEASURED]. Pinia rows are absent on .js and .cjs and for aliases, foreign imports, extra syntax, wrong callees and nonempty options. The workflow allowlist excludes the unselected .mjs fixture.",
+            "invalid_bindings_and_ids": "PASS [MEASURED]. Invalid, reserved and decoded-colliding bindings, identifier IDs, malformed escapes and lone surrogate IDs produce no rows.",
+            "receipt_tampering": "PASS [MEASURED]. A resealed omitted row and separately resealed shifts of import_span, call_span and span each yield receipt_readback_mismatch.",
+            "byte_budget": "PASS [MEASURED]. The source at the existing byte limit reopens. Above the limit, inspect and reopen both return workflow_byte_budget.",
+            "predecessor_detector": "PASS [MEASURED]. All 7 new Pinia tests fail against the pinned predecessor implementation.",
+            "live": "Live admission evidence is AUSENTE. Live selectors return LIVE_EXECUTION_PARKED and promotion returns promotion_forbidden before archive access [MEASURED]."
+          },
+          "notes": [
+            "Worktree /tmp/rfn-PINIA_LITERAL_STORE_ID_B27 is detached at b933a28cff730f5450be69d7d5c90b9cdad916ad [MEASURED].",
+            "The unit-specific row is AUSENTE in /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/u/PINIA_LITERAL_STORE_ID_B27/OVERNIGHT_STRATEGY_REA.md [MEASURED]. The adjacent BRIEF.md supplies the unit criteria.",
+            "Architecture applied from /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+            "The matcher accepts both quote styles for the pinia module literal and requires literal defineStore spellings at the import and call. The export binding and the quoted store ID use the existing decoders.",
+            "Independent candidate review is AUSENTE.",
+            "This result is scoped to the brief, supplied strategy, amended architecture, pinned predecessor and private synthetic offline fixtures."
+          ],
+          "prior_results": [
+            {
+              "unit": "ELECTRON_ZUSTAND_CREATE_BINDING_B26",
+              "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 119s env TMPDIR=\"$PWD/components/video-rea/binary/electron/store_wiring\" PYTHONPATH=components/video-rea python3 -B -m unittest -v binary.electron.store_wiring.test_constructor",
+              "files": [
+                "components/video-rea/binary/electron/store_wiring/__init__.py",
+                "components/video-rea/binary/electron/store_wiring/test_constructor.py",
+                "components/video-rea/binary/electron/store_wiring/UNIT_RESULT.json"
+              ],
+              "oracles": {
+                "scoped_tests": "PASS [MEASURED]. 46 tests passed with the pinned tests_cmd.",
+                "zustand_create": "PASS [MEASURED]. Inspection and readback agree with and without aliases on .js and .mjs. Both span hashes were recomputed from the original ASAR member bytes.",
+                "receipt_examples_measured": {
+                  "private/workflow.js": {
+                    "package_sha256": "0a0692229359b533a571f474f362a4775e277c49da4073556a2c7e2f251d6e97",
+                    "receipt_sha256": "c52afeb9393aea2537fe98fecf02b7a57904c4f136a1f72834091e832cfc3895",
+                    "row": {
+                      "member_id": "private/workflow.js",
+                      "member_sha256": "8da5e79718c7a7a125ca6fe9ecde46e0fe4a0b660011c11e6a9ba744f510dec7",
+                      "kind": "zustand_create",
+                      "store_name": "useStore",
+                      "import_span": {
+                        "start": 0,
+                        "end": 31,
+                        "sha256": "e16f9aa7cd42befb0c6ebf24dc8a71f7608c3220aea393c51de55b2fde80375e"
+                      },
+                      "call_span": {
+                        "start": 54,
+                        "end": 70,
+                        "sha256": "1ce486913835ecd928f0e2910c9444da96b59eb747983d98e4655f3dd3fa3d2d"
+                      }
+                    }
+                  },
+                  "private/store.mjs": {
+                    "package_sha256": "c5a0ccdfcc9b5fde368f95bb2dbe565e81fcc7bed5c0a6ece4509eba20869e50",
+                    "receipt_sha256": "4d8549fbc54428507e2526114378946d83061b5249b5be794cc77fe44817f6df",
+                    "row": {
+                      "member_id": "private/store.mjs",
+                      "member_sha256": "cb19f862f1516edadf83565903b300d9c138ef4922515713e5517cd94688caf0",
+                      "kind": "zustand_create",
+                      "store_name": "Store\u200c",
+                      "import_span": {
+                        "start": 29,
+                        "end": 100,
+                        "sha256": "c805f61fec3b44c0cf082c85a7ffb652c04d0801c4a9ba9b41b748042d21bbcd"
+                      },
+                      "call_span": {
+                        "start": 128,
+                        "end": 197,
+                        "sha256": "fc4f6b3a1017d2a6ed6c66a68c6fc7ee6e0bc24bf019e346ecebb7f47bd48aca"
+                      }
+                    }
+                  }
+                },
+                "legacy_parity": "PASS [MEASURED]. CONSTRUCTOR_ONLY_RECEIPTS and B20 set_key receipt bytes match their accepted pins. Workflow member selection, row order and source byte budget controls pass.",
+                "predecessor": {
+                  "unit": "STORE_IDENTIFIER_TABLE_PARITY_B21",
+                  "location": "prior_results[0]",
+                  "sha256_measured": "c36628c9f4947fd73d26d5d684a1ab65204382b3a96d5337ab15b2e48e6e9f70"
+                }
+              },
+              "negatives": {
+                "unsupported_modules": "PASS [MEASURED]. Empty rows on .cjs with the target form, foreign module/export/callee, default/namespace/type/extra imports, unsupported initializer and extra statements.",
+                "invalid_bindings": "PASS [MEASURED]. Empty rows for invalid identifiers, reserved module bindings including eval and arguments, and decoded name collisions.",
+                "receipt_tampering": "PASS [MEASURED]. Resealed omission, shifted import_span and shifted call_span each return receipt_readback_mismatch.",
+                "predecessor_detector": "PASS [MEASURED]. All seven new Zustand tests fail as expected against the pinned predecessor implementation.",
+                "live": "Live admission evidence is AUSENTE. Live selectors refuse with LIVE_EXECUTION_PARKED and promotion refuses with promotion_forbidden before archive access [MEASURED]."
+              },
+              "notes": [
+                "Worktree /tmp/rfn-ELECTRON_ZUSTAND_CREATE_BINDING_B26 is detached at 255d16fb51ddf891328478db8f5b611f7955bd15 [MEASURED].",
+                "The unit-specific row is AUSENTE in /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/u/ELECTRON_ZUSTAND_CREATE_BINDING_B26/OVERNIGHT_STRATEGY_REA.md [MEASURED]. The adjacent BRIEF.md supplies the unit criteria.",
+                "Architecture: /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+                "The exact zustand module literal accepts single and double quotes. Bindings are compared after ECMAScript identifier escape decoding.",
+                "Independent review of this unit is AUSENTE.",
+                "This result is scoped to the brief, supplied strategy, amended architecture, pinned predecessor and private synthetic offline fixtures."
+              ],
+              "prior_results": [
+                {
+                  "unit": "STORE_IDENTIFIER_TABLE_PARITY_B21",
+                  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 119s env TMPDIR=\"$PWD/components/video-rea/binary/electron/store_wiring\" PYTHONPATH=components/video-rea python3 -B -m unittest -v binary.electron.store_wiring.test_constructor",
+                  "files": [
+                    "components/video-rea/binary/electron/store_wiring/__init__.py",
+                    "components/video-rea/binary/electron/store_wiring/test_constructor.py",
+                    "components/video-rea/binary/electron/store_wiring/identifier_ranges.py",
+                    "components/video-rea/binary/electron/store_wiring/UNIT_RESULT.json"
+                  ],
+                  "oracles": {
+                    "scoped_tests": "PASS [MEASURED]. All 39 tests passed in the recorded systemd scope. This includes the accepted malformed-value, lone-surrogate, baseline receipt and live refusal controls.",
+                    "B20-BINDING-AND-LITERALS": "CLOSED [MEASURED]. Full pinned-engine identifier parity and the generated ASAR readbacks passed. Receipts preserve the original constructor and set_key byte spans.",
+                    "B20-VALUE-LITERAL": "CLOSED [CITED]. Both pinned package and receipt digests and all recorded source spans were reproduced [MEASURED].",
+                    "identifier_parity": {
+                      "verification": "PASS [MEASURED]. Compared the two tables and both lexer predicates at every code point against the pinned engine. The ASCII fast path also matched.",
+                      "node_path": "/home/OPERATOR/.nvm/versions/node/v24.14.0/bin/node",
+                      "node_version": "24.14.0",
+                      "v8_version": "13.6.233.17-node.41",
+                      "unicode_version": "17.0",
+                      "node_binary_sha256": "9fbdfa827e8827fe757d063f791df12f94092a4e7f0d32df758b2799114311e5",
+                      "table_module_sha256": "f49d91b3bc7f65abcde252f3d87befe953f63e713aa5d04b2a0c8642a099926d",
+                      "engine_bitmap_sha256": "18b3b3e58977f1c3d052b4d45eeef986d11fc8b87058aa0e0d4bfbc1a30bdce2",
+                      "bitmap_encoding": "One byte per code point in ascending order. The low bit is ID_Start and the next bit is ID_Continue.",
+                      "code_points_per_table_measured": 1114112,
+                      "boundary_encoding": "Unsigned big-endian 32-bit integers, alternating inclusive start and exclusive end.",
+                      "ID_Start": {
+                        "members_measured": 145916,
+                        "ranges_measured": 684,
+                        "boundary_sha256": "fe11194812ef9b5f6ce952865b36299b519ab1e60e54761e070e33e59f5b703f"
+                      },
+                      "ID_Continue": {
+                        "members_measured": 149240,
+                        "ranges_measured": 799,
+                        "boundary_sha256": "8aa9425d06166075ba05bf71729bc252017c72088a12b294a6ee38ebfa5a6d09"
+                      }
+                    },
+                    "asar_fixtures": {
+                      "verification": "PASS [MEASURED]. Inspect and independent reopen agreed on every generated ASAR. Pinned V8 parsed the valid sources and rejected the invalid sources in strict mode. Spans are half-open, member-relative byte offsets.",
+                      "rows_and_digests_measured": {
+                        "U+1C89 escaped binding, UTF-8 receiver": {
+                          "row_count_measured": 2,
+                          "package_sha256": "72c2811c9cbaf0a6d61eea40b17ef81a4ed68d69374fc538c91b3586952f58ae",
+                          "receipt_sha256": "ab7754438380a8c98a2651c63d5694f41f8e53cd77ecccbcdd90238225a4f541",
+                          "spans": {
+                            "constructor": {
+                              "start": 68,
+                              "end": 75,
+                              "sha256": "65cf06b9ca27ca7cf9b60a2c7f7a57f3d0e05a30d2cc291ea2dd2cbcff3c2108"
+                            },
+                            "set_key": {
+                              "start": 87,
+                              "end": 94,
+                              "sha256": "333883814f9612a84f89f49f94e7b67fb0d3dce9d067e4caed3a6bf6f09fb149"
+                            }
+                          }
+                        },
+                        "U+1C89 escaped binding, U+1C8A UTF-8 receiver": {
+                          "row_count_measured": 1,
+                          "package_sha256": "8c723008b6e711e4352d75db815a75b343b3acd6652bdfcc9a05b01e1aa78378",
+                          "receipt_sha256": "dd506ef9c524c821073c2fac857fb8afaeb25462cd99d9ad07eb799dc0a290ec",
+                          "spans": {
+                            "constructor": {
+                              "start": 68,
+                              "end": 75,
+                              "sha256": "65cf06b9ca27ca7cf9b60a2c7f7a57f3d0e05a30d2cc291ea2dd2cbcff3c2108"
+                            }
+                          }
+                        },
+                        "U+0897 head escape": {
+                          "row_count_measured": 0,
+                          "package_sha256": "23cf869305d410c1f9dfcbf087a3b91dd72637743df2f71bfa17ce72b773f08e",
+                          "receipt_sha256": "6b8cbcd248a0960c8199deef2e5f1c8edd922588b717bdf3c7b3ad37c911f9a8"
+                        },
+                        "U+0897 tail escape": {
+                          "row_count_measured": 2,
+                          "package_sha256": "a7c7c60f1d7599a2ccdbbf64a03f35deefd72e8254174c79ef08a5a8630eb181",
+                          "receipt_sha256": "155b22785ef3a0f3365624b68637d31386c25e0f30210e3402619824f5d37724",
+                          "spans": {
+                            "constructor": {
+                              "start": 69,
+                              "end": 76,
+                              "sha256": "65cf06b9ca27ca7cf9b60a2c7f7a57f3d0e05a30d2cc291ea2dd2cbcff3c2108"
+                            },
+                            "set_key": {
+                              "start": 92,
+                              "end": 99,
+                              "sha256": "333883814f9612a84f89f49f94e7b67fb0d3dce9d067e4caed3a6bf6f09fb149"
+                            }
+                          }
+                        },
+                        "U+0897 head UTF-8": {
+                          "row_count_measured": 0,
+                          "package_sha256": "6b3e0f85e72f5b330017c3548e03a1210bcfd6ef895d37c452bb46c3c38a61d0",
+                          "receipt_sha256": "b514cf1ec34b606fcfd7a2221663d2601dadb94eb73f9c3fad8bd53826e6900b"
+                        },
+                        "U+0897 tail UTF-8": {
+                          "row_count_measured": 2,
+                          "package_sha256": "63ea395742bad04e5925f596567b3ee44aa73605a7a109b4c276b0dafcf62333",
+                          "receipt_sha256": "b17f30bff450f4c31ef8f9315d3e79ec49c33cc76eabc3ea6db372338dec329d",
+                          "spans": {
+                            "constructor": {
+                              "start": 66,
+                              "end": 73,
+                              "sha256": "65cf06b9ca27ca7cf9b60a2c7f7a57f3d0e05a30d2cc291ea2dd2cbcff3c2108"
+                            },
+                            "set_key": {
+                              "start": 86,
+                              "end": 93,
+                              "sha256": "333883814f9612a84f89f49f94e7b67fb0d3dce9d067e4caed3a6bf6f09fb149"
+                            }
+                          }
+                        },
+                        "U+1C8B head escape": {
+                          "row_count_measured": 0,
+                          "package_sha256": "563a3fe5e88097ab25d84e6f1176884f6b3b7e251c764eea51394ab0eda1de13",
+                          "receipt_sha256": "fd53d1b83fa00b8c9b175568b61c0be86675fd795c29346a5dd0e0c4a8784904"
+                        },
+                        "U+1C8B tail escape": {
+                          "row_count_measured": 0,
+                          "package_sha256": "0845280f08901c79b515e12152f7683129ed181e371b9ad7c5c85cae97f6ee7b",
+                          "receipt_sha256": "eca09a660ec7cf93b6ed82d3d932c59b35282353ddb1a2d2694c4c2b1e8645d2"
+                        },
+                        "U+1C8B head UTF-8": {
+                          "row_count_measured": 0,
+                          "package_sha256": "85328d9e26644168cb759a08eeba8838a3c63a0337d1fbaa906665f884a7ba26",
+                          "receipt_sha256": "3b87e5a5dbbb1d809cac197325d83a5700cc2bc6060263a30bbdb18c3bbdf853"
+                        },
+                        "U+1C8B tail UTF-8": {
+                          "row_count_measured": 0,
+                          "package_sha256": "3733d6b51fcd8717270891cf907ddb96a653800e6188612d254c1a8b042095fb",
+                          "receipt_sha256": "b18cb81ef9dcd6c33d58490d9ebe8111e5ed36640b78209b3711a8cf7fb5fce4"
+                        },
+                        "U+0378 head escape": {
+                          "row_count_measured": 0,
+                          "package_sha256": "9160caa020029d9af0cf80aa105cf14e7c8115e8f69f552d6489c6588044dd37",
+                          "receipt_sha256": "f44f7a3b1cd0165dfd038da38201e32800cbac5296765c35ffa7d84dc8cd904f"
+                        },
+                        "U+0378 tail escape": {
+                          "row_count_measured": 0,
+                          "package_sha256": "2fcedb6602aba6f7f9ba8efc23b075ef2db67d8aa743628a1cf6ddaa358240a0",
+                          "receipt_sha256": "a335911550c67cd9bf7cb0e483d478c8d510f96ad6b2c5d87f663f8446c0b8b0"
+                        },
+                        "U+0378 head UTF-8": {
+                          "row_count_measured": 0,
+                          "package_sha256": "56b24866e2af5558c862c070cfa5f204bc69c73e42a960931bfbc065b6e62a79",
+                          "receipt_sha256": "e9a27c9932ef1e38fdefd4b4b2157e43eea5b92f667571ba21eee274d7014603"
+                        },
+                        "U+0378 tail UTF-8": {
+                          "row_count_measured": 0,
+                          "package_sha256": "cc65ced15d1b2b4e70710ce73ad1199b650ebd6ea266e890f9b8dedb58d344ef",
+                          "receipt_sha256": "a2a92ce985ccdf0a41ce5fd52294b672d7182354629da920bb3dd5c964628b91"
+                        },
+                        "U+2E2F head escape": {
+                          "row_count_measured": 0,
+                          "package_sha256": "df41e396e284c61ff6fc061b0d0bfdf63e5fc47285edabe0d255dccf4077bd7a",
+                          "receipt_sha256": "7d028b12c9b444944ec49d712404e110138c90c68ce15886ce1af3af24b0f521"
+                        },
+                        "U+2E2F tail escape": {
+                          "row_count_measured": 0,
+                          "package_sha256": "9cd76467e5fbac845abc46ddaefb6371cf74159c471b11d5497256956f908c60",
+                          "receipt_sha256": "6afc80542e64b61f6f8f98833800fe588846651bdad18db6369cd19c6d0120dd"
+                        },
+                        "U+2E2F head UTF-8": {
+                          "row_count_measured": 0,
+                          "package_sha256": "5247e1e34eb6ae465b2013d6a8dc410f24cb928c03dab0dff3f4cd12ab2124cc",
+                          "receipt_sha256": "4ea7ff48a9769661aebc210029f8fbc6bb55f5636c526bccdb1858f7dcd3e9a5"
+                        },
+                        "U+2E2F tail UTF-8": {
+                          "row_count_measured": 0,
+                          "package_sha256": "d3f8a4ade1ca4776d8ec0042597ed98a1a5f8b4a939327d5217c243e53fc33e2",
+                          "receipt_sha256": "73472084a202a45d8e0ee6e8a87d8538a7a90728a0a4db8271a1ddf8219a7acc"
+                        }
+                      }
+                    },
+                    "history": {
+                      "status": "PASS [MEASURED]",
+                      "acceptance": "ACCEPTED [CITED]",
+                      "accepted_commit": "11574fa90eade1b9fb77a71891b157747b415e98",
+                      "commit_record": "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/STORE_VALUE_ESCAPE_SYNTAX_B21.commit",
+                      "acceptance_record": "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/STORE_VALUE_ESCAPE_SYNTAX_B21.accepted",
+                      "review_path": "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/rev/STORE_VALUE_ESCAPE_SYNTAX_B21/REVIEW.json",
+                      "review_sha256": "cc4da6c665ccfa044bc5ea249f47a8063ef36a3c1fb43809201448113eee35cf",
+                      "ledger_path": "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/LEDGER.jsonl",
+                      "STORE_VALUE_ESCAPE_SYNTAX_B21": "c5dcd7f82cb464d5b5198b79f29b4fa75b532a9910cf27d7ae32906d6a5fde0c",
+                      "ELECTRON_STORE_LITERAL_SET_KEY_B20": "7e98bda77de97e576ed0c2cdfeeca5eb4a482cd24bb5b2f53c19ded9bd77b45d",
+                      "STORE_HASHBANG_LITERAL_SPAN_B19": "de059ac7bd950094b2cec6e3486fee1e53b08f6335f05b1ea4a76be1c51dd448",
+                      "ELECTRON_STORE_CONSTRUCTOR_SPAN_B18": "d9fb75bd8048bcdabbc7ae8fee7c79c4940c442356278e8bdced2871bda05b5f"
+                    }
+                  },
+                  "negatives": {
+                    "continue_only_head": "U+0897 yields empty rows at the head in escape and UTF-8 spellings [MEASURED].",
+                    "invalid_code_points": "U+1C8B, U+0378 and U+2E2F yield empty rows at either position in escape and UTF-8 spellings [MEASURED].",
+                    "different_receiver": "The U+1C89 binding and distinct valid U+1C8A receiver yield only the constructor with its original byte span [MEASURED].",
+                    "resealed_shifted_span": "receipt_readback_mismatch for each independently shifted and resealed U+1C89 constructor or set_key span [MEASURED].",
+                    "predecessor_detector": {
+                      "status": "FAIL as expected [MEASURED]",
+                      "tests": [
+                        "test_unicode17_binding_preserves_original_spans",
+                        "test_unicode17_continue_only_character",
+                        "test_unicode17_rejects_nonidentifier_code_points"
+                      ]
+                    },
+                    "live": "Live admission evidence is AUSENTE \u2014 no inventar. Live origin, input origin and profile refuse with LIVE_EXECUTION_PARKED. Promotion refuses with promotion_forbidden. The inherited tests exercise both refusals before archive access on inspection and readback."
+                  },
+                  "notes": [
+                    "Worktree /tmp/rfn-STORE_IDENTIFIER_TABLE_PARITY_B21 is detached at 884ca9f2ee08e7aadc491fd7f1c51aa3220eba06 [MEASURED].",
+                    "The unit row is AUSENTE \u2014 no inventar in /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/u/STORE_IDENTIFIER_TABLE_PARITY_B21/OVERNIGHT_STRATEGY_REA.md [MEASURED]. The unit-specific criteria come from /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/u/STORE_IDENTIFIER_TABLE_PARITY_B21/BRIEF.md.",
+                    "Architecture: /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+                    "Fixture scope is origin=private, input_origin=fixture, profile=offline_fixture and promotion=false. The independent review of this unit is AUSENTE \u2014 no inventar.",
+                    "The Newton scope probe generated an ephemeral tool log at /run/user/1000/newton-spool/sh-t7lnqjcv.log outside the assigned surface.",
+                    "The result is scoped to the supplied brief, strategy, amended architecture, accepted predecessor and generated fixtures."
+                  ],
+                  "prior_results": [
+                    {
+                      "unit": "STORE_VALUE_ESCAPE_SYNTAX_B21",
+                      "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 119s env TMPDIR=\"$PWD/components/video-rea/binary/electron/store_wiring\" PYTHONPATH=components/video-rea python3 -B -m unittest -v binary.electron.store_wiring.test_constructor",
+                      "files": [
+                        "components/video-rea/binary/electron/store_wiring/__init__.py",
+                        "components/video-rea/binary/electron/store_wiring/test_constructor.py",
+                        "components/video-rea/binary/electron/store_wiring/UNIT_RESULT.json"
+                      ],
+                      "oracles": {
+                        "scoped_tests": "PASS. All 35 tests passed using the recorded systemd scope command [MEASURED].",
+                        "B20-VALUE-LITERAL": "CLOSED [MEASURED]. Both surrogate spellings produce the constructor row for prefs followed by set_key for theme. Inspect and independent reopen agree. The encoded receipt contains neither value spelling nor a serialized lone surrogate.",
+                        "B20-BINDING-AND-LITERALS": "OPEN",
+                        "surrogate_value_receipts": {
+                          "spans": {
+                            "unit": "member-relative bytes [MEASURED]",
+                            "constructor": {
+                              "start": 67,
+                              "end": 74,
+                              "sha256": "65cf06b9ca27ca7cf9b60a2c7f7a57f3d0e05a30d2cc291ea2dd2cbcff3c2108"
+                            },
+                            "set_key": {
+                              "start": 88,
+                              "end": 95,
+                              "sha256": "333883814f9612a84f89f49f94e7b67fb0d3dce9d067e4caed3a6bf6f09fb149"
+                            }
+                          },
+                          "\\uD800": {
+                            "package_sha256": "ace55d28dff15fbae886942fa21ad50d2f5909ffb098c2999ec56886bd06de86",
+                            "receipt_sha256": "fa6d219a0e2628fef61b4f5bc3472bd7589ae3a3ef0196f318d30c7ca7cba384"
+                          },
+                          "\\u{D800}": {
+                            "package_sha256": "5a5e92c3640229b8196f15839bd1da49d21cfed286c83368ece72b2980033843",
+                            "receipt_sha256": "5458d56b75ae6e9b564bdab1c87f0c12fed273305c6b3b77edec5b9411858ef6"
+                          }
+                        },
+                        "baseline": "PASS [MEASURED]. Every CONSTRUCTOR_ONLY_RECEIPTS pin and the B20 baseline receipt SHA-256 c79803092f613602625e3ac25835b7000624c3c8305086474e2770aa8ea9cd73 are preserved.",
+                        "history": "PASS [MEASURED]. The complete ELECTRON_STORE_LITERAL_SET_KEY_B20@0ebb97536 record reserializes byte for byte with SHA-256 7e98bda77de97e576ed0c2cdfeeca5eb4a482cd24bb5b2f53c19ded9bd77b45d. Nested STORE_HASHBANG_LITERAL_SPAN_B19 and ELECTRON_STORE_CONSTRUCTOR_SPAN_B18 records retain their canonical pins."
+                      },
+                      "negatives": {
+                        "lone_surrogate_name": "PASS [MEASURED]. The \\uD800 and \\u{D800} name fixtures yield empty rows on inspect and independent reopen.",
+                        "lone_surrogate_key": "PASS [MEASURED]. The \\uD800 and \\u{D800} key fixtures yield only the constructor row on inspect and independent reopen.",
+                        "malformed_values": "PASS [MEASURED]. \\uGGGG, \\u12G4, \\xZZ, \\u{110000}, \\1, \\8 and \\08 yield only the constructor row on inspect and independent reopen. Every malformed-value subtest fails when the syntax check is bypassed.",
+                        "omitted_theme": "receipt_readback_mismatch [MEASURED] for each resealed surrogate-value receipt with the theme row omitted.",
+                        "b20_detector": "Both surrogate-value fixtures fail on the B20 detector because the theme row is missing [MEASURED].",
+                        "live": "Live gates are AUSENTE \u2014 no inventar. Live origin, input origin or profile yield LIVE_EXECUTION_PARKED. Promotion yields promotion_forbidden. Inspect and reopen refuse before archive access [MEASURED]."
+                      },
+                      "notes": [
+                        "Worktree /tmp/rfn-STORE_VALUE_ESCAPE_SYNTAX_B21 is detached at 0ebb97536 [MEASURED]. Changes and fixture scratch are confined to its components/video-rea/binary/electron/store_wiring surface.",
+                        "The STORE_VALUE_ESCAPE_SYNTAX_B21 row is AUSENTE \u2014 no inventar in OVERNIGHT_STRATEGY_REA.md [MEASURED]. BRIEF.md supplies the unit-specific criteria. The amended RE_FACTORY_ARCHITECTURE_v5.md governs the fixture and live boundaries.",
+                        "The accepted architecture is /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md, amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+                        "Scope is origin=private, input_origin=fixture, profile=offline_fixture and promotion=false. Independent reviewer acceptance is AUSENTE \u2014 no inventar.",
+                        "The result is scoped to the supplied brief, strategy, amended architecture, pinned parent and generated fixtures."
+                      ],
+                      "prior_results": [
+                        {
+                          "unit": "ELECTRON_STORE_LITERAL_SET_KEY_B20",
+                          "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 119s env TMPDIR=\"$PWD/components/video-rea/binary/electron/store_wiring\" PYTHONPATH=components/video-rea python3 -B -m unittest -v binary.electron.store_wiring.test_constructor",
+                          "files": [
+                            "components/video-rea/binary/electron/store_wiring/__init__.py",
+                            "components/video-rea/binary/electron/store_wiring/test_constructor.py",
+                            "components/video-rea/binary/electron/store_wiring/UNIT_RESULT.json"
+                          ],
+                          "oracles": {
+                            "scoped_tests": "PASS. 34 tests pass inside the scoped command [MEASURED]. With the detector of d7cdc784e in place, the seven new tests and the three tests that gained fixtures fail, and the other 24 pass [MEASURED].",
+                            "B20-SET-KEY-ROW": "PASS. In a test-built ASAR the member const Store=require('electron-store'); const prefs=new Store({name:'prefs'}); prefs.set('theme','dark'); reports the constructor row for prefs and then the set_key row for theme, as before this fix. package_sha256 928deb571ac017bcb7154b20168e2e9440a03d10c3018fe41421058a6a3e4299, receipt_sha256 c79803092f613602625e3ac25835b7000624c3c8305086474e2770aa8ea9cd73 of 861 bytes, the store span at member bytes [67, 74) and the key span at [88, 95) [MEASURED].",
+                            "B20-BINDING-AND-LITERALS": "PASS. Closed. The binding and every name of the receiver are read as an IdentifierName of ECMAScript and compared by decoded name. In a test-built ASAR, const \u03c0=new Store({name:'prefs'}); \u03c0.set('theme','dark'); reports the constructor row and the set_key row, receipt a0a1a84239f0ad79a5a92dc7345ef1d209bc1649cbd88a33fdfff4c705346c2d, with the store span at member bytes [64, 71) and the key span at [82, 89). 13 pairs that spell one name in two ways report both rows in the same way: among them a binding written pref\\u0073 with the receiver prefs, a binding written \\u0070refs with the receiver p\\u0072efs, braced and unit escapes with leading zeros, a binding written \\u03c0 with the receiver \u03c0, an accented letter in each spelling, a code point outside the BMP, a join control, an escaped dollar sign and underscore, a middle dot and a combining mark. The pair \\u0070refs with p\\u0072efs gives receipt 9cf9fa62b9a8c9a01d6f78b4913cceb9b86279004feb9bcbce7ad805eb76142d, the store span at [72, 79) and the key span at [98, 105). inspect and reopen return each receipt, and every span is read back from the archive bytes [MEASURED].",
+                            "B20-VALUE-LITERAL": "PASS. Closed. The value is decoded with the reader of the key before set_key is emitted. prefs.set('theme','\\uGGGG'); differs from prefs.set('theme','dark'); in its value alone and retains only the constructor row, receipt dad28a334db11583b713e1f87c48df879e44ed8968e7ec348c428d05dc8dd0c3 of 575 bytes; reopen returns it. The control reports both rows. Four further values leave the store row alone: '\\xZZ', '\\u{110000}', '\\uD800' and the legacy octal '\\1' [MEASURED].",
+                            "B20-DIFFERENT-RECEIVER": "PASS. Closed. The method of a call is the last name before the opening parenthesis, and the names before it are the receiver. prefs.set.child.set('theme','dark'); is a call on prefs.set.child: exactly the constructor row survives readback, receipt 72e218913d44e4a07066125ecdbeaaa0faab9b5bc7f9ac2d3d0050bf78a7d6c2, with literal_value prefs at member bytes [67, 74) and no key row. prefs.set.set('theme','dark') and an escaped set on another receiver behave the same [MEASURED].",
+                            "B20-COMPUTED-KEY": "PASS. Closed. The template literal key, the regular expression literal key and the division key are computed keys and no longer refuse the member. A template literal with its substituted expressions and a regular expression literal with its flags are each one token. A slash divides after an operand, and it opens a regular expression where an operand may start, which includes the start of a statement inside a nested function body. 30 calls of set on the bound name whose key holds such a literal or a division yield only the constructor row, among them `theme`, `the${part}`, a template nested in a template, /t/.source, /[/]/, a regular expression after if (x), after a block and after of in a for head, x++ / 2, width / 2 and getWidth() / 2: receipt 806b30adfc30874276d7eb48ac55ae5f0b851d66687f2a176548204803011d97 for `theme`, 029848aa17163defe32e7eff57d61a9dea68356d6871dbf3a785761b55d81adb for /t/.source and ed6f283e583e15db58af276242860d400488ca8e18941d8d30bd0629ae68c2e7 for width / 2. A comment, a brace or a statement mark inside such a literal is not read. A call followed by a separate statement still leaves no rows: each of the three keys followed by noop() is refused [MEASURED].",
+                            "B20-MISMATCHED-DELIMITERS": "PASS. Closed. The argument scan holds the closer that each opener expects and refuses the member on a closer of another kind, at any depth, inside a substituted expression and inside a function body. prefs.set([foo],'dark'); keeps the constructor row, receipt f705621bb00da59526da17a187d8e6cd0b5cd0487d4832a390722c3ac02770ff; prefs.set([foo},'dark');, which differs by one byte, leaves no rows, receipt fdd6f69c108c384ae6227408464bed2d24792ee627df13c27dbccfd90db85b7e of 328 bytes. 10 further mismatches leave no rows, among them (foo], {foo), [[foo}, {k:[1},2]} and foo} [MEASURED].",
+                            "ecmascript_identifier_alphabet": "PASS. A name accepts a code point as ECMAScript does: the letter categories of ID_Start, the further categories of ID_Continue, Other_ID_Start and Other_ID_Continue of PropList-15.1.0, the dollar sign and the underscore, each also as a \\u escape. U+2E2F is refused, as Pattern_Syntax excludes it. Node v24.14.0, V8 13.6.233.17-node.41 with Unicode 17.0, accepts 145916 ID_Start and 149240 ID_Continue code points. The Unicode data of Python 3.12.3 is 15.0.0 and gives the detector 136347 and 139481. Apart from the dollar sign and the underscore, which the grammar adds, every code point the detector accepts is one V8 accepts. V8 accepts 9571 further ID_Start and 9760 further ID_Continue code points; a member whose name holds one of them yields no rows [MEASURED].",
+                            "numeric_literals": "PASS. A number is read with the NumericLiteral grammar of strict code and ends where no name, no digit and no other number begins. The reader of the detector and V8 agree on 24802 samples that a digit or a decimal point begins: 1621 are read whole, 3547 are read as the start of a longer expression and 19634 are refused, with no disagreement. 23 numbers keep the store row, among them 0.5, 0e7, 0.0000001, 1_000, 0xffn and 1..toString(), and 26 malformed numbers leave no rows, among them 0x, 1e, 1__0, 08, 3in and 0.toString() [MEASURED].",
+                            "v8_differential": "PASS. Node v24.14.0 parsed generated members as strict code and the detector read the same bytes; the tests themselves use the Python standard library alone. Run A, seed 2026, 60000 members built from 114 argument forms without mutation: V8 accepts 37176, and each keeps its row, 29 with a key row and 37147 with the store row alone; V8 refuses 22824, of which the detector refuses 18823 and keeps the store row of 4001, and none receives a key row. Run B, seed 777, 60000 members with one or two deleted bytes or exchanged brackets: V8 refuses 34646 and none receives a key row. No member raised an exception. Of the fixtures of the tests, V8 parses each of the 114 that must keep a row and each keeps one; each of the 60 that must leave no rows leaves none, and V8 refuses 59 of them; the seven calls with a key or a value that does not decode keep the store row [MEASURED].",
+                            "receipts_unchanged": "PASS. The receipts that the previous revision of this unit measured re-measure to the same SHA-256 values after the fix: the member with both rows, package 928deb571ac017bcb7154b20168e2e9440a03d10c3018fe41421058a6a3e4299 and receipt c79803092f613602625e3ac25835b7000624c3c8305086474e2770aa8ea9cd73 of 861 bytes, the store span at [67, 74) and the key span at [88, 95); a bound constructor without a call, b607de56dec9e40b27389589c7c2540109b9d635fbd25409d0d4def896749aa8; a commented call, 2f60fac9ecf29979f743cabfaf83944facaa809388beeefcc83e3cbf63938c29; a computed key, c183ac856bd83582cf3260de51bcbf1063eeb2958141e7947fc9354953d6a64f; a call on another receiver, 9d85ce8719a0fc397956ea234085de7e7fd0a493aed2839268747b276d0e5300; an extra statement, 4fd6077fdda30da2e0c1637cfc498a1ba7e819780ee2d30c31741cadd670c411, of 328 bytes with no rows. The five constructor-only receipts of the B18 and B19 records keep the digests that the tests assert [MEASURED].",
+                            "B20-REGRESSIONS": "PASS. The 14 test methods of B18 and B19 other than the record test are textually unchanged and pass in the same command. 26 of the 27 tests of the previous revision of this unit are textually unchanged [MEASURED].",
+                            "worst_case_time": "PASS. Six members of 524288 bytes, the most a member may have, are read in at most 571.6 ms (unclosed parentheses); none raises an exception [MEASURED]."
+                          },
+                          "negatives": {
+                            "commented_calls": "PASS. 8 commented forms of the call after the bound constructor yield the store row alone, receipt 2f60fac9ecf29979f743cabfaf83944facaa809388beeefcc83e3cbf63938c29 for a line comment, and reopen returns that receipt. A comment beside a live call leaves the key of the live call [MEASURED].",
+                            "computed_keys": "PASS. 27 calls of set on the bound name whose key or value is not one quoted literal, does not decode, or whose argument list has another shape yield the store row alone, receipt c183ac856bd83582cf3260de51bcbf1063eeb2958141e7947fc9354953d6a64f for prefs.set(computed,'dark'). With the 30 calls whose key holds a template literal, a regular expression literal or a division they are 57 [MEASURED].",
+                            "different_receivers": "PASS. 15 calls of set on another receiver yield the store row alone, receipt 9d85ce8719a0fc397956ea234085de7e7fd0a493aed2839268747b276d0e5300 for other.set('theme','dark'). The receiver must be the one bound name written with one dot: a lookalike name, a receiver of several names that starts or ends with the binding or passes through set, an optional chain and an escaped set on another name earn no key [MEASURED].",
+                            "extra_statements": "PASS. 45 tails that are not one call of set leave the member unsupported with empty rows, receipt 4fd6077fdda30da2e0c1637cfc498a1ba7e819780ee2d30c31741cadd670c411 of 328 bytes for a following noop();. They include the unbound constructor with a call, a call without its semicolon, a statement before or after the call, a second call, a block, a condition, a computed member, a parenthesized receiver, a call result as receiver, a chained call, an optional chain and an optional call, a closer of another kind, a literal that does not end and a comment that does not end inside the arguments. The B18 and B19 extra-statement contrasts pass unchanged in the same command [MEASURED].",
+                            "identifier_spellings": "PASS. 6 pairs whose escapes decode to two names leave the call on another receiver and only the store row: preft against a binding written pref\\u0073, p\\u0072eft against p\\u0072efs, the decomposed cafe\\u0301 against the composed caf\\u00e9, \\u03a0 against \\u03c0, the Kelvin sign against k, and ab against a\\u200cb. 18 spellings leave no rows: an escaped if, null, yield, Store and require; an escaped digit, a combining mark, a join control and an emoji as the first code point; an escape to a space, to a lone surrogate and beyond U+10FFFF; an empty brace escape; a unit escape of three digits; a hexadecimal escape; U+2E2F; and two invalid receivers. V8 refuses 59 of the 60 malformed fixtures in strict code; requir\\u0065 parses there and is refused because the declaration cannot rebind require [MEASURED].",
+                            "call_method": "PASS. A chain through set that ends in another name is no call of set and leaves no rows: prefs.set.child.get('theme'), prefs.set.call('theme','dark') and prefs.s\\u0065u('theme','dark') [MEASURED].",
+                            "unterminated_literals": "PASS. 5 calls with a template literal or a regular expression literal that does not end leave no rows: `theme`, `${theme`, /t, a regular expression across a line break and an unterminated class [MEASURED].",
+                            "malformed_numbers": "PASS. 26 words that a digit begins and that are no NumericLiteral of strict code leave no rows [MEASURED].",
+                            "invalid_bindings": "PASS. Store, require, a token that starts with a digit, let, var, a shadowing or repeated declaration, an extra declarator, a chained assignment and destructuring leave the member unsupported. So does each of the 48 names that V8 rejects as a const binding in strict or module code [MEASURED].",
+                            "receipt_readback_mismatch": "PASS. A key row resealed with its span moved to V fails receipt_readback_mismatch. A key row resealed with its span and its literal_value both changed to V fails the same way. The unmodified receipt reads back first. Nine further resealed receipts fail: the value alone, the key as store name, another kind, another member digest, a span shifted by one byte, the key row omitted, the constructor row omitted, the key row repeated and the rows reversed [MEASURED].",
+                            "wrong_implementations": {
+                              "verification": "PASS. Each change below was made to the detector and run inside the scoped command on these tests. D0 is the detector of d7cdc784e: it fails the seven new tests and the three tests that gained fixtures, and passes the other 24. Each other change fails at least one test, and each of the seven new tests fails at least one change. The detector was restored after each run and compared byte for byte [MEASURED].",
+                              "mutants": {
+                                "D0": {
+                                  "change": "the committed detector of d7cdc784e",
+                                  "fails": [
+                                    "test_argument_delimiters_match_their_openers",
+                                    "test_binding_and_receiver_are_ecmascript_identifiers",
+                                    "test_computed_key_calls_yield_only_the_store_name",
+                                    "test_different_receiver_calls_yield_only_the_store_name",
+                                    "test_invalid_identifier_spellings_yield_no_rows",
+                                    "test_literal_that_does_not_end_leaves_no_rows",
+                                    "test_numbers_are_numeric_literals",
+                                    "test_set_key_varies_binding_id_and_literals",
+                                    "test_the_call_method_is_the_final_name",
+                                    "test_undecodable_value_leaves_the_store_row"
+                                  ]
+                                },
+                                "M1": {
+                                  "change": "the binding checked as written",
+                                  "fails": [
+                                    "test_invalid_identifier_spellings_yield_no_rows"
+                                  ]
+                                },
+                                "M2": {
+                                  "change": "the receiver compared as written",
+                                  "fails": [
+                                    "test_binding_and_receiver_are_ecmascript_identifiers",
+                                    "test_different_receiver_calls_yield_only_the_store_name",
+                                    "test_invalid_identifier_spellings_yield_no_rows",
+                                    "test_the_call_method_is_the_final_name"
+                                  ]
+                                },
+                                "M3": {
+                                  "change": "the value not validated",
+                                  "fails": [
+                                    "test_computed_key_calls_yield_only_the_store_name",
+                                    "test_undecodable_value_leaves_the_store_row"
+                                  ]
+                                },
+                                "M4": {
+                                  "change": "the first name set taken as the method",
+                                  "fails": [
+                                    "test_different_receiver_calls_yield_only_the_store_name",
+                                    "test_set_key_varies_binding_id_and_literals",
+                                    "test_the_call_method_is_the_final_name"
+                                  ]
+                                },
+                                "M5": {
+                                  "change": "no template literal, regular expression or division",
+                                  "fails": [
+                                    "test_argument_delimiters_match_their_openers",
+                                    "test_computed_key_calls_yield_only_the_store_name",
+                                    "test_literal_that_does_not_end_leaves_no_rows"
+                                  ]
+                                },
+                                "M6": {
+                                  "change": "delimiters counted, not matched",
+                                  "fails": [
+                                    "test_argument_delimiters_match_their_openers"
+                                  ]
+                                },
+                                "M7": {
+                                  "change": "any word that a digit begins taken as a number",
+                                  "fails": [
+                                    "test_numbers_are_numeric_literals"
+                                  ]
+                                },
+                                "M8": {
+                                  "change": "no statement start after a head or a block",
+                                  "fails": [
+                                    "test_computed_key_calls_yield_only_the_store_name"
+                                  ]
+                                },
+                                "M9": {
+                                  "change": "an increment read as two signs",
+                                  "fails": [
+                                    "test_computed_key_calls_yield_only_the_store_name"
+                                  ]
+                                },
+                                "M10": {
+                                  "change": "a join control taken as the start of a name",
+                                  "fails": [
+                                    "test_invalid_identifier_spellings_yield_no_rows"
+                                  ]
+                                },
+                                "M11": {
+                                  "change": "the end of a function body taken as a statement start",
+                                  "fails": [
+                                    "test_computed_key_calls_yield_only_the_store_name"
+                                  ]
+                                },
+                                "M12": {
+                                  "change": "a mismatch inside a substituted expression",
+                                  "fails": [
+                                    "test_argument_delimiters_match_their_openers"
+                                  ]
+                                },
+                                "M13": {
+                                  "change": "of in a for head read as a name",
+                                  "fails": [
+                                    "test_computed_key_calls_yield_only_the_store_name"
+                                  ]
+                                },
+                                "M14": {
+                                  "change": "the integer part of a decimal read without its group",
+                                  "fails": [
+                                    "test_numbers_are_numeric_literals"
+                                  ]
+                                }
+                              }
+                            },
+                            "lexical_limits": "PASS as a stated limit. The interior of a call is scanned, not parsed. Of the 22824 members that V8 refuses in run A, 4001 keep the store row and none receives a key row. The messages of V8 for them: missing ) after argument list 1693; Unexpected strict mode reserved word 600; Strict mode code may not include a with statement 537; Unmatched ')' in a regular expression pattern 533; Unexpected token ')' 304; Unexpected token ',' 243; Invalid regular expression flags 74; Unexpected token '.' 8; Nothing to repeat in a regular expression pattern 8; Invalid left-hand side in assignment 1 [MEASURED]. They are of four kinds. await at the top level of a script, yield outside a generator, with in strict code and let as a name are errors of one parse mode only. V8 refuses some regular expression patterns when it parses the literal, as /)/, and the scanner reads no pattern. Two operands without an operator, as (a) /re/ and a / / 2, are errors of the grammar. A brace that opens a block after a statement without semicolon is read as an object literal, so the slash after its brace divides. A parser would close these. It is AUSENTE \u2014 no inventar."
+                          },
+                          "notes": [
+                            "Fix round of unit ELECTRON_STORE_LITERAL_SET_KEY_B20 in worktree rfn-ELECTRON_STORE_LITERAL_SET_KEY_B20-fix, detached at d7cdc784e47c4f9a94c5f42b2ceeef1dba8438f9. UNIT_RESULT.json was deleted in the working copy at entry and is restored with the complete B19 record under prior_results. This round changed __init__.py, test_constructor.py and UNIT_RESULT.json.",
+                            "REVIEW_TO_FIX.json has verdict revise and five blocking items, B20-BINDING-AND-LITERALS, B20-VALUE-LITERAL, B20-DIFFERENT-RECEIVER, B20-COMPUTED-KEY and B20-MISMATCHED-DELIMITERS, and no non-blocking item. The supplied SHA-256 4c384906c8363eb533afec9510baf8ace964d0e69eeeefb815a5810163bd4c41 matches the on-disk review of 3569 bytes, SHA-256 02b0d43142cf34f704f7b55d1eb1a0745f4578210bba413502cacace7aa133ed, with one final LF added [MEASURED]. The five items are closed.",
+                            "The unit row is AUSENTE \u2014 no inventar in OVERNIGHT_STRATEGY_REA.md: the copy in the pack has SHA-256 e7bbdb102d52c2e321d524a555a112ec94ef08121fe803498a9c1fcd436384bd, and does not name this unit [MEASURED]. BRIEF.md, SHA-256 5d4bbd0291ff9bdb8ac76bed3d35056763b133ff09a9292f2d4ae5969557c82e, carries the sec of unit ELECTRON_STORE_LITERAL_SET_KEY_B20 of /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/factory1128/batchL20/PLAN.md, SHA-256 652fe5b8d4ea589b7f6d36b32a9875dad50cbbe2005a43141ab8cb5e90f3e58d, verbatim, tests_cmd included [MEASURED]. That row governs [CITED].",
+                            "Neither RE_FACTORY_ARCHITECTURE_v5.md, SHA-256 5c6fdececa5dfbd4c874c59b1155e796a057d14c241fec4693f8f768fc2baef7, nor ARCH_V5_PATCH.md, SHA-256 925ccde82a3a5714d9a657bcdd5797d519497de40a8a1aba0b29fa20a7746f2a, names electron, ASAR, store_wiring, static_js or set_key [MEASURED]. The offline fixture scope follows them as the B18, B19 and earlier B20 records did: origin=private, input_origin=fixture, profile=offline_fixture, promotion=false [CITED].",
+                            "Rule. The binding and every name of a receiver chain are an IdentifierName. Two spellings are one name when their escapes decode alike, and names are never normalized: caf\\u00e9 and cafe\\u0301 are two names. The binding is compared in decoded form against the names that no parse mode reserves and against Store and require. The method of a call is the last name before the opening parenthesis, and the names before it are the receiver [CITED: REVIEW_TO_FIX.json].",
+                            "Rule. A tail earns a key row only when it is ID.set(K,V); with one plain dot, two arguments, and K and V each one quoted literal whose escape decodes. The store row survives a tail that is any other single call of set: another receiver, a computed key, a value that is not one decodable quoted literal. The member yields no rows when the extent of that statement is unknown: a closer of another kind, a literal or a comment that does not end, a token that is not well formed, or any further statement. The review fixes the two borders that the earlier revision left open: a value with an escape that does not decode keeps the store row, as a key did, and a mismatched closer leaves no rows. The decoding of a literal decides what is reported; the extent of a statement decides whether anything is [CITED: REVIEW_TO_FIX.json].",
+                            "Rule. A call through an optional chain or an optional call, a call on a parenthesized receiver, on a call result or through a computed member, a call without its semicolon, and a call inside a block or a condition are no recognized call and leave the member unsupported. The B18, B19 and earlier B20 tests define them so and are textually unchanged [CITED: batchL20/PLAN.md].",
+                            "Beyond the five items, the token reader that closes them needed three readings of the same kind, and each is measured against V8. First, a number is read with the NumericLiteral grammar of strict code; the shared byte lexer reads any word that a digit begins, so 0x and 1e kept the store row. Second, a slash is read as a regular expression where a statement starts, after the head of if, while, for, with, switch or catch, after a block, and after of in a for head; V8 parses if (x) /[(]/.test(s) inside a function body, and the division reading of that literal lost the store row. Third, two adjacent pluses or minuses are one increment or decrement, because x++ / 2 divides. Without them the mutants M7, M8, M9 and M13 each fail a test: malformed numbers keep the store row, and the calls that hold such a regular expression or such an increment lose theirs [MEASURED].",
+                            "V8 13.6.233.17-node.41 of Node v24.14.0 served as the oracle for measurements only: it parsed generated members and fixtures, reported its ID_Start and ID_Continue code points, and evaluated samples for the number reader. The tests use the Python standard library alone and name no version of Node. The identifier alphabet of the detector is that of Unicode 15.0.0, the data of Python 3.12.3; names in scripts that later Unicode versions added are refused and yield no rows [MEASURED].",
+                            "The first number pattern of this round concatenated the integer part without its group, so 0 alone became an alternative and every decimal that begins with 0 and has a fraction or an exponent was refused. The check of the pattern against V8 found it before this record was written; the fixtures gained 0.5, 0., 0.0000001, 0e7 and 0.5e-3, and the mutant M14 shows that they now catch it [MEASURED].",
+                            "The detector is sha256 e58312af24c876495b61dd1a4892daae18e8c5973c249f8956ec3146099f15a4 and the tests are sha256 dbb802844d36eafccb9f44d69f71d4303b2635cea65e362672a685028e034374; every number in this record was computed on those bytes [MEASURED].",
+                            "Two scratch files of this session were written outside the surface by a redirected output and an extract of the previous record. Both were removed at once and neither was present at any test run. Synthetic ASAR scratch stayed inside the assigned surface. Besides the untracked .zcode directory that the worktree held at entry, git status reports the three owned files only [MEASURED].",
+                            "Scope is offline and fixture-only. No live capture, capsule boot, network, provider install, commit or remote git happened. The claim is static wiring only. Independent review of this revision is AUSENTE \u2014 no inventar."
+                          ],
+                          "prior_results": [
+                            {
+                              "unit": "STORE_HASHBANG_LITERAL_SPAN_B19",
+                              "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 119s env TMPDIR=\"$PWD/components/video-rea/binary/electron/store_wiring\" PYTHONPATH=components/video-rea python3 -B -m unittest -v binary.electron.store_wiring.test_constructor",
+                              "files": [
+                                "components/video-rea/binary/electron/store_wiring/__init__.py",
+                                "components/video-rea/binary/electron/store_wiring/test_constructor.py",
+                                "components/video-rea/binary/electron/store_wiring/UNIT_RESULT.json"
+                              ],
+                              "oracles": {
+                                "scoped_tests": "PASS. 15 tests [MEASURED].",
+                                "B18-HASHBANG-COMMENT": {
+                                  "verification": "PASS. Closed. A #! in the first two bytes of the member is skipped through the first ECMAScript line terminator. inspect and reopen report prefs with the member-relative quoted span, and the span offset counts the hashbang bytes [MEASURED].",
+                                  "cases": {
+                                    "lf": {
+                                      "package_sha256": "e892b6b403f1a03d938b72895fe6cbfa29b66c048925a71e81b214a00cd65487",
+                                      "receipt_sha256": "bba44c4b3b583fe3c077be05e1906db6f60418941a7cb47163310eaeeabbcd2a",
+                                      "member_id": "private/workflow.js",
+                                      "member_sha256": "51bd5c0c2b32f9206ee7a17483d47f9194bdcd38aa2631b25c5b6ccc9e6fdd6e",
+                                      "literal_value": "prefs",
+                                      "quoted_span": "Member-relative bytes [75, 82)",
+                                      "quoted_span_sha256": "65cf06b9ca27ca7cf9b60a2c7f7a57f3d0e05a30d2cc291ea2dd2cbcff3c2108",
+                                      "resealed_row_omission": "receipt_readback_mismatch"
+                                    },
+                                    "crlf": {
+                                      "package_sha256": "b8b3a00ac997125c11fd14dfccbfc030f32831d5ea7589902201d2f7d91d3406",
+                                      "receipt_sha256": "374cc471a75d667f42b4fdb978be4b781a7bd9a1b92c7a89f02b19a78c626b97",
+                                      "member_id": "private/workflow.js",
+                                      "member_sha256": "325fb5a8ae7764c82356e788b2c0fa0616f64639984a84ccbca8c04b656807c8",
+                                      "literal_value": "prefs",
+                                      "quoted_span": "Member-relative bytes [76, 83)",
+                                      "quoted_span_sha256": "65cf06b9ca27ca7cf9b60a2c7f7a57f3d0e05a30d2cc291ea2dd2cbcff3c2108",
+                                      "resealed_row_omission": "receipt_readback_mismatch"
+                                    },
+                                    "cr": {
+                                      "package_sha256": "b11b60a9e01abeebecd42d160fd3f8250d313fa94592d97a8f07e1e89726cce3",
+                                      "receipt_sha256": "73d730e3694d0bbf3de179e289a79d406018b75886cdda4d2f6e5d6bed9ef2ff",
+                                      "member_id": "private/workflow.js",
+                                      "member_sha256": "b1a7b51104142cc93216bedc1e97e534de1acbd8d7f2c46f07444c0516b72207",
+                                      "literal_value": "prefs",
+                                      "quoted_span": "Member-relative bytes [75, 82)",
+                                      "quoted_span_sha256": "65cf06b9ca27ca7cf9b60a2c7f7a57f3d0e05a30d2cc291ea2dd2cbcff3c2108",
+                                      "resealed_row_omission": "receipt_readback_mismatch"
+                                    },
+                                    "line_separator": {
+                                      "package_sha256": "b10ed11b19762d2d447dfb4b660ff06b6b3e7c67f4e2148d358b1f40ca1b5fef",
+                                      "receipt_sha256": "ae6d81cf1ecea5c820fb68b5957d36cf923f293c25a5740df83c81afb2a5a9c7",
+                                      "member_id": "private/workflow.js",
+                                      "member_sha256": "ff727e15f55c5d7603f9db05ead0ea9a011822dbbf7970968597462ed6f6f811",
+                                      "literal_value": "prefs",
+                                      "quoted_span": "Member-relative bytes [77, 84)",
+                                      "quoted_span_sha256": "65cf06b9ca27ca7cf9b60a2c7f7a57f3d0e05a30d2cc291ea2dd2cbcff3c2108",
+                                      "resealed_row_omission": "receipt_readback_mismatch"
+                                    },
+                                    "paragraph_separator": {
+                                      "package_sha256": "ce89156139ac7bcc022fa4e11ceff3011297c4976c8a421eed501d796d19c9cd",
+                                      "receipt_sha256": "4251750d277e3217dfabd936eeacec327b996b1e8ba3645af5f0e969a3b040b8",
+                                      "member_id": "private/workflow.js",
+                                      "member_sha256": "0a12ffe88369759716996c8090e26bd3730faf89b21600deaaebb7e5dcc9013e",
+                                      "literal_value": "prefs",
+                                      "quoted_span": "Member-relative bytes [77, 84)",
+                                      "quoted_span_sha256": "65cf06b9ca27ca7cf9b60a2c7f7a57f3d0e05a30d2cc291ea2dd2cbcff3c2108",
+                                      "resealed_row_omission": "receipt_readback_mismatch"
+                                    },
+                                    "trailing_backslash": {
+                                      "package_sha256": "99ac301e79be925eb12a03ef940161e43b69599af1085a940758e786d3c3a1ec",
+                                      "receipt_sha256": "6be4ccaf57b60f0c356372c91be959ef02cae67c92841545e785a1f9f8e81f81",
+                                      "member_id": "private/workflow.js",
+                                      "member_sha256": "94f6ad15a0c6569b6eda26b5e4cbed00634874c366303e8c074a61a61b578dcc",
+                                      "literal_value": "prefs",
+                                      "quoted_span": "Member-relative bytes [76, 83)",
+                                      "quoted_span_sha256": "65cf06b9ca27ca7cf9b60a2c7f7a57f3d0e05a30d2cc291ea2dd2cbcff3c2108",
+                                      "resealed_row_omission": "receipt_readback_mismatch"
+                                    },
+                                    "empty_hashbang": {
+                                      "package_sha256": "d1d5d1d8d9626bd07a0d5b1655a2f9bfad59def564b025a155dc83d781edeb2b",
+                                      "receipt_sha256": "bd12f7abefb5c18d9158f5502ad06459edbbbea7d6b214037e1698f29bffa1c9",
+                                      "member_id": "private/workflow.js",
+                                      "member_sha256": "99dca9a8e7d762e781ecebaff58fae608e2e2611d37272c89a5d2ec013220240",
+                                      "literal_value": "prefs",
+                                      "quoted_span": "Member-relative bytes [58, 65)",
+                                      "quoted_span_sha256": "65cf06b9ca27ca7cf9b60a2c7f7a57f3d0e05a30d2cc291ea2dd2cbcff3c2108",
+                                      "resealed_row_omission": "receipt_readback_mismatch"
+                                    },
+                                    "opaque_contents": {
+                                      "package_sha256": "3ed551b05fdb05aa4488108221395b9fb281d9d6e185ac8b6081ac89392b4ed3",
+                                      "receipt_sha256": "6f54670ba9319259fa2cc039782246d5cfe568f13b0096823f6ce6bee4a06b74",
+                                      "member_id": "private/workflow.js",
+                                      "member_sha256": "d2f4f4cb03199b5c8369eabc06e7d8e9ed27668f90ff8a511789c9008b0c42ab",
+                                      "literal_value": "prefs",
+                                      "quoted_span": "Member-relative bytes [82, 89)",
+                                      "quoted_span_sha256": "65cf06b9ca27ca7cf9b60a2c7f7a57f3d0e05a30d2cc291ea2dd2cbcff3c2108",
+                                      "resealed_row_omission": "receipt_readback_mismatch"
+                                    },
+                                    "commented_pair": {
+                                      "package_sha256": "aa33971d8cf448b49c157af4aeb52d9d3b5078805c1d03137bca64b5f4b80762",
+                                      "receipt_sha256": "94e8e84f2c07fbb68dafc0eb410a4cf5d2fb97bcc6aebe3f397a6cde3b0fcaaf",
+                                      "member_id": "private/workflow.js",
+                                      "member_sha256": "3d80289023c766c10ffb6bddf28389a0d8e39a6ea1434e2308f9ee5478003b1c",
+                                      "literal_value": "prefs",
+                                      "quoted_span": "Member-relative bytes [190, 197)",
+                                      "quoted_span_sha256": "65cf06b9ca27ca7cf9b60a2c7f7a57f3d0e05a30d2cc291ea2dd2cbcff3c2108",
+                                      "resealed_row_omission": "receipt_readback_mismatch"
+                                    }
+                                  }
+                                },
+                                "B18-OMISSION-EVIDENCE": {
+                                  "verification": "PASS. Closed. assert_prefs_span reseals every receipt without its row and requires receipt_readback_mismatch. The baseline and every hashbang, BOM, NBSP, other-Unicode-whitespace and CRLF-continuation positive pass that assertion, 14 positives in all [MEASURED]. The leading-hashbang positive controls of the two negative-contrast tests pass it too [MEASURED].",
+                                  "cases": {
+                                    "baseline": {
+                                      "package_sha256": "cffc631c3cd739a94b1be60139389e1dd5d7e11af6903b6285d9e6bae1559dc2",
+                                      "receipt_sha256": "ac304c3ef606789ba5a0ae916f86b0913c34b26a40defed8435509a9d6a91cfe",
+                                      "member_id": "private/workflow.js",
+                                      "member_sha256": "8d132ef6acf43af62f4b0d173807aba1841e74b7b8e06604dc4bcff7eb6d8ce3",
+                                      "literal_value": "prefs",
+                                      "quoted_span": "Member-relative bytes [170, 177)",
+                                      "quoted_span_sha256": "65cf06b9ca27ca7cf9b60a2c7f7a57f3d0e05a30d2cc291ea2dd2cbcff3c2108",
+                                      "resealed_row_omission": "receipt_readback_mismatch"
+                                    },
+                                    "leading_bom": {
+                                      "package_sha256": "905e2a7f926c3e3ffb1b7259a42b51f6442a2afcdfd10b72b413c3626e61fa18",
+                                      "receipt_sha256": "2c461677a718289545105b25ab08dd3097a8e3253b02ac89ea3b2292b4a5b87d",
+                                      "member_id": "private/workflow.js",
+                                      "member_sha256": "66ea144a25b3830bec868562c65831890c00f7d037d14433e536b9bd5ae61227",
+                                      "literal_value": "prefs",
+                                      "quoted_span": "Member-relative bytes [58, 65)",
+                                      "quoted_span_sha256": "65cf06b9ca27ca7cf9b60a2c7f7a57f3d0e05a30d2cc291ea2dd2cbcff3c2108",
+                                      "resealed_row_omission": "receipt_readback_mismatch"
+                                    },
+                                    "nbsp_between_tokens": {
+                                      "package_sha256": "7ab802287d853b321e049428d8350fd87462b081a9087abd8ddaa9917cf2bdfc",
+                                      "receipt_sha256": "a76e3db9a0d6b10614099f3db7565ddc28bdc358d655d0238c6ea9bb47283a64",
+                                      "member_id": "private/workflow.js",
+                                      "member_sha256": "9f190bd0b87a0f6fd911bfa11f58c21dbc8d5f3c81a36da265521ff03a51ab0c",
+                                      "literal_value": "prefs",
+                                      "quoted_span": "Member-relative bytes [56, 63)",
+                                      "quoted_span_sha256": "65cf06b9ca27ca7cf9b60a2c7f7a57f3d0e05a30d2cc291ea2dd2cbcff3c2108",
+                                      "resealed_row_omission": "receipt_readback_mismatch"
+                                    },
+                                    "other_unicode_whitespace": {
+                                      "package_sha256": "f708f0b09617b1974f88f72ecf4cc48a3eed254d84b63c92dc2f3e5c23c7078e",
+                                      "receipt_sha256": "9e8d1c84437f8b5245f90138937448b77fa5593c820de0f2589225203ad9f3d6",
+                                      "member_id": "private/workflow.js",
+                                      "member_sha256": "2583bc4b8b9f0a835ddf5141523adea493e8ee652f11f85839532bc6500ddb4a",
+                                      "literal_value": "prefs",
+                                      "quoted_span": "Member-relative bytes [105, 112)",
+                                      "quoted_span_sha256": "65cf06b9ca27ca7cf9b60a2c7f7a57f3d0e05a30d2cc291ea2dd2cbcff3c2108",
+                                      "resealed_row_omission": "receipt_readback_mismatch"
+                                    },
+                                    "crlf_continuation": {
+                                      "package_sha256": "17b049cba71575f71c4ab9ae7289fe79829e06eccc283f2aa4774e3da510a69e",
+                                      "receipt_sha256": "445cc43e8b3c038dc9790cc0b9eb233f132b1eb092f8141369db40f491efc582",
+                                      "member_id": "private/workflow.js",
+                                      "member_sha256": "51d3f87b3f567aa2cf46c87d9a2a7cb3f1339983161e6b9b90d0d0b53324f49f",
+                                      "literal_value": "prefs",
+                                      "quoted_span": "Member-relative bytes [55, 65)",
+                                      "quoted_span_sha256": "197b4c3def7b2ce477cc53e22a5b761a45e766938eb20d3c198d5f408b6e824e",
+                                      "resealed_row_omission": "receipt_readback_mismatch"
+                                    }
+                                  },
+                                  "hashbang_cases": "The nine hashbang positives carry the same resealed_row_omission result under B18-HASHBANG-COMMENT [MEASURED]."
+                                },
+                                "negative_contrast_controls": {
+                                  "verification": "PASS. Each negative-contrast test first requires inspect and reopen to report prefs with its member-relative quoted span for a valid leading hashbang, then empty rows for each of its contrasts [MEASURED].",
+                                  "package_sha256": "e892b6b403f1a03d938b72895fe6cbfa29b66c048925a71e81b214a00cd65487",
+                                  "receipt_sha256": "bba44c4b3b583fe3c077be05e1906db6f60418941a7cb47163310eaeeabbcd2a",
+                                  "member_id": "private/workflow.js",
+                                  "member_sha256": "51bd5c0c2b32f9206ee7a17483d47f9194bdcd38aa2631b25c5b6ccc9e6fdd6e",
+                                  "literal_value": "prefs",
+                                  "quoted_span": "Member-relative bytes [75, 82)",
+                                  "quoted_span_sha256": "65cf06b9ca27ca7cf9b60a2c7f7a57f3d0e05a30d2cc291ea2dd2cbcff3c2108",
+                                  "resealed_row_omission": "receipt_readback_mismatch"
+                                },
+                                "B18-REGRESSIONS": "PASS. The eleven B18 tests pass. The baseline positive now runs through assert_prefs_span with the unselected member still in its archive. Its receipt and the BOM, NBSP and CRLF receipts re-measure to the values in prior_results[0] [MEASURED].",
+                                "B18-RECORD-PRESERVED": "PASS. prior_results[0] is the complete record committed for B18 in cc7c68325. Its canonical encoding has SHA-256 d9fb75bd8048bcdabbc7ae8fee7c79c4940c442356278e8bdced2871bda05b5f, equal to the blob of that commit [MEASURED]. Its command with timeout 120s stays inside it. This record's command uses timeout 119s as the plan row specifies [CITED]."
+                              },
+                              "negatives": {
+                                "hashbang_after_ordinary_token": "PASS. A #! after the constructor, between the two statements or after the first token yields empty rows, and reopen returns the same empty receipt [MEASURED].",
+                                "pre_token_non_zero_offset": "PASS. A space, newline, NBSP, line comment, block comment or UTF-8 BOM before #! yields empty rows [MEASURED]. An implementation that accepts #! inside the whitespace and comment loop while no token was read fails these six contrasts and nothing else [MEASURED].",
+                                "unterminated_hashbang_and_lone_hash": "PASS. A hashbang without a line terminator comments out the whole member. A lone # is not a comment. Both yield empty rows [MEASURED]. A skip that jumps to the first const keyword, or that retries the unchanged parser at every byte offset, fails the unterminated_comment contrast and nothing else [MEASURED].",
+                                "confined_constructor_form": "PASS. After a hashbang, a nested pair, an extra statement, a wrong module and a wrong constructor yield empty rows [MEASURED]. A detector that looks for the constructor pattern anywhere after the hashbang fails the nested and extra_statement contrasts and nothing else [MEASURED].",
+                                "line_terminator_contrasts": "PASS. A terminator search limited to CR and LF fails the line_separator and paragraph_separator positives. A backslash that continues the hashbang across the terminator fails the trailing_backslash positive. Each mutant fails nothing else. A hashbang accepted at the start of any line while the form is incomplete fails the after_declaration, leading_newline and leading_line_comment contrasts [MEASURED].",
+                                "receipt_readback_mismatch": "PASS. A reopen that tolerates a missing row fails the omission assertion of all 14 positives and of the two positive controls, and fails the two B18 readback tests, each with PackageRefusal not raised [MEASURED].",
+                                "baseline_regressions": "PASS. With the cc7c68325 detector in place of the changed one, all nine hashbang subtests fail and both negative-contrast tests fail at their positive controls, while the eleven B18 tests pass. The record test fails with the cc7c68325 record in place and errors with no record [MEASURED].",
+                                "new_negative_tests_on_old_code": "PASS. Each of the two negative-contrast tests opens with a valid leading-hashbang positive control and fails on the cc7c68325 detector at that control, because # was never a token there. With that control passing, test_hashbang_after_byte_zero_is_not_a_comment fails under the in-loop, any-line, first-const and every-offset mutants, and test_hashbang_keeps_the_constructor_form fails under the token-index search [MEASURED].",
+                                "engine_parse": "PASS. V8 of Node v24.14.0 parses the nine hashbang positives as valid scripts. It rejects the nine misplaced-#! sources and the lone # with SyntaxError, BOM before #! included [MEASURED].",
+                                "b18_negatives_rerun": "PASS. The B18 negatives recorded in prior_results[0] rerun inside the same test command [MEASURED].",
+                                "LIVE_EXECUTION_PARKED": "PASS. inspect and reopen still refuse live origin, input_origin or profile before archive access, and every promotion selector [MEASURED]. Live admission evidence is AUSENTE \u2014 no inventar."
+                              },
+                              "notes": [
+                                "Worktree /tmp/rfn-STORE_HASHBANG_LITERAL_SPAN_B19-fix is detached at 16277b121 [MEASURED]. UNIT_RESULT.json was deleted in the working copy at entry and was restored with the complete B18 record under prior_results. This round changed test_constructor.py and UNIT_RESULT.json only; __init__.py is the file of 7db2511b5. Synthetic ASAR scratch stayed inside the assigned surface.",
+                                "The unit row is AUSENTE \u2014 no inventar in OVERNIGHT_STRATEGY_REA.md: the pack attaches no such file, and none of its 586 copies under /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124 names the unit [MEASURED]. BRIEF.md (SHA-256 dd0a95e14b5ca06ca4acb734263ab4e26ad7904e6993d25baeacfbb1c709ffb4) carries the sec of unit STORE_HASHBANG_LITERAL_SPAN_B19 of /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/factory1128/batchL19/PLAN.md verbatim, tests_cmd included. That row governs [CITED].",
+                                "The audit of that plan asks for four things, and all four are implemented: pre-token non-zero-offset negatives, a baseline routed through assert_prefs_span, an assertion of B18 prior_results preservation in test_constructor.py, and one tests_cmd timeout [CITED].",
+                                "Rule. JavaScript reads #! as a comment only in the first two bytes of the source. The detector skips it to the first line terminator (LF, CR, U+2028, U+2029) or to the end of the member, before the whitespace and comment loop. A backslash before the terminator continues nothing. Nothing else in the detector changed, so it stays confined to the existing constructor form [CITED: batchL19/PLAN.md].",
+                                "Each new test fails on the cc7c68325 detector or record [MEASURED]. The hashbang positive fails in nine of nine subtests. Each of the two negative-contrast tests first requires the row for a valid leading hashbang and fails there, so neither can pass on a detector that does not read #!. The record test fails with the cc7c68325 record in place and errors with no record.",
+                                "The command of this record uses timeout 119s. The complete B18 record with its own timeout 120s command is kept unchanged under prior_results, as components/video-rea/source/UNIT_RESULT.json does for its earlier units [CITED: components/video-rea/source/UNIT_RESULT.json].",
+                                "Neither /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md nor /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md names electron, ASAR, store_wiring, static_js or a hashbang rule [MEASURED]. The offline fixture scope follows them as the B18 record did: origin=private, input_origin=fixture, profile=offline_fixture, promotion=false [CITED].",
+                                "REVIEW_TO_FIX.json had verdict revise and named B19-REGRESSION-EVIDENCE, a blanket claim that each new test fails without this unit's change while the two negative-contrast tests passed on the cc7c68325 detector. The fix adds a leading-hashbang positive control to each of them and corrects this record. The detector code is unchanged. Every mutant and V8 parse outcome under negatives was measured again in this round on the edited tests [MEASURED].",
+                                "Scope is offline and fixture-only. No live capture, capsule boot, network or provider install happened. Independent review of this revision is AUSENTE \u2014 no inventar."
+                              ],
+                              "prior_results": [
+                                {
+                                  "unit": "ELECTRON_STORE_CONSTRUCTOR_SPAN_B18",
+                                  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 120s env TMPDIR=\"$PWD/components/video-rea/binary/electron/store_wiring\" PYTHONPATH=components/video-rea python3 -B -m unittest -v binary.electron.store_wiring.test_constructor",
+                                  "files": [
+                                    "components/video-rea/binary/electron/store_wiring/__init__.py",
+                                    "components/video-rea/binary/electron/store_wiring/test_constructor.py",
+                                    "components/video-rea/binary/electron/store_wiring/UNIT_RESULT.json"
+                                  ],
+                                  "oracles": {
+                                    "scoped_tests": "PASS. 11 tests [MEASURED].",
+                                    "exact_literal_receipt": {
+                                      "verification": "PASS. inspect and reopen match the independently derived row in rea.electron.store_wiring/v1 [MEASURED].",
+                                      "package_sha256": "cffc631c3cd739a94b1be60139389e1dd5d7e11af6903b6285d9e6bae1559dc2",
+                                      "receipt_sha256": "ac304c3ef606789ba5a0ae916f86b0913c34b26a40defed8435509a9d6a91cfe",
+                                      "member_id": "private/workflow.js",
+                                      "member_sha256": "8d132ef6acf43af62f4b0d173807aba1841e74b7b8e06604dc4bcff7eb6d8ce3",
+                                      "literal_value": "prefs",
+                                      "quoted_span": "Member-relative bytes [170, 177) [MEASURED].",
+                                      "quoted_span_sha256": "65cf06b9ca27ca7cf9b60a2c7f7a57f3d0e05a30d2cc291ea2dd2cbcff3c2108"
+                                    },
+                                    "B18-WHITESPACE": {
+                                      "verification": "PASS. inspect and reopen preserve the original byte span with a UTF-8 BOM, a nonbreaking space between tokens, and the remaining ECMAScript Unicode whitespace [MEASURED].",
+                                      "leading_bom": {
+                                        "package_sha256": "905e2a7f926c3e3ffb1b7259a42b51f6442a2afcdfd10b72b413c3626e61fa18",
+                                        "receipt_sha256": "2c461677a718289545105b25ab08dd3097a8e3253b02ac89ea3b2292b4a5b87d",
+                                        "member_id": "private/workflow.js",
+                                        "member_sha256": "66ea144a25b3830bec868562c65831890c00f7d037d14433e536b9bd5ae61227",
+                                        "literal_value": "prefs",
+                                        "quoted_span": "Member-relative bytes [58, 65) [MEASURED].",
+                                        "quoted_span_sha256": "65cf06b9ca27ca7cf9b60a2c7f7a57f3d0e05a30d2cc291ea2dd2cbcff3c2108"
+                                      },
+                                      "nbsp_between_tokens": {
+                                        "package_sha256": "7ab802287d853b321e049428d8350fd87462b081a9087abd8ddaa9917cf2bdfc",
+                                        "receipt_sha256": "a76e3db9a0d6b10614099f3db7565ddc28bdc358d655d0238c6ea9bb47283a64",
+                                        "member_id": "private/workflow.js",
+                                        "member_sha256": "9f190bd0b87a0f6fd911bfa11f58c21dbc8d5f3c81a36da265521ff03a51ab0c",
+                                        "literal_value": "prefs",
+                                        "quoted_span": "Member-relative bytes [56, 63) [MEASURED].",
+                                        "quoted_span_sha256": "65cf06b9ca27ca7cf9b60a2c7f7a57f3d0e05a30d2cc291ea2dd2cbcff3c2108"
+                                      }
+                                    },
+                                    "B18-CRLF-CONTINUATION": {
+                                      "verification": "PASS. inspect and reopen decode the continued literal to prefs. The cited bytes include both quotes, the backslash, CR and LF [MEASURED].",
+                                      "package_sha256": "17b049cba71575f71c4ab9ae7289fe79829e06eccc283f2aa4774e3da510a69e",
+                                      "receipt_sha256": "445cc43e8b3c038dc9790cc0b9eb233f132b1eb092f8141369db40f491efc582",
+                                      "member_id": "private/workflow.js",
+                                      "member_sha256": "51d3f87b3f567aa2cf46c87d9a2a7cb3f1339983161e6b9b90d0d0b53324f49f",
+                                      "literal_value": "prefs",
+                                      "quoted_span": "Member-relative bytes [55, 65) [MEASURED].",
+                                      "quoted_span_sha256": "197b4c3def7b2ce477cc53e22a5b761a45e766938eb20d3c198d5f408b6e824e"
+                                    },
+                                    "literal_and_order": "PASS. The parser skips comments and returns complete rows ordered by member ID for the selected sources [MEASURED]."
+                                  },
+                                  "negatives": {
+                                    "baseline_regressions": "PASS. Both new tests failed against d8964bf48 because inspect omitted the expected row [MEASURED].",
+                                    "receipt_readback_mismatch": "PASS. reopen rejects resealed shifted spans, omitted or reordered rows, and a substituted allowlist. It also rejects omissions from the BOM, NBSP and CRLF receipts [MEASURED].",
+                                    "promotion_forbidden": "PASS. inspect and reopen reject adverse promotion selectors and reopen rejects resealed promotion claims before archive access [MEASURED].",
+                                    "LIVE_EXECUTION_PARKED": "PASS. inspect and reopen reject live origin, input_origin or profile before archive access. Resealed live scope claims fail at the same gate [MEASURED]. Live admission evidence is AUSENTE.",
+                                    "unsupported_source": "PASS. Nested scopes, shadowed bindings, extra statements or bindings, and extra, shorthand, computed or dynamic options produce empty rows. Unselected source is excluded. U+0085, U+180E and unescaped CRLF controls produce empty rows [MEASURED].",
+                                    "allowlist_budgets_and_pins": "PASS. Invalid, missing and unsupported selections, oversized selected source, a changed package and a wrong receipt pin are refused [MEASURED]."
+                                  },
+                                  "notes": [
+                                    "Worktree /tmp/rfn-ELECTRON_STORE_CONSTRUCTOR_SPAN_B18-fix is detached at d8964bf48 [MEASURED]. Synthetic ASAR scratch used the assigned surface.",
+                                    "The unit row is AUSENTE in OVERNIGHT_STRATEGY_REA.md. BRIEF.md matches /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/factory1128/batchL18/PLAN.md [CITED]. The two fixes address the blocking items in REVIEW_TO_FIX.json.",
+                                    "The fixture scope follows /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md [CITED].",
+                                    "The byte lexer skips ECMAScript whitespace between tokens and consumes escaped CRLF as a single continuation. The archive span keeps the original bytes. Both APIs require origin=private, input_origin=fixture, profile=offline_fixture and promotion=false. Independent review of this revision is AUSENTE."
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

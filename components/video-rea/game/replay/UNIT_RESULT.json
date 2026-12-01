@@ -1,0 +1,36 @@
+{
+  "unit": "REPLAY_EARLIEST_VERIFIED_PREFIX_K2",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env PYTHONPATH=components/video-rea:components/video-rea/game/scene/tests RF_V_PUBLIC_EVIDENCE=/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence python3 -B -m run_public_evidence_tests game.qualify.test_replay_coverage game.fit.tests.test_v2.ReplayTests game.fit.tests.test_v2.MeasurementTests",
+  "files": [
+    "components/video-rea/game/replay/simulator.py",
+    "components/video-rea/game/qualify/replay_coverage.py",
+    "components/video-rea/game/qualify/measure.py",
+    "components/video-rea/game/qualify/test_replay_coverage.py",
+    "components/video-rea/game/replay/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "tests": "PASS. The prescribed systemd-run scope ran 38 tests with zero skips [MEASURED].",
+    "unexpected_event": "PASS. On v1-gui-001/public, compare_observations and qualify_public_replay reported event at tick 1 [MEASURED]. Public qualification returned fixture_status=FAIL and verified_prefix_occurrences=1 [MEASURED].",
+    "identical_traces": "PASS. Both entry points verified all 9 identical valid cases [MEASURED]. Public qualification returned fixture_status=PASS and credited all 44 scheduled occurrences [MEASURED] across Q-REA-4, Q-REA-6 and Q-REA-7."
+  },
+  "negatives": {
+    "later_order_fault": "PASS. Appending events at ticks 3 then 2 [MEASURED] preserved the earlier event at tick 1 and the public prefix of 1 [MEASURED]. A preceding state mismatch also survived in both paths as state in compare_observations and observations in qualify_public_replay.",
+    "isolated_order_fault": "PASS. Identical traces containing events at ticks 3 then 2 [MEASURED] failed with event_order at tick 2 and a public prefix of 2 [MEASURED]. Public qualification identified the fault on both sides.",
+    "untyped_event_ticks": "B1/B3 PASS. A valid event at tick 3 followed by a Boolean, null, float, missing tick or non-object event failed with event_order at tick 0 and a public prefix of 0 [MEASURED].",
+    "outside_schedule": "B2/B3 PASS. On the 5-occurrence fixture [MEASURED], ticks (1, 5) preserved event at tick 1 and prefix 1 [MEASURED]. Ticks (5,) and (5, 2) preserved an earlier state/observations mismatch at tick 1 and prefix 1 [MEASURED]. An isolated appended event at tick 5 failed with event_order at the schedule boundary and prefix 5 [MEASURED]. Ticks (3, 6, 3) failed with event_order at tick 3 and prefix 3 [MEASURED].",
+    "same_tick": "B2/B3 PASS. With event ticks (3, 1) [MEASURED], tick_coverage, state/observations and state_digest each took precedence at tick 1 and bounded the public prefix to 1 [MEASURED].",
+    "typed_ticks": "PASS. Both paths rejected rehashed Boolean state ticks as tick_coverage and equal-valued rehashed frame-index type changes as state_digest on either side.",
+    "baseline": "PASS. Each of the 5 new test methods failed against 6873ae8fc6540b075e78372a0d02fef3421d294b, with 13 failures reported [MEASURED]. Removing just the out-of-range update of previous in memory caused the (3, 6, 3) control to report event instead of event_order at tick 3 [MEASURED].",
+    "live_refusal": "PASS. compare_observations, qualify_public_replay and the CLI refused live execution with LIVE_EXECUTION_PARKED before readback. G2, G3A and G3B reported INCOMPLETE with rc 3 [MEASURED]."
+  },
+  "notes": [
+    "Worktree /tmp/rfn-REPLAY_EARLIEST_VERIFIED_PREFIX_K2-fix, detached at 6873ae8fc6540b075e78372a0d02fef3421d294b [MEASURED]. The parent baseline 9c6f44ee56ffed6821093fd029463b7669f0bfec is recorded in REVIEW_TO_FIX.json [CITED].",
+    "V2-FIRST-DIVERGENCE-OVERCOUNTS-VERIFIED-PREFIX is AUSENTE as a named row in OVERNIGHT_STRATEGY_REA.md. BRIEF.md and REVIEW_TO_FIX.json govern the fix round. The RF-V row in REA joint strategy v2r1 defines the fixture scope. /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/STRATEGY_REA_JOINT_v2r1.md has the same SHA-256 as the supplied OVERNIGHT_STRATEGY_REA.md, e7bbdb102d52c2e321d524a555a112ec94ef08121fe803498a9c1fcd436384bd [MEASURED].",
+    "Architecture reviewed at /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and the controlling amendment /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+    "Fix-round edits are in simulator.py, test_replay_coverage.py and UNIT_RESULT.json. first_divergence compares tick coverage, state and state digests through the ordering fault tick and compares events before it. occurrence_difference and _occurrence_position apply that boundary to the pinned schedule when calculating verified_prefix_occurrences.",
+    "The public_schedule SHA-256 is 804d30018a39ca449539aacc8fe4c974591b88e2567e0105eb29389ffba22d23 [MEASURED]. components/video-rea/game/scene/fixture_candidate/receipt.json is INCOMPLETE with rc 3 [MEASURED] and SHA-256 023e986dc87a341e3641d714510a8ab3a0cc7e231207d0780da95766836a4d71 [MEASURED]. components/video-rea/game/scene/fixture_candidate/predictions.json has SHA-256 da23030cb92881ed2893442601629a5b0d8225f7ad4440f9945a7eb277cfe8fd [MEASURED].",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/replan/rf-v-fixture-prep/RECEIPT.json records V1-PUBLIC-FIXTURE-PREP as FROZEN_FOR_REVIEW with SHA-256 9aa09e80287c3066f6106ca09f125716dfdb15b3af966b41660f2934cd9e79b0 [MEASURED].",
+    "S2 /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/seed/visual/SEAL.json has SHA-256 84bd4968e9f1e4fca7290d75b538039220268c4b315675155586769f3e5daf4d [MEASURED]. S3 /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/seed/adverse/FIXTURES.json has SHA-256 39dcec84489e6ea47ed8d8477edf5d99f54488d206b27e2ed6c333414b4537d1 [MEASURED].",
+    "ORACLE-F, live admission, held-out scoring, fixture FL2 and independent review of this fix are AUSENTE. Public qualification returned promotion=false, measure_contract=AUSENTE, calibrated_floor=AUSENTE and performance_disposition=OPEN."
+  ]
+}

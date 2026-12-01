@@ -1,0 +1,49 @@
+{
+  "unit": "OWNED_WORKFLOW",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 bash components/video-rea/demo/owned_workflow/run_scoped.sh",
+  "files": [
+    "components/video-rea/demo/owned_workflow/README.md",
+    "components/video-rea/demo/owned_workflow/UNIT_RESULT.json",
+    "components/video-rea/demo/owned_workflow/test_owned_workflow.py",
+    "components/video-rea/demo/owned_workflow/verifier.py"
+  ],
+  "oracles": {
+    "scoped_suite": {
+      "status": "PASS [MEASURED]",
+      "result": "9 tests passed [MEASURED].",
+      "scope_unit": "run-r2a5c05e0f5034b3abc68701a68748987.scope",
+      "invocation_id": "6ca16b9487af41c88a57113f8c196e51"
+    },
+    "VISIBLE_PANEL_ORACLE": "PASS [MEASURED]. The verifier checks independently pinned title and controls pixels in each reopened W1 frame for Start, Details and Options.",
+    "WITHHELD_JOURNAL_CUSTODY": "PASS [MEASURED]. The selected trial stays in verifier memory and capture receives only its input bytes. Producers and workflow_graph --self-check exit before action-journal.json is written. The test reopened the private journal and checked it against the pinned graph and package facts.",
+    "build_capture_and_package": "PASS [MEASURED]. capture.json binds the sealed executed zipapp, Pillow 10.2.0 [MEASURED], absolute PTS and emitted pixels. package-facts.json binds 4 literal actions [MEASURED] to byte spans in allowlisted __main__.py and retains unsupported ranges.",
+    "cuts_and_graph": "PASS [MEASURED]. 3 pinned vp.live_observe.segment/v1 cuts [MEASURED] bind parent.tsv, kept.tsv, pixels.framehash, W1 recordings and gui/segmentation.json. workflow_graph --self-check reopened 8 occurrences, 3 states and 6 transitions [MEASURED], including a repeat and both branches from Start.",
+    "fixture_cli": {
+      "status": "PASS [MEASURED]",
+      "result": "The scoped --out and --custody run emitted bytes matching receipt.json, reopened capture, graph and package-facts pins, and retained the journal in custody.",
+      "schema": "rea.owned_workflow.fixture_receipt/v1",
+      "receipt_sha256": "f37362705037a385182cb5f7f678d2bb6ac07647182ad95ef2b07ff3cd21577b",
+      "scope_unit": "run-ra493483ddc35473ab1edfc0c90fe6cc1.scope",
+      "invocation_id": "73c5ecff9f094ff9bc6b7664f4f030ed"
+    }
+  },
+  "negatives": {
+    "VISIBLE_PANEL_ORACLE": "PASS [MEASURED]. Swapping the Details and Options titles, controls, or both while preserving panel backgrounds caused verification to refuse each build before publishing a journal or receipt.",
+    "WITHHELD_JOURNAL_CUSTODY": "PASS [MEASURED]. The launched zipapp tried to read the exact custody path and received FileNotFoundError. The journal was absent during build, source and segment production, graph generation and graph self-check.",
+    "same_label_same_pixels": "PASS [MEASURED]. A same-label archive with identical emitted pixels failed the executed archive digest check.",
+    "shifted_pts_same_pixels": "PASS [MEASURED]. Shifted absolute PTS with byte-identical pixels.framehash passed the graph self-check and failed the capture-witness binding.",
+    "allowlist_literals_journal_coverage": "PASS [MEASURED]. A foreign archive member, a computed action target, a wrong expected panel and an omitted cut were refused.",
+    "live": "PASS [MEASURED]. --live returned LIVE_EXECUTION_PARKED before creating output or custody. Live admission is AUSENTE.",
+    "reviewed_baseline": {
+      "status": "FAIL [MEASURED]",
+      "result": "The new tests reproduced 4 failures [MEASURED] on 0dd467a80 [MEASURED]. The baseline accepted each same-background content swap and exposed the journal before build.",
+      "scope_unit": "run-rb0212f630056455b9d86cc8ae31fdd50.scope",
+      "invocation_id": "1195726b25c946839381651582eaa2e4"
+    }
+  },
+  "notes": [
+    "The OWNED_WORKFLOW row in OVERNIGHT_STRATEGY_REA.md is AUSENTE — no inventar. BRIEF.md and the Carbon review REVIEW_TO_FIX.json governed the fix round.",
+    "Architecture references were /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md. The scoped runner follows components/video-rea/workflow_graph/tests/run_scoped.sh.",
+    "This result is scoped to the owned offline fixture with origin=fixture, visibility=private and promotion=false. The CLI receipt was measured in exclusive scratch."
+  ]
+}

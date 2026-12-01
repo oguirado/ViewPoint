@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "re.actuation_readback/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "origin", "id", "journal_sha256", "session", "released_all", "steps"],
+  "properties": {
+    "schema": {"const": "re.actuation_readback/v1"},
+    "origin": {"const": "fixture"},
+    "id": {"type": "string"},
+    "journal_sha256": {"type": "string"},
+    "session": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capsule_session", "generation", "epoch"],
+      "properties": {
+        "capsule_session": {"type": "string"},
+        "generation": {"type": "integer"},
+        "epoch": {"type": "integer"}
+      }
+    },
+    "released_all": {"type": ["null", "boolean"]},
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["step", "frame_seq", "available_paths", "path", "match_level", "unique_match", "outcome", "state", "vision_json"],
+        "properties": {
+          "step": {"type": "integer"},
+          "frame_seq": {"type": "integer"},
+          "available_paths": {"type": "array", "minItems": 1, "items": {"enum": ["api", "ax", "coordinates"]}},
+          "path": {"enum": ["api", "ax", "coordinates"]},
+          "match_level": {"enum": [null, "L0", "L1", "L2", "L3"]},
+          "unique_match": {"type": "boolean"},
+          "outcome": {"enum": ["applied", "no_effect"]},
+          "state": {"type": "object"},
+          "vision_json": {"type": "string"}
+        }
+      }
+    }
+  }
+}

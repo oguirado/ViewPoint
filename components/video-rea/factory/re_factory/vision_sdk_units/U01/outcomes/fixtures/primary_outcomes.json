@@ -1,0 +1,1944 @@
+{
+  "schema": "u01.primary_outcomes/v1",
+  "source": {
+    "contract": "VISION_SDK_CONTRACT.md",
+    "contract_sha256": "79386d797b5bf5fd37b3fa339d1433881553dda42963d2f3e0090135e6ab7924",
+    "primary_table_lines": "137-151",
+    "refusals_line": 133,
+    "fold_rule_line": 153,
+    "pool_helper_line": 155,
+    "cite_ve": "CTX_ve.md:75",
+    "cite_ocp3": "CTX_ocp3.md:61-62",
+    "provenance": "Synthetic fixtures. Every literal below is chosen by this fixture unless marked contract."
+  },
+  "validators": {
+    "accept": "accepts any object body",
+    "require_binding": "accepts a body carrying a binding object",
+    "require_questions": "accepts a body with non-empty observation_ids and questions"
+  },
+  "verbs": {
+    "capabilities": "accept",
+    "open": "accept",
+    "observe": "require_binding",
+    "act": "accept",
+    "verify": "require_questions",
+    "reopen": "accept",
+    "status": "accept",
+    "close": "accept"
+  },
+  "vectors": [
+    {
+      "id": "V01",
+      "label": "unknown-envelope-verb",
+      "contract_row": 139,
+      "stimulus": {
+        "origin": "fixture",
+        "envelope": {
+          "schema": "vp.vision.request/v1",
+          "request_id": "req-u01-v01",
+          "op": "simulate",
+          "body": {}
+        },
+        "observed": {
+          "literal": "unsupported envelope verb: simulate"
+        }
+      },
+      "expected": {
+        "code": "REQUEST_INVALID",
+        "status": "usage",
+        "rc": 2,
+        "literal": "unsupported envelope verb: simulate",
+        "upstream_rc": null
+      },
+      "stage": "envelope",
+      "retry": "never",
+      "literal_origin": "fixture"
+    },
+    {
+      "id": "V02",
+      "label": "malformed-typed-input",
+      "contract_row": 140,
+      "stimulus": {
+        "origin": "fixture",
+        "envelope": {
+          "schema": "vp.vision.request/v1",
+          "request_id": "req-u01-v02",
+          "op": "verify",
+          "body": {
+            "observations": [],
+            "questions": []
+          }
+        },
+        "observed": {
+          "literal": "questions must be a non-empty array"
+        }
+      },
+      "expected": {
+        "code": "INPUT_INVALID",
+        "status": "invalid",
+        "rc": 3,
+        "literal": "questions must be a non-empty array",
+        "upstream_rc": null
+      },
+      "stage": "body",
+      "retry": "never",
+      "literal_origin": "fixture"
+    },
+    {
+      "id": "V03",
+      "label": "altered-bytes-under-declared-digest",
+      "contract_row": 141,
+      "stimulus": {
+        "origin": "fixture",
+        "envelope": {
+          "schema": "vp.vision.request/v1",
+          "request_id": "req-u01-v03",
+          "op": "observe",
+          "body": {
+            "binding": {
+              "session_id": "session-u01"
+            },
+            "capability": "pixels.read"
+          }
+        },
+        "observed": {
+          "digest": "mismatch",
+          "literal": "declared digest does not match the opened bytes"
+        }
+      },
+      "expected": {
+        "code": "PIN_MISMATCH",
+        "status": "invalid",
+        "rc": 3,
+        "literal": "declared digest does not match the opened bytes",
+        "upstream_rc": null
+      },
+      "stage": "digest",
+      "retry": "new_observation",
+      "literal_origin": "fixture"
+    },
+    {
+      "id": "V04",
+      "label": "required-operation-absent",
+      "contract_row": 142,
+      "stimulus": {
+        "origin": "fixture",
+        "envelope": {
+          "schema": "vp.vision.request/v1",
+          "request_id": "req-u01-v04",
+          "op": "act",
+          "body": {
+            "binding": {
+              "session_id": "session-u01"
+            },
+            "action_id": "action-u01"
+          }
+        },
+        "observed": {
+          "capability": {
+            "required": [
+              "ui.act"
+            ],
+            "advertised": {
+              "pixels.read": {
+                "availability": "ready"
+              }
+            }
+          },
+          "literal": "required operation absent: ui.act"
+        }
+      },
+      "expected": {
+        "code": "UNSUPPORTED_CAPABILITY",
+        "status": "refused",
+        "rc": 5,
+        "literal": "required operation absent: ui.act",
+        "upstream_rc": null
+      },
+      "stage": "capability",
+      "retry": "never",
+      "literal_origin": "fixture"
+    },
+    {
+      "id": "V05",
+      "label": "known-operation-on-operator-display",
+      "contract_row": 143,
+      "stimulus": {
+        "origin": "fixture",
+        "envelope": {
+          "schema": "vp.vision.request/v1",
+          "request_id": "req-u01-v05",
+          "op": "act",
+          "body": {
+            "binding": {
+              "session_id": "session-u01"
+            },
+            "action_id": "action-u01"
+          }
+        },
+        "observed": {
+          "capability": {
+            "required": [
+              "ui.act"
+            ],
+            "advertised": {
+              "ui.act": {
+                "availability": "policy_denied",
+                "reason": "operator_display_attach"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "code": "POLICY_DENIED",
+        "status": "refused",
+        "rc": 5,
+        "literal": "operator_display_attach",
+        "upstream_rc": null
+      },
+      "stage": "policy",
+      "retry": "never",
+      "literal_origin": "fixture"
+    },
+    {
+      "id": "V06",
+      "label": "valid-handle-with-superseded-frame",
+      "contract_row": 144,
+      "stimulus": {
+        "origin": "fixture",
+        "envelope": {
+          "schema": "vp.vision.request/v1",
+          "request_id": "req-u01-v06",
+          "op": "act",
+          "body": {
+            "binding": {
+              "session_id": "session-u01"
+            },
+            "action_id": "action-u01"
+          }
+        },
+        "observed": {
+          "frame": "superseded",
+          "literal": "superseded observation frame 12"
+        }
+      },
+      "expected": {
+        "code": "STALE_OBSERVATION",
+        "status": "refused",
+        "rc": 5,
+        "literal": "superseded observation frame 12",
+        "upstream_rc": null
+      },
+      "stage": "freshness",
+      "retry": "new_observation",
+      "literal_origin": "fixture"
+    },
+    {
+      "id": "V07",
+      "label": "terminal-full-batch-wait-expires",
+      "contract_row": 145,
+      "stimulus": {
+        "origin": "fixture",
+        "envelope": {
+          "schema": "vp.vision.request/v1",
+          "request_id": "req-u01-v07",
+          "op": "verify",
+          "body": {
+            "observation_ids": [
+              "obs-u01"
+            ],
+            "questions": [
+              {
+                "id": "q1",
+                "kind": "ve.diff"
+              }
+            ]
+          }
+        },
+        "observed": {
+          "lease": "expired",
+          "upstream_rc": 3,
+          "literal": "shared FIFO lease wait expired"
+        }
+      },
+      "expected": {
+        "code": "POOL_TIMEOUT",
+        "status": "incomplete",
+        "rc": 3,
+        "literal": "shared FIFO lease wait expired",
+        "upstream_rc": 3
+      },
+      "stage": "lease",
+      "retry": "tail_resubmit",
+      "literal_origin": "fixture",
+      "stage_key": "lease_expired"
+    },
+    {
+      "id": "V08",
+      "label": "required-retained-witness-expires",
+      "contract_row": 146,
+      "stimulus": {
+        "origin": "fixture",
+        "envelope": {
+          "schema": "vp.vision.request/v1",
+          "request_id": "req-u01-v08",
+          "op": "reopen",
+          "body": {
+            "out_root_id": "out-u01",
+            "result_ref": {
+              "path": "result.json"
+            }
+          }
+        },
+        "observed": {
+          "evidence": "expired",
+          "literal": "retained witness expired before reopen"
+        }
+      },
+      "expected": {
+        "code": "EVIDENCE_MISSING",
+        "status": "incomplete",
+        "rc": 3,
+        "literal": "retained witness expired before reopen",
+        "upstream_rc": null
+      },
+      "stage": "evidence",
+      "retry": "reconcile",
+      "literal_origin": "fixture",
+      "stage_key": "unknown_evidence"
+    },
+    {
+      "id": "V09",
+      "label": "delivery-acknowledgement-lost-after-send",
+      "contract_row": 147,
+      "stimulus": {
+        "origin": "fixture",
+        "envelope": {
+          "schema": "vp.vision.request/v1",
+          "request_id": "req-u01-v09",
+          "op": "act",
+          "body": {
+            "binding": {
+              "session_id": "session-u01"
+            },
+            "action_id": "action-u01"
+          }
+        },
+        "observed": {
+          "delivery": "lost",
+          "literal": "delivery acknowledgement lost after send"
+        }
+      },
+      "expected": {
+        "code": "UNCERTAIN_OUTCOME",
+        "status": "refused",
+        "rc": 5,
+        "literal": "delivery acknowledgement lost after send",
+        "upstream_rc": null
+      },
+      "stage": "delivery",
+      "retry": "reconcile",
+      "literal_origin": "fixture"
+    },
+    {
+      "id": "V10",
+      "label": "provider-exception-with-safe-diagnostic",
+      "contract_row": 148,
+      "stimulus": {
+        "origin": "fixture",
+        "envelope": {
+          "schema": "vp.vision.request/v1",
+          "request_id": "req-u01-v10",
+          "op": "observe",
+          "body": {
+            "binding": {
+              "session_id": "session-u01"
+            },
+            "capability": "pixels.read"
+          }
+        },
+        "observed": {
+          "provider": {
+            "literal": "provider exited while reading frames",
+            "upstream_rc": 70
+          }
+        }
+      },
+      "expected": {
+        "code": "INTERNAL_ERROR",
+        "status": "error",
+        "rc": 3,
+        "literal": "provider exited while reading frames",
+        "upstream_rc": 70
+      },
+      "stage": "provider",
+      "retry": "never",
+      "literal_origin": "fixture"
+    },
+    {
+      "id": "V11",
+      "label": "completed-operation-or-verified-pass",
+      "contract_row": 149,
+      "stimulus": {
+        "origin": "fixture",
+        "envelope": {
+          "schema": "vp.vision.request/v1",
+          "request_id": "req-u01-v11",
+          "op": "verify",
+          "body": {
+            "observation_ids": [
+              "obs-u01"
+            ],
+            "questions": [
+              {
+                "id": "q1",
+                "kind": "ve.diff"
+              }
+            ]
+          }
+        },
+        "observed": {
+          "folded": {
+            "verdict": "pass"
+          },
+          "result": {
+            "schema": "vp.vision.result/v1",
+            "level": "quick",
+            "binding": {
+              "session_id": "fixture-session",
+              "target": {
+                "environment": "fixture",
+                "target_id": "fixture-target",
+                "generation": 0,
+                "epoch": 0
+              },
+              "capabilities_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+            },
+            "inputs_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+            "questions_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "profile_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "verdict": "pass",
+            "results": [
+              {
+                "id": "q1",
+                "kind": "ve.diff",
+                "kind_version": 1,
+                "verdict": "pass",
+                "reason": null,
+                "confidence": null,
+                "coverage": {
+                  "required": [
+                    {
+                      "source_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+                      "stream": "fixture-stream",
+                      "ordinal": 0,
+                      "frame": "fixture-frame",
+                      "pts": 0,
+                      "time_base": [
+                        1,
+                        60
+                      ],
+                      "camera_id": "fixture-camera"
+                    }
+                  ],
+                  "examined": [
+                    {
+                      "source_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+                      "stream": "fixture-stream",
+                      "ordinal": 0,
+                      "frame": "fixture-frame",
+                      "pts": 0,
+                      "time_base": [
+                        1,
+                        60
+                      ],
+                      "camera_id": "fixture-camera"
+                    }
+                  ],
+                  "missing": [],
+                  "activations": 0
+                },
+                "evidence": [],
+                "facts_crosscheck": []
+              }
+            ],
+            "refusals": [],
+            "receipt_ref": {
+              "path": "fixture/v11/receipt.json",
+              "sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+              "media_type": "application/json"
+            }
+          }
+        }
+      },
+      "expected": {
+        "code": null,
+        "status": "ok",
+        "rc": 0,
+        "literal": null,
+        "upstream_rc": null
+      },
+      "stage": "assessment",
+      "retry": null,
+      "literal_origin": null
+    },
+    {
+      "id": "V12",
+      "label": "valid-witnessed-semantic-failure",
+      "contract_row": 150,
+      "stimulus": {
+        "origin": "fixture",
+        "envelope": {
+          "schema": "vp.vision.request/v1",
+          "request_id": "req-u01-v12",
+          "op": "verify",
+          "body": {
+            "observation_ids": [
+              "obs-u01"
+            ],
+            "questions": [
+              {
+                "id": "q1",
+                "kind": "ve.diff"
+              }
+            ]
+          }
+        },
+        "observed": {
+          "folded": {
+            "verdict": "fail"
+          },
+          "result": {
+            "schema": "vp.vision.result/v1",
+            "level": "quick",
+            "binding": {
+              "session_id": "fixture-session",
+              "target": {
+                "environment": "fixture",
+                "target_id": "fixture-target",
+                "generation": 0,
+                "epoch": 0
+              },
+              "capabilities_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+            },
+            "inputs_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+            "questions_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "profile_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "verdict": "fail",
+            "results": [
+              {
+                "id": "q1",
+                "kind": "ve.diff",
+                "kind_version": 1,
+                "verdict": "fail",
+                "reason": "fixture mismatch witnessed",
+                "confidence": null,
+                "coverage": {
+                  "required": [
+                    {
+                      "source_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+                      "stream": "fixture-stream",
+                      "ordinal": 0,
+                      "frame": "fixture-frame",
+                      "pts": 0,
+                      "time_base": [
+                        1,
+                        60
+                      ],
+                      "camera_id": "fixture-camera"
+                    }
+                  ],
+                  "examined": [
+                    {
+                      "source_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+                      "stream": "fixture-stream",
+                      "ordinal": 0,
+                      "frame": "fixture-frame",
+                      "pts": 0,
+                      "time_base": [
+                        1,
+                        60
+                      ],
+                      "camera_id": "fixture-camera"
+                    }
+                  ],
+                  "missing": [],
+                  "activations": 0
+                },
+                "evidence": [],
+                "facts_crosscheck": []
+              }
+            ],
+            "refusals": [],
+            "receipt_ref": {
+              "path": "fixture/v12/receipt.json",
+              "sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+              "media_type": "application/json"
+            }
+          }
+        }
+      },
+      "expected": {
+        "code": null,
+        "status": "fail",
+        "rc": 1,
+        "literal": null,
+        "upstream_rc": null
+      },
+      "stage": "assessment",
+      "retry": null,
+      "literal_origin": null
+    },
+    {
+      "id": "V13",
+      "label": "durable-queued-job-with-resume-binding",
+      "contract_row": 151,
+      "stimulus": {
+        "origin": "fixture",
+        "envelope": {
+          "schema": "vp.vision.request/v1",
+          "request_id": "req-u01-v13",
+          "op": "verify",
+          "body": {
+            "observation_ids": [
+              "obs-u01"
+            ],
+            "questions": [
+              {
+                "id": "q1",
+                "kind": "ve.diff"
+              }
+            ]
+          }
+        },
+        "observed": {
+          "job": {
+            "schema": "vp.vision.queued/v1",
+            "job_id": "job-u01-v13",
+            "out_root_id": "out-u01",
+            "request_sha256": "39383ba0d409a24a09fda77210cc75f85156049f77250d586d24324e8bb842d8"
+          },
+          "out_root_id": "out-u01"
+        }
+      },
+      "expected": {
+        "code": null,
+        "status": "pending",
+        "rc": 75,
+        "literal": null,
+        "upstream_rc": null
+      },
+      "stage": "job",
+      "retry": null,
+      "literal_origin": null
+    }
+  ],
+  "oracles": [
+    {
+      "id": "O01",
+      "label": "unavailable-actuator-reason-is-preserved",
+      "stimulus": {
+        "origin": "fixture",
+        "envelope": {
+          "schema": "vp.vision.request/v1",
+          "request_id": "req-u01-o01",
+          "op": "act",
+          "body": {
+            "binding": {
+              "session_id": "session-u01"
+            },
+            "action_id": "action-u01"
+          }
+        },
+        "observed": {
+          "capability": {
+            "required": [
+              "ui.act"
+            ],
+            "advertised": {
+              "ui.act": {
+                "availability": "unavailable",
+                "reason": "actuator_unqualified"
+              }
+            }
+          },
+          "literal": "adapter literal that must not replace the manifest reason"
+        }
+      },
+      "expected": {
+        "code": "UNSUPPORTED_CAPABILITY",
+        "status": "refused",
+        "rc": 5,
+        "literal": "actuator_unqualified",
+        "upstream_rc": null
+      },
+      "literal_origin": "contract"
+    },
+    {
+      "id": "O02",
+      "label": "platform-policy-refusal",
+      "stimulus": {
+        "origin": "fixture",
+        "envelope": {
+          "schema": "vp.vision.request/v1",
+          "request_id": "req-u01-o02",
+          "op": "observe",
+          "body": {
+            "binding": {
+              "session_id": "session-u01"
+            },
+            "capability": "pixels.read"
+          }
+        },
+        "observed": {
+          "policy": "deny",
+          "literal": "session policy denies this observation"
+        }
+      },
+      "expected": {
+        "code": "POLICY_DENIED",
+        "status": "refused",
+        "rc": 5,
+        "literal": "session policy denies this observation",
+        "upstream_rc": null
+      },
+      "literal_origin": "fixture"
+    },
+    {
+      "id": "O03",
+      "label": "valid-fail-outranks-a-timed-out-leg",
+      "stimulus": {
+        "origin": "fixture",
+        "envelope": {
+          "schema": "vp.vision.request/v1",
+          "request_id": "req-u01-o03",
+          "op": "verify",
+          "body": {
+            "observation_ids": [
+              "obs-u01"
+            ],
+            "questions": [
+              {
+                "id": "q1",
+                "kind": "ve.diff"
+              }
+            ]
+          }
+        },
+        "observed": {
+          "folded": {
+            "verdict": "fail"
+          },
+          "lease": "expired",
+          "upstream_rc": 3,
+          "literal": "shared FIFO lease wait expired",
+          "result": {
+            "schema": "vp.vision.result/v1",
+            "level": "full",
+            "binding": {
+              "session_id": "fixture-session",
+              "target": {
+                "environment": "fixture",
+                "target_id": "fixture-target",
+                "generation": 0,
+                "epoch": 0
+              },
+              "capabilities_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+            },
+            "inputs_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+            "questions_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "profile_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "verdict": "fail",
+            "results": [
+              {
+                "id": "q1",
+                "kind": "ve.diff",
+                "kind_version": 1,
+                "verdict": "fail",
+                "reason": "fixture mismatch witnessed",
+                "confidence": null,
+                "coverage": {
+                  "required": [
+                    {
+                      "source_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+                      "stream": "fixture-stream",
+                      "ordinal": 0,
+                      "frame": "fixture-frame",
+                      "pts": 0,
+                      "time_base": [
+                        1,
+                        60
+                      ],
+                      "camera_id": "fixture-camera"
+                    }
+                  ],
+                  "examined": [
+                    {
+                      "source_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+                      "stream": "fixture-stream",
+                      "ordinal": 0,
+                      "frame": "fixture-frame",
+                      "pts": 0,
+                      "time_base": [
+                        1,
+                        60
+                      ],
+                      "camera_id": "fixture-camera"
+                    }
+                  ],
+                  "missing": [],
+                  "activations": 0
+                },
+                "evidence": [],
+                "facts_crosscheck": []
+              }
+            ],
+            "refusals": [],
+            "receipt_ref": {
+              "path": "fixture/o03/receipt.json",
+              "sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+              "media_type": "application/json"
+            }
+          }
+        }
+      },
+      "expected": {
+        "code": null,
+        "status": "fail",
+        "rc": 1,
+        "literal": null,
+        "upstream_rc": null
+      },
+      "leg_codes": [
+        "POOL_TIMEOUT"
+      ],
+      "literal_origin": null,
+      "expected_leg_refusals": [
+        {
+          "schema": "vp.vision.refusal/v1",
+          "code": "POOL_TIMEOUT",
+          "literal": "shared FIFO lease wait expired",
+          "stage": "lease",
+          "origin": "fixture",
+          "retry": "tail_resubmit",
+          "request_id": "req-u01-o03",
+          "target": null,
+          "upstream_rc": 3
+        }
+      ]
+    },
+    {
+      "id": "O04",
+      "label": "unknown-fold-uses-the-u01f-ordered-blocking-leg",
+      "stimulus": {
+        "origin": "fixture",
+        "envelope": {
+          "schema": "vp.vision.request/v1",
+          "request_id": "req-u01-o04",
+          "op": "verify",
+          "body": {
+            "observation_ids": [
+              "obs-u01"
+            ],
+            "questions": [
+              {
+                "id": "q1",
+                "kind": "ve.diff"
+              }
+            ]
+          }
+        },
+        "observed": {
+          "folded": {
+            "verdict": "unknown",
+            "blocking": [
+              "lease"
+            ]
+          },
+          "lease": "expired",
+          "evidence": "expired",
+          "upstream_rc": 3,
+          "literal": "shared FIFO lease wait expired"
+        }
+      },
+      "expected": {
+        "code": "POOL_TIMEOUT",
+        "status": "incomplete",
+        "rc": 3,
+        "literal": "shared FIFO lease wait expired",
+        "upstream_rc": 3
+      },
+      "literal_origin": "fixture"
+    },
+    {
+      "id": "O05",
+      "label": "stage-diagnostic-when-the-adapter-supplies-none",
+      "stimulus": {
+        "origin": "fixture",
+        "envelope": {
+          "schema": "vp.vision.request/v1",
+          "request_id": "req-u01-o05",
+          "op": "capabilities",
+          "body": {},
+          "dry_run": true
+        },
+        "observed": {}
+      },
+      "expected": {
+        "code": "REQUEST_INVALID",
+        "status": "usage",
+        "rc": 2,
+        "literal": "unsupported request flags ['dry_run']",
+        "upstream_rc": null
+      },
+      "literal_origin": "u01-diagnostic"
+    }
+  ],
+  "negatives": {
+    "unknown_codes": [
+      "POOL_TIMEOUT_GATE",
+      "EVIDENCE_MISSING ",
+      "request_invalid",
+      "",
+      "STALE",
+      null,
+      17
+    ],
+    "illegal_pairings": [
+      {
+        "code": "REQUEST_INVALID",
+        "status": "usage",
+        "rc": 3
+      },
+      {
+        "code": "INPUT_INVALID",
+        "status": "incomplete",
+        "rc": 3
+      },
+      {
+        "code": "POOL_TIMEOUT",
+        "status": "refused",
+        "rc": 5
+      },
+      {
+        "code": "EVIDENCE_MISSING",
+        "status": "error",
+        "rc": 3
+      },
+      {
+        "code": "INTERNAL_ERROR",
+        "status": "incomplete",
+        "rc": 3
+      },
+      {
+        "code": "UNCERTAIN_OUTCOME",
+        "status": "refused",
+        "rc": 3
+      },
+      {
+        "code": null,
+        "status": "ok",
+        "rc": 1
+      },
+      {
+        "code": null,
+        "status": "fail",
+        "rc": 0
+      },
+      {
+        "code": null,
+        "status": "pending",
+        "rc": 3
+      },
+      {
+        "code": null,
+        "status": "usage",
+        "rc": 2
+      },
+      {
+        "code": null,
+        "status": "refused",
+        "rc": 5
+      },
+      {
+        "code": "POLICY_DENIED",
+        "status": "refused",
+        "rc": 5.0
+      },
+      {
+        "code": "POLICY_DENIED",
+        "status": "refused",
+        "rc": true
+      }
+    ],
+    "lease_evidence_swap": {
+      "stages": {
+        "lease_expired": "EVIDENCE_MISSING",
+        "unknown_evidence": "POOL_TIMEOUT"
+      },
+      "vectors": [
+        "V07",
+        "V08"
+      ],
+      "identical_fields": [
+        "status",
+        "rc",
+        "literal",
+        "upstream_rc"
+      ],
+      "differing_fields": [
+        "code"
+      ]
+    },
+    "withholding": {
+      "sensitive": [
+        "provider failed with token=sk-live-9f8e7d6c5b4a",
+        "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.payload.signature",
+        "-----BEGIN RSA PRIVATE KEY-----\nMIIEow",
+        "aws key AKIAIOSFODNN7EXAMPLE rejected",
+        "sk-live-9f8e7d6c5b4a",
+        "rejected sk-live-9f8e7d6c5b4a at the boundary"
+      ],
+      "benign": [
+        "provider exited while reading frames",
+        "actuator_unqualified",
+        "declared digest does not match the opened bytes",
+        "evidence leg"
+      ],
+      "producer_marked": {
+        "literal": "provider reported a sanitised failure at the frame boundary",
+        "mark": true,
+        "why": "the producer's trusted mark withholds a payload that matches no credential shape"
+      }
+    },
+    "reply_members": {
+      "extra": {
+        "upstream_rc": 3
+      },
+      "missing": [
+        "refusal"
+      ],
+      "refusal_extra": {
+        "extensions": {
+          "vp.vision.ext/v1": {}
+        }
+      },
+      "refusal_with_data": {
+        "data": {
+          "x": 1
+        },
+        "emission_error": "reply_override",
+        "decode_error": "illegal_pairing"
+      }
+    },
+    "verify_result": {
+      "null_binding": {
+        "binding": null
+      },
+      "error": "illegal_pairing"
+    },
+    "extension_cases": {
+      "fixture_only": "the validators are injected by the test module; the fixture carries payloads only",
+      "cite": "VISION_SDK_CONTRACT.md:7; UNITS_VISION_SDK.md:17",
+      "negotiated_id": "vp.vision.ext/v1",
+      "request": {
+        "valid": {
+          "schema": "vp.vision.request/v1",
+          "request_id": "req-u01-e01",
+          "op": "capabilities",
+          "body": {},
+          "extensions": {
+            "vp.vision.ext/v1": {
+              "scope": "fixture"
+            }
+          }
+        },
+        "unknown_key": {
+          "schema": "vp.vision.request/v1",
+          "request_id": "req-u01-e02",
+          "op": "capabilities",
+          "body": {},
+          "extensions": {
+            "vp.vision.other/v1": {
+              "scope": "fixture"
+            }
+          }
+        },
+        "malformed_value": {
+          "schema": "vp.vision.request/v1",
+          "request_id": "req-u01-e03",
+          "op": "capabilities",
+          "body": {},
+          "extensions": {
+            "vp.vision.ext/v1": {
+              "scope": 7
+            }
+          }
+        }
+      },
+      "reply": {
+        "valid": {
+          "vp.vision.ext/v1": {
+            "scope": "fixture"
+          }
+        },
+        "unknown_key": {
+          "vp.vision.other/v1": {
+            "scope": "fixture"
+          }
+        },
+        "malformed_value": {
+          "vp.vision.ext/v1": {
+            "scope": 7
+          }
+        },
+        "unnamespaced_key": {
+          "vision-ext": {
+            "scope": "fixture"
+          }
+        }
+      }
+    },
+    "condition_values": {
+      "cite": "VISION_SDK_CONTRACT.md:131,135,153",
+      "accepted": {
+        "digest": [
+          "match",
+          "mismatch"
+        ],
+        "frame": [
+          "current",
+          "superseded",
+          "expired",
+          "stale"
+        ],
+        "policy": [
+          "allow",
+          "deny"
+        ],
+        "delivery": [
+          "acked",
+          "lost"
+        ],
+        "lease": [
+          "held",
+          "expired",
+          "timed_out"
+        ],
+        "evidence": [
+          "retained",
+          "expired",
+          "missing",
+          "unknown"
+        ]
+      },
+      "rejected_unknown_values": [
+        {
+          "evidence": "gone"
+        },
+        {
+          "evidence": "MISSING"
+        },
+        {
+          "lease": "waiting"
+        },
+        {
+          "frame": "old"
+        },
+        {
+          "delivery": "maybe"
+        },
+        {
+          "digest": "altered"
+        },
+        {
+          "policy": "unknown"
+        },
+        {
+          "folded": {
+            "verdict": "maybe"
+          }
+        }
+      ],
+      "contract_words_to_codes": [
+        {
+          "observed": {
+            "evidence": "missing"
+          },
+          "code": "EVIDENCE_MISSING"
+        },
+        {
+          "observed": {
+            "evidence": "unknown"
+          },
+          "code": "EVIDENCE_MISSING"
+        },
+        {
+          "observed": {
+            "lease": "timed_out"
+          },
+          "code": "POOL_TIMEOUT"
+        },
+        {
+          "observed": {
+            "frame": "stale"
+          },
+          "code": "STALE_OBSERVATION"
+        }
+      ]
+    },
+    "pending_retention": {
+      "cite": "VISION_SDK_CONTRACT.md:151,155",
+      "with_expired_lease": {
+        "observation": {
+          "lease": "expired",
+          "upstream_rc": 3,
+          "literal": "shared FIFO lease wait expired"
+        },
+        "literal_origin": "fixture",
+        "expected": {
+          "code": "POOL_TIMEOUT",
+          "status": "incomplete",
+          "rc": 3,
+          "literal": "shared FIFO lease wait expired",
+          "upstream_rc": 3
+        }
+      },
+      "closed_record_members": [
+        "schema",
+        "job_id",
+        "out_root_id",
+        "request_sha256"
+      ],
+      "reported_record": {
+        "schema": "vp.vision.queued/v1",
+        "job_id": "job-u01-v13",
+        "out_root_id": "out-u01",
+        "request_sha256": "39383ba0d409a24a09fda77210cc75f85156049f77250d586d24324e8bb842d8"
+      },
+      "never_retained": {
+        "record": {
+          "schema": "vp.vision.queued/v1",
+          "job_id": "job-u01-ghost",
+          "out_root_id": "out-u01",
+          "request_sha256": "39383ba0d409a24a09fda77210cc75f85156049f77250d586d24324e8bb842d8"
+        },
+        "store": {},
+        "error": "job_not_retained",
+        "why": "syntactically valid record, but this receiver never retained it"
+      },
+      "reported_but_not_stored": {
+        "record": {
+          "schema": "vp.vision.queued/v1",
+          "job_id": "job-u01-v13",
+          "out_root_id": "out-u01",
+          "request_sha256": "2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c"
+        },
+        "store": {
+          "job-u01-v13": {
+            "schema": "vp.vision.queued/v1",
+            "job_id": "job-u01-v13",
+            "out_root_id": "out-u01",
+            "request_sha256": "39383ba0d409a24a09fda77210cc75f85156049f77250d586d24324e8bb842d8"
+          }
+        },
+        "error": "job_not_retained",
+        "why": "the receiver holds a different record for this job id"
+      },
+      "different_out_root": {
+        "record": {
+          "schema": "vp.vision.queued/v1",
+          "job_id": "job-u01-v13",
+          "out_root_id": "out-u01",
+          "request_sha256": "39383ba0d409a24a09fda77210cc75f85156049f77250d586d24324e8bb842d8"
+        },
+        "store": {
+          "job-u01-v13": {
+            "schema": "vp.vision.queued/v1",
+            "job_id": "job-u01-v13",
+            "out_root_id": "out-u01",
+            "request_sha256": "39383ba0d409a24a09fda77210cc75f85156049f77250d586d24324e8bb842d8"
+          }
+        },
+        "out_root_id": "out-other",
+        "error": "resume_conflict"
+      },
+      "different_request": {
+        "record": {
+          "schema": "vp.vision.queued/v1",
+          "job_id": "job-u01-v13",
+          "out_root_id": "out-u01",
+          "request_sha256": "2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c"
+        },
+        "store": {
+          "job-u01-v13": {
+            "schema": "vp.vision.queued/v1",
+            "job_id": "job-u01-v13",
+            "out_root_id": "out-u01",
+            "request_sha256": "2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c"
+          }
+        },
+        "error": "resume_conflict",
+        "why": "the retained work belongs to a different canonical request digest"
+      },
+      "open_member_record": {
+        "record": {
+          "schema": "vp.vision.queued/v1",
+          "job_id": "job-u01-v13",
+          "out_root_id": "out-u01",
+          "request_sha256": "39383ba0d409a24a09fda77210cc75f85156049f77250d586d24324e8bb842d8",
+          "state": "queued"
+        },
+        "store": {
+          "job-u01-v13": {
+            "schema": "vp.vision.queued/v1",
+            "job_id": "job-u01-v13",
+            "out_root_id": "out-u01",
+            "request_sha256": "39383ba0d409a24a09fda77210cc75f85156049f77250d586d24324e8bb842d8",
+            "state": "queued"
+          }
+        },
+        "error": "illegal_pairing",
+        "why": "state is absent from the closed status record; additionalProperties is false"
+      },
+      "missing_member_record": {
+        "record": {
+          "schema": "vp.vision.queued/v1",
+          "job_id": "job-u01-v13",
+          "out_root_id": "out-u01"
+        },
+        "store": {},
+        "error": "illegal_pairing"
+      },
+      "reply_override": {
+        "data": {
+          "schema": "vp.vision.queued/v1",
+          "job_id": "job-u01-other",
+          "out_root_id": "out-u01",
+          "request_sha256": "39383ba0d409a24a09fda77210cc75f85156049f77250d586d24324e8bb842d8"
+        },
+        "error": "reply_override"
+      },
+      "empty_job_id": {
+        "record": {
+          "schema": "vp.vision.queued/v1",
+          "job_id": "",
+          "out_root_id": "out-u01",
+          "request_sha256": "39383ba0d409a24a09fda77210cc75f85156049f77250d586d24324e8bb842d8"
+        },
+        "store": {},
+        "error": "illegal_pairing"
+      },
+      "malformed_digest": {
+        "record": {
+          "schema": "vp.vision.queued/v1",
+          "job_id": "job-u01-v13",
+          "out_root_id": "out-u01",
+          "request_sha256": "not-a-digest"
+        },
+        "store": {},
+        "error": "illegal_pairing"
+      },
+      "queued_schema_members": [
+        "schema",
+        "job_id",
+        "out_root_id",
+        "request_sha256"
+      ],
+      "status_request_schema": "vp.vision.status/v1",
+      "aliased_job_id": "job-u01-alias"
+    },
+    "five_field_labels": {
+      "cite": "BRIEF.md — compare code, status, SDK rc, safe literal and upstream_rc",
+      "required": [
+        "code",
+        "status",
+        "rc",
+        "literal",
+        "upstream_rc"
+      ],
+      "omitted": [
+        [
+          "code"
+        ],
+        [
+          "status"
+        ],
+        [
+          "rc"
+        ],
+        [
+          "literal"
+        ],
+        [
+          "upstream_rc"
+        ]
+      ]
+    },
+    "upstream_rc": {
+      "cite": "VISION_SDK_CONTRACT.md:133,153",
+      "supplied": 9,
+      "expected_when_supplied": {
+        "V01": null,
+        "V02": null,
+        "V03": null,
+        "V04": null,
+        "V05": null,
+        "V06": null,
+        "V07": null,
+        "V08": null,
+        "V09": null,
+        "V10": 70,
+        "V11": null,
+        "V12": null,
+        "V13": null
+      },
+      "expected_when_absent": {
+        "V01": null,
+        "V02": null,
+        "V03": null,
+        "V04": null,
+        "V05": null,
+        "V06": null,
+        "V07": null,
+        "V08": null,
+        "V09": null,
+        "V10": 70,
+        "V11": null,
+        "V12": null,
+        "V13": null
+      },
+      "policy": {
+        "provider": "provider.upstream_rc falls back to observed.upstream_rc",
+        "lease": "observed.upstream_rc when it is the pool helper timeout rc 3",
+        "other_stages": null,
+        "absent": null
+      },
+      "provider_fallback": {
+        "vector": "V10",
+        "drop_nested_rc": true,
+        "expected": 9
+      },
+      "body_exception": {
+        "observed": {
+          "provider": {
+            "literal": "provider exited while reading frames",
+            "upstream_rc": 70
+          },
+          "upstream_rc": 9
+        },
+        "upstream_rc": null
+      }
+    },
+    "blocking_legs": {
+      "cite": "VISION_SDK_CONTRACT.md:153",
+      "unwitnessed_fail_leg": {
+        "folded": {
+          "verdict": "fail",
+          "blocking": ["lease"]
+        },
+        "lease": "held",
+        "error": "invalid_folded"
+      },
+      "unknown_leg": {
+        "blocking": [
+          "coverage"
+        ],
+        "error": "invalid_folded"
+      },
+      "repeated_leg": {
+        "blocking": [
+          "lease",
+          "lease"
+        ],
+        "error": "invalid_folded"
+      },
+      "not_a_list": {
+        "blocking": "lease",
+        "error": "invalid_folded"
+      },
+      "unlisted_leg_ignored": {
+        "blocking": [],
+        "verdict": "unknown",
+        "code": "EVIDENCE_MISSING"
+      }
+    }
+  },
+  "incomplete_rows": {
+    "cite": "VISION_SDK_CONTRACT.md:153",
+    "rule": "An incomplete fold uses U01F's first ordered blocker. One observed blocker can stand alone. An unknown verdict without a blocker reports missing evidence. Competing observations require an explicit order.",
+    "rows": [
+      {
+        "id": "R01",
+        "label": "default-evidence-leg",
+        "stimulus": {
+          "origin": "fixture",
+          "envelope": {
+            "schema": "vp.vision.request/v1",
+            "request_id": "req-u01-r01",
+            "op": "verify",
+            "body": {
+              "observation_ids": [
+                "obs-u01"
+              ],
+              "questions": [
+                {
+                  "id": "q1",
+                  "kind": "ve.diff"
+                }
+              ]
+            }
+          },
+          "observed": {
+            "folded": {
+              "verdict": "unknown"
+            },
+            "evidence": "retained"
+          }
+        },
+        "expected": {
+          "code": "EVIDENCE_MISSING",
+          "status": "incomplete",
+          "rc": 3,
+          "literal": "evidence leg",
+          "upstream_rc": null
+        },
+        "stage": "evidence",
+        "leg_codes": [],
+        "literal_origin": "fixture",
+        "stage_key": "unknown_evidence"
+      },
+      {
+        "id": "R02",
+        "label": "lease-leg-after-timeout",
+        "stimulus": {
+          "origin": "fixture",
+          "envelope": {
+            "schema": "vp.vision.request/v1",
+            "request_id": "req-u01-r02",
+            "op": "verify",
+            "body": {
+              "observation_ids": [
+                "obs-u01"
+              ],
+              "questions": [
+                {
+                  "id": "q1",
+                  "kind": "ve.diff"
+                }
+              ]
+            }
+          },
+          "observed": {
+            "folded": {
+              "verdict": "unknown"
+            },
+            "evidence": "retained",
+            "lease": "timed_out"
+          }
+        },
+        "expected": {
+          "code": "POOL_TIMEOUT",
+          "status": "incomplete",
+          "rc": 3,
+          "literal": "lease leg",
+          "upstream_rc": null
+        },
+        "stage": "lease",
+        "leg_codes": [],
+        "literal_origin": "fixture",
+        "stage_key": "lease_expired"
+      },
+      {
+        "id": "R03",
+        "label": "fail-row-keeps-the-leg-refusal",
+        "stimulus": {
+          "origin": "fixture",
+          "envelope": {
+            "schema": "vp.vision.request/v1",
+            "request_id": "req-u01-r03",
+            "op": "verify",
+            "body": {
+              "observation_ids": [
+                "obs-u01"
+              ],
+              "questions": [
+                {
+                  "id": "q1",
+                  "kind": "ve.diff"
+                }
+              ]
+            }
+          },
+          "observed": {
+            "folded": {
+              "verdict": "fail"
+            },
+            "evidence": "retained",
+            "lease": "timed_out",
+            "result": {
+              "schema": "vp.vision.result/v1",
+              "level": "full",
+              "binding": {
+                "session_id": "fixture-session",
+                "target": {
+                  "environment": "fixture",
+                  "target_id": "fixture-target",
+                  "generation": 0,
+                  "epoch": 0
+                },
+                "capabilities_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+              },
+              "inputs_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+              "questions_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+              "profile_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+              "verdict": "fail",
+              "results": [
+                {
+                  "id": "q1",
+                  "kind": "ve.diff",
+                  "kind_version": 1,
+                  "verdict": "fail",
+                  "reason": "fixture mismatch witnessed",
+                  "confidence": null,
+                  "coverage": {
+                    "required": [
+                      {
+                        "source_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+                        "stream": "fixture-stream",
+                        "ordinal": 0,
+                        "frame": "fixture-frame",
+                        "pts": 0,
+                        "time_base": [
+                          1,
+                          60
+                        ],
+                        "camera_id": "fixture-camera"
+                      }
+                    ],
+                    "examined": [
+                      {
+                        "source_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+                        "stream": "fixture-stream",
+                        "ordinal": 0,
+                        "frame": "fixture-frame",
+                        "pts": 0,
+                        "time_base": [
+                          1,
+                          60
+                        ],
+                        "camera_id": "fixture-camera"
+                      }
+                    ],
+                    "missing": [],
+                    "activations": 0
+                  },
+                  "evidence": [],
+                  "facts_crosscheck": []
+                }
+              ],
+              "refusals": [],
+              "receipt_ref": {
+                "path": "fixture/r03/receipt.json",
+                "sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+                "media_type": "application/json"
+              }
+            }
+          }
+        },
+        "expected": {
+          "code": null,
+          "status": "fail",
+          "rc": 1,
+          "literal": null,
+          "upstream_rc": null
+        },
+        "stage": "assessment",
+        "leg_codes": [
+          "POOL_TIMEOUT"
+        ],
+        "literal_origin": null
+      },
+      {
+        "id": "R04",
+        "label": "provider-error-keeps-literal-and-rc",
+        "stimulus": {
+          "origin": "fixture",
+          "envelope": {
+            "schema": "vp.vision.request/v1",
+            "request_id": "req-u01-r04",
+            "op": "verify",
+            "body": {
+              "observation_ids": [
+                "obs-u01"
+              ],
+              "questions": [
+                {
+                  "id": "q1",
+                  "kind": "ve.diff"
+                }
+              ]
+            }
+          },
+          "observed": {
+            "folded": {
+              "verdict": "unknown"
+            },
+            "evidence": "retained",
+            "provider": {
+              "literal": "native pool helper exited",
+              "upstream_rc": 70
+            }
+          }
+        },
+        "expected": {
+          "code": "INTERNAL_ERROR",
+          "status": "error",
+          "rc": 3,
+          "literal": "native pool helper exited",
+          "upstream_rc": 70
+        },
+        "stage": "provider",
+        "leg_codes": [],
+        "literal_origin": "fixture"
+      },
+      {
+        "id": "R05",
+        "label": "unknown-fold-evidence-leg-first",
+        "stimulus": {
+          "origin": "fixture",
+          "envelope": {
+            "schema": "vp.vision.request/v1",
+            "request_id": "req-u01-r05",
+            "op": "verify",
+            "body": {
+              "observation_ids": [
+                "obs-u01"
+              ],
+              "questions": [
+                {
+                  "id": "q1",
+                  "kind": "ve.diff"
+                }
+              ]
+            }
+          },
+          "observed": {
+            "folded": {
+              "verdict": "unknown",
+              "blocking": [
+                "evidence",
+                "lease"
+              ]
+            },
+            "lease": "timed_out",
+            "evidence": "expired"
+          }
+        },
+        "expected": {
+          "code": "EVIDENCE_MISSING",
+          "status": "incomplete",
+          "rc": 3,
+          "literal": "evidence leg",
+          "upstream_rc": null
+        },
+        "stage": "evidence",
+        "leg_codes": [],
+        "literal_origin": "fixture",
+        "stage_key": "unknown_evidence"
+      },
+      {
+        "id": "R06",
+        "label": "unknown-fold-lease-leg-first",
+        "stimulus": {
+          "origin": "fixture",
+          "envelope": {
+            "schema": "vp.vision.request/v1",
+            "request_id": "req-u01-r06",
+            "op": "verify",
+            "body": {
+              "observation_ids": [
+                "obs-u01"
+              ],
+              "questions": [
+                {
+                  "id": "q1",
+                  "kind": "ve.diff"
+                }
+              ]
+            }
+          },
+          "observed": {
+            "folded": {
+              "verdict": "unknown",
+              "blocking": [
+                "lease",
+                "evidence"
+              ]
+            },
+            "lease": "timed_out",
+            "evidence": "expired"
+          }
+        },
+        "expected": {
+          "code": "POOL_TIMEOUT",
+          "status": "incomplete",
+          "rc": 3,
+          "literal": "lease leg",
+          "upstream_rc": null
+        },
+        "stage": "lease",
+        "leg_codes": [],
+        "literal_origin": "fixture",
+        "stage_key": "lease_expired"
+      },
+      {
+        "id": "R07",
+        "label": "fail-row-keeps-both-ordered-legs",
+        "stimulus": {
+          "origin": "fixture",
+          "envelope": {
+            "schema": "vp.vision.request/v1",
+            "request_id": "req-u01-r07",
+            "op": "verify",
+            "body": {
+              "observation_ids": [
+                "obs-u01"
+              ],
+              "questions": [
+                {
+                  "id": "q1",
+                  "kind": "ve.diff"
+                }
+              ]
+            }
+          },
+          "observed": {
+            "folded": {
+              "verdict": "fail",
+              "blocking": [
+                "evidence",
+                "lease"
+              ]
+            },
+            "lease": "timed_out",
+            "evidence": "expired",
+            "result": {
+              "schema": "vp.vision.result/v1",
+              "level": "full",
+              "binding": {
+                "session_id": "fixture-session",
+                "target": {
+                  "environment": "fixture",
+                  "target_id": "fixture-target",
+                  "generation": 0,
+                  "epoch": 0
+                },
+                "capabilities_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+              },
+              "inputs_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+              "questions_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+              "profile_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+              "verdict": "fail",
+              "results": [
+                {
+                  "id": "q1",
+                  "kind": "ve.diff",
+                  "kind_version": 1,
+                  "verdict": "fail",
+                  "reason": "fixture mismatch witnessed",
+                  "confidence": null,
+                  "coverage": {
+                    "required": [
+                      {
+                        "source_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+                        "stream": "fixture-stream",
+                        "ordinal": 0,
+                        "frame": "fixture-frame",
+                        "pts": 0,
+                        "time_base": [
+                          1,
+                          60
+                        ],
+                        "camera_id": "fixture-camera"
+                      }
+                    ],
+                    "examined": [
+                      {
+                        "source_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+                        "stream": "fixture-stream",
+                        "ordinal": 0,
+                        "frame": "fixture-frame",
+                        "pts": 0,
+                        "time_base": [
+                          1,
+                          60
+                        ],
+                        "camera_id": "fixture-camera"
+                      }
+                    ],
+                    "missing": [],
+                    "activations": 0
+                  },
+                  "evidence": [],
+                  "facts_crosscheck": []
+                }
+              ],
+              "refusals": [],
+              "receipt_ref": {
+                "path": "fixture/r07/receipt.json",
+                "sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+                "media_type": "application/json"
+              }
+            }
+          }
+        },
+        "expected": {
+          "code": null,
+          "status": "fail",
+          "rc": 1,
+          "literal": null,
+          "upstream_rc": null
+        },
+        "stage": "assessment",
+        "leg_codes": [
+          "EVIDENCE_MISSING",
+          "POOL_TIMEOUT"
+        ],
+        "literal_origin": null
+      }
+    ]
+  },
+  "retained_jobs": {
+    "fixture_only": true,
+    "cite": "VISION_SDK_CONTRACT.md:151,155",
+    "note": "The fixture injects the receiver-side retained-job lookup into selection, resume and reply emission. A well-formed record is refused when it is absent from that lookup.",
+    "store": {
+      "job-u01-v13": {
+        "schema": "vp.vision.queued/v1",
+        "job_id": "job-u01-v13",
+        "out_root_id": "out-u01",
+        "request_sha256": "39383ba0d409a24a09fda77210cc75f85156049f77250d586d24324e8bb842d8"
+      }
+    }
+  },
+  "namespace": {
+    "cite": "U01 outcomes brief: the wrapper adds components/vision-sdk to sys.path and no regular package sits above the lane",
+    "sdk_root": "components/vision-sdk",
+    "module": "components/vision-sdk/viewpoint_vision/wire/outcomes/__init__.py",
+    "packages": [
+      "viewpoint_vision",
+      "viewpoint_vision.wire"
+    ],
+    "forbidden_init": [
+      "components/vision-sdk/viewpoint_vision/__init__.py",
+      "components/vision-sdk/viewpoint_vision/wire/__init__.py"
+    ],
+    "negative": {
+      "shape": "regular_package",
+      "marker": "components/vision-sdk/viewpoint_vision/__init__.py",
+      "reason": "A regular package sets spec.origin and module.__file__, so the PEP 420 predicate rejects it: the assertion fails if an __init__.py is added above the lane."
+    }
+  }
+}

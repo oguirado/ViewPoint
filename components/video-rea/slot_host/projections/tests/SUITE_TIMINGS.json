@@ -1,0 +1,1259 @@
+{
+  "measurement": "[MEASURED]",
+  "method": "Case timings use the monotonic interval from unittest's verbose case prefix to its outcome. Module totals sum case intervals. Leg wall times include loading, class setup, and runner cleanup. Named hyphenated modules used stdlib unittest under the same systemd limits.",
+  "fixture_runner": "components/video-rea/slot_host/retention_fixture/run.py",
+  "fixture_workspace": "/home/OPERATOR/.local/state/rea-retention",
+  "command_5": {
+    "command": "systemd-run --user --scope --expand-environment=no -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -p AllowedCPUs=0-15 -p CPUQuota=400% -p TasksMax=512 -- timeout 600s bash -c 'cd components/video-rea && export TMPDIR=\"$PWD/slot_host\" PYTHONDONTWRITEBYTECODE=1 && python3 -B -m unittest discover -s slot_host/adapters/rea/tests && python3 -B -m unittest discover -s slot_host/projections/tests && python3 -B -m unittest slot_host.adapters.rust-anything.tests.test_adapter_gate slot_host.adapters.craft-anything.tests.test_adapter_gate'",
+    "exit_code": 0,
+    "wall_seconds": 162.356,
+    "timeout_seconds": 600,
+    "legs": [
+      {
+        "label": "rea",
+        "tests": 54,
+        "unittest_seconds": 88.765,
+        "status": "OK"
+      },
+      {
+        "label": "projections",
+        "tests": 114,
+        "unittest_seconds": 72.043,
+        "status": "OK (skipped=2)"
+      },
+      {
+        "label": "hyphenated",
+        "tests": 29,
+        "unittest_seconds": 0.184,
+        "status": "OK"
+      }
+    ]
+  },
+  "targeted": {
+    "assigned": 42,
+    "tests_run": 42,
+    "passed": 42,
+    "skipped": 0,
+    "errors": 0,
+    "failures": 0,
+    "assigned_ids": [
+      "slot_host.projections.tests.test_schema_check_fixture.SchemaCheckFixtureTests.test_reuses_success_for_equal_content_and_builds_fresh_registries",
+      "slot_host.projections.tests.test_schema_check_fixture.SchemaCheckFixtureTests.test_warm_check_still_rejects_same_id_substitution_and_missing_reference",
+      "slot_host.projections.tests.test_q1_exchange.CanonicalCodefactsFixtureTests.test_default_generation_refuses_changed_pin_file",
+      "slot_host.projections.tests.test_q1_exchange.CanonicalCodefactsFixtureTests.test_default_model_and_emit_carry_the_same_admitted_profile_s_bytes",
+      "slot_host.projections.tests.test_q1_exchange.CanonicalCodefactsFixtureTests.test_default_receipt_reproduces_and_reopens_with_independent_inputs",
+      "slot_host.projections.tests.test_q1_exchange.CanonicalCodefactsFixtureTests.test_same_schema_older_model_and_emit_bodies_cannot_be_rebound",
+      "slot_host.projections.tests.test_q1_exchange.PortableFixtureExchangeTests.test_pinned_portable_attachment_digests_agree_in_python_and_ecmascript",
+      "slot_host.projections.tests.test_q1_exchange.PortableFixtureExchangeTests.test_pinned_portable_attachment_paths_agree_in_python_and_ecmascript",
+      "slot_host.projections.tests.test_q1_exchange.PortableFixtureExchangeTests.test_portable_pin_and_historical_manifest_cannot_be_mixed_or_used_live",
+      "slot_host.projections.tests.test_q1_exchange.PortableFixtureExchangeTests.test_published_portable_receipt_reopens_and_legacy_digests_hold",
+      "slot_host.projections.tests.test_q1_exchange.Q1ConformanceReadbackTests.test_accepts_published_receipt_with_independent_witness",
+      "slot_host.projections.tests.test_q1_exchange.Q1ConformanceReadbackTests.test_rejects_mismatched_expected_digest",
+      "slot_host.projections.tests.test_q1_exchange.Q1ConformanceReadbackTests.test_rejects_missing_witness_or_witness_with_process_start",
+      "slot_host.projections.tests.test_q1_exchange.Q1ConformanceReadbackTests.test_rejects_rehashed_claim_contradicted_by_witness",
+      "slot_host.projections.tests.test_q1_exchange.Q1ConformanceReadbackTests.test_rejects_rehashed_extra_legacy_row",
+      "slot_host.projections.tests.test_q1_exchange.Q1ConformanceReadbackTests.test_rejects_rehashed_live_admission_claim",
+      "slot_host.projections.tests.test_q1_exchange.Q1ConformanceReadbackTests.test_rejects_rehashed_omitted_negative_polarity",
+      "slot_host.projections.tests.test_q1_exchange.Q1ConformanceReadbackTests.test_rejects_rehashed_operation_transplant",
+      "slot_host.projections.tests.test_q1_exchange.Q1ConformanceReadbackTests.test_rejects_rehashed_projection_or_availability",
+      "slot_host.projections.tests.test_q1_exchange.Q1ConformanceReadbackTests.test_rejects_rehashed_stale_generation_or_schema_pin",
+      "slot_host.projections.tests.test_q1_exchange.Q1ExchangeTests.test_exchange_rejects_cardinality_custody_and_missing_pages",
+      "slot_host.projections.tests.test_q1_exchange.Q1ExchangeTests.test_exchange_rejects_stale_binding_job_handle_and_measurement",
+      "slot_host.projections.tests.test_q1_exchange.Q1ExchangeTests.test_extension_pin_bytes_and_legacy_output_cardinality",
+      "slot_host.projections.tests.test_q1_exchange.Q1ExchangeTests.test_fixture_and_joint_live_paths_refuse_before_launch_or_retention",
+      "slot_host.projections.tests.test_q1_exchange.Q1ExchangeTests.test_joint_faces_refuse_without_dispatching",
+      "slot_host.projections.tests.test_q1_exchange.Q1ExchangeTests.test_joint_projection_cannot_advertise_live_availability",
+      "slot_host.projections.tests.test_q1_exchange.Q1ExchangeTests.test_legacy_byte_gate_rejects_each_altered_pin",
+      "slot_host.projections.tests.test_q1_exchange.Q1ExchangeTests.test_legacy_parity_rejects_one_divergent_polarity_and_projection",
+      "slot_host.projections.tests.test_q1_exchange.Q1ExchangeTests.test_operations_and_projections_are_pinned_on_all_faces",
+      "slot_host.projections.tests.test_q1_exchange.Q1ExchangeTests.test_projection_cannot_stamp_gen_manifest_with_fixture_generation",
+      "slot_host.projections.tests.test_q1_exchange.Q1ExchangeTests.test_projection_refuses_mixed_refs_with_or_without_fixture_generation",
+      "slot_host.projections.tests.test_q1_exchange.Q1ExchangeTests.test_projection_refuses_stale_generation_and_selector_substitution",
+      "slot_host.projections.tests.test_q1_exchange.Q1ExchangeTests.test_projection_refuses_unregistered_verb_on_fixture_generation",
+      "slot_host.projections.tests.test_q1_exchange.Q1ExchangeTests.test_projection_requires_joint_operation_for_fixture_generation",
+      "slot_host.projections.tests.test_q1_exchange.Q1ExchangeTests.test_receipt_reopens_byte_for_byte",
+      "slot_host.projections.tests.test_q1_exchange.Q1ExchangeTests.test_status_pairs_and_bounded_diagnostics",
+      "slot_host.projections.tests.test_series_guard.DefaultQ1SeriesGuardTests.test_pinned_exchange_rejects_dict_meta_and_record_schema_substitution",
+      "slot_host.projections.tests.test_series_guard.DefaultQ1SeriesGuardTests.test_public_wrapper_rejects_dict_meta_at_both_levels",
+      "slot_host.projections.tests.test_series_guard.DefaultQ1SeriesGuardTests.test_readback_rejects_dict_meta_in_rehashed_operation_proof",
+      "slot_host.projections.tests.test_series_guard.Q1SeriesGuardTests.test_pinned_exchange_rejects_dict_meta_and_record_schema_substitution",
+      "slot_host.projections.tests.test_series_guard.Q1SeriesGuardTests.test_public_wrapper_rejects_dict_meta_at_both_levels",
+      "slot_host.projections.tests.test_series_guard.Q1SeriesGuardTests.test_readback_rejects_dict_meta_in_rehashed_operation_proof"
+    ]
+  },
+  "profile": {
+    "test_id": "slot_host.projections.tests.test_q1_exchange.CanonicalCodefactsFixtureTests.test_default_receipt_reproduces_and_reopens_with_independent_inputs",
+    "function": "Draft202012Validator.check_schema",
+    "calls": 6132,
+    "cumulative_seconds": 126.644677,
+    "profile_seconds": 135.397293
+  },
+  "offline_receipt_sha256": {
+    "components/video-rea/slot_host/projections/Q1_OFFLINE_CONFORMANCE.json": "cb2836dce20249033eae4ad1cc3df2952397499e1ef2ff504fe3c3144209e9f8",
+    "components/video-rea/slot_host/projections/Q1_PORTABLE_OFFLINE_CONFORMANCE.json": "f0a038049e5bee450f7b1cd75fb4d0f6ac73a49d3b9d635ff9c3226cd2cad7cb",
+    "components/video-rea/slot_host/projections/Q1_CANONICAL_CODEFACTS_OFFLINE_CONFORMANCE.json": "76d9b0845de94713cf3911626687940321c08c5b9bd9914148081b6a4d0e74ae"
+  },
+  "baseline_isolated_completion": {
+    "slot_host.projections.tests.test_series_guard.Q1SeriesGuardTests.test_readback_rejects_dict_meta_in_rehashed_operation_proof": {
+      "unittest_seconds": 123.545,
+      "outcome": "ok"
+    }
+  },
+  "legs": {
+    "projections": {
+      "baseline": {
+        "exit_code": 124,
+        "wall_seconds": 600.012428,
+        "retention_receipt": "AUSENTE"
+      },
+      "candidate": {
+        "unittest_cases": 114,
+        "unittest_seconds": 69.56,
+        "retention_receipt": {
+          "status": "PASS",
+          "assigned": 114,
+          "tests_run": 114,
+          "passed": 112,
+          "skipped": 2,
+          "skip_reasons": [
+            {
+              "id": "slot_host.projections.tests.test_blocking_r4.MatrixR4.test_generated_mcp_wiring_preserves_vp_rea_call",
+              "reason": "owner-pending: MAIN",
+              "required": false
+            },
+            {
+              "id": "slot_host.projections.tests.test_blocking_r4.MatrixR4.test_real_control_round_trip_requires_pinned_dependency",
+              "reason": "owner-pending: MAIN",
+              "required": false
+            }
+          ],
+          "errors": 0,
+          "failures": 0
+        },
+        "exit_code": 0,
+        "wall_seconds": 70.319146
+      },
+      "tests": {
+        "slot_host.projections.tests.test_blocking_r3.BlockingR3.test_adapter_rejects_unknown_envelope_field_before_forwarding": {
+          "baseline_seconds": 0.005526,
+          "candidate_seconds": 0.005037,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r3.BlockingR3.test_adapter_without_dispatcher_has_no_successful_exchange": {
+          "baseline_seconds": 0.004893,
+          "candidate_seconds": 0.004939,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r3.BlockingR3.test_alternate_transport_contract_and_parked_refusal": {
+          "baseline_seconds": 0.00484,
+          "candidate_seconds": 0.005463,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r3.BlockingR3.test_authoritative_vision_timeout_and_unbound_lease_are_distinct": {
+          "baseline_seconds": 0.002276,
+          "candidate_seconds": 0.004784,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r3.BlockingR3.test_compatibility_cli_parses_dry_run_and_refuses_unknown_flags": {
+          "baseline_seconds": 0.003151,
+          "candidate_seconds": 0.007262,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r3.BlockingR3.test_conformance_uses_case_effective_perception": {
+          "baseline_seconds": 0.002257,
+          "candidate_seconds": 0.005859,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r3.BlockingR3.test_descriptor_check_validates_replacement_after_path_selection": {
+          "baseline_seconds": 0.002808,
+          "candidate_seconds": 0.006564,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r3.BlockingR3.test_discovery_uses_final_route_readiness_and_preserves_state": {
+          "baseline_seconds": 0.008538,
+          "candidate_seconds": 0.011662,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r3.BlockingR3.test_inspect_normalization_uses_target_slot_binding": {
+          "baseline_seconds": 0.005125,
+          "candidate_seconds": 0.005933,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r3.BlockingR3.test_invocation_refuses_implicit_and_explicit_installation_substitution": {
+          "baseline_seconds": 0.002872,
+          "candidate_seconds": 0.002874,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r3.BlockingR3.test_invocation_refuses_manifest_and_policy_substitution": {
+          "baseline_seconds": 0.002214,
+          "candidate_seconds": 0.002309,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r3.BlockingR3.test_invocation_requires_measured_artifact_and_adapter_identity": {
+          "baseline_seconds": 0.002663,
+          "candidate_seconds": 0.002573,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r3.BlockingR3.test_live_prerequisite_failure_blocks_previously_admitted_route": {
+          "baseline_seconds": 0.002161,
+          "candidate_seconds": 0.002419,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r3.BlockingR3.test_mini_tool_inline_schema_does_not_supply_registry_pin": {
+          "baseline_seconds": 0.005267,
+          "candidate_seconds": 0.005625,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r3.BlockingR3.test_pinned_schema_must_still_resolve_at_invocation": {
+          "baseline_seconds": 0.002332,
+          "candidate_seconds": 0.00227,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r3.BlockingR3.test_projection_validation_rejects_empty_array_and_unknown_host_payload": {
+          "baseline_seconds": 0.00227,
+          "candidate_seconds": 0.002284,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r3.BlockingR3.test_publication_rejects_coordinated_default_drift": {
+          "baseline_seconds": 0.020817,
+          "candidate_seconds": 0.021905,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r3.BlockingR3.test_publication_rejects_json_only_request_schema_ref_drift": {
+          "baseline_seconds": 0.006248,
+          "candidate_seconds": 0.006386,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r3.BlockingR3.test_publication_rejects_normalized_and_reserved_name_collisions": {
+          "baseline_seconds": 0.004731,
+          "candidate_seconds": 0.005612,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r3.BlockingR3.test_r3_item10_result_pin_wrong_digest_schema_invalid": {
+          "baseline_seconds": 0.005202,
+          "candidate_seconds": 0.007861,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r3.BlockingR3.test_r3_item1_delete_route_from_every_face": {
+          "baseline_seconds": 0.006092,
+          "candidate_seconds": 0.006089,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r4.MatrixR4.test_actual_cli_and_cli_invoke_share_route_and_flag_parsing": {
+          "baseline_seconds": 0.007841,
+          "candidate_seconds": 0.007692,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r4.MatrixR4.test_actual_cli_rejects_nonregular_opened_argument_descriptor": {
+          "baseline_seconds": 0.008096,
+          "candidate_seconds": 0.00916,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r4.MatrixR4.test_actual_cli_reuses_bounded_strict_wire_decoding": {
+          "baseline_seconds": 0.009261,
+          "candidate_seconds": 0.008845,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r4.MatrixR4.test_actual_entry_points_refuse_parked_mini_tool_before_dispatch": {
+          "baseline_seconds": 0.011361,
+          "candidate_seconds": 0.011671,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r4.MatrixR4.test_control_schema_checks_the_selected_operation_only": {
+          "baseline_seconds": 0.00847,
+          "candidate_seconds": 0.012646,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r4.MatrixR4.test_control_schema_prunes_excluded_enum_and_not_enum_branches": {
+          "baseline_seconds": 0.002358,
+          "candidate_seconds": 0.002706,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r4.MatrixR4.test_cross_face_request_claim_binds_dry_run": {
+          "baseline_seconds": 0.014424,
+          "candidate_seconds": 0.015809,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r4.MatrixR4.test_dispatch_enforces_pinned_array_and_host_payload_constraints": {
+          "baseline_seconds": 0.004034,
+          "candidate_seconds": 0.004221,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r4.MatrixR4.test_executed_result_must_validate_before_control_success": {
+          "baseline_seconds": 0.023835,
+          "candidate_seconds": 0.027693,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r4.MatrixR4.test_generated_mcp_wiring_preserves_vp_rea_call": {
+          "baseline_seconds": 5e-06,
+          "candidate_seconds": 7e-06,
+          "outcome": "skipped 'owner-pending: MAIN'"
+        },
+        "slot_host.projections.tests.test_blocking_r4.MatrixR4.test_json_envelope_is_validated_before_replay_lookup": {
+          "baseline_seconds": 0.005144,
+          "candidate_seconds": 0.005284,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r4.MatrixR4.test_no_dispatcher_cannot_return_a_successful_exchange": {
+          "baseline_seconds": 0.008014,
+          "candidate_seconds": 0.007921,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r4.MatrixR4.test_offline_vp_rea_call_without_main_control_schemas": {
+          "baseline_seconds": 0.005775,
+          "candidate_seconds": 0.006009,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r4.MatrixR4.test_real_control_round_trip_requires_pinned_dependency": {
+          "baseline_seconds": 5e-06,
+          "candidate_seconds": 8e-06,
+          "outcome": "skipped 'owner-pending: MAIN'"
+        },
+        "slot_host.projections.tests.test_blocking_r4.MatrixR4.test_shared_store_bounds_admission_without_evicting_unresolved_claims": {
+          "baseline_seconds": 0.014016,
+          "candidate_seconds": 0.015442,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r4.MatrixR4.test_slot_inspect_selects_target_slot_binding_on_every_face": {
+          "baseline_seconds": 0.006316,
+          "candidate_seconds": 0.006785,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r4.MatrixR4.test_stdio_mcp_input_schema_is_self_contained": {
+          "baseline_seconds": 0.003517,
+          "candidate_seconds": 0.003492,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r4.MatrixR4.test_uncertain_identical_retry_is_preserved_across_faces": {
+          "baseline_seconds": 0.00903,
+          "candidate_seconds": 0.012024,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_blocking_r4.MatrixR4.test_vision_invocation_rejects_unbound_expired_or_timed_out_grants": {
+          "baseline_seconds": 0.024106,
+          "candidate_seconds": 0.02515,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_fix_code.FixCode.test_authenticated_vision_positive_dispatches": {
+          "baseline_seconds": 0.004784,
+          "candidate_seconds": 0.004865,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_fix_code.FixCode.test_cli_forwards_authenticated_grant": {
+          "baseline_seconds": 0.006103,
+          "candidate_seconds": 0.006178,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_fix_code.FixCode.test_conformance_not_installed_preserved_under_low_ceiling": {
+          "baseline_seconds": 0.006225,
+          "candidate_seconds": 0.006307,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_fix_code.FixCode.test_conformance_vision_case_denied_live": {
+          "baseline_seconds": 0.002242,
+          "candidate_seconds": 0.002329,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_fix_code.FixCode.test_describe_list_exact_keys_reject_outside": {
+          "baseline_seconds": 0.007432,
+          "candidate_seconds": 0.007311,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_fix_code.FixCode.test_describe_slot_complete_accepted_both_faces": {
+          "baseline_seconds": 0.00743,
+          "candidate_seconds": 0.007557,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_fix_code.FixCode.test_describe_slot_empty_rejected_both_faces": {
+          "baseline_seconds": 0.007355,
+          "candidate_seconds": 0.007475,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_fix_code.FixCode.test_list_enrolled_beta_row_accepted_when_all": {
+          "baseline_seconds": 0.006144,
+          "candidate_seconds": 0.006335,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_fix_code.FixCode.test_list_parked_row_rejected_when_not_all": {
+          "baseline_seconds": 0.005044,
+          "candidate_seconds": 0.004945,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_fix_code.FixCode.test_list_partial_row_rejected": {
+          "baseline_seconds": 0.004671,
+          "candidate_seconds": 0.00496,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_fix_code.FixCode.test_missing_admission_vision_refused_no_dispatch": {
+          "baseline_seconds": 0.00479,
+          "candidate_seconds": 0.004768,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_fix_code.FixCode.test_vision_bypass_via_envelope_context_refused": {
+          "baseline_seconds": 0.00496,
+          "candidate_seconds": 0.004857,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_post_persist_reply_loss.ReplyLossTests.test_changed_retry_digest_conflicts_before_readback": {
+          "baseline_seconds": 0.063838,
+          "candidate_seconds": 0.073923,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_post_persist_reply_loss.ReplyLossTests.test_corrupted_retained_bytes_are_uncertain_and_keep_claim": {
+          "baseline_seconds": 0.079543,
+          "candidate_seconds": 0.093298,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_post_persist_reply_loss.ReplyLossTests.test_equal_bytes_from_a_different_attempt_are_uncertain": {
+          "baseline_seconds": 0.071269,
+          "candidate_seconds": 0.100864,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_post_persist_reply_loss.ReplyLossTests.test_fresh_vp_rea_call_reopens_original_attempt_and_exact_bytes": {
+          "baseline_seconds": 0.054953,
+          "candidate_seconds": 0.095758,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_post_persist_reply_loss.ReplyLossTests.test_live_and_installed_inputs_refuse_before_opening_endpoints": {
+          "baseline_seconds": 0.051295,
+          "candidate_seconds": 0.069071,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_post_persist_reply_loss.ReplyLossTests.test_missing_retained_record_is_uncertain_and_keeps_claim": {
+          "baseline_seconds": 0.069046,
+          "candidate_seconds": 0.073068,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_projected_refusal_readback.ProjectedRefusalReadbackTests.test_accepts_valid_result_and_rejects_malformed_inner_payload": {
+          "baseline_seconds": 0.025357,
+          "candidate_seconds": 0.03866,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_projected_refusal_readback.ProjectedRefusalReadbackTests.test_error_diagnose_still_classifies_the_observed_refusal": {
+          "baseline_seconds": 0.015032,
+          "candidate_seconds": 0.036119,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_projected_refusal_readback.ProjectedRefusalReadbackTests.test_rejects_foreign_request_id": {
+          "baseline_seconds": 0.029269,
+          "candidate_seconds": 0.033597,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_projected_refusal_readback.ProjectedRefusalReadbackTests.test_rejects_stale_reply_schema_pin": {
+          "baseline_seconds": 0.034662,
+          "candidate_seconds": 0.036403,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_projected_refusal_readback.ProjectedRefusalReadbackTests.test_rejects_substituted_diagnostic_binding_and_retry_policy": {
+          "baseline_seconds": 0.043979,
+          "candidate_seconds": 0.047008,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_projected_refusal_readback.ProjectedRefusalReadbackTests.test_rejects_unavailable_and_effectful_remedies": {
+          "baseline_seconds": 0.030829,
+          "candidate_seconds": 0.033232,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_projected_refusal_readback.ProjectedRefusalReadbackTests.test_typed_refusal_and_registered_readback_roundtrip": {
+          "baseline_seconds": 0.035198,
+          "candidate_seconds": 0.035572,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_projections.ProjectionTests.test_cli_mini_command": {
+          "baseline_seconds": 0.004495,
+          "candidate_seconds": 0.004442,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_projections.ProjectionTests.test_p1_pin_mismatch_refuses_publication": {
+          "baseline_seconds": 0.003776,
+          "candidate_seconds": 0.003812,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_projections.ProjectionTests.test_p2_mini_tool_verified_schema_and_parity": {
+          "baseline_seconds": 0.002253,
+          "candidate_seconds": 0.002426,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_projections.ProjectionTests.test_parity_all_admitted_rows_byte_identical": {
+          "baseline_seconds": 0.004037,
+          "candidate_seconds": 0.004082,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_projections.ProjectionTests.test_publication_exhausts_independent_inventory_and_rejects_missing_face": {
+          "baseline_seconds": 0.006512,
+          "candidate_seconds": 0.006307,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_projections.ProjectionTests.test_publication_is_byte_stable_and_manifest_binds_comment": {
+          "baseline_seconds": 0.004144,
+          "candidate_seconds": 0.004278,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_projections.ProjectionTests.test_standalone_schema_preserves_role_reference_constraints": {
+          "baseline_seconds": 0.003252,
+          "candidate_seconds": 0.003137,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.CanonicalCodefactsFixtureTests.test_default_generation_refuses_changed_pin_file": {
+          "baseline_seconds": 0.000441,
+          "candidate_seconds": 0.000609,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.CanonicalCodefactsFixtureTests.test_default_model_and_emit_carry_the_same_admitted_profile_s_bytes": {
+          "baseline_seconds": 9.514185,
+          "candidate_seconds": 1.053459,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.CanonicalCodefactsFixtureTests.test_default_receipt_reproduces_and_reopens_with_independent_inputs": {
+          "baseline_seconds": 45.446547,
+          "candidate_seconds": 3.753957,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.CanonicalCodefactsFixtureTests.test_same_schema_older_model_and_emit_bodies_cannot_be_rebound": {
+          "baseline_seconds": 2.164013,
+          "candidate_seconds": 0.169893,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.PortableFixtureExchangeTests.test_pinned_portable_attachment_digests_agree_in_python_and_ecmascript": {
+          "baseline_seconds": 2.471205,
+          "candidate_seconds": 0.843052,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.PortableFixtureExchangeTests.test_pinned_portable_attachment_paths_agree_in_python_and_ecmascript": {
+          "baseline_seconds": 1.380628,
+          "candidate_seconds": 0.342267,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.PortableFixtureExchangeTests.test_portable_pin_and_historical_manifest_cannot_be_mixed_or_used_live": {
+          "baseline_seconds": 5.356538,
+          "candidate_seconds": 0.433711,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.PortableFixtureExchangeTests.test_published_portable_receipt_reopens_and_legacy_digests_hold": {
+          "baseline_seconds": 40.223779,
+          "candidate_seconds": 3.398118,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.Q1ConformanceReadbackTests.test_accepts_published_receipt_with_independent_witness": {
+          "baseline_seconds": 12.114486,
+          "candidate_seconds": 1.143876,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.Q1ConformanceReadbackTests.test_rejects_mismatched_expected_digest": {
+          "baseline_seconds": 1.2e-05,
+          "candidate_seconds": 3e-06,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.Q1ConformanceReadbackTests.test_rejects_missing_witness_or_witness_with_process_start": {
+          "baseline_seconds": 2.143173,
+          "candidate_seconds": 0.125694,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.Q1ConformanceReadbackTests.test_rejects_rehashed_claim_contradicted_by_witness": {
+          "baseline_seconds": 0.526184,
+          "candidate_seconds": 0.062217,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.Q1ConformanceReadbackTests.test_rejects_rehashed_extra_legacy_row": {
+          "baseline_seconds": 0.564175,
+          "candidate_seconds": 0.068834,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.Q1ConformanceReadbackTests.test_rejects_rehashed_live_admission_claim": {
+          "baseline_seconds": 1.58332,
+          "candidate_seconds": 0.096208,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.Q1ConformanceReadbackTests.test_rejects_rehashed_omitted_negative_polarity": {
+          "baseline_seconds": 0.605263,
+          "candidate_seconds": 0.098975,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.Q1ConformanceReadbackTests.test_rejects_rehashed_operation_transplant": {
+          "baseline_seconds": 5.491665,
+          "candidate_seconds": 0.536337,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.Q1ConformanceReadbackTests.test_rejects_rehashed_projection_or_availability": {
+          "baseline_seconds": 4.490022,
+          "candidate_seconds": 0.481512,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.Q1ConformanceReadbackTests.test_rejects_rehashed_stale_generation_or_schema_pin": {
+          "baseline_seconds": 1.049356,
+          "candidate_seconds": 0.118164,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.Q1ExchangeTests.test_exchange_rejects_cardinality_custody_and_missing_pages": {
+          "baseline_seconds": 10.72458,
+          "candidate_seconds": 1.321343,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.Q1ExchangeTests.test_exchange_rejects_stale_binding_job_handle_and_measurement": {
+          "baseline_seconds": 12.350036,
+          "candidate_seconds": 1.056427,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.Q1ExchangeTests.test_extension_pin_bytes_and_legacy_output_cardinality": {
+          "baseline_seconds": 1.058164,
+          "candidate_seconds": 0.076156,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.Q1ExchangeTests.test_fixture_and_joint_live_paths_refuse_before_launch_or_retention": {
+          "baseline_seconds": 0.564156,
+          "candidate_seconds": 0.073873,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.Q1ExchangeTests.test_joint_faces_refuse_without_dispatching": {
+          "baseline_seconds": 2.188131,
+          "candidate_seconds": 0.23626,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.Q1ExchangeTests.test_joint_projection_cannot_advertise_live_availability": {
+          "baseline_seconds": 1.095216,
+          "candidate_seconds": 0.12375,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.Q1ExchangeTests.test_legacy_byte_gate_rejects_each_altered_pin": {
+          "baseline_seconds": 0.087891,
+          "candidate_seconds": 0.117619,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.Q1ExchangeTests.test_legacy_parity_rejects_one_divergent_polarity_and_projection": {
+          "baseline_seconds": 0.072008,
+          "candidate_seconds": 0.076075,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.Q1ExchangeTests.test_operations_and_projections_are_pinned_on_all_faces": {
+          "baseline_seconds": 22.579659,
+          "candidate_seconds": 3.856791,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.Q1ExchangeTests.test_projection_cannot_stamp_gen_manifest_with_fixture_generation": {
+          "baseline_seconds": 0.589817,
+          "candidate_seconds": 0.101006,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.Q1ExchangeTests.test_projection_refuses_mixed_refs_with_or_without_fixture_generation": {
+          "baseline_seconds": 3.788619,
+          "candidate_seconds": 0.726706,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.Q1ExchangeTests.test_projection_refuses_stale_generation_and_selector_substitution": {
+          "baseline_seconds": 5.923894,
+          "candidate_seconds": 1.017232,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.Q1ExchangeTests.test_projection_refuses_unregistered_verb_on_fixture_generation": {
+          "baseline_seconds": 1.097226,
+          "candidate_seconds": 0.219451,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.Q1ExchangeTests.test_projection_requires_joint_operation_for_fixture_generation": {
+          "baseline_seconds": 1.060416,
+          "candidate_seconds": 0.151621,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.Q1ExchangeTests.test_receipt_reopens_byte_for_byte": {
+          "baseline_seconds": 20.329883,
+          "candidate_seconds": 1.988557,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_q1_exchange.Q1ExchangeTests.test_status_pairs_and_bounded_diagnostics": {
+          "baseline_seconds": 8.064887,
+          "candidate_seconds": 0.737246,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_schema_check_fixture.SchemaCheckFixtureTests.test_reuses_success_for_equal_content_and_builds_fresh_registries": {
+          "baseline_seconds": "AUSENTE",
+          "candidate_seconds": 0.000579,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_schema_check_fixture.SchemaCheckFixtureTests.test_warm_check_still_rejects_same_id_substitution_and_missing_reference": {
+          "baseline_seconds": "AUSENTE",
+          "candidate_seconds": 0.000678,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_series_guard.DefaultQ1SeriesGuardTests.test_pinned_exchange_rejects_dict_meta_and_record_schema_substitution": {
+          "baseline_seconds": 54.032797,
+          "candidate_seconds": 5.564257,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_series_guard.DefaultQ1SeriesGuardTests.test_public_wrapper_rejects_dict_meta_at_both_levels": {
+          "baseline_seconds": 11.987019,
+          "candidate_seconds": 1.252878,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_series_guard.DefaultQ1SeriesGuardTests.test_readback_rejects_dict_meta_in_rehashed_operation_proof": {
+          "baseline_seconds": 121.103759,
+          "candidate_seconds": 14.060457,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_series_guard.Q1SeriesGuardTests.test_pinned_exchange_rejects_dict_meta_and_record_schema_substitution": {
+          "baseline_seconds": 53.295618,
+          "candidate_seconds": 6.059117,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_series_guard.Q1SeriesGuardTests.test_public_wrapper_rejects_dict_meta_at_both_levels": {
+          "baseline_seconds": 12.811252,
+          "candidate_seconds": 1.33968,
+          "outcome": "ok"
+        },
+        "slot_host.projections.tests.test_series_guard.Q1SeriesGuardTests.test_readback_rejects_dict_meta_in_rehashed_operation_proof": {
+          "baseline_seconds": 123.545,
+          "candidate_seconds": 14.523637,
+          "outcome": "ok"
+        }
+      },
+      "module_case_seconds": {
+        "slot_host.projections.tests.test_blocking_r3": {
+          "baseline": 0.102283,
+          "candidate": 0.12571
+        },
+        "slot_host.projections.tests.test_blocking_r4": {
+          "baseline": 0.165608,
+          "candidate": 0.182565
+        },
+        "slot_host.projections.tests.test_fix_code": {
+          "baseline": 0.06718,
+          "candidate": 0.067887
+        },
+        "slot_host.projections.tests.test_post_persist_reply_loss": {
+          "baseline": 0.389944,
+          "candidate": 0.505982
+        },
+        "slot_host.projections.tests.test_projected_refusal_readback": {
+          "baseline": 0.214326,
+          "candidate": 0.260591
+        },
+        "slot_host.projections.tests.test_projections": {
+          "baseline": 0.028469,
+          "candidate": 0.028484
+        },
+        "slot_host.projections.tests.test_q1_exchange": {
+          "baseline": 226.699575,
+          "candidate": 24.606999
+        },
+        "slot_host.projections.tests.test_schema_check_fixture": {
+          "baseline": "AUSENTE",
+          "candidate": 0.001257
+        },
+        "slot_host.projections.tests.test_series_guard": {
+          "baseline": 376.775445,
+          "candidate": 42.800026
+        }
+      }
+    },
+    "rea": {
+      "baseline": {
+        "unittest_cases": 54,
+        "unittest_seconds": 79.66,
+        "retention_receipt": {
+          "status": "PASS",
+          "assigned": 54,
+          "tests_run": 54,
+          "passed": 54,
+          "skipped": 0,
+          "skip_reasons": [],
+          "errors": 0,
+          "failures": 0
+        },
+        "exit_code": 0,
+        "wall_seconds": 80.30405
+      },
+      "candidate": {
+        "unittest_cases": 54,
+        "unittest_seconds": 78.849,
+        "retention_receipt": {
+          "status": "PASS",
+          "assigned": 54,
+          "tests_run": 54,
+          "passed": 54,
+          "skipped": 0,
+          "skip_reasons": [],
+          "errors": 0,
+          "failures": 0
+        },
+        "exit_code": 0,
+        "wall_seconds": 79.361615
+      },
+      "tests": {
+        "slot_host.adapters.rea.tests.test_adapter_gate.ReaAdapterTests.test_admit_and_project": {
+          "baseline_seconds": 0.019858,
+          "candidate_seconds": 0.010721,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_adapter_gate.ReaAdapterTests.test_custody_and_wrong_binding": {
+          "baseline_seconds": 0.001648,
+          "candidate_seconds": 0.000679,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_adapter_gate.ReaAdapterTests.test_event_and_presentation_time": {
+          "baseline_seconds": 0.002599,
+          "candidate_seconds": 0.001028,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_adapter_gate.ReaAdapterTests.test_freshness_and_value_semantics": {
+          "baseline_seconds": 0.001818,
+          "candidate_seconds": 0.000851,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_adapter_gate.ReaAdapterTests.test_gate_retains_offline_receipts_and_never_spawns": {
+          "baseline_seconds": 0.077754,
+          "candidate_seconds": 0.041962,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_adapter_gate.ReaAdapterTests.test_manifest_validates_with_verified_release_and_pending_installation": {
+          "baseline_seconds": 0.001627,
+          "candidate_seconds": 0.000803,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_adapter_gate.ReaAdapterTests.test_oracle_independence_and_coverage": {
+          "baseline_seconds": 0.001849,
+          "candidate_seconds": 0.000908,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_adapter_gate.ReaAdapterTests.test_outside_record_replay_compare": {
+          "baseline_seconds": 0.001934,
+          "candidate_seconds": 0.00093,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_adapter_gate.ReaAdapterTests.test_perception_and_pool": {
+          "baseline_seconds": 0.002095,
+          "candidate_seconds": 0.000954,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_adapter_gate.ReaAdapterTests.test_projection_publication_is_byte_stable_and_has_all_offline_routes": {
+          "baseline_seconds": 0.015555,
+          "candidate_seconds": 0.00808,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_adapter_gate.ReaAdapterTests.test_transport_parity_and_retry": {
+          "baseline_seconds": 0.011787,
+          "candidate_seconds": 0.005811,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_adapter_gate.ReaAdapterTests.test_update_and_remove": {
+          "baseline_seconds": 0.001714,
+          "candidate_seconds": 0.000801,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_adapter_gate.ReaAdapterTests.test_upstream_documentation_links_to_reviewed_commit": {
+          "baseline_seconds": 0.000485,
+          "candidate_seconds": 0.000231,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_outer_verify_stamps.OuterVerifyStampTests.test_cli_exports_every_case_only_with_opt_in_and_preserves_pinned_bytes": {
+          "baseline_seconds": 0.993687,
+          "candidate_seconds": 0.970726,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_outer_verify_stamps.OuterVerifyStampTests.test_failed_case_is_stamped_at_the_actual_verification_boundary": {
+          "baseline_seconds": 0.015442,
+          "candidate_seconds": 0.02731,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_outer_verify_stamps.OuterVerifyStampTests.test_malformed_external_stage_names_are_refused": {
+          "baseline_seconds": 6.2e-05,
+          "candidate_seconds": 0.000199,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_parked_evidence_origin.ParkedEvidenceOriginTests.test_complete_observations_count_touched_processes_and_owned_steps": {
+          "baseline_seconds": 1e-06,
+          "candidate_seconds": 0.000103,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_parked_evidence_origin.ParkedEvidenceOriginTests.test_incomplete_observations_leave_touch_counts_unknown": {
+          "baseline_seconds": 1e-06,
+          "candidate_seconds": 8.8e-05,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_parked_evidence_origin.ParkedEvidenceOriginTests.test_recognized_foreign_fixture_generation_cannot_read_back_history": {
+          "baseline_seconds": 0.548921,
+          "candidate_seconds": 1.10322,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_parked_evidence_origin.ParkedEvidenceOriginTests.test_reopens_history_and_runs_exact_parked_action_with_current_fixtures_unavailable": {
+          "baseline_seconds": 2.049058,
+          "candidate_seconds": 2.680507,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_projection_face_stamps.ProjectionFaceStampTests.test_cli_captures_only_exercised_faces_and_preserves_pinned_output": {
+          "baseline_seconds": 0.834372,
+          "candidate_seconds": 0.937383,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_projection_face_stamps.ProjectionFaceStampTests.test_outside_face_pair_is_rejected_before_publication": {
+          "baseline_seconds": 0.000656,
+          "candidate_seconds": 0.000277,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_projection_face_stamps.ProjectionFaceStampTests.test_timing_brackets_first_transport_call_even_when_the_case_repeats_it": {
+          "baseline_seconds": 0.039764,
+          "candidate_seconds": 0.019244,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_projection_face_stamps.ProjectionFaceStampTests.test_transport_exception_closes_face_and_outer_pair": {
+          "baseline_seconds": 0.026194,
+          "candidate_seconds": 0.013603,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_projection_face_stamps.ProjectionFaceStampTests.test_unknown_face_is_refused_before_it_can_run": {
+          "baseline_seconds": 0.028295,
+          "candidate_seconds": 0.013313,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_q1opt.Q1OptimisationTests.test_canonical_encoder_preserves_edge_values_and_refusals": {
+          "baseline_seconds": 0.002058,
+          "candidate_seconds": 0.001117,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_q1opt.Q1OptimisationTests.test_full_bank_bytes_and_stamps_with_the_optimised_encoder": {
+          "baseline_seconds": 0.243056,
+          "candidate_seconds": 0.125718,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_q2_admission.Q2AdmissionTests.test_corrupt_q1_receipt_and_legacy_replay_fail_matrix": {
+          "baseline_seconds": 1.185121,
+          "candidate_seconds": 0.56882,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_q2_admission.Q2AdmissionTests.test_each_expected_request_field_is_required_to_match": {
+          "baseline_seconds": 0.001207,
+          "candidate_seconds": 0.000615,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_q2_admission.Q2AdmissionTests.test_exact_fixture_identities_still_leave_production_parked": {
+          "baseline_seconds": 0.000311,
+          "candidate_seconds": 0.000102,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_q2_admission.Q2AdmissionTests.test_install_matrix_preserves_mcp_tools_host_composition_and_separate_cli_alternate": {
+          "baseline_seconds": 0.091356,
+          "candidate_seconds": 0.047436,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_q2_admission.Q2AdmissionTests.test_missing_or_substituted_conformance_receipt_refuses": {
+          "baseline_seconds": 0.000494,
+          "candidate_seconds": 0.000257,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_q2_admission.Q2AdmissionTests.test_owner_selected_request_rejects_coherent_retained_substitution": {
+          "baseline_seconds": 0.000765,
+          "candidate_seconds": 0.000102,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_q2_admission.Q2AdmissionTests.test_parked_projections_refuse_invocation_and_control_schema_rejects_mutants": {
+          "baseline_seconds": 0.066384,
+          "candidate_seconds": 0.032154,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_q2_admission.Q2AdmissionTests.test_public_matrix_joins_pinned_successor_and_replays_both_legacy_polarities": {
+          "baseline_seconds": 1.179557,
+          "candidate_seconds": 0.571734,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_q2_admission.Q2AdmissionTests.test_refuses_cli_substitution_joint_fixture_and_cross_operation_binding": {
+          "baseline_seconds": 0.049489,
+          "candidate_seconds": 0.024298,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_q2_admission.Q2AdmissionTests.test_stale_exchange_generation_registry_generation_and_expired_receipt_refuse": {
+          "baseline_seconds": 0.000567,
+          "candidate_seconds": 0.000227,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_q2_admission.Q2AdmissionTests.test_substituted_inspector_and_wrong_retained_operation_refuse": {
+          "baseline_seconds": 0.000507,
+          "candidate_seconds": 0.000183,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_q2_admission.Q2AdmissionTests.test_uncertain_at_most_once_requests_require_reconciliation": {
+          "baseline_seconds": 0.000348,
+          "candidate_seconds": 6.4e-05,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_q2_admission.Q2AdmissionTests.test_wrong_adapter_id_digest_and_missing_selected_provider_pin_refuse": {
+          "baseline_seconds": 0.000289,
+          "candidate_seconds": 0.000141,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_qstampbuf.QStampBufferTests.test_full_bank_buffers_each_attempt_and_atomically_appends_the_pinned_pairs": {
+          "baseline_seconds": 0.426667,
+          "candidate_seconds": 0.474836,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_qstampbuf.QStampBufferTests.test_invalid_stage_rejects_the_whole_batch_before_publication": {
+          "baseline_seconds": 0.045854,
+          "candidate_seconds": 0.034551,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_qstampbuf.QStampBufferTests.test_killed_writer_cannot_create_a_partial_export_or_mutate_the_prefix": {
+          "baseline_seconds": 0.90769,
+          "candidate_seconds": 0.834575,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_qstampbuf.QStampBufferTests.test_opt_out_preserves_stdout_and_opt_in_does_not_open_the_file_during_cases": {
+          "baseline_seconds": 0.17073,
+          "candidate_seconds": 0.153793,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_strict_portable_matrix.StrictPortableMatrixTests.test_default_matrix_binds_the_same_verified_receipt_and_facts_as_q1": {
+          "baseline_seconds": 22.053204,
+          "candidate_seconds": 21.856185,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_strict_portable_matrix.StrictPortableMatrixTests.test_default_matrix_rejects_all_older_receipts_even_with_their_own_pins": {
+          "baseline_seconds": 3.259602,
+          "candidate_seconds": 3.252438,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_strict_portable_matrix.StrictPortableMatrixTests.test_default_matrix_rejects_rehashed_zero_start_claim_without_exact_refusals": {
+          "baseline_seconds": 1.596856,
+          "candidate_seconds": 1.597005,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_strict_portable_matrix.StrictPortableMatrixTests.test_default_matrix_rejects_transplanted_proof_mixed_selector_and_changed_pin": {
+          "baseline_seconds": 1.691376,
+          "candidate_seconds": 1.691185,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_strict_portable_matrix.StrictPortableMatrixTests.test_strict_matrix_rejects_changed_exchange_schema_pin": {
+          "baseline_seconds": 0.530536,
+          "candidate_seconds": 0.533325,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_strict_portable_matrix.StrictPortableMatrixTests.test_strict_matrix_rejects_either_older_receipt": {
+          "baseline_seconds": 2.125081,
+          "candidate_seconds": 2.131022,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_strict_portable_matrix.StrictPortableMatrixTests.test_strict_matrix_rejects_missing_or_extra_legacy_evidence": {
+          "baseline_seconds": 1.164655,
+          "candidate_seconds": 1.166467,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_strict_portable_matrix.StrictPortableMatrixTests.test_strict_matrix_rejects_mixed_generation_selectors": {
+          "baseline_seconds": 1.672778,
+          "candidate_seconds": 1.671881,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_strict_portable_matrix.StrictPortableMatrixTests.test_strict_matrix_reopens_verified_receipt_and_stays_parked": {
+          "baseline_seconds": 21.554097,
+          "candidate_seconds": 21.472424,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rea.tests.test_strict_portable_matrix.StrictPortableMatrixTests.test_strict_receipt_readback_rejects_trailing_attachment_line_separator": {
+          "baseline_seconds": 13.23731,
+          "candidate_seconds": 13.108525,
+          "outcome": "ok"
+        }
+      },
+      "module_case_seconds": {
+        "slot_host.adapters.rea.tests.test_adapter_gate": {
+          "baseline": 0.140723,
+          "candidate": 0.073759
+        },
+        "slot_host.adapters.rea.tests.test_outer_verify_stamps": {
+          "baseline": 1.009191,
+          "candidate": 0.998235
+        },
+        "slot_host.adapters.rea.tests.test_parked_evidence_origin": {
+          "baseline": 2.597981,
+          "candidate": 3.783918
+        },
+        "slot_host.adapters.rea.tests.test_projection_face_stamps": {
+          "baseline": 0.929281,
+          "candidate": 0.98382
+        },
+        "slot_host.adapters.rea.tests.test_q1opt": {
+          "baseline": 0.245114,
+          "candidate": 0.126835
+        },
+        "slot_host.adapters.rea.tests.test_q2_admission": {
+          "baseline": 2.576395,
+          "candidate": 1.246133
+        },
+        "slot_host.adapters.rea.tests.test_qstampbuf": {
+          "baseline": 1.550941,
+          "candidate": 1.497755
+        },
+        "slot_host.adapters.rea.tests.test_strict_portable_matrix": {
+          "baseline": 68.885495,
+          "candidate": 68.480457
+        }
+      }
+    },
+    "hyphenated": {
+      "baseline": {
+        "unittest_cases": 29,
+        "unittest_seconds": 0.196,
+        "exit_code": 0,
+        "wall_seconds": 0.373974
+      },
+      "candidate": {
+        "unittest_cases": 29,
+        "unittest_seconds": 0.186,
+        "exit_code": 0,
+        "wall_seconds": 0.359438
+      },
+      "tests": {
+        "slot_host.adapters.rust-anything.tests.test_adapter_gate.RustAnythingAdapterTests.test_admit_and_project": {
+          "baseline_seconds": 0.011749,
+          "candidate_seconds": 0.011648,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rust-anything.tests.test_adapter_gate.RustAnythingAdapterTests.test_custody_and_wrong_binding": {
+          "baseline_seconds": 0.00066,
+          "candidate_seconds": 0.00061,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rust-anything.tests.test_adapter_gate.RustAnythingAdapterTests.test_event_and_presentation_time": {
+          "baseline_seconds": 0.001233,
+          "candidate_seconds": 0.001368,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rust-anything.tests.test_adapter_gate.RustAnythingAdapterTests.test_freshness_and_value_semantics": {
+          "baseline_seconds": 0.000806,
+          "candidate_seconds": 0.000797,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rust-anything.tests.test_adapter_gate.RustAnythingAdapterTests.test_gate_rejects_missing_or_substituted_licence_pins": {
+          "baseline_seconds": 0.041103,
+          "candidate_seconds": 0.031622,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rust-anything.tests.test_adapter_gate.RustAnythingAdapterTests.test_gate_retains_only_host_fixture_receipts_and_parks_external_execution": {
+          "baseline_seconds": 0.022363,
+          "candidate_seconds": 0.022292,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rust-anything.tests.test_adapter_gate.RustAnythingAdapterTests.test_manifest_pins_both_upstream_licence_coordinates": {
+          "baseline_seconds": 1e-06,
+          "candidate_seconds": 1e-06,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rust-anything.tests.test_adapter_gate.RustAnythingAdapterTests.test_manifest_validates_with_explicit_pending_pins_and_full_kit": {
+          "baseline_seconds": 0.000578,
+          "candidate_seconds": 0.000542,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rust-anything.tests.test_adapter_gate.RustAnythingAdapterTests.test_oracle_independence_and_coverage": {
+          "baseline_seconds": 0.000775,
+          "candidate_seconds": 0.000776,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rust-anything.tests.test_adapter_gate.RustAnythingAdapterTests.test_outside_record_replay_compare": {
+          "baseline_seconds": 0.000755,
+          "candidate_seconds": 0.000739,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rust-anything.tests.test_adapter_gate.RustAnythingAdapterTests.test_perception_and_pool": {
+          "baseline_seconds": 0.001072,
+          "candidate_seconds": 0.00094,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rust-anything.tests.test_adapter_gate.RustAnythingAdapterTests.test_projections_repeat_and_publish_all_offline_case_routes": {
+          "baseline_seconds": 0.00765,
+          "candidate_seconds": 0.007798,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rust-anything.tests.test_adapter_gate.RustAnythingAdapterTests.test_transport_parity_and_retry": {
+          "baseline_seconds": 0.005606,
+          "candidate_seconds": 0.005722,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rust-anything.tests.test_adapter_gate.RustAnythingAdapterTests.test_update_and_remove": {
+          "baseline_seconds": 0.000726,
+          "candidate_seconds": 0.000736,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.rust-anything.tests.test_adapter_gate.RustAnythingAdapterTests.test_upstream_documentation_links_to_reviewed_commit": {
+          "baseline_seconds": 0.000228,
+          "candidate_seconds": 0.000249,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.craft-anything.tests.test_adapter_gate.CraftAnythingAdapterTests.test_admit_and_project": {
+          "baseline_seconds": 0.009321,
+          "candidate_seconds": 0.009497,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.craft-anything.tests.test_adapter_gate.CraftAnythingAdapterTests.test_custody_and_wrong_binding": {
+          "baseline_seconds": 0.000422,
+          "candidate_seconds": 0.000462,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.craft-anything.tests.test_adapter_gate.CraftAnythingAdapterTests.test_event_and_presentation_time": {
+          "baseline_seconds": 0.000799,
+          "candidate_seconds": 0.000696,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.craft-anything.tests.test_adapter_gate.CraftAnythingAdapterTests.test_freshness_and_value_semantics": {
+          "baseline_seconds": 0.000569,
+          "candidate_seconds": 0.000574,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.craft-anything.tests.test_adapter_gate.CraftAnythingAdapterTests.test_gate_retains_offline_receipts_without_external_execution": {
+          "baseline_seconds": 0.032557,
+          "candidate_seconds": 0.032402,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.craft-anything.tests.test_adapter_gate.CraftAnythingAdapterTests.test_manifest_validates_with_verified_release_and_pending_installation": {
+          "baseline_seconds": 0.001394,
+          "candidate_seconds": 0.001346,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.craft-anything.tests.test_adapter_gate.CraftAnythingAdapterTests.test_oracle_independence_and_coverage": {
+          "baseline_seconds": 0.000467,
+          "candidate_seconds": 0.000584,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.craft-anything.tests.test_adapter_gate.CraftAnythingAdapterTests.test_outside_record_replay_compare": {
+          "baseline_seconds": 0.000644,
+          "candidate_seconds": 0.000574,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.craft-anything.tests.test_adapter_gate.CraftAnythingAdapterTests.test_perception_and_pool": {
+          "baseline_seconds": 0.000751,
+          "candidate_seconds": 0.000714,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.craft-anything.tests.test_adapter_gate.CraftAnythingAdapterTests.test_projection_publication_is_byte_stable_and_has_all_fixture_routes": {
+          "baseline_seconds": 0.007649,
+          "candidate_seconds": 0.007745,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.craft-anything.tests.test_adapter_gate.CraftAnythingAdapterTests.test_retained_evidence_abstains_on_empty_cache_and_unresolved_continuation": {
+          "baseline_seconds": 0.000613,
+          "candidate_seconds": 0.000716,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.craft-anything.tests.test_adapter_gate.CraftAnythingAdapterTests.test_transport_parity_and_retry": {
+          "baseline_seconds": 0.005321,
+          "candidate_seconds": 0.005122,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.craft-anything.tests.test_adapter_gate.CraftAnythingAdapterTests.test_update_and_remove": {
+          "baseline_seconds": 0.000482,
+          "candidate_seconds": 0.00057,
+          "outcome": "ok"
+        },
+        "slot_host.adapters.craft-anything.tests.test_adapter_gate.CraftAnythingAdapterTests.test_upstream_documentation_links_to_reviewed_commit": {
+          "baseline_seconds": 0.000214,
+          "candidate_seconds": 9.2e-05,
+          "outcome": "ok"
+        }
+      },
+      "module_case_seconds": {
+        "slot_host.adapters.rust-anything.tests.test_adapter_gate": {
+          "baseline": 0.095305,
+          "candidate": 0.08584
+        },
+        "slot_host.adapters.craft-anything.tests.test_adapter_gate": {
+          "baseline": 0.061203,
+          "candidate": 0.061094
+        }
+      }
+    }
+  }
+}

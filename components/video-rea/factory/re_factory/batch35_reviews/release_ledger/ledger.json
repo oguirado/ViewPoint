@@ -1,0 +1,592 @@
+{
+  "schema": "rea.l9.release_evidence_ledger/v1",
+  "unit": "L9_RELEASE_EVIDENCE_LEDGER_B35",
+  "answers": [
+    "PRE_FIX_GEMINI_OUTCOME_OMITTED",
+    "FLOAT_RUN_CONTROL_MISATTRIBUTED"
+  ],
+  "seat": "google-gemini",
+  "module": "components/video-rea/contracts/loop9/release/verify_release.py",
+  "receipt_coordinate": "fixture/synthetic/release_receipt.json",
+  "claim": "Each row is one call replayed in a fresh interpreter inside a disposable root built from that revision's own tracked blobs, with the same review and the same bundle. The pre-fix verifier admits the substituted policy and records the absent receipt; the fixed verifier refuses the policy by name. Neither is a live release, and the integral-float passed run is AUSENTE rather than replayed.",
+  "roles": {
+    "pre_fix": "2942c8c381",
+    "fixed": "a1b75eecad"
+  },
+  "revisions": {
+    "2942c8c381": "2942c8c38195329bb04e7fba62670650c7a0651a",
+    "a1b75eecad": "a1b75eecadd405d49c055542e81d4d8b246c03d4"
+  },
+  "calls": [
+    {
+      "case": "2942c8c381_explicit_seat_no_receipt",
+      "revision": "2942c8c381",
+      "module_sha256": "afaaa2847b79bab5849d9a77471e1b3da3334cb14f941fc6479a7e51517cb394",
+      "scenario": "explicit_seat_no_receipt",
+      "kind": "replay",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "historical_decision.py",
+        ".",
+        "../cases/2942c8c381_explicit_seat_no_receipt.json"
+      ],
+      "arguments": [
+        "custody_sha256",
+        "manifest_root",
+        "policy"
+      ],
+      "policy": {
+        "present": true,
+        "reviewer_family": "google-gemini"
+      },
+      "receipt": "AUSENTE",
+      "bundle_sha256": "c3e7662238ab62ddc626500882bd1f450a7597e86c6d62acd4759b34c3819b74",
+      "review": {
+        "family": "google-gemini",
+        "id": "gemini-seat",
+        "revision": "google-gemini-3-pro-pinned"
+      },
+      "result": {
+        "state": "BLOCKED",
+        "released_sha256": null,
+        "external_receipt": null
+      },
+      "argv": [
+        "historical_decision.py",
+        ".",
+        "../cases/2942c8c381_explicit_seat_no_receipt.json"
+      ],
+      "request": {
+        "case": "2942c8c381_explicit_seat_no_receipt",
+        "receipt_coordinate": "fixture/synthetic/release_receipt.json",
+        "scenario": "explicit_seat_no_receipt",
+        "seat": "google-gemini"
+      },
+      "decision_arguments": {
+        "custody_sha256": "c3e7662238ab62ddc626500882bd1f450a7597e86c6d62acd4759b34c3819b74",
+        "manifest_root": "contracts",
+        "policy": {
+          "adjudicator_id": "astra",
+          "command_sha256": "c39e668d399b49280bc696beaa286e3ec0c35694baeaede10cb9a1139a1b63f6",
+          "mutable_revisions": [
+            "latest",
+            "dynamic",
+            "head",
+            "main",
+            "master",
+            "tip",
+            "floating",
+            "auto"
+          ],
+          "nested_coordinate": "contracts/loop9/PINS.json",
+          "review_schema": "loop9_review.schema.json",
+          "reviewer_family": "google-gemini",
+          "scope": "combined_manifest",
+          "test_count": 18
+        }
+      },
+      "output": {
+        "candidate_sha256": "d64e74917a10a8044e3cb095136921f073befef63f2ef8d2f9e9dd7184bc487e",
+        "external_receipt": null,
+        "reason": "The external release receipt is AUSENTE. The frozen checkout and scoped run must reach independent GLM-high review and be adjudicated by Astra, and the receipt coordinate and digest may only be recorded after that receipt is independently reopened. Until then the release stays BLOCKED and released_sha256 is null.",
+        "release_scope": "combined_manifest",
+        "released_sha256": null,
+        "review_sha256": "c3e7662238ab62ddc626500882bd1f450a7597e86c6d62acd4759b34c3819b74",
+        "state": "BLOCKED"
+      }
+    },
+    {
+      "case": "2942c8c381_default_policy_no_receipt",
+      "revision": "2942c8c381",
+      "module_sha256": "afaaa2847b79bab5849d9a77471e1b3da3334cb14f941fc6479a7e51517cb394",
+      "scenario": "default_policy_no_receipt",
+      "kind": "replay",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "historical_decision.py",
+        ".",
+        "../cases/2942c8c381_default_policy_no_receipt.json"
+      ],
+      "arguments": [
+        "custody_sha256",
+        "manifest_root"
+      ],
+      "policy": {
+        "present": false,
+        "reviewer_family": null
+      },
+      "receipt": "AUSENTE",
+      "bundle_sha256": "c3e7662238ab62ddc626500882bd1f450a7597e86c6d62acd4759b34c3819b74",
+      "review": {
+        "family": "google-gemini",
+        "id": "gemini-seat",
+        "revision": "google-gemini-3-pro-pinned"
+      },
+      "result": {
+        "refusal": "release_reviewer_seat",
+        "detail": "google-gemini"
+      },
+      "argv": [
+        "historical_decision.py",
+        ".",
+        "../cases/2942c8c381_default_policy_no_receipt.json"
+      ],
+      "request": {
+        "case": "2942c8c381_default_policy_no_receipt",
+        "receipt_coordinate": "fixture/synthetic/release_receipt.json",
+        "scenario": "default_policy_no_receipt",
+        "seat": "google-gemini"
+      },
+      "decision_arguments": {
+        "custody_sha256": "c3e7662238ab62ddc626500882bd1f450a7597e86c6d62acd4759b34c3819b74",
+        "manifest_root": "contracts"
+      },
+      "output": {
+        "code": "release_reviewer_seat",
+        "detail": "google-gemini"
+      }
+    },
+    {
+      "case": "2942c8c381_explicit_seat_with_receipt",
+      "revision": "2942c8c381",
+      "module_sha256": "afaaa2847b79bab5849d9a77471e1b3da3334cb14f941fc6479a7e51517cb394",
+      "scenario": "explicit_seat_with_receipt",
+      "kind": "replay",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "historical_decision.py",
+        ".",
+        "../cases/2942c8c381_explicit_seat_with_receipt.json"
+      ],
+      "arguments": [
+        "custody_sha256",
+        "external_receipt_bytes",
+        "external_receipt_coordinate",
+        "external_receipt_sha256",
+        "manifest_root",
+        "policy"
+      ],
+      "policy": {
+        "present": true,
+        "reviewer_family": "google-gemini"
+      },
+      "receipt": {
+        "coordinate": "fixture/synthetic/release_receipt.json",
+        "sha256": "783f9544929339995ed65730dd3bd0e712a00c0300d8c6752331d5ac2a6cdb8c"
+      },
+      "bundle_sha256": "c3e7662238ab62ddc626500882bd1f450a7597e86c6d62acd4759b34c3819b74",
+      "review": {
+        "family": "google-gemini",
+        "id": "gemini-seat",
+        "revision": "google-gemini-3-pro-pinned"
+      },
+      "result": {
+        "state": "RELEASED",
+        "released_sha256": "6707421641f0a2d8b727a3027ba4a00037bb8a33b73fc863415036d68c271602",
+        "external_receipt": {
+          "coordinate": "fixture/synthetic/release_receipt.json",
+          "sha256": "783f9544929339995ed65730dd3bd0e712a00c0300d8c6752331d5ac2a6cdb8c"
+        }
+      },
+      "argv": [
+        "historical_decision.py",
+        ".",
+        "../cases/2942c8c381_explicit_seat_with_receipt.json"
+      ],
+      "request": {
+        "case": "2942c8c381_explicit_seat_with_receipt",
+        "receipt_coordinate": "fixture/synthetic/release_receipt.json",
+        "scenario": "explicit_seat_with_receipt",
+        "seat": "google-gemini"
+      },
+      "decision_arguments": {
+        "custody_sha256": "c3e7662238ab62ddc626500882bd1f450a7597e86c6d62acd4759b34c3819b74",
+        "external_receipt_bytes": "{\n  \"schema\": \"rea.loop9.release_receipt/v1\",\n  \"coordinate\": \"fixture/synthetic/release_receipt.json\",\n  \"review_sha256\": \"c3e7662238ab62ddc626500882bd1f450a7597e86c6d62acd4759b34c3819b74\",\n  \"candidate_sha256\": \"d64e74917a10a8044e3cb095136921f073befef63f2ef8d2f9e9dd7184bc487e\",\n  \"released_manifest_sha256\": \"6707421641f0a2d8b727a3027ba4a00037bb8a33b73fc863415036d68c271602\",\n  \"adjudication\": {\n    \"schema\": \"rea.loop9.release_adjudication/v1\",\n    \"sha256\": \"d3055b02eb6b0e8cbf09af355cac455d9c6a526499f25d01e98b80dc54e99dd3\",\n    \"producer\": \"astra\"\n  }\n}\n",
+        "external_receipt_coordinate": "fixture/synthetic/release_receipt.json",
+        "external_receipt_sha256": "783f9544929339995ed65730dd3bd0e712a00c0300d8c6752331d5ac2a6cdb8c",
+        "manifest_root": "contracts",
+        "policy": {
+          "adjudicator_id": "astra",
+          "command_sha256": "c39e668d399b49280bc696beaa286e3ec0c35694baeaede10cb9a1139a1b63f6",
+          "mutable_revisions": [
+            "latest",
+            "dynamic",
+            "head",
+            "main",
+            "master",
+            "tip",
+            "floating",
+            "auto"
+          ],
+          "nested_coordinate": "contracts/loop9/PINS.json",
+          "review_schema": "loop9_review.schema.json",
+          "reviewer_family": "google-gemini",
+          "scope": "combined_manifest",
+          "test_count": 18
+        }
+      },
+      "output": {
+        "candidate_sha256": "d64e74917a10a8044e3cb095136921f073befef63f2ef8d2f9e9dd7184bc487e",
+        "external_receipt": {
+          "coordinate": "fixture/synthetic/release_receipt.json",
+          "sha256": "783f9544929339995ed65730dd3bd0e712a00c0300d8c6752331d5ac2a6cdb8c"
+        },
+        "reason": "external receipt reopened at its recorded coordinate and bound to this review, candidate and adjudication",
+        "release_scope": "combined_manifest",
+        "released_sha256": "6707421641f0a2d8b727a3027ba4a00037bb8a33b73fc863415036d68c271602",
+        "review_sha256": "c3e7662238ab62ddc626500882bd1f450a7597e86c6d62acd4759b34c3819b74",
+        "state": "RELEASED"
+      }
+    },
+    {
+      "case": "a1b75eecad_explicit_seat_no_receipt",
+      "revision": "a1b75eecad",
+      "module_sha256": "2a703779cb59ddfcbba9e4391060397aac8ed17ff2dd76a8d1545599b99668b8",
+      "scenario": "explicit_seat_no_receipt",
+      "kind": "replay",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "historical_decision.py",
+        ".",
+        "../cases/a1b75eecad_explicit_seat_no_receipt.json"
+      ],
+      "arguments": [
+        "custody_sha256",
+        "manifest_root",
+        "policy"
+      ],
+      "policy": {
+        "present": true,
+        "reviewer_family": "google-gemini"
+      },
+      "receipt": "AUSENTE",
+      "bundle_sha256": "c3e7662238ab62ddc626500882bd1f450a7597e86c6d62acd4759b34c3819b74",
+      "review": {
+        "family": "google-gemini",
+        "id": "gemini-seat",
+        "revision": "google-gemini-3-pro-pinned"
+      },
+      "result": {
+        "refusal": "release_authority_override",
+        "detail": "policy"
+      },
+      "argv": [
+        "historical_decision.py",
+        ".",
+        "../cases/a1b75eecad_explicit_seat_no_receipt.json"
+      ],
+      "request": {
+        "case": "a1b75eecad_explicit_seat_no_receipt",
+        "receipt_coordinate": "fixture/synthetic/release_receipt.json",
+        "scenario": "explicit_seat_no_receipt",
+        "seat": "google-gemini"
+      },
+      "decision_arguments": {
+        "custody_sha256": "c3e7662238ab62ddc626500882bd1f450a7597e86c6d62acd4759b34c3819b74",
+        "manifest_root": "contracts",
+        "policy": {
+          "adjudicator_id": "astra",
+          "command_sha256": "c39e668d399b49280bc696beaa286e3ec0c35694baeaede10cb9a1139a1b63f6",
+          "mutable_revisions": [
+            "latest",
+            "dynamic",
+            "head",
+            "main",
+            "master",
+            "tip",
+            "floating",
+            "auto"
+          ],
+          "nested_coordinate": "contracts/loop9/PINS.json",
+          "review_schema": "loop9_review.schema.json",
+          "reviewer_family": "google-gemini",
+          "scope": "combined_manifest",
+          "test_count": 18
+        }
+      },
+      "output": {
+        "code": "release_authority_override",
+        "detail": "policy"
+      }
+    },
+    {
+      "case": "a1b75eecad_default_policy_no_receipt",
+      "revision": "a1b75eecad",
+      "module_sha256": "2a703779cb59ddfcbba9e4391060397aac8ed17ff2dd76a8d1545599b99668b8",
+      "scenario": "default_policy_no_receipt",
+      "kind": "replay",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "historical_decision.py",
+        ".",
+        "../cases/a1b75eecad_default_policy_no_receipt.json"
+      ],
+      "arguments": [
+        "custody_sha256",
+        "manifest_root"
+      ],
+      "policy": {
+        "present": false,
+        "reviewer_family": null
+      },
+      "receipt": "AUSENTE",
+      "bundle_sha256": "c3e7662238ab62ddc626500882bd1f450a7597e86c6d62acd4759b34c3819b74",
+      "review": {
+        "family": "google-gemini",
+        "id": "gemini-seat",
+        "revision": "google-gemini-3-pro-pinned"
+      },
+      "result": {
+        "refusal": "release_reviewer_seat",
+        "detail": "google-gemini"
+      },
+      "argv": [
+        "historical_decision.py",
+        ".",
+        "../cases/a1b75eecad_default_policy_no_receipt.json"
+      ],
+      "request": {
+        "case": "a1b75eecad_default_policy_no_receipt",
+        "receipt_coordinate": "fixture/synthetic/release_receipt.json",
+        "scenario": "default_policy_no_receipt",
+        "seat": "google-gemini"
+      },
+      "decision_arguments": {
+        "custody_sha256": "c3e7662238ab62ddc626500882bd1f450a7597e86c6d62acd4759b34c3819b74",
+        "manifest_root": "contracts"
+      },
+      "output": {
+        "code": "release_reviewer_seat",
+        "detail": "google-gemini"
+      }
+    },
+    {
+      "case": "a1b75eecad_explicit_seat_with_receipt",
+      "revision": "a1b75eecad",
+      "module_sha256": "2a703779cb59ddfcbba9e4391060397aac8ed17ff2dd76a8d1545599b99668b8",
+      "scenario": "explicit_seat_with_receipt",
+      "kind": "replay",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "historical_decision.py",
+        ".",
+        "../cases/a1b75eecad_explicit_seat_with_receipt.json"
+      ],
+      "arguments": [
+        "custody_sha256",
+        "external_receipt_bytes",
+        "external_receipt_coordinate",
+        "external_receipt_sha256",
+        "manifest_root",
+        "policy"
+      ],
+      "policy": {
+        "present": true,
+        "reviewer_family": "google-gemini"
+      },
+      "receipt": {
+        "coordinate": "fixture/synthetic/release_receipt.json",
+        "sha256": "783f9544929339995ed65730dd3bd0e712a00c0300d8c6752331d5ac2a6cdb8c"
+      },
+      "bundle_sha256": "c3e7662238ab62ddc626500882bd1f450a7597e86c6d62acd4759b34c3819b74",
+      "review": {
+        "family": "google-gemini",
+        "id": "gemini-seat",
+        "revision": "google-gemini-3-pro-pinned"
+      },
+      "result": {
+        "refusal": "release_authority_override",
+        "detail": "policy"
+      },
+      "argv": [
+        "historical_decision.py",
+        ".",
+        "../cases/a1b75eecad_explicit_seat_with_receipt.json"
+      ],
+      "request": {
+        "case": "a1b75eecad_explicit_seat_with_receipt",
+        "receipt_coordinate": "fixture/synthetic/release_receipt.json",
+        "scenario": "explicit_seat_with_receipt",
+        "seat": "google-gemini"
+      },
+      "decision_arguments": {
+        "custody_sha256": "c3e7662238ab62ddc626500882bd1f450a7597e86c6d62acd4759b34c3819b74",
+        "external_receipt_bytes": "{\n  \"schema\": \"rea.loop9.release_receipt/v1\",\n  \"coordinate\": \"fixture/synthetic/release_receipt.json\",\n  \"review_sha256\": \"c3e7662238ab62ddc626500882bd1f450a7597e86c6d62acd4759b34c3819b74\",\n  \"candidate_sha256\": \"d64e74917a10a8044e3cb095136921f073befef63f2ef8d2f9e9dd7184bc487e\",\n  \"released_manifest_sha256\": \"6707421641f0a2d8b727a3027ba4a00037bb8a33b73fc863415036d68c271602\",\n  \"adjudication\": {\n    \"schema\": \"rea.loop9.release_adjudication/v1\",\n    \"sha256\": \"d3055b02eb6b0e8cbf09af355cac455d9c6a526499f25d01e98b80dc54e99dd3\",\n    \"producer\": \"astra\"\n  }\n}\n",
+        "external_receipt_coordinate": "fixture/synthetic/release_receipt.json",
+        "external_receipt_sha256": "783f9544929339995ed65730dd3bd0e712a00c0300d8c6752331d5ac2a6cdb8c",
+        "manifest_root": "contracts",
+        "policy": {
+          "adjudicator_id": "astra",
+          "command_sha256": "c39e668d399b49280bc696beaa286e3ec0c35694baeaede10cb9a1139a1b63f6",
+          "mutable_revisions": [
+            "latest",
+            "dynamic",
+            "head",
+            "main",
+            "master",
+            "tip",
+            "floating",
+            "auto"
+          ],
+          "nested_coordinate": "contracts/loop9/PINS.json",
+          "review_schema": "loop9_review.schema.json",
+          "reviewer_family": "google-gemini",
+          "scope": "combined_manifest",
+          "test_count": 18
+        }
+      },
+      "output": {
+        "code": "release_authority_override",
+        "detail": "policy"
+      }
+    }
+  ],
+  "absent": [
+    {
+      "id": "FLOAT_RUN_CONTROL_MISATTRIBUTED",
+      "kind": "AUSENTE",
+      "test": "test_restated_policy_must_restate_the_types",
+      "attribution": "withdrawn",
+      "claim_withdrawn": "a scoped run whose passed is the integral float 18.0, refused as release_scoped_run_type: passed=float, attributed to that test",
+      "why": "The test submits a bundle with the normal integer scoped_run and restates the policy with test_count=float(FROZEN_RUN_TESTS). The expected refusal is release_authority_override: policy. Evidence for the historical passed=18.0 run is AUSENTE.",
+      "search": {
+        "path": "components/video-rea/contracts/loop9/release/test_release.py",
+        "run_counters": [
+          {
+            "line": 129,
+            "field": "rc",
+            "literal": "0",
+            "kind": "int"
+          },
+          {
+            "line": 130,
+            "field": "failed",
+            "literal": "0",
+            "kind": "int"
+          },
+          {
+            "line": 425,
+            "field": "rc",
+            "literal": "1",
+            "kind": "int"
+          },
+          {
+            "line": 426,
+            "field": "failed",
+            "literal": "2",
+            "kind": "int"
+          },
+          {
+            "line": 427,
+            "field": "passed",
+            "literal": "0",
+            "kind": "int"
+          },
+          {
+            "line": 455,
+            "field": "rc",
+            "literal": "False",
+            "kind": "bool"
+          },
+          {
+            "line": 456,
+            "field": "passed",
+            "literal": "True",
+            "kind": "bool"
+          },
+          {
+            "line": 457,
+            "field": "failed",
+            "literal": "False",
+            "kind": "bool"
+          },
+          {
+            "line": 458,
+            "field": "passed",
+            "literal": "\"18\"",
+            "kind": "text"
+          },
+          {
+            "line": 459,
+            "field": "failed",
+            "literal": "0.0",
+            "kind": "float"
+          },
+          {
+            "line": 468,
+            "field": "rc",
+            "literal": "False",
+            "kind": "bool"
+          },
+          {
+            "line": 468,
+            "field": "failed",
+            "literal": "False",
+            "kind": "bool"
+          },
+          {
+            "line": 469,
+            "field": "passed",
+            "literal": "True",
+            "kind": "bool"
+          },
+          {
+            "line": 949,
+            "field": "rc",
+            "literal": "0",
+            "kind": "int"
+          },
+          {
+            "line": 950,
+            "field": "failed",
+            "literal": "0",
+            "kind": "int"
+          }
+        ],
+        "passed_float": "AUSENTE",
+        "policy_counts": [
+          {
+            "line": 1165,
+            "field": "test_count",
+            "kind": "float"
+          },
+          {
+            "line": 1278,
+            "field": "test_count",
+            "kind": "float"
+          }
+        ]
+      },
+      "refused_substitutes": [
+        {
+          "line": 459,
+          "field": "failed",
+          "literal": "0.0",
+          "kind": "float"
+        },
+        {
+          "line": 1165,
+          "field": "test_count",
+          "kind": "float"
+        },
+        {
+          "line": 1278,
+          "field": "test_count",
+          "kind": "float"
+        }
+      ]
+    }
+  ],
+  "correction": {
+    "name": "b35_release_evidence_ledger_correction",
+    "receipt": "components/video-rea/contracts/loop9/release/UNIT_RESULT.json",
+    "inserted": "one named top-level key appended before the closing brace",
+    "text": "Corrections holding the two inherited blocking items of rev/L9_FIXED_RELEASE_AUTHORITY_B33-fix/REVIEW.json against a1b75eecad:components/video-rea/contracts/loop9/release/UNIT_RESULT.json. PRE_FIX_GEMINI_OUTCOME_OMITTED is answered by a declared offline replay and FLOAT_RUN_CONTROL_MISATTRIBUTED is withdrawn. PRE_FIX_GEMINI_OUTCOME_OMITTED: one schema-valid review whose reviewer is id gemini-seat, family google-gemini, revision google-gemini-3-pro-pinned, and one bundle, were replayed in disposable roots materialized from the tracked blobs of 2942c8c381 and a1b75eecad, each imported by a fresh interpreter, under three scenarios recorded separately. An explicit policy restating the frozen policy with only reviewer_family=google-gemini and no receipt returns BLOCKED with released_sha256=null and external_receipt=null at 2942c8c381, and refuses release_authority_override: policy at a1b75eecad. The same evidence with the policy keyword omitted refuses release_reviewer_seat: google-gemini at both revisions. The same evidence with that policy and a receipt bound to the review, candidate and adjudication returns RELEASED at 2942c8c381 and refuses release_authority_override: policy at a1b75eecad. The BLOCKED record names the absent receipt and never the seat, which is the omission the item records. That RELEASED is a historical fixture replay of an offline, synthetic, relative-coordinate receipt: it is not a live pass and it is not evidence for any current tree. FLOAT_RUN_CONTROL_MISATTRIBUTED: the attribution to test_restated_policy_must_restate_the_types is withdrawn. No scoped run whose passed is the integral float 18.0 is recorded in this tree, so the row is AUSENTE and is not invented: the historical 18.0 run is AUSENTE. The float inputs that do exist are different inputs and are refused as substitutes: components/video-rea/contracts/loop9/release/test_release.py:459 offers {\"failed\": 0.0} in test_scoped_run_counters_must_be_integers, a failed counter, and :1165 and :1278 build float(FROZEN_RUN_TESTS) for RELEASE_POLICY test_count, a policy value rather than a run. The release stays BLOCKED with released_sha256=null and external_receipt=null, and no live gate is claimed."
+  }
+}

@@ -1,0 +1,285 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:rea.loop9.acceptance:v1",
+  "title": "rea.loop9.acceptance/v1",
+  "description": "Fixture-scoped acceptance with explicit closure and independent evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "run_id",
+    "generation",
+    "contract_manifest_sha256",
+    "schema_sha256",
+    "origin",
+    "promotion",
+    "request_sha256",
+    "candidate_sha256",
+    "scope_sha256",
+    "modality",
+    "proposition",
+    "assumptions",
+    "policy_sha256",
+    "checker",
+    "scorecard",
+    "closure",
+    "review",
+    "case_ids",
+    "coverage",
+    "independent_readback",
+    "unresolved_blockers",
+    "disposition"
+  ],
+  "properties": {
+    "schema": {
+      "const": "rea.loop9.acceptance/v1"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "contract_manifest_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "schema_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "origin": {
+      "const": "fixture"
+    },
+    "promotion": {
+      "const": false
+    },
+    "request_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "candidate_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "scope_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "modality": {
+      "enum": [
+        "video",
+        "file",
+        "joined"
+      ]
+    },
+    "proposition": {
+      "type": "string",
+      "minLength": 1
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "policy_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "checker": {
+      "$ref": "#/$defs/authority"
+    },
+    "scorecard": {
+      "$ref": "#/$defs/record",
+      "properties": {
+        "schema": {
+          "const": "rea.loop9.scorecard/v1"
+        }
+      }
+    },
+    "closure": {
+      "$ref": "#/$defs/record",
+      "properties": {
+        "schema": {
+          "const": "rea.loop9.closure/v1"
+        }
+      }
+    },
+    "review": {
+      "$ref": "#/$defs/record",
+      "properties": {
+        "schema": {
+          "const": "rea.loop9.review/v1"
+        }
+      }
+    },
+    "case_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "coverage": {
+      "$ref": "#/$defs/coverage"
+    },
+    "independent_readback": {
+      "$ref": "#/$defs/record"
+    },
+    "unresolved_blockers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/missing"
+      },
+      "uniqueItems": true
+    },
+    "disposition": {
+      "enum": [
+        "accepted",
+        "refused",
+        "failed",
+        "blocked",
+        "incomplete"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "disposition": {
+            "const": "accepted"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "unresolved_blockers": {
+            "maxItems": 0
+          },
+          "coverage": {
+            "properties": {
+              "eligible": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "witnessed": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "family",
+        "revision"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "family": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eligible",
+        "witnessed"
+      ],
+      "properties": {
+        "eligible": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "witnessed": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "missing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "reason",
+        "claim_id"
+      ],
+      "properties": {
+        "status": {
+          "const": "AUSENTE — no inventar"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "claim_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "sha256",
+        "producer"
+      ],
+      "properties": {
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "producer": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

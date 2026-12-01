@@ -18,6 +18,7 @@ from .temporal import luma
 
 
 MANIFEST = "frames.manifest.json"
+FIXTURE_SCOPE = "ui-state-fixture.json"
 SIDECARS = (MANIFEST, "frames.json", "clock.json", "keyframes.json")
 HEX = re.compile(r"[0-9a-f]{64}")
 MAX_BYTES = 32 << 20
@@ -38,8 +39,11 @@ def read(reader, name):
     return data
 
 
-def pinned_records(reader):
-    refs = json.loads(read(reader, "refs.json"))
+def pinned_records(reader, refs_sha256=None):
+    data = read(reader, "refs.json")
+    if refs_sha256 is not None:
+        require(digest(data) == refs_sha256, "fixture recording pin mismatch")
+    refs = json.loads(data)
     records, parents = [], []
     for name in SIDECARS:
         data = read(reader, name)
@@ -47,7 +51,7 @@ def pinned_records(reader):
         require(refs.get(name) == locator(sha), f"W1 sidecar pin mismatch: {name}")
         records.append(json.loads(data))
         parents.append(sha)
-    return records, parents
+    return records, parents, refs
 
 
 class DirectoryInputs:
@@ -58,7 +62,7 @@ class DirectoryInputs:
         self.root = path.parent
 
     def read(self, name):
-        require(name in (*SIDECARS, "refs.json") or
+        require(name in (*SIDECARS, "refs.json", "video_source.json", FIXTURE_SCOPE) or
                 re.fullmatch(r"artifacts/[0-9a-f]{64}\.png", name), "unrecognized W1 input name")
         flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
         folder = os.open(self.root, flags)
@@ -80,9 +84,11 @@ class DirectoryInputs:
 
 
 class Recording:
-    def __init__(self, reader):
+    def __init__(self, reader, *, refs_sha256=None):
         self.read = reader
-        (self.manifest, self.frames, self.clock, keyframes), self.parents = pinned_records(reader)
+        (self.manifest, self.frames, self.clock, keyframes), self.parents, self.refs = pinned_records(
+            reader, refs_sha256,
+        )
         m, c = self.manifest, self.clock
         require(m.get("storage") == "png_dir", "expected W1 png_dir storage")
         validate_vision(m)
@@ -116,6 +122,18 @@ class Recording:
                     "keyframe occurrence mismatch")
             self.key_indices.add(index)
         self.gaps = c["gaps"]
+
+    def verify_source(self):
+        data = read(self.read, "video_source.json")
+        require(self.refs.get("video_source.json") == locator(digest(data)), "W1 source pin mismatch")
+        source = json.loads(data)
+        require(source["schema"] == "rea.video_source/v1"
+                and source["provenance"]["video_sha256"] == self.source
+                and source["time_base"] == self.time_base
+                and source["start_pts"] == self.clock["start_pts"]
+                and source["frame_count"] == len(self.occurrences)
+                and (source["width"], source["height"]) == (self.width, self.height),
+                "W1 source identity mismatch")
 
     def __iter__(self):
         last, seen = self.origin, {}

@@ -1,0 +1,1459 @@
+{
+  "unit": "L10_COMPANION_CUSTODY_REPLAY_B35",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 119s env --chdir=components/video-rea PYTHONPATH=.:../vision-engine:../wender-agent python3 -B contracts/reconstruction/test_contract.py -v",
+  "files": [
+    "components/video-rea/factory/re_factory/batch35_reviews/companion_custody/UNIT_RESULT.json",
+    "components/video-rea/factory/re_factory/batch35_reviews/companion_custody/evidence/b34_full_suite.rc",
+    "components/video-rea/factory/re_factory/batch35_reviews/companion_custody/evidence/b34_full_suite.txt",
+    "components/video-rea/factory/re_factory/batch35_reviews/companion_custody/evidence/coverage.json",
+    "components/video-rea/factory/re_factory/batch35_reviews/companion_custody/evidence/mutation.json",
+    "components/video-rea/factory/re_factory/batch35_reviews/companion_custody/evidence/pins.json",
+    "components/video-rea/factory/re_factory/batch35_reviews/companion_custody/evidence/reopen.json",
+    "components/video-rea/factory/re_factory/batch35_reviews/companion_custody/evidence/trace.json",
+    "components/video-rea/factory/re_factory/batch35_reviews/companion_custody/review_custody.py",
+    "components/video-rea/factory/re_factory/batch35_reviews/companion_custody/review_input.txt",
+    "components/video-rea/factory/re_factory/batch35_reviews/companion_custody/test_custody_review.py"
+  ],
+  "oracles": {
+    "status": "PASS [MEASURED] for fixture replay at the frozen review OID. Both bounded test suites are green. Astra adjudication is AUSENTE.",
+    "contract_tree_unchanged": "PASS [MEASURED]. git diff --quiet 8905c3037a d3651bc7368525840a324e426316f8c14b13f0bd -- components/video-rea/contracts/reconstruction exits 0 on the frozen replay.",
+    "six_input_pins": "PASS [MEASURED]. Stream SHA-256 over the five whole files and C/UNIT_RESULT.json: PINS.json 9ac7a389c4f387561e5e605a28f4b79e050d3618e7239f53ef94b656299a7b17 (4,466 bytes), request.schema.json e51e6a16c4ea0e738d846830a351f9520c23f3887ee8ba1e62cf95b3f4e60252 (4,084), case_bank.schema.json 7a7c30f444e3040d3cca6707441f9306d3da46ba7e7bf0b3e5071f2d2edacfaa (2,471), products.schema.json 215ae9e5ca12b2291b1135f25ccf91fef39ffe9016456dda2ec36d3d08908e9e (3,806), test_contract.py 27aec47e567f2f43f15ed1b95f4efe8672ddcfc3380999343ca76b2e0c023d3e (85,997), UNIT_RESULT.json 5a90b692ec19135ef849ce150c746dcb3f18eeeb8dcde0d71eb19fe62229f262 (23,460). The first five equal the raw digests the B34 record lists in notes[10].",
+    "source_pack_within_cap": "PASS [MEASURED] for the complete assembled input. 28,977 bytes at SHA-256 44f25db50a169390a1a86288847d67bf76e089bb5272f32bf51d334fead1d090, within 32,000 bytes [TARGET]. The count includes the plan and task text, B34 pointers, source, and framing. A new GLM execution receipt is AUSENTE.",
+    "prior_record_embedded_and_reopened": "PASS [MEASURED]. `prior_unit_result` is the complete B34 record taken by `git show HEAD:components/video-rea/contracts/reconstruction/UNIT_RESULT.json`: blob c1cf3950fd5e0a92b0feb1cd2d6bf51caf86ae68, raw SHA-256 5a90b692ec19135ef849ce150c746dcb3f18eeeb8dcde0d71eb19fe62229f262, 23,460 bytes, six top-level keys (unit, tests_cmd, files, oracles, negatives, notes). Re-serialised in its own formatting it reproduces the Git bytes exactly; the blob id is recomputed from those bytes; `unit` is this unit; `tests_cmd` is the B34 command byte for byte.",
+    "positive_case_reopened": "PASS [MEASURED]. Both coordinate paths return the exact complete fixture decision, including boolean false, fixture_origin_no_credit, L9-CONTRACTS, L9-JOURNAL and L9-RECONSTRUCT, the three independently measured raw repins, and each receipt record.",
+    "b1_items_by_digest": "PASS [MEASURED]. Against test_contract.py 27aec47e567f2f43f15ed1b95f4efe8672ddcfc3380999343ca76b2e0c023d3e, five items, each with its positive lines in `test_assembly_reopens_and_repins_receipts` (:1089). Fixture-only custody: refusal :905, positive :1098 :1099 :1102, adverse :1501. Fixture receipt schema: refusals :865 :867 :869 :872 :874, positive :1095, adverse AUSENTE inside the reviewed spans (:1537 and :1551 lie outside them), uncovered :872 :874. Repins for every receipt: refusals :912 :915 :919, positive :1101 :1103 :1107, adverse :1468 :1470 :1474 :1483 :1492. Credit false: positive :1104 :1105; the only `credit` literal in the module is `false` at :922. Declared receipts: refusals :853 :861 :897 :900 :910, positive :1092, adverse :1447 :1449 :1453 :1460 :1462 :1508.",
+    "uncovered_calls_recorded": "PASS [MEASURED]. A line trace of the preserved suite (45 tests, rc 0) finds two uncovered calls in B1, both `raise ContractError(\"assembly_receipt_shape\", protocol)`: test_contract.py:872, reached only by a receipt whose `accepted` is not a boolean, and :874, reached only by a receipt whose `origin` is not text or whose `promotion` is not a boolean. Both refuse as written when reopened here. The same trace finds 40 call lines outside B1 that no test executes; they are listed in `review.uncovered_call_outside_b1`.",
+    "preserved_command": "PASS [MEASURED]. The verbatim B34 tests_cmd runs 45 tests with rc 0 on the frozen checkout. The transcript evidence/b34_full_suite.txt and status evidence/b34_full_suite.rc are individually digest-bound.",
+    "evidence_is_fresh": "PASS [MEASURED]. The explicit Git index inventory, tracked transcript and status, fresh fixture measurements, and complete embedded B34 record verified against the clean replay checkout. The published files and evidence are individually hashed.",
+    "mutation_closure": "PASS [MEASURED]. 39/39 eligible tests are green before patching. 31 mutations each cause at least one pass-to-fail transition and all 39 eligible tests have one. The complete review suite runs 44 tests."
+  },
+  "negatives": {
+    "contract_tree_changed": "REJECT contract_tree_changed [MEASURED]. The receipt entry point refuses on the successor 506967639b1960cafead552ed357e45b99b72e54 with git diff rc 1. A changed tree, changed input, wrong prior Git blob and wrong prior SHA-256 each prevent both coverage execution and the preserved command.",
+    "input_pin_mismatch": "REJECT `input_pin_mismatch` [MEASURED] on a staged copy of C with one byte appended to each of the six inputs in turn, the detail naming the file; `input_absent` when one is removed.",
+    "embedded_record_tampered": "REJECT `prior_record_bytes` [MEASURED] for an embedded record with a key dropped, with its key order permuted and with one value edited; `receipt_unit` for another unit; `prior_record_absent` when the record is missing; `prior_record_blob` and `prior_record_sha256` for a wrong digest in either field; `tests_cmd_not_verbatim` for an edited command; `prior_record_pin` when the record is read at 4670d69821, which is not the pinned B34 record (blob 3ee2d0270b9de483f5a485d9148976d06327710f).",
+    "missing_repin_reopened": "REJECT `assembly_repin_absent` [MEASURED] when repins are omitted, empty or not a map; `assembly_repin_mismatch` when the map covers two of the three protocols or adds a foreign key.",
+    "mismatched_repin_reopened": "REJECT `assembly_repin_mismatch` [MEASURED] for a stale digest, an uppercase digest, a receipt respaced in place (its raw digest moves while its canonical digest stays equal) and a map of canonical digests offered instead of the bytes read.",
+    "live_origin_reopened": "REJECT `LIVE_EXECUTION_PARKED` [MEASURED] for origin=live, promotion=true, origin=receiving_tree, the reviewer's probe (accepted=true, origin=live, promotion=true), a live receipt offered with accepted=false, and one live receipt among two fixtures. None of the six returns a decision.",
+    "receipt_shape_reopened": "REJECT `assembly_receipt_shape` [MEASURED] for a foreign schema, a protocol field naming another protocol, and the two calls no B34 test reaches (accepted not a boolean; promotion not a boolean; origin not text). `assembly_receipt_absent` for a deleted receipt; `assembly_receipt_not_accepted` for accepted=false; `assembly_receipt_coordinate_absent` for partial coordinates, a foreign coordinate and this tree, whose pin table declares no receipt; `assembly_protocol_inventory` for a one-protocol pin table.",
+    "uncovered_call_hidden": "REJECT [MEASURED]. A call line absent from the executed set is reported as uncovered, and one outside the span filter is not. A green suite clears nothing: the two B1 calls stay uncovered while all 45 tests pass, and each mutation that hides them fails a test.",
+    "failed_suite_log": "REJECT [MEASURED]. `FAILED (failures=1)` and `OK (skipped=1)` both parse as not green; only a bare `OK` does.",
+    "live_path_import": "REJECT [MEASURED]. A source importing socket or urllib is reported as a live path; the review module and its tests import none.",
+    "mutation_survives": "REJECT baseline_failed [MEASURED] on an unrelated red control before any mutant runs. A surviving mutation or a liable test without a transition fails the closure.",
+    "complete_input_over_cap": "REJECT complete_input_over_cap [MEASURED] when changing only the prompt component makes the framed bundle 32,001 bytes.",
+    "positive_pin_table_decision": "REJECT agreement [MEASURED] for wrong reason, wrong protocol inventory, integer zero, missing repins, or missing receipt records injected only in the pin-table return. The explicit-coordinate case retains agreement in all controls."
+  },
+  "notes": [
+    "Carbon review REVIEW_TO_FIX.json returned revise. The candidate addresses B35-EVIDENCE-NOT-IN-COMMIT, B35-MUTATION-BASELINE, B35-PREFLIGHT-ORDER, B35-COMPLETE-INPUT-CAP, and B35-POSITIVE-REOPEN-ORACLE.",
+    "Provenance. The B35 row is AUSENTE in the supplied OVERNIGHT_STRATEGY_REA.md (SHA-256 e7bbdb102d52c2e321d524a555a112ec94ef08121fe803498a9c1fcd436384bd [MEASURED]). The matching row is in /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/factory1128/batchL35/PLAN.md:36-43 (SHA-256 12ed1deceaaf4f665070c9998f3f7938ca27f5e501e2324a25f4fd9131901f3a [MEASURED]). The accepted RE_FACTORY_ARCHITECTURE_v5.md and ARCH_V5_PATCH.md contain no separate B1 rule.",
+    "Replay scope. The assigned worktree HEAD 506967639b1960cafead552ed357e45b99b72e54 has a changed contract subtree. review_tests_cmd creates a local detached checkout of d3651bc7368525840a324e426316f8c14b13f0bd, overlays the review inventory, stages it in the checkout's private index, and runs against that fixture tree. The preserved tests_cmd is copied verbatim and its claimed result applies to that checkout. No candidate commit was created.",
+    "Complete input. review_custody.py input --repo . emits the exact framed bytes at the frozen checkout. evidence/pins.json binds the byte contributions and complete hash. Whole-file hashing, B34 embedding, execution, and tracing are mechanical.",
+    "Coverage. Preserved B34 trace leaves the B1 type checks at test_contract.py:872 and :874 uncovered. Independent probes reopen their refusals. The 40 uncovered call lines outside B1 [MEASURED] are recorded individually with their owning functions in evidence/coverage.json.",
+    "Fixture-only custody. Live capture, capsule boot, provider install, and live gate evidence are AUSENTE. Live-origin and promoted receipts receive LIVE_EXECUTION_PARKED. The three receiving-tree receipts remain AUSENTE under the pinned PINS.json."
+  ],
+  "prior_unit_result_blob": "c1cf3950fd5e0a92b0feb1cd2d6bf51caf86ae68",
+  "prior_unit_result_sha256": "5a90b692ec19135ef849ce150c746dcb3f18eeeb8dcde0d71eb19fe62229f262",
+  "prior_unit_result": {
+    "unit": "L10_CONTRACT_FIXTURE_B34",
+    "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 119s env --chdir=components/video-rea PYTHONPATH=.:../vision-engine:../wender-agent python3 -B contracts/reconstruction/test_contract.py -v",
+    "files": [
+      "components/video-rea/contracts/reconstruction/PINS.json",
+      "components/video-rea/contracts/reconstruction/request.schema.json",
+      "components/video-rea/contracts/reconstruction/case_bank.schema.json",
+      "components/video-rea/contracts/reconstruction/products.schema.json",
+      "components/video-rea/contracts/reconstruction/test_contract.py",
+      "components/video-rea/contracts/reconstruction/UNIT_RESULT.json"
+    ],
+    "oracles": {
+      "status": "PASS [MEASURED]. 45 tests green under the scoped command, `Ran 45 tests ... OK` (8 positive oracles, 37 negative contrasts). The fixture binds grants, modality, template, case and reference ids, witness, render profile, authorized producer, product type and parent digests; it admits a recording-only request and a separately granted passive-file request; it round-trips typed partial and complete manifests; it reopens and repins assembly receipts without ever granting credit; and it refuses the live path, the unpinned companion, the duplicate case and product ids, the required null parent, the missing recording grant and source-digest-only acceptance. No live gate is claimed or exercised.",
+      "pins_reopen_the_three_schemas": "PASS [MEASURED]. `verify_pins` reopens request.schema.json, case_bank.schema.json and products.schema.json from disk, requires the inventory to equal the pin table exactly, and requires each file's canonical digest to equal its literal pin: request d8318d4172146ba4d88f6bbaf4868759eb17b5ebe72ec763115c98bf3ae17b4b, case_bank a8370ee2b414cf1c09b4e679b765977067c601abe3c68305885c8ab79248eb85, products ee1421cdafd3f196814f2bf071e3acbae2deb9170e09c6e96e74355f1952ffa4. The same test requires canonical_digest(document) to equal raw_digest(encode_canonical(document)), so the pin form and the byte form cannot drift apart.",
+      "embedded_parents_match_independent_pins": "PASS [MEASURED]. Eleven synthetic parent records and three product-type descriptors are embedded as literals in test_contract.py and pinned as separate literals in PINS.json, so no pin is computed from the record it guards. Every parent asserts synthetic=true, origin=fixture, promotion=false in both the record and its pin row; the case bank repeats the two source pins as literals and `verify_parents` refuses a bank case parent whose digest is not a pinned digest and one whose source digest is not the source bound to that case's modality.",
+      "recording_only_admission": "PASS [MEASURED]. The recording-only request is admitted with grants.recording_only set to the pinned recording grant and grants.passive_file null. The returned admission binds the modality, grant id, kind and digest, template digest, witness digest, render profile digest, producer digest, product type name and digest, case bank digest, the two case ids, the two reference ids, the source parent digest and the raw digest of the request bytes.",
+      "passive_file_admission": "PASS [MEASURED]. The passive-file request is admitted with its own grant: the test measures that the recording and passive grant digests differ, that the passive slot carries the passive grant, that the recording slot still carries the pinned recording grant of kind recording_only, and that the admission names only the passive case and the passive source parent.",
+      "admission_reads_the_verified_records": "PASS [MEASURED]. `admit_request` returns the same admission when it is handed the verified records map and when it derives it, and it reports the witness, producer and render-profile ids it actually resolved. A records map missing one bound record is refused with `parent_inventory`, so the lookup cannot be narrowed to the records a caller likes.",
+      "partial_manifest_round_trip": "PASS [MEASURED]. A partial manifest with two products and one typed `AUSENTE — no inventar` row for product.reconstruction.bundle is schema-valid, re-encodes to identical canonical bytes, reopens from those bytes and reports the same state, missing row and two product ids.",
+      "complete_manifest_round_trip": "PASS [MEASURED]. A complete manifest with three products and an empty missing list is schema-valid, round-trips byte-identically, is admitted twice with identical results, names re.program_model/v1, re.program_spec/v1 and re.bundle/v1, and carries a product_root_sha256 equal to the canonical digest of its entries.",
+      "assembly_reopen_and_repin": "PASS [MEASURED]. `reopen_assembly_receipts` reads L9-CONTRACTS, L9-JOURNAL and L9-RECONSTRUCT from a receiving tree, requires each receipt to carry the fixture receipt schema, and records each receipt's raw and canonical digest; `assembly_credit` re-measures those bytes against the complete digest map the caller supplies and returns `credit: false` with reason `fixture_origin_no_credit`. PINS.json declares `assembly.credit: false` with an empty receipt table, so the fixture earns no L10_CONTRACT assembly credit. No path in this module returns `credit: true`."
+    },
+    "negatives": {
+      "live_path_parked": "REJECT `LIVE_EXECUTION_PARKED` [MEASURED] for mode=live_capture, origin=live and promotion=true. The live gates are AUSENTE, so no request variant reaches admission.",
+      "assembly_live_receipt_parked": "REJECT `LIVE_EXECUTION_PARKED` [MEASURED] for receipt tables with origin=live, promotion=true and origin=receiving_tree, each offered with its own correct raw-digest repins. The reviewer's probe — accepted=True, origin=live, promotion=true — no longer returns credit; it refuses before the accept verdict is read.",
+      "assembly_repin_absent": "REJECT `assembly_repin_absent` [MEASURED] when repins is omitted or empty, and `assembly_repin_mismatch` when the map covers only two of the three protocols. Repinning the actual bytes is required, not optional.",
+      "assembly_repin_mismatch": "REJECT `assembly_repin_mismatch` [MEASURED] for a stale pin against changed bytes and for a receipt respaced in place: the raw digest moves while the canonical digest and the parsed shape stay identical, so the refusal is the raw-byte repin and nothing else.",
+      "assembly_receipt_schema": "REJECT `assembly_receipt_shape` [MEASURED] for a receipt whose schema is not the fixture receipt schema, so a foreign or live receipt naming origin=receiving_tree cannot pass as a fixture record.",
+      "unpinned_companion": "REJECT `companion_unpinned` [MEASURED] for a companion with a null digest and for a companion carrying a well-formed digest that no pin row holds.",
+      "duplicate_case_id": "REJECT `duplicate_case_id` [MEASURED]. A reopened bank whose second case repeats the first case id refuses even though its bytes no longer match the pin, because id uniqueness is checked before the pin.",
+      "duplicate_reference_id": "REJECT `duplicate_reference_id` [MEASURED] on the same bank reopen path when the third case repeats the first reference id.",
+      "duplicate_product_id": "REJECT `duplicate_product_id` [MEASURED]. Two entries named product.reconstruction.model refuse before the manifest schema is consulted.",
+      "duplicate_missing_product_id": "REJECT `duplicate_product_id` [MEASURED] for a partial manifest whose two typed AUSENTE rows name the same product id. The document is schema-valid, so the refusal is the uniqueness rule across the missing rows.",
+      "required_null_parent": "REJECT `required_parent_null` [MEASURED] for a required parent whose digest is null; `case_parent_absent` when the same parent is marked required=false and left null, because the requested case still requires it; and the same request is admitted once a null optional secondary parent stands beside the non-null modality source parent, which contributes nothing to parent_sha256.",
+      "missing_case_parent": "REJECT `case_parent_absent` [MEASURED] for a recording-only and for a passive-file request whose only parent is the template: the requested cases require the modality source and the request does not carry it.",
+      "duplicate_parent_schema": "REJECT `parent_schema_duplicate` [MEASURED] for two parents of one schema, and the contrast shows one source parent plus one template parent admitted with both digests recorded, so the refusal is the collision and not the second parent.",
+      "cross_modality_source": "REJECT `source_modality_mismatch` [MEASURED] for a recording-only request carrying the passive source digest and for a passive-file request carrying the journal source digest.",
+      "missing_recording_grant": "REJECT `recording_grant_absent` [MEASURED] for a recording-only request whose recording grant is null.",
+      "separate_passive_grant": "REJECT `passive_grant_absent`, `grant_kind` and `grant_not_separate` [MEASURED]. A passive-file request with no passive grant, with the recording grant in the passive slot, and with the passive grant in the recording slot are three distinct refusals.",
+      "passive_recording_slot": "REJECT `grant_unpinned` and `grant_kind` [MEASURED] for a passive-file request whose recording slot names an unpinned digest, the second pinned passive grant (kind passive_file), and a pinned template record. A forged grants.recording_only is no longer carried through: it must be pinned and it must be a recording grant.",
+      "passive_input_in_recording_only": "REJECT `passive_input_in_recording_only` [MEASURED] when a recording-only request carries a passive-file grant it cannot consume.",
+      "source_digest_only": "REJECT `source_digest_only` [MEASURED] when a product digest is null, when it equals the entry's own source digest, when it equals a pinned parent digest, and when it equals the payload digest the synthetic source record declares. The null case is independently schema-invalid; the three digest-role cases are schema-valid and only the contract refuses them.",
+      "product_source_binding": "REJECT `source_unpinned`, `source_modality_mismatch` and `source_parent_absent` [MEASURED] for an entry whose source digest no pin holds, one that names the other modality's source, and one whose parents list drops the source parent the admitted request binds.",
+      "manifest_request_binding": "REJECT `manifest_request_binding` [MEASURED] for request bytes that are not a JSON document, for bytes that decode but are not the canonical bytes of the request, and for a manifest whose request_sha256 names different bytes; `request_not_canonical` for a pretty-printed but otherwise admitted request; and `LIVE_EXECUTION_PARKED` for canonical bytes of a live request.",
+      "unpinned_parent_digest": "REJECT `parent_unpinned` [MEASURED] for a request parent digest and for a product entry parent digest that no pin row holds.",
+      "substituted_bindings": "REJECT `template_substituted` [MEASURED] when the request names the second pinned template instead of the bound one, and `witness_unpinned` when it offers the template digest as its witness.",
+      "case_bindings": "REJECT `case_absent`, `case_modality` and `case_reference_binding` [MEASURED] for a case id absent from the bank, a passive case in a recording-only request, and reference ids in an order the requested cases do not own.",
+      "case_bank_pin_mismatch": "REJECT `case_bank_pin_mismatch` [MEASURED] when a reopened bank with a different bank_id is offered as the pinned bank.",
+      "case_bank_source_mismatch": "REJECT `case_source_mismatch` [MEASURED] when a correctly repinned bank points a passive case at the journal source, on both the `verify_parents` path and the `admit_request` path.",
+      "manifest_bindings": "REJECT `manifest_request_binding`, `manifest_root` and `product_type_unpinned` [MEASURED] for a manifest that does not bind the admitted request bytes, a product root that does not cover the entries, and an entry of type re.unknown/v1.",
+      "manifest_state": "REJECT `manifest_schema`, `missing_present_product` and `manifest_state` [MEASURED] for a complete manifest relabelled partial, for a missing row naming a product that is present, and for a partial manifest built with no typed row.",
+      "request_schema": "REJECT `request_schema` [MEASURED] for an unbound grants key the pinned schema refuses, and `request_shape` when a bound field is deleted.",
+      "admission_rechecks_records": "REJECT `witness_not_independent` and `producer_not_authorized` [MEASURED] when the admission is handed a caller-supplied pin table and records map whose witness is repinned as non-independent or whose producer is repinned as unauthorized, and `parent_pin_mismatch` when the record no longer matches its pin row. The admission path now verifies the records against the pins itself instead of trusting the caller.",
+      "assembly_coordinates": "REJECT `assembly_receipt_coordinate`, `assembly_receipt_coordinate_absent`, `assembly_receipt_shape`, `assembly_receipt_absent` and `assembly_receipt_not_accepted` [MEASURED]. An absolute path, a `..` climb, the coordinates `.`, `./`, the empty string and a whitespace string, a partial table, a receipt whose protocol field names another protocol, a deleted receipt and a receipt without an accept verdict are each refused by their own code.",
+      "assembly_symlinked_coordinate": "REJECT `assembly_receipt_coordinate` [MEASURED] for a coordinate that walks through a symlinked directory and for a symlinked receipt leaf, both refused before any byte is read.",
+      "assembly_declares_no_receipt": "REJECT `assembly_receipt_coordinate_absent` [MEASURED] on this tree, whose `assembly.receipts` is empty, and `assembly_protocol_inventory` when the pin table declares a protocol set other than the three the code reopens.",
+      "pin_rows": "REJECT `parent_pin_mismatch`, `witness_not_independent`, `producer_not_authorized`, `parent_flags`, `product_type_schema`, `product_type_unpinned` and `grant_binding` [MEASURED] by handing `verify_parents` a mutated pin table: a changed bank digest, a witness record repinned as non-independent, a producer repinned as unauthorized, a bank pin row moved to origin=live, a product-type row that claims a schema body, a missing product-type pin, and a bound grant slot naming a record of the other kind.",
+      "schema_drift": "REJECT `pins_manifest_sha256`, `pins_schema_sha256` and `pins_inventory` [MEASURED] against a staged copy: a wrong PINS.json byte digest, an edited schema, an extra schema file, and a pin table whose own files row was rewritten."
+    },
+    "notes": [
+      "Fix round scope. The four blocking items and the two non-blocking items of REVIEW_TO_FIX.json are closed in components/video-rea/contracts/reconstruction and nowhere else; every other file in the tree is byte-identical to the base commit.",
+      "B1 closed [MEASURED]. `assembly_credit` refuses a receipt whose origin is not `fixture` or whose promotion is not `false` with `LIVE_EXECUTION_PARKED`, refuses receipts that do not carry the fixture receipt schema with `assembly_receipt_shape`, requires a complete three-protocol `repins` map (`assembly_repin_absent`, `assembly_repin_mismatch`), and has no `credit: true` return at all: it returns `credit: false` with reason `fixture_origin_no_credit` after reopening and repinning the bytes. The unreachable-branch claim in the previous UNIT_RESULT is gone; the branch does not exist. The reviewer's probe write_receipts(accepted=True, origin=\"live\", promotion=True) + assembly_credit(...) now refuses with `LIVE_EXECUTION_PARKED`.",
+      "B2 closed [MEASURED]. `admit_request` requires any `rea.reconstruction.source/v1` parent to equal the source digest the pins bind to the request's modality (`source_modality_mismatch`), requires every parent a requested case marks required to stand in `request.parents` with the same digest (`case_parent_absent`), and refuses two parents of one schema (`parent_schema_duplicate`) instead of letting the second overwrite the first in `parent_sha256`. `verify_parents` additionally refuses a bank case whose source parent is not the source bound to that case's modality (`case_source_mismatch`).",
+      "B3 closed [MEASURED]. On a passive-file request the recording slot is now validated: after the separate-grant check, `grants.recording_only` must be a pinned grant (`grant_unpinned`) of kind recording_only (`grant_kind`). The fixture pins a third grant, grant.reconstruction.passive_secondary (kind passive_file, sha256 fa5d9934aa609d9871e06bdaabee8001e340d630910307d5a5ec0a4b2d80678e), bound to no slot, so the wrong-kind refusal is reachable without colliding with the request's own grant.",
+      "B4 closed [MEASURED]. `verify_products` raises `source_digest_only` when a product digest is null, equals the entry's source digest, is a pinned parent digest or is a payload digest a source record declares; decodes the request bytes, requires canonical byte parity and admits the request (`manifest_request_binding`, `request_not_canonical`, `LIVE_EXECUTION_PARKED`); binds every entry's source digest to the admitted request's modality source (`source_unpinned`, `source_modality_mismatch`) and requires the source parent to be present (`source_parent_absent`); validates every entry parent through the pin table; and enforces product-id uniqueness across the entries and the missing rows.",
+      "N1 closed [MEASURED]. `_receipt_target` validates the coordinate with PurePosixPath parts, refuses empty, `.`, `..` and leading `/`, walks every part to refuse a symlinked leaf or symlinked directory, and requires the resolved target to stay inside the resolved root and to differ from it. The `.` coordinate and a symlinked parent directory now refuse with `assembly_receipt_coordinate` instead of falling through to `assembly_receipt_absent`.",
+      "N2 closed [MEASURED]. Every lookup goes through a records mapping: `_pinned_record`, `build_request`, `admit_request`, `verify_products` and `verify_case_bank` no longer read the module global PARENTS. `admit_request` and `verify_products` call `verify_parents(pins, records)` on the admission path and re-check witness independence and producer authorization on the records they return, so a caller-supplied pin table cannot admit a non-independent witness or an unauthorized producer.",
+      "Negative controls, each mutation applied to a staged copy in a temporary directory and run under the same interpreter [MEASURED]: neutralising the assembly live gate fails test_assembly_live_receipt_parked; making repins optional fails test_assembly_repin_absent_refused; restoring credit=true fails test_assembly_reopens_and_repins_receipts; removing the source-modality check fails test_cross_modality_source_parent_refused; removing the case-parent requirement fails test_missing_case_parent_refused and test_required_null_parent_refused; removing the duplicate-schema refusal fails test_duplicate_parent_schema_refused; removing the recorded-grant kind check fails test_passive_recording_slot_refused; restoring the old digest-role rule fails test_source_digest_only_refused; removing the entry source binding fails test_product_source_binding_refused; removing the request admission fails test_manifest_request_binding_refused; removing the duplicate-missing rule fails test_duplicate_missing_product_id_refused; restoring the old coordinate check fails test_assembly_coordinate_shape_refused and test_assembly_symlinked_coordinate_refused; removing the verified-map call and the witness/producer re-checks fails test_admission_reads_the_verified_records, test_admission_rechecks_records and test_case_bank_source_mismatch_refused; removing the bank case-source rule fails test_case_bank_source_mismatch_refused. Fourteen mutants, fourteen killed, and an unmutated staged copy stays green.",
+      "Before and after raw digests, contracts/PINS.json: before 669125919ed4e5205e89429644405d53c8bb1eaed235def4db8e1bf5e1b4b247, after 669125919ed4e5205e89429644405d53c8bb1eaed235def4db8e1bf5e1b4b247 [MEASURED]. Unchanged: this unit writes only under contracts/reconstruction/.",
+      "Before and after raw digests, contracts/loop9/PINS.json: before 6707421641f0a2d8b727a3027ba4a00037bb8a33b73fc863415036d68c271602, after 6707421641f0a2d8b727a3027ba4a00037bb8a33b73fc863415036d68c271602 [MEASURED]. Unchanged, and equal to the nested_manifest_sha256 frozen in contracts/loop9/release/verify_release.py.",
+      "Raw digests of this unit's files [MEASURED]: PINS.json 9ac7a389c4f387561e5e605a28f4b79e050d3618e7239f53ef94b656299a7b17, test_contract.py 27aec47e567f2f43f15ed1b95f4efe8672ddcfc3380999343ca76b2e0c023d3e, request.schema.json e51e6a16c4ea0e738d846830a351f9520c23f3887ee8ba1e62cf95b3f4e60252, case_bank.schema.json 7a7c30f444e3040d3cca6707441f9306d3da46ba7e7bf0b3e5071f2d2edacfaa, products.schema.json 215ae9e5ca12b2291b1135f25ccf91fef39ffe9016456dda2ec36d3d08908e9e. The three schema files and their canonical pins are unchanged from the previous commit; PINS.json gained one parent row and its canonical pin table still matches the schemas; test_contract.py carries the fixed contract and the new contrasts.",
+      "No L10_CONTRACT assembly credit is claimed or earned. PINS.json declares `assembly.receipts: {}` with `assembly.credit: false` and reason `receiving_tree_receipts_AUSENTE`, so `assembly_credit` on this tree refuses with `assembly_receipt_coordinate_absent`. The three receiving-tree coordinates for the accepted L9-CONTRACTS, L9-JOURNAL and L9-RECONSTRUCT protocol receipts are AUSENTE: no such receipt exists anywhere in this tree, and none was invented. The assembly has to bind them at its own receiving tree, reopen them there and repin the bytes it actually read; this module's reopen-and-repin path is exercised on synthetic fixture receipts and can only answer `credit: false`.",
+      "AUSENTE, not invented: live capture, capsule boot, provider installation, network, the three receiving-tree L9 protocol receipts, the three product-type schema bodies (declared `schema_body: AUSENTE`; only the fixture descriptors are pinned), and any live measurement.",
+      "Scope. Every write is under components/video-rea/contracts/reconstruction; `git status --porcelain` shows only PINS.json (modified), test_contract.py (modified) and UNIT_RESULT.json (restored) in that directory. Reused read-only: contracts.loop9.verify (ContractError, decode_json, raw_digest) and contracts.pins.canonical_digest. No accepted file was edited, no pin outside the new directory was touched, and the two named pin files are byte-identical before and after. No commit was made and nothing was pushed.",
+      "Repo-wide gates, reported separately and not fixed here because both are outside this surface and pre-existing: `python3 route/route_query.py check` aborts in tools/ownership.py with `undeclared component path: components/vision-sdk/viewpoint_vision/wire/encoding/__init__.py` (the file is in HEAD and vision-sdk is not declared in OWNERSHIP.json, so the failure predates this unit and no ROUTE_OK can be produced in this tree), and `python3 tools/check_laws.py` reports missing changelog fragments for older commits in the history. Neither gate is satisfied by this unit and neither is claimed.",
+      "Measurement discipline: every pin is a literal compared at read time; quantities above are [MEASURED] from the scoped run. The fixture states no timing, no capacity and no performance result."
+    ]
+  },
+  "review_tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 119s python3 -B components/video-rea/factory/re_factory/batch35_reviews/companion_custody/review_custody.py replay-tests --repo .",
+  "review": {
+    "schema": "rea.re_factory.batch35.companion_custody.review/v1",
+    "by_digest": {
+      "PINS.json": "9ac7a389c4f387561e5e605a28f4b79e050d3618e7239f53ef94b656299a7b17",
+      "request.schema.json": "e51e6a16c4ea0e738d846830a351f9520c23f3887ee8ba1e62cf95b3f4e60252",
+      "case_bank.schema.json": "7a7c30f444e3040d3cca6707441f9306d3da46ba7e7bf0b3e5071f2d2edacfaa",
+      "products.schema.json": "215ae9e5ca12b2291b1135f25ccf91fef39ffe9016456dda2ec36d3d08908e9e",
+      "test_contract.py": "27aec47e567f2f43f15ed1b95f4efe8672ddcfc3380999343ca76b2e0c023d3e",
+      "UNIT_RESULT.json": "5a90b692ec19135ef849ce150c746dcb3f18eeeb8dcde0d71eb19fe62229f262"
+    },
+    "oid": "d3651bc7368525840a324e426316f8c14b13f0bd",
+    "source_bytes": {
+      "json_files": 14827,
+      "spans": {
+        "849-929": 4446,
+        "1089-1108": 1330,
+        "1443-1510": 4201
+      },
+      "total": 24804,
+      "cap": 32000
+    },
+    "complete_input_bytes": 28977,
+    "complete_input_sha256": "44f25db50a169390a1a86288847d67bf76e089bb5272f32bf51d334fead1d090",
+    "items": [
+      {
+        "item": "fixture_only_custody",
+        "digest": "27aec47e567f2f43f15ed1b95f4efe8672ddcfc3380999343ca76b2e0c023d3e",
+        "refusal_call": [
+          {
+            "line": 905,
+            "code": "LIVE_GATE",
+            "code_value": "LIVE_EXECUTION_PARKED",
+            "executed_by": [
+              "test_assembly_live_receipt_parked"
+            ],
+            "reopened_by": [
+              "live_before_the_accept_verdict",
+              "live_origin",
+              "one_live_receipt_among_fixtures",
+              "promotion_true",
+              "receiving_tree_origin",
+              "reviewer_probe"
+            ]
+          }
+        ],
+        "positive_test": "test_assembly_reopens_and_repins_receipts",
+        "positive_test_line": [
+          1098,
+          1099,
+          1102
+        ],
+        "positive_test_line_unexecuted": [],
+        "adverse_test_line": [
+          {
+            "line": 1501,
+            "code": "LIVE_GATE",
+            "code_value": "LIVE_EXECUTION_PARKED",
+            "test": "test_assembly_live_receipt_parked",
+            "def_line": 1495
+          }
+        ],
+        "adverse_test_line_outside_review_spans": [],
+        "uncovered_call": []
+      },
+      {
+        "item": "fixture_receipt_schema",
+        "digest": "27aec47e567f2f43f15ed1b95f4efe8672ddcfc3380999343ca76b2e0c023d3e",
+        "refusal_call": [
+          {
+            "line": 865,
+            "code": "assembly_receipt_shape",
+            "code_value": "assembly_receipt_shape",
+            "executed_by": [
+              "test_assembly_absent_receipt_refused",
+              "test_assembly_coordinate_shape_refused",
+              "test_assembly_live_receipt_parked",
+              "test_assembly_receipt_not_accepted_refused",
+              "test_assembly_receipt_schema_refused",
+              "test_assembly_reopens_and_repins_receipts",
+              "test_assembly_repin_absent_refused",
+              "test_assembly_repin_mismatch_refused",
+              "test_assembly_symlinked_coordinate_refused"
+            ],
+            "reopened_by": [
+              "accepted_not_a_verdict_type",
+              "foreign_receipt_schema",
+              "live_before_the_accept_verdict",
+              "live_origin",
+              "one_live_receipt_among_fixtures",
+              "origin_not_text",
+              "positive",
+              "promotion_not_a_verdict_type",
+              "promotion_true",
+              "protocol_field_names_another_protocol",
+              "receipt_absent",
+              "receipt_not_accepted",
+              "receipts_declared_by_the_pin_table",
+              "receiving_tree_origin",
+              "repin_canonical_digest_is_not_the_bytes",
+              "repin_empty_map",
+              "repin_foreign_key",
+              "repin_not_a_map",
+              "repin_omitted",
+              "repin_partial_map",
+              "repin_respaced_bytes",
+              "repin_stale_digest",
+              "repin_uppercase_digest",
+              "reviewer_probe"
+            ]
+          },
+          {
+            "line": 867,
+            "code": "assembly_receipt_shape",
+            "code_value": "assembly_receipt_shape",
+            "executed_by": [
+              "test_assembly_coordinate_shape_refused"
+            ],
+            "reopened_by": [
+              "protocol_field_names_another_protocol"
+            ]
+          },
+          {
+            "line": 869,
+            "code": "assembly_receipt_shape",
+            "code_value": "assembly_receipt_shape",
+            "executed_by": [
+              "test_assembly_receipt_schema_refused"
+            ],
+            "reopened_by": [
+              "foreign_receipt_schema"
+            ]
+          },
+          {
+            "line": 872,
+            "code": "assembly_receipt_shape",
+            "code_value": "assembly_receipt_shape",
+            "executed_by": [],
+            "reopened_by": [
+              "accepted_not_a_verdict_type"
+            ]
+          },
+          {
+            "line": 874,
+            "code": "assembly_receipt_shape",
+            "code_value": "assembly_receipt_shape",
+            "executed_by": [],
+            "reopened_by": [
+              "origin_not_text",
+              "promotion_not_a_verdict_type"
+            ]
+          }
+        ],
+        "positive_test": "test_assembly_reopens_and_repins_receipts",
+        "positive_test_line": [
+          1095
+        ],
+        "positive_test_line_unexecuted": [],
+        "adverse_test_line": [],
+        "adverse_test_line_outside_review_spans": [
+          {
+            "line": 1537,
+            "code": "assembly_receipt_shape",
+            "code_value": "assembly_receipt_shape",
+            "test": "test_assembly_coordinate_shape_refused",
+            "def_line": 1511
+          },
+          {
+            "line": 1551,
+            "code": "assembly_receipt_shape",
+            "code_value": "assembly_receipt_shape",
+            "test": "test_assembly_receipt_schema_refused",
+            "def_line": 1540
+          }
+        ],
+        "uncovered_call": [
+          {
+            "line": 872,
+            "code": "assembly_receipt_shape",
+            "code_value": "assembly_receipt_shape",
+            "reopened_by": [
+              "accepted_not_a_verdict_type"
+            ]
+          },
+          {
+            "line": 874,
+            "code": "assembly_receipt_shape",
+            "code_value": "assembly_receipt_shape",
+            "reopened_by": [
+              "origin_not_text",
+              "promotion_not_a_verdict_type"
+            ]
+          }
+        ],
+        "adverse_test_line_note": "AUSENTE inside the reviewed spans: no test line there asserts this refusal"
+      },
+      {
+        "item": "repins_for_every_receipt",
+        "digest": "27aec47e567f2f43f15ed1b95f4efe8672ddcfc3380999343ca76b2e0c023d3e",
+        "refusal_call": [
+          {
+            "line": 912,
+            "code": "assembly_repin_absent",
+            "code_value": "assembly_repin_absent",
+            "executed_by": [
+              "test_assembly_repin_absent_refused"
+            ],
+            "reopened_by": [
+              "repin_empty_map",
+              "repin_not_a_map",
+              "repin_omitted"
+            ]
+          },
+          {
+            "line": 915,
+            "code": "assembly_repin_mismatch",
+            "code_value": "assembly_repin_mismatch",
+            "executed_by": [
+              "test_assembly_repin_absent_refused"
+            ],
+            "reopened_by": [
+              "repin_foreign_key",
+              "repin_partial_map"
+            ]
+          },
+          {
+            "line": 919,
+            "code": "assembly_repin_mismatch",
+            "code_value": "assembly_repin_mismatch",
+            "executed_by": [
+              "test_assembly_repin_mismatch_refused"
+            ],
+            "reopened_by": [
+              "repin_canonical_digest_is_not_the_bytes",
+              "repin_respaced_bytes",
+              "repin_stale_digest",
+              "repin_uppercase_digest"
+            ]
+          }
+        ],
+        "positive_test": "test_assembly_reopens_and_repins_receipts",
+        "positive_test_line": [
+          1101,
+          1103,
+          1107
+        ],
+        "positive_test_line_unexecuted": [],
+        "adverse_test_line": [
+          {
+            "line": 1468,
+            "code": "assembly_repin_absent",
+            "code_value": "assembly_repin_absent",
+            "test": "test_assembly_repin_absent_refused",
+            "def_line": 1465
+          },
+          {
+            "line": 1470,
+            "code": "assembly_repin_absent",
+            "code_value": "assembly_repin_absent",
+            "test": "test_assembly_repin_absent_refused",
+            "def_line": 1465
+          },
+          {
+            "line": 1474,
+            "code": "assembly_repin_mismatch",
+            "code_value": "assembly_repin_mismatch",
+            "test": "test_assembly_repin_absent_refused",
+            "def_line": 1465
+          },
+          {
+            "line": 1483,
+            "code": "assembly_repin_mismatch",
+            "code_value": "assembly_repin_mismatch",
+            "test": "test_assembly_repin_mismatch_refused",
+            "def_line": 1477
+          },
+          {
+            "line": 1492,
+            "code": "assembly_repin_mismatch",
+            "code_value": "assembly_repin_mismatch",
+            "test": "test_assembly_repin_mismatch_refused",
+            "def_line": 1477
+          }
+        ],
+        "adverse_test_line_outside_review_spans": [],
+        "uncovered_call": []
+      },
+      {
+        "item": "credit_false",
+        "digest": "27aec47e567f2f43f15ed1b95f4efe8672ddcfc3380999343ca76b2e0c023d3e",
+        "refusal_call": [],
+        "positive_test": "test_assembly_reopens_and_repins_receipts",
+        "positive_test_line": [
+          1104,
+          1105
+        ],
+        "positive_test_line_unexecuted": [],
+        "adverse_test_line": [],
+        "adverse_test_line_outside_review_spans": [],
+        "uncovered_call": [],
+        "static": [
+          {
+            "line": 922,
+            "value": false
+          }
+        ]
+      },
+      {
+        "item": "declared_receipts",
+        "digest": "27aec47e567f2f43f15ed1b95f4efe8672ddcfc3380999343ca76b2e0c023d3e",
+        "refusal_call": [
+          {
+            "line": 853,
+            "code": "assembly_receipt_coordinate_absent",
+            "code_value": "assembly_receipt_coordinate_absent",
+            "executed_by": [
+              "test_assembly_coordinate_shape_refused",
+              "test_assembly_declares_no_receipt"
+            ],
+            "reopened_by": [
+              "coordinates_foreign_protocol",
+              "coordinates_partial"
+            ]
+          },
+          {
+            "line": 900,
+            "code": "assembly_receipt_coordinate_absent",
+            "code_value": "assembly_receipt_coordinate_absent",
+            "executed_by": [
+              "test_assembly_declares_no_receipt"
+            ],
+            "reopened_by": [
+              "this_tree_declares_no_receipt"
+            ]
+          },
+          {
+            "line": 897,
+            "code": "assembly_protocol_inventory",
+            "code_value": "assembly_protocol_inventory",
+            "executed_by": [
+              "test_assembly_declares_no_receipt"
+            ],
+            "reopened_by": [
+              "protocol_inventory"
+            ]
+          },
+          {
+            "line": 861,
+            "code": "assembly_receipt_absent",
+            "code_value": "assembly_receipt_absent",
+            "executed_by": [
+              "test_assembly_absent_receipt_refused"
+            ],
+            "reopened_by": [
+              "receipt_absent"
+            ]
+          },
+          {
+            "line": 910,
+            "code": "assembly_receipt_not_accepted",
+            "code_value": "assembly_receipt_not_accepted",
+            "executed_by": [
+              "test_assembly_receipt_not_accepted_refused"
+            ],
+            "reopened_by": [
+              "receipt_not_accepted"
+            ]
+          }
+        ],
+        "positive_test": "test_assembly_reopens_and_repins_receipts",
+        "positive_test_line": [
+          1092
+        ],
+        "positive_test_line_unexecuted": [],
+        "adverse_test_line": [
+          {
+            "line": 1447,
+            "code": "assembly_receipt_coordinate_absent",
+            "code_value": "assembly_receipt_coordinate_absent",
+            "test": "test_assembly_declares_no_receipt",
+            "def_line": 1443
+          },
+          {
+            "line": 1449,
+            "code": "assembly_receipt_coordinate_absent",
+            "code_value": "assembly_receipt_coordinate_absent",
+            "test": "test_assembly_declares_no_receipt",
+            "def_line": 1443
+          },
+          {
+            "line": 1453,
+            "code": "assembly_protocol_inventory",
+            "code_value": "assembly_protocol_inventory",
+            "test": "test_assembly_declares_no_receipt",
+            "def_line": 1443
+          },
+          {
+            "line": 1460,
+            "code": "assembly_receipt_absent",
+            "code_value": "assembly_receipt_absent",
+            "test": "test_assembly_absent_receipt_refused",
+            "def_line": 1455
+          },
+          {
+            "line": 1462,
+            "code": "assembly_receipt_absent",
+            "code_value": "assembly_receipt_absent",
+            "test": "test_assembly_absent_receipt_refused",
+            "def_line": 1455
+          },
+          {
+            "line": 1508,
+            "code": "assembly_receipt_not_accepted",
+            "code_value": "assembly_receipt_not_accepted",
+            "test": "test_assembly_receipt_not_accepted_refused",
+            "def_line": 1504
+          }
+        ],
+        "adverse_test_line_outside_review_spans": [
+          {
+            "line": 1528,
+            "code": "assembly_receipt_coordinate_absent",
+            "code_value": "assembly_receipt_coordinate_absent",
+            "test": "test_assembly_coordinate_shape_refused",
+            "def_line": 1511
+          }
+        ],
+        "uncovered_call": []
+      }
+    ],
+    "uncovered_call_in_contract_span": [
+      {
+        "line": 872,
+        "callee": [
+          "ContractError"
+        ],
+        "text": "raise ContractError(\"assembly_receipt_shape\", protocol)",
+        "reopened_by": [
+          "accepted_not_a_verdict_type"
+        ]
+      },
+      {
+        "line": 874,
+        "callee": [
+          "ContractError"
+        ],
+        "text": "raise ContractError(\"assembly_receipt_shape\", protocol)",
+        "reopened_by": [
+          "origin_not_text",
+          "promotion_not_a_verdict_type"
+        ]
+      }
+    ],
+    "uncovered_call_outside_b1": [
+      {
+        "line": 319,
+        "callee": [
+          "ContractError",
+          "str"
+        ],
+        "function": "_validators",
+        "text": "raise ContractError(\"schema_registry\", str(error)) from error"
+      },
+      {
+        "line": 335,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "verify_pins",
+        "text": "raise ContractError(\"pins_manifest_shape\", pins[\"schema\"])"
+      },
+      {
+        "line": 338,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "verify_pins",
+        "text": "raise ContractError(\"pins_manifest_shape\", \"fixture flags\")"
+      },
+      {
+        "line": 372,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "verify_parents",
+        "text": "raise ContractError(\"parent_flags\", name)"
+      },
+      {
+        "line": 376,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "verify_parents",
+        "text": "raise ContractError(\"parent_role\", name)"
+      },
+      {
+        "line": 383,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "verify_parents",
+        "text": "raise ContractError(\"parent_role\", name)"
+      },
+      {
+        "line": 390,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "verify_parents",
+        "text": "raise ContractError(\"template_mismatch\", \"bank.template_sha256\")"
+      },
+      {
+        "line": 397,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "verify_parents",
+        "text": "raise ContractError(\"parent_unpinned\", f\"{case['case_id']}/{parent['schema']}\")"
+      },
+      {
+        "line": 406,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "verify_parents",
+        "text": "raise ContractError(\"parent_pin_shape\", name)"
+      },
+      {
+        "line": 408,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "verify_parents",
+        "text": "raise ContractError(\"parent_pin_mismatch\", name)"
+      },
+      {
+        "line": 417,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "verify_case_bank",
+        "text": "raise ContractError(\"case_bank_absent\", \"case bank not supplied\")"
+      },
+      {
+        "line": 440,
+        "callee": [
+          "ContractError",
+          "_first_error"
+        ],
+        "function": "verify_case_bank",
+        "text": "raise ContractError(\"case_bank_schema\", _first_error(validators[BANK_FILE], bank))"
+      },
+      {
+        "line": 443,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "verify_case_bank",
+        "text": "raise ContractError(\"template_mismatch\", \"case_bank.template_sha256\")"
+      },
+      {
+        "line": 447,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "verify_case_bank",
+        "text": "raise ContractError(\"case_flags\", case[\"case_id\"])"
+      },
+      {
+        "line": 481,
+        "callee": [
+          "ContractError",
+          "sorted"
+        ],
+        "function": "_pinned_record",
+        "text": "raise ContractError(\"record_shape\", f\"{role}: expected {sorted(REFERENCE_FIELDS)}\")"
+      },
+      {
+        "line": 490,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "_pinned_record",
+        "text": "raise ContractError(refuse, f\"{role}: {name} is not in the verified map\")"
+      },
+      {
+        "line": 492,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "_pinned_record",
+        "text": "raise ContractError(\"parent_pin_mismatch\", name)"
+      },
+      {
+        "line": 495,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "_pinned_record",
+        "text": "raise ContractError(\"parent_flags\", name)"
+      },
+      {
+        "line": 497,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "_pinned_record",
+        "text": "raise ContractError(code or f\"{role}_schema\", f\"{name}: {reference['schema']}\")"
+      },
+      {
+        "line": 604,
+        "callee": [
+          "ContractError",
+          "witness.get"
+        ],
+        "function": "admit_request",
+        "text": "raise ContractError(\"witness_not_independent\", witness.get(\"witness_id\"))"
+      },
+      {
+        "line": 608,
+        "callee": [
+          "ContractError",
+          "producer.get"
+        ],
+        "function": "admit_request",
+        "text": "raise ContractError(\"producer_not_authorized\", producer.get(\"producer_id\"))"
+      },
+      {
+        "line": 611,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "admit_request",
+        "text": "raise ContractError(\"product_type_unpinned\", type_name)"
+      },
+      {
+        "line": 613,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "admit_request",
+        "text": "raise ContractError(\"product_type_unpinned\", type_name)"
+      },
+      {
+        "line": 697,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "build_manifest",
+        "text": "raise ContractError(\"manifest_state\", \"a complete manifest carries no missing row\")"
+      },
+      {
+        "line": 728,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "verify_products",
+        "text": "raise ContractError(\"manifest_shape\", \"expected a manifest object\")"
+      },
+      {
+        "line": 731,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "verify_products",
+        "text": "raise ContractError(\"manifest_shape\", \"entries\")"
+      },
+      {
+        "line": 739,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "verify_products",
+        "text": "raise ContractError(\"manifest_shape\", \"entry\")"
+      },
+      {
+        "line": 753,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "verify_products",
+        "text": "raise ContractError(\"manifest_request_binding\","
+      },
+      {
+        "line": 754,
+        "callee": [
+          "type"
+        ],
+        "function": "verify_products",
+        "text": "f\"request bytes are {type(request_bytes).__name__}\")"
+      },
+      {
+        "line": 761,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "verify_products",
+        "text": "raise ContractError(\"manifest_state\", \"partial without a row\")"
+      },
+      {
+        "line": 763,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "verify_products",
+        "text": "raise ContractError(\"manifest_state\", \"complete with a missing row\")"
+      },
+      {
+        "line": 774,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "verify_products",
+        "text": "raise ContractError(\"source_parent_absent\", \"the admitted request binds no source\")"
+      },
+      {
+        "line": 804,
+        "callee": [
+          "ContractError",
+          "_first_error"
+        ],
+        "function": "round_trip",
+        "text": "raise ContractError(\"manifest_schema\", _first_error(validator, document))"
+      },
+      {
+        "line": 808,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "round_trip",
+        "text": "raise ContractError(\"round_trip\", \"decode differs\")"
+      },
+      {
+        "line": 810,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "round_trip",
+        "text": "raise ContractError(\"round_trip\", \"bytes differ\")"
+      },
+      {
+        "line": 812,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "round_trip",
+        "text": "raise ContractError(\"round_trip\", \"canonical digest differs from the bytes\")"
+      },
+      {
+        "line": 824,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "_receipt_target",
+        "text": "raise ContractError(\"assembly_receipt_coordinate\", protocol)"
+      },
+      {
+        "line": 840,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "_receipt_target",
+        "text": "raise ContractError(\"assembly_receipt_coordinate\", protocol) from error"
+      },
+      {
+        "line": 842,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "_receipt_target",
+        "text": "raise ContractError(\"assembly_receipt_coordinate\", f\"{protocol}: {relative} is the root\")"
+      },
+      {
+        "line": 844,
+        "callee": [
+          "ContractError"
+        ],
+        "function": "_receipt_target",
+        "text": "raise ContractError(\"assembly_receipt_coordinate\","
+      }
+    ],
+    "reopened_cases": [
+      {
+        "case": "positive",
+        "expected": {
+          "outcome": "RETURN",
+          "credit": false,
+          "reason": "fixture_origin_no_credit",
+          "fixture_receipts": [
+            "L9-CONTRACTS",
+            "L9-JOURNAL",
+            "L9-RECONSTRUCT"
+          ],
+          "repins": {
+            "L9-CONTRACTS": "1418dc06808c81d8948bd6040677973076b0fe3dba9bc02c696d33353fa70310",
+            "L9-JOURNAL": "e91ca4118461e6666f9f319be1836d4e093b2fe71d947f5ec7da589daa2449c4",
+            "L9-RECONSTRUCT": "f0f91e74bd9412ee5a8d7dd1538512f1c33fa9ef413f7cdd426f4bb612e22769"
+          },
+          "receipts": {
+            "L9-CONTRACTS": {
+              "coordinate": "independent/l9-contracts.json",
+              "schema": "rea.reconstruction.assembly_receipt.fixture/v1",
+              "accepted": true,
+              "origin": "fixture",
+              "promotion": false,
+              "raw_sha256": "1418dc06808c81d8948bd6040677973076b0fe3dba9bc02c696d33353fa70310",
+              "canonical_sha256": "2e424c4f9eb42c779c225a9696ee8c76ab6b40958740a2a3f4199b0072575b89"
+            },
+            "L9-JOURNAL": {
+              "coordinate": "independent/l9-journal.json",
+              "schema": "rea.reconstruction.assembly_receipt.fixture/v1",
+              "accepted": true,
+              "origin": "fixture",
+              "promotion": false,
+              "raw_sha256": "e91ca4118461e6666f9f319be1836d4e093b2fe71d947f5ec7da589daa2449c4",
+              "canonical_sha256": "94d6f65889e60612c3b0a20df1b6be4ee184aa6c948c3740f110f252e50752b3"
+            },
+            "L9-RECONSTRUCT": {
+              "coordinate": "independent/l9-reconstruct.json",
+              "schema": "rea.reconstruction.assembly_receipt.fixture/v1",
+              "accepted": true,
+              "origin": "fixture",
+              "promotion": false,
+              "raw_sha256": "f0f91e74bd9412ee5a8d7dd1538512f1c33fa9ef413f7cdd426f4bb612e22769",
+              "canonical_sha256": "f27e85da4fba3f6ca367810509d133a63e6b63914ca9bb5378495d29a78fe4e0"
+            }
+          }
+        },
+        "observed": {
+          "credit": false,
+          "reason": "fixture_origin_no_credit",
+          "fixture_receipts": [
+            "L9-CONTRACTS",
+            "L9-JOURNAL",
+            "L9-RECONSTRUCT"
+          ],
+          "receipts": {
+            "L9-CONTRACTS": {
+              "coordinate": "independent/l9-contracts.json",
+              "schema": "rea.reconstruction.assembly_receipt.fixture/v1",
+              "accepted": true,
+              "origin": "fixture",
+              "promotion": false,
+              "raw_sha256": "1418dc06808c81d8948bd6040677973076b0fe3dba9bc02c696d33353fa70310",
+              "canonical_sha256": "2e424c4f9eb42c779c225a9696ee8c76ab6b40958740a2a3f4199b0072575b89"
+            },
+            "L9-JOURNAL": {
+              "coordinate": "independent/l9-journal.json",
+              "schema": "rea.reconstruction.assembly_receipt.fixture/v1",
+              "accepted": true,
+              "origin": "fixture",
+              "promotion": false,
+              "raw_sha256": "e91ca4118461e6666f9f319be1836d4e093b2fe71d947f5ec7da589daa2449c4",
+              "canonical_sha256": "94d6f65889e60612c3b0a20df1b6be4ee184aa6c948c3740f110f252e50752b3"
+            },
+            "L9-RECONSTRUCT": {
+              "coordinate": "independent/l9-reconstruct.json",
+              "schema": "rea.reconstruction.assembly_receipt.fixture/v1",
+              "accepted": true,
+              "origin": "fixture",
+              "promotion": false,
+              "raw_sha256": "f0f91e74bd9412ee5a8d7dd1538512f1c33fa9ef413f7cdd426f4bb612e22769",
+              "canonical_sha256": "f27e85da4fba3f6ca367810509d133a63e6b63914ca9bb5378495d29a78fe4e0"
+            }
+          },
+          "repins": {
+            "L9-CONTRACTS": "1418dc06808c81d8948bd6040677973076b0fe3dba9bc02c696d33353fa70310",
+            "L9-JOURNAL": "e91ca4118461e6666f9f319be1836d4e093b2fe71d947f5ec7da589daa2449c4",
+            "L9-RECONSTRUCT": "f0f91e74bd9412ee5a8d7dd1538512f1c33fa9ef413f7cdd426f4bb612e22769"
+          },
+          "outcome": "RETURN"
+        },
+        "agrees": true
+      },
+      {
+        "case": "receipts_declared_by_the_pin_table",
+        "expected": {
+          "outcome": "RETURN",
+          "credit": false,
+          "reason": "fixture_origin_no_credit",
+          "fixture_receipts": [
+            "L9-CONTRACTS",
+            "L9-JOURNAL",
+            "L9-RECONSTRUCT"
+          ],
+          "repins": {
+            "L9-CONTRACTS": "1418dc06808c81d8948bd6040677973076b0fe3dba9bc02c696d33353fa70310",
+            "L9-JOURNAL": "e91ca4118461e6666f9f319be1836d4e093b2fe71d947f5ec7da589daa2449c4",
+            "L9-RECONSTRUCT": "f0f91e74bd9412ee5a8d7dd1538512f1c33fa9ef413f7cdd426f4bb612e22769"
+          },
+          "receipts": {
+            "L9-CONTRACTS": {
+              "coordinate": "independent/l9-contracts.json",
+              "schema": "rea.reconstruction.assembly_receipt.fixture/v1",
+              "accepted": true,
+              "origin": "fixture",
+              "promotion": false,
+              "raw_sha256": "1418dc06808c81d8948bd6040677973076b0fe3dba9bc02c696d33353fa70310",
+              "canonical_sha256": "2e424c4f9eb42c779c225a9696ee8c76ab6b40958740a2a3f4199b0072575b89"
+            },
+            "L9-JOURNAL": {
+              "coordinate": "independent/l9-journal.json",
+              "schema": "rea.reconstruction.assembly_receipt.fixture/v1",
+              "accepted": true,
+              "origin": "fixture",
+              "promotion": false,
+              "raw_sha256": "e91ca4118461e6666f9f319be1836d4e093b2fe71d947f5ec7da589daa2449c4",
+              "canonical_sha256": "94d6f65889e60612c3b0a20df1b6be4ee184aa6c948c3740f110f252e50752b3"
+            },
+            "L9-RECONSTRUCT": {
+              "coordinate": "independent/l9-reconstruct.json",
+              "schema": "rea.reconstruction.assembly_receipt.fixture/v1",
+              "accepted": true,
+              "origin": "fixture",
+              "promotion": false,
+              "raw_sha256": "f0f91e74bd9412ee5a8d7dd1538512f1c33fa9ef413f7cdd426f4bb612e22769",
+              "canonical_sha256": "f27e85da4fba3f6ca367810509d133a63e6b63914ca9bb5378495d29a78fe4e0"
+            }
+          }
+        },
+        "observed": {
+          "credit": false,
+          "reason": "fixture_origin_no_credit",
+          "fixture_receipts": [
+            "L9-CONTRACTS",
+            "L9-JOURNAL",
+            "L9-RECONSTRUCT"
+          ],
+          "receipts": {
+            "L9-CONTRACTS": {
+              "coordinate": "independent/l9-contracts.json",
+              "schema": "rea.reconstruction.assembly_receipt.fixture/v1",
+              "accepted": true,
+              "origin": "fixture",
+              "promotion": false,
+              "raw_sha256": "1418dc06808c81d8948bd6040677973076b0fe3dba9bc02c696d33353fa70310",
+              "canonical_sha256": "2e424c4f9eb42c779c225a9696ee8c76ab6b40958740a2a3f4199b0072575b89"
+            },
+            "L9-JOURNAL": {
+              "coordinate": "independent/l9-journal.json",
+              "schema": "rea.reconstruction.assembly_receipt.fixture/v1",
+              "accepted": true,
+              "origin": "fixture",
+              "promotion": false,
+              "raw_sha256": "e91ca4118461e6666f9f319be1836d4e093b2fe71d947f5ec7da589daa2449c4",
+              "canonical_sha256": "94d6f65889e60612c3b0a20df1b6be4ee184aa6c948c3740f110f252e50752b3"
+            },
+            "L9-RECONSTRUCT": {
+              "coordinate": "independent/l9-reconstruct.json",
+              "schema": "rea.reconstruction.assembly_receipt.fixture/v1",
+              "accepted": true,
+              "origin": "fixture",
+              "promotion": false,
+              "raw_sha256": "f0f91e74bd9412ee5a8d7dd1538512f1c33fa9ef413f7cdd426f4bb612e22769",
+              "canonical_sha256": "f27e85da4fba3f6ca367810509d133a63e6b63914ca9bb5378495d29a78fe4e0"
+            }
+          },
+          "repins": {
+            "L9-CONTRACTS": "1418dc06808c81d8948bd6040677973076b0fe3dba9bc02c696d33353fa70310",
+            "L9-JOURNAL": "e91ca4118461e6666f9f319be1836d4e093b2fe71d947f5ec7da589daa2449c4",
+            "L9-RECONSTRUCT": "f0f91e74bd9412ee5a8d7dd1538512f1c33fa9ef413f7cdd426f4bb612e22769"
+          },
+          "outcome": "RETURN"
+        },
+        "agrees": true
+      },
+      {
+        "case": "repin_omitted",
+        "expected": {
+          "outcome": "REJECT",
+          "code": "assembly_repin_absent"
+        },
+        "observed": {
+          "outcome": "REJECT",
+          "code": "assembly_repin_absent"
+        },
+        "agrees": true
+      },
+      {
+        "case": "repin_empty_map",
+        "expected": {
+          "outcome": "REJECT",
+          "code": "assembly_repin_absent"
+        },
+        "observed": {
+          "outcome": "REJECT",
+          "code": "assembly_repin_absent"
+        },
+        "agrees": true
+      },
+      {
+        "case": "repin_not_a_map",
+        "expected": {
+          "outcome": "REJECT",
+          "code": "assembly_repin_absent"
+        },
+        "observed": {
+          "outcome": "REJECT",
+          "code": "assembly_repin_absent"
+        },
+        "agrees": true
+      },
+      {
+        "case": "repin_partial_map",
+        "expected": {
+          "outcome": "REJECT",
+          "code": "assembly_repin_mismatch"
+        },
+        "observed": {
+          "outcome": "REJECT",
+          "code": "assembly_repin_mismatch"
+        },
+        "agrees": true
+      },
+      {
+        "case": "repin_foreign_key",
+        "expected": {
+          "outcome": "REJECT",
+          "code": "assembly_repin_mismatch"
+        },
+        "observed": {
+          "outcome": "REJECT",
+          "code": "assembly_repin_mismatch"
+        },
+        "agrees": true
+      },
+      {
+        "case": "repin_stale_digest",
+        "expected": {
+          "outcome": "REJECT",
+          "code": "assembly_repin_mismatch"
+        },
+        "observed": {
+          "outcome": "REJECT",
+          "code": "assembly_repin_mismatch"
+        },
+        "agrees": true
+      },
+      {
+        "case": "repin_uppercase_digest",
+        "expected": {
+          "outcome": "REJECT",
+          "code": "assembly_repin_mismatch"
+        },
+        "observed": {
+          "outcome": "REJECT",
+          "code": "assembly_repin_mismatch"
+        },
+        "agrees": true
+      },
+      {
+        "case": "repin_respaced_bytes",
+        "expected": {
+          "outcome": "REJECT",
+          "code": "assembly_repin_mismatch"
+        },
+        "observed": {
+          "outcome": "REJECT",
+          "code": "assembly_repin_mismatch"
+        },
+        "agrees": true
+      },
+      {
+        "case": "repin_canonical_digest_is_not_the_bytes",
+        "expected": {
+          "outcome": "REJECT",
+          "code": "assembly_repin_mismatch"
+        },
+        "observed": {
+          "outcome": "REJECT",
+          "code": "assembly_repin_mismatch"
+        },
+        "agrees": true
+      },
+      {
+        "case": "live_origin",
+        "expected": {
+          "outcome": "REJECT",
+          "code": "LIVE_EXECUTION_PARKED"
+        },
+        "observed": {
+          "outcome": "REJECT",
+          "code": "LIVE_EXECUTION_PARKED"
+        },
+        "agrees": true
+      },
+      {
+        "case": "promotion_true",
+        "expected": {
+          "outcome": "REJECT",
+          "code": "LIVE_EXECUTION_PARKED"
+        },
+        "observed": {
+          "outcome": "REJECT",
+          "code": "LIVE_EXECUTION_PARKED"
+        },
+        "agrees": true
+      },
+      {
+        "case": "receiving_tree_origin",
+        "expected": {
+          "outcome": "REJECT",
+          "code": "LIVE_EXECUTION_PARKED"
+        },
+        "observed": {
+          "outcome": "REJECT",
+          "code": "LIVE_EXECUTION_PARKED"
+        },
+        "agrees": true
+      },
+      {
+        "case": "reviewer_probe",
+        "expected": {
+          "outcome": "REJECT",
+          "code": "LIVE_EXECUTION_PARKED"
+        },
+        "observed": {
+          "outcome": "REJECT",
+          "code": "LIVE_EXECUTION_PARKED"
+        },
+        "agrees": true
+      },
+      {
+        "case": "live_before_the_accept_verdict",
+        "expected": {
+          "outcome": "REJECT",
+          "code": "LIVE_EXECUTION_PARKED"
+        },
+        "observed": {
+          "outcome": "REJECT",
+          "code": "LIVE_EXECUTION_PARKED"
+        },
+        "agrees": true
+      },
+      {
+        "case": "one_live_receipt_among_fixtures",
+        "expected": {
+          "outcome": "REJECT",
+          "code": "LIVE_EXECUTION_PARKED"
+        },
+        "observed": {
+          "outcome": "REJECT",
+          "code": "LIVE_EXECUTION_PARKED"
+        },
+        "agrees": true
+      },
+      {
+        "case": "receipt_not_accepted",
+        "expected": {
+          "outcome": "REJECT",
+          "code": "assembly_receipt_not_accepted"
+        },
+        "observed": {
+          "outcome": "REJECT",
+          "code": "assembly_receipt_not_accepted"
+        },
+        "agrees": true
+      },
+      {
+        "case": "receipt_absent",
+        "expected": {
+          "outcome": "REJECT",
+          "code": "assembly_receipt_absent"
+        },
+        "observed": {
+          "outcome": "REJECT",
+          "code": "assembly_receipt_absent"
+        },
+        "agrees": true
+      },
+      {
+        "case": "foreign_receipt_schema",
+        "expected": {
+          "outcome": "REJECT",
+          "code": "assembly_receipt_shape"
+        },
+        "observed": {
+          "outcome": "REJECT",
+          "code": "assembly_receipt_shape"
+        },
+        "agrees": true
+      },
+      {
+        "case": "protocol_field_names_another_protocol",
+        "expected": {
+          "outcome": "REJECT",
+          "code": "assembly_receipt_shape"
+        },
+        "observed": {
+          "outcome": "REJECT",
+          "code": "assembly_receipt_shape"
+        },
+        "agrees": true
+      },
+      {
+        "case": "accepted_not_a_verdict_type",
+        "expected": {
+          "outcome": "REJECT",
+          "code": "assembly_receipt_shape"
+        },
+        "observed": {
+          "outcome": "REJECT",
+          "code": "assembly_receipt_shape"
+        },
+        "agrees": true
+      },
+      {
+        "case": "promotion_not_a_verdict_type",
+        "expected": {
+          "outcome": "REJECT",
+          "code": "assembly_receipt_shape"
+        },
+        "observed": {
+          "outcome": "REJECT",
+          "code": "assembly_receipt_shape"
+        },
+        "agrees": true
+      },
+      {
+        "case": "origin_not_text",
+        "expected": {
+          "outcome": "REJECT",
+          "code": "assembly_receipt_shape"
+        },
+        "observed": {
+          "outcome": "REJECT",
+          "code": "assembly_receipt_shape"
+        },
+        "agrees": true
+      },
+      {
+        "case": "coordinates_partial",
+        "expected": {
+          "outcome": "REJECT",
+          "code": "assembly_receipt_coordinate_absent"
+        },
+        "observed": {
+          "outcome": "REJECT",
+          "code": "assembly_receipt_coordinate_absent"
+        },
+        "agrees": true
+      },
+      {
+        "case": "coordinates_foreign_protocol",
+        "expected": {
+          "outcome": "REJECT",
+          "code": "assembly_receipt_coordinate_absent"
+        },
+        "observed": {
+          "outcome": "REJECT",
+          "code": "assembly_receipt_coordinate_absent"
+        },
+        "agrees": true
+      },
+      {
+        "case": "this_tree_declares_no_receipt",
+        "expected": {
+          "outcome": "REJECT",
+          "code": "assembly_receipt_coordinate_absent"
+        },
+        "observed": {
+          "outcome": "REJECT",
+          "code": "assembly_receipt_coordinate_absent"
+        },
+        "agrees": true
+      },
+      {
+        "case": "protocol_inventory",
+        "expected": {
+          "outcome": "REJECT",
+          "code": "assembly_protocol_inventory"
+        },
+        "observed": {
+          "outcome": "REJECT",
+          "code": "assembly_protocol_inventory"
+        },
+        "agrees": true
+      }
+    ],
+    "mutation": {
+      "exempt": [
+        "test_evidence_files_match_a_fresh_measurement",
+        "test_mutation_matrix_closes",
+        "test_receipt_lists_every_surface_file",
+        "test_receipt_review_section_is_digest_bound",
+        "test_unrelated_baseline_failure"
+      ],
+      "mutations": 31,
+      "tests": 44,
+      "baseline": {
+        "eligible": 39,
+        "passed": 39
+      },
+      "every_mutation_fails_a_test": true,
+      "every_test_fails_a_mutation": true,
+      "dead_mutations": [],
+      "unkilled_tests": []
+    },
+    "preserved_command": {
+      "command": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- timeout 119s env --chdir=components/video-rea PYTHONPATH=.:../vision-engine:../wender-agent python3 -B contracts/reconstruction/test_contract.py -v",
+      "rc": 0,
+      "ran": 45,
+      "ok": true
+    },
+    "evidence_sha256": {
+      "pins.json": "0af8ce55bf62023eba24a2b1727877d2d070624ebb579edb17e240b3d7e2c6cb",
+      "reopen.json": "743fd235250a6dd04f264f34782b3b1120fbb05113fce67485f7c51dfd9e42ba",
+      "coverage.json": "5a0eae2cce2ba377347453d1589ddc55eaccc8938285dcec4aee3111736458fb",
+      "mutation.json": "1fc4db54afd056ae1643790a44e06aa1e4bce9222f0acaeec8e3a8c1e41d5457",
+      "trace.json": "855a604a578d1ef350c85eabd7fb2abcecd08c5a924e4c948d399c5af96484ff",
+      "b34_full_suite.txt": "aa50486efdb3fe72576fe0fda44e7699ea71140502609a3c02f2e85329e108c0",
+      "b34_full_suite.rc": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "authored_files_sha256": {
+      "components/video-rea/factory/re_factory/batch35_reviews/companion_custody/evidence/b34_full_suite.rc": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "components/video-rea/factory/re_factory/batch35_reviews/companion_custody/evidence/b34_full_suite.txt": "aa50486efdb3fe72576fe0fda44e7699ea71140502609a3c02f2e85329e108c0",
+      "components/video-rea/factory/re_factory/batch35_reviews/companion_custody/evidence/coverage.json": "5a0eae2cce2ba377347453d1589ddc55eaccc8938285dcec4aee3111736458fb",
+      "components/video-rea/factory/re_factory/batch35_reviews/companion_custody/evidence/mutation.json": "1fc4db54afd056ae1643790a44e06aa1e4bce9222f0acaeec8e3a8c1e41d5457",
+      "components/video-rea/factory/re_factory/batch35_reviews/companion_custody/evidence/pins.json": "0af8ce55bf62023eba24a2b1727877d2d070624ebb579edb17e240b3d7e2c6cb",
+      "components/video-rea/factory/re_factory/batch35_reviews/companion_custody/evidence/reopen.json": "743fd235250a6dd04f264f34782b3b1120fbb05113fce67485f7c51dfd9e42ba",
+      "components/video-rea/factory/re_factory/batch35_reviews/companion_custody/evidence/trace.json": "855a604a578d1ef350c85eabd7fb2abcecd08c5a924e4c948d399c5af96484ff",
+      "components/video-rea/factory/re_factory/batch35_reviews/companion_custody/review_custody.py": "56f0a14783149d4d3e2b1ce7015abe303d188593a77e0dd90afdf3686276432a",
+      "components/video-rea/factory/re_factory/batch35_reviews/companion_custody/review_input.txt": "35b60f680233dcd54973e07897e265fe41c5e6fd3bcf26d4e3e29c4a8d91b3dc",
+      "components/video-rea/factory/re_factory/batch35_reviews/companion_custody/test_custody_review.py": "ec51dfff2d100c87b2c84e2e1e87c27a12831aba1b9e0ea84f360b248dafa512"
+    }
+  }
+}

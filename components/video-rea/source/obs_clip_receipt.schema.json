@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:rea:obs_clip_receipt:v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "status", "origin", "profile", "promotion", "source_sha256", "source_bytes", "stream", "dependencies", "occurrences", "artifacts", "unavailable"],
+  "properties": {
+    "schema": {"const": "rea.obs_clip_receipt/v1"},
+    "status": {"const": "OK"},
+    "origin": {"const": "private"},
+    "profile": {"const": "offline_fixture"},
+    "promotion": {"const": false},
+    "source_sha256": {"$ref": "#/$defs/digest"},
+    "source_bytes": {"type": "integer", "minimum": 1},
+    "stream": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stream_index", "codec", "container", "decoder", "packet_clock", "width", "height", "time_base", "sample_period_ms"],
+      "properties": {
+        "stream_index": {"type": "integer", "minimum": 0},
+        "codec": {"type": "string", "minLength": 1},
+        "container": {"type": "string", "minLength": 1},
+        "decoder": {"type": "string", "minLength": 1},
+        "packet_clock": {"type": "string", "minLength": 1},
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1},
+        "sample_period_ms": {"type": "integer", "minimum": 1},
+        "time_base": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["numerator", "denominator"],
+          "properties": {
+            "numerator": {"type": "integer", "minimum": 1},
+            "denominator": {"type": "integer", "minimum": 1}
+          }
+        }
+      }
+    },
+    "dependencies": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ffmpeg", "ffprobe", "contracts", "vision_schema", "vision_frame"],
+      "properties": {
+        "ffmpeg": {"$ref": "#/$defs/digest"},
+        "ffprobe": {"$ref": "#/$defs/digest"},
+        "contracts": {"$ref": "#/$defs/digest"},
+        "vision_schema": {"$ref": "#/$defs/digest"},
+        "vision_frame": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "occurrences": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["frame_index", "pts", "png_sha256", "rgb_sha256"],
+        "properties": {
+          "frame_index": {"type": "integer", "minimum": 0},
+          "pts": {"type": "integer"},
+          "png_sha256": {"$ref": "#/$defs/digest"},
+          "rgb_sha256": {"$ref": "#/$defs/digest"}
+        }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "required": ["video_source.json", "clock.json", "frames.json", "frames.manifest.json", "keyframes.json", "refs.json"],
+      "propertyNames": {
+        "pattern": "^(video_source\\.json|clock\\.json|frames\\.json|frames\\.manifest\\.json|keyframes\\.json|refs\\.json|artifacts/[a-f0-9]{64}\\.png)$"
+      },
+      "additionalProperties": {"$ref": "#/$defs/digest"}
+    },
+    "unavailable": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"enum": ["redacted_regions", "omitted_hold_intervals"]}
+    }
+  },
+  "$defs": {"digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}
+}

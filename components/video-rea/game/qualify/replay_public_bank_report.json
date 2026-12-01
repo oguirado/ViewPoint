@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "returncode": 0,
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- env PYTHONPATH=components/video-rea:components/video-rea/game/scene/tests RF_V_PUBLIC_EVIDENCE=/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence python3 -B -m run_public_evidence_tests game.qualify.test_replay_coverage game.qualify.test_rule_readback",
+  "modules": [
+    "game.qualify.test_replay_coverage",
+    "game.qualify.test_rule_readback"
+  ],
+  "tests_run": 43,
+  "passed": 43,
+  "skipped": 0,
+  "errors": 0,
+  "failures": 0,
+  "public_evidence_root": "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence",
+  "verified_sha256": {
+    "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/replan/rf-v-fixture-prep/RECEIPT.json": "9aa09e80287c3066f6106ca09f125716dfdb15b3af966b41660f2934cd9e79b0",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/seed/visual/SEAL.json": "84bd4968e9f1e4fca7290d75b538039220268c4b315675155586769f3e5daf4d",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/seed/adverse/FIXTURES.json": "39dcec84489e6ea47ed8d8477edf5d99f54488d206b27e2ed6c333414b4537d1",
+    "components/video-rea/game/scene/fixture_candidate/receipt.json": "023e986dc87a341e3641d714510a8ab3a0cc7e231207d0780da95766836a4d71"
+  },
+  "public_schedule_sha256": "804d30018a39ca449539aacc8fe4c974591b88e2567e0105eb29389ffba22d23",
+  "output": "Running as unit: run-r03015440b2a048bc8c5f9ea8aafb6094.scope; invocation ID: ffc293274fb04fd094875bb0a0c53d5e\n...........................................\n----------------------------------------------------------------------\nRan 43 tests in 67.620s\n\nOK\n"
+}

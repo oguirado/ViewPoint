@@ -1,0 +1,1899 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vp.vision.wire:v1",
+  "title": "vp.vision wire bindings",
+  "description": "Closed envelopes for vp.vision.request/v1, vp.vision.reply/v1 and vp.vision.refusal/v1 plus the body and success-data records of the eight wire verbs. Only the top-level request and reply envelopes may carry extensions. $ref targets stay local to this document. Each named record carries its wire ID as const and its urn:vp:vision:<name>:v1 schema resource.",
+  "supported_major": 1,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "media_type": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9!#$&^_.+-]*/[a-z0-9][a-z0-9!#$&^_.+-]*$"
+    },
+    "posix_path": {
+      "description": "Relative UTF-8 POSIX path below a session-bound root. Absolute paths and dot segments are invalid.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "pattern": "^(?!/)(?!.*//)(?!.*(?:^|/)\\.\\.?(?:/|$)).+$"
+    },
+    "timestamp": {
+      "description": "UTC RFC 3339 instant. The installed validator registers no date-time checker, so this module registers one: the pattern fixes field widths and the canonical form, and the registered checker rejects a nonexistent calendar date and an out-of-range clock. Second 60 is admitted only as a leap second at the end of a minute, 23:59:60Z; second 61 and above are never an instant.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$",
+      "format": "date-time"
+    },
+    "op": {
+      "type": "string",
+      "enum": [
+        "capabilities",
+        "open",
+        "observe",
+        "act",
+        "verify",
+        "reopen",
+        "status",
+        "close"
+      ]
+    },
+    "call_status": {
+      "type": "string",
+      "enum": ["ok", "fail", "pending", "usage", "invalid", "refused", "incomplete", "error"]
+    },
+    "rc": {
+      "type": "integer",
+      "enum": [0, 1, 2, 3, 5, 75]
+    },
+    "level": {
+      "type": "string",
+      "enum": ["quick", "full"]
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["read_only", "scratch_edit", "isolated_gui"]
+    },
+    "availability": {
+      "type": "string",
+      "enum": ["ready", "unavailable", "policy_denied"]
+    },
+    "retry": {
+      "type": "string",
+      "enum": ["never", "new_observation", "tail_resubmit", "resume", "reconcile"]
+    },
+    "environment": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ref": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/posix_path"
+        },
+        "sha256": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/sha256"
+        },
+        "media_type": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/media_type"
+        }
+      },
+      "required": ["path", "sha256", "media_type"],
+      "additionalProperties": false
+    },
+    "pin": {
+      "description": "Pinned runtime identity. A packaged binary uses a null commit plus an exact package identity in version.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commit": {
+          "type": ["string", "null"]
+        },
+        "artifact_sha256": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/sha256"
+        }
+      },
+      "required": ["name", "version", "commit", "artifact_sha256"],
+      "additionalProperties": false
+    },
+    "target": {
+      "type": "object",
+      "properties": {
+        "environment": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/environment"
+        },
+        "target_id": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": ["environment", "target_id", "generation", "epoch"],
+      "additionalProperties": false
+    },
+    "binding": {
+      "type": "object",
+      "properties": {
+        "session_id": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "target": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/target"
+        },
+        "capabilities_sha256": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/sha256"
+        }
+      },
+      "required": ["session_id", "target", "capabilities_sha256"],
+      "additionalProperties": false
+    },
+    "limits": {
+      "description": "Published limit keys. Each value is a positive integer or an explicit null for unmeasured optional metadata.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "type": ["integer", "null"],
+        "minimum": 1
+      }
+    },
+    "capability": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "availability": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/availability"
+        },
+        "reason": {
+          "type": ["string", "null"]
+        },
+        "origin": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "request_schema": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "result_schema": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "requires": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "modes": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.vision.wire:v1#/$defs/mode"
+          },
+          "uniqueItems": true
+        },
+        "evidence_roles": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "limits": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/limits"
+        }
+      },
+      "required": [
+        "id",
+        "operations",
+        "availability",
+        "reason",
+        "origin",
+        "version",
+        "request_schema",
+        "result_schema",
+        "requires",
+        "modes",
+        "evidence_roles",
+        "limits"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "availability": {
+                "const": "ready"
+              }
+            },
+            "required": ["availability"]
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "native_route": {
+      "type": "object",
+      "properties": {
+        "verb": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/op"
+        },
+        "capability": {
+          "type": ["string", "null"]
+        },
+        "suboperation": {
+          "type": ["string", "null"]
+        },
+        "mode": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/mode"
+        },
+        "pin": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/pin"
+        },
+        "schema_sha256": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/sha256"
+        }
+      },
+      "required": ["verb", "capability", "suboperation", "mode", "pin", "schema_sha256"],
+      "additionalProperties": false
+    },
+    "native_operation": {
+      "type": "object",
+      "properties": {
+        "producer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "native_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "availability": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/availability"
+        },
+        "reason": {
+          "type": ["string", "null"]
+        },
+        "route": {
+          "anyOf": [
+            {
+              "$ref": "urn:vp.vision.wire:v1#/$defs/native_route"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": ["producer", "native_name", "availability", "reason", "route"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "availability": {
+                "const": "ready"
+              }
+            },
+            "required": ["availability"]
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "type": "null"
+              },
+              "route": {
+                "$ref": "urn:vp.vision.wire:v1#/$defs/native_route"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "route": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "input_manifest_member": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/ref"
+        },
+        "role": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "frame": {
+          "type": ["string", "null"]
+        },
+        "ordinal": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "camera_id": {
+          "type": ["string", "null"]
+        }
+      },
+      "required": ["ref", "role"],
+      "additionalProperties": false
+    },
+    "input_manifest": {
+      "$id": "urn:vp:vision:input_manifest:v1",
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "vp.vision.input_manifest/v1"
+        },
+        "members": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "urn:vp.vision.wire:v1#/$defs/input_manifest_member"
+          }
+        }
+      },
+      "required": ["schema", "members"],
+      "additionalProperties": false
+    },
+    "input": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "root_id": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "$ref": "urn:vp.vision.wire:v1#/$defs/ref"
+            },
+            {
+              "$ref": "urn:vp.vision.wire:v1#/$defs/input_manifest"
+            }
+          ]
+        }
+      },
+      "required": ["role", "root_id", "ref"],
+      "additionalProperties": false
+    },
+    "occurrence": {
+      "description": "Native occurrence. Ordinal increases even on identical frames or repeated PTS; time-base terms are positive.",
+      "type": "object",
+      "properties": {
+        "source_sha256": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/sha256"
+        },
+        "stream": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ordinal": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "frame": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pts": {
+          "type": "integer"
+        },
+        "time_base": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "integer",
+              "minimum": 1
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "camera_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": ["source_sha256", "stream", "ordinal", "frame", "pts", "time_base", "camera_id"],
+      "additionalProperties": false
+    },
+    "sample": {
+      "description": "Typed sample row of an observation. Fields beyond the contract text are minimal [TARGET].",
+      "type": "object",
+      "properties": {
+        "occurrence": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/occurrence"
+        },
+        "channel": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "value": {
+          "type": ["number", "null"]
+        },
+        "unit": {
+          "type": ["string", "null"]
+        },
+        "bbox": {
+          "anyOf": [
+            {
+              "$ref": "urn:vp.vision.wire:v1#/$defs/bbox"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_ref": {
+          "anyOf": [
+            {
+              "$ref": "urn:vp.vision.wire:v1#/$defs/ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": ["occurrence", "channel", "value", "unit"],
+      "additionalProperties": false
+    },
+    "bbox": {
+      "description": "Half-open full-raster pixel rectangle [x0, y0, x1, y1] with x0 < x1 and y0 < y1.",
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "integer",
+          "minimum": 0
+        }
+      ],
+      "items": false,
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "question": {
+      "description": "Question header. subject, selector and params are closed by their admitted kind descriptor, not by this transport record.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "kind": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "kind_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "subject": {
+          "type": "object"
+        },
+        "selector": {
+          "type": "object"
+        },
+        "params": {
+          "type": "object"
+        },
+        "text": {
+          "type": ["string", "null"]
+        }
+      },
+      "required": ["id", "kind", "kind_version", "subject", "selector", "params"],
+      "additionalProperties": false
+    },
+    "questions": {
+      "$id": "urn:vp:vision:questions:v1",
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "vp.vision.questions/v1"
+        },
+        "questions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "urn:vp.vision.wire:v1#/$defs/question"
+          }
+        }
+      },
+      "required": ["schema", "questions"],
+      "additionalProperties": false
+    },
+    "missing_evidence": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "occurrence": {
+          "anyOf": [
+            {
+              "$ref": "urn:vp.vision.wire:v1#/$defs/occurrence"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": ["role", "reason"],
+      "additionalProperties": false
+    },
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "required": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.vision.wire:v1#/$defs/occurrence"
+          }
+        },
+        "examined": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.vision.wire:v1#/$defs/occurrence"
+          }
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.vision.wire:v1#/$defs/missing_evidence"
+          }
+        },
+        "activations": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": ["required", "examined", "missing", "activations"],
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "occurrence": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/occurrence"
+        },
+        "role": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "observation_id": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "source_ref": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/ref"
+        },
+        "decoded_sha256": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/sha256"
+        },
+        "bbox": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/bbox"
+        },
+        "image": {
+          "anyOf": [
+            {
+              "$ref": "urn:vp.vision.wire:v1#/$defs/ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "metric": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": ["number", "null"]
+        },
+        "unit": {
+          "type": ["string", "null"]
+        },
+        "comparison": {
+          "type": "string",
+          "enum": ["lt", "le", "gt", "ge", "eq", "inside"]
+        },
+        "threshold": {
+          "type": ["number", "null"]
+        }
+      },
+      "required": [
+        "occurrence",
+        "role",
+        "observation_id",
+        "source_ref",
+        "decoded_sha256",
+        "bbox",
+        "image",
+        "metric",
+        "value",
+        "unit",
+        "comparison",
+        "threshold"
+      ],
+      "additionalProperties": false
+    },
+    "crosscheck": {
+      "type": "object",
+      "properties": {
+        "occurrence": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/occurrence"
+        },
+        "subject_id": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "fact": {
+          "type": "string",
+          "minLength": 1
+        },
+        "facts_ref": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/ref"
+        },
+        "view_ref": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/ref"
+        },
+        "camera_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "space": {
+          "const": "world"
+        },
+        "world_xyz_m": {
+          "anyOf": [
+            {
+              "$ref": "urn:vp.vision.wire:v1#/$defs/xyz"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "projected_px": {
+          "anyOf": [
+            {
+              "$ref": "urn:vp.vision.wire:v1#/$defs/xy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observed_px": {
+          "anyOf": [
+            {
+              "$ref": "urn:vp.vision.wire:v1#/$defs/xy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "error_px": {
+          "type": ["number", "null"]
+        },
+        "tolerance_px": {
+          "type": ["number", "null"]
+        },
+        "projection_status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observation_id": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        }
+      },
+      "required": [
+        "occurrence",
+        "subject_id",
+        "fact",
+        "facts_ref",
+        "view_ref",
+        "camera_id",
+        "space",
+        "world_xyz_m",
+        "projected_px",
+        "observed_px",
+        "error_px",
+        "tolerance_px",
+        "projection_status",
+        "observation_id"
+      ],
+      "additionalProperties": false
+    },
+    "xy": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "xyz": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "items": false,
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "finding": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "kind": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "kind_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "verdict": {
+          "type": "string",
+          "enum": ["pass", "fail", "unknown"]
+        },
+        "reason": {
+          "type": ["string", "null"]
+        },
+        "confidence": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "coverage": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/coverage"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.vision.wire:v1#/$defs/evidence"
+          }
+        },
+        "facts_crosscheck": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.vision.wire:v1#/$defs/crosscheck"
+          }
+        },
+        "advisory_delta": {
+          "type": ["object", "null"]
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "kind_version",
+        "verdict",
+        "reason",
+        "confidence",
+        "coverage",
+        "evidence",
+        "facts_crosscheck"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "$id": "urn:vp:vision:result:v1",
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "vp.vision.result/v1"
+        },
+        "level": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/level"
+        },
+        "binding": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/binding"
+        },
+        "inputs_sha256": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/sha256"
+        },
+        "questions_sha256": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/sha256"
+        },
+        "profile_sha256": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/sha256"
+        },
+        "verdict": {
+          "type": "string",
+          "enum": ["pass", "fail", "incomplete"]
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.vision.wire:v1#/$defs/finding"
+          }
+        },
+        "refusals": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.vision.wire:v1#/$defs/refusal"
+          }
+        },
+        "receipt_ref": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/ref"
+        }
+      },
+      "required": [
+        "schema",
+        "level",
+        "binding",
+        "inputs_sha256",
+        "questions_sha256",
+        "profile_sha256",
+        "verdict",
+        "results",
+        "refusals",
+        "receipt_ref"
+      ],
+      "additionalProperties": false
+    },
+    "extensions": {
+      "description": "Top-level negotiated extension bag. Keys are namespaced schema IDs allowlisted for the installed major and caller profile.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9-]+)*/v[0-9]+$"
+      },
+      "additionalProperties": {
+        "type": "object"
+      }
+    },
+    "ext_clock": {
+      "description": "vp.vision.ext.clock/v1 value. Interpretation-free monotonic offset.",
+      "type": "object",
+      "properties": {
+        "monotonic_ms": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": ["monotonic_ms"],
+      "additionalProperties": false
+    },
+    "ext_sampler": {
+      "description": "vp.vision.ext.sampler/v1 value. Negotiated for the full caller profile only.",
+      "type": "object",
+      "properties": {
+        "rule": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": ["rule"],
+      "additionalProperties": false
+    },
+    "refusal": {
+      "$id": "urn:vp:vision:refusal:v1",
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "vp.vision.refusal/v1"
+        },
+        "code": {
+          "type": "string",
+          "enum": [
+            "REQUEST_INVALID",
+            "INPUT_INVALID",
+            "PIN_MISMATCH",
+            "UNSUPPORTED_CAPABILITY",
+            "POLICY_DENIED",
+            "STALE_OBSERVATION",
+            "POOL_TIMEOUT",
+            "EVIDENCE_MISSING",
+            "UNCERTAIN_OUTCOME",
+            "INTERNAL_ERROR"
+          ]
+        },
+        "literal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stage": {
+          "type": "string",
+          "minLength": 1
+        },
+        "origin": {
+          "type": "string",
+          "minLength": 1
+        },
+        "retry": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/retry"
+        },
+        "request_id": {
+          "anyOf": [
+            {
+              "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target": {
+          "anyOf": [
+            {
+              "$ref": "urn:vp.vision.wire:v1#/$defs/target"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "upstream_rc": {
+          "type": ["integer", "null"]
+        }
+      },
+      "required": [
+        "schema",
+        "code",
+        "literal",
+        "stage",
+        "origin",
+        "retry",
+        "request_id",
+        "target",
+        "upstream_rc"
+      ],
+      "additionalProperties": false
+    },
+    "capabilities_query": {
+      "$id": "urn:vp:vision:capabilities_query:v1",
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "vp.vision.capabilities_query/v1"
+        },
+        "environment": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/environment"
+        },
+        "target_id": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "accept_major": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "profile_id": {
+          "type": ["string", "null"]
+        }
+      },
+      "required": ["schema", "environment", "target_id", "accept_major"],
+      "additionalProperties": false
+    },
+    "capabilities": {
+      "$id": "urn:vp:vision:capabilities:v1",
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "vp.vision.capabilities/v1"
+        },
+        "environment": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/environment"
+        },
+        "target_id": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "adapter": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/pin"
+        },
+        "major": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "limits": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/limits"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.vision.wire:v1#/$defs/capability"
+          }
+        },
+        "native_operations": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.vision.wire:v1#/$defs/native_operation"
+          }
+        },
+        "manifest_sha256": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/sha256"
+        }
+      },
+      "required": [
+        "schema",
+        "environment",
+        "target_id",
+        "adapter",
+        "major",
+        "limits",
+        "entries",
+        "native_operations",
+        "manifest_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "session_open": {
+      "$id": "urn:vp:vision:session_open:v1",
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "vp.vision.session_open/v1"
+        },
+        "environment": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/environment"
+        },
+        "target_id": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "mode": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/mode"
+        },
+        "accept_major": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "optional": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.vision.wire:v1#/$defs/input"
+          }
+        },
+        "out_root_id": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capabilities_sha256": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/sha256"
+        }
+      },
+      "required": [
+        "schema",
+        "environment",
+        "target_id",
+        "mode",
+        "accept_major",
+        "required",
+        "optional",
+        "inputs",
+        "out_root_id",
+        "profile_id",
+        "capabilities_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "session": {
+      "$id": "urn:vp:vision:session:v1",
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "vp.vision.session/v1"
+        },
+        "binding": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/binding"
+        },
+        "mode": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/mode"
+        },
+        "granted": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "unavailable": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": ["id", "reason"],
+            "additionalProperties": false
+          }
+        },
+        "profile_sha256": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/sha256"
+        },
+        "expires_at": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/timestamp"
+        },
+        "inputs_sha256": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/sha256"
+        }
+      },
+      "required": [
+        "schema",
+        "binding",
+        "mode",
+        "granted",
+        "unavailable",
+        "profile_sha256",
+        "expires_at",
+        "inputs_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "observe": {
+      "$id": "urn:vp:vision:observe:v1",
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "vp.vision.observe/v1"
+        },
+        "binding": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/binding"
+        },
+        "capability": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "selector": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "channels": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "camera_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "operation": {
+          "type": ["string", "null"]
+        },
+        "params": {
+          "type": ["object", "null"]
+        },
+        "baseline_observation_id": {
+          "type": ["string", "null"]
+        }
+      },
+      "required": ["schema", "binding", "capability", "selector", "channels", "camera_ids"],
+      "additionalProperties": false
+    },
+    "observation": {
+      "$id": "urn:vp:vision:observation:v1",
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "vp.vision.observation/v1"
+        },
+        "observation_id": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "binding": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/binding"
+        },
+        "source": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.vision.wire:v1#/$defs/input"
+          }
+        },
+        "samples": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.vision.wire:v1#/$defs/sample"
+          }
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.vision.wire:v1#/$defs/missing_evidence"
+          }
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.vision.wire:v1#/$defs/pin"
+          }
+        },
+        "receipt_ref": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/ref"
+        }
+      },
+      "required": [
+        "schema",
+        "observation_id",
+        "binding",
+        "source",
+        "samples",
+        "missing",
+        "tools",
+        "receipt_ref"
+      ],
+      "additionalProperties": false
+    },
+    "act": {
+      "$id": "urn:vp:vision:act:v1",
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "vp.vision.act/v1"
+        },
+        "binding": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/binding"
+        },
+        "action_id": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "observation_id": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "frame_sha256": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/sha256"
+        },
+        "capability": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "operation": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "args": {
+          "description": "Closed by the action's own schema; this transport record does not admit a generic command runner.",
+          "type": "object"
+        },
+        "expect": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "urn:vp.vision.wire:v1#/$defs/question"
+          }
+        }
+      },
+      "required": [
+        "schema",
+        "binding",
+        "action_id",
+        "observation_id",
+        "frame_sha256",
+        "capability",
+        "operation",
+        "args",
+        "expect"
+      ],
+      "additionalProperties": false
+    },
+    "action_result": {
+      "$id": "urn:vp:vision:action_result:v1",
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "vp.vision.action_result/v1"
+        },
+        "action_id": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "binding": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/binding"
+        },
+        "before_id": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "delivery": {
+          "type": "string",
+          "enum": ["admitted", "applied", "uncertain", "refused"]
+        },
+        "after_id": {
+          "type": ["string", "null"]
+        },
+        "verification": {
+          "anyOf": [
+            {
+              "$ref": "urn:vp.vision.wire:v1#/$defs/result"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "trace_ref": {
+          "anyOf": [
+            {
+              "$ref": "urn:vp.vision.wire:v1#/$defs/ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "receipt_ref": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/ref"
+        }
+      },
+      "required": [
+        "schema",
+        "action_id",
+        "binding",
+        "before_id",
+        "delivery",
+        "after_id",
+        "verification",
+        "trace_ref",
+        "receipt_ref"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "delivery": {
+                "const": "applied"
+              }
+            },
+            "required": ["delivery"]
+          },
+          "then": {
+            "properties": {
+              "after_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "verification": {
+                "$ref": "urn:vp.vision.wire:v1#/$defs/result"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "verify": {
+      "$id": "urn:vp:vision:verify:v1",
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "vp.vision.verify/v1"
+        },
+        "binding": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/binding"
+        },
+        "observation_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+          }
+        },
+        "questions": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/questions"
+        },
+        "level": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/level"
+        },
+        "profile_sha256": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/sha256"
+        }
+      },
+      "required": ["schema", "binding", "observation_ids", "questions", "level", "profile_sha256"],
+      "additionalProperties": false
+    },
+    "reopen": {
+      "$id": "urn:vp:vision:reopen:v1",
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "vp.vision.reopen/v1"
+        },
+        "out_root_id": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "result_ref": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/ref"
+        },
+        "receipt_ref": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/ref"
+        }
+      },
+      "required": ["schema", "out_root_id", "result_ref", "receipt_ref"],
+      "additionalProperties": false
+    },
+    "reopened": {
+      "$id": "urn:vp:vision:reopened:v1",
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "vp.vision.reopened/v1"
+        },
+        "result_sha256": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/sha256"
+        },
+        "receipt_sha256": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/sha256"
+        },
+        "verified_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.vision.wire:v1#/$defs/ref"
+          }
+        },
+        "verdict": {
+          "type": "string",
+          "enum": ["pass", "fail", "incomplete", "refusal", "error"]
+        },
+        "scope": {
+          "type": "object",
+          "properties": {
+            "origin": {
+              "type": "string",
+              "enum": ["fixture", "studio_take", "isolated_live_target"]
+            },
+            "level": {
+              "$ref": "urn:vp.vision.wire:v1#/$defs/level"
+            }
+          },
+          "required": ["origin", "level"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["schema", "result_sha256", "receipt_sha256", "verified_refs", "verdict", "scope"],
+      "additionalProperties": false
+    },
+    "status": {
+      "$id": "urn:vp:vision:status:v1",
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "vp.vision.status/v1"
+        },
+        "job_id": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "out_root_id": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "request_sha256": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/sha256"
+        }
+      },
+      "required": ["schema", "job_id", "out_root_id", "request_sha256"],
+      "additionalProperties": false
+    },
+    "status_replay": {
+      "$id": "urn:vp:vision:status_replay:v1",
+      "description": "Original terminal reply data with the original rc. A replay that changes status, rc, data or refusal is invalid.",
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "vp.vision.status_replay/v1"
+        },
+        "op": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/op"
+        },
+        "status": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/call_status"
+        },
+        "rc": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/rc"
+        },
+        "data": {
+          "type": ["object", "null"]
+        },
+        "refusal": {
+          "anyOf": [
+            {
+              "$ref": "urn:vp.vision.wire:v1#/$defs/refusal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": ["schema", "op", "status", "rc", "data", "refusal"],
+      "additionalProperties": false
+    },
+    "queued": {
+      "$id": "urn:vp:vision:queued:v1",
+      "description": "Resume binding of a durable queued or running job. A pending reply for a verb other than status carries exactly this record so the caller can issue status with the same job_id, out_root_id and request_sha256.",
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "vp.vision.queued/v1"
+        },
+        "job_id": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "out_root_id": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "request_sha256": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/sha256"
+        }
+      },
+      "required": ["schema", "job_id", "out_root_id", "request_sha256"],
+      "additionalProperties": false
+    },
+    "session_close": {
+      "$id": "urn:vp:vision:session_close:v1",
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "vp.vision.session_close/v1"
+        },
+        "binding": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/binding"
+        }
+      },
+      "required": ["schema", "binding"],
+      "additionalProperties": false
+    },
+    "closed": {
+      "$id": "urn:vp:vision:closed:v1",
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "vp.vision.closed/v1"
+        },
+        "binding": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/binding"
+        },
+        "cleanup": {
+          "const": "retired"
+        },
+        "receipt_ref": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/ref"
+        }
+      },
+      "required": ["schema", "binding", "cleanup", "receipt_ref"],
+      "additionalProperties": false
+    },
+    "request": {
+      "$id": "urn:vp:vision:request:v1",
+      "description": "vp.vision.request/v1. The body is selected by op and only this envelope may carry extensions.",
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "vp.vision.request/v1"
+        },
+        "request_id": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+        },
+        "op": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/op"
+        },
+        "body": {
+          "type": "object"
+        },
+        "extensions": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/extensions"
+        }
+      },
+      "required": ["schema", "request_id", "op", "body"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "capabilities"
+              }
+            },
+            "required": ["op"]
+          },
+          "then": {
+            "properties": {
+              "body": {
+                "$ref": "urn:vp.vision.wire:v1#/$defs/capabilities_query"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "open"
+              }
+            },
+            "required": ["op"]
+          },
+          "then": {
+            "properties": {
+              "body": {
+                "$ref": "urn:vp.vision.wire:v1#/$defs/session_open"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "observe"
+              }
+            },
+            "required": ["op"]
+          },
+          "then": {
+            "properties": {
+              "body": {
+                "$ref": "urn:vp.vision.wire:v1#/$defs/observe"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "act"
+              }
+            },
+            "required": ["op"]
+          },
+          "then": {
+            "properties": {
+              "body": {
+                "$ref": "urn:vp.vision.wire:v1#/$defs/act"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "verify"
+              }
+            },
+            "required": ["op"]
+          },
+          "then": {
+            "properties": {
+              "body": {
+                "$ref": "urn:vp.vision.wire:v1#/$defs/verify"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "reopen"
+              }
+            },
+            "required": ["op"]
+          },
+          "then": {
+            "properties": {
+              "body": {
+                "$ref": "urn:vp.vision.wire:v1#/$defs/reopen"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "status"
+              }
+            },
+            "required": ["op"]
+          },
+          "then": {
+            "properties": {
+              "body": {
+                "$ref": "urn:vp.vision.wire:v1#/$defs/status"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "close"
+              }
+            },
+            "required": ["op"]
+          },
+          "then": {
+            "properties": {
+              "body": {
+                "$ref": "urn:vp.vision.wire:v1#/$defs/session_close"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "reply": {
+      "$id": "urn:vp:vision:reply:v1",
+      "description": "vp.vision.reply/v1. data is the success record of the op and null when refusal is present.",
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "vp.vision.reply/v1"
+        },
+        "request_id": {
+          "anyOf": [
+            {
+              "$ref": "urn:vp.vision.wire:v1#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "op": {
+          "anyOf": [
+            {
+              "$ref": "urn:vp.vision.wire:v1#/$defs/op"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/call_status"
+        },
+        "rc": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/rc"
+        },
+        "data": {
+          "type": ["object", "null"]
+        },
+        "refusal": {
+          "anyOf": [
+            {
+              "$ref": "urn:vp.vision.wire:v1#/$defs/refusal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "extensions": {
+          "$ref": "urn:vp.vision.wire:v1#/$defs/extensions"
+        }
+      },
+      "required": ["schema", "request_id", "op", "status", "rc", "data", "refusal"],
+      "additionalProperties": false
+    }
+  }
+}

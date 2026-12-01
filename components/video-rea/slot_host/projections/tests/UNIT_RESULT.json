@@ -1,0 +1,28 @@
+{
+  "unit": "RETRY_CARRIER_CLAIM_BINDING_K2",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 python3 -IB components/video-rea/slot_host/retention_fixture/run.py --workspace /home/OPERATOR/.local/state/rea-retention slot_host.projections.tests.test_post_persist_reply_loss",
+  "files": [
+    "components/video-rea/slot_host/projections/tests/post_persist_fixture.py",
+    "components/video-rea/slot_host/projections/tests/test_post_persist_reply_loss.py",
+    "components/video-rea/slot_host/projections/tests/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "carrier_sha256": "0103224c282d54572cd18eb6c9d54209c026c47b780f1b5f0be49c3994aeaba7",
+    "inner_claim_sha256": "27f40a2b969a8e9f72e361bd51a6d18d387daf734acfd479fec0d2ca666120db",
+    "recovery": "PASS [MEASURED]. For d3-post-persist-fixture, independent calculations matched both cited digests. A fresh vp_rea_call returned OK with the carrier digest in effective_request_sha256 and reopened the original attempt and exact bytes. The retained host.behaviour.record claim used the inner digest.",
+    "scoped_suite": "PASS [MEASURED]. All 7 assigned tests passed with 0 skips. The 6 digest-sensitive cases failed against the original fixture code."
+  },
+  "negatives": {
+    "unavailable_storage": "PASS [MEASURED]. The retry returned ROUTE_ABSTAIN with UNCERTAIN_OUTCOME and the carrier digest. Storage was unavailable during the retry. The claim stayed fenced with retirement unknown, and the retained bytes were preserved.",
+    "changed_intent": "PASS [MEASURED]. The retry returned ROUTE_ABSTAIN with REQUEST_ID_CONFLICT and the changed carrier digest before inspecting the attempt. The claim and retained bytes were preserved.",
+    "readback": "PASS [MEASURED]. Missing or corrupted retained data and byte-identical data from a different attempt returned UNCERTAIN_OUTCOME with the carrier digest.",
+    "redispatch": "PASS [MEASURED]. Recovery, uncertainty and changed intent made zero record dispatches and zero writer calls.",
+    "live_refusal": "PASS [MEASURED]. The MCP fixture returned HOLD with LIVE_EXECUTION_PARKED. The external CLI route returned AVAILABILITY_NOT_INSTALLED. The runner's --live refusal returned HOLD with LIVE_EXECUTION_PARKED and exit 3. Production MAIN enrolment, Tools T03/T05/T06, LocalOpenPolicy, rea.live_activation/v2, production v2 exchange schemas and pins, exact-operation retention deployment, fresh ConformanceReceipt, independent retained readback and separate host qualification are AUSENTE."
+  },
+  "notes": [
+    "D3-RETRY-CHANGES-CARRIER-DIGEST is scoped to offline fixtures in /tmp/rfn-RETRY_CARRIER_CLAIM_BINDING_K2 at 2b2e35d63 [MEASURED]. The named unit is AUSENTE in OVERNIGHT_STRATEGY_REA.md. BRIEF.md supplies the unit oracle within the strategy's RF-Q scope.",
+    "The carrier and claim rules come from components/video-rea/contracts/manifest/PROJECTIONS.md and components/video-rea/video_rea/expose/lane.py [CITED].",
+    "Architecture sources [CITED] include /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and its amendment /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+    "UNIT_RESULT.json was absent from the worktree at the start. The scoped runner used disposable scratch in /home/OPERATOR/.local/state/rea-retention as specified in BRIEF.md."
+  ]
+}

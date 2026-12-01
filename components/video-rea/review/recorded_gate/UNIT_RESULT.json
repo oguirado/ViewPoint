@@ -1,0 +1,71 @@
+{
+  "unit": "RV_RECORDED_CALIBRATION_WITNESS_BRC",
+  "round": "fourth (three adversarial reviews: view_matrix was unpinned and is now pinned; optics, reader identity, recording coverage, non-numeric records, oversized recordings and re-admission closed; provenance made reproducible; ordering claim, guard test and reader-name tail corrected)",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 timeout 60s env PYTHONPATH=components/video-rea python3 -B -m unittest review.recorded_gate.test_binding",
+  "files": [
+    "components/video-rea/review/recorded_gate/binding.py",
+    "components/video-rea/review/recorded_gate/test_binding.py",
+    "components/video-rea/review/recorded_gate/UNIT_RESULT.json"
+  ],
+  "scope": {
+    "kind": "offline fixture only",
+    "writes": "components/video-rea/review/recorded_gate only",
+    "reads": "review/inputs and review/calibration (read-only reuse), owned lane fixtures in temporary directories",
+    "live": "AUSENTE - no independent witness exists for view-u2 or view-u3, so recorded mode refuses both real lanes with witness_absent and nothing here claims a live pass"
+  },
+  "oracles": {
+    "delivery_only_lane": "an owned lane with .runtime/delivery rows and no facts/ opens: facts[n] is None, facts.rest is None, facts.mask(1,'eye-right') is the 208-pixel 640x360 delivery matte, and the bound shot projects the visor (0,0,1.2) to (320.000, 180.000) at 3.200 m with status in_frame [MEASURED]",
+    "reference_pixel_inverse_projection": "ray(project(P)) is a unit direction from the recorded camera centre; the point at that depth on the ray is P within 1e-9 m, reprojecting it returns the same pixel, and a pixel past the half-open gate returns None [MEASURED]",
+    "shifted_crop": "the same visor through crop (100,60,420,240) is (220.000, 120.000) crop-local on the same 640x360 gate, the ledger reports gate.source 'caller' and the recorded crop, and the witness pins the crop [MEASURED]",
+    "route": "view.route records mode 'recorded_witness', admitted true, qualified false, the shipped reader name and its sha256, the witness path/sha256/schema/pose count, the producer path and sha256, every admitted recording with consumed true, the declarations that agreed, the view module digest and the declared identity; view.ran stays 'recorded_output' and bound(n)['source'] keeps the accepted shape [MEASURED]",
+    "producer_path_identity": "SHOTS.json:projection_api spelled absolute, the caller's './view-u2/view.py' and the witness's 'view-u2/view.py' resolve to one file; both declarations agree with it and the pose binds, because identity is the resolved path and the bytes and never the spelling [MEASURED]",
+    "every_pinned_role": "a snapshots lane admits shot, eye_right and eye_left in one call: shot (320.000, 180.000) at 3.200 m, the eye axis point (0.09, 1.0, 1.2) at (256.000, 242.000) and 1.000 m, and bound(1,'eye_left') reports role 'eye_left' [MEASURED]",
+    "pinned_pose_format": "a pinned pose is exactly frame, role, camera, gate (extent, pixel aspect, crop), optics, world_from_camera, the effective projection and the view_matrix the adapter multiplies by; the suite asserts that key set, so a future format change cannot pass silently, and a pose missing view_matrix refuses witness_invalid [MEASURED]",
+    "pin_covers_every_dimension": "the pose digest changes with the transform, lens_mm, sensor_fit, pixel aspect, crop, view_matrix and a matrix-only edit, and is identical for identical numbers [MEASURED]",
+    "pin_is_canonical_not_textual": "an optic pinned as the integer 36 pins the same bytes as the record's 36.0, and the same pose reached through a caller-supplied gate pins the same document as one reached with no raster [MEASURED]",
+    "pinned_producer_identity": "the producer pin is CALIBRATED_MODULE view-u2/view.py sha256 5d3bd9664eafd35f28aef802c3d3fb85623fb49aa809b263fe4908e529000a40, taken from review.calibration.binding rather than restated, and that is the digest of the supplied module at /home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/view.py, read on this host with sha256sum [MEASURED]. A reader without that pack must treat this provenance as AUSENTE: the gate itself never needs the file, and the suite stays hermetic.",
+    "pins_and_accessors": "witness, producer, recorded reader, delivery row and delivery matte are each pinned with the sha256 of the bytes on disk; view.pins is facts.pins; facts[n], facts.rest, facts.mask, view(n,role), view.bound, view.ran, view.source and view.lane keep the accepted meanings [MEASURED]",
+    "no_writes": "review/inputs and the lane are byte-identical before and after a bound read of a witnessed lane [MEASURED]",
+    "admission_is_idempotent": "admission is decided at load and the served poses are that snapshot; view.admit() is idempotent, and the test reads a matte of a frame the witness does not pin, which an unguarded second admission would refuse as recording_unpinned [MEASURED]",
+    "accepted_binder_contrast": "on the same owned lane review.calibration.binding serves the stale pose (frame 1's transform at frame 2) and a 43 mm swap under the same camera name; this gate refuses both with witness_pose_mismatch [MEASURED]",
+    "witness_pinnable_by_caller": "witness={'path','sha256'} verifies the witness bytes and reports that digest in the route [MEASURED]"
+  },
+  "negatives": {
+    "witness_absent": "a recorded lane with no independent pin: no pose is served and the reason says the calibration stays unqualified (the state of both real lanes today)",
+    "witness_missing": "a witness path that is not on this host",
+    "witness_not_independent": "a witness sitting inside the lane it witnesses",
+    "witness_lane_mismatch": "a witness issued for another lane",
+    "witness_reader_mismatch": "a witness about another reader module; a relative reader name that is not a whole tail of the shipped path (including '.../recorded_view.py'); and an absolute path to another copy of the reader, even byte-identical - the published reader name is always the shipped one and a test asserts it",
+    "witness_changed": "a witness edited after the caller pinned its digest",
+    "witness_invalid": "a pose entry whose declared digest is not the digest of its own numbers; a pose missing a required field; one pose pinned twice; another schema; an unknown key on a pose or in a gate",
+    "witness_unwitnessed": "a pose the pin does not name, refused both at preflight (a frame the caller's media asserts) and on the call",
+    "witness_pose_absent": "a pinned pose the recording no longer serves",
+    "witness_pose_mismatch": "a stale pose carried into another frame, a camera moved with its view_matrix, a view_matrix edited alone inside the adapter's 1e-4 affine tolerance, an optics swap under the same camera name with the matrix re-derived, a changed pixel aspect, a shifted crop, and another camera name - each named by field in the refusal",
+    "recording_mismatch": "a recording reformatted after it was witnessed (same numbers, other bytes) and a pinned recording that is no longer on this host",
+    "recording_unconsumed": "a witness that pins a file this reader never read, including SHOTS.json or the producer",
+    "recording_unpinned": "a witness that pins the poses of a lane but not every file the reader opened to serve them",
+    "recording_too_large": "a pinned recording larger than the gate verifies, refused when the witness is read rather than verified or admitted: the delivery reader is lazy so nothing of such a row has been read, while the snapshots reader opens its one file with the lane, which is why the cap sits far above the corpus",
+    "producer_missing": "a witness whose producer bytes are not on this host",
+    "producer_mismatch": "producer bytes that are not the witness digest, and a caller declaration whose declared digest disagrees",
+    "producer_disagreement": "a lane SHOTS.json:projection_api that resolves to another file than the witness producer",
+    "witness_producer_foreign": "a producer whose bytes are not the supplied view-u2/view.py on a lane that is not a fixture",
+    "identity_without_fixture": "calibrated= passed for a lane that is not a fixture",
+    "fixture_identity_invalid": "fixture=True with no declared stand-in identity",
+    "recording_invalid": "caller-supplied record pins: recorded mode admits a recording through its witness, not through caller pins",
+    "view_record_invalid": "a served record that cannot be read as a calibration at all, e.g. a NaN optic, refused with a code instead of a bare interpreter error",
+    "view_module_untrusted": "a copy of review/inputs/recorded_view.py with one trailing newline, or any other module, by digest",
+    "view_module_missing": "no --view at all"
+  },
+  "notes": [
+    "Context read: CTX_RV_inputs3d.md:184-224 (the supplied view-u2/view.py surface, project/ray enums, the 7 mm mount constant and the calibration accuracy), RV_CALIBRATED_INPUT_BINDING_BRB/REVIEW.json (its eight blocking items), RV_CALIBRATED_INPUT_BINDING_BRB-fix-pre/PRE_REVIEW.txt (the camera-name-only guard, the producer spelling and the discarded crop) and RV_FACTS_VIEW_BRA-pre/PRE_REVIEW.txt, which is on this host - it is not AUSENTE. review/calibration/binding.py and review/inputs/{adapter,recorded_view}.py were read and reused, never edited.",
+    "The row's premise is the finding: a producer declaration does not authenticate the served pose. Measured on this host, review.calibration.binding binds view-u2 through recording={'producer': 'view-u2/view.py'} (recorded_output, qualified false, lens 32.0 at frame 1) and refuses view-u3 for the same producer spelled relatively while binding it with the absolute path, both under /home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/. The contrast is also reproduced hermetically in AcceptedBinderContrast, where the accepted binder serves the stale pose and the 43 mm swap that this gate refuses.",
+    "Admission is an independent pin, not a declaration: the witness names the lane, the reader's bytes, the producer's bytes, the recording files it covers and the canonical pose of every frame and role. The producer digest must be the supplied view-u2/view.py bytes on any lane that is not an owned fixture; a fixture must declare the identity its stand-in stands for and never reports a qualified run.",
+    "What three reviews found and this round closed: view_matrix was unpinned while project()/ray() multiply by it, so a pose could move inside the adapter's 1e-4 affine tolerance; it is now in the pin and a 9e-5 edit alone refuses witness_pose_mismatch. Optics pinned as an integer no longer differ from the same number as a float; a NaN or non-numeric optic refuses with a code instead of a JSON ValueError; a witness that names another reader no longer publishes that name; the witness must pin every file the reader opened and consumption is read from the recorded source's own pins; an oversized recording is refused when the witness is read; a second admission is the same admission; the pinned pose key set is asserted by a test, so the v1 format cannot change silently.",
+    "Real calibration stays unqualified: neither view-u2 nor view-u3 ships a witness, so both refuse with witness_absent [MEASURED on this host at the pack path above]. Nothing here can issue a witness for them, because a witness the lane could produce is exactly what the review showed is not evidence.",
+    "Independence is a property of the artifact, not something this module can prove. It enforces that the witness is a separate document outside the lane, that it agrees with the producer bytes and every recording file, and that it covers every pose served and every file read. Any writer outside the lane can still issue a witness; who may write one is a custody question, and no such writer exists for these lanes today.",
+    "Contract precedence: a changed recording that keeps every number is caught by the recording digest; a pose that differs with the same file bytes is caught per field. Admission binds every witnessed pose before it verifies the recording, so the refusal names the field that moved rather than the file that moved.",
+    "Not tested by construction: calibrated_path_outside_recorded_gate (refusing the supplied module as a recording reader) needs the real view-u2/view.py bytes and this suite stays hermetic; the same rule is covered at the digest level by view_module_untrusted and the constant is cross-checked against review.calibration.binding. The host reading above covers that refusal.",
+    "No files outside components/video-rea/review/recorded_gate were written; git status shows only that new directory. The regression suites review.inputs.test_adapter and review.calibration.test_binding stay green (83 tests) under the same systemd scope.",
+    "Pre-existing, reported separately: `python3 route/route_query.py check` fails with `ValueError: undeclared component path: components/vision-sdk/viewpoint_vision/schemas/native_matrix/__init__.py`, identically with this unit's files parked, so it is not caused here and its index is left to its owner."
+  ]
+}

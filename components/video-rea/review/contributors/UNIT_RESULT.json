@@ -1,0 +1,34 @@
+{
+  "unit": "RV_FINAL_COMPOSITE_CONTRIBUTORS_BRB",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 timeout 60s env PYTHONPATH=components/video-rea python3 -B -m unittest review.contributors.test_contributors",
+  "files": [
+    "components/video-rea/review/contributors/plate_free.py",
+    "components/video-rea/review/contributors/test_contributors.py",
+    "components/video-rea/review/contributors/test_final_pixels.py",
+    "components/video-rea/review/contributors/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "owned_geometry": "PASS [MEASURED]. The separately pinned visible-character and contributor-index exports yield denominator 1804, zero offending pixels and bbox [296,156,344,204]. The result validates as rea.review.result.v0.",
+    "witnesses_and_crop": "PASS [MEASURED]. Distinct, role-typed witness exports bind to the same final composite, frame and raster. Equivalent list and tuple crop coordinates agree.",
+    "cryptomatte": "PASS [MEASURED]. Normalized, digest-pinned Cryptomatte weights from authorized IDs qualify.",
+    "live_refusal": "PASS [MEASURED]. evaluate(frames, facts, view, params) raises LIVE_EXECUTION_PARKED before it reads inputs.",
+    "tests": "PASS [MEASURED]. The declared command ran 31 tests. A separate command substituting review.contributors.test_final_pixels in the same scope ran 52 compatibility tests. All 5 new or replaced regression methods failed against the previous evaluator."
+  },
+  "negatives": {
+    "unverified_file_witness": "UNKNOWN [MEASURED]. A shared file, symlink, hard link, byte copy at a distinct inode, re-encoded copy of the same decoded plane, and contributor-derived coverage declaring its index export are refused. Substituted sources, missing export provenance, and a decoded Cryptomatte fixture reusing the visibility source or declaring an index export are refused.",
+    "duplicate_witness_positive_oracle": "PASS [MEASURED]. The replacement byte-copy negative detects skipping the file digest comparison. The re-encoding negative detects skipping the decoded raster comparison. Missing-export, contributor-derived visibility and mislabeled Cryptomatte controls detect bypassing the role-specific export checks. Each guard was disabled individually in memory.",
+    "unvalidated_fixture_crop": "UNKNOWN [MEASURED]. Rejected controls include malformed or out-of-bounds crops, invalid film dimensions and shifted crops of equal extent.",
+    "unnormalized_cryptomatte_can_pass": "UNKNOWN [MEASURED] for weight sums of 1.5 and 1.0001 at the highest accepted caller tolerance of 1.0 [TARGET]. A pixel with insufficient allowed weight fails coverage, yielding 12 uncovered pixels in the fixture [MEASURED].",
+    "foreign_card": "FAIL [MEASURED]. The colour-matched foreign card accounts for 400 offenders of 1804 exposed pixels, bbox [310,170,330,190].",
+    "allowed_id_outside": "FAIL [MEASURED]. The added head card accounts for 100 outside pixels of 1904 exposed, bbox [100,40,110,50]. Labeling the full raster as head yields 228596 offenders of 230400 exposed.",
+    "absent_or_tampered_provenance": "UNKNOWN [MEASURED] for missing provenance, mismatched composites, frames or rasters, changed beauty and beauty-only input. A tampered PNG raises InputRefused with pass_hash_mismatch.",
+    "empty_and_saved_render": "FAIL [MEASURED] for empty visible coverage with contributions. Empty exposure gives UNKNOWN and denominator zero [MEASURED]. The saved-3d-render stage is retained and yields UNKNOWN for the final-composite claim [MEASURED]."
+  },
+  "notes": [
+    "REVIEW_TO_FIX.json returned revise for de7ed91e81 [CITED]. The incomplete_unit_receipt correction includes test_final_pixels.py from the original unit revision 5764d9fa86. The worktree /tmp/rfn-RV_FINAL_COMPOSITE_CONTRIBUTORS_BRB-fix is based on de575e4a0d [MEASURED].",
+    "BRIEF.md supplies the unit oracle. A named unit row in OVERNIGHT_STRATEGY_REA.md is AUSENTE [MEASURED].",
+    "RV_PLATE_FREE_BRA at 9080440cb5 is OPEN for this dispatch [CITED]. The separate RV_PLATE_FREE_BRA.accepted receipt records accept for sibling revision 8c409cff23 [CITED].",
+    "Independence for transformed payloads relies on truthful export provenance in the trusted fixture record. A transformed plane carrying fabricated provenance can be indistinguishable from independently rendered coverage. Native Cryptomatte decoding through load_inputs is AUSENTE. The weighted fixture path uses decoded planes.",
+    "Live qualification and independent acceptance of this fix are AUSENTE."
+  ]
+}

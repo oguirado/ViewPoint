@@ -1,0 +1,379 @@
+{
+  "unit": "U01_CANONICAL_BSA",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- bash components/video-rea/factory/re_factory/vision_sdk_units/U01/canonical/tests/run_scoped.sh",
+  "files": [
+    "components/vision-sdk/viewpoint_vision/wire/encoding/__init__.py",
+    "components/video-rea/factory/re_factory/vision_sdk_units/U01/canonical/tests/run_scoped.sh",
+    "components/video-rea/factory/re_factory/vision_sdk_units/U01/canonical/tests/test_encoding.py",
+    "components/video-rea/factory/re_factory/vision_sdk_units/U01/canonical/fixtures/rfc8785.json",
+    "components/video-rea/factory/re_factory/vision_sdk_units/U01/canonical/UNIT_RESULT.json"
+  ],
+  "changed_files": [
+    "components/video-rea/factory/re_factory/vision_sdk_units/U01/canonical/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "scoped_run": {
+      "evidence": "[MEASURED]",
+      "scope": "run-r8295d0adee5a473b9bf1fadadc3f1289.scope",
+      "invocation_id": "8ab3635097e7421e8145b306d32f6cf5",
+      "status": "PASS",
+      "rc": 0,
+      "encoding_tests": 7,
+      "replay_and_scope_tests": 8,
+      "limits_bytes": {
+        "memory.high": 6442450944,
+        "memory.max": 8589934592,
+        "memory.swap.max": 0
+      }
+    },
+    "candidate": {
+      "evidence": "[MEASURED]",
+      "worktree": "/tmp/rfn-U01_CANONICAL_BSA-fix",
+      "base_revision": "5764d9fa863f65e74f1c2e3cb002abf700afafa5",
+      "sha256": {
+        "components/vision-sdk/viewpoint_vision/wire/encoding/__init__.py": "05ae933546845cd655541bc0e684d7ea3837d2bf4d28b0fc48da306ce9ff1f82",
+        "components/video-rea/factory/re_factory/vision_sdk_units/U01/canonical/tests/run_scoped.sh": "3f96ec3f47a5f0ef436c0d2961a6daecf80564deb6aeb0b633afde59be1748b4",
+        "components/video-rea/factory/re_factory/vision_sdk_units/U01/canonical/tests/test_encoding.py": "151ff946b817b3c37fa53a186fcb8ea9b36eea36a18b3f370b9a549308b47cbc",
+        "components/video-rea/factory/re_factory/vision_sdk_units/U01/canonical/fixtures/rfc8785.json": "761cc6a0fca08243fa8ef1f9a1e51d205e10764cb934c2e60052b1e99bb4d93c",
+        "components/video-rea/factory/re_factory/vision_sdk_units/U01/canonical/tests/test_mutation_replay.py": "83fb110dbaa5ffe9b04dc5f2b5ea2906b1d68d7a97b170b36dc4a58097d39726",
+        "components/video-rea/slot_host/projections/schema.py": "81d89edea7b80d10cb5a10605a95fa14a4f69ab63ade75d16c4d8d9309b3adcb"
+      }
+    },
+    "canonical_vectors": {
+      "evidence": "[MEASURED]",
+      "verified_bytes_and_sha256": 39,
+      "extension_pins": {
+        "extension-value-a": "db4ccbf9df829817612e46d6891cf33cd498800bf4706c83f0ee9cd972373db3",
+        "extension-value-b": "221e1316bfcb5ab49a8b9b113b63cac154c91ecb724a0de21d2d7218eeccb202"
+      }
+    },
+    "comparator": {
+      "evidence": "[MEASURED]",
+      "receiver": "slot_host.projections.schema.jcs_bytes",
+      "path": "components/video-rea/slot_host/projections/schema.py",
+      "sha256": "81d89edea7b80d10cb5a10605a95fa14a4f69ab63ade75d16c4d8d9309b3adcb",
+      "agreements": {
+        "corpus": 1024,
+        "fixture": 39
+      },
+      "corpus_canonical_lf_sha256": "a2495ef28cd0cd0787c3434d3bf800bc0ac679627a20d92d4f94dfd24654160f",
+      "divergences": 0,
+      "seed": 8785
+    }
+  },
+  "negatives": {
+    "raw_decode": {
+      "evidence": "[MEASURED]",
+      "verified_refusals": 22,
+      "codes": [
+        "duplicate_key",
+        "invalid_utf8",
+        "invalid_json",
+        "lone_surrogate",
+        "nonfinite_number",
+        "integer_precision",
+        "number_range"
+      ]
+    },
+    "direct_value_refusals": {
+      "evidence": "[MEASURED]",
+      "verified_refusals": 11,
+      "non_bytes_decode": "invalid_input_type"
+    },
+    "live_path": {
+      "evidence": "[MEASURED]",
+      "argument": "--live",
+      "rc": 2,
+      "literal": "U01 canonical encoding is fixture-only. Live execution is AUSENTE.",
+      "live_gates": "AUSENTE — no inventar"
+    },
+    "mutation_replay": {
+      "review_id": "U01-MUTATION-RECEIPT",
+      "evidence": "[MEASURED]",
+      "status": "PASS",
+      "scope": "run-r8295d0adee5a473b9bf1fadadc3f1289.scope",
+      "invocation_id": "8ab3635097e7421e8145b306d32f6cf5",
+      "definition": "components/video-rea/factory/re_factory/vision_sdk_units/U01/canonical/tests/test_mutation_replay.py",
+      "selector": "EncodingTests.test_frozen_bytes_pins_and_raw_refusals",
+      "patch_pin_format": "SHA-256 of the unified diff of pinned encoder and mutant",
+      "mutations": {
+        "duplicates_allowed": {
+          "assertion_failures": 3,
+          "child_rc": 1,
+          "encoder_sha256": "dbcebd9fd86103bdfce6018e7ce75104f45dc2b6aa9c589c3fb9ab10a8e6353a",
+          "errors": 0,
+          "patch_sha256": "ade62d9fbd6fc3782b0c937dad97778cc273bf0667906ba93e5f4f4c2aac3306",
+          "skipped": 0,
+          "tests_run": 1,
+          "fixture_ids": [
+            "duplicate-key",
+            "escaped-duplicate-key",
+            "surrogate-pair-duplicate-key"
+          ],
+          "assertion": "with self.assertRaises(encoding.CanonicalJSONError) as error:"
+        },
+        "native_numeric_spelling": {
+          "assertion_failures": 14,
+          "child_rc": 1,
+          "encoder_sha256": "e5e3886432e7c2830d747b13e48cb55b53bd8adea179bd4d5d40f967af38bcff",
+          "errors": 0,
+          "patch_sha256": "7ae1bc168433dc51db27513c57d70070c010d43995534d19a37dfc962a8d374a",
+          "skipped": 0,
+          "tests_run": 1,
+          "fixture_ids": [
+            "zero",
+            "negative-zero",
+            "two-to-68",
+            "second-below-one-e21",
+            "below-one-e21",
+            "below-one-e-minus6",
+            "one-e-minus6",
+            "negative-fraction",
+            "one-e-minus7",
+            "one-e20",
+            "positive-two-to-60",
+            "negative-two-to-60",
+            "max-exact-integer",
+            "exponent-underflow"
+          ],
+          "assertion": "self.assertEqual(encoding.canonical_bytes(value), expected)"
+        },
+        "extensions_omitted_from_hash": {
+          "assertion_failures": 2,
+          "child_rc": 1,
+          "encoder_sha256": "8ddbf10aad8257372a24b582f1161bf9f79efebfa2509bd791560c1c56fcf856",
+          "errors": 0,
+          "patch_sha256": "5c097eb9647e91b3475596c5dfe7be1c0b36c6241c12f96f46adea6b4a07b997",
+          "skipped": 0,
+          "tests_run": 1,
+          "fixture_ids": [
+            "extension-value-a",
+            "extension-value-b"
+          ],
+          "assertion": "self.assertEqual(encoding.canonical_sha256(value), digest)"
+        }
+      },
+      "historical": {
+        "status": "UNVERIFIED",
+        "revision": "69d8bd06aa",
+        "scope": "run-r8ac270c9cf5b40a5b27fd670afb17d33.scope",
+        "invocation_id": "7cd942c7085c44c1abcfccff6b3fb14e",
+        "reported_assertion_failures": {
+          "evidence": "[CITED]",
+          "duplicates_allowed": 3,
+          "native_numeric_spelling": 14,
+          "extensions_omitted_from_hash": 1
+        },
+        "patch_selector_output": "AUSENTE — no inventar"
+      },
+      "carbon_replay": {
+        "evidence": "[CITED]",
+        "scope": "run-r84808015ba09483f9df41fa7aee41a8d.scope",
+        "invocation_id": "53298d252d2e403eae328c21fdfb58b9"
+      }
+    },
+    "wrong_limit": {
+      "review_id": "U01-SCOPE-CONTRAST",
+      "evidence": "[MEASURED]",
+      "status": "REFUSED",
+      "scope": "run-r1fc89403442b42b28c2e8bffe65f75de.scope",
+      "invocation_id": "39450a40690246d4be019e8d1dad98c8",
+      "selector": "ScopeWitnessTests.test_one_scope_runs_the_five_arms",
+      "effective_limits_bytes": {
+        "memory.high": 6442450944,
+        "memory.max": 8589934592,
+        "memory.swap.max": 1073741824
+      },
+      "rc": 1,
+      "stdout": "",
+      "stderr": "U01 canonical tests require MemoryHigh=6G, MemoryMax=8G and MemorySwapMax=0.\n",
+      "runner_launched": false,
+      "guard_disabled": {
+        "scope": "run-rb6eba7263d9e4cd495192c0af81545b3.scope",
+        "invocation_id": "89e9fb93550346098345026e8335d656",
+        "selector": "ScopeWitnessTests.test_guard_disabled_copy_breaks_the_refusal_assertion",
+        "patch": {
+          "before": "if [[ $memory_high != 6442450944 || $memory_max != 8589934592 || $memory_swap_max != 0 ]]; then",
+          "after": "if false; then",
+          "wrapper_sha256": "caa63eec2328fd8f4eeb47af26c7614f12da2c6406b5974abb57387d9bfb8f8c"
+        },
+        "rc": 20,
+        "runner_argv": [
+          "-I",
+          "-B",
+          "-c"
+        ],
+        "refusal_mismatches": [
+          "rc",
+          "stdout",
+          "stderr",
+          "launch"
+        ],
+        "witness_rc": 8
+      },
+      "carbon_replay": {
+        "evidence": "[CITED]",
+        "original_scope": "run-r3fb353552e584d658249e90fb9f9cc9d.scope",
+        "original_rc": 1,
+        "guard_disabled_scope": "run-r670f29f2b080445e8f22cd9ff7599549.scope",
+        "guard_disabled_rc": 0
+      }
+    }
+  },
+  "review": {
+    "path": "rev/U01_CANONICAL_BSA-fix/PRIOR_REVIEW.json",
+    "status": "revise",
+    "blocking_verified": [
+      "U01-MUTATION-RECEIPT",
+      "U01-SCOPE-CONTRAST"
+    ],
+    "nonblocking": [
+      "U01-NOMINAL-REPLAY",
+      "U01-COMPARATOR-PIN",
+      "U01-CANONICAL-READBACK",
+      "U01-BRIEF-SCOPE"
+    ],
+    "original_nominal": {
+      "evidence": "[CITED]",
+      "scope": "run-r3ceb1dc458484e8794d68d227045eab5.scope",
+      "invocation_id": "7276fc9ea74a49939e85a056e4a2b775"
+    },
+    "carbon_nominal": {
+      "evidence": "[CITED]",
+      "status": "PASS",
+      "revision": "69d8bd06aa",
+      "checkout": "/home/OPERATOR/Documentos/publish/rf-night-1125",
+      "branch": "rf/night-1125",
+      "REA_RETENTION_SRC": "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/retention-src-85d6cf9e",
+      "scope": "run-r83a6bc163add418b8583616764d3f276.scope",
+      "invocation_id": "bc6f1759a8a948debd64810bc6018f00"
+    },
+    "sha256": "965250ee3d702bb3988b06c3274e794d3e81917a4c21088c70d7a5760ab47806",
+    "pin_evidence": "[MEASURED]",
+    "revision": "69d8bd06aa81f43808a6293ab184bfcb365b59d5"
+  },
+  "notes": [
+    "BRIEF.md supplies the canonical assignment. The U01_CANONICAL_BSA row in OVERNIGHT_STRATEGY_REA.md is AUSENTE — no inventar.",
+    "The wrapper adds components/vision-sdk to sys.path for the PEP 420 namespace packages viewpoint_vision and viewpoint_vision.wire. Both parent __init__.py files are absent.",
+    "Review paths are relative to the night-1125 evidence root. The current rev/U01_CANONICAL_BSA/REVIEW.json contains the receiver review bytes for 495cf91601 [MEASURED]. The historical review for 69d8bd06aa is pinned at rev/U01_CANONICAL_BSA-fix/PRIOR_REVIEW.json.",
+    "The on-disk REVIEW_TO_FIX.json matches the context package after appending its final LF [MEASURED]. The review text cites SHA-256 6103f3f42183d61950aba6450f7f4b542d4ddcab681e26d4ae3dfdfc5ecf2973, which differs from both measured pins.",
+    "Each unit-keyed history entry reopened with git show at its full revision and exact receipt path. Its unit and SHA-256 matched [MEASURED].",
+    "The positive-two-to-60 fixture decodes 1152921504606846976 and emits 1152921504606847000. strict_loads refuses the emitted spelling with integer_precision [MEASURED].",
+    "The comparator SHA-256 was checked separately from the acceptance test [MEASURED]."
+  ],
+  "sources": [
+    "BRIEF.md",
+    "OVERNIGHT_STRATEGY_REA.md",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/vision-sdk-1130/UNITS_VISION_SDK.md:11–17",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/vision-sdk-1130/VISION_SDK_CONTRACT.md:129",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/vision-sdk-1130/CTX_ocp3.md:60",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md",
+    "rev/U01_CANONICAL_BSA-fix/PRIOR_REVIEW.json",
+    "rev/U01_CANONICAL_BSA-fix/REVIEW.json",
+    "u/U01_CANONICAL_BSA-fix/REVIEW_TO_FIX.json"
+  ],
+  "receiver_verdict": {
+    "revision": "495cf9160183d189498fa8e70fa8610044fe19cc",
+    "status": "revise",
+    "evidence": "[CITED]",
+    "path": "u/U01_CANONICAL_BSA-fix/REVIEW_TO_FIX.json",
+    "sha256": "21086973a70f4162d2329bf6140193e716c04ba5039cbdcfc523578d1a226d6e",
+    "pin_evidence": "[MEASURED]",
+    "matching_path": "rev/U01_CANONICAL_BSA/REVIEW.json",
+    "context_package_sha256": "c476325715f6bd7288bb1d05eb0e338957b4e8f2b3b7b848f91ad2b0f068aed6",
+    "blocking": [
+      "U01-REVIEW-PROVENANCE",
+      "U01-RECEIPT-OWNERSHIP",
+      "U01-RECEIVER-VERDICT"
+    ],
+    "nonblocking": [
+      "U01-NOMINAL-REPLAY",
+      "U01-COMPARATOR-PIN",
+      "U01-CANONICAL-READBACK"
+    ],
+    "nominal_replay": {
+      "status": "PASS",
+      "scope": "run-r3d1585b0820d4a7697db5f6343d707ae.scope",
+      "invocation_id": "0a1c51539ac849ca8ac38b98879d9285",
+      "rc": 0,
+      "encoding_tests": 7,
+      "replay_and_scope_tests": 7,
+      "evidence": "[CITED]"
+    },
+    "replay_evidence": {
+      "path": "rev/U01_CANONICAL_BSA-fix/REVIEW.json",
+      "sha256": "f565918c9727a942c12e53d81bf58b13b5951226861bf5fb0223923c671521f9",
+      "pin_evidence": "[MEASURED]",
+      "status": "revise",
+      "nominal_scope": "run-r72f9503f2b7d4b739964ed810def1cca.scope",
+      "nominal_invocation_id": "d0eb5c2bed194bc3a838b6fbf481ca9d",
+      "confirmed_closed": {
+        "U01-MUTATION-RECEIPT": "#/negatives/mutation_replay",
+        "U01-SCOPE-CONTRAST": "#/negatives/wrong_limit"
+      },
+      "evidence": "[CITED]"
+    },
+    "independent_review_of_this_update": "AUSENTE — no inventar"
+  },
+  "history": {
+    "U01_CANONICAL_BSA": [
+      {
+        "revision": "69d8bd06aa81f43808a6293ab184bfcb365b59d5",
+        "receipt_path": "components/video-rea/factory/re_factory/vision_sdk_units/U01/canonical/UNIT_RESULT.json",
+        "receipt_sha256": "8fb343f84bc8cb4243b504ef6e1f33916f9decaad1b056c11b34e0bed3a81a3c"
+      },
+      {
+        "revision": "495cf9160183d189498fa8e70fa8610044fe19cc",
+        "receipt_path": "components/video-rea/factory/re_factory/vision_sdk_units/U01/canonical/UNIT_RESULT.json",
+        "receipt_sha256": "c79bb3430925c86e8d3f6453efb05207ebf170372ef0b95302e11a4050e7fc9d"
+      }
+    ],
+    "U01_CANONICAL_REPLAY_BSB": [
+      {
+        "revision": "3a44fde4f4a78ee9c53300dd17fb8d6ef48eda7a",
+        "receipt_path": "components/video-rea/factory/re_factory/vision_sdk_units/U01/canonical/UNIT_RESULT.json",
+        "receipt_sha256": "f0fbe3ae02c421ac2a919b9e5ef416f7937d5bb9ad5bc536cea3d3ef22942633"
+      }
+    ],
+    "U01_CANONICAL_SCOPE_WITNESS_BSC": [
+      {
+        "revision": "12c74c8dbc4c8e7e8d49873d9b3cf8083d3cfe48",
+        "receipt_path": "components/video-rea/factory/re_factory/vision_sdk_units/U01/canonical/UNIT_RESULT.json",
+        "receipt_sha256": "9938c4f024f3641aa22789d64d59ba6d4c34899191089b13b08f7548bb4332e1"
+      },
+      {
+        "revision": "5670f3f4ae11e1c5c936a085299049d2829b1083",
+        "receipt_path": "components/video-rea/factory/re_factory/vision_sdk_units/U01/canonical/UNIT_RESULT.json",
+        "receipt_sha256": "9938c4f024f3641aa22789d64d59ba6d4c34899191089b13b08f7548bb4332e1"
+      },
+      {
+        "revision": "fcdf975a28328a4f006cc01161a5e1e0dad4fe60",
+        "receipt_path": "components/video-rea/factory/re_factory/vision_sdk_units/U01/canonical/UNIT_RESULT.json",
+        "receipt_sha256": "e2bfe9cd845898b9ec45c3a9ca3bc1415ce001481f1974a16ea5adde5c56724f"
+      },
+      {
+        "revision": "0cce827c408437e21cf97e2f29e0d48e9dac71d3",
+        "receipt_path": "components/video-rea/factory/re_factory/vision_sdk_units/U01/canonical/UNIT_RESULT.json",
+        "receipt_sha256": "d70961628535159c8fe8c44176c2c75e96ac3b621203f690943746f738c430a4"
+      },
+      {
+        "revision": "5764d9fa863f65e74f1c2e3cb002abf700afafa5",
+        "receipt_path": "components/video-rea/factory/re_factory/vision_sdk_units/U01/canonical/UNIT_RESULT.json",
+        "receipt_sha256": "d70961628535159c8fe8c44176c2c75e96ac3b621203f690943746f738c430a4"
+      }
+    ],
+    "U01_SHARED_SCOPE_ARMS_BSD": [
+      {
+        "revision": "a9b9d276b02a98b05b79559b095627450aa9e7e1",
+        "receipt_path": "components/video-rea/factory/re_factory/vision_sdk_units/U01/canonical/UNIT_RESULT.json",
+        "receipt_sha256": "66c39280f3170b68cb1b0bd688b13d00985923ef4de0a6bb21ecf366618be4d9"
+      },
+      {
+        "revision": "b413e81dedc86540aecd653c0c20f9875869b38c",
+        "receipt_path": "components/video-rea/factory/re_factory/vision_sdk_units/U01/canonical/UNIT_RESULT.json",
+        "receipt_sha256": "66c39280f3170b68cb1b0bd688b13d00985923ef4de0a6bb21ecf366618be4d9"
+      }
+    ]
+  }
+}

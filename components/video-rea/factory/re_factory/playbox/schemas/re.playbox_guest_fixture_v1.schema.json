@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "re.playbox_guest_fixture/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "kind", "prev_sha256", "payload_bytes", "payload_sha256", "record"],
+  "properties": {
+    "schema": {"const": "re.playbox_guest_fixture/v1"},
+    "kind": {"enum": ["restore", "map", "frame", "stop"]},
+    "prev_sha256": {"type": "string"},
+    "payload_bytes": {"type": "integer"},
+    "payload_sha256": {"type": "string"},
+    "record": {"type": "object"}
+  }
+}

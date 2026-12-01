@@ -1,0 +1,91 @@
+{
+  "unit": "SLOT_FOREIGN_DISCOVERY_CAPTURE_B29",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 timeout -s KILL 110s env -u RF_V_PUBLIC_EVIDENCE python3 -B -m unittest discover -s components/video-rea/factory/re_factory/integration_readiness -p test_public_discovery_fixture.py -v",
+  "files": [
+    "components/video-rea/factory/re_factory/integration_readiness/test_public_discovery_fixture.py",
+    "components/video-rea/factory/re_factory/integration_readiness/SLOT_FOREIGN_DISCOVERY_CAPTURE_B29.json"
+  ],
+  "measured": {
+    "wall_seconds": 4.184,
+    "unittest_seconds": 4.026,
+    "tests": 19,
+    "failures": 0,
+    "errors": 0,
+    "rc": 0,
+    "scope": "run-r252f54832ff448afb627624cbf5c293c.scope",
+    "invocation_id": "70381311932b4545b63fb30613dee8b2",
+    "evidence": "MEASURED from the repo root with tests_cmd, one invocation: systemd scope run-r252f54832ff448afb627624cbf5c293c, 19 tests in 4.026 s, status OK, rc 0, 4.184 s wall. The same 19 tests also passed as a package member: PYTHONPATH=components/video-rea python3 -B -m unittest factory.re_factory.integration_readiness.test_public_discovery_fixture, 19 tests in 3.942 s, OK. Before this unit the same scope ran 16 tests in 3.913 s, OK."
+  },
+  "pins": {
+    "UNIT_RESULT.json": {
+      "sha256": "67fab76b4edae732ba31ff27bf1f3ba9423859d84dd25308ad63d4e2cf6be2d0",
+      "unit": "SLOT_UNSEALED_OBSERVATION_ACCOUNT_B10",
+      "state": "Restored byte-for-byte from HEAD with git checkout -- and re-measured at this digest. This unit's own result is this file, so the predecessor record is preserved."
+    },
+    "slot_receipts.py": {
+      "sha256": "d889bb086eac98b8c726406a85a623c046929032de074774fa5dd610dda03071",
+      "state": "Accepted reader, read only and unchanged by this unit."
+    },
+    "runtime_trace.py": {
+      "sha256": "78b712e51f8b25513316944baa740cd3bc4fd987eb5e4ec46b646b0fb71c61ed",
+      "state": "Accepted trace reader, read only and unchanged by this unit."
+    },
+    "test_runtime_trace.py": {
+      "sha256": "6d87b2603f2a05ed6eeee867fd9916da9a40ddb571c0f67d484ec49bad7c1ed2",
+      "state": "Accepted fixture tracer and its record, read only and unchanged."
+    },
+    "test_slot_receipts.py": {
+      "sha256": "871a489f353d448b872c87025400f36ec851bca3ca8b2f6c3d1d4d21adae2ed9",
+      "state": "Accepted fixture helpers and contracts, read only and unchanged."
+    },
+    "test_public_discovery_fixture.py": {
+      "sha256": "fc88e1d7855eed553bf0f7277b6a15e802c0d70c82ee03f01bf8dc1998246709",
+      "state": "Edited by this unit: one constant, one retained class attribute and three tests. Candidate digest, uncommitted."
+    }
+  },
+  "oracles": {
+    "one_selection_captured_twice": {
+      "status": "PASS [MEASURED]",
+      "test": "test_one_selection_captured_twice_keeps_its_bytes_digest_and_dispatches",
+      "evidence": "A second FakeRunner captures the same tree 1e3e12c8bd9f3485641ec4559365c1daadcc4cf0 and the same discovery selection (accepted.runner_argv(discover='slot_host/runtime')) in memory under run ID fixture-second-discovery. Against the first capture of run ID fixture-runtime-discovery: run_id unequal; tree equal; raw bytes equal; raw_sha256 equal; recomputed digest of the second raw equals the first raw_sha256; report_sha256 equal; the three dispatches equal by identity and order. Each intact capture verifies OK under its own run binding. Under the first run's binding the same bytes refuse RUNTIME_TRACE_BINDING at run_id/RUN_BINDING with dispatches None."
+    },
+    "first_complete_evidence": {
+      "status": "PASS [MEASURED]",
+      "test": "test_first_complete_evidence_verifies_both_contracts_and_the_zero_start_witness",
+      "evidence": "The first complete evidence, unchanged, returns {status OK, tree TREE, contracts [SLOT_EXACT_BINDING_B2, SLOT_REFUSAL_READBACK_B2], reasons [], findings []}. The carrier run carries both contracts and the discovery run carries none. Both runner captures name the runs in order. For each run the separately supplied start witness is a distinct object from the run's zero_start, equals it in content, names the same run_id, tree, command_sha256 and report_sha256, and records process_starts 0, effect_dispatches 0, events [] and control ['os.exec']. The discovery_witnesses map holds exactly the first run ID, whose trace names that run and its report digest."
+    },
+    "restoration": {
+      "status": "PASS [MEASURED]",
+      "test": "test_intact_foreign_capture_holds_at_its_binding_and_credits_nothing",
+      "evidence": "After the foreign trace is withdrawn, the first intact trace supplied again restores the original verdict exactly: status OK, contracts [SLOT_EXACT_BINDING_B2, SLOT_REFUSAL_READBACK_B2], reasons [] and findings []."
+    }
+  },
+  "negatives": {
+    "intact_foreign_capture_holds": {
+      "status": "PASS [MEASURED]",
+      "test": "test_intact_foreign_capture_holds_at_its_binding_and_credits_nothing",
+      "evidence": "Only witness['trace'] is replaced, with the second capture left intact (its genuine run_id, tree, report_sha256 and raw_sha256; raw bytes equal to the first). The map key stays the first run ID and the dispatch list stays the first run's. verify returns HOLD with reasons exactly [RUNTIME_TRACE_BINDING], findings exactly [{code RUNTIME_TRACE_BINDING, path runs[1].runtime_trace.run_id}] and contracts []."
+    },
+    "foreign_map_key_holds": {
+      "status": "PASS [MEASURED]",
+      "test": "test_intact_foreign_capture_holds_at_its_binding_and_credits_nothing",
+      "evidence": "Keying the map by the second run ID (fixture-second-discovery) while the envelope's discovery run stays fixture-runtime-discovery returns HOLD with reasons [DISCOVERY_WITNESS_FOREIGN, DISCOVERY_WITNESS_ABSENT] and contracts []. The foreign key names no run of the join, so the first run ID must remain the key."
+    },
+    "mutation_controls": {
+      "status": "PASS [MEASURED]",
+      "evidence": "Each new test fails when the rule it protects is removed at runtime, with no file edited: a scratch driver imported the module, patched one seam per run and restored it. M1 no run binding on the trace (record relabelled from the binding before the accepted check): test_one_selection_captured_twice_keeps_its_bytes_digest_and_dispatches and test_intact_foreign_capture_holds_at_its_binding_and_credits_nothing fail. M2 any witness key stands for the run: the foreign-capture test fails. M3 the join never refuses: the foreign-capture test fails. M4 only the readback contract is credited: the first-evidence test and the foreign-capture test fail. Baseline and restored runs of the three tests: 3 ran, 0 failed."
+    },
+    "live_path": {
+      "status": "REFUSED [MEASURED]",
+      "evidence": "No live capture, capsule boot, slot, retention or discovery command ran. runtime_trace.capture() still refuses LIVE_PATH_REFUSED and a capture declaring another scope is refused unread, as the accepted tests assert. Every live gate this unit's subject names (named capsule/image, C7 private deployment path, MAIN credit, exact-operation retention) is AUSENTE."
+    }
+  },
+  "notes": [
+    "The B29 row is AUSENTE in OVERNIGHT_STRATEGY_REA.md. BRIEF.md supplied the unit criteria, and the reader it exercises is the accepted slot receipt join of slot_receipts.py and runtime_trace.py.",
+    "Read the accepted architecture: RE_FACTORY_ARCHITECTURE_v5.md SHA-256 5c6fdececa5dfbd4c874c59b1155e796a057d14c241fec4693f8f768fc2baef7, section 3.2.6 Joint capture engine and the C5 guest exporter row (line 531 onward), as amended by ARCH_V5_PATCH.md SHA-256 925ccde82a3a5714d9a657bcdd5797d519497de40a8a1aba0b29fa20a7746f2a, whose C5 replacement wins on conflict: verify framing, predecessor and encoded limits, and reject surplus, torn or swapped frames. The discovery join covers the offline half only; C4/C5 admission, the qualified live emitter and C6 credit stay AUSENTE.",
+    "Both captures are the same in-memory fake: the tree pin 1e3e12c8bd9f3485641ec4559365c1daadcc4cf0 is not consulted against the checkout, and no runner, tracer, slot or discovery command is started. The second run proves the reader binds a witness to the run named by its map key and by the capture record, not to bytes it happens to match.",
+    "UNIT_RESULT.json was restored byte-for-byte from HEAD at SHA-256 67fab76b4edae732ba31ff27bf1f3ba9423859d84dd25308ad63d4e2cf6be2d0 and still names SLOT_UNSEALED_OBSERVATION_ACCOUNT_B10. The B29 unit result is this file, which carries the UNIT_RESULT keys.",
+    "No product code changed. The unit adds three tests and one measured record; the accepted reader and tracer are read only. Every new test is protected by a runtime mutation control, and no accepted test was weakened.",
+    "Limits: this is fixture parser and join evidence, not live acceptance. It cannot show that any observation was made, and it issues no receipt. Independent cross-family review and the commit remain outside this unit."
+  ]
+}

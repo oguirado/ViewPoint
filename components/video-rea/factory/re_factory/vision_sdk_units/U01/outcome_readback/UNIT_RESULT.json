@@ -1,0 +1,48 @@
+{
+ "unit": "U01_OUTCOME_FIELD_WITNESS_BSC",
+ "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- bash components/video-rea/factory/re_factory/vision_sdk_units/U01/outcome_readback/tests/run_scoped.sh",
+ "files": ["components/video-rea/factory/re_factory/vision_sdk_units/U01/outcome_readback/tests/run_scoped.sh", "components/video-rea/factory/re_factory/vision_sdk_units/U01/outcome_readback/tests/test_field_readback.py", "components/video-rea/factory/re_factory/vision_sdk_units/U01/outcome_readback/UNIT_RESULT.json"],
+ "oracles": {
+  "run": "Cgroup limits verified. All 27 tests passed [MEASURED].",
+  "pinned": "13 vectors and 5 oracles via select() on stimulus.envelope/observed: 18/18 cases, mismatch_count 0, readback_digest 69e0237b672c7db56b06013052086223ea8142cf5998f63c2c5ced5a18a13dfa asserted [MEASURED].",
+  "pins": {
+   "commit": "b96d9812595cf1bd3ed87df0740010aa00b728f4",
+   "receipt": "components/video-rea/factory/re_factory/vision_sdk_units/U01/outcomes/UNIT_RESULT.json",
+   "unit": "U01_PRIMARY_VECTORS_BSB",
+   "selector": {
+    "path": "components/vision-sdk/viewpoint_vision/wire/outcomes/__init__.py",
+    "blob": "8d77b4f1186ccfb934c1a021c9fbe3730b55ff13",
+    "sha256": "06cc49e0dc6141e74adbe2b9c1db23dac5d707a636257c8bf5ddeef88f08421e"
+   },
+   "bank": {
+    "path": "components/video-rea/factory/re_factory/vision_sdk_units/U01/outcomes/fixtures/primary_outcomes.json",
+    "blob": "d81764904b227530730796f854ecb19eb79b92a0",
+    "sha256": "516e8334b68ebf4832b81dc7b7ba8fe9a8effbd98c4e18000b61a138494a02f7"
+   },
+   "evidence": "RECEIPT-PROVENANCE [CITED]. Blob IDs and SHA-256 verified before materialisation [MEASURED]."
+  },
+  "complete": "13 vector and 5 oracle ids required; cases_missing, cases_extra and case_defect_count set the exit code apart from mismatch_count [MEASURED].",
+  "poison": "Complete pinned stdout matched before, during and after each poison in its disposable checkout [MEASURED].",
+  "live": "ADMITTED_ORIGINS ('fixture',). Live, platform and studio raise LivePathRefused [MEASURED]."
+ },
+ "negatives": {
+  "pins": "Corrupt either listed blob ID or the selector SHA-256: PinMismatch before writing [MEASURED].",
+  "empty": "no cases: cases_missing 18, rc 1 where the pre-fix reader gave rc 0 [MEASURED].",
+  "omitted": "V05 absent: cases_missing ['V05'], rc 1 [MEASURED].",
+  "duplicate": "V03 repeated: cases_extra ['V03'], rc 1 [MEASURED].",
+  "CASE-KIND": "V13 moved to oracles: cases_misplaced ['V13@oracles'], rc 1, historical digest preserved [MEASURED].",
+  "POISON-ISOLATION": "Selector, bank and source hash-only redirects each fail their isolation test [MEASURED].",
+  "one_pass": "verify-then-write in one pass leaves SEL behind on the BANK pin case [MEASURED].",
+  "fields": "90 single-field mutants name only code, status, rc, literal or upstream_rc [MEASURED].",
+  "type_only": "RECEIPT-TYPE-EQUALITY. rc 3→3.0 and 1→true require type-sensitive equality. upstream_rc 3→true and null→0 change type and value [MEASURED]."
+ },
+ "notes": [
+  "Read at the pin: CTX_RV_reacli.md:43-76, CTX_rea.md:39-55, selector :49,198-212,315-334,575-802, F/U01/outcomes/tests/test_outcomes.py:25-56. Read-only outside this surface.",
+  "Spec ambiguity: the row fixes the field witness and the replay count but not what a short or empty bank must do. Missing and repeated case identifiers are defects now, never a pass.",
+  "Row controls use ebe7f3e4315bb801979ec50247563260d0f8cdf7. Explicit --worktree on the clean pin returns rc 1 for missing R01–R04 [MEASURED].",
+  "PATCH-TARGET: reviewed 17333 B [MEASURED], above 15000 B [TARGET]. Scratch-index patch 14877 B [MEASURED].",
+  "CHECKOUT-DRIFT: --worktree at 5764d9fa86 exits 1 with invalid_retained [MEASURED].",
+  "Unit row AUSENTE in OVERNIGHT_STRATEGY_REA.md. BRIEF.md and REVIEW_TO_FIX.json govern the fix.",
+  "Live gate, capsule boot and independent fix-round review AUSENTE. The witness is scoped to the supplied fixtures."
+ ]
+}
