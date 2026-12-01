@@ -1,0 +1,42 @@
+{
+  "status": "REJECTED_AS_EXPECTED",
+  "controls": {
+    "single-camera": {
+      "reason": "camera_cuts",
+      "declared": [
+        55,
+        203,
+        222,
+        240
+      ],
+      "scores": {
+        "55": 2.033,
+        "203": 2.082,
+        "222": 0.047,
+        "240": 1.27
+      },
+      "minimum": 8.0
+    },
+    "flat-reaction": {
+      "reason": "reaction_light",
+      "frames": [
+        240,
+        251
+      ],
+      "face_luma_before_warm_ramp": 172.474,
+      "face_luma_after_warm_ramp": 158.625,
+      "face_luma_without_practical": 158.625,
+      "temporal_rise": -13.849,
+      "matched_practical_rise": 0.0,
+      "minimum_temporal_rise": 8.0,
+      "minimum_matched_rise": 12.0,
+      "units": "Rec.709 RGB8 luma levels"
+    },
+    "dropped-frame": {
+      "reason": "frame_count",
+      "actual": 287,
+      "timestamp_count": 287,
+      "expected": 288
+    }
+  }
+}

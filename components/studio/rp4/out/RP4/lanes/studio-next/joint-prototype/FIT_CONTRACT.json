@@ -1,0 +1,5672 @@
+{
+  "appearance_lineage": {
+    "attempts": [
+      "A3H.GEO.01",
+      "A3H.PBR.01"
+    ],
+    "attribution": "operator's own Blender work (GemDroid; underlying Android robot CC BY 3.0, attribution recorded)",
+    "rights": "DECISION_A3H_OPERATOR_1125",
+    "scope": "personal/research; 3D factory end-to-end milestone (E2E_PLAN)",
+    "strict_look": "HOLD live_evidence_missing:geometry_lod [CITED]",
+    "studio_look": "ACCEPT [CITED]"
+  },
+  "bind_semantics": {
+    "degrees_of_freedom": "two axes of spherical swing bounded by the retaining mouth, plus axial twist",
+    "evaluated_parent": "bone world transform via COPY_TRANSFORMS",
+    "matched_motion": "frozen run-mck55gvf sampled at integer and quarter SET frames",
+    "parent_inverse": "identity",
+    "skin": "rigid bone-local meshes; protected sole parent adds its keyed suspension transform"
+  },
+  "body_mount_measurement": "Each socket mount and the original baked torso were tested in evaluated world coordinates at every registered SET subframe. Surface intersection or interior containment witnesses engagement. Each mount was separately displaced clear of the torso and tested again at an intact reference pose.",
+  "body_mounts": {
+    "L.hip": {
+      "carrier": "GemDroid | original baked torso",
+      "containment_samples": 0,
+      "detached_control": {
+        "intact_engaged": true,
+        "observed_rejections": [
+          "L.hip:detached_body_mount"
+        ],
+        "set_pose": 1.0,
+        "translation_mm": 535.6115102767944
+      },
+      "disengaged_poses": [],
+      "engaged_samples": 1149,
+      "first_engaged_pose": 1.0,
+      "mount": "L.hip | fixed socket mount",
+      "surface_intersection_samples": 1149
+    },
+    "L.shoulder": {
+      "carrier": "GemDroid | original baked torso",
+      "containment_samples": 0,
+      "detached_control": {
+        "intact_engaged": true,
+        "observed_rejections": [
+          "L.shoulder:detached_body_mount"
+        ],
+        "set_pose": 1.0,
+        "translation_mm": 387.46535778045654
+      },
+      "disengaged_poses": [],
+      "engaged_samples": 1149,
+      "first_engaged_pose": 1.0,
+      "mount": "L.shoulder | fixed socket mount",
+      "surface_intersection_samples": 1149
+    },
+    "R.hip": {
+      "carrier": "GemDroid | original baked torso",
+      "containment_samples": 0,
+      "detached_control": {
+        "intact_engaged": true,
+        "observed_rejections": [
+          "R.hip:detached_body_mount"
+        ],
+        "set_pose": 1.0,
+        "translation_mm": 705.6803703308105
+      },
+      "disengaged_poses": [],
+      "engaged_samples": 1149,
+      "first_engaged_pose": 1.0,
+      "mount": "R.hip | fixed socket mount",
+      "surface_intersection_samples": 1149
+    },
+    "R.shoulder": {
+      "carrier": "GemDroid | original baked torso",
+      "containment_samples": 0,
+      "detached_control": {
+        "intact_engaged": true,
+        "observed_rejections": [
+          "R.shoulder:detached_body_mount"
+        ],
+        "set_pose": 1.0,
+        "translation_mm": 865.2621507644653
+      },
+      "disengaged_poses": [],
+      "engaged_samples": 1149,
+      "first_engaged_pose": 1.0,
+      "mount": "R.shoulder | fixed socket mount",
+      "surface_intersection_samples": 1149
+    }
+  },
+  "candidate_sha256": "37f5a06ca2c29f62813be368ae39279027a5376b1c8db5707e43c823e7a9756d",
+  "fit": "Explicit assisted hard-surface construction. Baked UVs preserved on head, torso and gloves. New armor and mounting covers use nearest-triangle barycentric projection from the corresponding rigid shell.",
+  "forbidden_moving_pairs": [
+    [
+      "R.shoulder | keyed stem",
+      "R.shoulder | socket"
+    ],
+    [
+      "R.shoulder | keyed stem",
+      "R.shoulder | fixed socket mount"
+    ],
+    [
+      "R.shoulder | keyed stem",
+      "R.shoulder | rear bearing boss"
+    ],
+    [
+      "R.shoulder | fixed ball mount",
+      "R.shoulder | socket"
+    ],
+    [
+      "R.shoulder | fixed ball mount",
+      "R.shoulder | fixed socket mount"
+    ],
+    [
+      "R.shoulder | fixed ball mount",
+      "R.shoulder | rear bearing boss"
+    ],
+    [
+      "R.shoulder | ball",
+      "R.shoulder | socket"
+    ],
+    [
+      "R.shoulder | ball",
+      "R.shoulder | fixed socket mount"
+    ],
+    [
+      "R.shoulder | ball",
+      "R.shoulder | rear bearing boss"
+    ],
+    [
+      "R.upper arm | pressure shell",
+      "R.shoulder | socket"
+    ],
+    [
+      "R.upper arm | pressure shell",
+      "R.shoulder | fixed socket mount"
+    ],
+    [
+      "R.upper arm | pressure shell",
+      "R.shoulder | rear bearing boss"
+    ],
+    [
+      "R.upper arm | pressure shell",
+      "R.forearm | pressure shell"
+    ],
+    [
+      "R.elbow | keyed stem",
+      "R.elbow | socket"
+    ],
+    [
+      "R.elbow | keyed stem",
+      "R.elbow | fixed socket mount"
+    ],
+    [
+      "R.elbow | keyed stem",
+      "R.elbow | rear bearing boss"
+    ],
+    [
+      "R.elbow | fixed ball mount",
+      "R.elbow | socket"
+    ],
+    [
+      "R.elbow | fixed ball mount",
+      "R.elbow | fixed socket mount"
+    ],
+    [
+      "R.elbow | fixed ball mount",
+      "R.elbow | rear bearing boss"
+    ],
+    [
+      "R.elbow | ball",
+      "R.elbow | socket"
+    ],
+    [
+      "R.elbow | ball",
+      "R.elbow | fixed socket mount"
+    ],
+    [
+      "R.elbow | ball",
+      "R.elbow | rear bearing boss"
+    ],
+    [
+      "R.forearm | pressure shell",
+      "R.elbow | socket"
+    ],
+    [
+      "R.forearm | pressure shell",
+      "R.elbow | fixed socket mount"
+    ],
+    [
+      "R.forearm | pressure shell",
+      "R.elbow | rear bearing boss"
+    ],
+    [
+      "R.forearm | pressure shell",
+      "R.hand | original baked glove"
+    ],
+    [
+      "R.wrist | keyed stem",
+      "R.wrist | socket"
+    ],
+    [
+      "R.wrist | keyed stem",
+      "R.wrist | fixed socket mount"
+    ],
+    [
+      "R.wrist | keyed stem",
+      "R.wrist | rear bearing boss"
+    ],
+    [
+      "R.wrist | fixed ball mount",
+      "R.wrist | socket"
+    ],
+    [
+      "R.wrist | fixed ball mount",
+      "R.wrist | fixed socket mount"
+    ],
+    [
+      "R.wrist | fixed ball mount",
+      "R.wrist | rear bearing boss"
+    ],
+    [
+      "R.wrist | ball",
+      "R.wrist | socket"
+    ],
+    [
+      "R.wrist | ball",
+      "R.wrist | fixed socket mount"
+    ],
+    [
+      "R.wrist | ball",
+      "R.wrist | rear bearing boss"
+    ],
+    [
+      "R.hand | original baked glove",
+      "R.wrist | socket"
+    ],
+    [
+      "R.hand | original baked glove",
+      "R.wrist | fixed socket mount"
+    ],
+    [
+      "R.hand | original baked glove",
+      "R.wrist | rear bearing boss"
+    ],
+    [
+      "R.hip | keyed stem",
+      "R.hip | socket"
+    ],
+    [
+      "R.hip | keyed stem",
+      "R.hip | fixed socket mount"
+    ],
+    [
+      "R.hip | keyed stem",
+      "R.hip | rear bearing boss"
+    ],
+    [
+      "R.hip | fixed ball mount",
+      "R.hip | socket"
+    ],
+    [
+      "R.hip | fixed ball mount",
+      "R.hip | fixed socket mount"
+    ],
+    [
+      "R.hip | fixed ball mount",
+      "R.hip | rear bearing boss"
+    ],
+    [
+      "R.hip | ball",
+      "R.hip | socket"
+    ],
+    [
+      "R.hip | ball",
+      "R.hip | fixed socket mount"
+    ],
+    [
+      "R.hip | ball",
+      "R.hip | rear bearing boss"
+    ],
+    [
+      "R.upper leg | pressure shell",
+      "R.hip | socket"
+    ],
+    [
+      "R.upper leg | pressure shell",
+      "R.hip | fixed socket mount"
+    ],
+    [
+      "R.upper leg | pressure shell",
+      "R.hip | rear bearing boss"
+    ],
+    [
+      "R.upper leg | pressure shell",
+      "R.lower leg | pressure shell"
+    ],
+    [
+      "R.knee | keyed stem",
+      "R.knee | socket"
+    ],
+    [
+      "R.knee | keyed stem",
+      "R.knee | fixed socket mount"
+    ],
+    [
+      "R.knee | keyed stem",
+      "R.knee | rear bearing boss"
+    ],
+    [
+      "R.knee | fixed ball mount",
+      "R.knee | socket"
+    ],
+    [
+      "R.knee | fixed ball mount",
+      "R.knee | fixed socket mount"
+    ],
+    [
+      "R.knee | fixed ball mount",
+      "R.knee | rear bearing boss"
+    ],
+    [
+      "R.knee | ball",
+      "R.knee | socket"
+    ],
+    [
+      "R.knee | ball",
+      "R.knee | fixed socket mount"
+    ],
+    [
+      "R.knee | ball",
+      "R.knee | rear bearing boss"
+    ],
+    [
+      "R.lower leg | pressure shell",
+      "R.knee | socket"
+    ],
+    [
+      "R.lower leg | pressure shell",
+      "R.knee | fixed socket mount"
+    ],
+    [
+      "R.lower leg | pressure shell",
+      "R.knee | rear bearing boss"
+    ],
+    [
+      "R.lower leg | pressure shell",
+      "R.boot | armored upper"
+    ],
+    [
+      "R.ankle | keyed stem",
+      "R.ankle | socket"
+    ],
+    [
+      "R.ankle | keyed stem",
+      "R.ankle | fixed socket mount"
+    ],
+    [
+      "R.ankle | keyed stem",
+      "R.ankle | rear bearing boss"
+    ],
+    [
+      "R.ankle | fixed ball mount",
+      "R.ankle | socket"
+    ],
+    [
+      "R.ankle | fixed ball mount",
+      "R.ankle | fixed socket mount"
+    ],
+    [
+      "R.ankle | fixed ball mount",
+      "R.ankle | rear bearing boss"
+    ],
+    [
+      "R.ankle | ball",
+      "R.ankle | socket"
+    ],
+    [
+      "R.ankle | ball",
+      "R.ankle | fixed socket mount"
+    ],
+    [
+      "R.ankle | ball",
+      "R.ankle | rear bearing boss"
+    ],
+    [
+      "R.boot | armored upper",
+      "R.ankle | socket"
+    ],
+    [
+      "R.boot | armored upper",
+      "R.ankle | fixed socket mount"
+    ],
+    [
+      "R.boot | armored upper",
+      "R.ankle | rear bearing boss"
+    ],
+    [
+      "R.upper leg | pressure shell",
+      "GemDroid | original baked torso"
+    ],
+    [
+      "R.upper arm | pressure shell",
+      "GemDroid | original baked torso"
+    ],
+    [
+      "L.shoulder | keyed stem",
+      "L.shoulder | socket"
+    ],
+    [
+      "L.shoulder | keyed stem",
+      "L.shoulder | fixed socket mount"
+    ],
+    [
+      "L.shoulder | keyed stem",
+      "L.shoulder | rear bearing boss"
+    ],
+    [
+      "L.shoulder | fixed ball mount",
+      "L.shoulder | socket"
+    ],
+    [
+      "L.shoulder | fixed ball mount",
+      "L.shoulder | fixed socket mount"
+    ],
+    [
+      "L.shoulder | fixed ball mount",
+      "L.shoulder | rear bearing boss"
+    ],
+    [
+      "L.shoulder | ball",
+      "L.shoulder | socket"
+    ],
+    [
+      "L.shoulder | ball",
+      "L.shoulder | fixed socket mount"
+    ],
+    [
+      "L.shoulder | ball",
+      "L.shoulder | rear bearing boss"
+    ],
+    [
+      "L.upper arm | pressure shell",
+      "L.shoulder | socket"
+    ],
+    [
+      "L.upper arm | pressure shell",
+      "L.shoulder | fixed socket mount"
+    ],
+    [
+      "L.upper arm | pressure shell",
+      "L.shoulder | rear bearing boss"
+    ],
+    [
+      "L.upper arm | pressure shell",
+      "L.forearm | pressure shell"
+    ],
+    [
+      "L.elbow | keyed stem",
+      "L.elbow | socket"
+    ],
+    [
+      "L.elbow | keyed stem",
+      "L.elbow | fixed socket mount"
+    ],
+    [
+      "L.elbow | keyed stem",
+      "L.elbow | rear bearing boss"
+    ],
+    [
+      "L.elbow | fixed ball mount",
+      "L.elbow | socket"
+    ],
+    [
+      "L.elbow | fixed ball mount",
+      "L.elbow | fixed socket mount"
+    ],
+    [
+      "L.elbow | fixed ball mount",
+      "L.elbow | rear bearing boss"
+    ],
+    [
+      "L.elbow | ball",
+      "L.elbow | socket"
+    ],
+    [
+      "L.elbow | ball",
+      "L.elbow | fixed socket mount"
+    ],
+    [
+      "L.elbow | ball",
+      "L.elbow | rear bearing boss"
+    ],
+    [
+      "L.forearm | pressure shell",
+      "L.elbow | socket"
+    ],
+    [
+      "L.forearm | pressure shell",
+      "L.elbow | fixed socket mount"
+    ],
+    [
+      "L.forearm | pressure shell",
+      "L.elbow | rear bearing boss"
+    ],
+    [
+      "L.forearm | pressure shell",
+      "L.hand | original baked glove"
+    ],
+    [
+      "L.wrist | keyed stem",
+      "L.wrist | socket"
+    ],
+    [
+      "L.wrist | keyed stem",
+      "L.wrist | fixed socket mount"
+    ],
+    [
+      "L.wrist | keyed stem",
+      "L.wrist | rear bearing boss"
+    ],
+    [
+      "L.wrist | fixed ball mount",
+      "L.wrist | socket"
+    ],
+    [
+      "L.wrist | fixed ball mount",
+      "L.wrist | fixed socket mount"
+    ],
+    [
+      "L.wrist | fixed ball mount",
+      "L.wrist | rear bearing boss"
+    ],
+    [
+      "L.wrist | ball",
+      "L.wrist | socket"
+    ],
+    [
+      "L.wrist | ball",
+      "L.wrist | fixed socket mount"
+    ],
+    [
+      "L.wrist | ball",
+      "L.wrist | rear bearing boss"
+    ],
+    [
+      "L.hand | original baked glove",
+      "L.wrist | socket"
+    ],
+    [
+      "L.hand | original baked glove",
+      "L.wrist | fixed socket mount"
+    ],
+    [
+      "L.hand | original baked glove",
+      "L.wrist | rear bearing boss"
+    ],
+    [
+      "L.hip | keyed stem",
+      "L.hip | socket"
+    ],
+    [
+      "L.hip | keyed stem",
+      "L.hip | fixed socket mount"
+    ],
+    [
+      "L.hip | keyed stem",
+      "L.hip | rear bearing boss"
+    ],
+    [
+      "L.hip | fixed ball mount",
+      "L.hip | socket"
+    ],
+    [
+      "L.hip | fixed ball mount",
+      "L.hip | fixed socket mount"
+    ],
+    [
+      "L.hip | fixed ball mount",
+      "L.hip | rear bearing boss"
+    ],
+    [
+      "L.hip | ball",
+      "L.hip | socket"
+    ],
+    [
+      "L.hip | ball",
+      "L.hip | fixed socket mount"
+    ],
+    [
+      "L.hip | ball",
+      "L.hip | rear bearing boss"
+    ],
+    [
+      "L.upper leg | pressure shell",
+      "L.hip | socket"
+    ],
+    [
+      "L.upper leg | pressure shell",
+      "L.hip | fixed socket mount"
+    ],
+    [
+      "L.upper leg | pressure shell",
+      "L.hip | rear bearing boss"
+    ],
+    [
+      "L.upper leg | pressure shell",
+      "L.lower leg | pressure shell"
+    ],
+    [
+      "L.knee | keyed stem",
+      "L.knee | socket"
+    ],
+    [
+      "L.knee | keyed stem",
+      "L.knee | fixed socket mount"
+    ],
+    [
+      "L.knee | keyed stem",
+      "L.knee | rear bearing boss"
+    ],
+    [
+      "L.knee | fixed ball mount",
+      "L.knee | socket"
+    ],
+    [
+      "L.knee | fixed ball mount",
+      "L.knee | fixed socket mount"
+    ],
+    [
+      "L.knee | fixed ball mount",
+      "L.knee | rear bearing boss"
+    ],
+    [
+      "L.knee | ball",
+      "L.knee | socket"
+    ],
+    [
+      "L.knee | ball",
+      "L.knee | fixed socket mount"
+    ],
+    [
+      "L.knee | ball",
+      "L.knee | rear bearing boss"
+    ],
+    [
+      "L.lower leg | pressure shell",
+      "L.knee | socket"
+    ],
+    [
+      "L.lower leg | pressure shell",
+      "L.knee | fixed socket mount"
+    ],
+    [
+      "L.lower leg | pressure shell",
+      "L.knee | rear bearing boss"
+    ],
+    [
+      "L.lower leg | pressure shell",
+      "L.boot | armored upper"
+    ],
+    [
+      "L.ankle | keyed stem",
+      "L.ankle | socket"
+    ],
+    [
+      "L.ankle | keyed stem",
+      "L.ankle | fixed socket mount"
+    ],
+    [
+      "L.ankle | keyed stem",
+      "L.ankle | rear bearing boss"
+    ],
+    [
+      "L.ankle | fixed ball mount",
+      "L.ankle | socket"
+    ],
+    [
+      "L.ankle | fixed ball mount",
+      "L.ankle | fixed socket mount"
+    ],
+    [
+      "L.ankle | fixed ball mount",
+      "L.ankle | rear bearing boss"
+    ],
+    [
+      "L.ankle | ball",
+      "L.ankle | socket"
+    ],
+    [
+      "L.ankle | ball",
+      "L.ankle | fixed socket mount"
+    ],
+    [
+      "L.ankle | ball",
+      "L.ankle | rear bearing boss"
+    ],
+    [
+      "L.boot | armored upper",
+      "L.ankle | socket"
+    ],
+    [
+      "L.boot | armored upper",
+      "L.ankle | fixed socket mount"
+    ],
+    [
+      "L.boot | armored upper",
+      "L.ankle | rear bearing boss"
+    ],
+    [
+      "L.upper leg | pressure shell",
+      "GemDroid | original baked torso"
+    ],
+    [
+      "L.upper arm | pressure shell",
+      "GemDroid | original baked torso"
+    ],
+    [
+      "L.boot | armored upper",
+      "R.boot | armored upper"
+    ],
+    [
+      "L.boot | load-bearing sole",
+      "R.boot | load-bearing sole"
+    ]
+  ],
+  "fork_references": {
+    "left": {
+      "apex_armature_rest_m": [
+        -0.35522377490997314,
+        0.0018568451050668955,
+        1.7965458631515503
+      ],
+      "maximum_surface_error_mm": 4.303433001041412,
+      "reference_points": 362,
+      "surface_tolerance_mm": 5.0
+    },
+    "right": {
+      "apex_armature_rest_m": [
+        0.28477349877357483,
+        0.004262546543031931,
+        1.797560453414917
+      ],
+      "maximum_surface_error_mm": 3.6453846842050552,
+      "reference_points": 366,
+      "surface_tolerance_mm": 5.0
+    }
+  },
+  "hip_clearance": {
+    "contact": "closed machined clearance plane fitted over the archived left thigh sweep",
+    "input_pose_samples": 1149,
+    "limiting_part": "L.upper leg | pressure shell",
+    "padding_mm": 2.0,
+    "plane_normal_torso_local": [
+      -0.2182178795337677,
+      0.8728715181350708,
+      -0.4364357590675354
+    ],
+    "plane_offset_m": -0.19851439851522446,
+    "torso_after_volume_m3": 0.4331340984315024,
+    "torso_before_volume_m3": 0.449912401304712,
+    "torso_volume_preserved_fraction": 0.9627076230293858,
+    "worst_pose": 172.0
+  },
+  "measurement_tag": "[MEASURED]",
+  "packed_atlas_sha256": {
+    "base-color": "177e3c2882ba4f30d5d69bfb8e93764f51cf322279cf00d89af29ebdbd55f598",
+    "metallic-roughness": "6e80355e4e4fff8ff3151a9314083bf70c939dfbe1dffaec9e7eb68fcfa62b53",
+    "normal": "ad75162fc179769e14428cbe5272b96ca4ee41a14719c77ed9df639ac622d62b"
+  },
+  "permitted_overlaps": [
+    {
+      "A": "R.shoulder | ball",
+      "B": "R.shoulder | keyed stem",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.shoulder | socket",
+      "B": "R.shoulder | rear bearing boss",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.shoulder | keyed stem",
+      "B": "R.shoulder | fixed ball mount",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.shoulder | rear bearing boss",
+      "B": "R.shoulder | fixed socket mount",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.shoulder | fixed ball mount",
+      "B": "R.upper arm | pressure shell",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.shoulder | fixed socket mount",
+      "B": "GemDroid | original baked torso",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.elbow | ball",
+      "B": "R.elbow | keyed stem",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.elbow | socket",
+      "B": "R.elbow | rear bearing boss",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.elbow | keyed stem",
+      "B": "R.elbow | fixed ball mount",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.elbow | rear bearing boss",
+      "B": "R.elbow | fixed socket mount",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.elbow | fixed ball mount",
+      "B": "R.forearm | pressure shell",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.elbow | fixed socket mount",
+      "B": "R.upper arm | pressure shell",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.wrist | ball",
+      "B": "R.wrist | keyed stem",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.wrist | socket",
+      "B": "R.wrist | rear bearing boss",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.wrist | keyed stem",
+      "B": "R.wrist | fixed ball mount",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.wrist | rear bearing boss",
+      "B": "R.wrist | fixed socket mount",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.wrist | fixed ball mount",
+      "B": "R.hand | original baked glove",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.wrist | fixed socket mount",
+      "B": "R.forearm | pressure shell",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.hip | ball",
+      "B": "R.hip | keyed stem",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.hip | socket",
+      "B": "R.hip | rear bearing boss",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.hip | keyed stem",
+      "B": "R.hip | fixed ball mount",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.hip | rear bearing boss",
+      "B": "R.hip | fixed socket mount",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.hip | fixed ball mount",
+      "B": "R.upper leg | pressure shell",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.hip | fixed socket mount",
+      "B": "GemDroid | original baked torso",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.knee | ball",
+      "B": "R.knee | keyed stem",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.knee | socket",
+      "B": "R.knee | rear bearing boss",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.knee | keyed stem",
+      "B": "R.knee | fixed ball mount",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.knee | rear bearing boss",
+      "B": "R.knee | fixed socket mount",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.knee | fixed ball mount",
+      "B": "R.lower leg | pressure shell",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.knee | fixed socket mount",
+      "B": "R.upper leg | pressure shell",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.ankle | ball",
+      "B": "R.ankle | keyed stem",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.ankle | socket",
+      "B": "R.ankle | rear bearing boss",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.ankle | keyed stem",
+      "B": "R.ankle | fixed ball mount",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.ankle | rear bearing boss",
+      "B": "R.ankle | fixed socket mount",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.ankle | fixed ball mount",
+      "B": "R.boot | armored upper",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.ankle | fixed socket mount",
+      "B": "R.lower leg | pressure shell",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "R.boot | load-bearing sole",
+      "B": "R.boot | armored upper",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.shoulder | ball",
+      "B": "L.shoulder | keyed stem",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.shoulder | socket",
+      "B": "L.shoulder | rear bearing boss",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.shoulder | keyed stem",
+      "B": "L.shoulder | fixed ball mount",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.shoulder | rear bearing boss",
+      "B": "L.shoulder | fixed socket mount",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.shoulder | fixed ball mount",
+      "B": "L.upper arm | pressure shell",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.shoulder | fixed socket mount",
+      "B": "GemDroid | original baked torso",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.elbow | ball",
+      "B": "L.elbow | keyed stem",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.elbow | socket",
+      "B": "L.elbow | rear bearing boss",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.elbow | keyed stem",
+      "B": "L.elbow | fixed ball mount",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.elbow | rear bearing boss",
+      "B": "L.elbow | fixed socket mount",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.elbow | fixed ball mount",
+      "B": "L.forearm | pressure shell",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.elbow | fixed socket mount",
+      "B": "L.upper arm | pressure shell",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.wrist | ball",
+      "B": "L.wrist | keyed stem",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.wrist | socket",
+      "B": "L.wrist | rear bearing boss",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.wrist | keyed stem",
+      "B": "L.wrist | fixed ball mount",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.wrist | rear bearing boss",
+      "B": "L.wrist | fixed socket mount",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.wrist | fixed ball mount",
+      "B": "L.hand | original baked glove",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.wrist | fixed socket mount",
+      "B": "L.forearm | pressure shell",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.hip | ball",
+      "B": "L.hip | keyed stem",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.hip | socket",
+      "B": "L.hip | rear bearing boss",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.hip | keyed stem",
+      "B": "L.hip | fixed ball mount",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.hip | rear bearing boss",
+      "B": "L.hip | fixed socket mount",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.hip | fixed ball mount",
+      "B": "L.upper leg | pressure shell",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.hip | fixed socket mount",
+      "B": "GemDroid | original baked torso",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.knee | ball",
+      "B": "L.knee | keyed stem",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.knee | socket",
+      "B": "L.knee | rear bearing boss",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.knee | keyed stem",
+      "B": "L.knee | fixed ball mount",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.knee | rear bearing boss",
+      "B": "L.knee | fixed socket mount",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.knee | fixed ball mount",
+      "B": "L.lower leg | pressure shell",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.knee | fixed socket mount",
+      "B": "L.upper leg | pressure shell",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.ankle | ball",
+      "B": "L.ankle | keyed stem",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.ankle | socket",
+      "B": "L.ankle | rear bearing boss",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.ankle | keyed stem",
+      "B": "L.ankle | fixed ball mount",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.ankle | rear bearing boss",
+      "B": "L.ankle | fixed socket mount",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.ankle | fixed ball mount",
+      "B": "L.boot | armored upper",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.ankle | fixed socket mount",
+      "B": "L.lower leg | pressure shell",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    },
+    {
+      "A": "L.boot | load-bearing sole",
+      "B": "L.boot | armored upper",
+      "containment": false,
+      "engaged": true,
+      "surface_intersection": true
+    }
+  ],
+  "physical_stop_measurement": {
+    "coverage": "Sampled producer sweep. Independent holdout poses and view verdicts are AUSENTE.",
+    "method": "Start aligned with the mouth. Sweep the registered azimuth and twist combinations from zero swing, then bisect the first sampled contact interval. Measure the keyed stem against the socket separately.",
+    "pass_rule": "The keyed stem against the socket must be the first contact, beyond the fitted motion. Any other pair touching at the declared stop also fails.",
+    "scope": "Triangle intersections across the listed retaining parts and the immediate moving armor."
+  },
+  "physical_stop_readback": {
+    "L.ankle": {
+      "bracket_half_width_deg": 5,
+      "declared_stop_deg": 37.46304096718451,
+      "evaluated_surfaces": [
+        "L.ankle | socket",
+        "L.ankle | fixed socket mount",
+        "L.ankle | rear bearing boss",
+        "L.ankle | keyed stem",
+        "L.ankle | fixed ball mount",
+        "L.ankle | ball",
+        "L.boot | armored upper"
+      ],
+      "intended_stop_pair": [
+        "L.ankle | keyed stem",
+        "L.ankle | socket"
+      ],
+      "maximum_grid_spacing_deg": 1.25,
+      "probes": [
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 0.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.ankle | keyed stem",
+              "L.ankle | socket"
+            ]
+          ],
+          "first_contact_deg": 37.6171875,
+          "last_clear_deg": 37.59765625,
+          "pairs": [
+            [
+              "L.ankle | keyed stem",
+              "L.ankle | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 37.6171875,
+            "last_clear_deg": 37.59765625,
+            "pairs": [
+              [
+                "L.ankle | keyed stem",
+                "L.ankle | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 45.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.ankle | keyed stem",
+              "L.ankle | socket"
+            ]
+          ],
+          "first_contact_deg": 37.5390625,
+          "last_clear_deg": 37.51953125,
+          "pairs": [
+            [
+              "L.ankle | keyed stem",
+              "L.ankle | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 37.5390625,
+            "last_clear_deg": 37.51953125,
+            "pairs": [
+              [
+                "L.ankle | keyed stem",
+                "L.ankle | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 90.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.ankle | keyed stem",
+              "L.ankle | socket"
+            ]
+          ],
+          "first_contact_deg": 37.6171875,
+          "last_clear_deg": 37.59765625,
+          "pairs": [
+            [
+              "L.ankle | keyed stem",
+              "L.ankle | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 37.6171875,
+            "last_clear_deg": 37.59765625,
+            "pairs": [
+              [
+                "L.ankle | keyed stem",
+                "L.ankle | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 135.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.ankle | keyed stem",
+              "L.ankle | socket"
+            ]
+          ],
+          "first_contact_deg": 37.5390625,
+          "last_clear_deg": 37.51953125,
+          "pairs": [
+            [
+              "L.ankle | keyed stem",
+              "L.ankle | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 37.5390625,
+            "last_clear_deg": 37.51953125,
+            "pairs": [
+              [
+                "L.ankle | keyed stem",
+                "L.ankle | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 180.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.ankle | keyed stem",
+              "L.ankle | socket"
+            ]
+          ],
+          "first_contact_deg": 37.6171875,
+          "last_clear_deg": 37.59765625,
+          "pairs": [
+            [
+              "L.ankle | keyed stem",
+              "L.ankle | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 37.6171875,
+            "last_clear_deg": 37.59765625,
+            "pairs": [
+              [
+                "L.ankle | keyed stem",
+                "L.ankle | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 225.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.ankle | keyed stem",
+              "L.ankle | socket"
+            ]
+          ],
+          "first_contact_deg": 37.5390625,
+          "last_clear_deg": 37.51953125,
+          "pairs": [
+            [
+              "L.ankle | keyed stem",
+              "L.ankle | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 37.5390625,
+            "last_clear_deg": 37.51953125,
+            "pairs": [
+              [
+                "L.ankle | keyed stem",
+                "L.ankle | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 270.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.ankle | keyed stem",
+              "L.ankle | socket"
+            ]
+          ],
+          "first_contact_deg": 37.6171875,
+          "last_clear_deg": 37.59765625,
+          "pairs": [
+            [
+              "L.ankle | keyed stem",
+              "L.ankle | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 37.6171875,
+            "last_clear_deg": 37.59765625,
+            "pairs": [
+              [
+                "L.ankle | keyed stem",
+                "L.ankle | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 315.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.ankle | keyed stem",
+              "L.ankle | socket"
+            ]
+          ],
+          "first_contact_deg": 37.55859375,
+          "last_clear_deg": 37.5390625,
+          "pairs": [
+            [
+              "L.ankle | keyed stem",
+              "L.ankle | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 37.55859375,
+            "last_clear_deg": 37.5390625,
+            "pairs": [
+              [
+                "L.ankle | keyed stem",
+                "L.ankle | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        }
+      ]
+    },
+    "L.elbow": {
+      "bracket_half_width_deg": 5,
+      "declared_stop_deg": 9.463040967184511,
+      "evaluated_surfaces": [
+        "L.elbow | socket",
+        "L.elbow | fixed socket mount",
+        "L.elbow | rear bearing boss",
+        "L.elbow | keyed stem",
+        "L.elbow | fixed ball mount",
+        "L.elbow | ball",
+        "L.forearm | pressure shell"
+      ],
+      "intended_stop_pair": [
+        "L.elbow | keyed stem",
+        "L.elbow | socket"
+      ],
+      "maximum_grid_spacing_deg": 1.25,
+      "probes": [
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 0.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.elbow | keyed stem",
+              "L.elbow | socket"
+            ]
+          ],
+          "first_contact_deg": 9.647620634714837,
+          "last_clear_deg": 9.639230649827095,
+          "pairs": [
+            [
+              "L.elbow | keyed stem",
+              "L.elbow | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 9.647620634714837,
+            "last_clear_deg": 9.639230649827095,
+            "pairs": [
+              [
+                "L.elbow | keyed stem",
+                "L.elbow | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 45.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.elbow | keyed stem",
+              "L.elbow | socket"
+            ]
+          ],
+          "first_contact_deg": 9.49660090673548,
+          "last_clear_deg": 9.488210921847738,
+          "pairs": [
+            [
+              "L.elbow | keyed stem",
+              "L.elbow | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 9.49660090673548,
+            "last_clear_deg": 9.488210921847738,
+            "pairs": [
+              [
+                "L.elbow | keyed stem",
+                "L.elbow | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 90.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.elbow | keyed stem",
+              "L.elbow | socket"
+            ]
+          ],
+          "first_contact_deg": 9.647620634714837,
+          "last_clear_deg": 9.639230649827095,
+          "pairs": [
+            [
+              "L.elbow | keyed stem",
+              "L.elbow | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 9.647620634714837,
+            "last_clear_deg": 9.639230649827095,
+            "pairs": [
+              [
+                "L.elbow | keyed stem",
+                "L.elbow | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 135.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.elbow | keyed stem",
+              "L.elbow | socket"
+            ]
+          ],
+          "first_contact_deg": 9.49660090673548,
+          "last_clear_deg": 9.488210921847738,
+          "pairs": [
+            [
+              "L.elbow | keyed stem",
+              "L.elbow | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 9.49660090673548,
+            "last_clear_deg": 9.488210921847738,
+            "pairs": [
+              [
+                "L.elbow | keyed stem",
+                "L.elbow | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 180.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.elbow | keyed stem",
+              "L.elbow | socket"
+            ]
+          ],
+          "first_contact_deg": 9.65601061960258,
+          "last_clear_deg": 9.647620634714837,
+          "pairs": [
+            [
+              "L.elbow | keyed stem",
+              "L.elbow | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 9.65601061960258,
+            "last_clear_deg": 9.647620634714837,
+            "pairs": [
+              [
+                "L.elbow | keyed stem",
+                "L.elbow | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 225.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.elbow | keyed stem",
+              "L.elbow | socket"
+            ]
+          ],
+          "first_contact_deg": 9.49660090673548,
+          "last_clear_deg": 9.488210921847738,
+          "pairs": [
+            [
+              "L.elbow | keyed stem",
+              "L.elbow | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 9.49660090673548,
+            "last_clear_deg": 9.488210921847738,
+            "pairs": [
+              [
+                "L.elbow | keyed stem",
+                "L.elbow | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 270.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.elbow | keyed stem",
+              "L.elbow | socket"
+            ]
+          ],
+          "first_contact_deg": 9.647620634714837,
+          "last_clear_deg": 9.639230649827095,
+          "pairs": [
+            [
+              "L.elbow | keyed stem",
+              "L.elbow | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 9.647620634714837,
+            "last_clear_deg": 9.639230649827095,
+            "pairs": [
+              [
+                "L.elbow | keyed stem",
+                "L.elbow | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 315.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.elbow | keyed stem",
+              "L.elbow | socket"
+            ]
+          ],
+          "first_contact_deg": 9.49660090673548,
+          "last_clear_deg": 9.488210921847738,
+          "pairs": [
+            [
+              "L.elbow | keyed stem",
+              "L.elbow | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 9.49660090673548,
+            "last_clear_deg": 9.488210921847738,
+            "pairs": [
+              [
+                "L.elbow | keyed stem",
+                "L.elbow | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        }
+      ]
+    },
+    "L.hip": {
+      "bracket_half_width_deg": 5,
+      "declared_stop_deg": 60.46304096718451,
+      "evaluated_surfaces": [
+        "L.hip | socket",
+        "L.hip | fixed socket mount",
+        "L.hip | rear bearing boss",
+        "L.hip | keyed stem",
+        "L.hip | fixed ball mount",
+        "L.hip | ball",
+        "L.upper leg | pressure shell"
+      ],
+      "intended_stop_pair": [
+        "L.hip | keyed stem",
+        "L.hip | socket"
+      ],
+      "maximum_grid_spacing_deg": 1.25,
+      "probes": [
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 0.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.hip | keyed stem",
+              "L.hip | socket"
+            ]
+          ],
+          "first_contact_deg": 60.67207696027613,
+          "last_clear_deg": 60.65978072538839,
+          "pairs": [
+            [
+              "L.hip | keyed stem",
+              "L.hip | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 60.67207696027613,
+            "last_clear_deg": 60.65978072538839,
+            "pairs": [
+              [
+                "L.hip | keyed stem",
+                "L.hip | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 45.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.hip | keyed stem",
+              "L.hip | socket"
+            ]
+          ],
+          "first_contact_deg": 60.52452214162322,
+          "last_clear_deg": 60.51222590673548,
+          "pairs": [
+            [
+              "L.hip | keyed stem",
+              "L.hip | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 60.52452214162322,
+            "last_clear_deg": 60.51222590673548,
+            "pairs": [
+              [
+                "L.hip | keyed stem",
+                "L.hip | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 90.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.hip | keyed stem",
+              "L.hip | socket"
+            ]
+          ],
+          "first_contact_deg": 60.73355813471484,
+          "last_clear_deg": 60.7212618998271,
+          "pairs": [
+            [
+              "L.hip | keyed stem",
+              "L.hip | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 60.73355813471484,
+            "last_clear_deg": 60.7212618998271,
+            "pairs": [
+              [
+                "L.hip | keyed stem",
+                "L.hip | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 135.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.hip | keyed stem",
+              "L.hip | socket"
+            ]
+          ],
+          "first_contact_deg": 60.647484490500645,
+          "last_clear_deg": 60.6351882556129,
+          "pairs": [
+            [
+              "L.hip | keyed stem",
+              "L.hip | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 60.647484490500645,
+            "last_clear_deg": 60.6351882556129,
+            "pairs": [
+              [
+                "L.hip | keyed stem",
+                "L.hip | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 180.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.hip | keyed stem",
+              "L.hip | socket"
+            ]
+          ],
+          "first_contact_deg": 60.49992967184774,
+          "last_clear_deg": 60.487633436959996,
+          "pairs": [
+            [
+              "L.hip | keyed stem",
+              "L.hip | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 60.49992967184774,
+            "last_clear_deg": 60.487633436959996,
+            "pairs": [
+              [
+                "L.hip | keyed stem",
+                "L.hip | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 225.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.hip | keyed stem",
+              "L.hip | socket"
+            ]
+          ],
+          "first_contact_deg": 60.68437319516387,
+          "last_clear_deg": 60.67207696027613,
+          "pairs": [
+            [
+              "L.hip | keyed stem",
+              "L.hip | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 60.68437319516387,
+            "last_clear_deg": 60.67207696027613,
+            "pairs": [
+              [
+                "L.hip | keyed stem",
+                "L.hip | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 270.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.hip | keyed stem",
+              "L.hip | socket"
+            ]
+          ],
+          "first_contact_deg": 60.74585436960258,
+          "last_clear_deg": 60.73355813471484,
+          "pairs": [
+            [
+              "L.hip | keyed stem",
+              "L.hip | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 60.74585436960258,
+            "last_clear_deg": 60.73355813471484,
+            "pairs": [
+              [
+                "L.hip | keyed stem",
+                "L.hip | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 315.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.hip | keyed stem",
+              "L.hip | socket"
+            ]
+          ],
+          "first_contact_deg": 60.57370708117419,
+          "last_clear_deg": 60.56141084628645,
+          "pairs": [
+            [
+              "L.hip | keyed stem",
+              "L.hip | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 60.57370708117419,
+            "last_clear_deg": 60.56141084628645,
+            "pairs": [
+              [
+                "L.hip | keyed stem",
+                "L.hip | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        }
+      ]
+    },
+    "L.knee": {
+      "bracket_half_width_deg": 5,
+      "declared_stop_deg": 57.46304096718451,
+      "evaluated_surfaces": [
+        "L.knee | socket",
+        "L.knee | fixed socket mount",
+        "L.knee | rear bearing boss",
+        "L.knee | keyed stem",
+        "L.knee | fixed ball mount",
+        "L.knee | ball",
+        "L.lower leg | pressure shell"
+      ],
+      "intended_stop_pair": [
+        "L.knee | keyed stem",
+        "L.knee | socket"
+      ],
+      "maximum_grid_spacing_deg": 1.25,
+      "probes": [
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 0.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.knee | keyed stem",
+              "L.knee | socket"
+            ]
+          ],
+          "first_contact_deg": 57.6953125,
+          "last_clear_deg": 57.67578125,
+          "pairs": [
+            [
+              "L.knee | keyed stem",
+              "L.knee | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 57.6953125,
+            "last_clear_deg": 57.67578125,
+            "pairs": [
+              [
+                "L.knee | keyed stem",
+                "L.knee | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 45.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.knee | keyed stem",
+              "L.knee | socket"
+            ]
+          ],
+          "first_contact_deg": 57.6953125,
+          "last_clear_deg": 57.67578125,
+          "pairs": [
+            [
+              "L.knee | keyed stem",
+              "L.knee | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 57.6953125,
+            "last_clear_deg": 57.67578125,
+            "pairs": [
+              [
+                "L.knee | keyed stem",
+                "L.knee | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 90.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.knee | keyed stem",
+              "L.knee | socket"
+            ]
+          ],
+          "first_contact_deg": 57.6171875,
+          "last_clear_deg": 57.59765625,
+          "pairs": [
+            [
+              "L.knee | keyed stem",
+              "L.knee | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 57.6171875,
+            "last_clear_deg": 57.59765625,
+            "pairs": [
+              [
+                "L.knee | keyed stem",
+                "L.knee | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 135.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.knee | keyed stem",
+              "L.knee | socket"
+            ]
+          ],
+          "first_contact_deg": 57.48094299870452,
+          "last_clear_deg": 57.48036551381678,
+          "pairs": [
+            [
+              "L.knee | keyed stem",
+              "L.knee | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 57.48094299870452,
+            "last_clear_deg": 57.48036551381678,
+            "pairs": [
+              [
+                "L.knee | keyed stem",
+                "L.knee | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 180.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.knee | keyed stem",
+              "L.knee | socket"
+            ]
+          ],
+          "first_contact_deg": 57.578125,
+          "last_clear_deg": 57.55859375,
+          "pairs": [
+            [
+              "L.knee | keyed stem",
+              "L.knee | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 57.578125,
+            "last_clear_deg": 57.55859375,
+            "pairs": [
+              [
+                "L.knee | keyed stem",
+                "L.knee | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 225.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.knee | keyed stem",
+              "L.knee | socket"
+            ]
+          ],
+          "first_contact_deg": 57.734375,
+          "last_clear_deg": 57.71484375,
+          "pairs": [
+            [
+              "L.knee | keyed stem",
+              "L.knee | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 57.734375,
+            "last_clear_deg": 57.71484375,
+            "pairs": [
+              [
+                "L.knee | keyed stem",
+                "L.knee | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 270.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.knee | keyed stem",
+              "L.knee | socket"
+            ]
+          ],
+          "first_contact_deg": 57.59765625,
+          "last_clear_deg": 57.578125,
+          "pairs": [
+            [
+              "L.knee | keyed stem",
+              "L.knee | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 57.59765625,
+            "last_clear_deg": 57.578125,
+            "pairs": [
+              [
+                "L.knee | keyed stem",
+                "L.knee | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 315.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.knee | keyed stem",
+              "L.knee | socket"
+            ]
+          ],
+          "first_contact_deg": 57.51953125,
+          "last_clear_deg": 57.5,
+          "pairs": [
+            [
+              "L.knee | keyed stem",
+              "L.knee | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 57.51953125,
+            "last_clear_deg": 57.5,
+            "pairs": [
+              [
+                "L.knee | keyed stem",
+                "L.knee | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        }
+      ]
+    },
+    "L.shoulder": {
+      "bracket_half_width_deg": 5,
+      "declared_stop_deg": 19.46304096718451,
+      "evaluated_surfaces": [
+        "L.shoulder | socket",
+        "L.shoulder | fixed socket mount",
+        "L.shoulder | rear bearing boss",
+        "L.shoulder | keyed stem",
+        "L.shoulder | fixed ball mount",
+        "L.shoulder | ball",
+        "L.upper arm | pressure shell"
+      ],
+      "intended_stop_pair": [
+        "L.shoulder | keyed stem",
+        "L.shoulder | socket"
+      ],
+      "maximum_grid_spacing_deg": 1.25,
+      "probes": [
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 0.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.shoulder | keyed stem",
+              "L.shoulder | socket"
+            ]
+          ],
+          "first_contact_deg": 19.53016084628645,
+          "last_clear_deg": 19.521770861398707,
+          "pairs": [
+            [
+              "L.shoulder | keyed stem",
+              "L.shoulder | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 19.53016084628645,
+            "last_clear_deg": 19.521770861398707,
+            "pairs": [
+              [
+                "L.shoulder | keyed stem",
+                "L.shoulder | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 45.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.shoulder | keyed stem",
+              "L.shoulder | socket"
+            ]
+          ],
+          "first_contact_deg": 19.555330800949676,
+          "last_clear_deg": 19.546940816061934,
+          "pairs": [
+            [
+              "L.shoulder | keyed stem",
+              "L.shoulder | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 19.555330800949676,
+            "last_clear_deg": 19.546940816061934,
+            "pairs": [
+              [
+                "L.shoulder | keyed stem",
+                "L.shoulder | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 90.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.shoulder | keyed stem",
+              "L.shoulder | socket"
+            ],
+            [
+              "L.shoulder | fixed ball mount",
+              "L.shoulder | socket"
+            ]
+          ],
+          "first_contact_deg": 19.53016084628645,
+          "last_clear_deg": 19.521770861398707,
+          "pairs": [
+            [
+              "L.shoulder | keyed stem",
+              "L.shoulder | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 19.53016084628645,
+            "last_clear_deg": 19.521770861398707,
+            "pairs": [
+              [
+                "L.shoulder | keyed stem",
+                "L.shoulder | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 135.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.shoulder | keyed stem",
+              "L.shoulder | socket"
+            ],
+            [
+              "L.shoulder | fixed ball mount",
+              "L.shoulder | socket"
+            ]
+          ],
+          "first_contact_deg": 19.546940816061934,
+          "last_clear_deg": 19.53855083117419,
+          "pairs": [
+            [
+              "L.shoulder | keyed stem",
+              "L.shoulder | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 19.546940816061934,
+            "last_clear_deg": 19.53855083117419,
+            "pairs": [
+              [
+                "L.shoulder | keyed stem",
+                "L.shoulder | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 180.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.shoulder | keyed stem",
+              "L.shoulder | socket"
+            ],
+            [
+              "L.shoulder | fixed ball mount",
+              "L.shoulder | socket"
+            ]
+          ],
+          "first_contact_deg": 19.53016084628645,
+          "last_clear_deg": 19.521770861398707,
+          "pairs": [
+            [
+              "L.shoulder | keyed stem",
+              "L.shoulder | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 19.53016084628645,
+            "last_clear_deg": 19.521770861398707,
+            "pairs": [
+              [
+                "L.shoulder | keyed stem",
+                "L.shoulder | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 225.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.shoulder | keyed stem",
+              "L.shoulder | socket"
+            ]
+          ],
+          "first_contact_deg": 19.546940816061934,
+          "last_clear_deg": 19.53855083117419,
+          "pairs": [
+            [
+              "L.shoulder | keyed stem",
+              "L.shoulder | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 19.546940816061934,
+            "last_clear_deg": 19.53855083117419,
+            "pairs": [
+              [
+                "L.shoulder | keyed stem",
+                "L.shoulder | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 270.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.shoulder | keyed stem",
+              "L.shoulder | socket"
+            ]
+          ],
+          "first_contact_deg": 19.53016084628645,
+          "last_clear_deg": 19.521770861398707,
+          "pairs": [
+            [
+              "L.shoulder | keyed stem",
+              "L.shoulder | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 19.53016084628645,
+            "last_clear_deg": 19.521770861398707,
+            "pairs": [
+              [
+                "L.shoulder | keyed stem",
+                "L.shoulder | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 315.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.shoulder | keyed stem",
+              "L.shoulder | socket"
+            ]
+          ],
+          "first_contact_deg": 19.555330800949676,
+          "last_clear_deg": 19.546940816061934,
+          "pairs": [
+            [
+              "L.shoulder | keyed stem",
+              "L.shoulder | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 19.555330800949676,
+            "last_clear_deg": 19.546940816061934,
+            "pairs": [
+              [
+                "L.shoulder | keyed stem",
+                "L.shoulder | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        }
+      ]
+    },
+    "L.wrist": {
+      "bracket_half_width_deg": 5,
+      "declared_stop_deg": 7.4630409671845115,
+      "evaluated_surfaces": [
+        "L.wrist | socket",
+        "L.wrist | fixed socket mount",
+        "L.wrist | rear bearing boss",
+        "L.wrist | keyed stem",
+        "L.wrist | fixed ball mount",
+        "L.wrist | ball",
+        "L.hand | original baked glove"
+      ],
+      "intended_stop_pair": [
+        "L.wrist | keyed stem",
+        "L.wrist | socket"
+      ],
+      "maximum_grid_spacing_deg": 1.25,
+      "probes": [
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 0.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.wrist | keyed stem",
+              "L.wrist | socket"
+            ]
+          ],
+          "first_contact_deg": 7.6171875,
+          "last_clear_deg": 7.59765625,
+          "pairs": [
+            [
+              "L.wrist | keyed stem",
+              "L.wrist | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 7.6171875,
+            "last_clear_deg": 7.59765625,
+            "pairs": [
+              [
+                "L.wrist | keyed stem",
+                "L.wrist | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 45.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.wrist | keyed stem",
+              "L.wrist | socket"
+            ]
+          ],
+          "first_contact_deg": 7.6171875,
+          "last_clear_deg": 7.59765625,
+          "pairs": [
+            [
+              "L.wrist | keyed stem",
+              "L.wrist | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 7.6171875,
+            "last_clear_deg": 7.59765625,
+            "pairs": [
+              [
+                "L.wrist | keyed stem",
+                "L.wrist | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 90.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.wrist | keyed stem",
+              "L.wrist | socket"
+            ]
+          ],
+          "first_contact_deg": 7.6171875,
+          "last_clear_deg": 7.59765625,
+          "pairs": [
+            [
+              "L.wrist | keyed stem",
+              "L.wrist | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 7.6171875,
+            "last_clear_deg": 7.59765625,
+            "pairs": [
+              [
+                "L.wrist | keyed stem",
+                "L.wrist | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 135.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.wrist | keyed stem",
+              "L.wrist | socket"
+            ]
+          ],
+          "first_contact_deg": 7.6171875,
+          "last_clear_deg": 7.59765625,
+          "pairs": [
+            [
+              "L.wrist | keyed stem",
+              "L.wrist | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 7.6171875,
+            "last_clear_deg": 7.59765625,
+            "pairs": [
+              [
+                "L.wrist | keyed stem",
+                "L.wrist | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 180.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.wrist | keyed stem",
+              "L.wrist | socket"
+            ]
+          ],
+          "first_contact_deg": 7.6171875,
+          "last_clear_deg": 7.59765625,
+          "pairs": [
+            [
+              "L.wrist | keyed stem",
+              "L.wrist | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 7.6171875,
+            "last_clear_deg": 7.59765625,
+            "pairs": [
+              [
+                "L.wrist | keyed stem",
+                "L.wrist | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 225.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.wrist | keyed stem",
+              "L.wrist | socket"
+            ]
+          ],
+          "first_contact_deg": 7.6171875,
+          "last_clear_deg": 7.59765625,
+          "pairs": [
+            [
+              "L.wrist | keyed stem",
+              "L.wrist | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 7.6171875,
+            "last_clear_deg": 7.59765625,
+            "pairs": [
+              [
+                "L.wrist | keyed stem",
+                "L.wrist | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 270.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.wrist | keyed stem",
+              "L.wrist | socket"
+            ]
+          ],
+          "first_contact_deg": 7.6171875,
+          "last_clear_deg": 7.59765625,
+          "pairs": [
+            [
+              "L.wrist | keyed stem",
+              "L.wrist | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 7.6171875,
+            "last_clear_deg": 7.59765625,
+            "pairs": [
+              [
+                "L.wrist | keyed stem",
+                "L.wrist | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 315.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "L.wrist | keyed stem",
+              "L.wrist | socket"
+            ]
+          ],
+          "first_contact_deg": 7.6171875,
+          "last_clear_deg": 7.59765625,
+          "pairs": [
+            [
+              "L.wrist | keyed stem",
+              "L.wrist | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 7.6171875,
+            "last_clear_deg": 7.59765625,
+            "pairs": [
+              [
+                "L.wrist | keyed stem",
+                "L.wrist | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        }
+      ]
+    },
+    "R.ankle": {
+      "bracket_half_width_deg": 5,
+      "declared_stop_deg": 36.46304096718452,
+      "evaluated_surfaces": [
+        "R.ankle | socket",
+        "R.ankle | fixed socket mount",
+        "R.ankle | rear bearing boss",
+        "R.ankle | keyed stem",
+        "R.ankle | fixed ball mount",
+        "R.ankle | ball",
+        "R.boot | armored upper"
+      ],
+      "intended_stop_pair": [
+        "R.ankle | keyed stem",
+        "R.ankle | socket"
+      ],
+      "maximum_grid_spacing_deg": 1.25,
+      "probes": [
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 0.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.ankle | keyed stem",
+              "R.ankle | socket"
+            ]
+          ],
+          "first_contact_deg": 36.59266084628645,
+          "last_clear_deg": 36.57645836139871,
+          "pairs": [
+            [
+              "R.ankle | keyed stem",
+              "R.ankle | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 36.59266084628645,
+            "last_clear_deg": 36.57645836139871,
+            "pairs": [
+              [
+                "R.ankle | keyed stem",
+                "R.ankle | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 45.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.ankle | keyed stem",
+              "R.ankle | socket"
+            ],
+            [
+              "R.boot | armored upper",
+              "R.ankle | fixed socket mount"
+            ],
+            [
+              "R.boot | armored upper",
+              "R.ankle | rear bearing boss"
+            ]
+          ],
+          "first_contact_deg": 36.641268300949676,
+          "last_clear_deg": 36.625065816061934,
+          "pairs": [
+            [
+              "R.ankle | keyed stem",
+              "R.ankle | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 36.641268300949676,
+            "last_clear_deg": 36.625065816061934,
+            "pairs": [
+              [
+                "R.ankle | keyed stem",
+                "R.ankle | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 90.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.ankle | keyed stem",
+              "R.ankle | socket"
+            ],
+            [
+              "R.boot | armored upper",
+              "R.ankle | rear bearing boss"
+            ]
+          ],
+          "first_contact_deg": 36.57645836139871,
+          "last_clear_deg": 36.560255876510965,
+          "pairs": [
+            [
+              "R.ankle | keyed stem",
+              "R.ankle | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 36.57645836139871,
+            "last_clear_deg": 36.560255876510965,
+            "pairs": [
+              [
+                "R.ankle | keyed stem",
+                "R.ankle | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 135.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.ankle | keyed stem",
+              "R.ankle | socket"
+            ]
+          ],
+          "first_contact_deg": 36.60886333117419,
+          "last_clear_deg": 36.59266084628645,
+          "pairs": [
+            [
+              "R.ankle | keyed stem",
+              "R.ankle | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 36.60886333117419,
+            "last_clear_deg": 36.59266084628645,
+            "pairs": [
+              [
+                "R.ankle | keyed stem",
+                "R.ankle | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 180.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.ankle | keyed stem",
+              "R.ankle | socket"
+            ]
+          ],
+          "first_contact_deg": 36.560255876510965,
+          "last_clear_deg": 36.54405339162322,
+          "pairs": [
+            [
+              "R.ankle | keyed stem",
+              "R.ankle | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 36.560255876510965,
+            "last_clear_deg": 36.54405339162322,
+            "pairs": [
+              [
+                "R.ankle | keyed stem",
+                "R.ankle | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 225.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.ankle | keyed stem",
+              "R.ankle | socket"
+            ]
+          ],
+          "first_contact_deg": 36.60886333117419,
+          "last_clear_deg": 36.59266084628645,
+          "pairs": [
+            [
+              "R.ankle | keyed stem",
+              "R.ankle | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 36.60886333117419,
+            "last_clear_deg": 36.59266084628645,
+            "pairs": [
+              [
+                "R.ankle | keyed stem",
+                "R.ankle | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 270.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.ankle | keyed stem",
+              "R.ankle | socket"
+            ]
+          ],
+          "first_contact_deg": 36.57645836139871,
+          "last_clear_deg": 36.560255876510965,
+          "pairs": [
+            [
+              "R.ankle | keyed stem",
+              "R.ankle | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 36.57645836139871,
+            "last_clear_deg": 36.560255876510965,
+            "pairs": [
+              [
+                "R.ankle | keyed stem",
+                "R.ankle | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 315.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.ankle | keyed stem",
+              "R.ankle | socket"
+            ]
+          ],
+          "first_contact_deg": 36.641268300949676,
+          "last_clear_deg": 36.625065816061934,
+          "pairs": [
+            [
+              "R.ankle | keyed stem",
+              "R.ankle | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 36.641268300949676,
+            "last_clear_deg": 36.625065816061934,
+            "pairs": [
+              [
+                "R.ankle | keyed stem",
+                "R.ankle | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        }
+      ]
+    },
+    "R.elbow": {
+      "bracket_half_width_deg": 5,
+      "declared_stop_deg": 22.46304096718451,
+      "evaluated_surfaces": [
+        "R.elbow | socket",
+        "R.elbow | fixed socket mount",
+        "R.elbow | rear bearing boss",
+        "R.elbow | keyed stem",
+        "R.elbow | fixed ball mount",
+        "R.elbow | ball",
+        "R.forearm | pressure shell"
+      ],
+      "intended_stop_pair": [
+        "R.elbow | keyed stem",
+        "R.elbow | socket"
+      ],
+      "maximum_grid_spacing_deg": 1.25,
+      "probes": [
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 0.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.elbow | keyed stem",
+              "R.elbow | socket"
+            ]
+          ],
+          "first_contact_deg": 22.65625,
+          "last_clear_deg": 22.63671875,
+          "pairs": [
+            [
+              "R.elbow | keyed stem",
+              "R.elbow | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 22.65625,
+            "last_clear_deg": 22.63671875,
+            "pairs": [
+              [
+                "R.elbow | keyed stem",
+                "R.elbow | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 45.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.elbow | keyed stem",
+              "R.elbow | socket"
+            ]
+          ],
+          "first_contact_deg": 22.473435695163865,
+          "last_clear_deg": 22.472858210276122,
+          "pairs": [
+            [
+              "R.elbow | keyed stem",
+              "R.elbow | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 22.473435695163865,
+            "last_clear_deg": 22.472858210276122,
+            "pairs": [
+              [
+                "R.elbow | keyed stem",
+                "R.elbow | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 90.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.elbow | keyed stem",
+              "R.elbow | socket"
+            ]
+          ],
+          "first_contact_deg": 22.6171875,
+          "last_clear_deg": 22.59765625,
+          "pairs": [
+            [
+              "R.elbow | keyed stem",
+              "R.elbow | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 22.6171875,
+            "last_clear_deg": 22.59765625,
+            "pairs": [
+              [
+                "R.elbow | keyed stem",
+                "R.elbow | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 135.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.elbow | keyed stem",
+              "R.elbow | socket"
+            ]
+          ],
+          "first_contact_deg": 22.5,
+          "last_clear_deg": 22.499422515112258,
+          "pairs": [
+            [
+              "R.elbow | keyed stem",
+              "R.elbow | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 22.5,
+            "last_clear_deg": 22.499422515112258,
+            "pairs": [
+              [
+                "R.elbow | keyed stem",
+                "R.elbow | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 180.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.elbow | keyed stem",
+              "R.elbow | socket"
+            ]
+          ],
+          "first_contact_deg": 22.5390625,
+          "last_clear_deg": 22.51953125,
+          "pairs": [
+            [
+              "R.elbow | keyed stem",
+              "R.elbow | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 22.5390625,
+            "last_clear_deg": 22.51953125,
+            "pairs": [
+              [
+                "R.elbow | keyed stem",
+                "R.elbow | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 225.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.elbow | keyed stem",
+              "R.elbow | socket"
+            ]
+          ],
+          "first_contact_deg": 22.51953125,
+          "last_clear_deg": 22.5,
+          "pairs": [
+            [
+              "R.elbow | keyed stem",
+              "R.elbow | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 22.51953125,
+            "last_clear_deg": 22.5,
+            "pairs": [
+              [
+                "R.elbow | keyed stem",
+                "R.elbow | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 270.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.elbow | keyed stem",
+              "R.elbow | socket"
+            ]
+          ],
+          "first_contact_deg": 22.578125,
+          "last_clear_deg": 22.55859375,
+          "pairs": [
+            [
+              "R.elbow | keyed stem",
+              "R.elbow | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 22.578125,
+            "last_clear_deg": 22.55859375,
+            "pairs": [
+              [
+                "R.elbow | keyed stem",
+                "R.elbow | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 315.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.elbow | keyed stem",
+              "R.elbow | socket"
+            ]
+          ],
+          "first_contact_deg": 22.481520483592256,
+          "last_clear_deg": 22.480942998704514,
+          "pairs": [
+            [
+              "R.elbow | keyed stem",
+              "R.elbow | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 22.481520483592256,
+            "last_clear_deg": 22.480942998704514,
+            "pairs": [
+              [
+                "R.elbow | keyed stem",
+                "R.elbow | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        }
+      ]
+    },
+    "R.hip": {
+      "bracket_half_width_deg": 5,
+      "declared_stop_deg": 51.46304096718451,
+      "evaluated_surfaces": [
+        "R.hip | socket",
+        "R.hip | fixed socket mount",
+        "R.hip | rear bearing boss",
+        "R.hip | keyed stem",
+        "R.hip | fixed ball mount",
+        "R.hip | ball",
+        "R.upper leg | pressure shell"
+      ],
+      "intended_stop_pair": [
+        "R.hip | keyed stem",
+        "R.hip | socket"
+      ],
+      "maximum_grid_spacing_deg": 1.25,
+      "probes": [
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 0.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.hip | keyed stem",
+              "R.hip | socket"
+            ]
+          ],
+          "first_contact_deg": 51.706078240500645,
+          "last_clear_deg": 51.6898757556129,
+          "pairs": [
+            [
+              "R.hip | keyed stem",
+              "R.hip | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 51.706078240500645,
+            "last_clear_deg": 51.6898757556129,
+            "pairs": [
+              [
+                "R.hip | keyed stem",
+                "R.hip | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 45.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.hip | keyed stem",
+              "R.hip | socket"
+            ]
+          ],
+          "first_contact_deg": 51.54405339162322,
+          "last_clear_deg": 51.52785090673548,
+          "pairs": [
+            [
+              "R.hip | keyed stem",
+              "R.hip | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 51.54405339162322,
+            "last_clear_deg": 51.52785090673548,
+            "pairs": [
+              [
+                "R.hip | keyed stem",
+                "R.hip | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [
+            [
+              "R.hip | keyed stem",
+              "R.hip | socket"
+            ]
+          ],
+          "azimuth_deg": 90.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.hip | keyed stem",
+              "R.hip | socket"
+            ]
+          ],
+          "first_contact_deg": 51.44639714162322,
+          "last_clear_deg": 51.443068376510965,
+          "pairs": [
+            [
+              "R.hip | keyed stem",
+              "R.hip | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 51.44639714162322,
+            "last_clear_deg": 51.443068376510965,
+            "pairs": [
+              [
+                "R.hip | keyed stem",
+                "R.hip | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 135.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.hip | keyed stem",
+              "R.hip | socket"
+            ]
+          ],
+          "first_contact_deg": 51.479243452072254,
+          "last_clear_deg": 51.46304096718451,
+          "pairs": [
+            [
+              "R.hip | keyed stem",
+              "R.hip | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 51.479243452072254,
+            "last_clear_deg": 51.46304096718451,
+            "pairs": [
+              [
+                "R.hip | keyed stem",
+                "R.hip | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 180.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.hip | keyed stem",
+              "R.hip | socket"
+            ]
+          ],
+          "first_contact_deg": 51.72228072538839,
+          "last_clear_deg": 51.706078240500645,
+          "pairs": [
+            [
+              "R.hip | keyed stem",
+              "R.hip | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 51.72228072538839,
+            "last_clear_deg": 51.706078240500645,
+            "pairs": [
+              [
+                "R.hip | keyed stem",
+                "R.hip | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 225.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.hip | keyed stem",
+              "R.hip | socket"
+            ]
+          ],
+          "first_contact_deg": 51.60886333117419,
+          "last_clear_deg": 51.59266084628645,
+          "pairs": [
+            [
+              "R.hip | keyed stem",
+              "R.hip | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 51.60886333117419,
+            "last_clear_deg": 51.59266084628645,
+            "pairs": [
+              [
+                "R.hip | keyed stem",
+                "R.hip | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [
+            [
+              "R.hip | keyed stem",
+              "R.hip | socket"
+            ]
+          ],
+          "azimuth_deg": 270.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.hip | keyed stem",
+              "R.hip | socket"
+            ]
+          ],
+          "first_contact_deg": 51.4164382556129,
+          "last_clear_deg": 51.413109490500645,
+          "pairs": [
+            [
+              "R.hip | keyed stem",
+              "R.hip | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 51.4164382556129,
+            "last_clear_deg": 51.413109490500645,
+            "pairs": [
+              [
+                "R.hip | keyed stem",
+                "R.hip | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 315.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.hip | keyed stem",
+              "R.hip | socket"
+            ]
+          ],
+          "first_contact_deg": 51.52785090673548,
+          "last_clear_deg": 51.51164842184774,
+          "pairs": [
+            [
+              "R.hip | keyed stem",
+              "R.hip | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 51.52785090673548,
+            "last_clear_deg": 51.51164842184774,
+            "pairs": [
+              [
+                "R.hip | keyed stem",
+                "R.hip | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        }
+      ]
+    },
+    "R.knee": {
+      "bracket_half_width_deg": 5,
+      "declared_stop_deg": 54.46304096718451,
+      "evaluated_surfaces": [
+        "R.knee | socket",
+        "R.knee | fixed socket mount",
+        "R.knee | rear bearing boss",
+        "R.knee | keyed stem",
+        "R.knee | fixed ball mount",
+        "R.knee | ball",
+        "R.lower leg | pressure shell"
+      ],
+      "intended_stop_pair": [
+        "R.knee | keyed stem",
+        "R.knee | socket"
+      ],
+      "maximum_grid_spacing_deg": 1.25,
+      "probes": [
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 0.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.knee | keyed stem",
+              "R.knee | socket"
+            ]
+          ],
+          "first_contact_deg": 54.731520483592256,
+          "last_clear_deg": 54.72313049870452,
+          "pairs": [
+            [
+              "R.knee | keyed stem",
+              "R.knee | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 54.731520483592256,
+            "last_clear_deg": 54.72313049870452,
+            "pairs": [
+              [
+                "R.knee | keyed stem",
+                "R.knee | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 45.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.knee | keyed stem",
+              "R.knee | socket"
+            ]
+          ],
+          "first_contact_deg": 54.61406069516387,
+          "last_clear_deg": 54.60567071027613,
+          "pairs": [
+            [
+              "R.knee | keyed stem",
+              "R.knee | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 54.61406069516387,
+            "last_clear_deg": 54.60567071027613,
+            "pairs": [
+              [
+                "R.knee | keyed stem",
+                "R.knee | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 90.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.knee | keyed stem",
+              "R.knee | socket"
+            ]
+          ],
+          "first_contact_deg": 54.53016084628645,
+          "last_clear_deg": 54.52177086139871,
+          "pairs": [
+            [
+              "R.knee | keyed stem",
+              "R.knee | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 54.53016084628645,
+            "last_clear_deg": 54.52177086139871,
+            "pairs": [
+              [
+                "R.knee | keyed stem",
+                "R.knee | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 135.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.knee | keyed stem",
+              "R.knee | socket"
+            ]
+          ],
+          "first_contact_deg": 54.5805007556129,
+          "last_clear_deg": 54.57211077072516,
+          "pairs": [
+            [
+              "R.knee | keyed stem",
+              "R.knee | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 54.5805007556129,
+            "last_clear_deg": 54.57211077072516,
+            "pairs": [
+              [
+                "R.knee | keyed stem",
+                "R.knee | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 180.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.knee | keyed stem",
+              "R.knee | socket"
+            ]
+          ],
+          "first_contact_deg": 54.76508042314322,
+          "last_clear_deg": 54.756690438255475,
+          "pairs": [
+            [
+              "R.knee | keyed stem",
+              "R.knee | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 54.76508042314322,
+            "last_clear_deg": 54.756690438255475,
+            "pairs": [
+              [
+                "R.knee | keyed stem",
+                "R.knee | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 225.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.knee | keyed stem",
+              "R.knee | socket"
+            ]
+          ],
+          "first_contact_deg": 54.546940816061934,
+          "last_clear_deg": 54.53855083117419,
+          "pairs": [
+            [
+              "R.knee | keyed stem",
+              "R.knee | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 54.546940816061934,
+            "last_clear_deg": 54.53855083117419,
+            "pairs": [
+              [
+                "R.knee | keyed stem",
+                "R.knee | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 270.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.knee | keyed stem",
+              "R.knee | socket"
+            ]
+          ],
+          "first_contact_deg": 54.513380876510965,
+          "last_clear_deg": 54.50499089162322,
+          "pairs": [
+            [
+              "R.knee | keyed stem",
+              "R.knee | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 54.513380876510965,
+            "last_clear_deg": 54.50499089162322,
+            "pairs": [
+              [
+                "R.knee | keyed stem",
+                "R.knee | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 315.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.knee | keyed stem",
+              "R.knee | socket"
+            ]
+          ],
+          "first_contact_deg": 54.73991046847999,
+          "last_clear_deg": 54.731520483592256,
+          "pairs": [
+            [
+              "R.knee | keyed stem",
+              "R.knee | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 54.73991046847999,
+            "last_clear_deg": 54.731520483592256,
+            "pairs": [
+              [
+                "R.knee | keyed stem",
+                "R.knee | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        }
+      ]
+    },
+    "R.shoulder": {
+      "bracket_half_width_deg": 5,
+      "declared_stop_deg": 43.46304096718451,
+      "evaluated_surfaces": [
+        "R.shoulder | socket",
+        "R.shoulder | fixed socket mount",
+        "R.shoulder | rear bearing boss",
+        "R.shoulder | keyed stem",
+        "R.shoulder | fixed ball mount",
+        "R.shoulder | ball",
+        "R.upper arm | pressure shell"
+      ],
+      "intended_stop_pair": [
+        "R.shoulder | keyed stem",
+        "R.shoulder | socket"
+      ],
+      "maximum_grid_spacing_deg": 1.25,
+      "probes": [
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 0.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.shoulder | keyed stem",
+              "R.shoulder | socket"
+            ]
+          ],
+          "first_contact_deg": 43.5258132556129,
+          "last_clear_deg": 43.52132952072516,
+          "pairs": [
+            [
+              "R.shoulder | keyed stem",
+              "R.shoulder | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 43.5258132556129,
+            "last_clear_deg": 43.52132952072516,
+            "pairs": [
+              [
+                "R.shoulder | keyed stem",
+                "R.shoulder | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 45.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.shoulder | keyed stem",
+              "R.shoulder | socket"
+            ]
+          ],
+          "first_contact_deg": 43.50339458117419,
+          "last_clear_deg": 43.49891084628645,
+          "pairs": [
+            [
+              "R.shoulder | keyed stem",
+              "R.shoulder | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 43.50339458117419,
+            "last_clear_deg": 43.49891084628645,
+            "pairs": [
+              [
+                "R.shoulder | keyed stem",
+                "R.shoulder | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 90.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.shoulder | keyed stem",
+              "R.shoulder | socket"
+            ],
+            [
+              "R.shoulder | fixed ball mount",
+              "R.shoulder | socket"
+            ]
+          ],
+          "first_contact_deg": 43.47649217184774,
+          "last_clear_deg": 43.472008436959996,
+          "pairs": [
+            [
+              "R.shoulder | keyed stem",
+              "R.shoulder | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 43.47649217184774,
+            "last_clear_deg": 43.472008436959996,
+            "pairs": [
+              [
+                "R.shoulder | keyed stem",
+                "R.shoulder | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 135.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.shoulder | keyed stem",
+              "R.shoulder | socket"
+            ],
+            [
+              "R.shoulder | fixed ball mount",
+              "R.shoulder | socket"
+            ]
+          ],
+          "first_contact_deg": 43.530296990500645,
+          "last_clear_deg": 43.5258132556129,
+          "pairs": [
+            [
+              "R.shoulder | keyed stem",
+              "R.shoulder | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 43.530296990500645,
+            "last_clear_deg": 43.5258132556129,
+            "pairs": [
+              [
+                "R.shoulder | keyed stem",
+                "R.shoulder | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 180.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.shoulder | keyed stem",
+              "R.shoulder | socket"
+            ],
+            [
+              "R.shoulder | fixed ball mount",
+              "R.shoulder | socket"
+            ]
+          ],
+          "first_contact_deg": 43.552715664939356,
+          "last_clear_deg": 43.548231930051614,
+          "pairs": [
+            [
+              "R.shoulder | keyed stem",
+              "R.shoulder | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 43.552715664939356,
+            "last_clear_deg": 43.548231930051614,
+            "pairs": [
+              [
+                "R.shoulder | keyed stem",
+                "R.shoulder | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 225.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.shoulder | keyed stem",
+              "R.shoulder | socket"
+            ]
+          ],
+          "first_contact_deg": 43.489943376510965,
+          "last_clear_deg": 43.48545964162322,
+          "pairs": [
+            [
+              "R.shoulder | keyed stem",
+              "R.shoulder | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 43.489943376510965,
+            "last_clear_deg": 43.48545964162322,
+            "pairs": [
+              [
+                "R.shoulder | keyed stem",
+                "R.shoulder | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 270.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.shoulder | keyed stem",
+              "R.shoulder | socket"
+            ]
+          ],
+          "first_contact_deg": 43.65135783246967,
+          "last_clear_deg": 43.64687409758193,
+          "pairs": [
+            [
+              "R.shoulder | keyed stem",
+              "R.shoulder | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 43.65135783246967,
+            "last_clear_deg": 43.64687409758193,
+            "pairs": [
+              [
+                "R.shoulder | keyed stem",
+                "R.shoulder | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 315.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.shoulder | keyed stem",
+              "R.shoulder | socket"
+            ]
+          ],
+          "first_contact_deg": 43.60203674870452,
+          "last_clear_deg": 43.59755301381678,
+          "pairs": [
+            [
+              "R.shoulder | keyed stem",
+              "R.shoulder | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 43.60203674870452,
+            "last_clear_deg": 43.59755301381678,
+            "pairs": [
+              [
+                "R.shoulder | keyed stem",
+                "R.shoulder | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        }
+      ]
+    },
+    "R.wrist": {
+      "bracket_half_width_deg": 5,
+      "declared_stop_deg": 31.46304096718451,
+      "evaluated_surfaces": [
+        "R.wrist | socket",
+        "R.wrist | fixed socket mount",
+        "R.wrist | rear bearing boss",
+        "R.wrist | keyed stem",
+        "R.wrist | fixed ball mount",
+        "R.wrist | ball",
+        "R.hand | original baked glove"
+      ],
+      "intended_stop_pair": [
+        "R.wrist | keyed stem",
+        "R.wrist | socket"
+      ],
+      "maximum_grid_spacing_deg": 1.25,
+      "probes": [
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 0.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.wrist | keyed stem",
+              "R.wrist | socket"
+            ]
+          ],
+          "first_contact_deg": 31.511648421847738,
+          "last_clear_deg": 31.495445936959996,
+          "pairs": [
+            [
+              "R.wrist | keyed stem",
+              "R.wrist | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 31.511648421847738,
+            "last_clear_deg": 31.495445936959996,
+            "pairs": [
+              [
+                "R.wrist | keyed stem",
+                "R.wrist | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 45.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.wrist | keyed stem",
+              "R.wrist | socket"
+            ]
+          ],
+          "first_contact_deg": 31.641268300949676,
+          "last_clear_deg": 31.625065816061934,
+          "pairs": [
+            [
+              "R.wrist | keyed stem",
+              "R.wrist | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 31.641268300949676,
+            "last_clear_deg": 31.625065816061934,
+            "pairs": [
+              [
+                "R.wrist | keyed stem",
+                "R.wrist | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 90.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.wrist | keyed stem",
+              "R.wrist | socket"
+            ]
+          ],
+          "first_contact_deg": 31.479243452072254,
+          "last_clear_deg": 31.46304096718451,
+          "pairs": [
+            [
+              "R.wrist | keyed stem",
+              "R.wrist | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 31.479243452072254,
+            "last_clear_deg": 31.46304096718451,
+            "pairs": [
+              [
+                "R.wrist | keyed stem",
+                "R.wrist | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 135.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.wrist | keyed stem",
+              "R.wrist | socket"
+            ]
+          ],
+          "first_contact_deg": 31.689875755612903,
+          "last_clear_deg": 31.67367327072516,
+          "pairs": [
+            [
+              "R.wrist | keyed stem",
+              "R.wrist | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 31.689875755612903,
+            "last_clear_deg": 31.67367327072516,
+            "pairs": [
+              [
+                "R.wrist | keyed stem",
+                "R.wrist | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 180.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.wrist | keyed stem",
+              "R.wrist | socket"
+            ]
+          ],
+          "first_contact_deg": 31.479243452072254,
+          "last_clear_deg": 31.46304096718451,
+          "pairs": [
+            [
+              "R.wrist | keyed stem",
+              "R.wrist | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 31.479243452072254,
+            "last_clear_deg": 31.46304096718451,
+            "pairs": [
+              [
+                "R.wrist | keyed stem",
+                "R.wrist | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 225.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.wrist | keyed stem",
+              "R.wrist | socket"
+            ]
+          ],
+          "first_contact_deg": 31.60886333117419,
+          "last_clear_deg": 31.59266084628645,
+          "pairs": [
+            [
+              "R.wrist | keyed stem",
+              "R.wrist | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 31.60886333117419,
+            "last_clear_deg": 31.59266084628645,
+            "pairs": [
+              [
+                "R.wrist | keyed stem",
+                "R.wrist | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 270.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.wrist | keyed stem",
+              "R.wrist | socket"
+            ]
+          ],
+          "first_contact_deg": 31.511648421847738,
+          "last_clear_deg": 31.495445936959996,
+          "pairs": [
+            [
+              "R.wrist | keyed stem",
+              "R.wrist | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 31.511648421847738,
+            "last_clear_deg": 31.495445936959996,
+            "pairs": [
+              [
+                "R.wrist | keyed stem",
+                "R.wrist | socket"
+              ]
+            ]
+          },
+          "twist_deg": 0.0
+        },
+        {
+          "at_declared_stop_pairs": [],
+          "azimuth_deg": 315.0,
+          "beyond_declared_stop_pairs": [
+            [
+              "R.wrist | keyed stem",
+              "R.wrist | socket"
+            ]
+          ],
+          "first_contact_deg": 31.560255876510965,
+          "last_clear_deg": 31.544053391623223,
+          "pairs": [
+            [
+              "R.wrist | keyed stem",
+              "R.wrist | socket"
+            ]
+          ],
+          "stem_socket_bracket": {
+            "first_contact_deg": 31.560255876510965,
+            "last_clear_deg": 31.544053391623223,
+            "pairs": [
+              [
+                "R.wrist | keyed stem",
+                "R.wrist | socket"
+              ]
+            ]
+          },
+          "twist_deg": 11.25
+        }
+      ]
+    }
+  },
+  "pivots": [
+    {
+      "ball": "R.shoulder | ball",
+      "ball_radius_m": 0.055,
+      "bone_child": 7,
+      "bone_parent": 6,
+      "boss": "R.shoulder | rear bearing boss",
+      "max_fitted_swing_deg": 35.61267573289721,
+      "mouth_axis_local": [
+        -0.31796467304229736,
+        0.9440401196479797,
+        -0.0876736119389534
+      ],
+      "mouth_half_angle_deg": 55.0,
+      "name": "R.shoulder",
+      "parent_center_local": [
+        0.018702220171689987,
+        0.32908564805984497,
+        0.026925908401608467
+      ],
+      "race_clearance_m": 0.00056,
+      "rear_boss_fit": {
+        "end_from_pivot_m": 0.079,
+        "end_radius_m": 0.030250000000000003,
+        "start_from_pivot_m": 0.056999999999999995,
+        "start_radius_m": 0.01375
+      },
+      "sides": 36,
+      "socket": "R.shoulder | socket",
+      "socket_thickness_m": 0.006,
+      "stem": "R.shoulder | keyed stem",
+      "stem_axis_local": [
+        -0.48982182145118713,
+        0.8519906997680664,
+        0.1848958283662796
+      ],
+      "stem_ratio": 0.2,
+      "swing_hard_stop_deg": 43.46304096718451,
+      "twist": "free axial rotation of the spherical seat"
+    },
+    {
+      "ball": "R.elbow | ball",
+      "ball_radius_m": 0.05,
+      "bone_child": 8,
+      "bone_parent": 7,
+      "boss": "R.elbow | rear bearing boss",
+      "max_fitted_swing_deg": 15.366152178233305,
+      "mouth_axis_local": [
+        0.5107701420783997,
+        0.7928308248519897,
+        -0.3324652910232544
+      ],
+      "mouth_half_angle_deg": 34.0,
+      "name": "R.elbow",
+      "parent_center_local": [
+        0.01190219633281231,
+        0.23421308398246765,
+        -0.009500600397586823
+      ],
+      "race_clearance_m": 0.00055,
+      "rear_boss_fit": {
+        "end_from_pivot_m": 0.074,
+        "end_radius_m": 0.027500000000000004,
+        "start_from_pivot_m": 0.052000000000000005,
+        "start_radius_m": 0.0125
+      },
+      "sides": 32,
+      "socket": "R.elbow | socket",
+      "socket_mount_ball_clearance_cut_m": 0.052500000000000005,
+      "socket_thickness_m": 0.006,
+      "stem": "R.elbow | keyed stem",
+      "stem_axis_local": [
+        -0.006281154230237007,
+        0.9967162609100342,
+        0.0807291641831398
+      ],
+      "stem_ratio": 0.2,
+      "swing_hard_stop_deg": 22.46304096718451,
+      "twist": "free axial rotation of the spherical seat"
+    },
+    {
+      "ball": "R.wrist | ball",
+      "ball_mount_fit": {
+        "carrier": "R.hand | original baked glove",
+        "endpoint_child_local_m": [
+          0.030562160536646843,
+          0.06516017764806747,
+          -0.028567111119627953
+        ],
+        "purpose": "Route the fixed mount outside the swept socket mouth to preserve stem-first contact.",
+        "start_child_local_m": [
+          0.02348395064473152,
+          0.05006905272603035,
+          -0.02195095457136631
+        ]
+      },
+      "ball_radius_m": 0.044,
+      "bone_child": 9,
+      "bone_parent": 8,
+      "boss": "R.wrist | rear bearing boss",
+      "max_fitted_swing_deg": 23.772374617321155,
+      "mouth_axis_local": [
+        0.5107701420783997,
+        0.7928308248519897,
+        -0.3324652910232544
+      ],
+      "mouth_half_angle_deg": 43.0,
+      "name": "R.wrist",
+      "parent_center_local": [
+        0.019069576635956764,
+        0.29650431871414185,
+        -0.0028873139526695013
+      ],
+      "race_clearance_m": 0.00055,
+      "rear_boss_fit": {
+        "end_from_pivot_m": 0.06799999999999999,
+        "end_radius_m": 0.0242,
+        "start_from_pivot_m": 0.046,
+        "start_radius_m": 0.011
+      },
+      "sides": 32,
+      "socket": "R.wrist | socket",
+      "socket_thickness_m": 0.006,
+      "stem": "R.wrist | keyed stem",
+      "stem_axis_local": [
+        0.3946882486343384,
+        0.8414966464042664,
+        -0.3689236044883728
+      ],
+      "stem_ratio": 0.2,
+      "swing_hard_stop_deg": 31.46304096718451,
+      "twist": "free axial rotation of the spherical seat"
+    },
+    {
+      "ball": "L.shoulder | ball",
+      "ball_radius_m": 0.055,
+      "bone_child": 11,
+      "bone_parent": 10,
+      "boss": "L.shoulder | rear bearing boss",
+      "max_fitted_swing_deg": 11.520840274516656,
+      "mouth_axis_local": [
+        0.03277640789747238,
+        0.8775854110717773,
+        -0.4782986044883728
+      ],
+      "mouth_half_angle_deg": 31.0,
+      "name": "L.shoulder",
+      "parent_center_local": [
+        -0.01798051968216896,
+        0.32923537492752075,
+        0.026379158720374107
+      ],
+      "race_clearance_m": 0.00056,
+      "rear_boss_fit": {
+        "end_from_pivot_m": 0.079,
+        "end_radius_m": 0.030250000000000003,
+        "start_from_pivot_m": 0.056999999999999995,
+        "start_radius_m": 0.01375
+      },
+      "sides": 36,
+      "socket": "L.shoulder | socket",
+      "socket_thickness_m": 0.006,
+      "stem": "L.shoulder | keyed stem",
+      "stem_axis_local": [
+        0.491277813911438,
+        0.8410205245018005,
+        0.2265625
+      ],
+      "stem_ratio": 0.2,
+      "swing_hard_stop_deg": 19.46304096718451,
+      "twist": "free axial rotation of the spherical seat"
+    },
+    {
+      "ball": "L.elbow | ball",
+      "ball_radius_m": 0.05,
+      "bone_child": 12,
+      "bone_parent": 11,
+      "boss": "L.elbow | rear bearing boss",
+      "max_fitted_swing_deg": 1.844101121492749,
+      "mouth_axis_local": [
+        -0.39778411388397217,
+        0.874142050743103,
+        -0.2786458432674408
+      ],
+      "mouth_half_angle_deg": 21.0,
+      "name": "L.elbow",
+      "parent_center_local": [
+        -0.010711857117712498,
+        0.23348337411880493,
+        -0.011619765311479568
+      ],
+      "race_clearance_m": 0.00055,
+      "rear_boss_fit": {
+        "end_from_pivot_m": 0.074,
+        "end_radius_m": 0.027500000000000004,
+        "start_from_pivot_m": 0.052000000000000005,
+        "start_radius_m": 0.0125
+      },
+      "sides": 32,
+      "socket": "L.elbow | socket",
+      "socket_thickness_m": 0.006,
+      "stem": "L.elbow | keyed stem",
+      "stem_axis_local": [
+        0.025199666619300842,
+        0.9969557523727417,
+        -0.0737847238779068
+      ],
+      "stem_ratio": 0.2,
+      "swing_hard_stop_deg": 9.463040967184511,
+      "twist": "free axial rotation of the spherical seat"
+    },
+    {
+      "ball": "L.wrist | ball",
+      "ball_mount_fit": {
+        "carrier": "L.hand | original baked glove",
+        "endpoint_child_local_m": [
+          -0.01649385690689087,
+          0.06318361312150955,
+          0.002311875345185399
+        ],
+        "purpose": "Route the fixed mount outside the swept socket mouth to preserve stem-first contact.",
+        "start_child_local_m": [
+          -0.0034123375080525875,
+          0.05939558148384094,
+          -0.0008780381758697331
+        ]
+      },
+      "ball_radius_m": 0.044,
+      "bone_child": 13,
+      "bone_parent": 12,
+      "boss": "L.wrist | rear bearing boss",
+      "max_fitted_swing_deg": 0.08919437101530794,
+      "mouth_axis_local": [
+        -0.05735020712018013,
+        0.9982450604438782,
+        -0.0147569440305233
+      ],
+      "mouth_half_angle_deg": 19.0,
+      "name": "L.wrist",
+      "parent_center_local": [
+        -0.019129641354084015,
+        0.29557928442955017,
+        -0.00596241420134902
+      ],
+      "race_clearance_m": 0.00055,
+      "rear_boss_fit": {
+        "end_from_pivot_m": 0.06799999999999999,
+        "end_radius_m": 0.0242,
+        "start_from_pivot_m": 0.046,
+        "start_radius_m": 0.011
+      },
+      "sides": 32,
+      "socket": "L.wrist | socket",
+      "socket_thickness_m": 0.006,
+      "stem": "L.wrist | keyed stem",
+      "stem_axis_local": [
+        -0.05735020712018013,
+        0.9982450604438782,
+        -0.0147569440305233
+      ],
+      "stem_ratio": 0.2,
+      "swing_hard_stop_deg": 7.4630409671845115,
+      "twist": "free axial rotation of the spherical seat"
+    },
+    {
+      "ball": "R.hip | ball",
+      "ball_radius_m": 0.02,
+      "bone_child": 14,
+      "bone_parent": 0,
+      "boss": "R.hip | rear bearing boss",
+      "max_fitted_swing_deg": 44.011749391465436,
+      "mouth_axis_local": [
+        -0.7513534426689148,
+        -0.14739161729812622,
+        -0.6432291865348816
+      ],
+      "mouth_half_angle_deg": 63.0,
+      "name": "R.hip",
+      "parent_center_local": [
+        -0.18768955767154694,
+        0.05564320087432861,
+        -0.0032677112612873316
+      ],
+      "race_clearance_m": 0.00048,
+      "rear_boss_fit": {
+        "end_from_pivot_m": 0.0412,
+        "end_radius_m": 0.011000000000000001,
+        "start_from_pivot_m": 0.021480000000000003,
+        "start_radius_m": 0.005
+      },
+      "sides": 22,
+      "socket": "R.hip | socket",
+      "socket_mount_fit": {
+        "carrier": "GemDroid | original baked torso",
+        "endpoint_adjustment_socket_parent_local_m": [
+          0.0,
+          -0.054999999701976776,
+          0.0
+        ],
+        "endpoint_before_adjustment_socket_parent_local_m": [
+          -0.07744816690683365,
+          0.022960595786571503,
+          -0.001348387449979782
+        ]
+      },
+      "socket_thickness_m": 0.0032,
+      "stem": "R.hip | keyed stem",
+      "stem_axis_local": [
+        -0.7755419611930847,
+        0.6263343691825867,
+        -0.0789930522441864
+      ],
+      "stem_ratio": 0.2,
+      "swing_hard_stop_deg": 51.46304096718451,
+      "twist": "free axial rotation of the spherical seat"
+    },
+    {
+      "ball": "R.knee | ball",
+      "ball_radius_m": 0.018,
+      "bone_child": 15,
+      "bone_parent": 14,
+      "boss": "R.knee | rear bearing boss",
+      "max_fitted_swing_deg": 47.391749371894235,
+      "mouth_axis_local": [
+        -0.7227602601051331,
+        0.12507015466690063,
+        0.6796875
+      ],
+      "mouth_half_angle_deg": 66.0,
+      "name": "R.knee",
+      "parent_center_local": [
+        -0.024065837264060974,
+        0.05006672814488411,
+        -0.004889719653874636
+      ],
+      "race_clearance_m": 0.00048,
+      "rear_boss_fit": {
+        "end_from_pivot_m": 0.03888,
+        "end_radius_m": 0.0099,
+        "start_from_pivot_m": 0.01948,
+        "start_radius_m": 0.0045
+      },
+      "sides": 22,
+      "socket": "R.knee | socket",
+      "socket_mount_ball_clearance_cut_m": 0.0195,
+      "socket_thickness_m": 0.0028799999999999997,
+      "stem": "R.knee | keyed stem",
+      "stem_axis_local": [
+        -0.5510818362236023,
+        0.8188526034355164,
+        -0.1605902761220932
+      ],
+      "stem_ratio": 0.2,
+      "swing_hard_stop_deg": 54.46304096718451,
+      "twist": "free axial rotation of the spherical seat"
+    },
+    {
+      "ball": "R.ankle | ball",
+      "ball_mount_fit": {
+        "carrier": "R.boot | armored upper",
+        "endpoint_child_local_m": [
+          0.0,
+          -0.029999999329447746,
+          -0.07199999690055847
+        ],
+        "purpose": "Route the fixed mount outside the swept socket mouth to preserve stem-first contact.",
+        "start_child_local_m": [
+          0.012002691626548767,
+          -0.01718861795961857,
+          -0.057816408574581146
+        ]
+      },
+      "ball_radius_m": 0.046,
+      "bone_child": 16,
+      "bone_parent": 15,
+      "boss": "R.ankle | rear bearing boss",
+      "max_fitted_swing_deg": 29.245965027755943,
+      "mouth_axis_local": [
+        -0.09082816541194916,
+        0.9951286315917969,
+        -0.0383308045566082
+      ],
+      "mouth_half_angle_deg": 48.00000000000001,
+      "name": "R.ankle",
+      "parent_center_local": [
+        -0.02274526096880436,
+        0.2492007613182068,
+        -0.009598827920854092
+      ],
+      "race_clearance_m": 0.00055,
+      "rear_boss_fit": {
+        "end_from_pivot_m": 0.066,
+        "end_radius_m": 0.0092,
+        "start_from_pivot_m": 0.048,
+        "start_radius_m": 0.00736
+      },
+      "sides": 32,
+      "socket": "R.ankle | socket",
+      "socket_mount_stop_fit": {
+        "near_radius_m": 0.0134504,
+        "relieved_part": "R.boot | armored upper"
+      },
+      "socket_thickness_m": 0.006,
+      "stem": "R.ankle | keyed stem",
+      "stem_axis_local": [
+        0.1951657086610794,
+        -0.2794897258281708,
+        -0.9401041865348816
+      ],
+      "stem_ratio": 0.2,
+      "swing_hard_stop_deg": 36.46304096718452,
+      "twist": "free axial rotation of the spherical seat"
+    },
+    {
+      "ball": "L.hip | ball",
+      "ball_radius_m": 0.02,
+      "bone_child": 18,
+      "bone_parent": 0,
+      "boss": "L.hip | rear bearing boss",
+      "max_fitted_swing_deg": 53.146913314976175,
+      "mouth_axis_local": [
+        0.6798949837684631,
+        0.04747897386550903,
+        -0.7317708134651184
+      ],
+      "mouth_half_angle_deg": 72.0,
+      "name": "L.hip",
+      "parent_center_local": [
+        0.18351022899150848,
+        0.0517859049141407,
+        -0.006779511924833059
+      ],
+      "race_clearance_m": 0.00048,
+      "rear_boss_fit": {
+        "end_from_pivot_m": 0.0412,
+        "end_radius_m": 0.011000000000000001,
+        "start_from_pivot_m": 0.021480000000000003,
+        "start_radius_m": 0.005
+      },
+      "sides": 22,
+      "socket": "L.hip | socket",
+      "socket_thickness_m": 0.0032,
+      "stem": "L.hip | keyed stem",
+      "stem_axis_local": [
+        0.7474019527435303,
+        0.619333028793335,
+        0.2404513955116272
+      ],
+      "stem_ratio": 0.2,
+      "swing_hard_stop_deg": 60.46304096718451,
+      "twist": "free axial rotation of the spherical seat"
+    },
+    {
+      "ball": "L.knee | ball",
+      "ball_radius_m": 0.018,
+      "bone_child": 19,
+      "bone_parent": 18,
+      "boss": "L.knee | rear bearing boss",
+      "max_fitted_swing_deg": 50.36244024484356,
+      "mouth_axis_local": [
+        0.842738151550293,
+        -0.21003296971321106,
+        0.4956597089767456
+      ],
+      "mouth_half_angle_deg": 69.0,
+      "name": "L.knee",
+      "parent_center_local": [
+        0.021932944655418396,
+        0.05007241666316986,
+        0.00032979503157548606
+      ],
+      "race_clearance_m": 0.00048,
+      "rear_boss_fit": {
+        "end_from_pivot_m": 0.03888,
+        "end_radius_m": 0.0099,
+        "start_from_pivot_m": 0.01948,
+        "start_radius_m": 0.0045
+      },
+      "sides": 22,
+      "socket": "L.knee | socket",
+      "socket_mount_ball_clearance_cut_m": 0.0195,
+      "socket_thickness_m": 0.0028799999999999997,
+      "stem": "L.knee | keyed stem",
+      "stem_axis_local": [
+        0.6182121634483337,
+        0.7731710076332092,
+        -0.1414930522441864
+      ],
+      "stem_ratio": 0.2,
+      "swing_hard_stop_deg": 57.46304096718451,
+      "twist": "free axial rotation of the spherical seat"
+    },
+    {
+      "ball": "L.ankle | ball",
+      "ball_mount_fit": {
+        "carrier": "L.boot | armored upper",
+        "endpoint_child_local_m": [
+          0.029999999329447746,
+          0.009999999776482582,
+          -0.07000000029802322
+        ],
+        "purpose": "Route the fixed mount outside the swept socket mouth to preserve stem-first contact.",
+        "start_child_local_m": [
+          0.0,
+          0.0,
+          -0.061500001698732376
+        ]
+      },
+      "ball_radius_m": 0.046,
+      "bone_child": 20,
+      "bone_parent": 19,
+      "boss": "L.ankle | rear bearing boss",
+      "max_fitted_swing_deg": 30.357800078773863,
+      "mouth_axis_local": [
+        -0.15548542141914368,
+        0.9661779403686523,
+        -0.2057291716337204
+      ],
+      "mouth_half_angle_deg": 49.0,
+      "name": "L.ankle",
+      "parent_center_local": [
+        0.021498441696166992,
+        0.24953924119472504,
+        -0.0006473826942965388
+      ],
+      "race_clearance_m": 0.00055,
+      "rear_boss_fit": {
+        "end_from_pivot_m": 0.06999999999999999,
+        "end_radius_m": 0.025300000000000003,
+        "start_from_pivot_m": 0.048,
+        "start_radius_m": 0.0115
+      },
+      "sides": 32,
+      "socket": "L.ankle | socket",
+      "socket_thickness_m": 0.006,
+      "stem": "L.ankle | keyed stem",
+      "stem_axis_local": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "stem_ratio": 0.2,
+      "swing_hard_stop_deg": 37.46304096718451,
+      "twist": "free axial rotation of the spherical seat"
+    }
+  ],
+  "rest_bind": {
+    "bone_0": {
+      "armature_rest_matrix": [
+        [
+          0.999901294708252,
+          -0.010390397161245346,
+          -0.009459754452109337,
+          0.0
+        ],
+        [
+          0.010390457697212696,
+          0.09351358562707901,
+          0.995563805103302,
+          0.0029778233729302883
+        ],
+        [
+          -0.009459687396883965,
+          -0.995563805103302,
+          0.09361231327056885,
+          0.4427281320095062
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "parent": null
+    },
+    "bone_1": {
+      "armature_rest_matrix": [
+        [
+          1.0000001192092896,
+          -2.9685907065868378e-09,
+          1.8905848264694214e-07,
+          2.0372681319713593e-09
+        ],
+        [
+          4.9639493227005e-07,
+          -0.05546995624899864,
+          -0.9984610080718994,
+          0.0024253702722489834
+        ],
+        [
+          3.6729034036397934e-08,
+          0.9984603524208069,
+          -0.05547001212835312,
+          0.5956790447235107
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "parent": "bone_0"
+    },
+    "bone_10": {
+      "armature_rest_matrix": [
+        [
+          0.0018075803527608514,
+          0.9990956783294678,
+          -0.04247630760073662,
+          0.23736131191253662
+        ],
+        [
+          -0.9990963935852051,
+          1.8533319234848022e-07,
+          -0.04251476004719734,
+          -0.007171088829636574
+        ],
+        [
+          -0.04247637838125229,
+          0.042514752596616745,
+          0.9981922507286072,
+          1.0128377676010132
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "parent": "bone_3"
+    },
+    "bone_11": {
+      "armature_rest_matrix": [
+        [
+          0.7502775192260742,
+          0.4997222125530243,
+          0.4328523874282837,
+          0.5651459693908691
+        ],
+        [
+          -0.4997226893901825,
+          2.3096799850463867e-07,
+          0.8661861419677734,
+          0.009671732783317566
+        ],
+        [
+          0.43285202980041504,
+          -0.8661855459213257,
+          0.24972255527973175,
+          1.0539305210113525
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "parent": "bone_10"
+    },
+    "bone_12": {
+      "armature_rest_matrix": [
+        [
+          0.9999999403953552,
+          -2.3096799850463867e-07,
+          1.4901161193847656e-07,
+          0.6687563061714172
+        ],
+        [
+          0.0,
+          1.7881393432617188e-07,
+          1.0000005960464478,
+          0.004959852900356054
+        ],
+        [
+          -2.086162567138672e-07,
+          -0.9999998807907104,
+          2.2351741790771484e-07,
+          0.8441522717475891
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "parent": "bone_11"
+    },
+    "bone_13": {
+      "armature_rest_matrix": [
+        [
+          0.9999999403953552,
+          -4.0072362139653706e-07,
+          -6.562879661942134e-07,
+          0.6496266722679138
+        ],
+        [
+          8.053001465668785e-07,
+          2.2125286136542854e-07,
+          1.0000005960464478,
+          -0.001002511940896511
+        ],
+        [
+          -3.7837168065379956e-07,
+          -0.9999998807907104,
+          2.659566291640658e-07,
+          0.5485730171203613
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "parent": "bone_12"
+    },
+    "bone_14": {
+      "armature_rest_matrix": [
+        [
+          1.0,
+          -8.969800546765327e-08,
+          3.073364496231079e-08,
+          -0.18821826577186584
+        ],
+        [
+          -2.9802322387695312e-08,
+          1.7881393432617188e-07,
+          1.0,
+          0.0029778240714222193
+        ],
+        [
+          -8.789356797933578e-08,
+          -1.0,
+          1.7136335372924805e-07,
+          0.38880136609077454
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "parent": "bone_0"
+    },
+    "bone_15": {
+      "armature_rest_matrix": [
+        [
+          0.9983389377593994,
+          0.04159436747431755,
+          0.039864424616098404,
+          -0.21228410303592682
+        ],
+        [
+          -0.04159458354115486,
+          0.041594602167606354,
+          0.9982683658599854,
+          -0.001911885803565383
+        ],
+        [
+          0.0398641936480999,
+          -0.9982683062553406,
+          0.043255604803562164,
+          0.33873462677001953
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "parent": "bone_14"
+    },
+    "bone_16": {
+      "armature_rest_matrix": [
+        [
+          -0.9863938093185425,
+          0.16439911723136902,
+          -6.352318450808525e-06,
+          -0.22500887513160706
+        ],
+        [
+          -0.16439910233020782,
+          -0.9863938093185425,
+          -1.300126314163208e-06,
+          -0.00018260418437421322
+        ],
+        [
+          -6.477348506450653e-06,
+          -2.5704503059387207e-07,
+          0.9999998211860657,
+          0.08864346146583557
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "parent": "bone_15"
+    },
+    "bone_17": {
+      "armature_rest_matrix": [
+        [
+          -0.9863938689231873,
+          0.16439884901046753,
+          4.530953447101638e-05,
+          -0.18821826577186584
+        ],
+        [
+          -0.16439883410930634,
+          -0.9863938689231873,
+          3.6781257222173735e-06,
+          -0.0477728471159935
+        ],
+        [
+          4.529999932856299e-05,
+          -3.839677447103895e-06,
+          0.9999998211860657,
+          0.08864346891641617
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "parent": "bone_16"
+    },
+    "bone_18": {
+      "armature_rest_matrix": [
+        [
+          1.0,
+          -2.169981598854065e-07,
+          3.073364496231079e-08,
+          0.18301816284656525
+        ],
+        [
+          -3.073364496231079e-08,
+          1.4901161193847656e-07,
+          1.0,
+          0.002977828960865736
+        ],
+        [
+          -2.1472806110978127e-07,
+          -1.0,
+          1.4156103134155273e-07,
+          0.38880136609077454
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "parent": "bone_0"
+    },
+    "bone_19": {
+      "armature_rest_matrix": [
+        [
+          0.998266875743866,
+          -0.04163076728582382,
+          -0.0415947251021862,
+          0.20495109260082245
+        ],
+        [
+          0.041630811989307404,
+          4.451173651887075e-08,
+          0.9991330504417419,
+          0.0033076307736337185
+        ],
+        [
+          -0.041594672948122025,
+          -0.9991330504417419,
+          0.0017331598792225122,
+          0.3387289345264435
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "parent": "bone_18"
+    },
+    "bone_2": {
+      "armature_rest_matrix": [
+        [
+          1.0000001192092896,
+          -6.653418260782473e-09,
+          1.7453248801757582e-07,
+          1.4818386517845283e-09
+        ],
+        [
+          4.817746912522125e-07,
+          -0.04993752762675285,
+          -0.998753011226654,
+          -0.00843425840139389
+        ],
+        [
+          3.863878461629611e-08,
+          0.9987522959709167,
+          -0.04993759095668793,
+          0.7791832089424133
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "parent": "bone_1"
+    },
+    "bone_20": {
+      "armature_rest_matrix": [
+        [
+          -0.9863939881324768,
+          -0.16439877450466156,
+          -1.2525488273240626e-06,
+          0.21605068445205688
+        ],
+        [
+          0.16439887881278992,
+          -0.9863937497138977,
+          4.4552143663167953e-07,
+          0.0035558189265429974
+        ],
+        [
+          -1.336738932877779e-06,
+          1.2433156371116638e-07,
+          0.9999999403953552,
+          0.08851069211959839
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "parent": "bone_19"
+    },
+    "bone_21": {
+      "armature_rest_matrix": [
+        [
+          -0.9863938093185425,
+          -0.16439974308013916,
+          -1.469505423301598e-05,
+          0.18301814794540405
+        ],
+        [
+          0.16439984738826752,
+          -0.9863935708999634,
+          1.47118009863334e-06,
+          -0.049431148916482925
+        ],
+        [
+          -1.476495890528895e-05,
+          -1.0739122444647364e-06,
+          0.9999999403953552,
+          0.08851069957017899
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "parent": "bone_20"
+    },
+    "bone_3": {
+      "armature_rest_matrix": [
+        [
+          1.0000001192092896,
+          -4.005124232264734e-09,
+          1.57698934799555e-07,
+          5.694130722488921e-10
+        ],
+        [
+          4.6509441631314985e-07,
+          -0.049937497824430466,
+          -0.998753011226654,
+          -0.01936754211783409
+        ],
+        [
+          3.515316748803343e-08,
+          0.998752236366272,
+          -0.04993756487965584,
+          0.9830808043479919
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "parent": "bone_2"
+    },
+    "bone_4": {
+      "armature_rest_matrix": [
+        [
+          1.0000001192092896,
+          -1.050075582043064e-10,
+          1.5630192251592234e-07,
+          -1.4035496098685485e-09
+        ],
+        [
+          4.635880088699196e-07,
+          -0.07974491268396378,
+          -0.9968159198760986,
+          -0.020177790895104408
+        ],
+        [
+          3.584690233537913e-08,
+          0.9968152046203613,
+          -0.07974494993686676,
+          1.2074090242385864
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "parent": "bone_3"
+    },
+    "bone_5": {
+      "armature_rest_matrix": [
+        [
+          1.0000001192092896,
+          2.5392350444519707e-09,
+          1.4314714746888058e-07,
+          -9.926770516699435e-10
+        ],
+        [
+          4.506859738739877e-07,
+          -0.07974490523338318,
+          -0.9968159198760986,
+          -0.04149187356233597
+        ],
+        [
+          3.2162052576723e-08,
+          0.9968152046203613,
+          -0.07974494248628616,
+          1.4622533321380615
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "parent": "bone_4"
+    },
+    "bone_6": {
+      "armature_rest_matrix": [
+        [
+          0.0018078634748235345,
+          -0.9990962147712708,
+          0.04247598722577095,
+          -0.23723535239696503
+        ],
+        [
+          0.999096691608429,
+          2.2328458726406097e-07,
+          -0.04251417517662048,
+          -0.006665658205747604
+        ],
+        [
+          0.042475808411836624,
+          0.04251442477107048,
+          0.9981924295425415,
+          1.0132501125335693
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "parent": "bone_3"
+    },
+    "bone_7": {
+      "armature_rest_matrix": [
+        [
+          0.7502785921096802,
+          -0.49972182512283325,
+          -0.43285202980041504,
+          -0.5648460984230042
+        ],
+        [
+          0.49972206354141235,
+          -1.0058283805847168e-07,
+          0.866186797618866,
+          0.010875007137656212
+        ],
+        [
+          -0.4328518807888031,
+          -0.8661859035491943,
+          0.2497217059135437,
+          1.0549125671386719
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "parent": "bone_6"
+    },
+    "bone_8": {
+      "armature_rest_matrix": [
+        [
+          1.0000004768371582,
+          3.725290298461914e-08,
+          -5.364418029785156e-07,
+          -0.6688451170921326
+        ],
+        [
+          7.152557373046875e-07,
+          -4.3213367462158203e-07,
+          1.0000009536743164,
+          0.008593489415943623
+        ],
+        [
+          -1.1175870895385742e-07,
+          -0.9999997615814209,
+          -3.2782554626464844e-07,
+          0.8445162177085876
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "parent": "bone_7"
+    },
+    "bone_9": {
+      "armature_rest_matrix": [
+        [
+          1.0000004768371582,
+          -3.5972191891886496e-10,
+          -1.8962066405947553e-07,
+          -0.649775505065918
+        ],
+        [
+          3.684344278553908e-07,
+          -4.1411098550270253e-07,
+          1.0000009536743164,
+          0.005706058349460363
+        ],
+        [
+          -1.4937118919533532e-07,
+          -0.9999997615814209,
+          -3.0980288556747837e-07,
+          0.5480120182037354
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "parent": "bone_8"
+    }
+  },
+  "scene_scale": {
+    "binding": "declared by the frozen SET. Real-world source-object scale is AUSENTE.",
+    "meters_per_blender_scene_unit": 1.0
+  },
+  "sole_patches": {
+    "attachment_depth": {
+      "L": {
+        "disconnected_control_mm": {
+          "forefoot": -13.64929974079132,
+          "heel": -13.349995017051697
+        },
+        "failures": [],
+        "max_tilt_deg": [
+          0.17693865179075874,
+          96.5
+        ],
+        "max_travel_mm": [
+          2.2190328709262546,
+          96.5
+        ],
+        "min_engagement_mm": {
+          "forefoot": [
+            4.06695157289505,
+            128.5
+          ],
+          "heel": [
+            4.055194556713104,
+            128.5
+          ]
+        }
+      },
+      "R": {
+        "disconnected_control_mm": {
+          "forefoot": -13.958431780338287,
+          "heel": -13.620264828205109
+        },
+        "failures": [],
+        "max_tilt_deg": [
+          0.14803749339042993,
+          97.5
+        ],
+        "max_travel_mm": [
+          1.8102182649804666,
+          97.5
+        ],
+        "min_engagement_mm": {
+          "forefoot": [
+            4.07293438911438,
+            128.5
+          ],
+          "heel": [
+            4.0634870529174805,
+            128.5
+          ]
+        }
+      }
+    },
+    "authored_suspension": {
+      "L": {
+        "bone": 20,
+        "plate": "L.boot | sole suspension",
+        "rotation_max_deg": 0.17693865179075874,
+        "translation_max_mm": 2.2190328709262546
+      },
+      "R": {
+        "bone": 16,
+        "plate": "R.boot | sole suspension",
+        "rotation_max_deg": 0.14803749339042993,
+        "translation_max_mm": 1.8102182649804666
+      }
+    },
+    "floor_contact": {
+      "L": {
+        "maximum_height_mm": [
+          0.0080228064689436,
+          107.75
+        ],
+        "minimum_contact_area_mm2": [
+          41179.99345603174,
+          10.5
+        ],
+        "minimum_contact_fraction": 1.0,
+        "minimum_height_mm": [
+          0.007952959094836842,
+          132.0
+        ],
+        "samples": 966
+      },
+      "R": {
+        "maximum_height_mm": [
+          0.008037000043259468,
+          114.75
+        ],
+        "minimum_contact_area_mm2": [
+          41179.99428694219,
+          15.75
+        ],
+        "minimum_contact_fraction": 1.0,
+        "minimum_height_mm": [
+          0.007918337360024452,
+          130.0
+        ],
+        "samples": 954
+      }
+    },
+    "qualification": "Fit follows archived stance labels. Contact samples alone cannot establish attachment.",
+    "sole_objects": {
+      "L": "L.boot | load-bearing sole",
+      "R": "R.boot | load-bearing sole"
+    }
+  },
+  "triangles": {
+    "exterior": 10366,
+    "internals": 21020,
+    "total": 31386
+  },
+  "unit": "SN-C-JOINT"
+}

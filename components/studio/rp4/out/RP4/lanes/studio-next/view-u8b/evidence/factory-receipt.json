@@ -1,0 +1,67 @@
+{
+  "schema": "rp4.sn-view-u8b.factory/v1",
+  "unit": "SN-VIEW-U8B",
+  "status": "PASS_TECHNICAL",
+  "command": [
+    "./run.sh"
+  ],
+  "ending_phase": "media",
+  "phase_rc": 0,
+  "rc": 0,
+  "incumbent": "SN-VIEW-U6",
+  "incumbent_comparison": {
+    "name": "X/Y 10",
+    "result": "tie",
+    "source_sha256": "782237a13fc987c004fbea6a2dc0ea616d10879cc90442c692ef9add2067a14d"
+  },
+  "operator_preference": "AUSENTE",
+  "incumbent_scene_sha256": "d11576cfdf1898577ee9602bdb9555bc1e425276bf97ade63ca1493b780f9738",
+  "incumbent_take_sha256": "50854e6725becd1367d03c762c0f8a4f9afb3869ccffb7fbfa75538e147f8e88",
+  "incumbent_receipt_sha256": "a842c49d2168ada6ce4e83c54d1326f4c75d0ab04fba0383770fc5461012ee28",
+  "ported_method_receipt_sha256": "8b523fd94b6ce580e7b98f96b538b0ae4d6b67a0bd1d530329ec136127915790",
+  "input_pins_sha256": "57312cfaadfaec479c43dc9d8458e392b566290f7650b1de8cf7a0fccecf3f17",
+  "candidate_artifacts": {
+    "take.blend": "6b4275e4fcf25630a5a18dc16ffc33deacbcb06fe599a0c151f901ffdd620191",
+    "take.mp4": "e328f792dd95a000734fb7c5d77cd120cfb3203daa6951ba107eac97a127c5e2",
+    "contact-sheet.png": "4c9792626d568983dd7ada8644dfe2be2fc525c6bc812289a39c2b9f54400e45",
+    "REVIEW_blind.mp4": "b63831e50b2ab611137421b2a117afe3b6b5fe57296685371359906b8356edfc",
+    "KEY_operator.json": "af18c134432e960385df54076b53ccb41d5edc13886cccca50545bb145ec8734"
+  },
+  "stages": {
+    "evidence/probe-seal.json": "dfe392cc5c6c8dd740492cd23c936e421b12ce7ca81e9c77b305f6cb6a7e7046",
+    "evidence/build-seal.json": "b03b1606074be2def35f021b626c871dc44b649d2c3824c156e89475d9d1370a",
+    "evidence/controls-seal.json": "7f6620b666e2f4e95208cf7339e3ec15f214030c7c9885dd62f93d5cda04943e",
+    "evidence/calibration-seal.json": "3746b741492a632ff7180e30626cecc27cc3db33e2280a1ebddbf6a6d6fc8dac",
+    "evidence/render-seal.json": "627f439569f46efe4eaf5bd563e4d6acc92544cf861ed220713d87af4685c266",
+    "evidence/media-seal.json": "9fe2af01c0af7e8f72c12ec5fd5e6aa0cd94898a793d334f80954d824e60dd14"
+  },
+  "gates": {
+    "positive": {
+      "command": [
+        "./check.sh",
+        "positive"
+      ],
+      "rc": 0,
+      "path": "evidence/check-positive.json",
+      "sha256": "44cb6ec4140a45fbc887c1ca96d3d2e3f5574d819a94cf0cfcadcc5a4127e1b5"
+    },
+    "negative": {
+      "command": [
+        "./check.sh",
+        "negative"
+      ],
+      "rc": 1,
+      "path": "evidence/check-negative.json",
+      "sha256": "c8032dbc88aec9b83b18aaaa54b9606c7a204ebeb32d64684d4aa7989a2a596b"
+    },
+    "invalid": {
+      "command": [
+        "./check.sh",
+        "invalid"
+      ],
+      "rc": 2,
+      "path": "evidence/check-invalid.json",
+      "sha256": "289c54c12bc587bc4ef6cb54c765f5bc4454dd70751315845a0024a78b5a9be2"
+    }
+  }
+}

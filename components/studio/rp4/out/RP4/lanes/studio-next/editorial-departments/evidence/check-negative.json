@@ -1,0 +1,48 @@
+{
+  "controls": {
+    "blind_cannot_see": {
+      "next_command": "python3 -B panel.py judge --packet PACKET --card CARD",
+      "reason": "cannot_see",
+      "retry_when": "replay the same clip with captions and audio"
+    },
+    "early_cue": {
+      "next_command": "python3 -B sound.py --project PROJECT --out SOUND",
+      "reason": "early_cue",
+      "retry_when": "move the effect to its causal action frame"
+    },
+    "early_mux_audio": {
+      "next_command": "python3 -B check.py inspect --bundle DELIVERY",
+      "reason": "early_audio",
+      "retry_when": "reconform the output mux with the causal sound at or after contact"
+    },
+    "flipped_eyeline": {
+      "next_command": "python3 -B blocking.py --project PROJECT --out BLOCKING",
+      "reason": "flipped_eyeline",
+      "retry_when": "keep the camera on the approved side and preserve left-to-right actor order"
+    },
+    "stale_mux_subtitle": {
+      "next_command": "python3 -B check.py inspect --bundle DELIVERY",
+      "reason": "stale_subtitle",
+      "retry_when": "rebuild and mux the current cue-sheet captions"
+    },
+    "stale_request": {
+      "next_command": "python3 -B editorial.py discover",
+      "reason": "request_identity_conflict",
+      "retry_when": "submit an explicit revision of the request with current document digests"
+    },
+    "stale_subtitle": {
+      "next_command": "python3 -B sound.py --project PROJECT --out SOUND",
+      "reason": "stale_subtitle",
+      "retry_when": "bind effect captions to the current action frames"
+    },
+    "wrong_actor": {
+      "next_command": "python3 -B blocking.py --project PROJECT --out BLOCKING",
+      "reason": "wrong_actor",
+      "retry_when": "restore both canonical actor bindings in every shot"
+    }
+  },
+  "next_command": "sh check.sh positive",
+  "reason": "negative_controls_observed",
+  "retry_when": "after changing the controls or amending the editorial fixture",
+  "status": "EXPECTED_REFUSALS"
+}

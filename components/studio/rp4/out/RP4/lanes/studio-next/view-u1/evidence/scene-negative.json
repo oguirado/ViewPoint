@@ -1,0 +1,124 @@
+{
+  "status": "NEGATIVES_REJECTED",
+  "checks": {
+    "provenance": {
+      "visible_actor_meshes": 27,
+      "coverage_groups": [
+        "head",
+        "visor",
+        "eye-right",
+        "eye-left",
+        "dome-aov"
+      ]
+    },
+    "perturbations": {
+      "bone_0": {
+        "max_prediction_error_mm": 0.0001999200562387517,
+        "travel_mm": {
+          "Continuous right hand and cuff": 39.14059779823309,
+          "Dome | continuous enameled shell": 39.14062902822088,
+          "FACE | Left eye": 39.140635720357885,
+          "FACE | Right eye": 39.14062224313636,
+          "FACE | curved instrument visor": 39.140565731701834,
+          "GemDroid Studio": 39.14068916446648,
+          "Left antenna | machined stem": 39.14076946991158,
+          "Left antenna | rounded star": 39.140581439658106,
+          "Left visor | sealed beveled jewel": 39.140673828338436,
+          "Right antenna | machined stem": 39.14062224313636,
+          "Right antenna | rounded star": 39.14061713108562,
+          "Right visor | sealed beveled jewel": 39.14062475268831
+        }
+      },
+      "bone_5": {
+        "max_prediction_error_mm": 0.000284393648564701,
+        "travel_mm": {
+          "Dome | continuous enameled shell": 57.38530142258148,
+          "FACE | Left eye": 68.76418784293777,
+          "FACE | Right eye": 59.33174897031896,
+          "FACE | curved instrument visor": 63.1147620800412,
+          "Left antenna | machined stem": 58.76062648264974,
+          "Left antenna | rounded star": 63.64641301314311,
+          "Left visor | sealed beveled jewel": 38.29576330863351,
+          "Right antenna | machined stem": 58.76068697608393,
+          "Right antenna | rounded star": 63.142221977727786,
+          "Right visor | sealed beveled jewel": 41.941786053918285
+        }
+      },
+      "VIEW | Right ocular": {
+        "max_prediction_error_mm": 0.0003076523724859709,
+        "travel_mm": {
+          "FACE | Right eye": 4.476684574859684
+        }
+      },
+      "VIEW | Left ocular": {
+        "max_prediction_error_mm": 0.0002515605541487654,
+        "travel_mm": {
+          "FACE | Left eye": 5.398802576121993
+        }
+      }
+    },
+    "continuity": {
+      "cut_frames": [
+        55,
+        203,
+        222,
+        240
+      ],
+      "contact_frame": 215,
+      "ignition_frame": 219,
+      "contact_offset_mm": 0.700049102306366,
+      "max_locked_numeric_delta": 3.5762786865234375e-07
+    },
+    "gaze": {
+      "eye_start_frames": {
+        "Right": 145,
+        "Left": 145
+      },
+      "head_start_frame": 150,
+      "torso_start_frame": 156,
+      "eye_to_head_frames": 5,
+      "head_to_torso_frames": 6,
+      "hold_frames": [
+        174,
+        193
+      ],
+      "max_hold_error_deg": {
+        "Right": 0.0,
+        "Left": 0.0
+      },
+      "max_joint_delta_deg": {
+        "Right": 45.74999358914692,
+        "Left": 45.74999358914692,
+        "bone_5": 16.859536494421924,
+        "bone_2": 7.500071925692799
+      }
+    },
+    "negative_controls": [
+      {
+        "check": "provenance.compositor_plate",
+        "detail": "the beauty graph consumes an image, clip, mask or opaque group",
+        "status": "REJECT",
+        "fixture": "face_head_plate"
+      },
+      {
+        "check": "provenance.image_card",
+        "detail": "FACE | curved instrument visor uses image 0029.png",
+        "status": "REJECT",
+        "fixture": "bone_tracked_image_card"
+      },
+      {
+        "check": "binding.right_eye_driver",
+        "detail": "FACE | Right eye expected VIEW | Right ocular but found VIEW | Left ocular",
+        "status": "REJECT",
+        "fixture": "eye_bound_to_wrong_driver"
+      },
+      {
+        "check": "timing.eye_cue",
+        "detail": "observed eye cues {'Right': 148, 'Left': 148}, expected 145",
+        "status": "REJECT",
+        "hold_and_release_endpoints_unchanged": true,
+        "fixture": "shifted_cue"
+      }
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "schema": "rp4.sn-view-u7.factory/v1",
+  "unit": "SN-VIEW-U7",
+  "status": "PASS_TECHNICAL",
+  "command": [
+    "./run.sh"
+  ],
+  "ending_phase": "package",
+  "phase_rc": 0,
+  "rc": 0,
+  "provisional_incumbent": "SN-VIEW-U6",
+  "operator_preference": "AUSENTE",
+  "incumbent_scene_sha256": "d11576cfdf1898577ee9602bdb9555bc1e425276bf97ade63ca1493b780f9738",
+  "incumbent_take_sha256": "50854e6725becd1367d03c762c0f8a4f9afb3869ccffb7fbfa75538e147f8e88",
+  "incumbent_receipt_sha256": "a842c49d2168ada6ce4e83c54d1326f4c75d0ab04fba0383770fc5461012ee28",
+  "stages": {
+    "build": {
+      "path": "evidence/build-seal.json",
+      "sha256": "d321c538ad116580c9e63b5f76a2a496c0cc29727b3133a78cd6759ba967f17a"
+    },
+    "measure": {
+      "path": "evidence/measure-seal.json",
+      "sha256": "5602df5871a2f8c169a6dcf3c4679720f2d2eecec7e1eb23f49ab3a1f82523d4"
+    },
+    "render": {
+      "path": "evidence/render-seal.json",
+      "sha256": "5d97acf8cc8a3d0b83ffd4fb138676d7f8e70eb6ed5fab915f270963abc7fd2e"
+    },
+    "package": {
+      "path": "evidence/package-seal.json",
+      "sha256": "b9afafef1faf76aafa6aa4cbc6234c1eb440ff37525cbde033506d28c2872f0e"
+    }
+  },
+  "gates": {
+    "positive": {
+      "command": [
+        "./check.sh",
+        "positive"
+      ],
+      "rc": 0,
+      "path": "evidence/check-positive.json",
+      "sha256": "e35b2439ead631f147706df3a23a2c1e9148302765620da66e8c998ff1ce4ca6"
+    },
+    "negative": {
+      "command": [
+        "./check.sh",
+        "negative"
+      ],
+      "rc": 1,
+      "path": "evidence/check-negative.json",
+      "sha256": "7ce279c9238d1295df3801e29bfb4581ef077a608964da7b74d4fcc3e1209a8a"
+    },
+    "invalid": {
+      "command": [
+        "./check.sh",
+        "invalid"
+      ],
+      "rc": 2,
+      "path": "evidence/check-invalid.json",
+      "sha256": "fe4199e2691a9028b7ff25daece287c012bdd63fb5c565fdd303986ac09acea2"
+    }
+  },
+  "candidate_artifacts": {
+    "take.blend": "c15ab0a3d4335610392bd0c676132f8e8da2be0c58e07d76fc37e89f1e5cd64f",
+    "take.mp4": "64f50fdc6befa3402e84373df7e3fca7169634f5a69e177f5b163b2bc41332c4",
+    "contact-sheet.png": "815ff1ce270c1faaad8d4cf0a6cca3f0b0dec4fddae8a55c26bd7774a669de30",
+    "REVIEW_blind.mp4": "ea47aeb199dea2c0b638803f5f58afc1e7ead4fb1485a52600ec75ad59262819",
+    "KEY_operator.json": "7c67ec9a9fb452b81935028d0358b834e1ef5fb7c23158d12e0f9378bbbc6e49"
+  },
+  "input_pins_sha256": "de79fcb1b48f0e36aae3be452c6ae56eee236eb1a0b9bd569531b81c93a3b440"
+}

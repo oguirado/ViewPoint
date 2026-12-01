@@ -1,0 +1,30 @@
+{
+  "command": [
+    "./run.sh"
+  ],
+  "rc": 2,
+  "attempt": 6,
+  "label": "fix-run-6",
+  "started_utc": "2026-12-01T10:10:02.125366+00:00",
+  "ended_utc": "2026-12-01T10:10:04.300592+00:00",
+  "scope_receipts": [
+    "evidence/reverse-5-scope.json"
+  ],
+  "log": "evidence/fix-run-6.log",
+  "refusals": [
+    {
+      "reason": "RAM admission",
+      "retry_when": "projected headroom >= 20 GiB",
+      "next_command": [
+        "python3",
+        "scope.py",
+        "reverse-5",
+        "take.blend",
+        "--python",
+        "scene.py",
+        "--",
+        "reverse"
+      ]
+    }
+  ]
+}

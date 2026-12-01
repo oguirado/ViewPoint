@@ -1,0 +1,24 @@
+{
+  "command": [
+    "ffmpeg",
+    "-hide_banner",
+    "-nostdin",
+    "-v",
+    "error",
+    "-xerror",
+    "-y",
+    "-i",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u3/take.mp4",
+    "-map",
+    "0:v:0",
+    "-map",
+    "0:a:0",
+    "-c",
+    "copy",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u4/.runtime/remux-smoke.mp4"
+  ],
+  "rc": 0,
+  "source": "U3-only remux fixture",
+  "matching_aac_packets_including_timestamps": 564,
+  "decoded_contact_frame": 203
+}

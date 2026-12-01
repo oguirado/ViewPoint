@@ -1,0 +1,62 @@
+{
+  "schema": "rp4.sn-view-u8.factory/v1",
+  "unit": "SN-VIEW-U8",
+  "status": "PASS_TECHNICAL",
+  "command": [
+    "./run.sh"
+  ],
+  "ending_phase": "media",
+  "phase_rc": 0,
+  "rc": 0,
+  "incumbent": "SN-VIEW-U7",
+  "pending_incumbent_comparison": "X/Y 10",
+  "operator_preference": "AUSENTE",
+  "incumbent_scene_sha256": "c15ab0a3d4335610392bd0c676132f8e8da2be0c58e07d76fc37e89f1e5cd64f",
+  "incumbent_take_sha256": "64f50fdc6befa3402e84373df7e3fca7169634f5a69e177f5b163b2bc41332c4",
+  "incumbent_receipt_sha256": "e954cdc2f74802d1ac90a317349e63cfb47dab634eb9d546b37d14ca8cdfe0c3",
+  "input_pins_sha256": "1da58f3107d3ff07051138f3c89a31db16d89ebd52268c8625cf6fc1e7a40ade",
+  "candidate_artifacts": {
+    "take.blend": "6690140bbd2105d9ec113fe1de4b525b4ce95953bbd027a0f39ee570ee3f6dd6",
+    "take.mp4": "43e20f54519158f9cf49d23b278bc416f53ec5ba67e8ee6730d7528273306a53",
+    "contact-sheet.png": "da92605f7b62b1b1439198127962010ddcbc6b80a4d52e2473ba80ca2ad8c59e",
+    "REVIEW_blind.mp4": "c298d63aad43da9cc68266094e533f7a909eaf4f32412f72f49b4f5468e32bc1",
+    "KEY_operator.json": "9e11f1526568eb7dff4ccfdbf650fae24a4aa6f4a1b1bccaecb7152f98d7093a"
+  },
+  "stages": {
+    "evidence/probe-seal.json": "6a307e55b2791b9acbf604ef01f05552032430f691c41ed2cd872b7b776b7991",
+    "evidence/build-seal.json": "94ff0adb57014025a45007fbd49a61473b17c2158350b3f404447b8d671c70c3",
+    "evidence/controls-seal.json": "b045876dcd6146887056340354da469c050359a53519d03bec872884c503d390",
+    "evidence/calibration-seal.json": "e39758680875ed3083ae8b3c92ab29ae0e279aebba5cedff5abfe1cb081d29ec",
+    "evidence/render-seal.json": "9f3874c4c521383a3723a70d0774332eba95ceda3387fa07e0ac8ad9878be845",
+    "evidence/media-seal.json": "2e8984c0eeb7fde093836160c1867830a63c0d40f3ddc4db2c9d518503961187"
+  },
+  "gates": {
+    "positive": {
+      "command": [
+        "./check.sh",
+        "positive"
+      ],
+      "rc": 0,
+      "path": "evidence/check-positive.json",
+      "sha256": "0ae06aec36d534f1ea853aa2614b89adee9855a954818a2d3206e8bb729e459d"
+    },
+    "negative": {
+      "command": [
+        "./check.sh",
+        "negative"
+      ],
+      "rc": 1,
+      "path": "evidence/check-negative.json",
+      "sha256": "c8032dbc88aec9b83b18aaaa54b9606c7a204ebeb32d64684d4aa7989a2a596b"
+    },
+    "invalid": {
+      "command": [
+        "./check.sh",
+        "invalid"
+      ],
+      "rc": 2,
+      "path": "evidence/check-invalid.json",
+      "sha256": "289c54c12bc587bc4ef6cb54c765f5bc4454dd70751315845a0024a78b5a9be2"
+    }
+  }
+}

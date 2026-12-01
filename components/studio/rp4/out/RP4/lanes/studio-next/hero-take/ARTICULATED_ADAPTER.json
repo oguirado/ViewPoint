@@ -1,0 +1,18 @@
+{
+  "schema": "rp4.hero.adapter-handoff.v1",
+  "unit": "SN-D-HERO",
+  "status": "HOLD",
+  "implementation": "AUSENTE",
+  "pipeline_entry_point": "../../GEM-PIPELINE-PREP/run_morning.sh",
+  "replay_entry_point": "../performance/replay-qualified.sh",
+  "required_inputs": {
+    "current_rig": "Native candidate, producer manifest and independent pose verdict bound to the same SHA-256",
+    "qualified_replay": "Owner-admitted binding and paired native scenes, with independent stance and first-view receipts",
+    "camera_and_set": "Matched registered CAM_M and E2E-SET",
+    "render_profile": {"raster": [1920, 1080], "fps": 24, "first_native_frame": 1, "last_native_frame": 288, "measurement_tag": "[TARGET]"}
+  },
+  "required_outputs": ["take.blend", "take.mp4", "miss.blend", "matched-miss.mp4", "contact-sheet.png"],
+  "verification": "Reopen both native scenes and bind rig, camera and clock. Decode both movies to EOF. Read the paired CRT state and verify the twelve exact hit sample indices against the delivered movie digest.",
+  "negative_contrast": "Reject stale rig or shot digests, a re-ordered movie, a lit miss or an unqualified replay.",
+  "retry_entry_point": ["./check.sh", "preflight"]
+}

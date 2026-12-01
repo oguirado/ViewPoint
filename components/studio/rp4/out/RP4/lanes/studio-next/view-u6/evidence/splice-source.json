@@ -1,0 +1,28 @@
+{
+  "command": [
+    "ffmpeg",
+    "-hide_banner",
+    "-nostdin",
+    "-v",
+    "error",
+    "-xerror",
+    "-y",
+    "-i",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u5/take.mp4",
+    "-an",
+    "-map",
+    "0:v:0",
+    "-c",
+    "copy",
+    "-f",
+    "segment",
+    "-segment_times",
+    "2.2500000000,8.4166666667",
+    "-segment_format",
+    "mp4",
+    "-reset_timestamps",
+    "1",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u6/.runtime/splice/u5-%d.mp4"
+  ],
+  "rc": 0
+}
