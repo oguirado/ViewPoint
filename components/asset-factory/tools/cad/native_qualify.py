@@ -33,12 +33,9 @@ def runtime_identity(freeze):
     pin = core.load_json(ROOT/'providers/build123d/runtime.json', max_bytes=1024*1024)
     core.validate(pin, core.load_json(ROOT/'tools/cad/runtime.schema.json', max_bytes=1024*1024))
     require(core.sha256_file(freeze) == pin['freeze']['sha256'], 4, 'runtime_freeze_stale')
-    prefix = Path(sys.prefix).absolute()
-    require(Path(sys.executable).absolute() == prefix / pin['python'],
-            4, 'runtime_interpreter_stale')
+    require(str(Path(sys.executable).absolute()) == pin['python'], 4, 'runtime_interpreter_stale')
     for source in pin['api_sources']:
-        require(core.sha256_file(prefix / source['path']) == source['sha256'],
-                4, 'runtime_api_stale')
+        require(core.sha256_file(Path(source['path'])) == source['sha256'], 4, 'runtime_api_stale')
     lines = Path(freeze).read_text().splitlines()
     require(bool(lines), 3, 'runtime_freeze_empty')
     packages = {}

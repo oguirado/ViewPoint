@@ -47,7 +47,6 @@
         "vp_navigate",
         "vp_perception_call",
         "vp_read_page",
-        "vp_rea_call",
         "vp_record_compile",
         "vp_record_start",
         "vp_record_stop",
@@ -66,8 +65,7 @@
         "vp_vision_stop",
         "vp_window_dismiss",
         "vp_window_summon",
-        "vp_workspace_call",
-        "rea.slot.project"
+        "vp_workspace_call"
       ]
     },
     "context": {
@@ -1496,179 +1494,6 @@
         "required": [
           "args"
         ]
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "op": {
-            "const": "rea.slot.project"
-          }
-        },
-        "required": [
-          "op"
-        ]
-      },
-      "then": {
-        "properties": {
-          "args": {
-            "type": "object",
-            "properties": {
-              "route_id": {
-                "type": "string",
-                "minLength": 1
-              },
-              "arguments": {
-                "type": "object",
-                "properties": {
-                  "slot_id": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "op_id": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "case_id": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "installation_ref": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "inputs": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "role": {
-                          "type": "string",
-                          "minLength": 1
-                        },
-                        "ref": {
-                          "type": "string",
-                          "minLength": 1
-                        },
-                        "sha256": {
-                          "type": "string",
-                          "pattern": "^[a-f0-9]{64}$",
-                          "minLength": 64,
-                          "maxLength": 64
-                        },
-                        "path": {
-                          "type": "string",
-                          "minLength": 1
-                        },
-                        "media_type": {
-                          "type": "string",
-                          "minLength": 1
-                        },
-                        "record_schema": {
-                          "type": "string",
-                          "minLength": 1
-                        }
-                      },
-                      "required": [
-                        "role",
-                        "ref"
-                      ],
-                      "additionalProperties": false
-                    }
-                  },
-                  "params": {
-                    "type": "object",
-                    "properties": {
-                      "seed": {},
-                      "mode": {},
-                      "sample_count": {},
-                      "budget_frames": {},
-                      "strategy": {}
-                    },
-                    "additionalProperties": false
-                  },
-                  "perception_level": {
-                    "enum": [
-                      "none",
-                      "cdp_atspi",
-                      "vision"
-                    ]
-                  },
-                  "determinism_mode": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "all": {
-                    "type": "boolean"
-                  },
-                  "payload": {}
-                },
-                "required": [],
-                "additionalProperties": false
-              }
-            },
-            "required": [
-              "route_id",
-              "arguments"
-            ],
-            "additionalProperties": false
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "op": {
-            "const": "vp_rea_call"
-          }
-        },
-        "required": [
-          "op"
-        ]
-      },
-      "then": {
-        "properties": {
-          "args": {
-            "type": "object",
-            "properties": {
-              "op": {
-                "enum": [
-                  "rea.ingest",
-                  "rea.sample",
-                  "rea.segment",
-                  "rea.model",
-                  "rea.spec",
-                  "rea.plan",
-                  "rea.scaffold",
-                  "rea.verify",
-                  "rea.report",
-                  "rea.live.tap",
-                  "rea.game.model",
-                  "rea.game.physics",
-                  "rea.game.replay"
-                ]
-              },
-              "goal_id": {},
-              "inputs": {},
-              "permit_ref": {},
-              "seed": {},
-              "output_dir": {},
-              "strategy": {},
-              "budget_frames": {},
-              "held_out_split": {},
-              "mode": {},
-              "sample_count": {},
-              "surface": {},
-              "duration_ms": {},
-              "privacy_fence_ref": {}
-            },
-            "required": [
-              "op"
-            ],
-            "additionalProperties": false
-          }
-        }
       }
     }
   ],

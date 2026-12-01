@@ -140,7 +140,6 @@ type Binding struct {
 	pendingHostLost json.RawMessage
 }
 type NativeFrame struct {
-	hostSource      *hostFrameSource
 	Path            string          `json:"path"`
 	Seq             uint64          `json:"seq"`
 	SHA256RGB24     string          `json:"sha256_rgb24"`
@@ -455,11 +454,6 @@ func (m *Manager) execute(ctx context.Context, p Profile, args []string, in []by
 	}
 	out, err := runner.Run(ctx, append([]string{filepath.Join(m.cfg.BinDir, name)}, args...), in)
 	if err != nil {
-		if ObservationStampsEnabled() {
-			if trace := ObservationTraceFromContext(ctx); trace != nil {
-				trace.CaptureContextErr = ctx.Err()
-			}
-		}
 		if len(out) <= m.cfg.MaxOutputBytes {
 			return out, err // Failed starts may still identify their pending create.
 		}
@@ -553,32 +547,19 @@ func releasedIdentityAbsent(ctx context.Context, r *ProcessRunner, profile strin
 }
 
 func (m *Manager) Handle(ctx context.Context, r Request) ([]json.RawMessage, error) {
-	return m.handle(ctx, r, nil, nil)
+	return m.handle(ctx, r, nil)
 }
 
 func (m *Manager) HandleInputWithEvidence(ctx context.Context, r Request) ([]json.RawMessage, InputEvidence, error) {
-	return m.handleInputWithFrame(ctx, r, nil)
-}
-
-// HandleInputWithPublishedFrame uses the daemon's current publication for a
-// native host input. The resolver checks the same reference before dispatch.
-func (m *Manager) HandleInputWithPublishedFrame(ctx context.Context, r Request, frame func() (PublishedHostFrame, bool)) ([]json.RawMessage, InputEvidence, error) {
-	if frame == nil {
-		return nil, InputEvidence{}, fault("frame", "published native frame required")
-	}
-	return m.handleInputWithFrame(ctx, r, frame)
-}
-
-func (m *Manager) handleInputWithFrame(ctx context.Context, r Request, frame func() (PublishedHostFrame, bool)) ([]json.RawMessage, InputEvidence, error) {
 	var evidence InputEvidence
 	if r.Op != "input" {
 		return nil, evidence, fault("input", "input request required for evidence")
 	}
-	events, err := m.handle(ctx, r, &evidence, frame)
+	events, err := m.handle(ctx, r, &evidence)
 	return events, evidence, err
 }
 
-func (m *Manager) handle(ctx context.Context, r Request, evidence *InputEvidence, published func() (PublishedHostFrame, bool)) ([]json.RawMessage, error) {
+func (m *Manager) handle(ctx context.Context, r Request, evidence *InputEvidence) ([]json.RawMessage, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -613,7 +594,7 @@ func (m *Manager) handle(ctx context.Context, r Request, evidence *InputEvidence
 	case "destroy":
 		return m.destroy(ctx, r, version)
 	case "input":
-		return m.input(ctx, r, version, evidence, published)
+		return m.input(ctx, r, version, evidence)
 	case "take_control", "release_control":
 		return m.control(r, version)
 	case "view", "login", "view-stop":
@@ -1026,10 +1007,6 @@ func (m *Manager) create(ctx context.Context, r Request, version string) (events
 		}
 	}
 	if m.cfg.Inventory != nil {
-		if p.NativeKind == "vm" {
-			// Native defaults to a random name, which cannot bind to this reservation.
-			args = append(args, "--capsule", pending.Container)
-		}
 		defer func() {
 			if err != nil {
 				_ = m.cfg.Inventory.Unknown(id)
@@ -1082,9 +1059,6 @@ func (m *Manager) create(ctx context.Context, r Request, version string) (events
 		}
 		valid = valid && runID.MatchString(cleanup.RunID)
 		valid = valid && m.pendingCleanup(q.ProfileID, id, p.NativeKind, cleanup.Slot, cleanup.Container)
-		if m.cfg.Inventory != nil && p.NativeKind == "vm" {
-			valid = valid && cleanup.Container == pending.Container && cleanup.RunID == pending.Container
-		}
 		for _, old := range m.bindings {
 			if (old.Container == cleanup.Container || old.RunID == cleanup.RunID) && old.Surface.State != "destroyed" {
 				valid = false
@@ -1368,10 +1342,6 @@ func (m *Manager) removeOwnedRAMRunDir(b Binding) error {
 	return os.RemoveAll(runDir)
 }
 func (m *Manager) Capture(ctx context.Context, id string) (Binding, NativeFrame, error) {
-	var trace *ObservationTrace
-	if ObservationStampsEnabled() {
-		trace = ObservationTraceFromContext(ctx)
-	}
 	m.mu.Lock()
 	b, ok := m.bindings[id]
 	if ok && m.hasPendingHostLossLocked(b) {
@@ -1381,14 +1351,6 @@ func (m *Manager) Capture(ctx context.Context, id string) (Binding, NativeFrame,
 	if !ok || b.Surface.State != "active" || b.recoveryProbe != nil || m.destroying[id] {
 		m.mu.Unlock()
 		return Binding{}, NativeFrame{}, fault("surface", "capture requires an active surface")
-	}
-	if trace != nil {
-		trace.RunID = b.RunID
-		trace.CaptureBranch = "native"
-		trace.Route = CaptureModeLegacy
-		if b.NativeKind == "host-window" || b.NativeKind == "host-xpra" || b.NativeKind == "vm" || b.NativeKind == "holdings" {
-			trace.Route = b.NativeKind
-		}
 	}
 	if b.NativeKind == "host-window" || b.NativeKind == "host-xpra" {
 		m.mu.Unlock()
@@ -1430,11 +1392,6 @@ func (m *Manager) Capture(ctx context.Context, id string) (Binding, NativeFrame,
 	}
 	if f.Seq == 0 || f.Generation != b.Container || f.Width < 1 || f.Height < 1 || f.Width > b.Surface.Geometry.W || f.Height > b.Surface.Geometry.H || !digest.MatchString(f.SHA256RGB24) || !under(b.FramesRoot, f.Path) || f.CaptureMonoNS < m.cfg.OriginNS || f.CaptureMonoNS < before || f.CaptureMonoNS > after || after < before || (b.Window != "" && (f.Window == nil || f.Window.ID != b.Window || f.Window.W != f.Width || f.Window.H != f.Height)) || (b.Window == "" && (f.Window != nil || f.Width != b.Surface.Geometry.W || f.Height != b.Surface.Geometry.H)) {
 		return b, f, fault("frame", "native frame identity, time or allocation mismatch")
-	}
-	if trace != nil && b.Window != "" && b.NativeKind != "holdings" {
-		// The pinned identity CLI samples CLOCK_MONOTONIC immediately before
-		// executing the pair. Use its validated timestamp, never the return time.
-		trace.MarkNative(int64(f.CaptureMonoNS), "native_pair_begin")
 	}
 	if b.Window != "" {
 		b.Surface.Geometry = Geometry{W: f.Window.W, H: f.Window.H}
@@ -1531,7 +1488,7 @@ func (m *Manager) WaitLostDelivered(ctx context.Context, id string) {
 	case <-ctx.Done():
 	}
 }
-func (m *Manager) input(ctx context.Context, r Request, version string, evidence *InputEvidence, published func() (PublishedHostFrame, bool)) ([]json.RawMessage, error) {
+func (m *Manager) input(ctx context.Context, r Request, version string, evidence *InputEvidence) ([]json.RawMessage, error) {
 	var q struct {
 		SurfaceID  string `json:"surface_id"`
 		ProposalID string `json:"proposal_id"`
@@ -1583,7 +1540,7 @@ func (m *Manager) input(ctx context.Context, r Request, version string, evidence
 		return nil, fault("POLICY", "fresh frame and unused input permit required")
 	}
 	if b.NativeKind == "host-window" || b.NativeKind == "host-xpra" {
-		return m.inputHostWindow(ctx, q.SurfaceID, q.ProposalID, origin, q.Action.Type, q.Action.X, q.Action.Y, q.Action.Button, q.Action.Keys, q.Action.Text, version, evidence, published)
+		return m.inputHostWindow(ctx, q.SurfaceID, q.ProposalID, origin, q.Action.Type, q.Action.X, q.Action.Y, q.Action.Button, q.Action.Keys, q.Action.Text, version, evidence)
 	}
 	args := []string{"input", "--container", b.Container}
 	if b.Window != "" {
