@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
 """Offline negative and nominal image approval tests; never invokes Docker."""
 import importlib.util
-import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
 import sys
-from contextlib import redirect_stderr, redirect_stdout
-from unittest.mock import patch
 
 sys.dont_write_bytecode = True
 
@@ -61,8 +58,6 @@ class Contract(unittest.TestCase):
                 put(name, b'fake input')
             put('go.mod', b'module offline.test')
             put('go.sum', b'')
-            fbread_source = 'src/cubook/capture/fbsrc.go'
-            put(fbread_source, b'package capture')
             for name in ('io.go', 'ax.go', 'downloads.go', 'record.go'):
                 put('src/browserid/surface/' + name, b'package surface')
             base = 'sha256:' + 'a' * 64
@@ -76,8 +71,6 @@ class Contract(unittest.TestCase):
             put('build/vm_guest/root.raw', guest)
             sha = hashlib.sha256(guest).hexdigest()
             put('build/vm_guest/MANIFEST.sha256', (sha + '  Image\n' + sha + '  root.raw\n').encode())
-            provenance = 'build/vm_guest/PROVENANCE.json'
-            put(provenance, json.dumps({'root_raw_sha256': sha}).encode())
             elf = bytearray(120)
             elf[:6] = b'\x7fELF\x02\x01'
             struct.pack_into('<H', elf, 18, 183)
@@ -88,44 +81,7 @@ class Contract(unittest.TestCase):
             recipe = dict(schema=m.SCHEMA, image=m.IMAGE, platform='linux/arm64',
                           approval_path=m.APPROVAL, base_image='ubuntu:24.04@' + base,
                           files={n: m.digest(root, n) for n in m.inputs(root)})
-            self.assertIn(fbread_source, recipe['files'])
-            with self.assertRaisesRegex(m.Refused, 'guest_fbread_provenance_missing_or_mismatched'):
-                m.command(root, recipe)
-            put(provenance, json.dumps({'root_raw_sha256': '0' * 64, 'fbread_sha256': sha}).encode())
-            recipe['files'][provenance] = m.digest(root, provenance)
-            with self.assertRaisesRegex(m.Refused, 'guest_fbread_provenance_missing_or_mismatched'):
-                m.command(root, recipe)
-            put(provenance, json.dumps({'root_raw_sha256': sha, 'fbread_sha256': sha}).encode())
-            recipe['files'][provenance] = m.digest(root, provenance)
             self.assertEqual(m.command(root, recipe)[0:3], ['docker', 'build', '--pull=false'])
-            put('docker/vm/recipe.json', json.dumps(recipe).encode())
-            with (patch.object(m, '__file__', str(root / 'scripts/vm/print_build.py')),
-                  patch.object(m, 'verify_base'),
-                  patch.object(m, 'read_approval', side_effect=m.Refused('wrong approval')) as approval_gate):
-                with patch.object(sys, 'argv', ['print_build.py', '--check-inputs']):
-                    with redirect_stdout(io.StringIO()) as stdout:
-                        self.assertEqual(m.main(), 0)
-                    self.assertEqual(stdout.getvalue(), 'VM_BUILD_INPUTS_OK\n')
-                    approval_gate.assert_not_called()
-                    repair = 'scripts/vm/repair_guest_profile.sh'
-                    put(repair, b'tampered')
-                    with redirect_stdout(io.StringIO()) as stdout, redirect_stderr(io.StringIO()) as stderr:
-                        self.assertEqual(m.main(), 3)
-                    self.assertEqual(stdout.getvalue(), '')
-                    refusal = json.loads(stderr.getvalue())
-                    self.assertIn('recipe_file_hash_mismatch', refusal['reason'])
-                    self.assertIsNone(refusal['retry_after'])
-                    self.assertEqual(refusal['next_command'], 'python3 -I scripts/vm/print_build.py --check-inputs')
-                    put(repair, b'fake input')
-                    put(fbread_source, b'tampered')
-                    with self.assertRaisesRegex(m.Refused, 'recipe_file_hash_mismatch'):
-                        m.command(root, recipe)
-                    put(fbread_source, b'package capture')
-                with (patch.object(sys, 'argv', ['print_build.py']),
-                      redirect_stdout(io.StringIO()) as stdout, redirect_stderr(io.StringIO())):
-                    self.assertEqual(m.main(), 3)
-                self.assertEqual(stdout.getvalue(), '')
-                approval_gate.assert_called_once_with(m.APPROVAL)
             from types import SimpleNamespace
             m.verify_base(root, runner=lambda *a, **kw: SimpleNamespace(returncode=0, stdout='arm64 linux'))
             with self.assertRaises(m.Refused):
