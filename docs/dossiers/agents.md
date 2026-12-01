@@ -14,7 +14,7 @@ Answers: mw_run versus mvctl versus MCP; where does planning live
 |---|---|---|
 | `mw_run` | High-level run: a stored workflow (`--site`, `--workflow`), a browser goal (`--goal`) or a Host program goal (`--surface-kind program --goal`). Mixed selectors are rejected. | `build_parser`, `agents/metaviewer_agents/mw_run.py:339` |
 | `mvctl` | Explicit low-level tool calls and recording requests | `agents/metaviewer_agents/mvctl.py` |
-| MCP server | Stdio JSON-RPC bridge. Exactly four tools: `mv_observe`, `mv_list`, `mv_propose`, `mv_wait_verify` (`agents/metaviewer_agents/mcp_server.py:56`). Recording verbs are not exposed here. | `agents/metaviewer_agents/mcp_server.py` |
+| MCP server | Stdio JSON-RPC bridge for `mv_observe`, `mv_list`, `mv_propose` and `mv_wait_verify`. The bridge adds `slot_list` to discovery when an injected reader matches the provisioned caller. | `agents/metaviewer_agents/mcp_server.py` |
 | Tool functions | `observe`, `list_surfaces`, `propose`, `wait_verify` | `agents/metaviewer_agents/tools.py:648`, `:687`, `:724`, `:836` |
 | Attach and run backend | Finds the running app, binds proposals, collects receipts | `tools/mw_run_backend.py` |
 | Stored workflow owner | Corpus, supported actions, notices, ownership, final predicates | `agents/metaviewer_agents/mw_owner.py` (`ReplayOwner`, line 237) [CITED: `agents/metaviewer_agents/mw_owner.py`] |
@@ -22,6 +22,12 @@ Answers: mw_run versus mvctl versus MCP; where does planning live
 | Perception and planning | Element table bound to a frame; target custody | `agents/metaviewer_agents/perception/vcore.py:1458`, `agents/metaviewer_agents/planner.py` |
 
 `mw_run` has no `--help` (`add_help=False`); read `build_parser` for flags.
+
+`mvctl slot list --json-arg FILE` and MCP `slot_list` share a read-only projection in `agents/metaviewer_agents/slots.py`. The production reader, durable surface-to-slot mapping, Tools admission ledger and qualified direct-QEMU adapter are ABSENT — do not invent. The default CLI and MCP dispatch return `UNSUPPORTED_CAPABILITY` with reason `slot-reader-unbound` for a valid page request. The default MCP tool list omits `slot_list`.
+
+A trusted embedding can supply a `SlotReader` scoped to its caller. MCP checks this scope against the provisioned session before reading. The shared `Page` request accepts optional `cursor` and `limit` fields. `MV_SLOT_PAGE_LIMIT` and `MV_SLOT_PAGE_LIMIT_MAX` set the host page-size rails. Unknown and unmapped records are counted and reported with fixed tokens. The result is a closed `vp.slot/v1` `SlotPage` in a `viewpoint.sdk.slice1.reply/v1` envelope.
+
+`next_cursor` is opaque and bound to the caller, query and snapshot. It is `null` at the end, and a changed snapshot invalidates an earlier cursor. MCP can return fewer items than requested to fit the encoded stdio frame, including both reply representations and the request ID. If the next item cannot fit in a valid reply, MCP returns `EXECUTOR_FAILED` with reason `slot-page-exceeds-frame-cap`.
 
 ## What must exist before a live run, and which parts are private?
 
@@ -31,7 +37,7 @@ Answers: how to run the modules; MW_RUN_ATTACH; why a compiled workflow fails
 
 Stored MemoryWeb workflows need the pinned Wender checkout. `agents/metaviewer_agents/mw_owner.py:80` refuses `MW_COMPILED_WORKFLOW_UNAVAILABLE` when only the compiled runtime (`wender-runtime`) is present.
 
-Wender, vision-engine and OpenSuperficies are separate programs, vendored under `components/` (`AGPL-3.0-only`, see [NOTICE-EVALUATION.md](../../NOTICE-EVALUATION.md)). For the supplied release start with [Judge quickstart](../JUDGE_QUICKSTART.md).
+Wender, vision-engine and OpenSuperficies are separate private programs. Source, installation and evaluation rights are in [NOTICE-EVALUATION.md](../../NOTICE-EVALUATION.md); this file grants none. For the supplied release start with [Judge quickstart](../JUDGE_QUICKSTART.md).
 
 ## How does an observation become an admitted action, and why is admitted not completed?
 

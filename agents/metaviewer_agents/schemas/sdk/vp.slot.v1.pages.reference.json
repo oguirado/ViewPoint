@@ -1,0 +1,86 @@
+{
+  "schema_id": "https://viewpoint.local/schemas/vp.slot/v1",
+  "schema_file": "vp.slot.v1.schema.json",
+  "schema_sha256": "ef875797408cd3206eaa3b88ff7869389b0070c131476264b9dab48c307a9237",
+  "fixtures_file": "vp.slot.v1.pages.json",
+  "fixtures_sha256": "f582f1abb676f9660224f6bee361cb7fcc60694703d4b3d074de9a6aa8ba2e56",
+  "validator": "jsonschema",
+  "validator_version": "4.26.0",
+  "validator_files_sha256": "3246c2d999f176296ebbfd7282a0b0806dee114e7fb61dec80cef6b0568d2555",
+  "packages": [
+    {
+      "name": "jsonschema",
+      "version": "4.26.0",
+      "files": 44,
+      "files_sha256": "3246c2d999f176296ebbfd7282a0b0806dee114e7fb61dec80cef6b0568d2555"
+    },
+    {
+      "name": "attrs",
+      "version": "23.2.0",
+      "files": 0,
+      "files_sha256": null
+    },
+    {
+      "name": "jsonschema-specifications",
+      "version": "2025.9.1",
+      "files": 28,
+      "files_sha256": "cc4bc51869a582589715a849ebe9d1f0c66cdcfec8ce454e35b97f13d6909d00"
+    },
+    {
+      "name": "referencing",
+      "version": "0.37.0",
+      "files": 19,
+      "files_sha256": "cb2e07dae4eb14a01ceb6a9eb5c4a5d44dbe02a4a8a18e27851857a6b32f4b45"
+    },
+    {
+      "name": "rpds-py",
+      "version": "0.30.0",
+      "files": 8,
+      "files_sha256": "82171cd654803c1982144021329d075b9fee0065c5470c9c711c87245b0da243"
+    }
+  ],
+  "draft": "https://json-schema.org/draft/2020-12/schema",
+  "note": "Reference verdicts for the checked-in page fixtures, decided by a pinned, file-verified Draft 2020-12 validator. The record is bound to the shipped schema and fixture files and their digests, so a changed fixture, schema or validator must be re-recorded here.",
+  "cases": [
+    {
+      "case": "valid/ready-and-provisioning",
+      "expect": "valid"
+    },
+    {
+      "case": "valid/empty-terminal-page",
+      "expect": "valid"
+    },
+    {
+      "case": "valid/custody-hold-and-retired",
+      "expect": "valid"
+    },
+    {
+      "case": "invalid/page-carries-status",
+      "expect": "invalid"
+    },
+    {
+      "case": "invalid/page-without-cursor",
+      "expect": "invalid"
+    },
+    {
+      "case": "invalid/ready-without-grant",
+      "expect": "invalid"
+    },
+    {
+      "case": "invalid/slot-carries-unknown-field",
+      "expect": "invalid"
+    },
+    {
+      "case": "invalid/generation-with-leading-zero",
+      "expect": "invalid"
+    },
+    {
+      "case": "invalid/items-not-an-array",
+      "expect": "invalid"
+    },
+    {
+      "case": "invalid/cursor-is-a-number",
+      "expect": "invalid"
+    }
+  ]
+}

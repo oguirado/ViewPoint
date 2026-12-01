@@ -1,1 +1,11 @@
-vis
+#!/usr/bin/env python3
+"""`vision` alias: run the vendored `vis` entry point from this directory.
+
+A regular launcher, not a symlink: the repository router refuses tracked
+symlinks, and this directory's own `skill_copies.py` refuses them too.
+"""
+import os
+import runpy
+
+runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), "vis"),
+               run_name="__main__")

@@ -1,0 +1,5 @@
+- Isolate slot reads from the executor that serves stdin, bound how many the transport admits at once, and abandon a read still running at shutdown instead of joining it.
+- Decide the Page rail, the provisioned caller and the reader binding before a read is submitted, and cover the qualified read and the transport wait with one host deadline.
+- Validate the slot module's exports inside the install guard, so a partial installation answers the complete install envelope rather than raising AttributeError.
+- Require a plain-string caller on a Snapshot, project only an exact Snapshot, and materialize its fields inside the reader failure boundary so a reader object cannot choose a published reason, interval or command.
+- Pin the cursor handle to its scan material, add checked-in page fixtures with a conformant Draft 2020-12 cross-check, and refuse a schema keyword outside the enforced allowlist.

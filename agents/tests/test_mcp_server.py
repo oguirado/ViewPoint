@@ -40,15 +40,27 @@ _TOOL_FUNCS = ("observe", "list_surfaces", "propose", "wait_verify")
 
 
 class _StubClient:
-    """Minimal ToolClient double; tools are mocked so this stays idle."""
+    """Minimal ToolClient double; tools are mocked so this stays idle.
+
+    It carries a provisioned session identity, which is the qualification the
+    slot projection advertises on; ``_IdleClient`` below has none.
+    """
 
     def __init__(self):
         self.calls = []
+        self.session_id = "session-mcp-stub-01"
 
     def request(self, body, expect, *, timeout_ms):
         self.calls.append(
             {"body": body, "expect": expect, "timeout_ms": timeout_ms}
         )
+        raise AssertionError("client reached while tools are mocked")
+
+
+class _IdleClient:
+    """ToolClient double with a mailbox but no provisioned session identity."""
+
+    def request(self, body, expect, *, timeout_ms):
         raise AssertionError("client reached while tools are mocked")
 
 
@@ -89,7 +101,15 @@ class TestInventory(unittest.TestCase):
         self.assertEqual(mcp_server.SERVER_NAME, "metaviewer-mvctl")
 
     def test_list_tools_closed_inventory(self):
+        self.assertEqual(
+            mcp_server.TOOL_NAMES,
+            ("mv_observe", "mv_list", "mv_propose", "mv_wait_verify",
+             "slot_list"),
+        )
         listed, _ = _list()
+        # Advertisement follows qualification: with no bound snapshot reader
+        # the slot projection is not offered at all. The bound case is covered
+        # by agents/tests/test_slot_projection.py.
         self.assertEqual(
             [tool.name for tool in listed.tools],
             ["mv_observe", "mv_list", "mv_propose", "mv_wait_verify"],
@@ -100,12 +120,27 @@ class TestInventory(unittest.TestCase):
             "mv_propose": {"proposal", "timeout_ms"},
             "mv_wait_verify": {"proposal_id", "expectation", "timeout_ms"},
         }
+        want_properties = dict(want_required)
+        # The registered slot request is the specification's Page: both
+        # fields optional, no others, and no frozen ceiling.
+        slot_schema = mcp_server._TOOL_SCHEMAS["slot_list"]
+        self.assertEqual(slot_schema["required"], [])
+        self.assertEqual(set(slot_schema["properties"]), {"cursor", "limit"})
+        self.assertIs(slot_schema["additionalProperties"], False)
         for tool in listed.tools:
             with self.subTest(tool=tool.name):
                 schema = tool.inputSchema
                 self.assertIs(schema.get("additionalProperties"), False)
                 self.assertEqual(set(schema.get("required", [])), want_required[tool.name])
-                self.assertEqual(set(schema.get("properties", {})), want_required[tool.name])
+                self.assertEqual(set(schema.get("properties", {})), want_properties[tool.name])
+
+    def test_slot_list_is_advertised_only_to_a_provisioned_session(self):
+        listed = asyncio.run(
+            mcp_server.create_server(client=_IdleClient()).list_tools())
+        self.assertEqual(
+            [tool.name for tool in listed],
+            ["mv_observe", "mv_list", "mv_propose", "mv_wait_verify"],
+        )
 
     def test_list_tools_returns_isolated_schemas(self):
         first, _ = _list()
@@ -737,6 +772,8 @@ class TestStdio(unittest.TestCase):
         self.assertEqual(
             by_id[1]["result"]["serverInfo"]["name"], "metaviewer-mvctl"
         )
+        # No snapshot is bound in this harness, so the slot projection is
+        # not advertised; the four legacy tools are unchanged.
         self.assertEqual(
             [tool["name"] for tool in by_id[2]["result"]["tools"]],
             ["mv_observe", "mv_list", "mv_propose", "mv_wait_verify"],

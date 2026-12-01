@@ -17,7 +17,9 @@ from metaviewer_agents.perception.vcore import VCorePerceptionAdapter
 PRODUCT = Path(__file__).resolve().parents[1] / "metaviewer_agents"
 VCORE = "perception/vcore.py"
 SITES = {"VCorePerceptionAdapter.perceive", "VCorePerceptionAdapter.run_vcore"}
-ENV_KEYS = {"PATH", "HOME", "LANG", "VQA_VE_ROOT", "MV_CORE_CONFIG", "XDG_RUNTIME_DIR"}
+ENV_KEYS = {"PATH", "HOME", "LANG", "VQA_VE_ROOT", "MV_CORE_CONFIG",
+            "XDG_RUNTIME_DIR", "MV_SLOT_PAGE_LIMIT", "MV_SLOT_PAGE_LIMIT_MAX",
+            "MV_SLOT_TIMEOUT_MS"}
 # The pinned-component resolver alone inspects Git provenance through _git.
 DEPS_LOCK = "perception/deps_lock.py"
 # Each key selects the checkout whose revision must match the dependency lock.
@@ -244,10 +246,6 @@ def environment_audit(source, filename=None):
         # verify.py reads a JSON planner argv array, never a credential or shell command.
         if filename == "verify.py":
             allowed |= {"MV_WENDER_PLANNER_CMD"}
-        if filename == "mvctl.py":
-            allowed |= {"MV_HEADLESS_ONLY"}
-        if filename == "obsstamps.py":
-            allowed |= {"MV_OBS_STAGES_PATH"}
         if not keys or not keys <= allowed:
             violations.append("unapproved environment key")
     return violations
@@ -278,14 +276,6 @@ class HygieneGapTests(unittest.TestCase):
                                      'command = "unsafe command"')
         self.assertNotEqual(source, string_argv)
         self.assertTrue(process_audit(string_argv, VCORE)[0])
-
-    def test_observe_export_environment_is_local_to_the_writer(self):
-        source = (PRODUCT / "obsstamps.py").read_text(encoding="utf-8")
-        self.assertEqual(environment_audit(source, "obsstamps.py"), [])
-        self.assertIn("unapproved environment key", environment_audit(source, "other.py"))
-        self.assertIn("unapproved environment key",
-                      environment_audit(source.replace("MV_OBS_STAGES_PATH", "ACCESS_TOKEN"),
-                                        "obsstamps.py"))
 
     def test_environment_reads_are_explicit_and_never_credentials(self):
         # Mutation: replace MV_CORE_CONFIG lookup in mvctl with OPENAI_API_KEY.

@@ -1,0 +1,209 @@
+{
+  "schema_id": "https://viewpoint.local/schemas/vp.slot/v1",
+  "schema_file": "vp.slot.v1.schema.json",
+  "record": "vp.slot/v1 page",
+  "note": "Synthetic page instances for $defs.SlotPage. Every identifier is a bare fixture name and every case states the one change it makes, so a verdict can only come from that change. Instances hold no host path, credential or process id.",
+  "cases": [
+    {
+      "case": "valid/ready-and-provisioning",
+      "expect": "valid",
+      "why": "Two records, both closed Slots, and a string cursor.",
+      "instance": {
+        "items": [
+          {
+            "slot_id": "slot-0007",
+            "kind": "vm",
+            "creator_agent_id": "agent-harness-01",
+            "assignee_agent_id": "agent-harness-02",
+            "profile_id": "perfil2-qemu",
+            "resource_ref": "capsule-qemu-014",
+            "desk_id": "desk-qemu-014",
+            "grant_ref": "grant-tools-0f3c",
+            "binding_generation": "2",
+            "state": "ready",
+            "charge": "retained",
+            "focus": "held"
+          },
+          {
+            "slot_id": "slot-0008",
+            "kind": "vm",
+            "creator_agent_id": "agent-harness-01",
+            "assignee_agent_id": null,
+            "profile_id": "perfil2-qemu",
+            "resource_ref": null,
+            "desk_id": null,
+            "grant_ref": null,
+            "binding_generation": "0",
+            "state": "provisioning",
+            "charge": "pending",
+            "focus": "available"
+          }
+        ],
+        "next_cursor": "oS-PNYfu8B_sY39lgyKACi4VHlh0i6wHcAaUEDMFcqs"
+      }
+    },
+    {
+      "case": "valid/empty-terminal-page",
+      "expect": "valid",
+      "why": "The ordinary end of a scan: no items and a null cursor.",
+      "instance": {
+        "items": [],
+        "next_cursor": null
+      }
+    },
+    {
+      "case": "valid/custody-hold-and-retired",
+      "expect": "valid",
+      "why": "A held custody record retains its charge and a retired record releases it.",
+      "instance": {
+        "items": [
+          {
+            "slot_id": "slot-0009",
+            "kind": "vm",
+            "creator_agent_id": "agent-harness-01",
+            "assignee_agent_id": "agent-harness-04",
+            "profile_id": "perfil2-qemu",
+            "resource_ref": null,
+            "desk_id": null,
+            "grant_ref": null,
+            "binding_generation": "1",
+            "state": "custody_hold",
+            "charge": "retained",
+            "focus": "unavailable"
+          },
+          {
+            "slot_id": "slot-0010",
+            "kind": "vm",
+            "creator_agent_id": "agent-harness-01",
+            "assignee_agent_id": null,
+            "profile_id": "perfil2-qemu",
+            "resource_ref": null,
+            "desk_id": null,
+            "grant_ref": null,
+            "binding_generation": "3",
+            "state": "retired",
+            "charge": "released",
+            "focus": "unavailable"
+          }
+        ],
+        "next_cursor": null
+      }
+    },
+    {
+      "case": "invalid/page-carries-status",
+      "expect": "invalid",
+      "why": "Adds a status key to the page, which the contract does not define.",
+      "reject": "unexpected field",
+      "instance": {
+        "items": [],
+        "next_cursor": null,
+        "status": "ok"
+      }
+    },
+    {
+      "case": "invalid/page-without-cursor",
+      "expect": "invalid",
+      "why": "Drops next_cursor, which the contract requires even at the end.",
+      "reject": "missing required field",
+      "instance": {
+        "items": []
+      }
+    },
+    {
+      "case": "invalid/ready-without-grant",
+      "expect": "invalid",
+      "why": "Names a ready record whose grant_ref is null.",
+      "reject": "type mismatch",
+      "instance": {
+        "items": [
+          {
+            "slot_id": "slot-0011",
+            "kind": "vm",
+            "creator_agent_id": "agent-harness-01",
+            "assignee_agent_id": "agent-harness-02",
+            "profile_id": "perfil2-qemu",
+            "resource_ref": "capsule-qemu-014",
+            "desk_id": "desk-qemu-014",
+            "grant_ref": null,
+            "binding_generation": "2",
+            "state": "ready",
+            "charge": "retained",
+            "focus": "available"
+          }
+        ],
+        "next_cursor": null
+      }
+    },
+    {
+      "case": "invalid/slot-carries-unknown-field",
+      "expect": "invalid",
+      "why": "Adds a lease_ref key to a Slot, which the contract does not define.",
+      "instance": {
+        "items": [
+          {
+            "slot_id": "slot-0009",
+            "kind": "vm",
+            "creator_agent_id": "agent-harness-01",
+            "assignee_agent_id": null,
+            "profile_id": "perfil2-qemu",
+            "resource_ref": null,
+            "desk_id": null,
+            "grant_ref": null,
+            "binding_generation": "0",
+            "state": "provisioning",
+            "charge": "pending",
+            "focus": "available",
+            "lease_ref": "lease-0007"
+          }
+        ],
+        "next_cursor": null
+      },
+      "reject": "unexpected field"
+    },
+    {
+      "case": "invalid/generation-with-leading-zero",
+      "expect": "invalid",
+      "why": "Renders binding_generation as 02, which the generation pattern forbids.",
+      "instance": {
+        "items": [
+          {
+            "slot_id": "slot-0009",
+            "kind": "vm",
+            "creator_agent_id": "agent-harness-01",
+            "assignee_agent_id": null,
+            "profile_id": "perfil2-qemu",
+            "resource_ref": null,
+            "desk_id": null,
+            "grant_ref": null,
+            "binding_generation": "02",
+            "state": "provisioning",
+            "charge": "pending",
+            "focus": "available"
+          }
+        ],
+        "next_cursor": null
+      },
+      "reject": "pattern mismatch"
+    },
+    {
+      "case": "invalid/items-not-an-array",
+      "expect": "invalid",
+      "why": "Types items as an object instead of the array the page requires.",
+      "instance": {
+        "items": {},
+        "next_cursor": null
+      },
+      "reject": "type mismatch"
+    },
+    {
+      "case": "invalid/cursor-is-a-number",
+      "expect": "invalid",
+      "why": "Types next_cursor as a number, which is neither string nor null.",
+      "instance": {
+        "items": [],
+        "next_cursor": 7
+      },
+      "reject": "type mismatch"
+    }
+  ]
+}
