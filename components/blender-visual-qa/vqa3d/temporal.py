@@ -3,30 +3,28 @@ from math import isqrt
 from .canon import integer, canonical_json
 
 
-def frames_from_spec(spec, max_sample_frames=2000):
+def frames_from_spec(spec):
     if type(spec) is not list or len(spec) != 3:
         raise ValueError("frames_require_start_end_step")
     start, end, step = [integer(v) for v in spec]
     if step <= 0 or end < start:
         raise ValueError("invalid_frame_range")
     count = (end - start) // step + 1
-    if integer(max_sample_frames) <= 0 or count > max_sample_frames:
+    if count > 2000:
         raise ValueError("frame_sample_limit")
     return list(range(start, end+1, step))
 
 
-def validate_sample_request(frames, paths, max_sample_frames=2000, *, require_paths=True):
-    if (type(frames) is not list or not 1 <= len(frames) <= integer(max_sample_frames) or
+def validate_sample_request(frames, paths):
+    if (type(frames) is not list or not 1 <= len(frames) <= 2000 or
             any(type(f) is not int for f in frames)):
         raise ValueError("invalid_sample_frames")
-    if type(paths) is not list or (require_paths and not paths) or any(type(p) is not str or not p for p in paths):
+    if type(paths) is not list or any(type(p) is not str or not p for p in paths):
         raise ValueError("invalid_sample_paths")
 
 
-def sample_adapter(adapter, frames, paths, max_sample_frames=2000):
-    validate_sample_request(frames, paths, max_sample_frames, require_paths=False)
-    if not paths:
-        return {str(frame): {} for frame in frames}
+def sample_adapter(adapter, frames, paths):
+    validate_sample_request(frames, paths)
     method = getattr(adapter, "sample", None)
     if callable(method):
         return method(frames, paths)
@@ -74,12 +72,11 @@ def evaluate_temporal(adapter, state, obligation):
         points = [lookup(state, obligation[k]) if type(obligation[k]) is str else obligation[k]
                   for k in ("a", "b")]
         return distance_check(*points, obligation["max_um"])
-    maximum = obligation.get("max_sample_frames", 2000)
-    frames = obligation["frames"] if kind == "within_distance" else frames_from_spec(obligation["frames"], maximum)
-    validate_sample_request(frames, [], maximum, require_paths=False)
+    frames = obligation["frames"] if kind == "within_distance" else frames_from_spec(obligation["frames"])
+    validate_sample_request(frames, [])
     paths = ([obligation["path"]] if kind != "within_distance" else
              list(dict.fromkeys(obligation[k] for k in ("a", "b") if type(obligation[k]) is str)))
-    samples = sample_adapter(adapter, frames, paths, maximum)
+    samples = sample_adapter(adapter, frames, paths)
     samples = {str(k): v for k, v in samples.items()}
     canonical_json(samples)
     previous = previous_frame = None
@@ -121,7 +118,7 @@ def capability_check(probe, obligation):
         elif key == "device_type":
             present = bool(probe.get("cycles_devices", {}).get(wanted))
             if wanted != "CPU":
-                present = present and probe.get("gpu_render_ok_by_type", {}).get(wanted) is True
+                present = present and probe.get("gpu_render_ok") is True
         elif key == "denoiser":
             present = wanted in probe.get("denoisers", [])
         elif key == "view_transform":
@@ -132,8 +129,5 @@ def capability_check(probe, obligation):
             present = wanted in (looks.get(transform, []) if transform else
                                  [look for group in looks.values() for look in group])
         if not present:
-            detail = probe.get("gpu_probe", {}).get(wanted, {}) if key == "device_type" else {}
-            if detail and not detail.get("ok"):
-                return "CANNOT_SEE", f"gpu_probe_failed:{wanted}:{detail.get('reason', 'AUSENTE')}:stage={detail.get('stage', 'AUSENTE')}"
             return "CANNOT_SEE", f"capability_missing:{key}:{wanted}"
     return "PASS", "capability_available"

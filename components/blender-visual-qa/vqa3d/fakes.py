@@ -166,7 +166,7 @@ class ReplayAdapter(EnvAdapter):
         return event["result"]
 
     def probe(self, render=False):
-        if render or (self._cursor < len(self.trace["events"]) and self.trace["events"][self._cursor]["kind"] == "probe"):
+        if self._cursor < len(self.trace["events"]) and self.trace["events"][self._cursor]["kind"] == "probe":
             event = self._next("probe")
             if render != event["render"]:
                 raise ValueError("replay_probe_mismatch")

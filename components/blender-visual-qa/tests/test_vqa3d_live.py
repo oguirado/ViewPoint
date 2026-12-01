@@ -37,7 +37,6 @@ class FakeBridge:
         self.advance = True
         self.background = False
         self.camera = "Camera"
-        self.has_view3d = True
         self.mismatch = False
         self.partial = False
         self.silent = False
@@ -67,7 +66,7 @@ class FakeBridge:
                     mode = request["mode"]
                     result = {"request_id": request["request_id"], "ok": True,
                               "runtime_version": "4.0.2-recorded-shape", "background": self.background,
-                              "has_view3d": self.has_view3d, "camera": self.camera, "camera_source": "scene" if self.camera else "missing"}
+                              "camera": self.camera, "camera_source": "scene" if self.camera else "missing"}
                     if mode == "ping" and self.advance:
                         self.frame += 1
                     if mode == "act":
@@ -98,9 +97,6 @@ class FakeBridge:
                     if self.malformed:
                         result["frame_seq"] = True
                     self.publish(path, result, status)
-                except FileNotFoundError as exc:
-                    if exc.filename != str(script):
-                        self.errors.append(repr(exc))  # Only host cancellation of this request is expected.
                 except Exception as exc:
                     self.errors.append(repr(exc))
             self.stop.wait(0.002)
@@ -300,8 +296,7 @@ class LivePayloadTests(unittest.TestCase):
     def test_render_restores_settings_even_on_error(self):
         settings = types.SimpleNamespace(file_format="JPEG", color_mode="RGBA", color_depth="16")
         render = types.SimpleNamespace(engine="CYCLES", resolution_x=1920, resolution_y=1080,
-            resolution_percentage=80, filepath="original.png", use_file_extension=True, image_settings=settings,
-            film_transparent=True)
+            resolution_percentage=80, filepath="original.png", use_file_extension=True, image_settings=settings)
         original = dict(vars(render))
         image_original = dict(vars(settings))
         def failing_render(**kwargs):
@@ -309,9 +304,7 @@ class LivePayloadTests(unittest.TestCase):
             self.assertEqual(render.resolution_y, 72)
             self.assertEqual(render.engine, "BLENDER_WORKBENCH")
             raise RuntimeError("injected render failure")
-        bpy = types.SimpleNamespace(context=types.SimpleNamespace(preferences=types.SimpleNamespace(addons={}),
-            scene=types.SimpleNamespace(render=render, display=types.SimpleNamespace(shading=types.SimpleNamespace(
-                light="STUDIO", color_type="MATERIAL", show_shadows=False, show_cavity=False)))),
+        bpy = types.SimpleNamespace(context=types.SimpleNamespace(scene=types.SimpleNamespace(render=render)),
             ops=types.SimpleNamespace(render=types.SimpleNamespace(render=failing_render)))
         with tempfile.TemporaryDirectory() as root:
             with self.assertRaisesRegex(RuntimeError, "injected render failure"):

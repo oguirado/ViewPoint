@@ -7,7 +7,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"slices"
 	"strconv"
 	"strings"
 	"syscall"
@@ -28,24 +27,6 @@ type NativeSnapshot struct {
 	Swap    uint64  `json:"swap"`
 	Mounts  []Mount `json:"mounts"`
 }
-
-// Docker does not guarantee a stable order for the mount list on inspection.
-func sameNativeSnapshot(a, b NativeSnapshot) bool {
-	ordered := func(mounts []Mount) []Mount {
-		mounts = slices.Clone(mounts)
-		slices.SortFunc(mounts, func(a, b Mount) int {
-			if byDestination := strings.Compare(a.Destination, b.Destination); byDestination != 0 {
-				return byDestination
-			}
-			return strings.Compare(a.Source, b.Source)
-		})
-		return mounts
-	}
-	a.Mounts = ordered(a.Mounts)
-	b.Mounts = ordered(b.Mounts)
-	return same(a, b)
-}
-
 type NativePID struct {
 	PID   uint64 `json:"pid"`
 	Start uint64 `json:"start"`
@@ -268,7 +249,7 @@ func (g *Graphical) bind(ctx context.Context, id, container, run string) error {
 		return fail("native process unobserved")
 	}
 	again, e := g.observer.Inspect(ctx, container)
-	if e != nil || !sameNativeSnapshot(inspect, again) {
+	if e != nil || !same(inspect, again) {
 		return fail("native container changed")
 	}
 	now, e := g.observer.PID(pid.PID)

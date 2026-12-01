@@ -5,7 +5,6 @@ first line. Both peers publish with atomic rename. Never use the take's dirs.
 """
 import contextlib
 import io
-import json
 import os
 from pathlib import Path
 import traceback
@@ -17,10 +16,8 @@ def install(bpy):
         raise RuntimeError("VQA3D_LIVE_DIR_required")
     root = Path(directory).resolve()
     inbox, outbox = root / "inbox", root / "outbox"
-    for directory in (root, inbox, outbox):
-        directory.mkdir(mode=0o700, parents=True, exist_ok=True)
-        directory.chmod(0o700)
-    (root / "bridge.json").write_text(json.dumps({"pid": os.getpid()}), encoding="utf-8")
+    inbox.mkdir(parents=True, exist_ok=True)
+    outbox.mkdir(parents=True, exist_ok=True)
     namespace = bpy.app.driver_namespace
     key = "_vqa3d_live_bridge"
     if key in namespace:

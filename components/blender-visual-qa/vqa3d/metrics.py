@@ -13,10 +13,9 @@ def changed_ppm(before, after, tolerance=0):
     return count * 1000000 // (len(before) // 3)
 
 
-def noise_ppm(width, height, rgb, threshold=32, luma_weights=(77, 150, 29)):
+def noise_ppm(width, height, rgb, threshold=32):
     # Rec.601 integer luma; edge replication keeps the denominator all pixels.
-    denominator = sum(luma_weights)
-    luma = [(sum(luma_weights[c]*rgb[i+c] for c in range(3)) + denominator//2) // denominator
+    luma = [(77*rgb[i] + 150*rgb[i+1] + 29*rgb[i+2] + 128) // 256
             for i in range(0, len(rgb), 3)]
     outliers = 0
     for y in range(height):
@@ -25,5 +24,4 @@ def noise_ppm(width, height, rgb, threshold=32, luma_weights=(77, 150, 29)):
                                      min(width-1, max(0, x+dx))]
                                 for dy in (-1, 0, 1) for dx in (-1, 0, 1))
             outliers += abs(luma[y*width+x] - neighbours[4]) > threshold
-    # Ceiling preserves the strict upper bound, including a single sub-ppm defect.
-    return (outliers * 1000000 + width * height - 1) // (width * height)
+    return outliers * 1000000 // (width * height)

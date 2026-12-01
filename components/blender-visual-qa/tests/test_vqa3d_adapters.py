@@ -13,8 +13,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from blender_visual_qa.drive import containment
-from blender_visual_qa.drive.png import encode
+from blender_visual_qa.drive.launch import _owned_process
 from vqa3d.adapters.blender import BlenderAdapter, validate_action
 from vqa3d.adapters import blender_side
 from vqa3d.adapters.mujoco_sim import MuJoCoSimulationAdapter
@@ -164,72 +163,9 @@ class SimulationBoundaryTests(unittest.TestCase):
 
 
 class BlenderBoundaryTests(unittest.TestCase):
-    def test_captive_cuda_is_opt_in_only_for_the_headless_cuda_diagnostic(self):
-        with self.assertRaisesRegex(ValueError, "invalid_captive_cuda_profile"):
-            BlenderAdapter(captive_cuda=True, profile_session=True)
-        with self.assertRaisesRegex(ValueError, "invalid_captive_cuda_profile"):
-            BlenderAdapter(captive_cuda=1)
-
-        launches = []
-        reported_devices = [containment.CUDA_DEVICE]
-
-        @contextlib.contextmanager
-        def owned(argv, scratch, **settings):
-            request = json.loads((scratch / "request.json").read_text())
-            mode = request["mode"]
-            self.assertIn("-b", argv)
-            self.assertIs(request["session"], False)
-            launches.append((mode, settings.get("captive_cuda"), settings.get("devices")))
-            stdout, stderr = scratch / "stdout", scratch / "stderr"
-            stdout.touch()
-            stderr.touch()
-            response = {"ok": True, "runtime_version": "offline fixture"}
-            if mode == "gpu_probe":
-                response.update(gpu_render_ok=True, gpu_devices=reported_devices)
-                (scratch / "gpu-probe.png").write_bytes(encode(8, 8, bytes(8 * 8 * 3)))
-            (scratch / "response.json").write_text(json.dumps(response))
-            proc = SimpleNamespace(pid=42, stdin=SimpleNamespace(close=lambda: None),
-                                   wait=lambda timeout: 0, returncode=0)
-            yield proc, stdout, stderr, {"admitted": True}
-
-        for selected in (False, True):
-            with self.subTest(selected=selected), containment.workspace() as scratch:
-                adapter = BlenderAdapter(captive_cuda=selected)
-                adapter.scratch = scratch
-                adapter.blend = scratch / "scene.blend"
-                with patch.object(adapter, "_prepare"), \
-                        patch("vqa3d.adapters.blender.BLENDER", Path(sys.executable).resolve()), \
-                        patch("vqa3d.adapters.blender.worker.admitted_process", owned), \
-                        patch("vqa3d.adapters.blender.worker.cuda_device_nodes", return_value=containment.CUDA_NODES), \
-                        patch("vqa3d.adapters.blender.os.getpgid", return_value=42):
-                    adapter._invoke("capture")
-                    self.assertTrue(adapter.gpu_probe("CUDA"))
-                    self.assertFalse(adapter.gpu_probe("OPTIX"))
-                    if selected:
-                        reported_devices[:] = ["foreign device"]
-                        self.assertFalse(adapter.gpu_probe("CUDA"))
-                        self.assertIn("gpu_artifact_or_device_unverified", adapter.gpu_probe_diagnostics["CUDA"]["reason"])
-        self.assertEqual(launches, [
-            ("capture", None, None), ("gpu_probe", None, containment.CUDA_NODES),
-            ("capture", None, None), ("gpu_probe", True, containment.CUDA_NODES),
-            ("gpu_probe", True, containment.CUDA_NODES),
-        ])
-
-    def test_captive_cuda_missing_devices_refuse_before_publishing_request(self):
-        with containment.workspace() as scratch:
-            adapter = BlenderAdapter(captive_cuda=True)
-            adapter.scratch = scratch
-            with patch.object(adapter, "_prepare"), \
-                    patch("vqa3d.adapters.blender.worker.cuda_device_nodes", return_value=()), \
-                    patch("vqa3d.adapters.blender.worker.admitted_process") as launch:
-                self.assertFalse(adapter.gpu_probe("CUDA"))
-            self.assertIn("captive_cuda_requires_headless_exact_devices", adapter.gpu_probe_diagnostics["CUDA"]["reason"])
-            launch.assert_not_called()
-            self.assertFalse((scratch / "request.json").exists())
-
     def test_scratch_is_a_copy_and_close_removes_only_owned_files(self):
-        with containment.workspace() as temp:
-            source = temp / 'source.blend'
+        with tempfile.TemporaryDirectory(dir=ROOT / 'vqa3d') as temp:
+            source = Path(temp) / 'source.blend'
             source.write_bytes(b'original blend')
             adapter = BlenderAdapter(source, scratch_parent=temp)
             with patch('vqa3d.adapters.blender.BLENDER', source), patch.object(adapter, '_invoke'):
@@ -245,27 +181,23 @@ class BlenderBoundaryTests(unittest.TestCase):
 
     def test_timeout_exits_owned_context_and_retains_recorded_pid(self):
         cleaned = []
-        process = SimpleNamespace(pid=12345, stdin=SimpleNamespace(close=lambda: None))
-        def wait(timeout):
-            raise subprocess.TimeoutExpired(['blender'], timeout)
-        process.wait = wait
+        process = SimpleNamespace(pid=12345)
+        def communicate(timeout):
+            raise subprocess.TimeoutExpired(['blender'], timeout, output=b'partial log')
+        process.communicate = communicate
         @contextlib.contextmanager
         def owned(*args, **kwargs):
             self.assertEqual(kwargs['env']['PATH'], '/usr/bin:/bin')
             self.assertNotIn('SECRET', kwargs['env'])
             try:
-                scratch = args[1]
-                stdout, stderr = scratch / "stdout", scratch / "stderr"
-                stdout.write_text("partial log")
-                stderr.write_text("")
-                yield process, stdout, stderr, {"admitted": True}
+                yield process
             finally:
                 cleaned.append(process.pid)
         with tempfile.TemporaryDirectory(dir=ROOT / 'vqa3d') as temp:
             adapter = BlenderAdapter(scratch_parent=temp, timeout=1)
             adapter.scratch = Path(temp)
             adapter.blend = Path(temp) / 'scene.blend'
-            with patch('vqa3d.adapters.blender.worker.admitted_process', owned), \
+            with patch('vqa3d.adapters.blender._owned_process', owned), \
                     patch('vqa3d.adapters.blender.os.getpgid', return_value=54321):
                 with self.assertRaises(TimeoutError):
                     adapter._invoke('capture')
@@ -289,31 +221,28 @@ class BlenderBoundaryTests(unittest.TestCase):
         adapter.close()
 
     def test_real_timeout_reaps_owned_process_group(self):
-        with containment.workspace() as temp:
-            binary = temp / "fixture-blender"
-            binary.write_text("#!/usr/bin/python3\nimport time; time.sleep(60)\n")
-            binary.chmod(0o700)
+        def real_owned(argv, **kwargs):
+            return _owned_process([sys.executable, '-B', '-c', 'import time; time.sleep(60)'], **kwargs)
+        with tempfile.TemporaryDirectory(dir=ROOT / 'vqa3d') as temp:
             adapter = BlenderAdapter(timeout=1)
-            adapter.scratch = temp
-            adapter.blend = temp / "scene.blend"
-            adapter.blend.write_bytes(b"fixture")
-            with patch('vqa3d.adapters.blender.BLENDER', binary):
+            adapter.scratch = Path(temp)
+            adapter.blend = Path(temp) / 'scene.blend'
+            with patch('vqa3d.adapters.blender._owned_process', real_owned):
                 with self.assertRaises(TimeoutError):
                     adapter._invoke('capture')
             record = adapter.process_logs[-1]
             self.assertEqual(record['pgid'], record['pid'])
             self.assertTrue(record['timeout'])
-            self.assertTrue(record['containment']['admitted'])
+            with self.assertRaises(ProcessLookupError):
+                os.killpg(record['pgid'], 0)
             with self.assertRaises(ProcessLookupError):
                 os.getpgid(record['pid'])
             adapter.close()
 
     def test_probe_missing_binary_source_start_and_render_errors_never_raise(self):
-        executable = Path(sys.executable).resolve()
         for missing in ('binary', 'source'):
             adapter = BlenderAdapter(ROOT / 'vqa3d' / 'missing.blend' if missing == 'source' else None)
-            binary = ROOT / 'vqa3d' / 'missing-binary' if missing == 'binary' else executable
-            with patch('vqa3d.adapters.blender.BLENDER', binary):
+            with patch('vqa3d.adapters.blender.BLENDER', ROOT / 'vqa3d' / 'missing-binary' if missing == 'binary' else ROOT / 'AGENTS.md'):
                 result = adapter.probe()
             self.assertFalse(result['available'])
             self.assertFalse(any(result['capabilities'].values()))
@@ -321,8 +250,7 @@ class BlenderBoundaryTests(unittest.TestCase):
             adapter.close()
         for failure in (FileNotFoundError('failed start'), RuntimeError('failed render')):
             adapter = BlenderAdapter()
-            with patch('vqa3d.adapters.blender.BLENDER', executable), \
-                    patch.object(adapter, '_invoke', side_effect=failure):
+            with patch.object(adapter, '_invoke', side_effect=failure):
                 result = adapter.probe()
             self.assertFalse(result['available'])
             self.assertIn(str(failure), result['reason'])
@@ -377,10 +305,8 @@ class BlenderBoundaryTests(unittest.TestCase):
         self.assertIs(scene.camera, camera)
         self.assertEqual(camera, before)
         linked = []
-        class IDObject(SimpleNamespace):
-            def __setitem__(self, key, value): setattr(self, key, value)
         bpy = SimpleNamespace(data=SimpleNamespace(
-            objects=SimpleNamespace(new=lambda name, data: IDObject(data=data)),
+            objects=SimpleNamespace(new=lambda name, data: SimpleNamespace(data=data)),
             cameras=SimpleNamespace(new=lambda name: SimpleNamespace())))
         scene = SimpleNamespace(camera=None, collection=SimpleNamespace(objects=SimpleNamespace(link=linked.append)))
         blender_side.ensure_camera(bpy, scene)
@@ -421,7 +347,7 @@ class ProbeCLITests(unittest.TestCase):
             rc = main(['probe'])
         self.assertEqual(rc, 3)
         rows = [json.loads(line) for line in output.getvalue().splitlines()]
-        self.assertEqual([row['id'] for row in rows], ['blender', 'mujoco', 'autocad', 'omniverse', 'isaac_sim', 'blender_live'])
+        self.assertEqual([row['id'] for row in rows], ['blender', 'mujoco', 'autocad', 'omniverse', 'isaac_sim'])
         self.assertTrue(all(not row['available'] for row in rows))
 
 

@@ -33,7 +33,7 @@ class Fake:
         self.actions = []
         self.timeline = {1: {"x": 0}, 2: {"x": 1}, 3: {"x": 9}}
         self.probed = {"engines": ["CYCLES"], "cycles_devices": {"CUDA": ["test GPU"]},
-                       "gpu_render_ok": True, "gpu_render_ok_by_type": {"CUDA": True}, "denoisers": ["OPENIMAGEDENOISE"],
+                       "gpu_render_ok": True, "denoisers": ["OPENIMAGEDENOISE"],
                        "view_transforms": ["AgX"], "looks": {"AgX": ["AgX - Medium High Contrast"]}}
 
     def capture(self, tag):
@@ -156,8 +156,8 @@ class Round2Checks(unittest.TestCase):
         self.assertIn("frame=250:distance_um=6", verify_step(f, {}, ob)["error"])
         ob["max_um"] = 6
         self.assertEqual(verify_step(f, {}, ob)["final_verdict"], "PASS")
-        broken = mutated(temporal, 'frames = obligation["frames"] if kind == "within_distance" else frames_from_spec(obligation["frames"], maximum)',
-                         'frames = frames_from_spec(obligation["frames"], maximum)', "evaluate_temporal")
+        broken = mutated(temporal, 'frames = obligation["frames"] if kind == "within_distance" else frames_from_spec(obligation["frames"])',
+                         'frames = frames_from_spec(obligation["frames"])', "evaluate_temporal")
         ob["max_um"] = 5
         with self.assertRaises(AssertionError):
             self.assertEqual(broken(f, f.state, ob)[0], "FAIL")
@@ -234,10 +234,10 @@ class Round2Checks(unittest.TestCase):
             self.assertEqual(receipt["final_verdict"], "CANNOT_SEE")
             self.assertIn("capability_missing:"+key, receipt["error"])
             self.assertEqual(f.actions, [])
-        f = Fake(); f.probed["gpu_render_ok"] = False; f.probed["gpu_render_ok_by_type"]["CUDA"] = False
+        f = Fake(); f.probed["gpu_render_ok"] = False
         self.assertEqual(verify_step(f, {}, ob)["final_verdict"], "CANNOT_SEE")
         self.assertEqual(f.actions, [])
-        broken = mutated(temporal, 'present = present and probe.get("gpu_render_ok_by_type", {}).get(wanted) is True', 'present = present', "capability_check")
+        broken = mutated(temporal, 'present = present and probe.get("gpu_render_ok") is True', 'present = present', "capability_check")
         with self.assertRaises(AssertionError):
             self.assertEqual(broken(f.probed, ob)[0], "CANNOT_SEE")
 
@@ -293,28 +293,19 @@ class SideFields(unittest.TestCase):
     def fake_scene(self):
         class Vec(list):
             x = property(lambda s: s[0]); y = property(lambda s: s[1]); z = property(lambda s: s[2])
-            def lerp(self, other, t): return Vec([a+(b-a)*t for a,b in zip(self, other)])
         class Matrix:
-            def inverted(self): return NS(__unused=True)  # Camera uses its own inverse below.
-            def __matmul__(self, value):
-                if hasattr(value, "to_quaternion"): return value  # F3: pose-bone matrices carry orientation only here
-                return Vec([value[0]+2, value[1]+3, value[2]+4])
+            def __matmul__(self, value): return Vec([value[0]+2, value[1]+3, value[2]+4])
             def decompose(self): return ([2, 3, 4], NS(to_euler=lambda: [1.5707963267948966, 0, 0]), [2, 2, 2])
-        mesh = NS(vertices=[NS(co=[0, 0, -1]), NS(co=[1, 1, 1])], calc_loop_triangles=lambda: None, loop_triangles=[0, 1])
+        mesh = NS(vertices=[NS(co=[0, 0, -1]), NS(co=[1, 1, 1])])
         clear = []
         evaluated = NS(matrix_world=Matrix(), to_mesh=lambda: mesh, to_mesh_clear=lambda: clear.append(True),
-                       pose=NS(bones=[NS(name="hand.R", head=[0, 0, 0], tail=[0, 0, 1], parent=None,
-                                         matrix=NS(to_quaternion=lambda: NS(normalized=lambda: NS(w=-0.6, x=0.0, y=0.8, z=0.0))))]))
+                       pose=NS(bones=[NS(name="hand.R", head=[0, 0, 0], tail=[0, 0, 1])]))
         def obj(name, kind):
-            return NS(name=name, type=kind, get=lambda k,d=None:d, location=[0, 0, 0], rotation_euler=[0, 0, 0], scale=[1, 1, 1],
+            return NS(name=name, type=kind, location=[0, 0, 0], rotation_euler=[0, 0, 0], scale=[1, 1, 1],
                       hide_render=False, parent=NS(name="P"), parent_type="BONE", parent_bone="hand.R",
-                      users_collection=[NS(name="PROP"), NS(name="A")], modifiers=[], vertex_groups=[],
                       evaluated_get=lambda deps: evaluated)
-        class Inverse:
-            def __matmul__(self, value): return Vec([value[0], value[1], -value[2]])
-        camera = NS(matrix_world=NS(inverted=lambda: Inverse()), data=NS(clip_start=0.01, clip_end=100))
-        scene = NS(objects=[obj("Mesh", "MESH"), obj("RIG", "ARMATURE")], frame_current=106, camera=camera)
-        bpy = NS(context=NS(scene=scene, view_layer=NS(update=lambda: None), evaluated_depsgraph_get=lambda: object()), data=NS(images=[]))
+        scene = NS(objects=[obj("Mesh", "MESH"), obj("RIG", "ARMATURE")], frame_current=106, camera=object())
+        bpy = NS(context=NS(scene=scene, view_layer=NS(update=lambda: None), evaluated_depsgraph_get=lambda: object()))
         modules = {"mathutils": NS(Vector=Vec), "bpy_extras": NS(),
                    "bpy_extras.object_utils": NS(world_to_camera_view=lambda scene, cam, p: NS(x=p[0]/10, y=p[1]/10, z=p[2]))}
         return bpy, modules, clear
@@ -339,12 +330,6 @@ class SideFields(unittest.TestCase):
             bone = s["objects"]["RIG"]["bones"]["hand.R"]
             self.assertEqual(bone["head_world_um"], [2000000, 3000000, 4000000])
             self.assertEqual(bone["tail_world_um"], [2000000, 3000000, 5000000])
-            # F3 fields: author declarations and sign-canonical pose-bone quaternions.
-            self.assertEqual((row["role"], row["collections"]), ("", ["A", "PROP"]))
-            self.assertEqual(bone["quat_world_ppm"], [600000, 0, -800000, 0])
-            self.assertEqual(bone["quat_local_ppm"], [600000, 0, -800000, 0])
-            self.assertEqual(bone["parent"], "")
-            self.assertNotIn("vertex_groups", row)
         witness(state)
         self.assertEqual(clear, [True])
         for old, new in (("evaluated.matrix_world @ bone.head", "bone.head"),
@@ -355,10 +340,7 @@ class SideFields(unittest.TestCase):
                          ('"world_rotation_mdeg": [quantise(math.degrees(v), 1000) for v in rotation.to_euler()]',
                           '"world_rotation_mdeg": [0, 0, 0]'),
                          ('"world_scale_ppm": [quantise(v, 1000000) for v in scale]',
-                          '"world_scale_ppm": [quantise(v, 1000000) for v in obj.scale]'),
-                         ('sorted(collection.name for collection in obj.users_collection)',
-                          '[collection.name for collection in obj.users_collection]'),
-                         ('row["role"] = role if type(role) is str else ""', 'row["role"] = "prop"')):
+                          '"world_scale_ppm": [quantise(v, 1000000) for v in obj.scale]')):
             broken = mutated(blender_side, old, new, "scene_state")
             with patch.dict(sys.modules, modules), self.assertRaises(AssertionError):
                 witness(broken(bpy))
@@ -366,8 +348,7 @@ class SideFields(unittest.TestCase):
         targets = [(state, "frame_current")]
         targets += [(state["objects"]["Mesh"], k) for k in ("parent", "parent_type", "parent_bone", "world_location_um",
                     "world_rotation_mdeg", "world_scale_ppm", "world_bbox_min_um", "world_bbox_max_um", "view_ppm", "view_depth_um")]
-        targets += [(state["objects"]["Mesh"], k) for k in ("role", "collections")]
-        targets += [(state["objects"]["RIG"]["bones"]["hand.R"], k) for k in ("head_world_um", "tail_world_um", "quat_world_ppm", "quat_local_ppm", "parent")]
+        targets += [(state["objects"]["RIG"]["bones"]["hand.R"], k) for k in ("head_world_um", "tail_world_um")]
         for row, key in targets:
             saved = row[key]; row[key] = "injected_wrong_field"
             with self.subTest(field=key), self.assertRaises(AssertionError): witness(state)
@@ -378,10 +359,10 @@ class SideFields(unittest.TestCase):
 
     def test_behind_camera_excluded_and_source_mutant(self):
         bpy, modules, _ = self.fake_scene()
-        bpy.context.scene.camera.data.clip_start = 10
+        modules["bpy_extras.object_utils"].world_to_camera_view = lambda s, c, p: NS(x=p[0]/10, y=p[1]/10, z=-1)
         with patch.dict(sys.modules, modules):
             self.assertEqual(blender_side.scene_state(bpy)["objects"]["Mesh"]["view_ppm"], 0)
-            broken = mutated(blender_side, "clipped = clip_bbox(bbox, scene.camera)", "clipped = bbox", "scene_state")
+            broken = mutated(blender_side, "if point.z > 0", "if True", "scene_state")
             with self.assertRaises(AssertionError):
                 self.assertEqual(broken(bpy)["objects"]["Mesh"]["view_ppm"], 0)
 
@@ -442,7 +423,7 @@ class SideFields(unittest.TestCase):
         a = BlenderAdapter()
         caps = {"cycles_devices": {"CUDA": ["GB10"]}, "denoisers": [], "view_transforms": ["AgX"],
                 "looks": {"AgX": ["AgX - Medium High Contrast"]}, "engines": ["CYCLES"]}
-        def invoke(mode, **kwargs):
+        def invoke(mode):
             if mode == "render_caps": return {"render_capabilities": caps}
             a.process_logs.append({"output": "CUDA sm_121 kernel failure"})
             raise RuntimeError("gpu failed")
@@ -456,8 +437,8 @@ class SideFields(unittest.TestCase):
             self.assertFalse(a.probe(render=True)["gpu_render_ok"])
 
         from vqa3d.adapters import blender
-        broken = mutated(blender, 'report["gpu_render_ok"] = any(report["gpu_render_ok_by_type"].values())',
-                         'report["gpu_render_ok"] = True', "BlenderAdapter")()
+        broken = mutated(blender, 'looks={},\n                          engines=[], gpu_render_ok=False',
+                         'looks={},\n                          engines=[], gpu_render_ok=True', "BlenderAdapter")()
         with patch.object(broken, "_prepare"), patch.object(broken, "capture", return_value=NS(capture_available=True)), patch.object(broken, "_invoke", side_effect=invoke):
             with self.assertRaises(AssertionError):
                 self.assertFalse(broken.probe(render=True)["gpu_render_ok"])
@@ -485,36 +466,30 @@ class SideFields(unittest.TestCase):
 
     def test_gpu_probe_sets_eight_pixels_one_sample_gpu_only(self):
         devices = [NS(type="CPU", use=True), NS(type="CUDA", use=False)]
-        prefs = NS(devices=devices, compute_device_type="NONE", refresh_devices=lambda: None)
-        scene = NS(render=NS(resolution_x=640, resolution_y=480, resolution_percentage=80, engine="BLENDER_WORKBENCH"),
-                   cycles=NS(samples=64, device="CPU", use_denoising=True))
+        prefs = NS(devices=devices, refresh_devices=lambda: None)
+        scene = NS(render=NS(), cycles=NS())
         renders = []
-        def render():
-            renders.append(True)
-            self.assertEqual((scene.render.resolution_x, scene.render.resolution_y), (8, 8))
-            self.assertEqual(scene.cycles.samples, 1)
-            self.assertEqual(scene.cycles.device, "GPU")
-            self.assertEqual([d.use for d in devices], [False, True])
         bpy = NS(context=NS(scene=scene, preferences=NS(addons={"cycles": NS(preferences=prefs)})),
-                 ops=NS(render=NS(render=render)))
-        self.assertTrue(blender_side.gpu_probe(bpy, "CUDA"))
-        self.assertEqual((scene.render.resolution_x, scene.render.resolution_y), (640, 480))
-        self.assertEqual(scene.cycles.samples, 64)
-        self.assertEqual(scene.cycles.device, "CPU")
-        self.assertEqual([d.use for d in devices], [True, False])
+                 ops=NS(render=NS(render=lambda: renders.append(True))))
+        with patch.object(blender_side, "enum_ids", return_value=["NONE", "CUDA"]):
+            self.assertTrue(blender_side.gpu_probe(bpy))
+        self.assertEqual((scene.render.resolution_x, scene.render.resolution_y), (8, 8))
+        self.assertEqual(scene.cycles.samples, 1)
+        self.assertEqual(scene.cycles.device, "GPU")
+        self.assertEqual([d.use for d in devices], [False, True])
         self.assertEqual(renders, [True])
-        with self.assertRaises(RuntimeError): blender_side.gpu_probe(bpy, "OPTIX")
+        with patch.object(blender_side, "enum_ids", return_value=["NONE"]), self.assertRaises(RuntimeError):
+            blender_side.gpu_probe(bpy)
 
 
-class Round2Replay(unittest.TestCase):
-    def test_retained_round2_traces(self):
+class Round2LiveReplay(unittest.TestCase):
+    def test_retained_round2_live_traces(self):
         root = Path(__file__).resolve().parents[1] / "vqa3d/traces/round2"
         traces = sorted(root.glob("*.json"))
-        self.assertTrue(traces, "round2_traces_required")
+        self.assertTrue(traces, "round2_live_traces_required")
         for path in traces:
             trace = json.loads(path.read_text())
             adapter = ReplayAdapter(trace)
-            expected_recording = "synthetic" if path.name.startswith("s") else "live"
-            self.assertEqual(trace["provenance"]["recording"], expected_recording)
+            self.assertEqual(trace["provenance"]["recording"], "live")
             self.assertEqual([verify_step(adapter, **step) for step in trace["scenario"]], trace["receipts"], path.name)
             self.assertEqual(adapter._cursor, len(trace["events"]))

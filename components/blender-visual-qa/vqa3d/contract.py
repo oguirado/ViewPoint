@@ -39,7 +39,7 @@ class Observation:
         state_sha = sha256_canonical(state)
         identity = {"adapter": adapter, "tag": tag, "frame_sha256": frame_sha,
                     "state_sha256": state_sha}
-        if camera_source not in ("scene", "fallback", "none", "unknown") or type(camera_name) is not str:
+        if camera_source not in ("scene", "fallback", "none") or type(camera_name) is not str:
             raise ValueError("invalid_camera_provenance")
         if (camera_source == "none") != (camera_name == ""):
             raise ValueError("incoherent_camera_provenance")
@@ -70,7 +70,7 @@ class EnvAdapter(ABC):
     capabilities = {"capture_available": False, "scene_state": False, "act": False}
 
     @abstractmethod
-    def probe(self, render=False) -> dict:
+    def probe(self) -> dict:
         """Declare installation and capabilities; availability is never inferred."""
 
     @abstractmethod

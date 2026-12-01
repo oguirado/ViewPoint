@@ -19,15 +19,15 @@ from vqa3d.adapters.blender_live import BlenderLiveAdapter
 from vqa3d.canon import canonical_json
 
 COMPONENT = Path(__file__).resolve().parents[1]
-LOG_ROOT = Path(os.environ.get("VQA3D_CAMPAIGN_LIVE", str(COMPONENT / "build" / "live")))
+LOG_ROOT = Path("/home/OPERATOR/Documentos/publish/vqa3d-campaign/live")
 
 
 def run_live_acceptance():
     stamp = time.strftime("%H%M_%S")
-    prefix = LOG_ROOT / ("C2fix_" + stamp)
+    prefix = LOG_ROOT / ("C2b_" + stamp)
     log = open(str(prefix) + "_acceptance.log", "w", buffering=1)
     processes, adapters, streams = [], [], []
-    root = Path(tempfile.mkdtemp(prefix="run-", dir="/dev/shm/vqa3d-c2fix"))
+    root = Path(tempfile.mkdtemp(prefix="run-", dir="/dev/shm/vqa3d-c2b"))
 
     def emit(kind, **fields):
         row = dict(kind=kind, **fields)
@@ -146,5 +146,5 @@ def run_live_acceptance():
 
 
 if __name__ == "__main__":
-    Path("/dev/shm/vqa3d-c2fix").mkdir(exist_ok=True)
+    Path("/dev/shm/vqa3d-c2b").mkdir(exist_ok=True)
     run_live_acceptance()

@@ -61,11 +61,23 @@ def render(bpy, request):
     scene = bpy.context.scene
     root = Path(request["live_dir"]).resolve()
     target = root / (request["request_id"] + ".png")
-    side = side_module()
-    with side.preserve_settings(bpy):
-        side.configure_capture(bpy, request)
+    saved = [(scene.render, attr, getattr(scene.render, attr)) for attr in
+             ("engine", "resolution_x", "resolution_y", "resolution_percentage", "filepath", "use_file_extension")]
+    saved += [(scene.render.image_settings, attr, getattr(scene.render.image_settings, attr))
+              for attr in ("file_format", "color_mode", "color_depth")]
+    try:
+        scene.render.engine = "BLENDER_WORKBENCH"
+        scene.render.resolution_x, scene.render.resolution_y = request["width"], request["height"]
+        scene.render.resolution_percentage = 100
         scene.render.filepath = str(target)
+        scene.render.use_file_extension = False
+        scene.render.image_settings.file_format = "PNG"
+        scene.render.image_settings.color_mode = "RGB"
+        scene.render.image_settings.color_depth = "8"
         bpy.ops.render.render(write_still=True)
+    finally:
+        for obj, attr, value in reversed(saved):
+            setattr(obj, attr, value)
 
 
 def viewport_capture(bpy, request):
@@ -93,13 +105,7 @@ def dispatch(bpy, request):
     result = {"request_id": request["request_id"], "ok": True,
               "runtime_version": bpy.app.version_string, "background": bpy.app.background,
               "camera": scene.camera.name if scene.camera else None,
-              "camera_source": scene.get("vqa3d_camera_source", "unknown") if scene.camera else "none",
-              "has_view3d": any(area.type == "VIEW_3D" for window in bpy.context.window_manager.windows
-                                for area in window.screen.areas)}
-    if scene.camera and not scene.camera.get("vqa3d_fallback_camera", False):
-        # GUI attachment records a pre-existing user camera explicitly.
-        scene["vqa3d_camera_source"] = "scene"
-        result["camera_source"] = "scene"
+              "camera_source": "scene" if scene.camera else "missing"}
     if bpy.app.background:
         raise RuntimeError("blender_background_not_GUI")
     mode = request["mode"]
@@ -114,13 +120,10 @@ def dispatch(bpy, request):
         else:
             side.apply(bpy, action)
         bpy.context.view_layer.update()
-    elif mode == "render_caps":
-        result["render_capabilities"] = side.render_capabilities(bpy)
-    elif mode == "gpu_probe":
-        result["gpu_render_ok"] = side.gpu_probe(bpy, request["device_type"],
-            width=request.get("probe_width", 8), height=request.get("probe_height", 8), samples=request.get("probe_samples", 1))
     elif mode not in ("ping", "state", "capture"):
         raise ValueError("unsupported_live_request")
+    result.update(frame_seq=seq["frame_seq"], depsgraph_seq=seq["depsgraph_seq"])
+    result["state"] = scene_state(bpy, side)
     if mode == "capture":
         after = request.get("after_seq")
         if after is not None and seq["frame_seq"] <= after:
@@ -131,8 +134,6 @@ def dispatch(bpy, request):
             render(bpy, request)
             if request.get("viewport"):
                 result["viewport"] = viewport_capture(bpy, request)
-    result["state"] = scene_state(bpy, side)
-    result.update(frame_seq=seq["frame_seq"], depsgraph_seq=seq["depsgraph_seq"])
     redraw(bpy)
     return result
 
