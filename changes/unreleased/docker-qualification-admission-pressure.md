@@ -1,0 +1,2 @@
+- Classify known Docker qualification PSI refusals before reservation and resample live L0 admission pressure within a bounded window.
+- Record the live qualification results, the timed batch refusal and the post-stop custody audit.

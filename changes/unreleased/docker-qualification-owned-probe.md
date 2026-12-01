@@ -1,0 +1,3 @@
+- Verify Docker kernel caps and rootful readability on a dedicated managed probe before qualification.
+- Add a serial qualification schedule with paired egress checks, lifecycle timing, and a final audit.
+- Record foreign-control container identities after verifying the refusal and preservation checks.

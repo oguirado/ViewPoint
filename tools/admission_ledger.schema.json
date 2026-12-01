@@ -1,0 +1,739 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://metaviewer.local/contracts/v0.2/admission_ledger.schema.json",
+  "title": "ViewPoint private admission telemetry and reservation ledger contract",
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "profile_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "reservation_name": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*-[0-9a-f]{32}-[0-9a-f]{64}--[a-z0-9][a-z0-9-]{0,63}$",
+      "minLength": 100,
+      "maxLength": 180
+    },
+    "inode_id": {
+      "type": "object",
+      "properties": {
+        "st_dev": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "st_ino": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "st_dev",
+        "st_ino"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 2
+    },
+    "mount_source": {
+      "type": "object",
+      "properties": {
+        "st_dev": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "fs_path": {
+          "type": "string",
+          "pattern": "^/[^\\x00\\r\\n]*$",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "st_dev",
+        "fs_path"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 2
+    },
+    "write_root_binding": {
+      "type": "object",
+      "properties": {
+        "requested_path": {
+          "type": "string",
+          "pattern": "^/[^\\x00\\r\\n]*$",
+          "minLength": 2,
+          "maxLength": 4096
+        },
+        "realpath": {
+          "type": "string",
+          "pattern": "^/[^\\x00\\r\\n]*$",
+          "minLength": 2,
+          "maxLength": 4096
+        },
+        "st_dev": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "st_ino": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "ancestry_inodes": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 128,
+          "items": {
+            "$ref": "#/$defs/inode_id"
+          }
+        },
+        "mount_source": {
+          "$ref": "#/$defs/mount_source"
+        }
+      },
+      "required": [
+        "requested_path",
+        "realpath",
+        "st_dev",
+        "st_ino"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 6
+    },
+    "scope_limits": {
+      "type": "object",
+      "properties": {
+        "memory_high_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "memory_max_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "memory_swap_max_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "memory_high_bytes",
+        "memory_max_bytes",
+        "memory_swap_max_bytes"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 3
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "admission_telemetry_snapshot/v0.2"
+        },
+        "captured_mono_ns": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "host_arch": {
+          "type": "string",
+          "enum": [
+            "aarch64",
+            "x86_64"
+          ]
+        },
+        "meminfo_raw": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536
+        },
+        "psi_memory_raw": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "psi_cpu_raw": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "psi_io_raw": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "scope": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/scope_limits"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema",
+        "captured_mono_ns",
+        "host_arch",
+        "meminfo_raw",
+        "psi_memory_raw"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 8
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "admission_lease_record/v0.2"
+        },
+        "reservation_name": {
+          "$ref": "#/$defs/reservation_name"
+        },
+        "attempt_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "owner_pid": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 9007199254740991
+        },
+        "owner_token": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$",
+          "minLength": 32,
+          "maxLength": 32
+        },
+        "owner_start_ticks": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "profile_id": {
+          "$ref": "#/$defs/profile_id"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "reserve_kb": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "created_mono_ns": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "lease_ttl_ns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "expires_mono_ns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "write_roots": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/write_root_binding"
+          }
+        },
+        "declared_surface": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 256,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        },
+        "telemetry_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "marker_dev": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "marker_ino": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "surface_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "retirement_state": {
+          "type": "string",
+          "enum": [
+            "active",
+            "unknown",
+            "retired"
+          ]
+        },
+        "retirement_reason": {
+          "type": "string",
+          "maxLength": 512
+        }
+      },
+      "required": [
+        "schema",
+        "reservation_name",
+        "attempt_id",
+        "owner_pid",
+        "owner_token",
+        "owner_start_ticks",
+        "profile_id",
+        "generation",
+        "reserve_kb",
+        "created_mono_ns",
+        "lease_ttl_ns",
+        "expires_mono_ns",
+        "write_roots",
+        "declared_surface",
+        "telemetry_sha256",
+        "retirement_state",
+        "retirement_reason"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 20
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "admission_lease_record/v0.3"
+        },
+        "reservation_name": {
+          "$ref": "#/$defs/reservation_name"
+        },
+        "attempt_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "owner_pid": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 9007199254740991
+        },
+        "owner_token": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$",
+          "minLength": 32,
+          "maxLength": 32
+        },
+        "owner_start_ticks": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "profile_id": {
+          "$ref": "#/$defs/profile_id"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "reserve_kb": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "created_mono_ns": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "lease_ttl_ns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "expires_mono_ns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "write_roots": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/write_root_binding"
+          }
+        },
+        "declared_surface": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 256,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        },
+        "telemetry_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "marker_dev": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "marker_ino": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "surface_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "retirement_state": {
+          "type": "string",
+          "enum": [
+            "active",
+            "unknown",
+            "retired"
+          ]
+        },
+        "retirement_reason": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "reserve_pids": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "capsule_id": {
+          "type": "string",
+          "pattern": "^capsule-[a-z0-9][a-z0-9._-]{0,63}$"
+        },
+        "reserve_memory_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8589934592
+        },
+        "owner_boot_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$"
+        }
+      },
+      "required": [
+        "schema",
+        "reservation_name",
+        "attempt_id",
+        "owner_pid",
+        "owner_token",
+        "owner_start_ticks",
+        "profile_id",
+        "generation",
+        "reserve_kb",
+        "created_mono_ns",
+        "lease_ttl_ns",
+        "expires_mono_ns",
+        "write_roots",
+        "declared_surface",
+        "telemetry_sha256",
+        "retirement_state",
+        "retirement_reason",
+        "reserve_pids"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 24
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "admission_decision_receipt/v0.2"
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "admitted",
+            "rejected",
+            "retired",
+            "retained_unknown"
+          ]
+        },
+        "reason_code": {
+          "type": "string",
+          "enum": [
+            "OK",
+            "RETIRED_CLEAN",
+            "RETIREMENT_UNKNOWN_RETAINED",
+            "INVALID_REQUEST",
+            "OWNERSHIP_REFUSED",
+            "LEDGER_CUSTODY_REFUSED",
+            "MARKER_CUSTODY_REFUSED",
+            "TELEMETRY_MISSING_OR_INVALID",
+            "TELEMETRY_STALE",
+            "TELEMETRY_CLOCK_SKEW",
+            "TELEMETRY_NON_MONOTONIC",
+            "TELEMETRY_REUSED",
+            "SCOPE_LIMITS_MISSING",
+            "PSI_PRESSURE_EXCEEDED",
+            "CAPACITY_BELOW_FLOOR",
+            "PID_CAPACITY_EXCEEDED",
+            "COMPETING_LEASE_ACTIVE",
+            "UNKNOWN_RETIREMENT_HELD",
+            "INCUMBENT_ROOT_UNKNOWN",
+            "STALE_LEASE_GENERATION",
+            "WRITE_ROOT_MISSING",
+            "WRITE_ROOT_CONFLICT",
+            "WRITE_ROOT_ALIAS",
+            "WRITE_ROOT_NESTED",
+            "WRITE_ROOT_OVERLAPS_REPO",
+            "POST_ACQUISITION_IDENTITY_CHANGED",
+            "CREATE_DISPATCH_FAILED",
+            "CREATE_DISPATCH_UNVERIFIED",
+            "POST_CAPTURE_CAPACITY_REFUSED",
+            "POST_CAPTURE_TELEMETRY_REFUSED",
+            "POST_CAPTURE_ROLLBACK_UNVERIFIED"
+          ]
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "attempt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "profile_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "reservation_name": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/reservation_name"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "order_trace": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "string",
+            "enum": [
+              "validate_request",
+              "lock_ledger",
+              "reconcile_ledger",
+              "pre_check_telemetry",
+              "check_competing_leases_and_writers",
+              "persist_reservation",
+              "recheck_realpath_and_inode",
+              "dispatch_create_and_observe",
+              "handoff_fenced_docker_reservation",
+              "post_check_telemetry",
+              "retire_reservation"
+            ]
+          }
+        },
+        "capacity": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "mem_total_kb": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "mem_available_kb": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "floor_kb": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "incumbent_count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65536
+                },
+                "foreign_incumbent_count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65536
+                },
+                "unknown_retirement_count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65536
+                },
+                "incumbent_reserved_kb": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "requested_reserve_kb": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "post_mem_available_kb": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "mem_total_kb",
+                "mem_available_kb",
+                "floor_kb",
+                "incumbent_count",
+                "foreign_incumbent_count",
+                "unknown_retirement_count",
+                "incumbent_reserved_kb",
+                "requested_reserve_kb",
+                "post_mem_available_kb"
+              ],
+              "additionalProperties": false,
+              "maxProperties": 9
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "psi": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "memory_some_avg10": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "memory_full_avg10": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "memory_full_avg60": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "memory_some_total": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "memory_full_total": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "memory_some_avg10",
+                "memory_full_avg10",
+                "memory_full_avg60",
+                "memory_some_total",
+                "memory_full_total"
+              ],
+              "additionalProperties": false,
+              "maxProperties": 5
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ledger_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      },
+      "required": [
+        "schema",
+        "decision",
+        "reason_code",
+        "detail",
+        "attempt_id",
+        "profile_id",
+        "generation",
+        "reservation_name",
+        "order_trace",
+        "capacity",
+        "psi",
+        "ledger_sha256"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 12
+    }
+  ]
+}

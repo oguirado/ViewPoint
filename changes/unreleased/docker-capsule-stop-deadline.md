@@ -1,0 +1,3 @@
+- Start managed Docker capsules with an init process and give Docker's stop grace period time to finish before the CLI deadline.
+- Report Docker stop timeouts explicitly and retain custody for fenced recovery.
+- Record fenced recovery and the live admission stop for Docker qualification.

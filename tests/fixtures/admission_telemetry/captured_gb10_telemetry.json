@@ -1,0 +1,506 @@
+{
+  "policy": {
+    "max_telemetry_age_ns": 5000000000,
+    "max_reserve_kb": 16777216,
+    "incumbent_default_reserve_kb": 524288,
+    "max_memory_some_avg10": 25.0,
+    "max_memory_full_avg10": 5.0,
+    "max_memory_full_avg60": 10.0,
+    "max_cpu_some_avg10": 95.0,
+    "max_io_full_avg10": 25.0,
+    "require_memory_scope": true,
+    "require_dispatch_event": true
+  },
+  "source_pins": {
+    "fresh_gb10_pre": {
+      "path": "tests/fixtures/admission_telemetry/captures/gb10_pre_capture.json",
+      "sha256": "f78ddcbc84889673428ed54d6ebf4747aaf3d569ce9265a6ea0924e4967bce6d"
+    },
+    "fresh_gb10_post": {
+      "path": "tests/fixtures/admission_telemetry/captures/gb10_post_capture.json",
+      "sha256": "0c244c2ac004022bfeade362c190998fc4e369167be3ade0c33de68810431b65"
+    }
+  },
+  "directories": [
+    "ws-alpha",
+    "ws-alpha/nested-child",
+    "ws-beta",
+    "ws-gamma",
+    "ws-delta"
+  ],
+  "symlinks": [
+    {
+      "link": "ws-alpha-alias",
+      "target": "ws-alpha"
+    }
+  ],
+  "telemetry_snapshots": {
+    "fresh_gb10_pre": {
+      "captured_mono_ns": 1884304457704300,
+      "host_arch": "aarch64",
+      "meminfo_raw": "MemTotal:       127598612 kB\nMemFree:        25749208 kB\nMemAvailable:   77633316 kB\nBuffers:         7082300 kB\nCached:         37742908 kB\nSwapCached:        13744 kB\nActive:         25645856 kB\nInactive:       39923428 kB\nActive(anon):   17436020 kB\nInactive(anon):  4898640 kB\nActive(file):    8209836 kB\nInactive(file): 35024788 kB\nUnevictable:       32152 kB\nMlocked:           24052 kB\nSwapTotal:      16777212 kB\nSwapFree:        8594536 kB\nZswap:                 0 kB\nZswapped:              0 kB\nDirty:             17172 kB\nWriteback:             0 kB\nAnonPages:      20725376 kB\nMapped:          2594428 kB\nShmem:           1585632 kB\nKReclaimable:   25644756 kB\nSlab:           29207252 kB\nSReclaimable:   25644756 kB\nSUnreclaim:      3562496 kB\nKernelStack:      112016 kB\nShadowCallStack:   28084 kB\nPageTables:       364060 kB\nSecPageTables:     40920 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:    80576516 kB\nCommitted_AS:   89350432 kB\nVmallocTotal:   135288315904 kB\nVmallocUsed:      328820 kB\nVmallocChunk:          0 kB\nPercpu:            84640 kB\nHardwareCorrupted:     0 kB\nAnonHugePages:    518144 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:    172032 kB\nFilePmdMapped:         0 kB\nCmaTotal:              0 kB\nCmaFree:               0 kB\nBalloon:               0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\n",
+      "psi_cpu_raw": "some avg10=0.43 avg60=0.47 avg300=0.93 total=84359987653\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+      "psi_io_raw": "some avg10=0.12 avg60=0.36 avg300=1.13 total=22304396507\nfull avg10=0.06 avg60=0.26 avg300=0.92 total=18332700070\n",
+      "psi_memory_raw": "some avg10=0.00 avg60=0.38 avg300=1.51 total=92434991899\nfull avg10=0.00 avg60=0.38 avg300=1.50 total=82570379692\n",
+      "schema": "admission_telemetry_snapshot/v0.2",
+      "scope": {
+        "memory_high_bytes": 6442450944,
+        "memory_max_bytes": 8589934592,
+        "memory_swap_max_bytes": 0
+      }
+    },
+    "fresh_gb10_post": {
+      "captured_mono_ns": 1884304658153541,
+      "host_arch": "aarch64",
+      "meminfo_raw": "MemTotal:       127598612 kB\nMemFree:        25734568 kB\nMemAvailable:   77618732 kB\nBuffers:         7082300 kB\nCached:         37742980 kB\nSwapCached:        13744 kB\nActive:         25624012 kB\nInactive:       39923480 kB\nActive(anon):   17414172 kB\nInactive(anon):  4898640 kB\nActive(file):    8209840 kB\nInactive(file): 35024840 kB\nUnevictable:       32152 kB\nMlocked:           24052 kB\nSwapTotal:      16777212 kB\nSwapFree:        8594536 kB\nZswap:                 0 kB\nZswapped:              0 kB\nDirty:             17452 kB\nWriteback:             0 kB\nAnonPages:      20703092 kB\nMapped:          2594688 kB\nShmem:           1585636 kB\nKReclaimable:   25644756 kB\nSlab:           29207252 kB\nSReclaimable:   25644756 kB\nSUnreclaim:      3562496 kB\nKernelStack:      112240 kB\nShadowCallStack:   28128 kB\nPageTables:       364692 kB\nSecPageTables:     40920 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:    80576516 kB\nCommitted_AS:   89347976 kB\nVmallocTotal:   135288315904 kB\nVmallocUsed:      328948 kB\nVmallocChunk:          0 kB\nPercpu:            84640 kB\nHardwareCorrupted:     0 kB\nAnonHugePages:    518144 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:    172032 kB\nFilePmdMapped:         0 kB\nCmaTotal:              0 kB\nCmaFree:               0 kB\nBalloon:               0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\n",
+      "psi_cpu_raw": "some avg10=0.43 avg60=0.47 avg300=0.93 total=84359989633\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+      "psi_io_raw": "some avg10=0.12 avg60=0.36 avg300=1.13 total=22304397311\nfull avg10=0.06 avg60=0.26 avg300=0.92 total=18332700771\n",
+      "psi_memory_raw": "some avg10=0.00 avg60=0.38 avg300=1.51 total=92434991899\nfull avg10=0.00 avg60=0.38 avg300=1.50 total=82570379692\n",
+      "schema": "admission_telemetry_snapshot/v0.2",
+      "scope": {
+        "memory_high_bytes": 6442450944,
+        "memory_max_bytes": 8589934592,
+        "memory_swap_max_bytes": 0
+      }
+    },
+    "tight_one_slot_pre": {
+      "captured_mono_ns": 1884314658153541,
+      "host_arch": "aarch64",
+      "meminfo_raw": "MemTotal:       127598612 kB\nMemAvailable:   21495808 kB\n",
+      "psi_cpu_raw": "some avg10=0.43 avg60=0.47 avg300=0.93 total=84359987653\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+      "psi_io_raw": "some avg10=0.12 avg60=0.36 avg300=1.13 total=22304396507\nfull avg10=0.06 avg60=0.26 avg300=0.92 total=18332700070\n",
+      "psi_memory_raw": "some avg10=0.00 avg60=0.38 avg300=1.51 total=92434991899\nfull avg10=0.00 avg60=0.38 avg300=1.50 total=82570379692\n",
+      "schema": "admission_telemetry_snapshot/v0.2",
+      "scope": {
+        "memory_high_bytes": 6442450944,
+        "memory_max_bytes": 8589934592,
+        "memory_swap_max_bytes": 0
+      }
+    },
+    "tight_one_slot_post": {
+      "captured_mono_ns": 1884314858153541,
+      "host_arch": "aarch64",
+      "meminfo_raw": "MemTotal:       127598612 kB\nMemAvailable:   20971520 kB\n",
+      "psi_cpu_raw": "some avg10=0.43 avg60=0.47 avg300=0.93 total=84359989633\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+      "psi_io_raw": "some avg10=0.12 avg60=0.36 avg300=1.13 total=22304397311\nfull avg10=0.06 avg60=0.26 avg300=0.92 total=18332700771\n",
+      "psi_memory_raw": "some avg10=0.00 avg60=0.38 avg300=1.51 total=92434991899\nfull avg10=0.00 avg60=0.38 avg300=1.50 total=82570379692\n",
+      "schema": "admission_telemetry_snapshot/v0.2",
+      "scope": {
+        "memory_high_bytes": 6442450944,
+        "memory_max_bytes": 8589934592,
+        "memory_swap_max_bytes": 0
+      }
+    },
+    "low_post_ram": {
+      "captured_mono_ns": 1884314858153541,
+      "host_arch": "aarch64",
+      "meminfo_raw": "MemTotal:       127598612 kB\nMemAvailable:   20971519 kB\n",
+      "psi_cpu_raw": "some avg10=0.43 avg60=0.47 avg300=0.93 total=84359989633\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+      "psi_io_raw": "some avg10=0.12 avg60=0.36 avg300=1.13 total=22304397311\nfull avg10=0.06 avg60=0.26 avg300=0.92 total=18332700771\n",
+      "psi_memory_raw": "some avg10=0.00 avg60=0.38 avg300=1.51 total=92434991899\nfull avg10=0.00 avg60=0.38 avg300=1.50 total=82570379692\n",
+      "schema": "admission_telemetry_snapshot/v0.2",
+      "scope": {
+        "memory_high_bytes": 6442450944,
+        "memory_max_bytes": 8589934592,
+        "memory_swap_max_bytes": 0
+      }
+    },
+    "future_skew_post": {
+      "captured_mono_ns": 1884364700000000,
+      "host_arch": "aarch64",
+      "meminfo_raw": "MemTotal:       127598612 kB\nMemFree:        25734568 kB\nMemAvailable:   77618732 kB\nBuffers:         7082300 kB\nCached:         37742980 kB\nSwapCached:        13744 kB\nActive:         25624012 kB\nInactive:       39923480 kB\nActive(anon):   17414172 kB\nInactive(anon):  4898640 kB\nActive(file):    8209840 kB\nInactive(file): 35024840 kB\nUnevictable:       32152 kB\nMlocked:           24052 kB\nSwapTotal:      16777212 kB\nSwapFree:        8594536 kB\nZswap:                 0 kB\nZswapped:              0 kB\nDirty:             17452 kB\nWriteback:             0 kB\nAnonPages:      20703092 kB\nMapped:          2594688 kB\nShmem:           1585636 kB\nKReclaimable:   25644756 kB\nSlab:           29207252 kB\nSReclaimable:   25644756 kB\nSUnreclaim:      3562496 kB\nKernelStack:      112240 kB\nShadowCallStack:   28128 kB\nPageTables:       364692 kB\nSecPageTables:     40920 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:    80576516 kB\nCommitted_AS:   89347976 kB\nVmallocTotal:   135288315904 kB\nVmallocUsed:      328948 kB\nVmallocChunk:          0 kB\nPercpu:            84640 kB\nHardwareCorrupted:     0 kB\nAnonHugePages:    518144 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:    172032 kB\nFilePmdMapped:         0 kB\nCmaTotal:              0 kB\nCmaFree:               0 kB\nBalloon:               0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\n",
+      "psi_cpu_raw": "some avg10=0.43 avg60=0.47 avg300=0.93 total=84359989633\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+      "psi_io_raw": "some avg10=0.12 avg60=0.36 avg300=1.13 total=22304397311\nfull avg10=0.06 avg60=0.26 avg300=0.92 total=18332700771\n",
+      "psi_memory_raw": "some avg10=0.00 avg60=0.38 avg300=1.51 total=92434991899\nfull avg10=0.00 avg60=0.38 avg300=1.50 total=82570379692\n",
+      "schema": "admission_telemetry_snapshot/v0.2",
+      "scope": {
+        "memory_high_bytes": 6442450944,
+        "memory_max_bytes": 8589934592,
+        "memory_swap_max_bytes": 0
+      }
+    },
+    "psi_spike": {
+      "captured_mono_ns": 1884324658153541,
+      "host_arch": "aarch64",
+      "meminfo_raw": "MemTotal:       127598612 kB\nMemFree:        25749208 kB\nMemAvailable:   77633316 kB\nBuffers:         7082300 kB\nCached:         37742908 kB\nSwapCached:        13744 kB\nActive:         25645856 kB\nInactive:       39923428 kB\nActive(anon):   17436020 kB\nInactive(anon):  4898640 kB\nActive(file):    8209836 kB\nInactive(file): 35024788 kB\nUnevictable:       32152 kB\nMlocked:           24052 kB\nSwapTotal:      16777212 kB\nSwapFree:        8594536 kB\nZswap:                 0 kB\nZswapped:              0 kB\nDirty:             17172 kB\nWriteback:             0 kB\nAnonPages:      20725376 kB\nMapped:          2594428 kB\nShmem:           1585632 kB\nKReclaimable:   25644756 kB\nSlab:           29207252 kB\nSReclaimable:   25644756 kB\nSUnreclaim:      3562496 kB\nKernelStack:      112016 kB\nShadowCallStack:   28084 kB\nPageTables:       364060 kB\nSecPageTables:     40920 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:    80576516 kB\nCommitted_AS:   89350432 kB\nVmallocTotal:   135288315904 kB\nVmallocUsed:      328820 kB\nVmallocChunk:          0 kB\nPercpu:            84640 kB\nHardwareCorrupted:     0 kB\nAnonHugePages:    518144 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:    172032 kB\nFilePmdMapped:         0 kB\nCmaTotal:              0 kB\nCmaFree:               0 kB\nBalloon:               0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\n",
+      "psi_cpu_raw": "some avg10=0.43 avg60=0.47 avg300=0.93 total=84359987653\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+      "psi_io_raw": "some avg10=0.12 avg60=0.36 avg300=1.13 total=22304396507\nfull avg10=0.06 avg60=0.26 avg300=0.92 total=18332700070\n",
+      "psi_memory_raw": "some avg10=35.40 avg60=14.20 avg300=4.00 total=92435991899\nfull avg10=12.50 avg60=8.10 avg300=2.10 total=82571379692\n",
+      "schema": "admission_telemetry_snapshot/v0.2",
+      "scope": {
+        "memory_high_bytes": 6442450944,
+        "memory_max_bytes": 8589934592,
+        "memory_swap_max_bytes": 0
+      }
+    },
+    "missing_memavailable": {
+      "captured_mono_ns": 1884324758153541,
+      "host_arch": "aarch64",
+      "meminfo_raw": "MemTotal:       127598612 kB\nMemFree:        25749208 kB\n",
+      "psi_cpu_raw": "some avg10=0.43 avg60=0.47 avg300=0.93 total=84359987653\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+      "psi_io_raw": "some avg10=0.12 avg60=0.36 avg300=1.13 total=22304396507\nfull avg10=0.06 avg60=0.26 avg300=0.92 total=18332700070\n",
+      "psi_memory_raw": "some avg10=0.00 avg60=0.38 avg300=1.51 total=92434991899\nfull avg10=0.00 avg60=0.38 avg300=1.50 total=82570379692\n",
+      "schema": "admission_telemetry_snapshot/v0.2",
+      "scope": {
+        "memory_high_bytes": 6442450944,
+        "memory_max_bytes": 8589934592,
+        "memory_swap_max_bytes": 0
+      }
+    }
+  },
+  "steps": [
+    {
+      "id": "admit-fresh-disjoint-alpha",
+      "op": "admit",
+      "save_as": "res_alpha",
+      "attempt_id": "attempt-alpha-01",
+      "profile_id": "mv-tools-alpha",
+      "generation": 1,
+      "reserve_kb": 524288,
+      "write_roots": [
+        "${WORK_ROOT}/ws-alpha"
+      ],
+      "telemetry": "fresh_gb10_pre",
+      "now_mono_ns": 1884304500000000,
+      "dispatch": {
+        "surface_id": "srf-alpha-01",
+        "created_mono_ns": 1884304580000000,
+        "initial_capture_mono_ns": 1884304620000000
+      },
+      "post_telemetry": "fresh_gb10_post",
+      "post_now_mono_ns": 1884304700000000,
+      "expect_decision": "admitted",
+      "expect_reason": "OK",
+      "expect_active_markers": 1,
+      "expect_unknown_leases": 0,
+      "expect_observed_events": [
+        "pre_telemetry_read",
+        "create_dispatched_with_marker_on_disk",
+        "created_event_observed",
+        "initial_capture_observed",
+        "post_telemetry_read"
+      ]
+    },
+    {
+      "id": "reject-stale-telemetry",
+      "op": "admit",
+      "attempt_id": "attempt-stale-01",
+      "profile_id": "mv-tools-beta",
+      "generation": 1,
+      "reserve_kb": 524288,
+      "write_roots": [
+        "${WORK_ROOT}/ws-beta"
+      ],
+      "telemetry": "fresh_gb10_pre",
+      "now_mono_ns": 1884310457704300,
+      "post_telemetry": "fresh_gb10_post",
+      "post_now_mono_ns": 1884310557704300,
+      "expect_decision": "rejected",
+      "expect_reason": "TELEMETRY_STALE",
+      "expect_active_markers": 1,
+      "expect_observed_events": [
+        "pre_telemetry_read"
+      ]
+    },
+    {
+      "id": "reject-missing-memavailable",
+      "op": "admit",
+      "attempt_id": "attempt-missing-mem",
+      "profile_id": "mv-tools-beta",
+      "generation": 1,
+      "reserve_kb": 524288,
+      "write_roots": [
+        "${WORK_ROOT}/ws-beta"
+      ],
+      "telemetry": "missing_memavailable",
+      "now_mono_ns": 1884324768153541,
+      "post_telemetry": "fresh_gb10_post",
+      "post_now_mono_ns": 1884324808153541,
+      "expect_decision": "rejected",
+      "expect_reason": "TELEMETRY_MISSING_OR_INVALID",
+      "expect_active_markers": 1,
+      "expect_observed_events": [
+        "pre_telemetry_read"
+      ]
+    },
+    {
+      "id": "reject-psi-spike",
+      "op": "admit",
+      "attempt_id": "attempt-psi-spike",
+      "profile_id": "mv-tools-beta",
+      "generation": 1,
+      "reserve_kb": 524288,
+      "write_roots": [
+        "${WORK_ROOT}/ws-beta"
+      ],
+      "telemetry": "psi_spike",
+      "now_mono_ns": 1884324668153541,
+      "post_telemetry": "fresh_gb10_post",
+      "post_now_mono_ns": 1884324708153541,
+      "expect_decision": "rejected",
+      "expect_reason": "PSI_PRESSURE_EXCEEDED",
+      "expect_active_markers": 1,
+      "expect_observed_events": [
+        "pre_telemetry_read"
+      ]
+    },
+    {
+      "id": "reject-reused-post-telemetry-verified-cleanup",
+      "op": "admit",
+      "attempt_id": "attempt-gamma-reused-post",
+      "profile_id": "mv-tools-gamma",
+      "generation": 1,
+      "reserve_kb": 524288,
+      "write_roots": [
+        "${WORK_ROOT}/ws-gamma"
+      ],
+      "telemetry": "fresh_gb10_pre",
+      "now_mono_ns": 1884304500000000,
+      "dispatch": {
+        "surface_id": "srf-gamma-01",
+        "created_mono_ns": 1884304580000000,
+        "initial_capture_mono_ns": 1884304620000000
+      },
+      "post_telemetry": "fresh_gb10_pre",
+      "post_now_mono_ns": 1884304700000000,
+      "cleanup_outcome": "destroyed",
+      "expect_decision": "rejected",
+      "expect_reason": "POST_CAPTURE_TELEMETRY_REFUSED",
+      "expect_detail_contains": "TELEMETRY_REUSED",
+      "expect_active_markers": 1,
+      "expect_unknown_leases": 0,
+      "expect_observed_events": [
+        "pre_telemetry_read",
+        "create_dispatched_with_marker_on_disk",
+        "created_event_observed",
+        "initial_capture_observed",
+        "post_telemetry_read",
+        "rollback_destroy_verified"
+      ]
+    },
+    {
+      "id": "reject-future-post-telemetry-verified-cleanup",
+      "op": "admit",
+      "attempt_id": "attempt-gamma-future-post",
+      "profile_id": "mv-tools-gamma",
+      "generation": 2,
+      "reserve_kb": 524288,
+      "write_roots": [
+        "${WORK_ROOT}/ws-gamma"
+      ],
+      "telemetry": "fresh_gb10_pre",
+      "now_mono_ns": 1884304500000000,
+      "dispatch": {
+        "surface_id": "srf-gamma-02",
+        "created_mono_ns": 1884304580000000,
+        "initial_capture_mono_ns": 1884304620000000
+      },
+      "post_telemetry": "future_skew_post",
+      "post_now_mono_ns": 1884304700000000,
+      "cleanup_outcome": "destroyed",
+      "expect_decision": "rejected",
+      "expect_reason": "POST_CAPTURE_TELEMETRY_REFUSED",
+      "expect_detail_contains": "TELEMETRY_CLOCK_SKEW",
+      "expect_active_markers": 1,
+      "expect_unknown_leases": 0
+    },
+    {
+      "id": "reject-symlink-alias-writer",
+      "op": "admit",
+      "attempt_id": "attempt-alias-01",
+      "profile_id": "mv-tools-beta",
+      "generation": 1,
+      "reserve_kb": 524288,
+      "write_roots": [
+        "${WORK_ROOT}/ws-alpha-alias"
+      ],
+      "telemetry": "fresh_gb10_pre",
+      "now_mono_ns": 1884304500000000,
+      "post_telemetry": "fresh_gb10_post",
+      "post_now_mono_ns": 1884304700000000,
+      "expect_decision": "rejected",
+      "expect_reason": "WRITE_ROOT_ALIAS",
+      "expect_active_markers": 1,
+      "expect_observed_events": []
+    },
+    {
+      "id": "reject-nested-child-writer",
+      "op": "admit",
+      "attempt_id": "attempt-nested-child",
+      "profile_id": "mv-tools-beta",
+      "generation": 1,
+      "reserve_kb": 524288,
+      "write_roots": [
+        "${WORK_ROOT}/ws-alpha/nested-child"
+      ],
+      "telemetry": "fresh_gb10_pre",
+      "now_mono_ns": 1884304500000000,
+      "post_telemetry": "fresh_gb10_post",
+      "post_now_mono_ns": 1884304700000000,
+      "expect_decision": "rejected",
+      "expect_reason": "WRITE_ROOT_NESTED",
+      "expect_active_markers": 1
+    },
+    {
+      "id": "reject-competing-profile-lease",
+      "op": "admit",
+      "attempt_id": "attempt-competing-01",
+      "profile_id": "mv-tools-alpha",
+      "generation": 2,
+      "reserve_kb": 524288,
+      "write_roots": [
+        "${WORK_ROOT}/ws-beta"
+      ],
+      "telemetry": "fresh_gb10_pre",
+      "now_mono_ns": 1884304500000000,
+      "post_telemetry": "fresh_gb10_post",
+      "post_now_mono_ns": 1884304700000000,
+      "expect_decision": "rejected",
+      "expect_reason": "COMPETING_LEASE_ACTIVE",
+      "expect_active_markers": 1
+    },
+    {
+      "id": "retire-alpha-unknown",
+      "op": "retire",
+      "reservation": "res_alpha",
+      "retirement_proven": false,
+      "reason": "transport_interrupted_before_stop_proof",
+      "now_mono_ns": 1884304710000000,
+      "expect_decision": "retained_unknown",
+      "expect_reason": "RETIREMENT_UNKNOWN_RETAINED",
+      "expect_active_markers": 1,
+      "expect_unknown_leases": 1
+    },
+    {
+      "id": "reject-beta-capacity-held-by-unknown-retirement",
+      "op": "admit",
+      "attempt_id": "attempt-beta-tight",
+      "profile_id": "mv-tools-beta",
+      "generation": 1,
+      "reserve_kb": 524288,
+      "write_roots": [
+        "${WORK_ROOT}/ws-beta"
+      ],
+      "telemetry": "tight_one_slot_pre",
+      "now_mono_ns": 1884314708153541,
+      "post_telemetry": "tight_one_slot_post",
+      "post_now_mono_ns": 1884314908153541,
+      "expect_decision": "rejected",
+      "expect_reason": "CAPACITY_BELOW_FLOOR",
+      "expect_active_markers": 1,
+      "expect_unknown_leases": 1
+    },
+    {
+      "id": "retire-alpha-proven",
+      "op": "retire",
+      "reservation": "res_alpha",
+      "retirement_proven": true,
+      "reason": "independent_observer_confirmed_absent",
+      "now_mono_ns": 1884314713153541,
+      "expect_decision": "retired",
+      "expect_reason": "RETIRED_CLEAN",
+      "expect_active_markers": 0,
+      "expect_unknown_leases": 0
+    },
+    {
+      "id": "reject-stale-generation-after-clean-retire",
+      "op": "admit",
+      "attempt_id": "attempt-alpha-stale-gen",
+      "profile_id": "mv-tools-alpha",
+      "generation": 1,
+      "reserve_kb": 524288,
+      "write_roots": [
+        "${WORK_ROOT}/ws-alpha"
+      ],
+      "telemetry": "fresh_gb10_pre",
+      "now_mono_ns": 1884304500000000,
+      "post_telemetry": "fresh_gb10_post",
+      "post_now_mono_ns": 1884304700000000,
+      "expect_decision": "rejected",
+      "expect_reason": "STALE_LEASE_GENERATION",
+      "expect_active_markers": 0
+    },
+    {
+      "id": "reject-post-low-ram-missing-cleanup-retains-reservation",
+      "op": "admit",
+      "save_as": "res_delta",
+      "attempt_id": "attempt-delta-low-post",
+      "profile_id": "mv-tools-delta",
+      "generation": 1,
+      "reserve_kb": 524288,
+      "write_roots": [
+        "${WORK_ROOT}/ws-delta"
+      ],
+      "telemetry": "tight_one_slot_pre",
+      "now_mono_ns": 1884314708153541,
+      "dispatch": {
+        "surface_id": "srf-delta-01",
+        "created_mono_ns": 1884314758153541,
+        "initial_capture_mono_ns": 1884314808153541
+      },
+      "post_telemetry": "low_post_ram",
+      "post_now_mono_ns": 1884314908153541,
+      "cleanup_outcome": "absent",
+      "expect_decision": "rejected",
+      "expect_reason": "POST_CAPTURE_ROLLBACK_UNVERIFIED",
+      "expect_active_markers": 1,
+      "expect_unknown_leases": 1
+    },
+    {
+      "id": "reject-delta-write-root-excluded-under-ample-ram",
+      "op": "admit",
+      "attempt_id": "attempt-beta-steal-delta-ws",
+      "profile_id": "mv-tools-beta",
+      "generation": 1,
+      "reserve_kb": 524288,
+      "write_roots": [
+        "${WORK_ROOT}/ws-delta"
+      ],
+      "telemetry": "fresh_gb10_pre",
+      "now_mono_ns": 1884304500000000,
+      "post_telemetry": "fresh_gb10_post",
+      "post_now_mono_ns": 1884304700000000,
+      "expect_decision": "rejected",
+      "expect_reason": "WRITE_ROOT_CONFLICT",
+      "expect_active_markers": 1,
+      "expect_unknown_leases": 1
+    },
+    {
+      "id": "retire-delta-proven",
+      "op": "retire",
+      "reservation": "res_delta",
+      "retirement_proven": true,
+      "reason": "independent_observer_confirmed_delta_absent",
+      "now_mono_ns": 1884314918153541,
+      "expect_decision": "retired",
+      "expect_reason": "RETIRED_CLEAN",
+      "expect_active_markers": 0,
+      "expect_unknown_leases": 0
+    },
+    {
+      "id": "admit-beta-after-proven-retire-releases-capacity",
+      "op": "admit",
+      "save_as": "res_beta",
+      "attempt_id": "attempt-beta-admitted",
+      "profile_id": "mv-tools-beta",
+      "generation": 1,
+      "reserve_kb": 524288,
+      "write_roots": [
+        "${WORK_ROOT}/ws-beta"
+      ],
+      "telemetry": "tight_one_slot_pre",
+      "now_mono_ns": 1884314708153541,
+      "dispatch": {
+        "surface_id": "srf-beta-01",
+        "created_mono_ns": 1884314758153541,
+        "initial_capture_mono_ns": 1884314808153541
+      },
+      "post_telemetry": "tight_one_slot_post",
+      "post_now_mono_ns": 1884314908153541,
+      "expect_decision": "admitted",
+      "expect_reason": "OK",
+      "expect_active_markers": 1,
+      "expect_unknown_leases": 0
+    }
+  ]
+}

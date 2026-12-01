@@ -1,0 +1,26 @@
+{
+  "schema": "metaviewer.docker_managed_contract/v0.2",
+  "kind": "capability_descriptor",
+  "backend": "docker",
+  "isa": "aarch64",
+  "command_form": "argv",
+  "max_argv_items": 32,
+  "max_argv_bytes": 8192,
+  "max_cwd_bytes": 512,
+  "max_stream_bytes": 65536,
+  "max_timeout_ms": 30000,
+  "max_active_runs": 1,
+  "supports_cancellation": true,
+  "supports_rewind": false,
+  "retained_authority": {
+    "network_mode": "none",
+    "user": "10001:10001",
+    "readonly_rootfs": true,
+    "cap_drop_all": true,
+    "no_new_privileges": true,
+    "docker_socket_delegated": false,
+    "writable_mounts": [
+      "/profile"
+    ]
+  }
+}

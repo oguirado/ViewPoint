@@ -1,0 +1,815 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://metaviewer.local/contracts/v0.4/docker_capsule_contract.schema.json",
+  "title": "ViewPoint Docker work capsule contract",
+  "description": "A Docker work capsule requires a local daemon, no delegated Docker socket, cap-drop ALL, no-new-privileges, a read-only rootfs and user 10001:10001. The runtime owns the retry budget of at most two infrastructure retries after verified cleanup.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/run_spec"
+    },
+    {
+      "$ref": "#/$defs/cap_proof"
+    },
+    {
+      "$ref": "#/$defs/command_receipt"
+    },
+    {
+      "$ref": "#/$defs/attempt_evidence"
+    }
+  ],
+  "$defs": {
+    "resource_caps": {
+      "type": "object",
+      "properties": {
+        "memory_max_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8589934592
+        },
+        "memory_swap_max_bytes": {
+          "type": "integer",
+          "const": 0
+        },
+        "pids_max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "memory_max_bytes",
+        "memory_swap_max_bytes",
+        "pids_max"
+      ],
+      "additionalProperties": false
+    },
+    "resource_caps_request": {
+      "type": "object",
+      "properties": {
+        "memory_max_bytes": {"type": "integer", "minimum": 1, "maximum": 8589934592, "default": 2147483648},
+        "memory_swap_max_bytes": {"type": "integer", "const": 0},
+        "pids_max": {"type": "integer", "minimum": 1, "maximum": 9007199254740991, "default": 64}
+      },
+      "required": ["memory_swap_max_bytes"],
+      "additionalProperties": false
+    },
+    "network_policy": {
+      "enum": [
+        "none",
+        "bridge"
+      ],
+      "default": "bridge",
+      "description": "Docker’s built-in bridge is the default. Select none to disable capsule networking."
+    },
+    "run_spec": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "metaviewer.docker_capsule_contract/v0.4"
+        },
+        "kind": {
+          "const": "run_spec"
+        },
+        "attempt_id": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/attempt_id"
+        },
+        "capsule_id": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/capsule_id"
+        },
+        "surface_id": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/surface_id"
+        },
+        "profile_id": {
+          "allOf": [
+            {
+              "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/profile_id"
+            },
+            {
+              "not": {
+                "pattern": "^srf-(id-cuentas-|id-perplexity-|pg-)"
+              }
+            }
+          ]
+        },
+        "owner_id": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/owner_id"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "image_id": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/image_digest"
+        },
+        "resource_caps": {
+          "$ref": "#/$defs/resource_caps_request"
+        },
+        "network_policy": {
+          "$ref": "#/$defs/network_policy"
+        },
+        "perception_level": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "exchange_dir": {
+          "allOf": [
+            {
+              "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/abs_path"
+            },
+            {
+              "pattern": "^/(?:[^/.][^/]*/|[.][^/.][^/]*/|[.]{2}[^/]+/)+exchange$"
+            }
+          ],
+          "description": "The runtime verifies ownership and mode 0700 before allocation."
+        },
+        "require_recording": {
+          "type": "boolean"
+        },
+        "recording_id": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/recording_id"
+        },
+        "trace_destination": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/abs_path"
+        }
+      },
+      "required": [
+        "schema",
+        "kind",
+        "attempt_id",
+        "capsule_id",
+        "surface_id",
+        "profile_id",
+        "owner_id",
+        "generation",
+        "image_id",
+        "resource_caps",
+        "perception_level",
+        "exchange_dir",
+        "require_recording"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "require_recording": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "recording_id",
+              "trace_destination"
+            ]
+          }
+        }
+      ]
+    },
+    "cap_proof": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/kernel_cap_proof"
+        },
+        {
+          "$ref": "#/$defs/config_cap_proof"
+        }
+      ]
+    },
+    "kernel_cap_proof": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "metaviewer.docker_capsule_contract/v0.4"
+        },
+        "kind": {
+          "const": "cap_proof"
+        },
+        "mode": {
+          "const": "kernel"
+        },
+        "cid": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/sha256"
+        },
+        "resource_caps": {
+          "$ref": "#/$defs/resource_caps"
+        },
+        "pid": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "start_ticks": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "boot_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "maxLength": 36
+        },
+        "scope": {
+          "type": "string",
+          "pattern": "^/(?:[A-Za-z0-9_.-]+[.]slice/)*docker-[0-9a-f]{64}[.]scope$"
+        }
+      },
+      "required": [
+        "schema",
+        "kind",
+        "mode",
+        "cid",
+        "resource_caps",
+        "pid",
+        "start_ticks",
+        "boot_id",
+        "scope"
+      ],
+      "additionalProperties": false
+    },
+    "config_cap_proof": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "metaviewer.docker_capsule_contract/v0.4"
+        },
+        "kind": {
+          "const": "cap_proof"
+        },
+        "mode": {
+          "const": "config_only"
+        },
+        "cid": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/sha256"
+        },
+        "resource_caps": {
+          "$ref": "#/$defs/resource_caps"
+        }
+      },
+      "required": [
+        "schema",
+        "kind",
+        "mode",
+        "cid",
+        "resource_caps"
+      ],
+      "additionalProperties": false
+    },
+    "command_summary": {
+      "type": "object",
+      "properties": {
+        "job_id": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/job_id"
+        },
+        "argv": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "pattern": "^[^\\u0000]+$"
+          }
+        },
+        "cwd": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/container_cwd"
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60000
+        },
+        "cause": {
+          "type": "string",
+          "enum": [
+            "exit",
+            "cancel",
+            "timeout",
+            "recovered"
+          ]
+        },
+        "exit_code": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "signal": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 64
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "output_complete": {
+          "type": "boolean"
+        },
+        "stdout_sha256": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/sha256"
+        },
+        "stderr_sha256": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/sha256"
+        },
+        "exec_pid": {
+          "oneOf": [
+            {
+              "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/pid_identity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "job_id",
+        "argv",
+        "cwd",
+        "timeout_ms",
+        "cause",
+        "exit_code",
+        "signal",
+        "output_complete",
+        "stdout_sha256",
+        "stderr_sha256",
+        "exec_pid"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "cause": {
+                "const": "recovered"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "output_complete": {
+                "const": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "command_receipt": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "metaviewer.docker_capsule_contract/v0.4"
+        },
+        "kind": {
+          "const": "command_receipt"
+        },
+        "command": {
+          "$ref": "#/$defs/command_summary"
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/artifact_ref"
+          }
+        }
+      },
+      "required": [
+        "schema",
+        "kind",
+        "command",
+        "artifacts"
+      ],
+      "additionalProperties": false
+    },
+    "intent": {
+      "type": "object",
+      "properties": {
+        "attempt_id": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/attempt_id"
+        },
+        "capsule_id": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/capsule_id"
+        },
+        "surface_id": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/surface_id"
+        },
+        "profile_id": {
+          "allOf": [
+            {
+              "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/profile_id"
+            },
+            {
+              "not": {
+                "pattern": "^srf-(id-cuentas-|id-perplexity-|pg-)"
+              }
+            }
+          ]
+        },
+        "owner_id": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/owner_id"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "container_name": {
+          "type": "string",
+          "pattern": "^srf-dk-[a-z0-9][a-z0-9-]{1,39}$"
+        },
+        "image_id": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/image_digest"
+        },
+        "resource_caps": {
+          "$ref": "#/$defs/resource_caps"
+        },
+        "network_policy": {
+          "$ref": "#/$defs/network_policy"
+        },
+        "perception_level_label": {
+          "const": "0"
+        },
+        "reservation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "boot_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "maxLength": 36
+        },
+        "owner_pid": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/pid_identity"
+        }
+      },
+      "required": [
+        "attempt_id",
+        "capsule_id",
+        "surface_id",
+        "profile_id",
+        "owner_id",
+        "generation",
+        "container_name",
+        "image_id",
+        "resource_caps",
+        "network_policy",
+        "reservation_id",
+        "boot_id",
+        "owner_pid"
+      ],
+      "additionalProperties": false
+    },
+    "capsule_labels": {
+      "type": "object",
+      "properties": {
+        "metaviewer.managed": {
+          "const": "true"
+        },
+        "metaviewer.capsule_id": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/capsule_id"
+        },
+        "metaviewer.surface_id": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/surface_id"
+        },
+        "metaviewer.profile_id": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/profile_id"
+        },
+        "metaviewer.attempt_id": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/attempt_id"
+        },
+        "metaviewer.owner_id": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/owner_id"
+        },
+        "metaviewer.run_id": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/run_id"
+        },
+        "metaviewer.generation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16,
+          "pattern": "^[1-9][0-9]{0,15}$"
+        },
+        "metaviewer.perception_level": {
+          "const": "0"
+        }
+      },
+      "required": [
+        "metaviewer.managed",
+        "metaviewer.capsule_id",
+        "metaviewer.surface_id",
+        "metaviewer.profile_id",
+        "metaviewer.attempt_id",
+        "metaviewer.owner_id",
+        "metaviewer.run_id",
+        "metaviewer.generation",
+        "metaviewer.perception_level"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 9
+    },
+    "capsule_container_binding": {
+      "type": "object",
+      "properties": {
+        "capsule_id": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/capsule_id"
+        },
+        "surface_id": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/surface_id"
+        },
+        "profile_id": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/profile_id"
+        },
+        "attempt_id": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/attempt_id"
+        },
+        "owner_id": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/owner_id"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "container_name": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/container_name"
+        },
+        "cid": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/sha256"
+        },
+        "run_id": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/run_id"
+        },
+        "image_id": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/image_digest"
+        },
+        "labels": {
+          "$ref": "#/$defs/capsule_labels"
+        },
+        "native_pid": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/pid_identity"
+        },
+        "exchange_dir": {
+          "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/abs_path"
+        },
+        "exchange_device": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exchange_inode": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "capsule_id",
+        "surface_id",
+        "profile_id",
+        "attempt_id",
+        "owner_id",
+        "generation",
+        "container_name",
+        "cid",
+        "run_id",
+        "image_id",
+        "labels",
+        "native_pid",
+        "exchange_dir",
+        "exchange_device",
+        "exchange_inode"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 15
+    },
+    "binding": {
+      "type": "object",
+      "properties": {
+        "container": {
+          "oneOf": [
+            {
+              "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/container_binding"
+            },
+            {
+              "$ref": "#/$defs/capsule_container_binding"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cap_proof": {
+          "$ref": "#/$defs/cap_proof"
+        }
+      },
+      "required": [
+        "container",
+        "cap_proof"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "cap_proof": {
+                "properties": {
+                  "mode": {
+                    "const": "kernel"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "container": {
+                "type": "object"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "container": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "attempt_evidence": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "metaviewer.docker_capsule_contract/v0.4"
+        },
+        "kind": {
+          "const": "attempt_evidence"
+        },
+        "run_spec": {
+          "$ref": "#/$defs/run_spec"
+        },
+        "intent": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/intent"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reservation_id": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "binding": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/binding"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "receipts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/command_receipt"
+          }
+        },
+        "recording": {
+          "oneOf": [
+            {
+              "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/recording_summary"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/custody_event_body"
+          }
+        },
+        "teardown": {
+          "oneOf": [
+            {
+              "$ref": "../v0.3/docker_managed_contract.schema.json#/$defs/teardown_summary"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "witness": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "verdict": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "verdict"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ledger_released": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "schema",
+        "kind",
+        "run_spec",
+        "intent",
+        "reservation_id",
+        "binding",
+        "receipts",
+        "recording",
+        "events",
+        "teardown",
+        "witness",
+        "ledger_released"
+      ],
+      "additionalProperties": false,
+      "description": "The evidence writer checks equality of identities, reservation IDs and requested versus proven caps, and verifies the W0 verdict before recording a ledger release.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "receipts": {
+                "minItems": 1
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "binding": {
+                "type": "object",
+                "properties": {
+                  "cap_proof": {
+                    "$ref": "#/$defs/kernel_cap_proof"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "ledger_released": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "witness": {
+                "type": "object",
+                "properties": {
+                  "verdict": {
+                    "not": {
+                      "const": "held_unknown"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,266 @@
+[
+  {
+    "Id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "Created": "2000-01-01T00:00:00Z",
+    "Path": "/fixture/bin/command",
+    "Args": [
+      "fixture-redacted",
+      "fixture-redacted"
+    ],
+    "State": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 2345,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2000-01-01T00:00:01Z",
+      "FinishedAt": "0001-01-01T00:00:00Z"
+    },
+    "Image": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "ResolvConfPath": "/fixture/docker/resolvconfpath",
+    "HostnamePath": "/fixture/docker/hostnamepath",
+    "HostsPath": "/fixture/docker/hostspath",
+    "LogPath": "/fixture/docker/logpath",
+    "Name": "/foreign-fixture",
+    "RestartCount": 0,
+    "Driver": "overlay2",
+    "Platform": "linux",
+    "MountLabel": "",
+    "ProcessLabel": "",
+    "AppArmorProfile": "fixture-redacted",
+    "ExecIDs": null,
+    "HostConfig": {
+      "Binds": [
+        "/fixture/host/bind-1:/fixture/container/bind-1",
+        "/fixture/host/bind-2:/fixture/container/bind-2",
+        "/fixture/host/bind-3:/fixture/container/bind-3",
+        "/fixture/host/bind-4:/fixture/container/bind-4",
+        "/fixture/host/bind-5:/fixture/container/bind-5"
+      ],
+      "ContainerIDFile": "",
+      "LogConfig": {
+        "Type": "fixture-redacted",
+        "Config": {}
+      },
+      "NetworkMode": "fixture-network",
+      "PortBindings": {
+        "fixture-1": [
+          {
+            "HostIp": "fixture-redacted",
+            "HostPort": "fixture-redacted"
+          }
+        ]
+      },
+      "RestartPolicy": {
+        "Name": "unless-stopped",
+        "MaximumRetryCount": 0
+      },
+      "AutoRemove": false,
+      "VolumeDriver": "",
+      "VolumesFrom": null,
+      "ConsoleSize": [
+        0,
+        0
+      ],
+      "CapAdd": null,
+      "CapDrop": [
+        "ALL"
+      ],
+      "CgroupnsMode": "private",
+      "Dns": [],
+      "DnsOptions": [],
+      "DnsSearch": [],
+      "ExtraHosts": [],
+      "GroupAdd": null,
+      "IpcMode": "private",
+      "Cgroup": "",
+      "Links": null,
+      "OomScoreAdj": 0,
+      "PidMode": "",
+      "Privileged": false,
+      "PublishAllPorts": false,
+      "ReadonlyRootfs": false,
+      "SecurityOpt": [
+        "fixture-redacted"
+      ],
+      "UTSMode": "",
+      "UsernsMode": "",
+      "ShmSize": 67108864,
+      "Runtime": "runc",
+      "Isolation": "",
+      "CpuShares": 0,
+      "Memory": 0,
+      "NanoCpus": 0,
+      "CgroupParent": "",
+      "BlkioWeight": 0,
+      "BlkioWeightDevice": null,
+      "BlkioDeviceReadBps": null,
+      "BlkioDeviceWriteBps": null,
+      "BlkioDeviceReadIOps": null,
+      "BlkioDeviceWriteIOps": null,
+      "CpuPeriod": 0,
+      "CpuQuota": 0,
+      "CpuRealtimePeriod": 0,
+      "CpuRealtimeRuntime": 0,
+      "CpusetCpus": "",
+      "CpusetMems": "",
+      "Devices": null,
+      "DeviceCgroupRules": null,
+      "DeviceRequests": null,
+      "MemoryReservation": 0,
+      "MemorySwap": 0,
+      "MemorySwappiness": null,
+      "OomKillDisable": null,
+      "PidsLimit": null,
+      "Ulimits": null,
+      "CpuCount": 0,
+      "CpuPercent": 0,
+      "IOMaximumIOps": 0,
+      "IOMaximumBandwidth": 0,
+      "MaskedPaths": [
+        "fixture-redacted",
+        "fixture-redacted",
+        "fixture-redacted",
+        "fixture-redacted",
+        "fixture-redacted",
+        "fixture-redacted",
+        "fixture-redacted",
+        "fixture-redacted",
+        "fixture-redacted",
+        "fixture-redacted",
+        "fixture-redacted",
+        "fixture-redacted"
+      ],
+      "ReadonlyPaths": [
+        "fixture-redacted",
+        "fixture-redacted",
+        "fixture-redacted",
+        "fixture-redacted",
+        "fixture-redacted"
+      ]
+    },
+    "GraphDriver": {
+      "Data": {
+        "ID": "fixture-redacted",
+        "LowerDir": "fixture-redacted",
+        "MergedDir": "fixture-redacted",
+        "UpperDir": "fixture-redacted",
+        "WorkDir": "fixture-redacted"
+      },
+      "Name": "overlay2"
+    },
+    "Mounts": [
+      {
+        "Type": "bind",
+        "Source": "/fixture/host/mount-1",
+        "Destination": "/fixture/container/mount-1",
+        "Mode": "ro",
+        "RW": false,
+        "Propagation": "rprivate"
+      },
+      {
+        "Type": "volume",
+        "Name": "fixture-redacted",
+        "Source": "/fixture/host/mount-2",
+        "Destination": "/fixture/container/mount-2",
+        "Driver": "fixture-redacted",
+        "Mode": "rw",
+        "RW": true,
+        "Propagation": ""
+      },
+      {
+        "Type": "bind",
+        "Source": "/fixture/host/mount-3",
+        "Destination": "/fixture/container/mount-3",
+        "Mode": "rw",
+        "RW": true,
+        "Propagation": "rprivate"
+      },
+      {
+        "Type": "bind",
+        "Source": "/fixture/host/mount-4",
+        "Destination": "/fixture/container/mount-4",
+        "Mode": "ro",
+        "RW": false,
+        "Propagation": "rprivate"
+      },
+      {
+        "Type": "bind",
+        "Source": "/fixture/host/mount-5",
+        "Destination": "/fixture/container/mount-5",
+        "Mode": "ro",
+        "RW": false,
+        "Propagation": "rprivate"
+      }
+    ],
+    "Config": {
+      "Hostname": "fixture",
+      "Domainname": "",
+      "User": "",
+      "AttachStdin": false,
+      "AttachStdout": true,
+      "AttachStderr": true,
+      "ExposedPorts": {
+        "fixture-1": {}
+      },
+      "Tty": false,
+      "OpenStdin": false,
+      "StdinOnce": false,
+      "Env": [],
+      "Cmd": null,
+      "Image": "fixture-image:local",
+      "Volumes": null,
+      "WorkingDir": "",
+      "Entrypoint": [
+        "fixture-redacted",
+        "fixture-redacted",
+        "fixture-redacted"
+      ],
+      "Labels": {
+        "example.fixture.owner": "foreign"
+      }
+    },
+    "NetworkSettings": {
+      "SandboxID": "fixture-redacted",
+      "SandboxKey": "fixture-redacted",
+      "Ports": {
+        "fixture-1": [
+          {
+            "HostIp": "fixture-redacted",
+            "HostPort": "fixture-redacted"
+          }
+        ]
+      },
+      "Networks": {
+        "fixture-1": {
+          "IPAMConfig": null,
+          "Links": null,
+          "Aliases": [
+            "fixture-redacted",
+            "fixture-redacted"
+          ],
+          "DriverOpts": null,
+          "GwPriority": 0,
+          "NetworkID": "fixture-redacted",
+          "EndpointID": "fixture-redacted",
+          "Gateway": "192.0.2.254",
+          "IPAddress": "192.0.2.1",
+          "MacAddress": "fixture-redacted",
+          "IPPrefixLen": 24,
+          "IPv6Gateway": "",
+          "GlobalIPv6Address": "",
+          "GlobalIPv6PrefixLen": 0,
+          "DNSNames": [
+            "fixture-redacted",
+            "fixture-redacted",
+            "fixture-redacted"
+          ]
+        }
+      }
+    }
+  }
+]

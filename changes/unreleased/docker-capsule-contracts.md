@@ -1,0 +1,1 @@
+- Define the Docker capsule contract, carry managed Docker compatibility fixtures, and validate both versions offline.

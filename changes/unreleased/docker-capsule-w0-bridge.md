@@ -1,0 +1,1 @@
+- Preserve W0 cleanup diagnostics and scope Docker network retirement checks to the capsule's endpoint, veth and network namespace.

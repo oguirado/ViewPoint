@@ -1,0 +1,134 @@
+{
+  "schema": "metaviewer.docker_managed_contract/v0.3",
+  "kind": "replay_bundle",
+  "attempt_id": "c3d4e5f60718293a4b5c6d7e8f90a1b2",
+  "capsule_id": "capsule-docker-03",
+  "surface_id": "surface-docker-03",
+  "profile_id": "docker-maint-leak",
+  "owner_id": "actor-runner-01",
+  "generation": 3,
+  "status": "leak_detected",
+  "refusal_code": "PARTIAL_CREATION_LEAK",
+  "capability": {
+    "schema": "metaviewer.docker_managed_contract/v0.3",
+    "kind": "capability_descriptor",
+    "backend": "docker",
+    "isa": "aarch64",
+    "command_form": "argv",
+    "max_argv_items": 64,
+    "max_argv_bytes": 16384,
+    "max_cwd_bytes": 1024,
+    "max_stream_bytes": 65536,
+    "max_timeout_ms": 60000,
+    "max_active_runs": 1,
+    "supports_cancellation": true,
+    "supports_rewind": false,
+    "retained_authority": {
+      "network_mode": "none",
+      "user": "10001:10001",
+      "readonly_rootfs": true,
+      "cap_drop_all": true,
+      "no_new_privileges": true,
+      "docker_socket_delegated": false,
+      "writable_mounts": [
+        "/profile"
+      ]
+    }
+  },
+  "binding": null,
+  "recording": null,
+  "command": {
+    "job_id": "job-docker-timeout",
+    "argv": [
+      "/bin/true"
+    ],
+    "cwd": "/profile",
+    "timeout_ms": 1000,
+    "cause": "timeout",
+    "exit_code": null,
+    "signal": null,
+    "output_complete": false,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "exec_pid": null
+  },
+  "artifact_ref": null,
+  "teardown": {
+    "container_absent": false,
+    "pid_absent": false,
+    "state_absent": false,
+    "ram_dir_absent": false,
+    "quarantine_released": false,
+    "retired": false
+  },
+  "leaked_resources": [
+    {
+      "resource_kind": "container",
+      "identifier": "7777777777777777777777777777777777777777777777777777777777777777",
+      "remediated": false,
+      "retained_quarantine": true
+    },
+    {
+      "resource_kind": "process",
+      "identifier": "pid=6100:start=222000",
+      "remediated": false,
+      "retained_quarantine": true
+    },
+    {
+      "resource_kind": "state_file",
+      "identifier": "/dev/shm/mv-docker-fixture/native-state/srf-dk-docker-maint-leak.json",
+      "remediated": false,
+      "retained_quarantine": true
+    },
+    {
+      "resource_kind": "mount_or_dir",
+      "identifier": "/dev/shm/mv-docker-fixture/ram/srf-dk-docker-maint-leak",
+      "remediated": false,
+      "retained_quarantine": true
+    }
+  ],
+  "events": [
+    {
+      "schema": "metaviewer.docker_managed_contract/v0.3",
+      "kind": "custody_event",
+      "seq": 1,
+      "stage": "pending",
+      "attempt_id": "c3d4e5f60718293a4b5c6d7e8f90a1b2",
+      "capsule_id": "capsule-docker-03",
+      "surface_id": "surface-docker-03",
+      "profile_id": "docker-maint-leak",
+      "owner_id": "actor-runner-01",
+      "generation": 3,
+      "refusal_code": null,
+      "detail": "pending create"
+    },
+    {
+      "schema": "metaviewer.docker_managed_contract/v0.3",
+      "kind": "custody_event",
+      "seq": 2,
+      "stage": "leak_detected",
+      "attempt_id": "c3d4e5f60718293a4b5c6d7e8f90a1b2",
+      "capsule_id": "capsule-docker-03",
+      "surface_id": "surface-docker-03",
+      "profile_id": "docker-maint-leak",
+      "owner_id": "actor-runner-01",
+      "generation": 3,
+      "refusal_code": "PARTIAL_CREATION_LEAK",
+      "detail": "partial creation left container, PID, state file and run directory"
+    },
+    {
+      "schema": "metaviewer.docker_managed_contract/v0.3",
+      "kind": "custody_event",
+      "seq": 3,
+      "stage": "unknown",
+      "attempt_id": "c3d4e5f60718293a4b5c6d7e8f90a1b2",
+      "capsule_id": "capsule-docker-03",
+      "surface_id": "surface-docker-03",
+      "profile_id": "docker-maint-leak",
+      "owner_id": "actor-runner-01",
+      "generation": 3,
+      "refusal_code": "TEARDOWN_INCOMPLETE",
+      "detail": "compensation failed; profile remains quarantined"
+    }
+  ]
+}

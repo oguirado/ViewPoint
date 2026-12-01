@@ -14,21 +14,21 @@ Search the exact code. Every discovered code has a compact row with source coord
 
 Coordinates use path:line [CITED: named source]. If a line moved, search the literal. The scan reads tracked non-test source under core, daemon-adapter, ui, agents, tools, scripts/judge; tests and inline Rust test modules are excluded. It is a lexical inventory, so it can include internal status labels and cannot discover every dynamically built code.
 
-Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection covers judge prerequisites, admission, capsule/profile selection, runner outcomes, ARM setup, journal and replay.
+Reviewed codes: 60 [MEASURED]; lookup rows: 1016 [MEASURED]. Review selection covers judge prerequisites, admission, capsule/profile selection, runner outcomes, ARM setup, journal and replay.
 
 | Family | Lookup rows [MEASURED] |
 |---|---|
 | [Journal replay diagnostics](#family-replay-journal-replay-diagnostics) | 15 |
 | [Core action verdict refusals](#family-core-verdict-core-action-verdict-refusals) | 6 |
-| [Core reply and session codes](#family-core-reply-core-reply-and-session-codes) | 33 |
-| [Daemon adapter codes](#family-adapter-code-daemon-adapter-codes) | 82 |
+| [Core reply and session codes](#family-core-reply-core-reply-and-session-codes) | 32 |
+| [Daemon adapter codes](#family-adapter-code-daemon-adapter-codes) | 70 |
 | [Adapter faults shown as ADAPTER_* in the UI](#family-adapter-fault-adapter-faults-shown-as-adapter_-in-the-ui) | 25 |
 | [Capsule create refusals in the UI](#family-ui-create-capsule-create-refusals-in-the-ui) | 18 |
 | [mw_run refusals (agent runner)](#family-mw-run-mw_run-refusals-agent-runner) | 117 |
 | [mw_run and tool codes without a registered remedy](#family-mw-unregistered-mw_run-and-tool-codes-without-a-registered-remedy) | 26 |
-| [Electron host and packaging codes](#family-ui-host-electron-host-and-packaging-codes) | 444 |
+| [Electron host and packaging codes](#family-ui-host-electron-host-and-packaging-codes) | 443 |
 | [Renderer (wall UI) codes](#family-ui-renderer-renderer-wall-ui-codes) | 138 |
-| [Tool and agent package codes](#family-tool-code-tool-and-agent-package-codes) | 68 |
+| [Tool and agent package codes](#family-tool-code-tool-and-agent-package-codes) | 95 |
 | [Judge launcher failures](#family-judge-judge-launcher-failures) | 31 |
 
 ## Family replay: Journal replay diagnostics
@@ -80,24 +80,23 @@ Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection co
 | <a id="destination_unavailable"></a>`DESTINATION_UNAVAILABLE` | `core/src/record/capture/export.rs:109`, `core/src/record/capture/export.rs:113`, `core/src/record/capture/export.rs:118`, `core/src/record/capture/export.rs:133`, `core/src/record/capture/export.rs:137`, `core/src/record/capture/export.rs:140` | unreviewed | — |
 | <a id="destination_unset"></a>`DESTINATION_UNSET` | `core/src/serve/capture.rs:276`, `daemon-adapter/internal/record/capture.go:242`, `daemon-adapter/internal/record/capture.go:253`, `daemon-adapter/internal/record/capture.go:392`, `ui/electron/captureBridge.js:18`, `ui/electron/captureBridge.js:128` | unreviewed | — |
 | <a id="duplicate_job"></a>`DUPLICATE_JOB` | `core/src/headless.rs:114`, `agents/metaviewer_agents/_contracts_v02.py:2339`, `daemon-adapter/guest-kit/mc05-contract-candidate/reference_model.py:39`, `ui/electron/headlessValues.js:40`, `ui/electron/headlessValues.js:48`, `ui/electron/preload.js:104` | unreviewed | — |
-| <a id="duplicate_request"></a>`DUPLICATE_REQUEST` | `core/src/headless.rs:85`, `agents/metaviewer_agents/_contracts_v02.py:2338`, `daemon-adapter/guest-kit/mc05-contract-candidate/reference_model.py:28`, `daemon-adapter/guest-kit/mc06-controller/controller.py:141`, `daemon-adapter/internal/headless/manager.go:227`, `ui/electron/headlessValues.js:40` | unreviewed | — |
+| <a id="duplicate_request"></a>`DUPLICATE_REQUEST` | `core/src/headless.rs:85`, `agents/metaviewer_agents/_contracts_v02.py:2338`, `daemon-adapter/guest-kit/mc05-contract-candidate/reference_model.py:28`, `daemon-adapter/guest-kit/mc06-controller/controller.py:141`, `daemon-adapter/internal/headless/manager.go:205`, `ui/electron/headlessValues.js:40` | unreviewed | — |
 | <a id="journal_full"></a>`JOURNAL_FULL` | `core/src/serve/journal_end.rs:128`, `ui/electron/hostBindings.js:321`, `ui/electron/hostBindings.js:511`, `ui/electron/hostBindings.js:531`, `ui/electron/hostBindings.js:1050` | [reviewed](#review-journal_full) | See review |
 | <a id="journal_stop_failed"></a>`JOURNAL_STOP_FAILED` | `core/src/serve/journal_end.rs:290`, `ui/electron/hostBindings.js:511`, `ui/electron/hostBindings.js:533`, `ui/electron/main.js:3138` | [reviewed](#review-journal_stop_failed) | See review |
 | <a id="layout_illegal_transition"></a>`LAYOUT_ILLEGAL_TRANSITION` | `core/src/serve/layout.rs:42`, `ui/electron/hostBindings.js:611`, `ui/src/App.vue:626`, `ui/src/App.vue:632`, `ui/src/App.vue:701`, `ui/src/App.vue:707` | unreviewed | — |
 | <a id="not_recording"></a>`NOT_RECORDING` | `core/src/record/capture.rs:279`, `ui/electron/captureBridge.js:17`, `ui/electron/preload.js:549`, `ui/src/capture/captureDouble.js:207`, `ui/src/capture/capturePort.js:34`, `ui/src/capture/capturePort.js:671` | unreviewed | — |
 | <a id="not_sealed"></a>`NOT_SEALED` | `core/src/record/capture/export.rs:55`, `ui/electron/captureBridge.js:19`, `ui/electron/preload.js:551`, `ui/src/capture/captureDouble.js:255`, `ui/src/capture/capturePort.js:59`, `ui/src/recording/recordingModel.js:180` | unreviewed | — |
-| <a id="outcome_unknown"></a>`OUTCOME_UNKNOWN` | `core/src/serve/headless.rs:153`, `agents/metaviewer_agents/_contracts_v02.py:2311`, `daemon-adapter/guest-kit/mc06-controller/controller.py:199`, `daemon-adapter/internal/headless/fc_boot.py:421`, `daemon-adapter/internal/headless/fc_boot.py:429`, `daemon-adapter/internal/headless/fc_boot_owner.py:37` | unreviewed | — |
+| <a id="outcome_unknown"></a>`OUTCOME_UNKNOWN` | `core/src/serve/headless.rs:153`, `agents/metaviewer_agents/_contracts_v02.py:2311`, `daemon-adapter/guest-kit/mc06-controller/controller.py:199`, `daemon-adapter/internal/headless/manager.go:355`, `ui/electron/guestCommandHost.js:23`, `ui/electron/headlessHost.js:21` | unreviewed | — |
 | <a id="out_of_order"></a>`OUT_OF_ORDER` | `core/src/headless.rs:90`, `core/src/headless.rs:110`, `core/src/headless.rs:118`, `core/src/headless.rs:124`, `core/src/rewind.rs:554`, `agents/metaviewer_agents/_contracts_v02.py:2340` | unreviewed | — |
 | <a id="owner_mismatch"></a>`OWNER_MISMATCH` | `core/src/headless.rs:76`, `core/src/headless.rs:80`, `core/src/headless.rs:99`, `agents/metaviewer_agents/_contracts_v02.py:2343`, `daemon-adapter/guest-kit/mc05-contract-candidate/reference_model.py:27`, `daemon-adapter/guest-kit/mc06-controller/controller.py:138` | unreviewed | — |
 | <a id="point_unavailable"></a>`POINT_UNAVAILABLE` | `core/src/rewind.rs:465`, `core/src/rewind.rs:736`, `core/src/rewind_flow.rs:186`, `core/src/rewind_flow.rs:198`, `agents/metaviewer_agents/_contracts_v02.py:3725`, `ui/electron/preload.js:908` | unreviewed | — |
 | <a id="refusal_after_accept"></a>`REFUSAL_AFTER_ACCEPT` | `core/src/headless.rs:166`, `daemon-adapter/guest-kit/mc05-contract-candidate/reference_model.py:66` | unreviewed | — |
 | <a id="refusal_correlation"></a>`REFUSAL_CORRELATION` | `core/src/headless.rs:177`, `daemon-adapter/guest-kit/mc05-contract-candidate/reference_model.py:68` | unreviewed | — |
-| <a id="stale_epoch"></a>`STALE_EPOCH` | `core/src/headless.rs:153`, `daemon-adapter/internal/headless/fc_boot.py:286`, `ui/electron/framePort.js:55`, `ui/electron/frameReader.js:204` | unreviewed | — |
 | <a id="stale_generation"></a>`STALE_GENERATION` | `core/src/headless.rs:108`, `core/src/wire/payload.rs:1905`, `agents/metaviewer_agents/_contracts_v02.py:2337`, `agents/metaviewer_agents/_contracts_v02.py:5430`, `daemon-adapter/guest-kit/mc05-contract-candidate/reference_model.py:36`, `ui/electron/headlessValues.js:40` | unreviewed | — |
 | <a id="surface_unknown"></a>`SURFACE_UNKNOWN` | `core/src/record/capture.rs:294`, `ui/electron/authorityWire.js:179`, `ui/electron/authorityWire.js:1229`, `ui/electron/authorityWire.js:1232`, `ui/electron/authorityWire.js:1257`, `ui/electron/authorityWire.js:1260` | unreviewed | — |
 | <a id="unknown_provider"></a>`UNKNOWN_PROVIDER` | `core/src/wire/payload.rs:1901`, `agents/metaviewer_agents/_contracts_v02.py:5428`, `ui/electron/ptyBroker.js:1605`, `ui/electron/ptyBroker.js:2278` | unreviewed | — |
 | <a id="unknown_session"></a>`UNKNOWN_SESSION` | `core/src/wire/payload.rs:1903`, `agents/metaviewer_agents/_contracts_v02.py:5429`, `ui/electron/ptyBroker.js:1771`, `ui/electron/ptyBroker.js:1811`, `ui/electron/ptyBroker.js:1847`, `ui/electron/ptyBroker.js:1902` | unreviewed | — |
-| <a id="unknown_workload"></a>`UNKNOWN_WORKLOAD` | `core/src/headless.rs:101`, `core/src/headless.rs:104`, `agents/metaviewer_agents/_contracts_v02.py:2336`, `daemon-adapter/guest-kit/mc05-contract-candidate/reference_model.py:34`, `daemon-adapter/guest-kit/mc05-contract-candidate/reference_model.py:35`, `daemon-adapter/internal/headless/manager.go:262` | unreviewed | — |
+| <a id="unknown_workload"></a>`UNKNOWN_WORKLOAD` | `core/src/headless.rs:101`, `core/src/headless.rs:104`, `agents/metaviewer_agents/_contracts_v02.py:2336`, `daemon-adapter/guest-kit/mc05-contract-candidate/reference_model.py:34`, `daemon-adapter/guest-kit/mc05-contract-candidate/reference_model.py:35`, `daemon-adapter/internal/headless/manager.go:227` | unreviewed | — |
 | <a id="verification_failed"></a>`VERIFICATION_FAILED` | `core/src/serve/tools.rs:1090`, `core/src/wire/payload.rs:928`, `agents/metaviewer_agents/_contracts_v02.py:3115`, `agents/metaviewer_agents/loop_trials.py:371`, `agents/metaviewer_agents/loop_trials.py:374`, `agents/metaviewer_agents/loop_trials.py:1073` | unreviewed | — |
 
 ## Family adapter-code: Daemon adapter codes
@@ -105,24 +104,18 @@ Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection co
 | Code | Source coordinates [CITED] | Review | Source text |
 |---|---|---|---|
 | <a id="adapter_error"></a>`ADAPTER_ERROR` | `daemon-adapter/internal/capsule/manager.go:292`, `daemon-adapter/internal/capsule/manager.go:324` | unreviewed | — |
-| <a id="artifact_pin_mismatch"></a>`ARTIFACT_PIN_MISMATCH` | `daemon-adapter/internal/headless/scoped_attempt.go:91` | unreviewed | — |
-| <a id="atalaya_offline_refused"></a>`ATALAYA_OFFLINE_REFUSED` | `daemon-adapter/guest_command_runtime/lanes_guest/init.sh:22` | unreviewed | — |
+| <a id="artifact_mismatch"></a>`ARTIFACT_MISMATCH` | `daemon-adapter/internal/dockercapsule/evidence.go:455`, `daemon-adapter/internal/dockermanaged/managed.go:53`, `tools/docker_managed_contract.py:1507`, `tools/docker_managed_contract.py:1510`, `tools/docker_managed_contract.py:1522`, `tools/docker_managed_contract.py:1530` | unreviewed | — |
+| <a id="capacity_below_floor"></a>`CAPACITY_BELOW_FLOOR` | `daemon-adapter/internal/dockermanaged/qualification.go:312`, `tools/admission_telemetry.py:1348` | unreviewed | — |
 | <a id="compatibility_required"></a>`COMPATIBILITY_REQUIRED` | `daemon-adapter/internal/capsule/slots/store.go:282` | unreviewed | — |
-| <a id="config_psi_default_disabled"></a>`CONFIG_PSI_DEFAULT_DISABLED` | `daemon-adapter/guest_command_runtime/kernel_gate.py:18` | unreviewed | — |
 | <a id="credential_copy_confirmation_required"></a>`CREDENTIAL_COPY_CONFIRMATION_REQUIRED` | `daemon-adapter/internal/capsule/slots/store.go:279` | unreviewed | — |
-| <a id="custody_unproved"></a>`CUSTODY_UNPROVED` | `daemon-adapter/internal/headless/fc_boot_owner.py:223`, `daemon-adapter/internal/headless/scoped_attempt.go:88` | unreviewed | — |
 | <a id="custody_unproven"></a>`CUSTODY_UNPROVEN` | `daemon-adapter/internal/capsule/slots_bridge.go:105`, `daemon-adapter/internal/capsule/slots_bridge.go:119`, `daemon-adapter/internal/capsule/slots_bridge.go:129`, `daemon-adapter/internal/capsule/slots_bridge.go:146` | unreviewed | — |
 | <a id="daemon_keepalive"></a>`DAEMON_KEEPALIVE` | `daemon-adapter/internal/ipc/keepalive.go:12` | unreviewed | — |
 | <a id="display_invalid"></a>`DISPLAY_INVALID` | `daemon-adapter/internal/frames/displaytap.go:70`, `daemon-adapter/internal/frames/displaytap.go:359`, `daemon-adapter/internal/frames/displaytap.go:362`, `daemon-adapter/internal/frames/displaytap.go:365`, `daemon-adapter/internal/frames/displaytap.go:602`, `daemon-adapter/internal/frames/displaytap_ring.go:26` | unreviewed | — |
 | <a id="display_missing"></a>`DISPLAY_MISSING` | `daemon-adapter/internal/frames/displaytap.go:69`, `daemon-adapter/internal/frames/displaytap.go:355`, `daemon-adapter/internal/frames/displaytap.go:599` | unreviewed | — |
 | <a id="display_unsupported"></a>`DISPLAY_UNSUPPORTED` | `daemon-adapter/internal/frames/displaytap.go:71`, `daemon-adapter/internal/frames/displaytap.go:596` | unreviewed | — |
+| <a id="docker_stop_timeout"></a>`DOCKER_STOP_TIMEOUT` | `daemon-adapter/internal/dockermanaged/managed.go:40` | unreviewed | — |
 | <a id="foreign_identity"></a>`FOREIGN_IDENTITY` | `daemon-adapter/internal/capsule/slots/store.go:297`, `daemon-adapter/internal/capsule/slots_bridge.go:293`, `daemon-adapter/internal/capsule/slots_bridge.go:301` | unreviewed | — |
 | <a id="foreign_slot"></a>`FOREIGN_SLOT` | `daemon-adapter/internal/capsule/slots/store.go:472`, `daemon-adapter/internal/capsule/slots/store.go:645`, `daemon-adapter/internal/capsule/slots/store.go:1028`, `daemon-adapter/internal/capsule/slots_bridge.go:228`, `daemon-adapter/internal/capsule/slots_bridge.go:251` | unreviewed | — |
-| <a id="grant_expired"></a>`GRANT_EXPIRED` | `daemon-adapter/internal/headless/fc_boot.py:313` | unreviewed | — |
-| <a id="grant_invalid"></a>`GRANT_INVALID` | `daemon-adapter/internal/headless/fc_boot.py:267`, `daemon-adapter/internal/headless/fc_boot.py:300`, `daemon-adapter/internal/headless/fc_boot.py:304`, `daemon-adapter/internal/headless/fc_boot.py:311`, `daemon-adapter/internal/headless/fc_boot_owner.py:313` | unreviewed | — |
-| <a id="grant_mismatch"></a>`GRANT_MISMATCH` | `daemon-adapter/internal/headless/fc_boot.py:291`, `daemon-adapter/internal/headless/fc_boot_owner.py:318`, `daemon-adapter/internal/headless/fc_boot_owner.py:344`, `daemon-adapter/internal/headless/fc_boot_owner.py:474`, `daemon-adapter/internal/headless/fc_boot_owner.py:497`, `daemon-adapter/internal/headless/fc_boot_owner.py:516` | unreviewed | — |
-| <a id="grant_required"></a>`GRANT_REQUIRED` | `daemon-adapter/internal/headless/fc_boot.py:262` | unreviewed | — |
-| <a id="grant_unavailable"></a>`GRANT_UNAVAILABLE` | `daemon-adapter/internal/headless/fc_boot.py:324`, `daemon-adapter/internal/headless/fc_boot_owner.py:261`, `daemon-adapter/internal/headless/fc_boot_owner.py:328` | unreviewed | — |
 | <a id="helper_output_limit"></a>`HELPER_OUTPUT_LIMIT` | `daemon-adapter/internal/capsule/slots/store.go:863` | unreviewed | — |
 | <a id="host_program_unavailable"></a>`HOST_PROGRAM_UNAVAILABLE` | `daemon-adapter/internal/capsule/manager.go:305`, `ui/electron/roleHost.js:84`, `ui/electron/roleHost.js:100`, `ui/electron/roleHost.js:886`, `ui/src/App.vue:890`, `ui/src/App.vue:903` | unreviewed | — |
 | <a id="host_window_unavailable"></a>`HOST_WINDOW_UNAVAILABLE` | `daemon-adapter/internal/capsule/manager.go:307`, `ui/electron/roleHost.js:85`, `ui/electron/roleHost.js:187`, `ui/electron/roleHost.js:222`, `ui/electron/roleHost.js:689`, `ui/src/App.vue:925` | unreviewed | — |
@@ -131,31 +124,26 @@ Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection co
 | <a id="identity_protected"></a>`IDENTITY_PROTECTED` | `daemon-adapter/internal/capsule/slots/store.go:276`, `daemon-adapter/internal/capsule/slots/store.go:1194`, `daemon-adapter/internal/capsule/slots_bridge.go:238`, `tools/mv_identity.py:270`, `tools/mv_identity.py:448`, `tools/mv_identity.py:864` | unreviewed | — |
 | <a id="identity_unavailable"></a>`IDENTITY_UNAVAILABLE` | `daemon-adapter/internal/capsule/manager.go:303`, `tools/mv_identity.py:1018`, `ui/electron/main.js:74`, `ui/electron/main.js:2596`, `ui/electron/operatorBridge.js:93`, `ui/electron/operatorBridge.js:345` | unreviewed | — |
 | <a id="invalid_reference"></a>`INVALID_REFERENCE` | `daemon-adapter/internal/capsule/slots/store.go:420` | unreviewed | — |
-| <a id="invalid_request"></a>`INVALID_REQUEST` | `daemon-adapter/internal/headless/fc_boot.py:258`, `daemon-adapter/internal/headless/fc_boot.py:260`, `daemon-adapter/internal/headless/fc_boot.py:277`, `daemon-adapter/internal/headless/fc_boot_owner.py:242`, `daemon-adapter/internal/headless/fc_boot_owner.py:248`, `daemon-adapter/internal/headless/fc_boot_owner.py:277` | unreviewed | — |
 | <a id="invalid_slot_id"></a>`INVALID_SLOT_ID` | `daemon-adapter/internal/capsule/slots/store.go:250` | unreviewed | — |
-| <a id="invalid_tools_reply"></a>`INVALID_TOOLS_REPLY` | `daemon-adapter/internal/headless/fc_boot_owner.py:285`, `daemon-adapter/internal/headless/fc_boot_owner.py:291` | unreviewed | — |
 | <a id="login_active"></a>`LOGIN_ACTIVE` | `daemon-adapter/internal/capsule/login_lock.go:15`, `daemon-adapter/internal/capsule/login_lock.go:20`, `daemon-adapter/internal/capsule/manager.go:672` | unreviewed | — |
 | <a id="login_in_progress"></a>`LOGIN_IN_PROGRESS` | `daemon-adapter/internal/capsule/slots_bridge.go:142`, `tools/mv_identity.py:67`, `tools/mv_identity.py:839`, `tools/mv_identity.py:897`, `tools/mv_identity.py:904` | unreviewed | — |
-| <a id="maestro_unproved"></a>`MAESTRO_UNPROVED` | `daemon-adapter/internal/headless/scoped_attempt.go:90` | unreviewed | — |
+| <a id="mismatched_container"></a>`MISMATCHED_CONTAINER` | `daemon-adapter/internal/dockercapsule/capproof.go:22`, `daemon-adapter/internal/dockercapsule/evidence.go:453`, `daemon-adapter/internal/dockermanaged/managed.go:45`, `tools/docker_managed_contract.py:1142`, `tools/docker_managed_contract.py:1143`, `tools/docker_managed_contract.py:1180` | unreviewed | — |
 | <a id="net_domain_invalid"></a>`NET_DOMAIN_INVALID` | `daemon-adapter/internal/capsule/egress.go:36` | unreviewed | — |
 | <a id="net_egress_changed"></a>`NET_EGRESS_CHANGED` | `daemon-adapter/internal/capsule/egress_policy.go:41`, `daemon-adapter/internal/capsule/manager.go:993` | unreviewed | — |
 | <a id="net_egress_invalid"></a>`NET_EGRESS_INVALID` | `daemon-adapter/internal/capsule/egress.go:31`, `daemon-adapter/internal/capsule/egress.go:128`, `daemon-adapter/internal/capsule/egress.go:149`, `daemon-adapter/internal/capsule/egress.go:152`, `daemon-adapter/internal/capsule/egress.go:162`, `daemon-adapter/internal/capsule/egress.go:205` | unreviewed | — |
 | <a id="net_egress_io"></a>`NET_EGRESS_IO` | `daemon-adapter/internal/capsule/egress.go:135`, `daemon-adapter/internal/capsule/egress.go:143`, `daemon-adapter/internal/capsule/egress.go:166`, `daemon-adapter/internal/capsule/egress.go:171`, `daemon-adapter/internal/capsule/egress.go:180`, `daemon-adapter/internal/capsule/egress.go:199` | unreviewed | — |
 | <a id="net_open_prereq"></a>`NET_OPEN_PREREQ` | `daemon-adapter/internal/capsule/egress_policy.go:160`, `ui/electron/operatorBridge.js:352`, `ui/electron/preload.js:213`, `ui/src/netmode/NetworkPanel.vue:29`, `ui/src/netmode/NetworkPanel.vue:47`, `ui/src/netmode/networkCopy.js:65` | unreviewed | — |
 | <a id="net_proxied_unsupported"></a>`NET_PROXIED_UNSUPPORTED` | `daemon-adapter/internal/capsule/egress_policy.go:61`, `daemon-adapter/internal/capsule/egress_policy.go:84`, `ui/electron/operatorBridge.js:353`, `ui/electron/preload.js:213`, `ui/src/netmode/NetworkPanel.vue:48`, `ui/src/netmode/networkCopy.js:64` | unreviewed | — |
-| <a id="occupancy_conflict"></a>`OCCUPANCY_CONFLICT` | `daemon-adapter/internal/headless/scoped_attempt.go:89` | unreviewed | — |
 | <a id="output_loss"></a>`OUTPUT_LOSS` | `daemon-adapter/guest_command_runtime/_schemas.py:252`, `agents/metaviewer_agents/_contracts_v02.py:1589`, `ui/electron/guestCommandValues.js:3`, `ui/electron/preload.js:3` | unreviewed | — |
-| <a id="ownership_refused"></a>`OWNERSHIP_REFUSED` | `daemon-adapter/internal/headless/fc_boot_owner.py:229` | unreviewed | — |
-| <a id="preflight_refused"></a>`PREFLIGHT_REFUSED` | `daemon-adapter/internal/headless/scoped_attempt.go:499` | unreviewed | — |
+| <a id="partial_creation_leak"></a>`PARTIAL_CREATION_LEAK` | `daemon-adapter/internal/dockercapsule/evidence.go:455`, `daemon-adapter/internal/dockermanaged/managed.go:52`, `tools/docker_managed_contract.py:1100`, `tools/docker_managed_contract.py:1101`, `tools/docker_managed_contract.py:1125`, `tools/docker_managed_contract.py:1130` | unreviewed | — |
+| <a id="pid_budget"></a>`PID_BUDGET` | `daemon-adapter/cmd/mv-docker-qualification-driver/main.go:30` | unreviewed | — |
+| <a id="pid_capacity_exceeded"></a>`PID_CAPACITY_EXCEEDED` | `daemon-adapter/internal/dockermanaged/qualification.go:312`, `tools/admission_telemetry.py:1371` | unreviewed | — |
 | <a id="process_identity"></a>`PROCESS_IDENTITY` | `daemon-adapter/guest_command_runtime/_schemas.py:250`, `daemon-adapter/tools/rewind_runner.py:230`, `agents/metaviewer_agents/_contracts_v02.py:1587`, `ui/electron/guestCommandValues.js:3`, `ui/electron/preload.js:3` | unreviewed | — |
 | <a id="profile_already_bound"></a>`PROFILE_ALREADY_BOUND` | `daemon-adapter/internal/capsule/manager.go:299`, `daemon-adapter/internal/capsule/slots/store.go:1212`, `tools/mv_identity.py:376`, `tools/p18_exercise.py:71`, `tools/p18_r2_live.py:92`, `tools/p18_switch_check.py:34` | unreviewed | — |
-| <a id="profile_unsupported"></a>`PROFILE_UNSUPPORTED` | `daemon-adapter/internal/headless/fc_boot.py:31`, `daemon-adapter/internal/headless/fc_boot.py:284` | unreviewed | — |
+| <a id="profile_quarantined"></a>`PROFILE_QUARANTINED` | `daemon-adapter/internal/dockercapsule/evidence.go:455`, `daemon-adapter/internal/dockermanaged/managed.go:51`, `tools/docker_managed_contract.py:1018`, `tools/docker_managed_contract.py:1019` | unreviewed | — |
+| <a id="psi_pressure_exceeded"></a>`PSI_PRESSURE_EXCEEDED` | `daemon-adapter/internal/dockercapsule/admission.go:11`, `daemon-adapter/internal/dockermanaged/python_ledger.go:103`, `tools/admission_telemetry.py:415`, `tools/admission_telemetry.py:417`, `tools/admission_telemetry.py:419` | unreviewed | — |
 | <a id="ram_admission_refused"></a>`RAM_ADMISSION_REFUSED` | `daemon-adapter/internal/daemon/ram_admission.go:90`, `daemon-adapter/internal/daemon/ram_admission.go:275`, `ui/electron/authorityWire.js:977`, `ui/electron/main.js:77`, `ui/electron/main.js:2053`, `ui/electron/profilePicker.js:71` | unreviewed | — |
 | <a id="rename_exchange_unsupported"></a>`RENAME_EXCHANGE_UNSUPPORTED` | `daemon-adapter/internal/capsule/slots/store.go:667` | unreviewed | — |
-| <a id="replay_superseded"></a>`REPLAY_SUPERSEDED` | `daemon-adapter/internal/headless/fc_boot_owner.py:36` | unreviewed | — |
-| <a id="request_id_conflict"></a>`REQUEST_ID_CONFLICT` | `daemon-adapter/internal/headless/fc_boot.py:370` | unreviewed | — |
-| <a id="reservation_closed"></a>`RESERVATION_CLOSED` | `daemon-adapter/internal/headless/fc_boot_owner.py:284` | unreviewed | — |
-| <a id="server_busy"></a>`SERVER_BUSY` | `daemon-adapter/internal/headless/fc_boot_owner.py:37`, `daemon-adapter/internal/headless/fc_boot_owner.py:38` | unreviewed | — |
 | <a id="slot_architecture_unsupported"></a>`SLOT_ARCHITECTURE_UNSUPPORTED` | `daemon-adapter/internal/capsule/slots_bridge.go:66` | unreviewed | — |
 | <a id="slot_configuration_required"></a>`SLOT_CONFIGURATION_REQUIRED` | `daemon-adapter/internal/capsule/slots/store.go:105` | unreviewed | — |
 | <a id="slot_disk_inodes"></a>`SLOT_DISK_INODES` | `daemon-adapter/internal/capsule/slots/store.go:660`, `daemon-adapter/internal/capsule/slots/store.go:940` | unreviewed | — |
@@ -173,11 +161,11 @@ Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection co
 | <a id="slot_store_unavailable"></a>`SLOT_STORE_UNAVAILABLE` | `daemon-adapter/internal/capsule/slots_bridge.go:182`, `ui/src/identities/StoredDataSlots.vue:25` | unreviewed | — |
 | <a id="surface_capacity_or_quarantine"></a>`SURFACE_CAPACITY_OR_QUARANTINE` | `daemon-adapter/internal/capsule/manager.go:301`, `ui/electron/roleHost.js:81`, `ui/electron/roleHost.js:894` | unreviewed | — |
 | <a id="surface_not_human_controlled"></a>`SURFACE_NOT_HUMAN_CONTROLLED` | `daemon-adapter/internal/capsule/host_window.go:710`, `daemon-adapter/internal/capsule/manager.go:1570`, `daemon-adapter/internal/capsule/manager.go:1730`, `daemon-adapter/internal/capsule/manager.go:1771`, `ui/electron/authorityWire.js:234` | unreviewed | — |
-| <a id="teardown_unverified"></a>`TEARDOWN_UNVERIFIED` | `daemon-adapter/internal/headless/fc_boot.py:412` | unreviewed | — |
+| <a id="teardown_incomplete"></a>`TEARDOWN_INCOMPLETE` | `daemon-adapter/internal/dockercapsule/evidence.go:455`, `daemon-adapter/internal/dockermanaged/managed.go:54`, `tools/docker_managed_contract.py:977`, `tools/docker_managed_contract.py:1129`, `tools/docker_managed_contract.py:1141`, `tools/docker_managed_contract.py:1163` | unreviewed | — |
 | <a id="text_too_long"></a>`TEXT_TOO_LONG` | `daemon-adapter/internal/capsule/host_window.go:625`, `daemon-adapter/internal/capsule/manager.go:1609` | unreviewed | — |
-| <a id="tools_peer_mismatch"></a>`TOOLS_PEER_MISMATCH` | `daemon-adapter/internal/headless/fc_boot_owner.py:145` | unreviewed | — |
+| <a id="trace_destination_invalid"></a>`TRACE_DESTINATION_INVALID` | `daemon-adapter/internal/dockercapsule/evidence.go:453`, `daemon-adapter/internal/dockermanaged/managed.go:44`, `tools/docker_managed_contract.py:116`, `tools/docker_managed_contract.py:1026`, `tools/docker_managed_contract.py:1027`, `tools/docker_managed_contract.py:1029` | unreviewed | — |
+| <a id="trace_destination_unset"></a>`TRACE_DESTINATION_UNSET` | `daemon-adapter/internal/dockercapsule/evidence.go:453`, `daemon-adapter/internal/dockermanaged/managed.go:43`, `tools/docker_managed_contract.py:1023`, `tools/docker_managed_contract.py:1024`, `tools/docker_managed_contract.py:1354`, `ui/electron/roleHost.js:545` | unreviewed | — |
 | <a id="trailing_json"></a>`TRAILING_JSON` | `daemon-adapter/internal/capsule/slots/store.go:151` | unreviewed | — |
-| <a id="transaction_id_conflict"></a>`TRANSACTION_ID_CONFLICT` | `daemon-adapter/internal/headless/fc_boot_owner.py:36` | unreviewed | — |
 | <a id="unqualified_filesystem"></a>`UNQUALIFIED_FILESYSTEM` | `daemon-adapter/internal/capsule/slots/store.go:181` | unreviewed | — |
 | <a id="unsafe_directory"></a>`UNSAFE_DIRECTORY` | `daemon-adapter/internal/capsule/slots/store.go:162` | unreviewed | — |
 | <a id="unsafe_guard"></a>`UNSAFE_GUARD` | `daemon-adapter/internal/capsule/slots/store.go:240` | unreviewed | — |
@@ -185,7 +173,6 @@ Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection co
 | <a id="unsafe_path"></a>`UNSAFE_PATH` | `daemon-adapter/internal/capsule/slots/store.go:108`, `daemon-adapter/internal/capsule/slots/store.go:119`, `tools/mv_demo.py:84`, `tools/mv_demo.py:86`, `tools/mv_demo.py:92`, `tools/mv_demo.py:328` | unreviewed | — |
 | <a id="unsafe_profile"></a>`UNSAFE_PROFILE` | `daemon-adapter/internal/capsule/slots/store.go:313`, `daemon-adapter/internal/capsule/slots/store.go:621`, `daemon-adapter/internal/capsule/slots/store.go:1208` | unreviewed | — |
 | <a id="unsafe_slot"></a>`UNSAFE_SLOT` | `daemon-adapter/internal/capsule/slots/store.go:488`, `daemon-adapter/internal/capsule/slots/store.go:981`, `daemon-adapter/internal/capsule/slots/store.go:1182` | unreviewed | — |
-| <a id="witness_invalid"></a>`WITNESS_INVALID` | `daemon-adapter/internal/headless/fc_boot_owner.py:483`, `daemon-adapter/internal/headless/fc_boot_owner.py:540` | unreviewed | — |
 
 ## Family adapter-fault: Adapter faults shown as ADAPTER_* in the UI
 
@@ -781,7 +768,6 @@ Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection co
 | <a id="trace_clock_refused"></a>`TRACE_CLOCK_REFUSED` | `ui/electron/humanTrace.js:35` | unreviewed | — |
 | <a id="trace_closed"></a>`TRACE_CLOSED` | `ui/electron/humanTrace.js:108` | unreviewed | — |
 | <a id="trace_coordinate_refused"></a>`TRACE_COORDINATE_REFUSED` | `ui/electron/humanTrace.js:42`, `ui/electron/xpraHumanTile.js:10` | unreviewed | — |
-| <a id="trace_destination_unset"></a>`TRACE_DESTINATION_UNSET` | `ui/electron/roleHost.js:545` | unreviewed | — |
 | <a id="trace_directory_refused"></a>`TRACE_DIRECTORY_REFUSED` | `ui/electron/humanTrace.js:79`, `ui/electron/humanTrace.js:99` | unreviewed | — |
 | <a id="trace_event_refused"></a>`TRACE_EVENT_REFUSED` | `ui/electron/humanTrace.js:32`, `ui/electron/humanTrace.js:135`, `ui/electron/xpraHumanTile.js:10` | unreviewed | — |
 | <a id="trace_geometry_refused"></a>`TRACE_GEOMETRY_REFUSED` | `ui/electron/humanTrace.js:37`, `ui/electron/xpraHumanTile.js:11` | unreviewed | — |
@@ -997,6 +983,10 @@ Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection co
 | <a id="boot_refused"></a>`BOOT_REFUSED` | `tools/p18c_smoke.py:109` | unreviewed | — |
 | <a id="browser_bounded_actions_verified"></a>`BROWSER_BOUNDED_ACTIONS_VERIFIED` | `tools/mw_run_browser_goal.py:357` | unreviewed | — |
 | <a id="capsule_refused"></a>`CAPSULE_REFUSED` | `tools/xpra_tile_r3_client.py:17` | unreviewed | — |
+| <a id="cleanup_unproven"></a>`CLEANUP_UNPROVEN` | `tools/docker_capsule_ledger.py:103` | unreviewed | — |
+| <a id="competing_lease_active"></a>`COMPETING_LEASE_ACTIVE` | `tools/admission_telemetry.py:1374`, `tools/admission_telemetry.py:1395` | unreviewed | — |
+| <a id="create_dispatch_failed"></a>`CREATE_DISPATCH_FAILED` | `tools/admission_telemetry.py:1559`, `tools/admission_telemetry.py:2190` | unreviewed | — |
+| <a id="create_dispatch_unverified"></a>`CREATE_DISPATCH_UNVERIFIED` | `tools/admission_telemetry.py:805`, `tools/admission_telemetry.py:1542`, `tools/admission_telemetry.py:1548`, `tools/admission_telemetry.py:2184` | unreviewed | — |
 | <a id="demo_host_unavailable"></a>`DEMO_HOST_UNAVAILABLE` | `tools/mv_demo.py:415`, `tools/mv_demo.py:421`, `tools/mv_demo.py:423`, `tools/mv_demo.py:439`, `tools/mv_demo.py:521` | unreviewed | — |
 | <a id="hidden_view_not_released"></a>`HIDDEN_VIEW_NOT_RELEASED` | `tools/p18b_smoke.py:141` | unreviewed | — |
 | <a id="holder_mismatch"></a>`HOLDER_MISMATCH` | `tools/mv_identity.py:793`, `tools/mv_identity.py:836` | unreviewed | — |
@@ -1007,6 +997,7 @@ Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection co
 | <a id="invalid_label"></a>`INVALID_LABEL` | `tools/mv_identity.py:363` | unreviewed | — |
 | <a id="invalid_lease"></a>`INVALID_LEASE` | `tools/mv_demo.py:245`, `tools/mv_identity.py:654` | unreviewed | — |
 | <a id="invalid_recording"></a>`INVALID_RECORDING` | `tools/mv_demo.py:125`, `tools/mv_demo.py:132`, `tools/mv_demo.py:134`, `tools/mv_demo.py:136`, `tools/mv_demo.py:138`, `tools/mv_demo.py:152` | unreviewed | — |
+| <a id="invalid_request"></a>`INVALID_REQUEST` | `tools/admission_telemetry.py:138`, `tools/admission_telemetry.py:151`, `tools/admission_telemetry.py:487`, `tools/admission_telemetry.py:493`, `tools/admission_telemetry.py:499`, `tools/admission_telemetry.py:506` | unreviewed | — |
 | <a id="inventory_absence_unknown"></a>`INVENTORY_ABSENCE_UNKNOWN` | `tools/mv_identity.py:175`, `tools/mv_identity.py:178`, `tools/mv_identity.py:576` | unreviewed | — |
 | <a id="inventory_cid"></a>`INVENTORY_CID` | `tools/mv_identity.py:167` | unreviewed | — |
 | <a id="inventory_context"></a>`INVENTORY_CONTEXT` | `tools/mv_identity.py:124`, `tools/mv_identity.py:127`, `tools/mv_identity.py:142`, `tools/mv_identity.py:145` | unreviewed | — |
@@ -1017,9 +1008,12 @@ Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection co
 | <a id="inventory_payload_changed"></a>`INVENTORY_PAYLOAD_CHANGED` | `tools/mv_identity.py:574` | unreviewed | — |
 | <a id="inventory_required"></a>`INVENTORY_REQUIRED` | `tools/mv_identity.py:117`, `tools/mv_identity.py:155` | unreviewed | — |
 | <a id="inventory_source"></a>`INVENTORY_SOURCE` | `tools/mv_identity.py:132`, `tools/mv_identity.py:136` | unreviewed | — |
+| <a id="ledger_custody_refused"></a>`LEDGER_CUSTODY_REFUSED` | `tools/admission_telemetry.py:153`, `tools/admission_telemetry.py:223`, `tools/admission_telemetry.py:288`, `tools/admission_telemetry.py:293`, `tools/admission_telemetry.py:840`, `tools/admission_telemetry.py:851` | unreviewed | — |
+| <a id="ledger_unproven"></a>`LEDGER_UNPROVEN` | `tools/docker_capsule_ledger.py:147` | unreviewed | — |
 | <a id="live_subcommand_failed"></a>`LIVE_SUBCOMMAND_FAILED` | `tools/p18b_verify.py:14` | unreviewed | — |
 | <a id="login_terminated"></a>`LOGIN_TERMINATED` | `tools/mv_identity.py:68`, `tools/mv_identity.py:936`, `tools/mv_identity.py:945` | unreviewed | — |
 | <a id="login_view_failed"></a>`LOGIN_VIEW_FAILED` | `tools/mv_identity.py:938` | unreviewed | — |
+| <a id="marker_custody_refused"></a>`MARKER_CUSTODY_REFUSED` | `tools/admission_telemetry.py:899`, `tools/admission_telemetry.py:900`, `tools/admission_telemetry.py:901`, `tools/admission_telemetry.py:907`, `tools/admission_telemetry.py:910`, `tools/admission_telemetry.py:914` | unreviewed | — |
 | <a id="memoryweb_check_failed"></a>`MEMORYWEB_CHECK_FAILED` | `tools/mv_demo.py:403` | unreviewed | — |
 | <a id="missing_witness"></a>`MISSING_WITNESS` | `agents/metaviewer_agents/loop_trials.py:466` | unreviewed | — |
 | <a id="muse_session_app_required"></a>`MUSE_SESSION_APP_REQUIRED` | `tools/muse_session.py:31` | unreviewed | — |
@@ -1032,13 +1026,18 @@ Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection co
 | <a id="native_reply_invalid"></a>`NATIVE_REPLY_INVALID` | `tools/mv_identity.py:340`, `tools/mv_identity.py:344`, `tools/mv_identity.py:346` | unreviewed | — |
 | <a id="native_view_invalid"></a>`NATIVE_VIEW_INVALID` | `tools/mv_demo.py:261`, `tools/mv_demo.py:265`, `tools/mv_identity.py:928` | unreviewed | — |
 | <a id="observation_error"></a>`OBSERVATION_ERROR` | `agents/metaviewer_agents/loop_trials.py:405` | unreviewed | — |
+| <a id="ownership_refused"></a>`OWNERSHIP_REFUSED` | `tools/admission_telemetry.py:483`, `tools/admission_telemetry.py:638`, `tools/admission_telemetry.py:639`, `tools/admission_telemetry.py:1281`, `tools/admission_telemetry.py:1285`, `tools/admission_telemetry.py:1287` | unreviewed | — |
 | <a id="owner_alive"></a>`OWNER_ALIVE` | `tools/mv_identity.py:768` | unreviewed | — |
-| <a id="owner_unproven"></a>`OWNER_UNPROVEN` | `tools/mv_identity.py:718`, `tools/mv_identity.py:722`, `tools/mv_identity.py:737`, `tools/mv_identity.py:742`, `tools/mv_identity.py:746`, `tools/mv_identity.py:751` | unreviewed | — |
+| <a id="owner_unproven"></a>`OWNER_UNPROVEN` | `tools/docker_capsule_ledger.py:85`, `tools/docker_capsule_ledger.py:94`, `tools/docker_capsule_ledger.py:105`, `tools/docker_capsule_ledger.py:115`, `tools/mv_identity.py:718`, `tools/mv_identity.py:722` | unreviewed | — |
 | <a id="own_fixture_command_failed"></a>`OWN_FIXTURE_COMMAND_FAILED` | `tools/p18_r2_live.py:26`, `tools/p18_switch_check.py:15` | unreviewed | — |
 | <a id="own_human_start_unproven"></a>`OWN_HUMAN_START_UNPROVEN` | `tools/p18b_verify.py:33` | unreviewed | — |
 | <a id="own_native_connection_unproven"></a>`OWN_NATIVE_CONNECTION_UNPROVEN` | `tools/p18b_smoke.py:71` | unreviewed | — |
 | <a id="own_profile_unproven"></a>`OWN_PROFILE_UNPROVEN` | `tools/p18b_verify.py:24` | unreviewed | — |
 | <a id="own_surface_unproven"></a>`OWN_SURFACE_UNPROVEN` | `tools/p18_r2_live.py:36` | unreviewed | — |
+| <a id="post_acquisition_identity_changed"></a>`POST_ACQUISITION_IDENTITY_CHANGED` | `tools/admission_telemetry.py:1490`, `tools/admission_telemetry.py:1525` | unreviewed | — |
+| <a id="post_capture_capacity_refused"></a>`POST_CAPTURE_CAPACITY_REFUSED` | `tools/admission_telemetry.py:1627`, `tools/admission_telemetry.py:1655`, `tools/admission_telemetry.py:1656`, `tools/admission_telemetry.py:1661`, `tools/admission_telemetry.py:2190` | unreviewed | — |
+| <a id="post_capture_rollback_unverified"></a>`POST_CAPTURE_ROLLBACK_UNVERIFIED` | `tools/admission_telemetry.py:1674`, `tools/admission_telemetry.py:2184` | unreviewed | — |
+| <a id="post_capture_telemetry_refused"></a>`POST_CAPTURE_TELEMETRY_REFUSED` | `tools/admission_telemetry.py:1657`, `tools/admission_telemetry.py:2190` | unreviewed | — |
 | <a id="program_bounded_actions_verified"></a>`PROGRAM_BOUNDED_ACTIONS_VERIFIED` | `tools/mw_run_program.py:1485` | unreviewed | — |
 | <a id="program_custody_verified"></a>`PROGRAM_CUSTODY_VERIFIED` | `tools/mw_run_program.py:1477` | unreviewed | — |
 | <a id="program_observation_verified"></a>`PROGRAM_OBSERVATION_VERIFIED` | `tools/mw_run_program.py:1480` | unreviewed | — |
@@ -1050,13 +1049,27 @@ Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection co
 | <a id="release_unverified"></a>`RELEASE_UNVERIFIED` | `tools/mv_identity.py:808`, `tools/mv_identity.py:810`, `tools/mv_identity.py:814`, `tools/mv_identity.py:846` | unreviewed | — |
 | <a id="reserved_id"></a>`RESERVED_ID` | `tools/mv_identity.py:66`, `tools/mv_identity.py:281` | unreviewed | — |
 | <a id="restart_not_ready"></a>`RESTART_NOT_READY` | `tools/p18c_smoke.py:112` | unreviewed | — |
+| <a id="retired_clean"></a>`RETIRED_CLEAN` | `tools/admission_telemetry.py:1747`, `tools/admission_telemetry.py:1762` | unreviewed | — |
+| <a id="retirement_unknown_retained"></a>`RETIREMENT_UNKNOWN_RETAINED` | `tools/admission_telemetry.py:1768` | unreviewed | — |
 | <a id="root_refused"></a>`ROOT_REFUSED` | `tools/xpra_tile_r3_client.py:13` | unreviewed | — |
+| <a id="scope_limits_missing"></a>`SCOPE_LIMITS_MISSING` | `tools/admission_telemetry.py:397` | unreviewed | — |
+| <a id="stale_lease_generation"></a>`STALE_LEASE_GENERATION` | `tools/admission_telemetry.py:1384`, `tools/docker_capsule_ledger.py:28`, `tools/docker_capsule_ledger.py:36` | unreviewed | — |
 | <a id="switch_ui_unproven"></a>`SWITCH_UI_UNPROVEN` | `tools/p18_r2_live.py:102` | unreviewed | — |
+| <a id="telemetry_clock_skew"></a>`TELEMETRY_CLOCK_SKEW` | `tools/admission_telemetry.py:374`, `tools/admission_telemetry.py:1610` | unreviewed | — |
+| <a id="telemetry_missing_or_invalid"></a>`TELEMETRY_MISSING_OR_INVALID` | `tools/admission_telemetry.py:302`, `tools/admission_telemetry.py:310`, `tools/admission_telemetry.py:313`, `tools/admission_telemetry.py:318`, `tools/admission_telemetry.py:325`, `tools/admission_telemetry.py:330` | unreviewed | — |
+| <a id="telemetry_non_monotonic"></a>`TELEMETRY_NON_MONOTONIC` | `tools/admission_telemetry.py:382`, `tools/admission_telemetry.py:410` | unreviewed | — |
+| <a id="telemetry_reused"></a>`TELEMETRY_REUSED` | `tools/admission_telemetry.py:384`, `tools/admission_telemetry.py:387` | unreviewed | — |
+| <a id="telemetry_stale"></a>`TELEMETRY_STALE` | `tools/admission_telemetry.py:376` | unreviewed | — |
 | <a id="uncertain_outcome"></a>`UNCERTAIN_OUTCOME` | `agents/metaviewer_agents/mvctl.py:538`, `agents/metaviewer_agents/mvctl.py:685` | unreviewed | — |
 | <a id="unsafe_control_path"></a>`UNSAFE_CONTROL_PATH` | `tools/mv_identity.py:307` | unreviewed | — |
 | <a id="unsafe_identity_path"></a>`UNSAFE_IDENTITY_PATH` | `tools/mv_identity.py:430`, `tools/mv_identity.py:467`, `tools/mv_identity.py:485`, `tools/mv_identity.py:489`, `tools/mv_identity.py:492`, `tools/mv_identity.py:494` | unreviewed | — |
 | <a id="unsealed_recording"></a>`UNSEALED_RECORDING` | `tools/mv_demo.py:158`, `tools/mv_demo.py:161`, `tools/mv_demo.py:200`, `tools/mv_demo.py:208` | unreviewed | — |
 | <a id="validation_error"></a>`VALIDATION_ERROR` | `agents/metaviewer_agents/loop_trials.py:424` | unreviewed | — |
+| <a id="write_root_alias"></a>`WRITE_ROOT_ALIAS` | `tools/admission_telemetry.py:442`, `tools/admission_telemetry.py:452`, `tools/admission_telemetry.py:455`, `tools/admission_telemetry.py:464`, `tools/admission_telemetry.py:476`, `tools/admission_telemetry.py:482` | unreviewed | — |
+| <a id="write_root_conflict"></a>`WRITE_ROOT_CONFLICT` | `tools/admission_telemetry.py:670`, `tools/admission_telemetry.py:672` | unreviewed | — |
+| <a id="write_root_missing"></a>`WRITE_ROOT_MISSING` | `tools/admission_telemetry.py:481` | unreviewed | — |
+| <a id="write_root_nested"></a>`WRITE_ROOT_NESTED` | `tools/admission_telemetry.py:647`, `tools/admission_telemetry.py:659`, `tools/admission_telemetry.py:675` | unreviewed | — |
+| <a id="write_root_overlaps_repo"></a>`WRITE_ROOT_OVERLAPS_REPO` | `tools/admission_telemetry.py:652` | unreviewed | — |
 
 ## Family judge: Judge launcher failures
 

@@ -1,0 +1,162 @@
+{
+  "schema": "metaviewer.docker_managed_contract/v0.3",
+  "kind": "replay_bundle",
+  "attempt_id": "b2c3d4e5f60718293a4b5c6d7e8f90a1",
+  "capsule_id": "capsule-docker-02",
+  "surface_id": "surface-docker-02",
+  "profile_id": "docker-maint-cancel",
+  "owner_id": "actor-runner-01",
+  "generation": 2,
+  "status": "cancelled",
+  "refusal_code": null,
+  "capability": {
+    "schema": "metaviewer.docker_managed_contract/v0.3",
+    "kind": "capability_descriptor",
+    "backend": "docker",
+    "isa": "aarch64",
+    "command_form": "argv",
+    "max_argv_items": 64,
+    "max_argv_bytes": 16384,
+    "max_cwd_bytes": 1024,
+    "max_stream_bytes": 65536,
+    "max_timeout_ms": 60000,
+    "max_active_runs": 1,
+    "supports_cancellation": true,
+    "supports_rewind": false,
+    "retained_authority": {
+      "network_mode": "none",
+      "user": "10001:10001",
+      "readonly_rootfs": true,
+      "cap_drop_all": true,
+      "no_new_privileges": true,
+      "docker_socket_delegated": false,
+      "writable_mounts": [
+        "/profile"
+      ]
+    }
+  },
+  "binding": {
+    "capsule_id": "capsule-docker-02",
+    "surface_id": "surface-docker-02",
+    "profile_id": "docker-maint-cancel",
+    "attempt_id": "b2c3d4e5f60718293a4b5c6d7e8f90a1",
+    "owner_id": "actor-runner-01",
+    "generation": 2,
+    "container_name": "srf-dk-docker-maint-cancel",
+    "cid": "5555555555555555555555555555555555555555555555555555555555555555",
+    "run_id": "srf-dk-docker-maint-cancel",
+    "image_id": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "labels": {
+      "metaviewer.managed": "true",
+      "metaviewer.capsule_id": "capsule-docker-02",
+      "metaviewer.surface_id": "surface-docker-02",
+      "metaviewer.profile_id": "docker-maint-cancel",
+      "metaviewer.attempt_id": "b2c3d4e5f60718293a4b5c6d7e8f90a1",
+      "metaviewer.owner_id": "actor-runner-01",
+      "metaviewer.run_id": "srf-dk-docker-maint-cancel",
+      "metaviewer.generation": "2"
+    },
+    "native_pid": {
+      "pid": 5201,
+      "start_ticks": 100234
+    },
+    "exchange_dir": "/dev/shm/mv-docker-fixture/profiles/docker-maint-cancel/exchange",
+    "exchange_device": 26,
+    "exchange_inode": 10900
+  },
+  "recording": {
+    "recording_id": "rec-docker-02",
+    "destination_path": "/dev/shm/mv-docker-fixture/traces/docker-maint-cancel/trace-02.jsonl",
+    "trace_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+    "byte_count": 260,
+    "event_count": 3,
+    "state": "stopped"
+  },
+  "command": {
+    "job_id": "job-docker-02",
+    "argv": [
+      "/bin/sleep",
+      "30"
+    ],
+    "cwd": "/profile",
+    "timeout_ms": 10000,
+    "cause": "cancel",
+    "exit_code": null,
+    "signal": 15,
+    "output_complete": true,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "exec_pid": {
+      "pid": 5210,
+      "start_ticks": 100240
+    }
+  },
+  "artifact_ref": null,
+  "teardown": {
+    "container_absent": true,
+    "pid_absent": true,
+    "state_absent": true,
+    "ram_dir_absent": true,
+    "quarantine_released": true,
+    "retired": true
+  },
+  "leaked_resources": [],
+  "events": [
+    {
+      "schema": "metaviewer.docker_managed_contract/v0.3",
+      "kind": "custody_event",
+      "seq": 1,
+      "stage": "pending",
+      "attempt_id": "b2c3d4e5f60718293a4b5c6d7e8f90a1",
+      "capsule_id": "capsule-docker-02",
+      "surface_id": "surface-docker-02",
+      "profile_id": "docker-maint-cancel",
+      "owner_id": "actor-runner-01",
+      "generation": 2,
+      "refusal_code": null,
+      "detail": "pending create"
+    },
+    {
+      "schema": "metaviewer.docker_managed_contract/v0.3",
+      "kind": "custody_event",
+      "seq": 2,
+      "stage": "bound",
+      "attempt_id": "b2c3d4e5f60718293a4b5c6d7e8f90a1",
+      "capsule_id": "capsule-docker-02",
+      "surface_id": "surface-docker-02",
+      "profile_id": "docker-maint-cancel",
+      "owner_id": "actor-runner-01",
+      "generation": 2,
+      "refusal_code": null,
+      "detail": "bound container"
+    },
+    {
+      "schema": "metaviewer.docker_managed_contract/v0.3",
+      "kind": "custody_event",
+      "seq": 3,
+      "stage": "command_cancelled",
+      "attempt_id": "b2c3d4e5f60718293a4b5c6d7e8f90a1",
+      "capsule_id": "capsule-docker-02",
+      "surface_id": "surface-docker-02",
+      "profile_id": "docker-maint-cancel",
+      "owner_id": "actor-runner-01",
+      "generation": 2,
+      "refusal_code": null,
+      "detail": "terminated recorded owned exec PID"
+    },
+    {
+      "schema": "metaviewer.docker_managed_contract/v0.3",
+      "kind": "custody_event",
+      "seq": 4,
+      "stage": "closed",
+      "attempt_id": "b2c3d4e5f60718293a4b5c6d7e8f90a1",
+      "capsule_id": "capsule-docker-02",
+      "surface_id": "surface-docker-02",
+      "profile_id": "docker-maint-cancel",
+      "owner_id": "actor-runner-01",
+      "generation": 2,
+      "refusal_code": null,
+      "detail": "verified container absence"
+    }
+  ]
+}

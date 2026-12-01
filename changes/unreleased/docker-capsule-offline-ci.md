@@ -1,0 +1,1 @@
+- Check Docker contracts, replay, kernel witness and bounded serial qualification in offline CI on both Linux architectures.

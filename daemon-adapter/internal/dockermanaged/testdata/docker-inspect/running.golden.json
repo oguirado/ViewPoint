@@ -1,0 +1,43 @@
+{
+  "Id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "Name": "/srf-dk-fixture",
+  "Image": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "Running": true,
+  "Pid": 1234,
+  "StartTicks": 0,
+  "NetworkMode": "bridge",
+  "ReadonlyRootfs": true,
+  "CapDropAll": true,
+  "NoNewPrivileges": true,
+  "User": "10001:10001",
+  "Workdir": "/profile",
+  "Labels": {
+    "metaviewer.fixture": "true"
+  },
+  "Mounts": [
+    {
+      "Source": "/fixture/host/mount-1",
+      "Destination": "/fixture/container/mount-1",
+      "RW": false
+    },
+    {
+      "Source": "/fixture/payload",
+      "Destination": "/profile",
+      "RW": true
+    },
+    {
+      "Source": "/fixture/host/mount-3",
+      "Destination": "/fixture/container/mount-3",
+      "RW": false
+    },
+    {
+      "Source": "/fixture/host/mount-4",
+      "Destination": "/fixture/container/mount-4",
+      "RW": false
+    }
+  ],
+  "Memory": 268435456,
+  "MemorySwap": 268435456,
+  "PidsLimit": 256,
+  "CgroupParent": ""
+}

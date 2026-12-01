@@ -1,0 +1,2 @@
+- Default Docker capsules to Docker's built-in bridge and retain explicit network isolation. Account for capped memory and PIDs in the fenced admission ledger and release capacity after independent cleanup.
+- Add command perception and a Docker qualification driver that exercises lifecycle, recovery, and capacity gates against the disposable CLI.

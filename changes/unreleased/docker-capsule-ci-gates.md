@@ -1,0 +1,1 @@
+- Restore the existing CI receipts for Docker capsule checks and support offline qualification on unprivileged CI runners without a user systemd bus.

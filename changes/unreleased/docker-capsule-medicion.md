@@ -1,0 +1,1 @@
+- Stamp monotonic Docker capsule lifecycle stages and spans, and record the running scope and process identity for serial measurement.

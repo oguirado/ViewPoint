@@ -1,0 +1,216 @@
+{
+  "schema": "metaviewer.docker_managed_contract/v0.3",
+  "kind": "replay_bundle",
+  "attempt_id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+  "capsule_id": "capsule-docker-01",
+  "surface_id": "surface-docker-01",
+  "profile_id": "docker-maint-alpha",
+  "owner_id": "actor-runner-01",
+  "generation": 1,
+  "status": "completed",
+  "refusal_code": null,
+  "capability": {
+    "schema": "metaviewer.docker_managed_contract/v0.3",
+    "kind": "capability_descriptor",
+    "backend": "docker",
+    "isa": "aarch64",
+    "command_form": "argv",
+    "max_argv_items": 64,
+    "max_argv_bytes": 16384,
+    "max_cwd_bytes": 1024,
+    "max_stream_bytes": 65536,
+    "max_timeout_ms": 60000,
+    "max_active_runs": 1,
+    "supports_cancellation": true,
+    "supports_rewind": false,
+    "retained_authority": {
+      "network_mode": "none",
+      "user": "10001:10001",
+      "readonly_rootfs": true,
+      "cap_drop_all": true,
+      "no_new_privileges": true,
+      "docker_socket_delegated": false,
+      "writable_mounts": [
+        "/profile",
+        "/srfview"
+      ]
+    }
+  },
+  "binding": {
+    "capsule_id": "capsule-docker-01",
+    "surface_id": "surface-docker-01",
+    "profile_id": "docker-maint-alpha",
+    "attempt_id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+    "owner_id": "actor-runner-01",
+    "generation": 1,
+    "container_name": "srf-dk-docker-maint-alpha",
+    "cid": "1111111111111111111111111111111111111111111111111111111111111111",
+    "run_id": "srf-dk-docker-maint-alpha",
+    "image_id": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "labels": {
+      "metaviewer.managed": "true",
+      "metaviewer.capsule_id": "capsule-docker-01",
+      "metaviewer.surface_id": "surface-docker-01",
+      "metaviewer.profile_id": "docker-maint-alpha",
+      "metaviewer.attempt_id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+      "metaviewer.owner_id": "actor-runner-01",
+      "metaviewer.run_id": "srf-dk-docker-maint-alpha",
+      "metaviewer.generation": "1"
+    },
+    "native_pid": {
+      "pid": 4102,
+      "start_ticks": 987654
+    },
+    "exchange_dir": "/dev/shm/mv-docker-fixture/profiles/docker-maint-alpha/exchange",
+    "exchange_device": 26,
+    "exchange_inode": 10451
+  },
+  "recording": {
+    "recording_id": "rec-docker-01",
+    "destination_path": "/dev/shm/mv-docker-fixture/traces/docker-maint-alpha/trace-01.jsonl",
+    "trace_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+    "byte_count": 312,
+    "event_count": 3,
+    "state": "stopped"
+  },
+  "command": {
+    "job_id": "job-docker-01",
+    "argv": [
+      "/usr/bin/python3",
+      "-c",
+      "print('ok')"
+    ],
+    "cwd": "/profile/exchange",
+    "timeout_ms": 10000,
+    "cause": "exit",
+    "exit_code": 0,
+    "signal": null,
+    "output_complete": true,
+    "stdout_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "exec_pid": {
+      "pid": 4120,
+      "start_ticks": 987700
+    }
+  },
+  "artifact_ref": {
+    "relpath": "result.txt",
+    "host_path": "/dev/shm/mv-docker-fixture/profiles/docker-maint-alpha/exchange/result.txt",
+    "sha256": "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03",
+    "byte_count": 6,
+    "device": 26,
+    "inode": 10459,
+    "capsule_id": "capsule-docker-01",
+    "cid": "1111111111111111111111111111111111111111111111111111111111111111",
+    "job_id": "job-docker-01"
+  },
+  "teardown": {
+    "container_absent": true,
+    "pid_absent": true,
+    "state_absent": true,
+    "ram_dir_absent": true,
+    "quarantine_released": true,
+    "retired": true
+  },
+  "leaked_resources": [],
+  "events": [
+    {
+      "schema": "metaviewer.docker_managed_contract/v0.3",
+      "kind": "custody_event",
+      "seq": 1,
+      "stage": "pending",
+      "attempt_id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+      "capsule_id": "capsule-docker-01",
+      "surface_id": "surface-docker-01",
+      "profile_id": "docker-maint-alpha",
+      "owner_id": "actor-runner-01",
+      "generation": 1,
+      "refusal_code": null,
+      "detail": "quarantined profile before managed create"
+    },
+    {
+      "schema": "metaviewer.docker_managed_contract/v0.3",
+      "kind": "custody_event",
+      "seq": 2,
+      "stage": "bound",
+      "attempt_id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+      "capsule_id": "capsule-docker-01",
+      "surface_id": "surface-docker-01",
+      "profile_id": "docker-maint-alpha",
+      "owner_id": "actor-runner-01",
+      "generation": 1,
+      "refusal_code": null,
+      "detail": "verified labels, PID and exchange mount"
+    },
+    {
+      "schema": "metaviewer.docker_managed_contract/v0.3",
+      "kind": "custody_event",
+      "seq": 3,
+      "stage": "recording_started",
+      "attempt_id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+      "capsule_id": "capsule-docker-01",
+      "surface_id": "surface-docker-01",
+      "profile_id": "docker-maint-alpha",
+      "owner_id": "actor-runner-01",
+      "generation": 1,
+      "refusal_code": null,
+      "detail": "trace file opened in private destination"
+    },
+    {
+      "schema": "metaviewer.docker_managed_contract/v0.3",
+      "kind": "custody_event",
+      "seq": 4,
+      "stage": "command_started",
+      "attempt_id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+      "capsule_id": "capsule-docker-01",
+      "surface_id": "surface-docker-01",
+      "profile_id": "docker-maint-alpha",
+      "owner_id": "actor-runner-01",
+      "generation": 1,
+      "refusal_code": null,
+      "detail": "dispatched bounded argv"
+    },
+    {
+      "schema": "metaviewer.docker_managed_contract/v0.3",
+      "kind": "custody_event",
+      "seq": 5,
+      "stage": "command_finished",
+      "attempt_id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+      "capsule_id": "capsule-docker-01",
+      "surface_id": "surface-docker-01",
+      "profile_id": "docker-maint-alpha",
+      "owner_id": "actor-runner-01",
+      "generation": 1,
+      "refusal_code": null,
+      "detail": "command exited 0 and host artifact verified"
+    },
+    {
+      "schema": "metaviewer.docker_managed_contract/v0.3",
+      "kind": "custody_event",
+      "seq": 6,
+      "stage": "recording_stopped",
+      "attempt_id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+      "capsule_id": "capsule-docker-01",
+      "surface_id": "surface-docker-01",
+      "profile_id": "docker-maint-alpha",
+      "owner_id": "actor-runner-01",
+      "generation": 1,
+      "refusal_code": null,
+      "detail": "trace sealed and synced"
+    },
+    {
+      "schema": "metaviewer.docker_managed_contract/v0.3",
+      "kind": "custody_event",
+      "seq": 7,
+      "stage": "closed",
+      "attempt_id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+      "capsule_id": "capsule-docker-01",
+      "surface_id": "surface-docker-01",
+      "profile_id": "docker-maint-alpha",
+      "owner_id": "actor-runner-01",
+      "generation": 1,
+      "refusal_code": null,
+      "detail": "container, PID, state and RAM run directory confirmed absent"
+    }
+  ]
+}

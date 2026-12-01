@@ -1,0 +1,74 @@
+{
+  "schema": "metaviewer.docker_managed_contract/v0.3",
+  "kind": "replay_bundle",
+  "attempt_id": "e5f60718293a4b5c6d7e8f90a1b2c3d4",
+  "capsule_id": "capsule-docker-05",
+  "surface_id": "surface-docker-05",
+  "profile_id": "docker-maint-foreign",
+  "owner_id": "actor-runner-01",
+  "generation": 5,
+  "status": "unknown",
+  "refusal_code": "FOREIGN_CONTAINER",
+  "capability": {
+    "schema": "metaviewer.docker_managed_contract/v0.3",
+    "kind": "capability_descriptor",
+    "backend": "docker",
+    "isa": "aarch64",
+    "command_form": "argv",
+    "max_argv_items": 64,
+    "max_argv_bytes": 16384,
+    "max_cwd_bytes": 1024,
+    "max_stream_bytes": 65536,
+    "max_timeout_ms": 60000,
+    "max_active_runs": 1,
+    "supports_cancellation": true,
+    "supports_rewind": false,
+    "retained_authority": {
+      "network_mode": "none",
+      "user": "10001:10001",
+      "readonly_rootfs": true,
+      "cap_drop_all": true,
+      "no_new_privileges": true,
+      "docker_socket_delegated": false,
+      "writable_mounts": [
+        "/profile"
+      ]
+    }
+  },
+  "binding": null,
+  "recording": null,
+  "command": null,
+  "artifact_ref": null,
+  "teardown": null,
+  "leaked_resources": [],
+  "events": [
+    {
+      "schema": "metaviewer.docker_managed_contract/v0.3",
+      "kind": "custody_event",
+      "seq": 1,
+      "stage": "pending",
+      "attempt_id": "e5f60718293a4b5c6d7e8f90a1b2c3d4",
+      "capsule_id": "capsule-docker-05",
+      "surface_id": "surface-docker-05",
+      "profile_id": "docker-maint-foreign",
+      "owner_id": "actor-runner-01",
+      "generation": 5,
+      "refusal_code": null,
+      "detail": "pending create"
+    },
+    {
+      "schema": "metaviewer.docker_managed_contract/v0.3",
+      "kind": "custody_event",
+      "seq": 2,
+      "stage": "foreign_refused",
+      "attempt_id": "e5f60718293a4b5c6d7e8f90a1b2c3d4",
+      "capsule_id": "capsule-docker-05",
+      "surface_id": "surface-docker-05",
+      "profile_id": "docker-maint-foreign",
+      "owner_id": "actor-runner-01",
+      "generation": 5,
+      "refusal_code": "FOREIGN_CONTAINER",
+      "detail": "foreign owner label observed; foreign container preserved untouched"
+    }
+  ]
+}

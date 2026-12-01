@@ -1,0 +1,861 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://metaviewer.local/contracts/v0.3/docker_managed_contract.schema.json",
+  "title": "ViewPoint managed Docker custody and command contract",
+  "description": "Versioned L0 contract for daemon-adapter managed Docker creation, label and PID binding, bounded argv/cwd execution, recording trace custody, cancellation, partial-creation leak detection, and verified teardown.",
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "image_digest": {
+      "type": "string",
+      "minLength": 71,
+      "maxLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "attempt_id": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "capsule_id": {
+      "type": "string",
+      "minLength": 9,
+      "maxLength": 72,
+      "pattern": "^capsule-[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "surface_id": {
+      "type": "string",
+      "minLength": 9,
+      "maxLength": 72,
+      "pattern": "^surface-[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 40,
+      "pattern": "^[a-z0-9][a-z0-9-]{1,39}$"
+    },
+    "owner_id": {
+      "type": "string",
+      "minLength": 7,
+      "maxLength": 70,
+      "pattern": "^actor-[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "job_id": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 68,
+      "pattern": "^job-[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "recording_id": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 68,
+      "pattern": "^rec-[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "container_name": {
+      "type": "string",
+      "minLength": 9,
+      "maxLength": 47,
+      "pattern": "^srf-(pg|dk)-[a-z0-9][a-z0-9-]{1,39}$"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{3,127}$"
+    },
+    "abs_path": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 4096,
+      "pattern": "^/[^\\u0000\\r\\n]+$"
+    },
+    "container_cwd": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 1024,
+      "pattern": "^/profile(?:/[A-Za-z0-9._-]+)*$"
+    },
+    "rel_artifact_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9._/-]{0,511}$"
+    },
+    "refusal_code": {
+      "type": "string",
+      "maxLength": 64,
+      "enum": [
+        "TRACE_DESTINATION_UNSET",
+        "TRACE_DESTINATION_INVALID",
+        "MISMATCHED_CONTAINER",
+        "FOREIGN_CONTAINER",
+        "INVALID_ARGV",
+        "INVALID_CWD",
+        "INVALID_ENV",
+        "INCOMPATIBLE_CAPABILITY",
+        "PROFILE_QUARANTINED",
+        "PARTIAL_CREATION_LEAK",
+        "ARTIFACT_MISMATCH",
+        "TEARDOWN_INCOMPLETE"
+      ]
+    },
+    "nullable_refusal_code": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/refusal_code"
+        }
+      ]
+    },
+    "pid_identity": {
+      "type": "object",
+      "properties": {
+        "pid": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "start_ticks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "pid",
+        "start_ticks"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 2
+    },
+    "retained_authority": {
+      "type": "object",
+      "properties": {
+        "network_mode": {
+          "const": "none"
+        },
+        "user": {
+          "const": "10001:10001"
+        },
+        "readonly_rootfs": {
+          "const": true
+        },
+        "cap_drop_all": {
+          "const": true
+        },
+        "no_new_privileges": {
+          "const": true
+        },
+        "docker_socket_delegated": {
+          "const": false
+        },
+        "writable_mounts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "string",
+            "enum": [
+              "/profile",
+              "/srfview"
+            ]
+          }
+        }
+      },
+      "required": [
+        "network_mode",
+        "user",
+        "readonly_rootfs",
+        "cap_drop_all",
+        "no_new_privileges",
+        "docker_socket_delegated",
+        "writable_mounts"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 7
+    },
+    "capability_body": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "metaviewer.docker_managed_contract/v0.3"
+        },
+        "kind": {
+          "const": "capability_descriptor"
+        },
+        "backend": {
+          "const": "docker"
+        },
+        "isa": {
+          "type": "string",
+          "enum": [
+            "aarch64",
+            "x86_64"
+          ]
+        },
+        "command_form": {
+          "const": "argv"
+        },
+        "max_argv_items": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "max_argv_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16384
+        },
+        "max_cwd_bytes": {
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 1024
+        },
+        "max_stream_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536
+        },
+        "max_timeout_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60000
+        },
+        "max_active_runs": {
+          "const": 1
+        },
+        "supports_cancellation": {
+          "const": true
+        },
+        "supports_rewind": {
+          "const": false
+        },
+        "retained_authority": {
+          "$ref": "#/$defs/retained_authority"
+        }
+      },
+      "required": [
+        "schema",
+        "kind",
+        "backend",
+        "isa",
+        "command_form",
+        "max_argv_items",
+        "max_argv_bytes",
+        "max_cwd_bytes",
+        "max_stream_bytes",
+        "max_timeout_ms",
+        "max_active_runs",
+        "supports_cancellation",
+        "supports_rewind",
+        "retained_authority"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 14
+    },
+    "container_labels": {
+      "type": "object",
+      "properties": {
+        "metaviewer.managed": {
+          "const": "true"
+        },
+        "metaviewer.capsule_id": {
+          "$ref": "#/$defs/capsule_id"
+        },
+        "metaviewer.surface_id": {
+          "$ref": "#/$defs/surface_id"
+        },
+        "metaviewer.profile_id": {
+          "$ref": "#/$defs/profile_id"
+        },
+        "metaviewer.attempt_id": {
+          "$ref": "#/$defs/attempt_id"
+        },
+        "metaviewer.owner_id": {
+          "$ref": "#/$defs/owner_id"
+        },
+        "metaviewer.run_id": {
+          "$ref": "#/$defs/run_id"
+        },
+        "metaviewer.generation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16,
+          "pattern": "^[1-9][0-9]{0,15}$"
+        }
+      },
+      "required": [
+        "metaviewer.managed",
+        "metaviewer.capsule_id",
+        "metaviewer.surface_id",
+        "metaviewer.profile_id",
+        "metaviewer.attempt_id",
+        "metaviewer.owner_id",
+        "metaviewer.run_id",
+        "metaviewer.generation"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 8
+    },
+    "container_binding": {
+      "type": "object",
+      "properties": {
+        "capsule_id": {
+          "$ref": "#/$defs/capsule_id"
+        },
+        "surface_id": {
+          "$ref": "#/$defs/surface_id"
+        },
+        "profile_id": {
+          "$ref": "#/$defs/profile_id"
+        },
+        "attempt_id": {
+          "$ref": "#/$defs/attempt_id"
+        },
+        "owner_id": {
+          "$ref": "#/$defs/owner_id"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "container_name": {
+          "$ref": "#/$defs/container_name"
+        },
+        "cid": {
+          "$ref": "#/$defs/sha256"
+        },
+        "run_id": {
+          "$ref": "#/$defs/run_id"
+        },
+        "image_id": {
+          "$ref": "#/$defs/image_digest"
+        },
+        "labels": {
+          "$ref": "#/$defs/container_labels"
+        },
+        "native_pid": {
+          "$ref": "#/$defs/pid_identity"
+        },
+        "exchange_dir": {
+          "$ref": "#/$defs/abs_path"
+        },
+        "exchange_device": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exchange_inode": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "capsule_id",
+        "surface_id",
+        "profile_id",
+        "attempt_id",
+        "owner_id",
+        "generation",
+        "container_name",
+        "cid",
+        "run_id",
+        "image_id",
+        "labels",
+        "native_pid",
+        "exchange_dir",
+        "exchange_device",
+        "exchange_inode"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 15
+    },
+    "recording_summary": {
+      "type": "object",
+      "properties": {
+        "recording_id": {
+          "$ref": "#/$defs/recording_id"
+        },
+        "destination_path": {
+          "$ref": "#/$defs/abs_path"
+        },
+        "trace_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "byte_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 52428800
+        },
+        "event_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "stopped",
+            "refused"
+          ]
+        }
+      },
+      "required": [
+        "recording_id",
+        "destination_path",
+        "trace_sha256",
+        "byte_count",
+        "event_count",
+        "state"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 6
+    },
+    "command_summary": {
+      "type": "object",
+      "properties": {
+        "job_id": {
+          "$ref": "#/$defs/job_id"
+        },
+        "argv": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "pattern": "^[^\\u0000]+$"
+          }
+        },
+        "cwd": {
+          "$ref": "#/$defs/container_cwd"
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60000
+        },
+        "cause": {
+          "type": "string",
+          "enum": [
+            "exit",
+            "cancel",
+            "timeout"
+          ]
+        },
+        "exit_code": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "signal": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 64
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "output_complete": {
+          "type": "boolean"
+        },
+        "stdout_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "stderr_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "exec_pid": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/pid_identity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "job_id",
+        "argv",
+        "cwd",
+        "timeout_ms",
+        "cause",
+        "exit_code",
+        "signal",
+        "output_complete",
+        "stdout_sha256",
+        "stderr_sha256",
+        "exec_pid"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 11
+    },
+    "artifact_ref": {
+      "type": "object",
+      "properties": {
+        "relpath": {
+          "$ref": "#/$defs/rel_artifact_path"
+        },
+        "host_path": {
+          "$ref": "#/$defs/abs_path"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "byte_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777216
+        },
+        "device": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "inode": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "capsule_id": {
+          "$ref": "#/$defs/capsule_id"
+        },
+        "cid": {
+          "$ref": "#/$defs/sha256"
+        },
+        "job_id": {
+          "$ref": "#/$defs/job_id"
+        }
+      },
+      "required": [
+        "relpath",
+        "host_path",
+        "sha256",
+        "byte_count",
+        "device",
+        "inode",
+        "capsule_id",
+        "cid",
+        "job_id"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 9
+    },
+    "teardown_summary": {
+      "type": "object",
+      "properties": {
+        "container_absent": {
+          "type": "boolean"
+        },
+        "pid_absent": {
+          "type": "boolean"
+        },
+        "state_absent": {
+          "type": "boolean"
+        },
+        "ram_dir_absent": {
+          "type": "boolean"
+        },
+        "quarantine_released": {
+          "type": "boolean"
+        },
+        "retired": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "container_absent",
+        "pid_absent",
+        "state_absent",
+        "ram_dir_absent",
+        "quarantine_released",
+        "retired"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 6
+    },
+    "leaked_resource": {
+      "type": "object",
+      "properties": {
+        "resource_kind": {
+          "type": "string",
+          "enum": [
+            "container",
+            "process",
+            "state_file",
+            "mount_or_dir"
+          ]
+        },
+        "identifier": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[^\\u0000\\r\\n]+$"
+        },
+        "remediated": {
+          "type": "boolean"
+        },
+        "retained_quarantine": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "resource_kind",
+        "identifier",
+        "remediated",
+        "retained_quarantine"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 4
+    },
+    "custody_event_body": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "metaviewer.docker_managed_contract/v0.3"
+        },
+        "kind": {
+          "const": "custody_event"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "stage": {
+          "type": "string",
+          "enum": [
+            "preflight_refused",
+            "pending",
+            "bound",
+            "recording_started",
+            "command_started",
+            "command_cancelled",
+            "command_finished",
+            "recording_stopped",
+            "closed",
+            "leak_detected",
+            "unknown",
+            "foreign_refused"
+          ]
+        },
+        "attempt_id": {
+          "$ref": "#/$defs/attempt_id"
+        },
+        "capsule_id": {
+          "$ref": "#/$defs/capsule_id"
+        },
+        "surface_id": {
+          "$ref": "#/$defs/surface_id"
+        },
+        "profile_id": {
+          "$ref": "#/$defs/profile_id"
+        },
+        "owner_id": {
+          "$ref": "#/$defs/owner_id"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "refusal_code": {
+          "$ref": "#/$defs/nullable_refusal_code"
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 512,
+          "pattern": "^[^\\u0000\\r\\n]*$"
+        }
+      },
+      "required": [
+        "schema",
+        "kind",
+        "seq",
+        "stage",
+        "attempt_id",
+        "capsule_id",
+        "surface_id",
+        "profile_id",
+        "owner_id",
+        "generation",
+        "refusal_code",
+        "detail"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 12
+    },
+    "replay_bundle_body": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "metaviewer.docker_managed_contract/v0.3"
+        },
+        "kind": {
+          "const": "replay_bundle"
+        },
+        "attempt_id": {
+          "$ref": "#/$defs/attempt_id"
+        },
+        "capsule_id": {
+          "$ref": "#/$defs/capsule_id"
+        },
+        "surface_id": {
+          "$ref": "#/$defs/surface_id"
+        },
+        "profile_id": {
+          "$ref": "#/$defs/profile_id"
+        },
+        "owner_id": {
+          "$ref": "#/$defs/owner_id"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "cancelled",
+            "refused",
+            "leak_detected",
+            "unknown"
+          ]
+        },
+        "refusal_code": {
+          "$ref": "#/$defs/nullable_refusal_code"
+        },
+        "capability": {
+          "$ref": "#/$defs/capability_body"
+        },
+        "binding": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/container_binding"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recording": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/recording_summary"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "command": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/command_summary"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "artifact_ref": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/artifact_ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "teardown": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/teardown_summary"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "leaked_resources": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/leaked_resource"
+          }
+        },
+        "events": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/custody_event_body"
+          }
+        }
+      },
+      "required": [
+        "schema",
+        "kind",
+        "attempt_id",
+        "capsule_id",
+        "surface_id",
+        "profile_id",
+        "owner_id",
+        "generation",
+        "status",
+        "refusal_code",
+        "capability",
+        "binding",
+        "recording",
+        "command",
+        "artifact_ref",
+        "teardown",
+        "leaked_resources",
+        "events"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 18
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/capability_body"
+    },
+    {
+      "$ref": "#/$defs/custody_event_body"
+    },
+    {
+      "$ref": "#/$defs/replay_bundle_body"
+    }
+  ]
+}

@@ -130,3 +130,14 @@ licences and third-party notices continue to apply to the vendored source.
 
 The Vision Engine lock digest includes the inherited PR1 documentation, packaging,
 and runtime-isolation updates. It covers the adapted subtree with the PR3 additions.
+
+## Docker capsule port
+
+The Docker capsule uses the ViewPoint Tools source through
+`0b2dcb38adef60f51fe017ce14bb5a9d52039510` [CITED], including the
+measurement and W0 network custody changes after qualification pin
+`f8ad034ee4c22df771b0993e6fa79b3f450a8f63` [CITED]. This import includes
+the prerequisite managed Docker contracts and the admission ledger.
+The repository's `AGPL-3.0-only` licence covers the imported source
+and fixtures. Docker inspect fixtures use scrubbed input. The admission
+replay fixtures retain their pinned telemetry projections.

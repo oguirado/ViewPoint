@@ -126,7 +126,8 @@ class Validator:
                 const_val = schema_prop.get('const') if isinstance(schema_prop, dict) else None
                 if ('schema' not in required
                         or not isinstance(const_val, str)
-                        or not re.fullmatch(r'[a-z_]+/v0\.[12]', const_val)):
+                        or (const_val != 'admission_lease_record/v0.3'
+                            and not re.fullmatch(r'[a-z_]+/v0\.[12]', const_val))):
                     raise ValidationError('schema property must be required with a versioned const')
             for value in props.values():
                 child(value)
