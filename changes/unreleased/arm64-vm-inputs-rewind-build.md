@@ -1,0 +1,2 @@
+- Verify the sealed graphical VM inputs and local base before requesting image build approval.
+- Build the separate static ARM64 Rewind broker for local registration.
