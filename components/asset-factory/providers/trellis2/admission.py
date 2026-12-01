@@ -25,7 +25,7 @@ from asset_factory import core, proc
 from .adapter import Refusal
 
 PROVIDER_PATH = Path(__file__).with_name('provider.json')
-APPROVAL_PATH = Path('/var/lib/viewpoint/asset-factory/RUNTIME_APPROVAL.json')
+APPROVAL_PATH = Path('/home/OPERATOR/Documentos/construct-rescate/build/night/gen/RUNTIME_APPROVAL.json')
 AUTHORITY_DIR = Path('/run/af-native')
 MAX_BYTES = 2**20
 MAX_ADMISSION_AGE_NS = 30 * 10**9  # Freshness policy [TARGET], not a calibrated performance bound.

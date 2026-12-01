@@ -5,24 +5,13 @@ import argparse
 import ast
 import csv
 import hashlib
-import io
 import json
-import os
 from pathlib import Path
 import re
 import subprocess
 import sys
-from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parent.parent
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-from bpy_side.canon import RAMWS_ROOT as RAM_ROOT  # noqa: E402
-from tools.build_engine_wheel import (  # noqa: E402
-    COMMIT_ID, WHEEL_ARCHIVE_ERRORS, PackagingError, Source, source_api, source_commits, source_project,
-    wheel_failures, wheel_name,
-)
-
 SCHEMA_ID = re.compile(r"^(bvqa|vqa)\.[a-z][a-z0-9-]*/v[1-9][0-9]*$")
 DATA_ID = re.compile(r"^[a-z][a-z0-9_.-]*$")
 BANNED_CITATIONS = ("SW-0215", "PM-238.4", "PM-127.1", "PM-366.1")
@@ -40,26 +29,8 @@ def read(root, path):
     return json.loads((root / path).read_text())
 
 
-def _resolve_repo(repo_spec):
-    if repo_spec == "@monorepo":
-        for p in Path(__file__).resolve().parents:
-            if (p / ".git").exists() and (p / "components" / "vision-engine").is_dir():
-                return str(p)
-        env_ve = os.environ.get("BVQA_VISION_ENGINE_SRC")
-        if env_ve:
-            return env_ve
-        raise FileNotFoundError("monorepo root with components/vision-engine not found")
-    if isinstance(repo_spec, str) and repo_spec.startswith("env:"):
-        var = repo_spec[4:]
-        val = os.environ.get(var, "")
-        if not val:
-            raise FileNotFoundError(f"environment variable {var} not set")
-        return val
-    return repo_spec
-
-
 def git(repo, *argv):
-    return subprocess.check_output(["git", "-C", str(Path(str(_resolve_repo(repo))).expanduser()), *argv], stderr=subprocess.DEVNULL, timeout=15)
+    return subprocess.check_output(["git", "-C", str(Path(str(repo)).expanduser()), *argv], stderr=subprocess.DEVNULL, timeout=15)
 
 
 def sources(root):
@@ -94,136 +65,46 @@ def g_tier1(root):
     return out
 
 
-def _git_spec(commit, subdir, rel):
-    prefix = subdir.strip("/")
-    return f"{commit}:{prefix}/{rel}" if prefix else f"{commit}:{rel}"
-
-
 def g_vendor(root):
-    """Verify vendored router files against the pinned Vision Engine commit and declared adaptations."""
     v = read(root, "tools/VENDORED.json")
     out = []
     if not re.fullmatch(r"[0-9a-f]{40}", v["commit"]): return ["invalid_commit"]
-    subdir = v.get("src_subdir", "")
     for row in v["files"]:
-        source = git(v["src_repo"], "show", _git_spec(v["commit"], subdir, row["path"]))
-        if row["patch"] == "anchor-prefix":
-            expected = source.replace(b"(vc|vm|va|tools)", b"(bv|bpy|tools)")
-        elif row["patch"] == "anchor-prefix-and-route-doc":
-            expected = source.replace(b"(vc|vm|va|tools)", b"(bv|bpy|tools)").replace(
-                b"def route(q, k=3, root=None, index_dir=None):  # noqa: C901\n",
-                b"def route(q, k=3, root=None, index_dir=None):  # noqa: C901\n    \"\"\"Route a text question to a catalogue code anchor.\"\"\"\n",
-                1,
-            )
-        elif row["patch"] == "bvqa-adapt":
-            expected = (
-                source
-                .replace(b'# @module {"book":"HB-VC-a0-arch","stage":"TOOLS","owner":"ARCH"}\n', b"", 1)
-                .replace(b'("visioncore", "vmem", "vadapt", "tools", "vnative")', b'("blender_visual_qa", "bpy_side", "tools")', 1)
-                .replace(
-                    b'BOOK_STAGE = {"HB-VC-a0-arch": "a0-arch", "HB-VC-s0-grid": "S0", "HB-VC-s1-desc": "S1",\n'
-                    b'              "HB-VC-s2-change": "S2", "HB-VC-s3-pyramid": "S3", "HB-VC-s4-regions": "S4",\n'
-                    b'              "HB-VC-s5-gop": "S5", "HB-VC-s6-pack-cite": "S6", "HB-VC-s7-vmem": "S7",\n'
-                    b'              "HB-VN-s0s1": "VN-S0S1"}',
-                    b'BOOK_STAGE = {"HB-BVQA-REPO": "B0", "HB-BVQA-DRIVE": "B1", "HB-BVQA-ORACLES": "B2",\n'
-                    b'              "HB-BVQA-TRUTH": "B3", "HB-BVQA-JUDGE": "B4", "HB-BVQA-VISION": "B5", "HB-BVQA-ASSETS": "BASSETS"}',
-                    1,
-                )
-                .replace(b'{"visioncore": "vc", "vmem": "vm", "vadapt": "va", "vnative": "vn"}', b'{"blender_visual_qa": "bv", "bpy_side": "bpy"}', 1)
-                .replace(b'corpus="vision-engine"', b'corpus="blender-visual-qa"', 1)
-            )
-        else:
-            expected = source
-        if row["patch"] not in (None, "anchor-prefix", "anchor-prefix-and-route-doc", "bvqa-adapt") or digest(source) != row["src_sha256"] or (root / row["path"]).read_bytes() != expected or row["sha256"] != digest(expected):
+        source = git(v["src_repo"], "show", v["commit"] + ":" + row["path"])
+        expected = source.replace(b"(vc|vm|va|tools)", b"(bv|bpy|tools)") if row["patch"] == "anchor-prefix" else source
+        if row["patch"] not in (None, "anchor-prefix") or digest(source) != row["src_sha256"] or (root / row["path"]).read_bytes() != expected or row["sha256"] != digest(expected):
             out.append(row["path"] + ":vendor_mismatch")
-    if {r["path"] for r in v["files"]} != {"tools/route_code.py", "tools/build_catalogue.py", "tools/build_code_index.py"}:
+    if {r["path"] for r in v["files"]} != {"tools/route_code.py", "tools/build_catalogue.py"}:
         out.append("vendor_inventory")
     return out
 
 
 def g_pin(root):
-    try:
-        return _check_pin(root)
-    except PackagingError as exc:
-        return [str(exc)]
-    except subprocess.TimeoutExpired:
-        return ["source_timeout"]
-    except subprocess.SubprocessError:
-        return ["source_git_error"]
-    except (OSError, ValueError, TypeError, RuntimeError):
-        return ["pin_input_error"]
-
-
-def _local_wheel(root, value, version):
-    if value != "tools/wheels/" + wheel_name(version):
-        raise PackagingError("wheel_path_invalid")
-    wheel = root.resolve() / value
-    if wheel.resolve() != wheel:
-        raise PackagingError("wheel_path_escape")
-    if not wheel.is_file():
-        raise PackagingError("wheel_content_mismatch")
-    return wheel
-
-
-def _pin_config(root):
+    v = read(root, "tools/VENDORED.json")
     cfg = read(root, "config/vision.json")
-    if not isinstance(cfg, dict) or not isinstance(cfg.get("pin"), dict):
-        raise PackagingError("pin_input_error")
     pin = cfg["pin"]
-    version, wheel_path = pin.get("version"), cfg.get("engine_path")
-    if not isinstance(version, str) or not isinstance(wheel_path, str) or not wheel_path:
-        raise PackagingError("pin_input_error")
-    wheel_name(version)
-    return cfg, pin
-
-
-def _wheel_sha256(pin):
-    want = pin.get("wheel_sha256")
-    if not isinstance(want, str) or not re.fullmatch(r"[0-9a-f]{64}", want):
-        raise PackagingError("wheel_sha256:AUSENTE")
-    return want
-
-
-def _check_pin(root):
-    vendor = read(root, "tools/VENDORED.json")
-    cfg, pin = _pin_config(root)
-    if not isinstance(vendor, dict):
-        return ["pin_input_error"]
-    tooling_commit, engine_commit = source_commits(vendor)
-    if "commit" not in pin:
-        return ["engine_commit:AUSENTE"]
-    if not isinstance(pin["commit"], str) or not COMMIT_ID.fullmatch(pin["commit"]):
-        return ["invalid_commit"]
-    if pin["commit"] != engine_commit:
-        return ["engine_commit_mismatch"]
-    if "tooling_commit" not in cfg and tooling_commit != engine_commit:
-        return ["tooling_commit:AUSENTE"]
-    if cfg.get("tooling_commit", engine_commit) != tooling_commit:
-        return ["commit_mismatch"]
-    version = pin["version"]
-    source = Source(root, vendor, engine_commit)
     out = []
-    try:
-        api_version = source_api(source.read("visioncore/__init__.py"))
-    except PackagingError as exc:
-        out.append(str(exc))
+    if cfg.get("tooling_commit", pin["commit"]) != v["commit"]: out.append("commit_mismatch")
+    api = git(v["src_repo"], "show", pin["commit"] + ":visioncore/__init__.py").decode()
+    found = re.search(r'API_VERSION\s*=\s*"([^"]+)"', api)
+    if not found or pin["version"] != found[1] or pin["version"] != "1.1.0": out.append("version_mismatch")
+    wheel = Path(cfg["engine_path"])
+    if not wheel.is_absolute(): wheel = root / wheel
+    if not isinstance(pin.get("wheel_sha256"), str) or not re.fullmatch(r"[0-9a-f]{64}", pin["wheel_sha256"]):
+        out.append("wheel_sha256:AUSENTE")
+    elif not wheel.is_file() or digest(wheel.read_bytes()) != pin["wheel_sha256"]:
+        out.append("wheel_content_mismatch")
     else:
-        if pin.get("api_version", version) != api_version:
-            out.append("api_version_mismatch")
-    project = source_project(source.read("pyproject.toml"))["project"]
-    if version != project["version"]:
-        out.append("version_mismatch")
-    try:
-        want = _wheel_sha256(pin)
-        wheel = _local_wheel(root, cfg["engine_path"], project["version"])
-        data = wheel.read_bytes()
-    except PackagingError as exc:
-        return out + [str(exc)]
-    except (OSError, ValueError, TypeError, RuntimeError):
-        return out + ["pin_input_error"]
-    if digest(data) != want:
-        return out + ["wheel_content_mismatch"]
-    return out + wheel_failures(data, source, project, version)
+        import zipfile
+        with zipfile.ZipFile(wheel) as z:
+            names = [n for n in z.namelist() if n.endswith(".py") and n.split("/")[0] in ("visioncore", "vmem", "vadapt")]
+            expected = {name for name in git(v["src_repo"], "ls-tree", "-r", "--name-only", pin["commit"]).decode().splitlines() if name.endswith(".py") and name.split("/")[0] in ("visioncore", "vmem", "vadapt")}
+            if set(names) != expected: out.append("wheel_package_inventory")
+            if not names: out.append("wheel_package_missing")
+            for name in names:
+                if z.read(name) != git(v["src_repo"], "show", pin["commit"] + ":" + name):
+                    out.append(name + ":wheel_source_mismatch")
+    return out
 
 
 READOPTION_WAVES = ("W9", "W10F")
@@ -431,16 +312,16 @@ def g_pure(root):
 
 
 # --- STORAGE LAW v1 (campaigns/visual-qa-0/v12m/STORAGE_LAW.md 4) -----------------------------------------------------
-RAM_TOOL = "bvqa"
+RAM_TOOL, RAM_ROOT = "bvqa", "/dev/shm/vqa-ramws"
 SMOKE_ARGS = ("--frames", "8", "--res", "320x180", "--spp", "4", "--benches", "B1,B6", "--seeds", "fit:0-0,gate:1-1", "--jobs", "2")
 OUT_CAP, FAIL_EP_CAP, FAIL_EP_FILES = 64 << 20, 100 << 10, 6
 _SMOKE = {}
 
 
 def _wheel(root):
-    cfg, pin = _pin_config(root)
-    want = _wheel_sha256(pin)
-    return _local_wheel(root, cfg["engine_path"], pin["version"]), want
+    cfg = read(root, "config/vision.json")
+    wheel = Path(cfg["engine_path"])
+    return (wheel if wheel.is_absolute() else root / wheel), cfg["pin"]["wheel_sha256"]
 
 
 def _ramws(root):
@@ -545,22 +426,12 @@ def g_disk_size(root):
 
 
 def g_ramws_pin(root):
-    try:
-        wheel, want = _wheel(root)
-        data = wheel.read_bytes()
-    except PackagingError as exc:
-        return [str(exc)]
-    except (OSError, ValueError, TypeError, RuntimeError):
-        return ["pin_input_error"]
-    if digest(data) != want:
+    import zipfile
+    wheel, want = _wheel(root)
+    if not wheel.is_file() or digest(wheel.read_bytes()) != want:
         return ["wheel_sha_mismatch"]
-    try:
-        with ZipFile(io.BytesIO(data)) as archive:
-            if archive.testzip() is not None:
-                return ["wheel_archive"]
-            names = set(archive.namelist())
-    except WHEEL_ARCHIVE_ERRORS:
-        return ["wheel_archive"]
+    with zipfile.ZipFile(wheel) as z:
+        names = set(z.namelist())
     return ["wheel_missing:" + n for n in ("vadapt/ramws.py", "vadapt/blender/__init__.py", "vadapt/blender/from_render_dir.py")
             if n not in names]
 

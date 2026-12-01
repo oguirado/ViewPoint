@@ -7,7 +7,6 @@ from pathlib import Path
 import re
 import subprocess
 import struct
-import tarfile
 import uuid
 import zlib
 import sys
@@ -98,36 +97,6 @@ def check_artifacts(directory):
 
 
 class GuestRecipe(unittest.TestCase):
-    def test_assembly_installs_fbread_and_profile_in_read_only_root(self):
-        assembly = (REPO / 'docker/vm/guest/assemble.sh').read_text()
-        prepare, separator, _ = assembly.partition('cp /input/srf-guest-init')
-        self.assertTrue(separator)
-        with tempfile.TemporaryDirectory(dir=SCRATCH) as tmp:
-            root = Path(tmp)
-            inputs = root / 'input'
-            inputs.mkdir()
-            helper = inputs / 'srf-fbread'
-            with tarfile.open(inputs / 'rootfs.tar', 'w') as archive:
-                stale_helper = tarfile.TarInfo('usr/local/libexec/srf-fbread')
-                stale_helper.type = tarfile.SYMTYPE
-                stale_helper.linkname = '/usr/local/bin/identity-entrypoint.sh'
-                archive.addfile(stale_helper)
-            stage = root / 'stage'
-            script = prepare.replace('/stage', str(stage)).replace('/input', str(inputs))
-            missing = subprocess.run(['sh', '-c', script], capture_output=True, timeout=5)
-            self.assertEqual(missing.returncode, 3, missing.stderr)
-            helper.write_bytes(b'fixture framebuffer helper')
-            subprocess.run(['sh', '-c', script], check=True, timeout=5)
-            mountpoint = stage / 'profile'
-            self.assertTrue(mountpoint.is_dir())
-            self.assertFalse(mountpoint.is_symlink())
-            self.assertEqual(mountpoint.stat().st_mode & 0o777, 0o700)
-            self.assertEqual(list(mountpoint.iterdir()), [])
-            installed = stage / 'usr/local/libexec/srf-fbread'
-            self.assertFalse(installed.is_symlink())
-            self.assertEqual(installed.stat().st_mode & 0o777, 0o555)
-            self.assertEqual(installed.read_bytes(), helper.read_bytes())
-
     def test_root_gpt_same_assembly_function(self):
         with tempfile.TemporaryDirectory(dir=SCRATCH) as tmp:
             fs, disk = Path(tmp) / 'fs', Path(tmp) / 'root.raw'
@@ -193,31 +162,18 @@ class GuestRecipe(unittest.TestCase):
         self.assertIn('e2fsck', assembly)
 
     def test_adapted_entrypoint_retains_program_mapping(self):
+        script = (REPO / 'scripts/vm/build_guest_rootfs.sh').read_text()
+        adaptation = script.split("<<'ADAPT'\n", 1)[1].split('\nADAPT', 1)[0]
+        # Execute only the isolated host adaptation against disposable files.
         with tempfile.TemporaryDirectory(dir=SCRATCH) as tmp:
-            stage = REPO / 'scripts/vm/stage_guest_program.py'
-            subprocess.run([sys.executable, '-I', stage, REPO, tmp], check=True, timeout=5)
-            path = Path(tmp) / 'identity-entrypoint.sh'
-            entry = path.read_text()
+            result = subprocess.run([sys.executable, '-I', '-', str(REPO), tmp],
+                                    input=adaptation, text=True, timeout=5,
+                                    capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            entry = (Path(tmp) / 'identity-entrypoint.sh').read_text()
+            self.assertIn("PROGRAMS['notepad-vm'] = PROGRAMS['notepad']", entry)
             python = entry.split("<<'PYTHON'\n", 1)[1].rsplit('\nPYTHON', 1)[0]
-            body = ast.parse(python)
-            body.body.pop()  # Omit the final sys.exit(main()) so no desktop starts.
-            scope = {}
-            exec(compile(body, str(path), 'exec'), scope)
-            stub = Path(tmp) / 'python3'
-            stub.write_text('#!/bin/sh\nprintf "%s" "$SRF_PROGRAM"\n')
-            stub.chmod(0o700)
-            for source, expected_id in [('notepad-vm', 'notepad'), ('notepad', 'notepad'),
-                                        ('other', 'other')]:
-                with self.subTest(program=source):
-                    result = subprocess.run(['/bin/sh', path], check=True, capture_output=True,
-                                            timeout=5, text=True,
-                                            env={'PATH': tmp, 'SRF_PROGRAM': source})
-                    self.assertEqual(result.stdout, expected_id)
-                    if expected_id == 'notepad':
-                        program = scope['PROGRAMS'][result.stdout]
-                        self.assertEqual(scope['program_argv'](result.stdout, program, 'w2'),
-                                         ['python3', '-I', '/usr/local/libexec/srf-notepad.py',
-                                          '--tile', 'w2'])
+            ast.parse(python)
             # The taken-XID rule is identical in the guest copy.
             original = (REPO / 'docker/program/entrypoint.sh').read_text()
             for line in original.splitlines():

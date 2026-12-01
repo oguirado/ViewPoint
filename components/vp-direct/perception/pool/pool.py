@@ -1,11 +1,9 @@
 """Pool-local leases, frame history, and the result publication fence."""
 
-from collections import deque
 from dataclasses import dataclass
 from hashlib import sha256
 import math
-from threading import Condition, Lock
-from time import monotonic
+from threading import Lock
 
 from schemas.validation import validate_contract
 
@@ -36,7 +34,6 @@ class PoolUsage:
     inflight: int
     partitions: int
     reserved_bytes: int
-    queued_calls: int
 
 
 @dataclass
@@ -105,13 +102,11 @@ class PerceptionPool:
 
     The byte limit covers one history reservation per session and the input of
     each admitted call. It is a frame budget, independent of backend RSS.
-    Calls wait in registration order for the single engine-job slot.
     Callers supply already-authorized surface bindings and trust domains.
     """
 
     def __init__(self, ve_root, *, max_sessions, max_frame_bytes, max_reserved_bytes,
-                 transport, timeout=2.0, allow_fallback=False, worker_factory=VisionWorker,
-                 admission_timeout=60.0):
+                 transport, timeout=2.0, allow_fallback=False, worker_factory=VisionWorker):
         if type(max_sessions) is not int or not 1 <= max_sessions <= 16:
             raise ValueError("max_sessions must be within the VServe session ceiling")
         if type(max_frame_bytes) is not int or not 0 < max_frame_bytes <= VServeClient.FRAME_CAP:
@@ -123,10 +118,6 @@ class PerceptionPool:
             raise ValueError("explicit transport and compatible fallback policy required")
         if type(timeout) not in (int, float) or not math.isfinite(timeout) or timeout <= 0:
             raise ValueError("timeout must be positive and finite")
-        if (type(admission_timeout) not in (int, float)
-                or not math.isfinite(admission_timeout) or admission_timeout <= 0):
-            raise ValueError("admission_timeout must be positive and finite")
-        self._admission_timeout = admission_timeout
         self._max_frame_bytes = max_frame_bytes
         self._max_reserved_bytes = max_reserved_bytes
         self._transport = transport
@@ -135,8 +126,6 @@ class PerceptionPool:
             ve_root, timeout=timeout, transport=transport, allow_fallback=allow_fallback,
         )
         self._lock = Lock()
-        self._admission = Condition(self._lock)
-        self._waiters = deque()
         self._slots = [None] * max_sessions
         self._partitions = {}
         self._retiring = set()
@@ -148,7 +137,7 @@ class PerceptionPool:
         with self._lock:
             return PoolUsage(sum(client is not None for client in self._slots),
                              len(self._retiring), self._inflight, len(self._partitions),
-                             self._reserved_bytes, len(self._waiters))
+                             self._reserved_bytes)
 
     def open_session(self, session_id, *, binding, trust_domain):
         """Issue a fresh handle. Names are unique within an active partition."""
@@ -205,7 +194,6 @@ class PerceptionPool:
             self._slots[client._slot] = None
             client._previous = client._history_scope = None
             self._retiring.add(client)
-            self._admission.notify_all()
         if client in self._retiring and not client._inflight_bytes:
             self._settle(client)
 
@@ -228,22 +216,9 @@ class PerceptionPool:
             self._require_live(client)
             if size > self._max_frame_bytes:
                 raise PoolError("frame exceeds session budget")
-            ticket = object()
-            deadline = monotonic() + self._admission_timeout
-            self._waiters.append(ticket)
-            try:
-                while True:
-                    self._require_live(client)
-                    remaining = deadline - monotonic()
-                    if remaining <= 0:
-                        raise PoolError("vision admission timed out")
-                    if self._waiters[0] is ticket and self._inflight == 0:
-                        self._check_budget(size)
-                        break
-                    self._admission.wait(remaining)
-            finally:
-                self._waiters.remove(ticket)
-                self._admission.notify_all()
+            if client._inflight_bytes or self._inflight == len(self._slots):
+                raise PoolError("call capacity exhausted")
+            self._check_budget(size)
             self._inflight += 1
             self._reserved_bytes += size
             client._inflight_bytes = size
@@ -296,6 +271,5 @@ class PerceptionPool:
                 client._inflight_bytes = 0
                 self._inflight -= 1
                 self._reserved_bytes -= size
-                self._admission.notify_all()
                 if client in self._retiring:
                     self._settle(client)
