@@ -1,19 +1,15 @@
 """Shared normalization, capability policy and dispatch for ViewPoint control lanes."""
 
-from contextlib import closing, contextmanager
+from contextlib import closing
 from copy import deepcopy
 from dataclasses import dataclass, field
-from fcntl import LOCK_EX, flock
 import hashlib
 import importlib.util
 import json
 import os
 from pathlib import Path
 import sqlite3
-from threading import Lock
-import time
 from typing import Callable
-from weakref import WeakValueDictionary
 
 from jsonschema import ValidationError
 
@@ -35,16 +31,13 @@ def _resource(identifier):
 
 
 _request_schema = _resource(REQUEST)
-_capability_schema = _resource(CAPABILITY)
 _context_fields = set(_request_schema["properties"]["context"]["properties"])
 _tools = frozenset(_request_schema["properties"]["op"]["enum"])
-_capability_tools = frozenset(_capability_schema["properties"]["tool"]["enum"])
-_risk_levels = _capability_schema["properties"]["risk_class"]["enum"]
+_risk_levels = _resource(CAPABILITY)["properties"]["risk_class"]["enum"]
 _operator_tools = {"vp_forge_admit", "vp_identity_delete"}
 _args_by_tool = {
-    tool: rule["then"]["properties"]["args"]
+    rule["if"]["properties"]["op"]["const"]: rule["then"]["properties"]["args"]
     for rule in _request_schema["allOf"]
-    if (tool := rule["if"]["properties"]["op"]["const"]) in _capability_tools
 }
 
 
@@ -76,19 +69,18 @@ def _normalize(envelope, identity):
     tool = request.get("op")
     if isinstance(tool, str) and tool not in _tools:
         raise InvalidRequest(-32601)
-    args, context = request.get("args"), request["context"]
-    if not isinstance(args, dict):
-        raise InvalidRequest(-32602)
     try:
         validate_contract(REQUEST, request)
+        args, context = request["args"], request["context"]
         if any(args[name] != context[name]
                for name in {"session_id", "capsule_id"} & args.keys() & context.keys()):
             raise ValueError("Payload and context identify different targets")
         encoded = canonical_bytes(request)
     except ValidationError as exc:
-        selector = args.get("op")
+        args = request.get("args")
+        selector = args.get("op") if isinstance(args, dict) else None
         if (tuple(exc.absolute_path) == ("args", "op") and isinstance(tool, str)
-                and "$ref" in _args_by_tool.get(tool, {}) and isinstance(selector, str) and selector
+                and "$ref" in _args_by_tool[tool] and isinstance(selector, str) and selector
                 and _resource(f"{tool}.{selector}.args/v1") is None):
             raise InvalidRequest("ARGS_SCHEMA_ABSENT") from exc
         raise InvalidRequest(-32602) from exc
@@ -106,7 +98,7 @@ def _flat_args_fields(tool, selector):
 
 
 def _from_mcp(tool, params, identity, binding_context):
-    if not isinstance(tool, str) or tool not in _args_by_tool:
+    if not isinstance(tool, str) or tool not in _tools:
         raise InvalidRequest(-32601)
     if not isinstance(params, dict) or {"caller", "agent_instance", "request", "context"} & params.keys():
         raise InvalidRequest(-32602)
@@ -224,149 +216,43 @@ class CapabilityRegistry:
         return [self.get(tool) for tool in sorted(self._entries)]
 
 
-_request_store_writers = WeakValueDictionary()
-_request_store_writers_lock = Lock()
-
-
-def _reset_request_store_writers():
-    global _request_store_writers, _request_store_writers_lock
-    _request_store_writers = WeakValueDictionary()
-    _request_store_writers_lock = Lock()
-
-
-os.register_at_fork(after_in_child=_reset_request_store_writers)
-
-
 class RequestStore:
-    """Persist request lineage across process restarts for all lanes sharing a path."""
-
-    _BUSY_TIMEOUT_SECONDS = 5.0
+    """Durable request claims shared by all lanes using the provisioned database path."""
 
     def __init__(self, path):
         self.path = Path(path).resolve()
-        self._trace_path = os.environ.get("VP_REQUEST_STORE_TRACE")
-        with self._transaction("initialize") as (db, mark):
-            mark("journal_enter")
-            self._enable_wal(db)
-            mark("journal_return")
-            mark("schema_enter")
-            exists = db.execute(
-                "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'requests'"
-            ).fetchone()
-            mark("schema_return")
-            if not exists:
-                mark("create_enter")
-                db.execute("CREATE TABLE IF NOT EXISTS requests ("
-                           "id TEXT PRIMARY KEY, digest TEXT NOT NULL, reply BLOB)")
-                mark("create_return")
-                # Checkpoint the new schema when the provisioning connection closes.
-                db.setconfig(sqlite3.SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE, False)
-
-    def _enable_wal(self, db):
-        if db.execute("PRAGMA journal_mode").fetchone()[0] == "wal":
-            return
-        # Journal conversion can bypass SQLite's busy handler. Serialize provisioners
-        # on the directory during conversion without opening a second fd to the DB.
-        directory_fd = os.open(self.path.parent, os.O_RDONLY | os.O_DIRECTORY)
         try:
-            flock(directory_fd, LOCK_EX)
-            mode, = db.execute("PRAGMA journal_mode=WAL").fetchone()
-            if mode != "wal":
-                raise RuntimeError("Request store could not enable WAL")
-        finally:
-            os.close(directory_fd)
-
-    @contextmanager
-    def _transaction(self, operation, request_id=None):
-        trace_path = self._trace_path
-        stages = {}
-
-        def mark(stage):
-            if trace_path:
-                stages[stage] = {"monotonic_ns": time.monotonic_ns(),
-                                 "thread_cpu_ns": time.thread_time_ns()}
-
-        ok = False
-        try:
-            with _request_store_writers_lock:
-                writer = _request_store_writers.setdefault(self.path, Lock())
-            mark("writer_enter")
-            with writer:
-                mark("writer_return")
-                if operation == "initialize":
-                    try:
-                        fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-                    except FileExistsError:
-                        pass
-                    else:
-                        os.close(fd)
-                mark("connect_enter")
-                with closing(sqlite3.connect(self.path, timeout=self._BUSY_TIMEOUT_SECONDS)) as db:
-                    mark("connect_return")
-                    mark("synchronous_enter")
-                    # NORMAL keeps committed WAL records across a process crash.
-                    # A power loss or OS crash can roll back recent claims and replies.
-                    db.execute("PRAGMA synchronous=NORMAL")
-                    # Short-lived connections share the WAL between calls. Keep
-                    # SQLite's automatic checkpoints and skip the last-close one.
-                    db.setconfig(sqlite3.SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE, True)
-                    mark("synchronous_return")
-                    with db:
-                        if operation != "initialize":
-                            mark("begin_enter")
-                            db.execute("BEGIN IMMEDIATE")
-                            mark("begin_return")
-                        yield db, mark
-                        mark("commit_enter")
-                    mark("commit_return")
-                mark("connection_exit")
-            ok = True
-        finally:
-            if trace_path:
-                if not ok:
-                    mark("connection_exit")
-                # Diagnostic I/O must leave the transaction outcome intact.
-                try:
-                    boot_id = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
-                    row = {"boot_id": boot_id, "pid": os.getpid(), "request_id": request_id,
-                           "operation": operation, "ok": ok, "stages": stages}
-                    fd = os.open(trace_path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
-                    try:
-                        os.write(fd, (json.dumps(row) + "\n").encode())
-                    finally:
-                        os.close(fd)
-                except OSError:
-                    pass
+            fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        except FileExistsError:
+            pass
+        else:
+            os.close(fd)
+        with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute("CREATE TABLE IF NOT EXISTS requests ("
+                       "id TEXT PRIMARY KEY, digest TEXT NOT NULL, reply BLOB)")
 
     def claim(self, request_id, request_digest):
         """Return None for a new claim, a terminal reply, or a refusal code."""
-        with self._transaction("claim", request_id) as (db, mark):
-            mark("insert_enter")
+        with closing(sqlite3.connect(self.path)) as db, db:
             inserted = db.execute(
                 "INSERT INTO requests (id, digest) VALUES (?, ?) ON CONFLICT(id) DO NOTHING",
                 (request_id, request_digest),
             )
-            mark("insert_return")
             if inserted.rowcount:
                 return None
-            mark("select_enter")
             saved_digest, reply = db.execute(
                 "SELECT digest, reply FROM requests WHERE id = ?", (request_id,),
             ).fetchone()
-            mark("select_return")
             if saved_digest != request_digest:
                 return "REQUEST_ID_CONFLICT"
             return "UNCERTAIN_OUTCOME" if reply is None else json.loads(reply)
 
     def complete(self, request_id, request_digest, reply):
-        payload = canonical_bytes(reply)
-        with self._transaction("complete", request_id) as (db, mark):
-            mark("update_enter")
+        with closing(sqlite3.connect(self.path)) as db, db:
             updated = db.execute(
                 "UPDATE requests SET reply = ? WHERE id = ? AND digest = ? AND reply IS NULL",
-                (payload, request_id, request_digest),
+                (canonical_bytes(reply), request_id, request_digest),
             )
-            mark("update_return")
             if updated.rowcount != 1:
                 raise RuntimeError("Request claim could not be completed")
 

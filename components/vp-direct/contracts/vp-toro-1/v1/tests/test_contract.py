@@ -964,7 +964,7 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(set(preserved), sources["viewpoint"]["sha256"].keys())
         for path in preserved:
             self.assertEqual(sha256((worktree / path).read_bytes()).hexdigest(), sources["viewpoint"]["sha256"][path])
-        self.assertEqual(sources["campaign"]["sha256"]["security_review"],
+        self.assertEqual(sources["campaign"]["sha256"]["specs9/A-SEC_REPORT.md"],
                          "476275787adeba90c83554e926d67732b0ec7bb69a9cdc725287f99d3ed0e756")
         self.assertEqual(sources["upstream_acceptance"]["R9"], "candidate-compatible")
         self.assertIsNone(sources["upstream_acceptance"]["accepted_cross_reader_receipt"])
