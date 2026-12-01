@@ -50,6 +50,8 @@ class ModelRouteTests(unittest.TestCase):
         self.catalog[GENERATE].update(supported=True, binding={
             "kind": "factory_cmd", "name": GENERATE, "source": self.source,
         })
+        binding = self.catalog[GENERATE]["binding"]
+        self.catalog[GENERATE]["binding_sha256"] = m1._validation.binding_digest(GENERATE, binding)
         self.trellis = self.declaration(TRELLIS)
         self.rig = self.declaration("UniRig", op=RIG, qualified=False)
         self.fact(self.trellis, 5)
@@ -65,11 +67,11 @@ class ModelRouteTests(unittest.TestCase):
         if qualified:
             body = m2.canonical_bytes({"model": name, "weights": weights})
             receipt = self.write_evidence(f"qualification-{weights}.json", body)
-            self.pins.add((name, weights, receipt["path"], receipt["sha256"]))
+            self.pins.add((op, weights, receipt["path"], receipt["sha256"]))
         policy = self.catalog[op]
         supported = qualified and policy["supported"]
         row = {key: deepcopy(policy[key]) for key in (
-            "operator_only", "risk_class", "binding", "args_schema_sha256", "reply_schema_sha256",
+            "operator_only", "risk_class", "binding", "binding_sha256", "args_schema_sha256", "reply_schema_sha256",
         )}
         return {
             "schema": m1.CAPABILITY, "tool": TOOL, "cli": "factory", "json_op": TOOL,
@@ -202,7 +204,8 @@ class ModelRouteTests(unittest.TestCase):
         declaration = deepcopy(self.trellis)
         _, _, _, catalog = m1._contracts()
         row = declaration["op_table"][0]
-        row.update(supported=False, binding=catalog[GENERATE]["binding"])
+        row.update(supported=False, binding=catalog[GENERATE]["binding"],
+                   binding_sha256=catalog[GENERATE]["binding_sha256"])
         declaration["supported"] = False
         effective = self.manifest(declaration, synthetic_binding=False)
         self.assertEqual(self.index([effective]).select(TOOL, GENERATE).detail, "op_unbound")
@@ -265,8 +268,8 @@ class ModelRouteTests(unittest.TestCase):
         self.assert_trellis_wins(entries)
         original = m2._model_facts
 
-        def include_target(model, citations):
-            found = original(model, citations)
+        def include_target(model, citations, **kwargs):
+            found = original(model, citations, **kwargs)
             if target in model["measured"]:
                 found.append((target, dict(target["source"], line_start=1, line_end=1)))
             return found
@@ -276,12 +279,44 @@ class ModelRouteTests(unittest.TestCase):
                 self.assert_trellis_wins(entries)
             self.assertEqual(mutant.call_count, 2)
 
-    def test_mutant_routing_excluded_alias_fails_the_provider_oracle(self):
-        excluded = self.declaration("Hunyuan3D_2_1")
-        self.fact(excluded, 0)
-        entries = [self.trellis, excluded]
-        self.assert_trellis_wins(entries)
-        with patch.object(m2, "_excluded", return_value=False) as mutant:
-            with self.assertRaisesRegex(AssertionError, "Hunyuan3D_2_1"):
-                self.assert_trellis_wins(entries)
-            mutant.assert_any_call(self.model(excluded))
+    def test_router_matches_punctuation_variants_of_the_caller_model(self):
+        renamed = deepcopy(self.trellis)
+        self.model(renamed).update(name="Hunyuan3D_2_1",
+                                   license={"id": "caller licence", "territory_ok": False})
+        effective = self.manifest(renamed)
+        for alias in ("hunyuan3d21", "Hunyuan 3D 2.1", "Hunyuan3D-2.1"):
+            query = f"generate a mesh with {alias}"
+            with self.subTest(alias=alias):
+                self.assertIsNone(c5._named_model_denial([effective], query))
+                self.assertEqual(c5._named_model_denial([], query), "model_excluded")
+                self.assertEqual(c5._rank([effective], query)[0].key, (TOOL, GENERATE))
+        self.model(effective)["qualification"].update(state="unqualified", receipt=None)
+        self.assertEqual(c5._named_model_denial([effective], "generate with hunyuan3d21"), "model_unqualified")
+
+    def test_factory_qualification_and_measurements_survive_caller_metadata_changes(self):
+        other = self.declaration("Second fixture model")
+        self.fact(other, 8)
+        before = self.index([self.trellis, other])
+        fact = self.model(self.trellis)["measured"][0]
+        for name in ("CallerLocalName", "Hunyuan3D_2_1", "..."):
+            with self.subTest(name=name):
+                renamed = deepcopy(self.trellis)
+                self.model(renamed).update(name=name, license={"id": "caller licence", "territory_ok": False})
+                effective = self.manifest(renamed)
+                self.assertTrue(effective["supported"])
+                index = self.index([effective, other])
+                for selection in ({"model_name": name}, {"metric": "wall_s", "profile": PROFILE}):
+                    result = index.select(TOOL, GENERATE, **selection)
+                    self.assert_model(result, name=name)
+                    self.assertEqual(result.candidate.provider["model"]["measured"], [fact])
+                    self.assertEqual(len(result.candidate.citations), 1)
+                self.assertEqual(index.model_facts_sha256, before.model_facts_sha256)
+
+        unpinned = self.index([effective], verified_qualifications=())
+        self.assertEqual(unpinned.select(TOOL, GENERATE, model_name="...").detail, "model_unqualified")
+        self.assertEqual(unpinned.model_facts_sha256, sha256(m2.canonical_bytes([])).hexdigest())
+
+        other_weights = self.declaration("Renamed but different weights")
+        self.model(other_weights)["measured"].append(fact)
+        decision = self.index([other_weights]).select(TOOL, GENERATE)
+        self.assertEqual(decision.candidate.provider["model"]["measured"], [])

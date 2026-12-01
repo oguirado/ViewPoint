@@ -1,8 +1,8 @@
-# SPDX-License-Identifier: AGPL-3.0-only
 """Offline structural and cross-field checks for the vp-direct wire contracts."""
 
 import hashlib
 import json
+from copy import deepcopy
 from functools import lru_cache
 from pathlib import Path
 
@@ -10,6 +10,10 @@ from jsonschema import Draft202012Validator, RefResolver, ValidationError
 
 
 SCHEMA_DIR = Path(__file__).resolve().parent
+FACTORY_MODEL_OPS = frozenset({
+    "af.generate", "af.matte", "af.rig", "af.motion_from_video", "af.motion",
+    "af.parts", "af.texture",
+})
 
 
 class _LocalResolver(RefResolver):
@@ -31,9 +35,92 @@ def _store():
     return resources
 
 
+def _portable_schema(value, store):
+    """Inline contract references for clients outside the checkout."""
+    if isinstance(value, list):
+        return [_portable_schema(item, store) for item in value]
+    if not isinstance(value, dict):
+        return value
+    result = {key: _portable_schema(item, store) for key, item in value.items()
+              if key not in {"$id", "$schema", "$defs", "$ref"}}
+    if "$ref" in value:
+        target = _portable_schema(store[value["$ref"]], store)
+        return {"allOf": [target, result]} if result else target
+    return result
+
+
+def mcp_input_schema(tool, operations):
+    """Flatten the canonical control arguments and lane metadata for MCP."""
+    store = _store()
+    request = store["urn:vp.control.req:v1"]
+    properties = request["properties"]
+    context = properties["context"]
+    metadata = {name: properties[name] for name in ("request_id", "dry_run")}
+    fields = {name: field for name, field in context["properties"].items()
+              if name not in context["required"]}
+
+    def flat(schema):
+        args = _portable_schema(schema, store)
+        args["properties"] = {**_portable_schema(fields, store), **args["properties"],
+                              **_portable_schema(metadata, store)}
+        args["required"] = [*args["required"], *metadata]
+        return args
+
+    args = next(rule["then"]["properties"]["args"] for rule in request["allOf"]
+                if rule["if"]["properties"]["op"]["const"] == tool)
+    if "$ref" not in args:
+        return flat(args)
+
+    union = store[args["$ref"]]
+    shape = flat({key: value for key, value in union.items() if key != "allOf"})
+    branches = union["allOf"]
+    if tool == "vp_factory_call":
+        by_op = {branch["if"]["properties"]["op"]["const"]: branch for branch in branches}
+        shape["properties"]["op"]["enum"] = list(operations)
+        branches = [by_op[op] for op in operations]
+    shape["allOf"] = [{"if": _portable_schema(branch["if"], store),
+                       "then": flat(store[branch["then"]["$ref"]])} for branch in branches]
+    return shape
+
+
 def canonical_bytes(value):
     return (json.dumps(value, ensure_ascii=False, allow_nan=False, sort_keys=True,
                        separators=(",", ":")) + "\n").encode("utf-8")
+
+
+def binding_digest(op, binding):
+    return hashlib.sha256(canonical_bytes({"op": op, "binding": binding})).hexdigest()
+
+
+def factory_qualification_key(op, model):
+    qualification = model["qualification"]
+    receipt = qualification.get("receipt")
+    if qualification["state"] == "runnable" and receipt is not None:
+        return op, model["weights"]["tree_sha256"], receipt["path"], receipt["sha256"]
+    return None
+
+
+def factory_pending_reason(row):
+    reason = row.get("factory", {}).get("pending_reason") or row["binding"]["name"]
+    return reason or "Owner execution binding is unavailable"
+
+
+def is_factory_capability(entry):
+    return entry["tool"] == "vp_factory_call" and entry["origin"] == "factory"
+
+
+def factory_reported_model(entry):
+    model = entry.get("provider", {}).get("model")
+    if is_factory_capability(entry) and model is not None:
+        return {"reported_model": {"name": model["name"], "license": deepcopy(model["license"])}}
+    return {}
+
+
+def unknown_factory_selector(request, error):
+    if tuple(error.absolute_path) != ("args", "op") or request.get("op") != "vp_factory_call":
+        return False
+    op = request["args"]["op"]
+    return isinstance(op, str) and op not in _adapter_rows()["vp_factory_call"]["ops"]
 
 
 def _check_forge(tool):
@@ -47,6 +134,12 @@ def _check_forge(tool):
 def _check_capability(entry):
     if "op_table" in entry and [row["op"] for row in entry["op_table"]] != entry["ops"]:
         raise ValidationError("ops must be the ordered projection of op_table")
+    if is_factory_capability(entry):
+        model = entry.get("provider", {}).get("model")
+        for row in entry.get("op_table", ()):
+            if (row["supported"] and row["op"] in FACTORY_MODEL_OPS
+                    and (model is None or factory_qualification_key(row["op"], model) is None)):
+                raise ValidationError("Supported factory model operation needs a qualification receipt")
 
 
 def _check_index(index):
@@ -116,74 +209,6 @@ def _check_receipt(receipt):
         raise ValidationError("Composed risk is below a child risk")
 
 
-def _check_slot_reply(result):
-    if result["kind"] == "dry_run":
-        preview = result["normalized_request"]
-        if "op_id" in preview:
-            expected = f"ext.{preview['slot_id']}.{preview['op_id']}"
-            if preview["route_id"] != expected:
-                raise ValidationError("Dry-run route disagrees with its slot and operation")
-    if result["kind"] != "slot_list":
-        return
-    rows = result["rows"]
-    ids = [row["id"] for row in rows]
-    if ids != sorted(set(ids)):
-        raise ValidationError("Slot rows must have unique IDs in router order")
-    for row in rows:
-        _check_slot_router_row(row)
-
-
-def _check_slot_router_row(row):
-    route = row["id"]
-    contract = row["json_contract_ref"]
-    facets = row["facets"]
-    if contract["route_id"] != route:
-        raise ValidationError("Slot row and control route identify different routes")
-    namespace, *parts = route.split(".")
-    if namespace == "host":
-        operation = "list" if route == "host.slot.list" else ".".join(parts)
-        domain, name = parts
-        mcp = f"rea_{domain}_{name}"
-        if route == "host.slot.list":
-            cli = ["slot", "list"]
-        elif route == "host.slot.inspect":
-            cli = ["slot", "inspect", "<slot_id>"]
-        else:
-            cli = ["slot", "mini", operation, "--args", "<json>"]
-    else:
-        slot_id, *suffix = parts
-        slug = slot_id.replace("-", "_")
-        if not suffix:
-            operation = "describe"
-            mcp = f"rea_slot_describe__{slug}"
-            cli = ["slot", "describe", slot_id]
-            if row["required_effects"] or row["perception"] is None:
-                raise ValidationError("Slot describe needs manifest perception and no effects")
-        elif suffix[0] == "conform":
-            operation = ".".join(suffix)
-            mcp = f"rea_conform_{slug}"
-            cli = ["slot", "conform", slot_id]
-            if len(suffix) == 2:
-                case_id = suffix[1]
-                if facets["case_id"] != case_id:
-                    raise ValidationError("Conformance case disagrees with its route")
-                mcp += f"__{case_id}"
-                cli.append(case_id)
-        else:
-            operation = suffix[0]
-            mcp = f"rea_ext_{slug}__{operation}"
-            cli = ["slot", "call", slot_id, operation, "--args", "<json>"]
-            role = row["role"]
-            if (contract["role"] != role
-                    or contract["request_selector"] != f"{contract['request_schema_ref']}#slot={role}"
-                    or contract["result_selector"] != f"{contract['result_schema_ref']}#slot={role}"):
-                raise ValidationError("Slot row exchange contract disagrees with its role or selectors")
-        if row["role"] is None and facets["binding_kind"] is not None:
-            raise ValidationError("Discovery and qualification rows have no operation binding")
-    if (row["operation"], row["mcp_name"], row["cli_argv_shape"]) != (operation, mcp, cli):
-        raise ValidationError("Slot row operation or transport mapping disagrees with its route")
-
-
 _SEMANTIC = {
     "vp.forge_tool/v1": _check_forge,
     "vp.capability/v1": _check_capability,
@@ -197,15 +222,6 @@ _SEMANTIC = {
     "vp.guest/v1": _check_guest,
     "vp.forge_receipt/v1": _check_receipt,
 }
-
-
-
-def validate_definition(identifier, name, instance):
-    """Validate against a named definition in a local contract."""
-    store = _store()
-    schema = store["urn:" + identifier.replace("/", ":")]
-    resolver = _LocalResolver.from_schema(schema, store=store)
-    Draft202012Validator(schema["$defs"][name], resolver=resolver).validate(instance)
 
 
 def validate_contract(identifier, instance):
@@ -231,8 +247,6 @@ def validate_contract(identifier, instance):
         result = instance["result"]
         if "verdict" in result:
             _check_route_reply(result)
-    if identifier == "vp.control.reply/v1" and instance["op"] == "rea.slot.project" and instance["ok"]:
-        _check_slot_reply(instance["result"])
     check(instance)
 
 

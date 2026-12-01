@@ -20,16 +20,34 @@ REPLY = "vp.control.reply/v1"
 SCHEMAS = Path(__file__).resolve().parents[2] / "schemas"
 REPO = SCHEMAS.parents[2]
 ASSET_FACTORY = REPO / "components/asset-factory"
-MODEL_OPS = frozenset({"af.generate", "af.matte", "af.rig", "af.motion_from_video"})
+# The argument pin hashes canonical schema bytes. The discovery pin hashes
+# the raw legacy capability document, whose embedded argument pin is different.
+LEGACY_ARGS_SHA256 = "3e1b1779aad17f589ee9bab2835c60d0153f3be8d81eee95cdef147ebb461dcc"
+LEGACY_DISCOVERY_SHA256 = "14411a0674f765f8eeca3d81dab392a3e16f3f3cad9a5c3561edc0a91674d93e"
+LEGACY_OPS = frozenset({
+    "af.generate", "af.matte", "af.repair", "af.lod", "af.uv_bake", "af.rig",
+    "af.motion_from_video", "af.assemble", "af.render", "af.registry.resolve",
+    "af.registry.put", "vqa3d.score", "vqa3d.gate", "af.publish", "af.lipsync",
+})
 
 _spec = spec_from_file_location("vp_factory_schema_validation", SCHEMAS / "validation.py")
 _validation = module_from_spec(_spec)
 _spec.loader.exec_module(_validation)
 validate_contract = _validation.validate_contract
+MODEL_OPS = _validation.FACTORY_MODEL_OPS
 
 
 class ManifestError(ValueError):
     """The manifest cannot contribute a factory capability."""
+
+
+def _validate_request(request):
+    try:
+        validate_contract(REQUEST, request)
+    except ValidationError as exc:
+        if _validation.unknown_factory_selector(request, exc):
+            raise ManifestError("ARGS_SCHEMA_ABSENT") from exc
+        raise
 
 
 def _unique_object(pairs):
@@ -63,54 +81,54 @@ def _digest(value):
     return sha256(_validation.canonical_bytes(value)).hexdigest()
 
 
-def _hunyuan(model):
-    name = model.get("name", "")
-    return isinstance(name, str) and "".join(c for c in name.casefold() if c.isalnum()) == "hunyuan3d21"
-
-
 def _model_qualified(entry, verified_qualifications):
-    """Reconcile declarations against independent pins for the exact model weights."""
+    """Return the selectors independently qualified for these exact weights."""
     model = entry.get("provider", {}).get("model")
     if model is None:
-        return None
+        return frozenset()
     qualification = model["qualification"]
-    receipt = qualification.get("receipt")
-    if qualification["state"] != "runnable":
-        return False
-    if receipt is not None:
-        pin = (model["name"], model["weights"]["tree_sha256"], receipt["path"], receipt["sha256"])
-        if pin in verified_qualifications and model["license"]["territory_ok"] is True:
-            return True
-    # Retain an otherwise valid receipt reference for diagnostics, if present.
-    qualification["state"] = "unqualified"
-    qualification["receipt"] = receipt
-    qualification["reason"] = "Qualification or territory approval is unverified"
-    return False
+    qualified = {op for op in MODEL_OPS.intersection(entry["ops"])
+                 if (pin := _validation.factory_qualification_key(op, model)) is not None
+                 and pin in verified_qualifications}
+    if qualification["state"] == "runnable" and not qualified:
+        qualification.update(state="unqualified", reason="Technical qualification is unverified")
+    return qualified
 
 
-def _row(op, declaration, frozen, qualified, levels):
+def _row(op, declaration, frozen, qualified, *, legacy=False):
     policy = frozen[op]
+    binding_sha256 = policy.get("binding_sha256")
+    if binding_sha256 is not None and binding_sha256 != _validation.binding_digest(op, policy["binding"]):
+        raise ManifestError(f"Invalid frozen binding digest for {op}")
     if declaration is not None:
-        if (levels.index(declaration["risk_class"]) < levels.index(policy["risk_class"])
-                or policy["operator_only"] and not declaration["operator_only"]):
-            raise ManifestError(f"Manifest weakens frozen policy for {op}")
-        for field in ("args_schema_sha256", "reply_schema_sha256", "binding"):
+        if (declaration["risk_class"] != policy["risk_class"]
+                or declaration["operator_only"] != policy["operator_only"]):
+            raise ManifestError(f"Manifest disagrees with frozen risk or authority for {op}")
+        for field in ("args_schema_sha256", "reply_schema_sha256"):
             if declaration[field] != policy[field]:
                 raise ManifestError(f"Manifest disagrees with frozen {field} for {op}")
+        if legacy:
+            if (declaration["supported"] or "binding_sha256" in declaration
+                    or declaration["binding"] != {"kind": "none", "name": "", "source": None}):
+                raise ManifestError(f"Legacy manifest must declare an unsupported binding for {op}")
+        elif (declaration["binding"] != policy["binding"]
+              or declaration.get("binding_sha256") != binding_sha256):
+            raise ManifestError(f"Manifest disagrees with frozen binding or binding digest for {op}")
     row = {key: deepcopy(policy[key]) for key in (
         "supported", "operator_only", "risk_class", "args_schema_sha256",
         "reply_schema_sha256", "binding",
     )}
-    if declaration is not None:
-        row.update(declaration)
+    if binding_sha256 is not None:
+        row["binding_sha256"] = binding_sha256
     row["op"] = op
     row["supported"] = (
-        declaration is not None
+        not legacy
+        and declaration is not None
         and declaration["supported"]
         and policy["supported"]
         and policy["binding"]["kind"] == "factory_cmd"
         and not policy.get("refusal_only", False)
-        and (qualified is True or qualified is None and op not in MODEL_OPS)
+        and qualified
     )
     return row
 
@@ -125,15 +143,12 @@ def _read_manifest(raw):
     for entry in capabilities:
         if not isinstance(entry, dict):
             raise ManifestError("Malformed factory capability")
-        model = entry.get("provider")
-        if isinstance(model, dict) and isinstance(model.get("model"), dict) and _hunyuan(model["model"]):
-            raise ManifestError("Hunyuan3D-2.1 is excluded")
     if len(capabilities) != 1:
         raise ManifestError(f"Expected one registry entry for {TOOL}")
     return capabilities[0]
 
 
-def _registry_entry(entry, verified_qualifications):
+def _registry_entry(entry, verified_qualifications, raw_digest):
     if (entry.get("tool"), entry.get("cli"), entry.get("json_op"), entry.get("origin")) != (
         TOOL, CLI, TOOL, "factory"
     ):
@@ -143,6 +158,9 @@ def _registry_entry(entry, verified_qualifications):
 
     args, _, levels, frozen = _contracts()
     try:
+        if (isinstance(entry.get("ops"), list) and all(isinstance(op, str) for op in entry["ops"])
+                and set(entry["ops"]) - frozen.keys()):
+            raise ManifestError("ARGS_SCHEMA_ABSENT")
         qualified = _model_qualified(entry, verified_qualifications)
         # Validate declaration shape before evaluating support. The effective
         # capability is validated again after admission policy is applied.
@@ -155,14 +173,22 @@ def _registry_entry(entry, verified_qualifications):
     except (AttributeError, KeyError, TypeError, ValidationError) as exc:
         raise ManifestError("Invalid factory capability") from exc
 
-    if entry["args_schema_sha256"] != _digest(args):
+    args_digest = _digest(args)
+    legacy = entry["args_schema_sha256"] == LEGACY_ARGS_SHA256 or raw_digest == LEGACY_DISCOVERY_SHA256
+    if not legacy and entry["args_schema_sha256"] != args_digest:
         raise ManifestError("Factory argument schema digest mismatch")
     if not entry["ops"]:
         raise ManifestError("The factory operation list is empty")
     declarations = {row["op"]: row for row in entry.get("op_table", ())}
-    if set(entry["ops"]) - frozen.keys():
-        raise ManifestError("ARGS_SCHEMA_ABSENT")
-    rows = [_row(op, declarations.get(op), frozen, qualified, levels) for op in entry["ops"]]
+    if legacy:
+        if entry["supported"] or not set(entry["ops"]) <= LEGACY_OPS:
+            raise ManifestError("Legacy factory manifest is discovery-only")
+        entry["args_schema_sha256"] = args_digest
+        if raw_digest == LEGACY_DISCOVERY_SHA256:
+            entry["ops"] = list(frozen)
+    rows = [_row(op, declarations.get(op), frozen,
+                 op in qualified or op not in MODEL_OPS, legacy=legacy)
+            for op in entry["ops"]]
     entry["op_table"] = rows
     entry["supported"] = any(row["supported"] for row in rows)
     entry["operator_only"] = all(row["operator_only"] for row in rows)
@@ -185,45 +211,7 @@ class FactoryManifest:
 
     def tools_list(self):
         """MCP tool contribution with a flat inputSchema and manifest-only selectors."""
-        args, request, _, _ = _contracts()
-        selected = list(self._rows)
-        # Keep the referenced payload resources local for offline MCP clients.
-        rules = []
-        definitions = {}
-        for op in selected:
-            name = f"{op}.args"
-            payload = deepcopy(args["$defs"][name])
-            del payload["$id"], payload["additionalProperties"]
-            payload["properties"]["inputs"]["items"]["$ref"] = "#/$defs/artifact_ref"
-            definitions[name] = payload
-            rules.append({
-                "if": {"properties": {"op": {"const": op}}, "required": ["op"]},
-                "then": {"$ref": f"#/$defs/{name}"},
-            })
-        artifact = _schema("vp.artifact_ref_v1.schema.json")
-        del artifact["$id"]
-        definitions["artifact_ref"] = artifact
-        context_fields = {
-            key: value for key, value in request["properties"]["context"]["properties"].items()
-            if key not in request["properties"]["context"]["required"]
-        }
-        return [{
-            "name": TOOL,
-            "inputSchema": deepcopy({
-                "type": "object",
-                "properties": {
-                    **args["properties"],
-                    **context_fields,
-                    "op": {"enum": selected},
-                    "request_id": request["properties"]["request_id"],
-                    "dry_run": request["properties"]["dry_run"],
-                },
-                "required": [*args["required"], "request_id", "dry_run"],
-                "additionalProperties": False,
-                "allOf": rules,
-                "$defs": definitions,
-            }),
-        }]
+        return [{"name": TOOL, "inputSchema": _validation.mcp_input_schema(TOOL, self._rows)}]
 
     def cli_ops(self):
         return {self._entry["cli"]: list(self._rows)}
@@ -233,18 +221,18 @@ class FactoryManifest:
 
     def preview(self, request):
         """Return a frozen control receipt for an already normalized dry-run."""
-        validate_contract(REQUEST, request)
+        _validate_request(request)
         if request["op"] != TOOL or request["dry_run"] is not True:
             raise ManifestError(f"Expected a {TOOL} dry-run")
         row = self._rows.get(request["args"]["op"])
         if row is None:
-            raise ManifestError("Operation is absent from the factory manifest")
+            raise ManifestError("ARGS_SCHEMA_ABSENT")
 
         evidence = dict(self._evidence)
         if row["operator_only"] and request["context"]["caller"] != "operator":
             code = "OWNER"
         else:
-            code = "OK" if row["supported"] else "HOLD"
+            code = "OK" if row["supported"] else "FACTORY_BINDING_PENDING"
         result = {"artifact_refs": [], "receipt": evidence} if code == "OK" else {}
         reply = {
             "schema": REPLY,
@@ -256,7 +244,12 @@ class FactoryManifest:
             "effective_request_sha256": _digest(request),
             "evidence": [evidence],
             "not_verified": ["factory execution"],
+            **_validation.factory_reported_model(self._entry),
         }
+        if code == "FACTORY_BINDING_PENDING":
+            op = row["op"]
+            reason = _validation.factory_pending_reason(_contracts()[3][op])
+            reply["not_verified"].append(f"{op}: {reason}")
         _validation.validate_adapter_exchange(request, reply)
         return reply
 
@@ -264,7 +257,7 @@ class FactoryManifest:
 def load_manifest(path, *, asset_factory_root=ASSET_FACTORY, verified_qualifications=()):
     """Read a manifest under the trusted factory root.
 
-    Qualification pins are (model name, weight tree SHA-256, receipt path,
+    Qualification pins are (operation selector, weight tree SHA-256, receipt path,
     receipt SHA-256) tuples supplied by the verifier. Manifest claims cannot
     add a pin, and the loader never opens paths supplied inside the document.
     """
@@ -273,12 +266,13 @@ def load_manifest(path, *, asset_factory_root=ASSET_FACTORY, verified_qualificat
     if not path.is_relative_to(root) or not path.is_file():
         raise ManifestError("Manifest must be a file under the asset-factory root")
     raw = path.read_bytes()
+    raw_digest = sha256(raw).hexdigest()
     try:
-        entry = _registry_entry(_read_manifest(raw), frozenset(verified_qualifications))
+        entry = _registry_entry(_read_manifest(raw), frozenset(verified_qualifications), raw_digest)
     except (json.JSONDecodeError, UnicodeError) as exc:
         raise ManifestError("Invalid factory manifest JSON") from exc
     path_ref = path.relative_to(REPO) if path.is_relative_to(REPO) else path
-    return FactoryManifest(entry, {"path": path_ref.as_posix(), "sha256": sha256(raw).hexdigest()})
+    return FactoryManifest(entry, {"path": path_ref.as_posix(), "sha256": raw_digest})
 
 
 def main(argv=None):
@@ -292,7 +286,7 @@ def main(argv=None):
         manifest = load_manifest(options.manifest)
         request = json.loads(options.json_arg.read_bytes(), object_pairs_hook=_unique_object,
                              parse_constant=_reject_constant)
-        validate_contract(REQUEST, request)
+        _validate_request(request)
         request["context"]["caller"] = "agent"
         request["dry_run"] = options.dry_run
         reply = manifest.preview(request)

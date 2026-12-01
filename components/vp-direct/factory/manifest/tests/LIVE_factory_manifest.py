@@ -26,13 +26,14 @@ def main():
     ):
         raise SystemExit("Factory operation projections disagree")
 
+    examples = json.loads((m1.SCHEMAS / "tests/examples/adapter_pairs.json").read_bytes())[m1.TOOL]
     for op in ops:
         receipt = manifest.preview({
             "schema": m1.REQUEST,
             "request_id": f"live-m1-{op}",
             "op": m1.TOOL,
             "context": {"caller": "agent", "agent_instance": "m1-live-check"},
-            "args": {"op": op, "goal_id": "m1-live-check", "inputs": []},
+            "args": examples[op]["args"],
             "dry_run": True,
         })
         print(json.dumps(receipt, sort_keys=True, allow_nan=False))

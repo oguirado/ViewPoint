@@ -198,18 +198,34 @@
                       "act",
                       "add",
                       "af.assemble",
+                      "af.cad",
+                      "af.collision",
+                      "af.denoise",
+                      "af.face_fit",
                       "af.generate",
                       "af.lipsync",
                       "af.lod",
                       "af.matte",
+                      "af.motion",
                       "af.motion_from_video",
+                      "af.mux",
+                      "af.parts",
+                      "af.physics",
+                      "af.procedural",
+                      "af.project_views",
                       "af.publish",
+                      "af.refine",
                       "af.registry.put",
                       "af.registry.resolve",
                       "af.render",
                       "af.repair",
                       "af.rig",
+                      "af.scene_compose",
+                      "af.select_frames",
+                      "af.texture",
+                      "af.topology",
                       "af.uv_bake",
+                      "af.uv_texture",
                       "app_list",
                       "assert",
                       "attach",
@@ -863,7 +879,27 @@
                   "inputs": {
                     "type": "array",
                     "items": {
-                      "$ref": "urn:vp.artifact_ref:v1"
+                      "oneOf": [
+                        {
+                          "$ref": "urn:vp.artifact_ref:v1"
+                        },
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "role": {
+                              "const": "text"
+                            },
+                            "text": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "role",
+                            "text"
+                          ],
+                          "type": "object"
+                        }
+                      ]
                     }
                   },
                   "seed": {
@@ -892,6 +928,16 @@
                   },
                   "hostXpra": {
                     "const": true
+                  },
+                  "params": {
+                    "additionalProperties": {
+                      "type": [
+                        "string",
+                        "integer",
+                        "boolean"
+                      ]
+                    },
+                    "type": "object"
                   }
                 },
                 "required": [],
@@ -3204,7 +3250,23 @@
                             "vqa3d.score",
                             "vqa3d.gate",
                             "af.publish",
-                            "af.lipsync"
+                            "af.lipsync",
+                            "af.select_frames",
+                            "af.project_views",
+                            "af.face_fit",
+                            "af.mux",
+                            "af.scene_compose",
+                            "af.cad",
+                            "af.collision",
+                            "af.refine",
+                            "af.topology",
+                            "af.uv_texture",
+                            "af.parts",
+                            "af.motion",
+                            "af.physics",
+                            "af.procedural",
+                            "af.denoise",
+                            "af.texture"
                           ]
                         }
                       },

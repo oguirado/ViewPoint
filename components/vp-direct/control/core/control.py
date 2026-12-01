@@ -1,19 +1,15 @@
 """Shared normalization, capability policy and dispatch for ViewPoint control lanes."""
 
-from contextlib import closing, contextmanager
+from contextlib import closing
 from copy import deepcopy
 from dataclasses import dataclass, field
-from fcntl import LOCK_EX, flock
 import hashlib
 import importlib.util
 import json
 import os
 from pathlib import Path
 import sqlite3
-from threading import Lock
-import time
 from typing import Callable
-from weakref import WeakValueDictionary
 
 from jsonschema import ValidationError
 
@@ -35,16 +31,13 @@ def _resource(identifier):
 
 
 _request_schema = _resource(REQUEST)
-_capability_schema = _resource(CAPABILITY)
 _context_fields = set(_request_schema["properties"]["context"]["properties"])
 _tools = frozenset(_request_schema["properties"]["op"]["enum"])
-_capability_tools = frozenset(_capability_schema["properties"]["tool"]["enum"])
-_risk_levels = _capability_schema["properties"]["risk_class"]["enum"]
+_risk_levels = _resource(CAPABILITY)["properties"]["risk_class"]["enum"]
 _operator_tools = {"vp_forge_admit", "vp_identity_delete"}
 _args_by_tool = {
-    tool: rule["then"]["properties"]["args"]
+    rule["if"]["properties"]["op"]["const"]: rule["then"]["properties"]["args"]
     for rule in _request_schema["allOf"]
-    if (tool := rule["if"]["properties"]["op"]["const"]) in _capability_tools
 }
 
 
@@ -76,19 +69,18 @@ def _normalize(envelope, identity):
     tool = request.get("op")
     if isinstance(tool, str) and tool not in _tools:
         raise InvalidRequest(-32601)
-    args, context = request.get("args"), request["context"]
-    if not isinstance(args, dict):
-        raise InvalidRequest(-32602)
     try:
         validate_contract(REQUEST, request)
+        args, context = request["args"], request["context"]
         if any(args[name] != context[name]
                for name in {"session_id", "capsule_id"} & args.keys() & context.keys()):
             raise ValueError("Payload and context identify different targets")
         encoded = canonical_bytes(request)
     except ValidationError as exc:
-        selector = args.get("op")
+        args = request.get("args")
+        selector = args.get("op") if isinstance(args, dict) else None
         if (tuple(exc.absolute_path) == ("args", "op") and isinstance(tool, str)
-                and "$ref" in _args_by_tool.get(tool, {}) and isinstance(selector, str) and selector
+                and "$ref" in _args_by_tool[tool] and isinstance(selector, str) and selector
                 and _resource(f"{tool}.{selector}.args/v1") is None):
             raise InvalidRequest("ARGS_SCHEMA_ABSENT") from exc
         raise InvalidRequest(-32602) from exc
@@ -106,7 +98,7 @@ def _flat_args_fields(tool, selector):
 
 
 def _from_mcp(tool, params, identity, binding_context):
-    if not isinstance(tool, str) or tool not in _args_by_tool:
+    if not isinstance(tool, str) or tool not in _tools:
         raise InvalidRequest(-32601)
     if not isinstance(params, dict) or {"caller", "agent_instance", "request", "context"} & params.keys():
         raise InvalidRequest(-32602)
@@ -130,8 +122,8 @@ def _from_mcp(tool, params, identity, binding_context):
 def _operation_row(op, row):
     return {"op": op, **{key: row[key] for key in (
         "supported", "operator_only", "risk_class", "args_schema_sha256",
-        "reply_schema_sha256", "binding",
-    )}}
+        "reply_schema_sha256", "binding", "binding_sha256",
+    ) if key in row}}
 
 
 def _has_schema_pair(tool, selector, row):
@@ -211,6 +203,14 @@ class CapabilityRegistry:
         for key in ("args_schema_sha256", "reply_schema_sha256", "binding"):
             if row[key] != frozen[key]:
                 raise ValueError(f"Capability disagrees with frozen {key} for {tool}.{row['op']}")
+        binding_sha256 = frozen.get("binding_sha256")
+        if (row.get("binding_sha256") != binding_sha256 or
+                (binding_sha256 is not None and
+                 binding_sha256 != _validation.binding_digest(row["op"], row["binding"]))):
+            raise ValueError(f"Capability disagrees with frozen binding digest for {tool}.{row['op']}")
+        if binding_sha256 is not None and (row["risk_class"], row["operator_only"]) != (
+                frozen["risk_class"], frozen["operator_only"]):
+            raise ValueError(f"Capability disagrees with frozen risk or authority for {tool}.{row['op']}")
         if row["supported"] and (not frozen["supported"] or frozen.get("refusal_only")):
             raise ValueError(f"Operation is parked: {tool}.{row['op']}")
 
@@ -224,149 +224,43 @@ class CapabilityRegistry:
         return [self.get(tool) for tool in sorted(self._entries)]
 
 
-_request_store_writers = WeakValueDictionary()
-_request_store_writers_lock = Lock()
-
-
-def _reset_request_store_writers():
-    global _request_store_writers, _request_store_writers_lock
-    _request_store_writers = WeakValueDictionary()
-    _request_store_writers_lock = Lock()
-
-
-os.register_at_fork(after_in_child=_reset_request_store_writers)
-
-
 class RequestStore:
-    """Persist request lineage across process restarts for all lanes sharing a path."""
-
-    _BUSY_TIMEOUT_SECONDS = 5.0
+    """Durable request claims shared by all lanes using the provisioned database path."""
 
     def __init__(self, path):
         self.path = Path(path).resolve()
-        self._trace_path = os.environ.get("VP_REQUEST_STORE_TRACE")
-        with self._transaction("initialize") as (db, mark):
-            mark("journal_enter")
-            self._enable_wal(db)
-            mark("journal_return")
-            mark("schema_enter")
-            exists = db.execute(
-                "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'requests'"
-            ).fetchone()
-            mark("schema_return")
-            if not exists:
-                mark("create_enter")
-                db.execute("CREATE TABLE IF NOT EXISTS requests ("
-                           "id TEXT PRIMARY KEY, digest TEXT NOT NULL, reply BLOB)")
-                mark("create_return")
-                # Checkpoint the new schema when the provisioning connection closes.
-                db.setconfig(sqlite3.SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE, False)
-
-    def _enable_wal(self, db):
-        if db.execute("PRAGMA journal_mode").fetchone()[0] == "wal":
-            return
-        # Journal conversion can bypass SQLite's busy handler. Serialize provisioners
-        # on the directory during conversion without opening a second fd to the DB.
-        directory_fd = os.open(self.path.parent, os.O_RDONLY | os.O_DIRECTORY)
         try:
-            flock(directory_fd, LOCK_EX)
-            mode, = db.execute("PRAGMA journal_mode=WAL").fetchone()
-            if mode != "wal":
-                raise RuntimeError("Request store could not enable WAL")
-        finally:
-            os.close(directory_fd)
-
-    @contextmanager
-    def _transaction(self, operation, request_id=None):
-        trace_path = self._trace_path
-        stages = {}
-
-        def mark(stage):
-            if trace_path:
-                stages[stage] = {"monotonic_ns": time.monotonic_ns(),
-                                 "thread_cpu_ns": time.thread_time_ns()}
-
-        ok = False
-        try:
-            with _request_store_writers_lock:
-                writer = _request_store_writers.setdefault(self.path, Lock())
-            mark("writer_enter")
-            with writer:
-                mark("writer_return")
-                if operation == "initialize":
-                    try:
-                        fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-                    except FileExistsError:
-                        pass
-                    else:
-                        os.close(fd)
-                mark("connect_enter")
-                with closing(sqlite3.connect(self.path, timeout=self._BUSY_TIMEOUT_SECONDS)) as db:
-                    mark("connect_return")
-                    mark("synchronous_enter")
-                    # NORMAL keeps committed WAL records across a process crash.
-                    # A power loss or OS crash can roll back recent claims and replies.
-                    db.execute("PRAGMA synchronous=NORMAL")
-                    # Short-lived connections share the WAL between calls. Keep
-                    # SQLite's automatic checkpoints and skip the last-close one.
-                    db.setconfig(sqlite3.SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE, True)
-                    mark("synchronous_return")
-                    with db:
-                        if operation != "initialize":
-                            mark("begin_enter")
-                            db.execute("BEGIN IMMEDIATE")
-                            mark("begin_return")
-                        yield db, mark
-                        mark("commit_enter")
-                    mark("commit_return")
-                mark("connection_exit")
-            ok = True
-        finally:
-            if trace_path:
-                if not ok:
-                    mark("connection_exit")
-                # Diagnostic I/O must leave the transaction outcome intact.
-                try:
-                    boot_id = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
-                    row = {"boot_id": boot_id, "pid": os.getpid(), "request_id": request_id,
-                           "operation": operation, "ok": ok, "stages": stages}
-                    fd = os.open(trace_path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
-                    try:
-                        os.write(fd, (json.dumps(row) + "\n").encode())
-                    finally:
-                        os.close(fd)
-                except OSError:
-                    pass
+            fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        except FileExistsError:
+            pass
+        else:
+            os.close(fd)
+        with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute("CREATE TABLE IF NOT EXISTS requests ("
+                       "id TEXT PRIMARY KEY, digest TEXT NOT NULL, reply BLOB)")
 
     def claim(self, request_id, request_digest):
         """Return None for a new claim, a terminal reply, or a refusal code."""
-        with self._transaction("claim", request_id) as (db, mark):
-            mark("insert_enter")
+        with closing(sqlite3.connect(self.path)) as db, db:
             inserted = db.execute(
                 "INSERT INTO requests (id, digest) VALUES (?, ?) ON CONFLICT(id) DO NOTHING",
                 (request_id, request_digest),
             )
-            mark("insert_return")
             if inserted.rowcount:
                 return None
-            mark("select_enter")
             saved_digest, reply = db.execute(
                 "SELECT digest, reply FROM requests WHERE id = ?", (request_id,),
             ).fetchone()
-            mark("select_return")
             if saved_digest != request_digest:
                 return "REQUEST_ID_CONFLICT"
             return "UNCERTAIN_OUTCOME" if reply is None else json.loads(reply)
 
     def complete(self, request_id, request_digest, reply):
-        payload = canonical_bytes(reply)
-        with self._transaction("complete", request_id) as (db, mark):
-            mark("update_enter")
+        with closing(sqlite3.connect(self.path)) as db, db:
             updated = db.execute(
                 "UPDATE requests SET reply = ? WHERE id = ? AND digest = ? AND reply IS NULL",
-                (payload, request_id, request_digest),
+                (canonical_bytes(reply), request_id, request_digest),
             )
-            mark("update_return")
             if updated.rowcount != 1:
                 raise RuntimeError("Request claim could not be completed")
 
@@ -386,13 +280,15 @@ class Handler:
     preview: Callable[[dict], Outcome] | None = None
 
 
-def _reply(request, request_digest, outcome):
+def _reply(request, request_digest, outcome, *, metadata=None):
     response = {
         "schema": REPLY, "request_id": request["request_id"], "op": request["op"],
         "ok": outcome.ok, "code": outcome.code, "result": outcome.result if outcome.ok else {},
         "effective_request_sha256": request_digest, "evidence": list(outcome.evidence),
         "not_verified": list(outcome.not_verified),
     }
+    if metadata:
+        response.update(metadata)
     validate_contract(REPLY, response)
     return json.loads(canonical_bytes(response))
 
@@ -426,54 +322,70 @@ class Dispatcher:
         if entry is None:
             raise InvalidRequest(-32601)
         request_id, request_digest = request["request_id"], digest(request)
+        metadata = _validation.factory_reported_model(entry)
+
+        def reply(outcome):
+            return _reply(request, request_digest, outcome, metadata=metadata)
+
         policy, frozen = entry, None
+        unavailable = Outcome(False, "HOLD")
         handler = self._tools.get(tool)
         if "op_table" in entry or tool in self.registry._adapter_ops:
             selector = request["args"].get("op")
             frozen = self.registry._policy(tool, selector)
             if not _has_schema_pair(tool, selector, frozen):
-                return _reply(request, request_digest, Outcome(False, "ARGS_SCHEMA_ABSENT"))
+                return reply(Outcome(False, "ARGS_SCHEMA_ABSENT"))
+            if tool == "vp_factory_call":
+                reason = _validation.factory_pending_reason(frozen)
+                unavailable = Outcome(False, "FACTORY_BINDING_PENDING",
+                                      not_verified=(f"{selector}: {reason}",))
             policy = next((row for row in entry.get("op_table", ()) if row["op"] == selector), None)
             if policy is None:
-                return _reply(request, request_digest, Outcome(False, "HOLD"))
+                if tool == "vp_factory_call":
+                    return reply(Outcome(False, "ARGS_SCHEMA_ABSENT"))
+                return reply(unavailable)
             binding = policy["binding"]
-            handler = self._bindings.get((binding["kind"], binding["name"])) if binding["kind"] != "none" else None
+            handler = None
+            if binding["kind"] not in {"none", "factory_pending"}:
+                handler = self._bindings.get((binding["kind"], binding["name"]))
         if policy["operator_only"] and request["context"]["caller"] != "operator":
             code = "FORGE_APPROVAL_REQUIRED" if tool == "vp_forge_admit" else "OWNER"
-            return _reply(request, request_digest, Outcome(False, code))
+            return reply(Outcome(False, code))
         prior = self.requests.claim(request_id, request_digest)
         if isinstance(prior, dict):
+            if tool == "vp_factory_call" and prior["code"] == "HOLD":
+                return reply(unavailable)
             if prior["ok"]:
                 if not policy["supported"] or handler is None:
-                    return _reply(request, request_digest, Outcome(False, "HOLD"))
+                    return reply(unavailable)
                 code = self._refusal(self._gates[1], request, policy)
                 if code is not None:
-                    return _reply(request, request_digest, Outcome(False, code))
+                    return reply(Outcome(False, code))
             return prior
         if prior is not None:
-            return _reply(request, request_digest, Outcome(False, prior))
-        response = self._execute(request, request_digest, policy, frozen, handler)
+            return reply(Outcome(False, prior))
+        response = self._execute(request, policy, frozen, handler, reply, unavailable)
         self.requests.complete(request_id, request_digest, response)
         return response
 
-    def _execute(self, request, request_digest, policy, frozen, handler):
+    def _execute(self, request, policy, frozen, handler, reply, unavailable):
         if not policy["supported"] or handler is None:
-            return _reply(request, request_digest, Outcome(False, "HOLD"))
+            return reply(unavailable)
         run = handler.preview if request["dry_run"] else handler.execute
         if run is None:
-            return _reply(request, request_digest, Outcome(False, "HOLD"))
+            return reply(unavailable)
         for gate in self._gates:
             code = self._refusal(gate, request, policy)
             if code is not None:
-                return _reply(request, request_digest, Outcome(False, code))
+                return reply(Outcome(False, code))
         try:
             outcome = run(deepcopy(request))
             if frozen is not None and outcome.ok:
                 validate_contract(frozen["reply_schema"], outcome.result)
-            return _reply(request, request_digest, outcome)
+            return reply(outcome)
         except Exception:
             # Once the backend was entered, a missing or invalid result cannot authorize a resend.
-            return _reply(request, request_digest, Outcome(False, "UNCERTAIN_OUTCOME"))
+            return reply(Outcome(False, "UNCERTAIN_OUTCOME"))
 
     @staticmethod
     def _refusal(gate, request, policy):

@@ -118,7 +118,12 @@ class Mailbox:
 
     @staticmethod
     def _check_request(request):
-        _validation.validate_contract("vp.oflane.req/v1", request)
+        try:
+            _validation.validate_contract("vp.oflane.req/v1", request)
+        except ValidationError as exc:
+            if _validation.unknown_factory_selector(request, exc):
+                raise MailboxError("ARGS_SCHEMA_ABSENT") from exc
+            raise
         context, args = request["context"], request["args"]
         if not _literal(args):
             raise MailboxError("METACHARACTERS_REFUSED")

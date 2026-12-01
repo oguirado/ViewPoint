@@ -1438,11 +1438,46 @@
         "args_schema_sha256": "7b80a7b804e6e08aa8dad6c545b422c7e704a47d7a1e7266c2103492351987df",
         "reply_schema_sha256": "883d1b1303e07a20420793fbf5cb520997dbd6a2d845195c643818fd9065ac65",
         "binding": {
-          "kind": "none",
-          "name": "",
-          "source": null
+          "kind": "factory_pending",
+          "name": "_OPERATIONS[af.generate]",
+          "source": {
+            "path": "components/asset-factory/viewpoint/handlers.py",
+            "line_start": 48,
+            "line_end": 48,
+            "sha256": "bebbbc3fd981662e24ecd107d6c2e2f147e28311bb0d0937ce47d5432f2f5e27"
+          }
         },
-        "contract_source": "STRATEGY_FABLE3 §1.4, §2.2 and §3.7 M1–M3 (provisional until manifest)"
+        "contract_source": "STRATEGY_FABLE3 §1.4, §2.2 and §3.7 M1–M3 (provisional until manifest)",
+        "binding_sha256": "a1efcbba33d5bf44bf5c786ed744d582873270630acb751e918ee890a8f48471",
+        "factory": {
+          "checkpoint": {
+            "backend": "blender_rw1",
+            "name": "raw_shape_and_permit",
+            "phase": "after"
+          },
+          "input_stages": [
+            "matte"
+          ],
+          "pending_unit": "Q-T",
+          "native_entry": {
+            "name": "generate",
+            "source": {
+              "path": "components/asset-factory/providers/trellis2/adapter.py",
+              "line_start": 595,
+              "line_end": 595,
+              "sha256": "43be9a55c41bf224b3f0b64b1fcfc05df60488e0dc09d288b641f308275cc860"
+            }
+          },
+          "slot": "generate",
+          "slot_contract": {
+            "path": "components/asset-factory/slots/generate.schema.json",
+            "line_start": 1,
+            "line_end": 1,
+            "sha256": "a4263ef660c6bb81a60b06d221ffdaf860be82cae7eee9a2a3863337b5f53d37"
+          },
+          "requires_permit_ref": true,
+          "pending_reason": "Q-T has a native TRELLIS generation adapter. Qualified ViewPoint generation command is absent."
+        }
       },
       "af.matte": {
         "supported": false,
@@ -1453,11 +1488,29 @@
         "args_schema_sha256": "93ed292e81fad52473862a6e01d8182c9a405bd2d8e4a60eb37506f9e0ced13c",
         "reply_schema_sha256": "ba820831a37dfc6039702126aebbfc1af01bf7ddac07c501f531d5703ad1eafa",
         "binding": {
-          "kind": "none",
-          "name": "",
-          "source": null
+          "kind": "factory_pending",
+          "name": "_OPERATIONS[af.matte]",
+          "source": {
+            "path": "components/asset-factory/viewpoint/handlers.py",
+            "line_start": 47,
+            "line_end": 47,
+            "sha256": "bebbbc3fd981662e24ecd107d6c2e2f147e28311bb0d0937ce47d5432f2f5e27"
+          }
         },
-        "contract_source": "STRATEGY_FABLE3 §1.4, §2.2 and §3.7 M1–M3 (provisional until manifest)"
+        "contract_source": "STRATEGY_FABLE3 §1.4, §2.2 and §3.7 M1–M3 (provisional until manifest)",
+        "binding_sha256": "f3fa2d93a5ca8bf9cae8d17e7e3a90e6f2cb32c478cb0834a192c096e5f2056e",
+        "factory": {
+          "checkpoint": {
+            "backend": "blender_rw1",
+            "name": "admitted_mattes",
+            "phase": "after"
+          },
+          "input_stages": [
+            "frames"
+          ],
+          "pending_unit": "Q-B",
+          "pending_reason": "Factory wire route is dry-run only and has no admitted owner execution binding."
+        }
       },
       "af.repair": {
         "supported": false,
@@ -1468,11 +1521,29 @@
         "args_schema_sha256": "98c86c7b5e0d78a62418bf8854c6da41762eddb02e8f74487507b1d657d78fab",
         "reply_schema_sha256": "bb8c408e58386328e1e777052506bd3ea793bdb3cab8eeaf54faa32cffaad23d",
         "binding": {
-          "kind": "none",
-          "name": "",
-          "source": null
+          "kind": "factory_pending",
+          "name": "_OPERATIONS[af.repair]",
+          "source": {
+            "path": "components/asset-factory/viewpoint/handlers.py",
+            "line_start": 49,
+            "line_end": 49,
+            "sha256": "bebbbc3fd981662e24ecd107d6c2e2f147e28311bb0d0937ce47d5432f2f5e27"
+          }
         },
-        "contract_source": "STRATEGY_FABLE3 §1.4, §2.2 and §3.7 M1–M3 (provisional until manifest)"
+        "contract_source": "STRATEGY_FABLE3 §1.4, §2.2 and §3.7 M1–M3 (provisional until manifest)",
+        "binding_sha256": "2ef688679c9d9732f57f1bef7a97d33d2b4dfff52da6ca6de3c602e213bdf89b",
+        "factory": {
+          "checkpoint": {
+            "backend": "blender_rw1",
+            "name": "repaired_mesh",
+            "phase": "after"
+          },
+          "input_stages": [
+            "raw_mesh"
+          ],
+          "pending_unit": "GEO",
+          "pending_reason": "Factory wire route is dry-run only and has no admitted owner execution binding."
+        }
       },
       "af.lod": {
         "supported": false,
@@ -1483,11 +1554,29 @@
         "args_schema_sha256": "75f20d1aea06b21deece34f2075de61be96d9ff51da6a7c07e61efcf5996a60a",
         "reply_schema_sha256": "bdfa23f0d3f229199802810ffeacbdb280bf3f5cedfb84477021cf878543b78a",
         "binding": {
-          "kind": "none",
-          "name": "",
-          "source": null
+          "kind": "factory_pending",
+          "name": "_OPERATIONS[af.lod]",
+          "source": {
+            "path": "components/asset-factory/viewpoint/handlers.py",
+            "line_start": 50,
+            "line_end": 50,
+            "sha256": "bebbbc3fd981662e24ecd107d6c2e2f147e28311bb0d0937ce47d5432f2f5e27"
+          }
         },
-        "contract_source": "STRATEGY_FABLE3 §1.4, §2.2 and §3.7 M1–M3 (provisional until manifest)"
+        "contract_source": "STRATEGY_FABLE3 §1.4, §2.2 and §3.7 M1–M3 (provisional until manifest)",
+        "binding_sha256": "a4720432d29c4e467d59a17e6cafb62367f6230671da8a0fdbf5a9bcd46ce83c",
+        "factory": {
+          "checkpoint": {
+            "backend": "blender_rw1",
+            "name": "lod_chain",
+            "phase": "after"
+          },
+          "input_stages": [
+            "mesh"
+          ],
+          "pending_unit": "GEO",
+          "pending_reason": "Factory wire route is dry-run only and has no admitted owner execution binding."
+        }
       },
       "af.uv_bake": {
         "supported": false,
@@ -1498,11 +1587,30 @@
         "args_schema_sha256": "aaafa5f825ba8edead7687c5d094ecce32e89c304fb5c7dfb13714b8218e5171",
         "reply_schema_sha256": "af998cb95f9030f22ca4140367e0bf63045b8155c48295df5b08423c0baa38f5",
         "binding": {
-          "kind": "none",
-          "name": "",
-          "source": null
+          "kind": "factory_pending",
+          "name": "_OPERATIONS[af.uv_bake]",
+          "source": {
+            "path": "components/asset-factory/viewpoint/handlers.py",
+            "line_start": 53,
+            "line_end": 53,
+            "sha256": "bebbbc3fd981662e24ecd107d6c2e2f147e28311bb0d0937ce47d5432f2f5e27"
+          }
         },
-        "contract_source": "STRATEGY_FABLE3 §1.4, §2.2 and §3.7 M1–M3 (provisional until manifest)"
+        "contract_source": "STRATEGY_FABLE3 §1.4, §2.2 and §3.7 M1–M3 (provisional until manifest)",
+        "binding_sha256": "e32d8dde87b8927cb744498b8801e8b815da21a3c233c4f1578055200103b2a9",
+        "factory": {
+          "checkpoint": {
+            "backend": "blender_rw1",
+            "name": "uv_and_baked_maps",
+            "phase": "after"
+          },
+          "input_stages": [
+            "mesh",
+            "projection"
+          ],
+          "pending_unit": "LOOK-BAKE",
+          "pending_reason": "Factory wire route is dry-run only and has no admitted owner execution binding."
+        }
       },
       "af.rig": {
         "supported": false,
@@ -1513,11 +1621,36 @@
         "args_schema_sha256": "85910406b18bb612d7fdbc5ee1ebcb24328f8349407ec5860bd458a1bc7cb6e9",
         "reply_schema_sha256": "c69e3a2e0968acf8d55853fa30766e42ee6a153658636eb125618459586f4b53",
         "binding": {
-          "kind": "none",
-          "name": "",
-          "source": null
+          "kind": "factory_pending",
+          "name": "_OPERATIONS[af.rig]",
+          "source": {
+            "path": "components/asset-factory/viewpoint/handlers.py",
+            "line_start": 56,
+            "line_end": 56,
+            "sha256": "bebbbc3fd981662e24ecd107d6c2e2f147e28311bb0d0937ce47d5432f2f5e27"
+          }
         },
-        "contract_source": "STRATEGY_FABLE3 §1.4, §2.2 and §3.7 M1–M3 (provisional until manifest)"
+        "contract_source": "STRATEGY_FABLE3 §1.4, §2.2 and §3.7 M1–M3 (provisional until manifest)",
+        "binding_sha256": "7270ae7bc3d9b7e8f317eaf5ea6b92ad45a388ec44a07e67564ca00e91cddd32",
+        "factory": {
+          "checkpoint": {
+            "backend": "blender_rw1",
+            "name": "rigged_scene",
+            "phase": "after"
+          },
+          "input_stages": [
+            "mesh"
+          ],
+          "pending_unit": "SKIN",
+          "slot": "rig",
+          "slot_contract": {
+            "path": "components/asset-factory/slots/rig.schema.json",
+            "line_start": 1,
+            "line_end": 1,
+            "sha256": "a06553b1986eabd24b5ed6c1ff6eb7912e366b79514dd45924ca0f70b4ad0f75"
+          },
+          "pending_reason": "Factory wire route is dry-run only and has no admitted owner execution binding."
+        }
       },
       "af.motion_from_video": {
         "supported": false,
@@ -1528,11 +1661,30 @@
         "args_schema_sha256": "5b6732751a5dcadcec3c9b8c5f60ba6e68259b5d218c333d7572ac8732af731b",
         "reply_schema_sha256": "82e6a882fbc6ddaa8e9d289ce749b32bc4c6eceb67f7a6b0f7d357b438f0a897",
         "binding": {
-          "kind": "none",
-          "name": "",
-          "source": null
+          "kind": "factory_pending",
+          "name": "_OPERATIONS[af.motion_from_video]",
+          "source": {
+            "path": "components/asset-factory/viewpoint/handlers.py",
+            "line_start": 57,
+            "line_end": 57,
+            "sha256": "bebbbc3fd981662e24ecd107d6c2e2f147e28311bb0d0937ce47d5432f2f5e27"
+          }
         },
-        "contract_source": "STRATEGY_FABLE3 §1.4, §2.2 and §3.7 M1–M3 (provisional until manifest)"
+        "contract_source": "STRATEGY_FABLE3 §1.4, §2.2 and §3.7 M1–M3 (provisional until manifest)",
+        "binding_sha256": "f6421f151c9d02befea1cfee48b8793c030cf2d8502a11a51b8beddb825efaef",
+        "factory": {
+          "checkpoint": {
+            "backend": "blender_rw1",
+            "name": "body_action",
+            "phase": "after"
+          },
+          "input_stages": [
+            "video",
+            "rig"
+          ],
+          "pending_unit": "ACT",
+          "pending_reason": "Factory wire route is dry-run only and has no admitted owner execution binding."
+        }
       },
       "af.assemble": {
         "supported": false,
@@ -1543,11 +1695,38 @@
         "args_schema_sha256": "1fd3e640c57d1731928fef0a87f3fb8ccd0898d7a9c593c05d58c5d3cc0283f8",
         "reply_schema_sha256": "74e9ab626f7d787fc8ba66c6e86c61d333d567c9e9f2fa7ceb192e76b4d1f37e",
         "binding": {
-          "kind": "none",
-          "name": "",
-          "source": null
+          "kind": "factory_pending",
+          "name": "_OPERATIONS[af.assemble]",
+          "source": {
+            "path": "components/asset-factory/viewpoint/handlers.py",
+            "line_start": 55,
+            "line_end": 55,
+            "sha256": "bebbbc3fd981662e24ecd107d6c2e2f147e28311bb0d0937ce47d5432f2f5e27"
+          }
         },
-        "contract_source": "STRATEGY_FABLE3 §1.4, §2.2 and §3.7 M1–M3 (provisional until manifest)"
+        "contract_source": "STRATEGY_FABLE3 §1.4, §2.2 and §3.7 M1–M3 (provisional until manifest)",
+        "binding_sha256": "f0ad69a3eda57c529379fdd8054b47e3567cfdd05816c1bb46232f558a6ae6b5",
+        "factory": {
+          "checkpoint": {
+            "backend": "blender_rw1",
+            "name": "assembled_scene",
+            "phase": "after"
+          },
+          "input_stages": [
+            "recipe"
+          ],
+          "pending_unit": "PARTS",
+          "native_entry": {
+            "name": "assemble",
+            "source": {
+              "path": "components/asset-factory/tools/blender/assembly/pilot.py",
+              "line_start": 579,
+              "line_end": 579,
+              "sha256": "5e03b7d32af332b93cdb27c8f6c8e17cc37c9cddab90f3fa7410d5e83ec5a269"
+            }
+          },
+          "pending_reason": "Factory wire route is dry-run only and has no admitted owner execution binding."
+        }
       },
       "af.render": {
         "supported": false,
@@ -1558,11 +1737,37 @@
         "args_schema_sha256": "e22fc6d61e461e86c496f767af13994a13faf909f7d29768903b8c2cfd872085",
         "reply_schema_sha256": "771166428e5d08e261bc5d2bb0ab1e6cab9dc02abaf0fb5b002baea74e077dc8",
         "binding": {
-          "kind": "none",
-          "name": "",
-          "source": null
+          "kind": "factory_pending",
+          "name": "_OPERATIONS[af.render]",
+          "source": {
+            "path": "components/asset-factory/viewpoint/handlers.py",
+            "line_start": 59,
+            "line_end": 59,
+            "sha256": "bebbbc3fd981662e24ecd107d6c2e2f147e28311bb0d0937ce47d5432f2f5e27"
+          }
         },
-        "contract_source": "STRATEGY_FABLE3 §1.4, §2.2 and §3.7 M1–M3 (provisional until manifest)"
+        "contract_source": "STRATEGY_FABLE3 §1.4, §2.2 and §3.7 M1–M3 (provisional until manifest)",
+        "binding_sha256": "6481a7aca142c945cd4e20664b57bd121de3ba29f36218e1c6b432d967fca590",
+        "factory": {
+          "checkpoint": {
+            "backend": "blender_rw1",
+            "name": "render_settings",
+            "phase": "before"
+          },
+          "input_stages": [
+            "scene",
+            "settings"
+          ],
+          "pending_unit": "INT",
+          "slot": "render",
+          "slot_contract": {
+            "path": "components/asset-factory/slots/render.schema.json",
+            "line_start": 1,
+            "line_end": 1,
+            "sha256": "c3ce52bc64fe396241786739f53afa4f267d369d9e900c8b5d1767a3b3437650"
+          },
+          "pending_reason": "Factory wire route is dry-run only and has no admitted owner execution binding."
+        }
       },
       "af.registry.resolve": {
         "supported": false,
@@ -1573,11 +1778,38 @@
         "args_schema_sha256": "1c523d6f59a02cfd66e6bc09d1a56ac93bf6eb60b4e18a6b99b5a4cf2c3f8743",
         "reply_schema_sha256": "f3d4f1919df9094b97e67eedf9152fc1d8a2bd0e18e440c9bcb9693fd6d83ae7",
         "binding": {
-          "kind": "none",
-          "name": "",
-          "source": null
+          "kind": "factory_pending",
+          "name": "_OPERATIONS[af.registry.resolve]",
+          "source": {
+            "path": "components/asset-factory/viewpoint/handlers.py",
+            "line_start": 61,
+            "line_end": 62,
+            "sha256": "bebbbc3fd981662e24ecd107d6c2e2f147e28311bb0d0937ce47d5432f2f5e27"
+          }
         },
-        "contract_source": "STRATEGY_FABLE3 §1.4, §2.2 and §3.7 M1–M3 (provisional until manifest)"
+        "contract_source": "STRATEGY_FABLE3 §1.4, §2.2 and §3.7 M1–M3 (provisional until manifest)",
+        "binding_sha256": "5475dd13a7f8735773e68f305169c3ed46f0ec134da43d88ead5cadb9d2dea12",
+        "factory": {
+          "checkpoint": {
+            "backend": "blender_rw1",
+            "name": "registry_snapshot",
+            "phase": "reference"
+          },
+          "input_stages": [
+            "locator"
+          ],
+          "pending_unit": "REG",
+          "native_entry": {
+            "name": "LocalDryRun._resolve_registry",
+            "source": {
+              "path": "components/asset-factory/viewpoint/handlers.py",
+              "line_start": 345,
+              "line_end": 345,
+              "sha256": "bebbbc3fd981662e24ecd107d6c2e2f147e28311bb0d0937ce47d5432f2f5e27"
+            }
+          },
+          "pending_reason": "Namespace-configured dry-run lookup exists. Owner execution binding and provisioned reader are absent."
+        }
       },
       "af.registry.put": {
         "supported": false,
@@ -1588,11 +1820,29 @@
         "args_schema_sha256": "05876fb01967ac54d4ac6d33817d08c9135374c25ae81dd58b13050186f2eea0",
         "reply_schema_sha256": "566c0d8cb97b5c99acbc9f311082f7ad11f839c1c080481d5dbddae3cc015a2c",
         "binding": {
-          "kind": "none",
-          "name": "",
-          "source": null
+          "kind": "factory_pending",
+          "name": "_OPERATIONS[af.registry.put]",
+          "source": {
+            "path": "components/asset-factory/viewpoint/handlers.py",
+            "line_start": 63,
+            "line_end": 63,
+            "sha256": "bebbbc3fd981662e24ecd107d6c2e2f147e28311bb0d0937ce47d5432f2f5e27"
+          }
         },
-        "contract_source": "STRATEGY_FABLE3 §1.4, §2.2 and §3.7 M1–M3 (provisional until manifest)"
+        "contract_source": "STRATEGY_FABLE3 §1.4, §2.2 and §3.7 M1–M3 (provisional until manifest)",
+        "binding_sha256": "d8494c1f63c13fd266d70f61056386904e8e94d3340a6225b1b210777f778d61",
+        "factory": {
+          "checkpoint": {
+            "backend": "blender_rw1",
+            "name": "registered_snapshot",
+            "phase": "after"
+          },
+          "input_stages": [
+            "record"
+          ],
+          "pending_unit": "REG",
+          "pending_reason": "Factory wire route is dry-run only and has no admitted owner execution binding."
+        }
       },
       "vqa3d.score": {
         "supported": false,
@@ -1603,11 +1853,29 @@
         "args_schema_sha256": "5747d4a31f6e96cc89ab6d6f09330aabeff58eecd476b411fc6e8ba89c25118c",
         "reply_schema_sha256": "bd402fb328d710c5e95fa752052b4156e9c6abe3223a2440551ec4ff8f9be920",
         "binding": {
-          "kind": "none",
-          "name": "",
-          "source": null
+          "kind": "factory_pending",
+          "name": "_OPERATIONS[vqa3d.score]",
+          "source": {
+            "path": "components/asset-factory/viewpoint/handlers.py",
+            "line_start": 66,
+            "line_end": 67,
+            "sha256": "bebbbc3fd981662e24ecd107d6c2e2f147e28311bb0d0937ce47d5432f2f5e27"
+          }
         },
-        "contract_source": "STRATEGY_FABLE3 §1.4, §2.2 and §3.7 M1–M3; components/vp-direct/vqa3d_bridge/__init__.py QualityResult and RenderPredicate"
+        "contract_source": "STRATEGY_FABLE3 §1.4, §2.2 and §3.7 M1–M3; components/vp-direct/vqa3d_bridge/__init__.py QualityResult and RenderPredicate",
+        "binding_sha256": "e810eb7bed16c90d83b8866c3e4516b0a3dd2bea8c6456ac4afeab30322f9ffe",
+        "factory": {
+          "checkpoint": {
+            "backend": "blender_rw1",
+            "name": "appearance_score",
+            "phase": "reference"
+          },
+          "input_stages": [
+            "trace",
+            "profile"
+          ],
+          "pending_reason": "Factory wire route is dry-run only and has no admitted owner execution binding."
+        }
       },
       "vqa3d.gate": {
         "supported": false,
@@ -1618,11 +1886,29 @@
         "args_schema_sha256": "4828b74dfa5c24760a56b121aea40d86406b2fa782c115b222b14a85195fb9bf",
         "reply_schema_sha256": "2ba7311489161002f2c91de4422143bedb308406f2c81f5ce609a9b0db1b1b54",
         "binding": {
-          "kind": "none",
-          "name": "",
-          "source": null
+          "kind": "factory_pending",
+          "name": "_OPERATIONS[vqa3d.gate]",
+          "source": {
+            "path": "components/asset-factory/viewpoint/handlers.py",
+            "line_start": 68,
+            "line_end": 69,
+            "sha256": "bebbbc3fd981662e24ecd107d6c2e2f147e28311bb0d0937ce47d5432f2f5e27"
+          }
         },
-        "contract_source": "STRATEGY_FABLE3 §1.4, §2.2 and §3.7 M1–M3; components/vp-direct/vqa3d_bridge/__init__.py QualityResult and RenderPredicate"
+        "contract_source": "STRATEGY_FABLE3 §1.4, §2.2 and §3.7 M1–M3; components/vp-direct/vqa3d_bridge/__init__.py QualityResult and RenderPredicate",
+        "binding_sha256": "c02f4f75de530e08880a121fe69ea82dc4a46c479d388d37a77a76cdea2652d5",
+        "factory": {
+          "checkpoint": {
+            "backend": "blender_rw1",
+            "name": "acceptance_state",
+            "phase": "reference"
+          },
+          "input_stages": [
+            "trace",
+            "profile"
+          ],
+          "pending_reason": "Factory wire route is dry-run only and has no admitted owner execution binding."
+        }
       },
       "af.publish": {
         "supported": false,
@@ -1633,12 +1919,30 @@
         "args_schema_sha256": "1b31ba3f0e8c5c66408fd58031fc39baab48d821c6209277cdfd9c76c0f21413",
         "reply_schema_sha256": "01ab9d4e4a7762d4bc257ab203905716a0a0be78d85fd4c4088da2262849e91d",
         "binding": {
-          "kind": "none",
-          "name": "",
-          "source": null
+          "kind": "factory_pending",
+          "name": "_OPERATIONS[af.publish]",
+          "source": {
+            "path": "components/asset-factory/viewpoint/handlers.py",
+            "line_start": 64,
+            "line_end": 65,
+            "sha256": "bebbbc3fd981662e24ecd107d6c2e2f147e28311bb0d0937ce47d5432f2f5e27"
+          }
         },
         "contract_source": "STRATEGY_FABLE3 §1.4, §2.2 and §3.7 M1–M3 (provisional until manifest)",
-        "refusal_only": true
+        "refusal_only": true,
+        "binding_sha256": "fa8db17b5f5b64f545a607d82f3dfae77dce7d9e5a0a80dc31cd9a420f854757",
+        "factory": {
+          "checkpoint": {
+            "backend": "blender_rw1",
+            "name": "accepted_local_release",
+            "phase": "before"
+          },
+          "input_stages": [
+            "export_plan"
+          ],
+          "pending_unit": "PUB",
+          "pending_reason": "Frozen owner policy reserves this selector for refusal."
+        }
       },
       "af.lipsync": {
         "supported": false,
@@ -1649,12 +1953,674 @@
         "args_schema_sha256": "25bbaa254c9dd648b9fe3fde27a02c6de7f7ec5e3d87c51dac132b5f64f67798",
         "reply_schema_sha256": "51c5beffe274b915695122abf115a0a08793c666ea64b6432b10cbeab9ef220b",
         "binding": {
-          "kind": "none",
-          "name": "",
-          "source": null
+          "kind": "factory_pending",
+          "name": "_OPERATIONS[af.lipsync]",
+          "source": {
+            "path": "components/asset-factory/viewpoint/handlers.py",
+            "line_start": 58,
+            "line_end": 58,
+            "sha256": "bebbbc3fd981662e24ecd107d6c2e2f147e28311bb0d0937ce47d5432f2f5e27"
+          }
         },
         "contract_source": "STRATEGY_FABLE3 §1.4, §2.2 and §3.7 M1–M3 (provisional until manifest)",
-        "refusal_only": true
+        "refusal_only": true,
+        "binding_sha256": "3c0535abbc1074febf8084a6bf715126e0ad067bdf229340cc5e4a01f0d8afa8",
+        "factory": {
+          "checkpoint": {
+            "backend": "blender_rw1",
+            "name": "lip_action",
+            "phase": "after"
+          },
+          "input_stages": [
+            "audio",
+            "face_rig"
+          ],
+          "pending_unit": "VOICE",
+          "pending_reason": "Frozen owner policy reserves this selector for refusal."
+        }
+      },
+      "af.select_frames": {
+        "supported": false,
+        "operator_only": false,
+        "risk_class": "preparar",
+        "args_schema": "vp_factory_call.af.select_frames.args/v1",
+        "reply_schema": "vp_factory_call.af.select_frames.result/v1",
+        "args_schema_sha256": "98e9012f33a29f39164fa9ec3c7d388427128be644c614676a78c6e29a44cee4",
+        "reply_schema_sha256": "f50812b4f581beb38dbc332dab117f339f8f7e1578fa37af3f44e00237db5a96",
+        "binding": {
+          "kind": "factory_pending",
+          "name": "_OPERATIONS[af.select_frames]",
+          "source": {
+            "path": "components/asset-factory/viewpoint/handlers.py",
+            "line_start": 46,
+            "line_end": 46,
+            "sha256": "bebbbc3fd981662e24ecd107d6c2e2f147e28311bb0d0937ce47d5432f2f5e27"
+          }
+        },
+        "contract_source": "D-OWNER / OWNER-ROUTES phase F",
+        "binding_sha256": "5c70269bc3a17aadf7ceb7fd0789b1c2af911a5ea2ab0f41f22710f93cd94a52",
+        "factory": {
+          "checkpoint": {
+            "backend": "blender_rw1",
+            "name": "selected_frames",
+            "phase": "after"
+          },
+          "input_stages": [
+            "video"
+          ],
+          "pending_unit": "INPUT",
+          "native_entry": {
+            "name": "select_video",
+            "source": {
+              "path": "components/asset-factory/tools/input/frames.py",
+              "line_start": 312,
+              "line_end": 312,
+              "sha256": "5bb24cd76311ecfadbe4f4d6b75250db3fb6e7543e2640e40133c53047d65266"
+            }
+          },
+          "pending_reason": "Factory local inventory entry. Selector absent from the factory wire capability manifest."
+        }
+      },
+      "af.project_views": {
+        "supported": false,
+        "operator_only": false,
+        "risk_class": "preparar",
+        "args_schema": "vp_factory_call.af.project_views.args/v1",
+        "reply_schema": "vp_factory_call.af.project_views.result/v1",
+        "args_schema_sha256": "8f970bad8c0dc0a7c971c823cdf715080d9b36bb52309b5282c0ec683bdcb8f8",
+        "reply_schema_sha256": "fe16326fe86337b282d31826fb9ae99e5b9db5dad62d95384e42ebfdda169963",
+        "binding": {
+          "kind": "factory_pending",
+          "name": "_OPERATIONS[af.project_views]",
+          "source": {
+            "path": "components/asset-factory/viewpoint/handlers.py",
+            "line_start": 51,
+            "line_end": 52,
+            "sha256": "bebbbc3fd981662e24ecd107d6c2e2f147e28311bb0d0937ce47d5432f2f5e27"
+          }
+        },
+        "contract_source": "D-OWNER / OWNER-ROUTES phase F",
+        "binding_sha256": "e1c4ce505953932c4bc5da5e10b15cf61ac160d3d233812ae5e8c56e5ac520a5",
+        "factory": {
+          "checkpoint": {
+            "backend": "blender_rw1",
+            "name": "projected_views",
+            "phase": "after"
+          },
+          "input_stages": [
+            "registered_views",
+            "mesh"
+          ],
+          "pending_unit": "LOOK-BAKE",
+          "native_entry": {
+            "name": "project_registered",
+            "source": {
+              "path": "components/asset-factory/tools/blender/uv_projection.py",
+              "line_start": 261,
+              "line_end": 261,
+              "sha256": "a673157f3c19c0045461a12fe1a0c73672198e7a217cf75a1903683efe262f88"
+            }
+          },
+          "pending_reason": "Factory local inventory entry. Selector absent from the factory wire capability manifest."
+        }
+      },
+      "af.face_fit": {
+        "supported": false,
+        "operator_only": false,
+        "risk_class": "preparar",
+        "args_schema": "vp_factory_call.af.face_fit.args/v1",
+        "reply_schema": "vp_factory_call.af.face_fit.result/v1",
+        "args_schema_sha256": "fe53d993c7249818c34e813ab48aea69d3af8052a0b96ceee6ee9e0b92ca1fc8",
+        "reply_schema_sha256": "8bcb20c4593862ac4ca5ed77d1f0439e25864d5276ae3d02380570906672f7f3",
+        "binding": {
+          "kind": "factory_pending",
+          "name": "_OPERATIONS[af.face_fit]",
+          "source": {
+            "path": "components/asset-factory/viewpoint/handlers.py",
+            "line_start": 54,
+            "line_end": 54,
+            "sha256": "bebbbc3fd981662e24ecd107d6c2e2f147e28311bb0d0937ce47d5432f2f5e27"
+          }
+        },
+        "contract_source": "D-OWNER / OWNER-ROUTES phase F",
+        "binding_sha256": "c344c644f1a491621059401294a181b23616601b685b9ad780d2b3aaad7aead8",
+        "factory": {
+          "checkpoint": {
+            "backend": "blender_rw1",
+            "name": "face_controls",
+            "phase": "after"
+          },
+          "input_stages": [
+            "mesh",
+            "face_views"
+          ],
+          "pending_unit": "FACE",
+          "native_entry": {
+            "name": "fit_request",
+            "source": {
+              "path": "components/asset-factory/tools/face/fit.py",
+              "line_start": 118,
+              "line_end": 118,
+              "sha256": "527f318caca1f8e5aa5621085437c7d153ec4d714a79905fa2f15c353f8d31f8"
+            }
+          },
+          "pending_reason": "Factory local inventory entry. Selector absent from the factory wire capability manifest."
+        }
+      },
+      "af.mux": {
+        "supported": false,
+        "operator_only": false,
+        "risk_class": "preparar",
+        "args_schema": "vp_factory_call.af.mux.args/v1",
+        "reply_schema": "vp_factory_call.af.mux.result/v1",
+        "args_schema_sha256": "566b68ceb07173dd13140c1354b2538769178f7e57e932a77e4ab08f699bd28e",
+        "reply_schema_sha256": "b51636c6a3963f0d5d1a9e24915cbbe665194f7a12f0b33134caea0aeefd7540",
+        "binding": {
+          "kind": "factory_pending",
+          "name": "_OPERATIONS[af.mux]",
+          "source": {
+            "path": "components/asset-factory/viewpoint/handlers.py",
+            "line_start": 60,
+            "line_end": 60,
+            "sha256": "bebbbc3fd981662e24ecd107d6c2e2f147e28311bb0d0937ce47d5432f2f5e27"
+          }
+        },
+        "contract_source": "D-OWNER / OWNER-ROUTES phase F",
+        "binding_sha256": "4c169d2c2280b8ae4c9f64fb9f1df56286f991f81803f71745b38876a3e09e8c",
+        "factory": {
+          "checkpoint": {
+            "backend": "blender_rw1",
+            "name": "muxed_film",
+            "phase": "after"
+          },
+          "input_stages": [
+            "frames",
+            "audio"
+          ],
+          "pending_unit": "INT",
+          "pending_reason": "Factory local inventory entry. Selector absent from the factory wire capability manifest."
+        }
+      },
+      "af.scene_compose": {
+        "supported": false,
+        "operator_only": false,
+        "risk_class": "preparar",
+        "args_schema": "vp_factory_call.af.scene_compose.args/v1",
+        "reply_schema": "vp_factory_call.af.scene_compose.result/v1",
+        "args_schema_sha256": "adcc4131920e98ea7cf3b8de16bbbd3d91d6705d503fd359be307bd267cec7ab",
+        "reply_schema_sha256": "634e65b5391f562f4693daf1b90fd014c7ec4c891fe50d5d91a57aa06fdb001c",
+        "binding": {
+          "kind": "factory_pending",
+          "name": "#/$defs/request",
+          "source": {
+            "path": "components/asset-factory/slots/scene_compose.schema.json",
+            "line_start": 1,
+            "line_end": 1,
+            "sha256": "8e9be0c611de5df07e405baf61c0d0ee53789130bd8c467e6bdc13bce0aad86e"
+          }
+        },
+        "contract_source": "D-OWNER / OWNER-ROUTES phase F",
+        "binding_sha256": "52120ab47fc49bccdca13410ae8701bf4719d80b35fd8d676b21483142525a5c",
+        "factory": {
+          "input_stage_choices": [
+            [
+              "asset_set",
+              "layout_recipe"
+            ]
+          ],
+          "native_entry": {
+            "name": "CharacterStages._act",
+            "source": {
+              "path": "components/asset-factory/tools/pipeline/character_stages.py",
+              "line_start": 266,
+              "line_end": 266,
+              "sha256": "9e42a309ed9dfb9ed5eaf3452e65176add0a239b44cfe5c832abd958c35ec560"
+            }
+          },
+          "slot": "scene_compose",
+          "slot_contract": {
+            "path": "components/asset-factory/slots/scene_compose.schema.json",
+            "line_start": 1,
+            "line_end": 1,
+            "sha256": "8e9be0c611de5df07e405baf61c0d0ee53789130bd8c467e6bdc13bce0aad86e"
+          },
+          "pending_reason": "ACT checks a reopened animated GLB fixture. The full scene_compose wire command is absent."
+        }
+      },
+      "af.cad": {
+        "supported": false,
+        "operator_only": false,
+        "risk_class": "preparar",
+        "args_schema": "vp_factory_call.af.cad.args/v1",
+        "reply_schema": "vp_factory_call.af.cad.result/v1",
+        "args_schema_sha256": "3d279a5304a5dd6fe7d8765b9716568842b78489ce620acace358f12795a58c1",
+        "reply_schema_sha256": "2478ae44deb277015ab65bb7e219d776bd42a730c4255180905a6dfb688629e0",
+        "binding": {
+          "kind": "factory_pending",
+          "name": "evaluate",
+          "source": {
+            "path": "components/asset-factory/providers/build123d/adapter.py",
+            "line_start": 19,
+            "line_end": 19,
+            "sha256": "be78b921d39e8e0f7faf6f112b8fce4585a74b994b8799c212407bd49d7219f3"
+          }
+        },
+        "contract_source": "D-OWNER / OWNER-ROUTES phase F",
+        "binding_sha256": "4a91a099eb3e42cc95287a7b5beca97dced2cecd13a9700fe644a3b2af8c2270",
+        "factory": {
+          "input_stage_choices": [
+            [
+              "cad_source"
+            ]
+          ],
+          "slot": "cad_code",
+          "slot_contract": {
+            "path": "components/asset-factory/slots/cad_code.schema.json",
+            "line_start": 1,
+            "line_end": 1,
+            "sha256": "5eba2ed2948552e1dee655a12f35054df49f965d5aa69209e767431b6d49ba1b"
+          },
+          "pending_reason": "Factory-native adapter exists. Owner wire command and runtime admission are absent.",
+          "parameter_contract": {
+            "path": "components/asset-factory/tools/cad/contracts.py",
+            "line_start": 81,
+            "line_end": 90,
+            "sha256": "3b233f674bbe0ec71f8b249ab56981a9f9c1c88c04d8a0080d612c9242ce21ab"
+          }
+        }
+      },
+      "af.collision": {
+        "supported": false,
+        "operator_only": false,
+        "risk_class": "preparar",
+        "args_schema": "vp_factory_call.af.collision.args/v1",
+        "reply_schema": "vp_factory_call.af.collision.result/v1",
+        "args_schema_sha256": "c0b14579a9aa9b51dc0fdf358ca634f1719871b93c53c9e67b9b89edd8a5d16f",
+        "reply_schema_sha256": "9ec1c701e0785624c0e0bc1d8a9b150f535245707284e1bc09d85936d62fd28d",
+        "binding": {
+          "kind": "factory_pending",
+          "name": "decompose",
+          "source": {
+            "path": "components/asset-factory/providers/coacd/adapter.py",
+            "line_start": 242,
+            "line_end": 242,
+            "sha256": "03d9864279cb20430693855ff142a17b779587e00ebc81d115a75100a69eb550"
+          }
+        },
+        "contract_source": "D-OWNER / OWNER-ROUTES phase F",
+        "binding_sha256": "c886a004b7bf913a7b073222cae2ec62a4d82a1ccdfc9f91c279b3045cdb9ca1",
+        "factory": {
+          "input_stage_choices": [
+            [
+              "visual_glb"
+            ]
+          ],
+          "slot": "collision",
+          "slot_contract": {
+            "path": "components/asset-factory/slots/collision.schema.json",
+            "line_start": 1,
+            "line_end": 1,
+            "sha256": "6df71e42836f2008015b7e75348adfed6f5634bfe4a0fd51924cdbb673d3b550"
+          },
+          "pending_reason": "Factory-native adapter exists. Owner wire command and runtime admission are absent.",
+          "parameter_contract": {
+            "path": "components/asset-factory/providers/coacd/contracts.py",
+            "line_start": 53,
+            "line_end": 61,
+            "sha256": "2646e0fd2ea29ce9781816d995ae74d22cd5beba34dae3d1239bd57766da7373"
+          }
+        }
+      },
+      "af.refine": {
+        "supported": false,
+        "operator_only": false,
+        "risk_class": "preparar",
+        "args_schema": "vp_factory_call.af.refine.args/v1",
+        "reply_schema": "vp_factory_call.af.refine.result/v1",
+        "args_schema_sha256": "6da61d8d1af9422826be50887a030f3671721a5c87820325efad42c72f4c6fd1",
+        "reply_schema_sha256": "138a97a781da0e24df6fc9136122f4743bbdd96e5d8767e56a2754244bcfa9b9",
+        "binding": {
+          "kind": "factory_pending",
+          "name": "refine",
+          "source": {
+            "path": "components/asset-factory/providers/blender_sculpt/adapter.py",
+            "line_start": 104,
+            "line_end": 104,
+            "sha256": "e18b5c9d18181288865608e806b12b6bda6eaf5b01288997be007128f5d7d6bd"
+          }
+        },
+        "contract_source": "D-OWNER / OWNER-ROUTES phase F",
+        "binding_sha256": "597b92b2c2f4092613d35e6149c852d9dec885d2633445376544673fb340a15a",
+        "factory": {
+          "input_stage_choices": [
+            [
+              "coarse_glb",
+              "reference_image"
+            ]
+          ],
+          "slot": "refine",
+          "slot_contract": {
+            "path": "components/asset-factory/slots/refine.schema.json",
+            "line_start": 1,
+            "line_end": 1,
+            "sha256": "70a7dc9073bc4efe9c59c1b6f4b4b3fe4dbddc4b3c6b9445524a0d74d4731db1"
+          },
+          "pending_reason": "Factory-native adapter exists. Owner wire command and runtime admission are absent."
+        }
+      },
+      "af.topology": {
+        "supported": false,
+        "operator_only": false,
+        "risk_class": "preparar",
+        "args_schema": "vp_factory_call.af.topology.args/v1",
+        "reply_schema": "vp_factory_call.af.topology.result/v1",
+        "args_schema_sha256": "3ef233dda021cf71c39b1a9c167959b326d706b2f5fef272a88d990116f74a05",
+        "reply_schema_sha256": "3cf9c5629ffff65a74006c71496a135b084433dd9904a5b1b754401415735a0b",
+        "binding": {
+          "kind": "factory_pending",
+          "name": "#/$defs/request",
+          "source": {
+            "path": "components/asset-factory/slots/topology.schema.json",
+            "line_start": 1,
+            "line_end": 1,
+            "sha256": "36dc9c33dda55d395ea6d74828d3c2da3ecbb07ac9f77e62f779a0ed8f564304"
+          }
+        },
+        "contract_source": "D-OWNER / OWNER-ROUTES phase F",
+        "binding_sha256": "5e913d5d61343b15d9246f58b26d37f177c1d89333adf8fa5f7608f5730ce1cc",
+        "factory": {
+          "input_stage_choices": [
+            [
+              "raw_glb"
+            ]
+          ],
+          "slot": "topology",
+          "slot_contract": {
+            "path": "components/asset-factory/slots/topology.schema.json",
+            "line_start": 1,
+            "line_end": 1,
+            "sha256": "36dc9c33dda55d395ea6d74828d3c2da3ecbb07ac9f77e62f779a0ed8f564304"
+          },
+          "pending_reason": "Factory slot contract exists. Owner wire command is absent."
+        }
+      },
+      "af.uv_texture": {
+        "supported": false,
+        "operator_only": false,
+        "risk_class": "preparar",
+        "args_schema": "vp_factory_call.af.uv_texture.args/v1",
+        "reply_schema": "vp_factory_call.af.uv_texture.result/v1",
+        "args_schema_sha256": "bac21e00411a3448e40ef7b759fbfb975f68190cfdab86b97822a802af12ca50",
+        "reply_schema_sha256": "e602c40b363f0123194c1422083e683df4b9b169da96b964fe41f7db2ce83689",
+        "binding": {
+          "kind": "factory_pending",
+          "name": "#/$defs/request",
+          "source": {
+            "path": "components/asset-factory/slots/uv_texture.schema.json",
+            "line_start": 1,
+            "line_end": 1,
+            "sha256": "d46f7fca915170d981b014e413fe8897a496f04aa8de8b8f219c8cb35e37799c"
+          }
+        },
+        "contract_source": "D-OWNER / OWNER-ROUTES phase F",
+        "binding_sha256": "fe86d537b6721d31130bd197626579b420ae08253f9eadd689dc5ac6a478523d",
+        "factory": {
+          "input_stage_choices": [
+            [
+              "glb",
+              "reference_image"
+            ]
+          ],
+          "native_entry": {
+            "name": "project",
+            "source": {
+              "path": "components/asset-factory/tools/blender/texture_project.py",
+              "line_start": 268,
+              "line_end": 268,
+              "sha256": "d2b148fa3e0ccef445ec975c27709c94fb03e92b241259916d29f37f62cba744"
+            }
+          },
+          "slot": "uv_texture",
+          "slot_contract": {
+            "path": "components/asset-factory/slots/uv_texture.schema.json",
+            "line_start": 1,
+            "line_end": 1,
+            "sha256": "d46f7fca915170d981b014e413fe8897a496f04aa8de8b8f219c8cb35e37799c"
+          },
+          "pending_reason": "Factory slot contract exists. Owner wire command is absent."
+        }
+      },
+      "af.parts": {
+        "supported": false,
+        "operator_only": false,
+        "risk_class": "preparar",
+        "args_schema": "vp_factory_call.af.parts.args/v1",
+        "reply_schema": "vp_factory_call.af.parts.result/v1",
+        "args_schema_sha256": "a651241905530bd1cbcadb9d9e61e6f5641aa920a609d2e5b8d8c7a4e0b9e967",
+        "reply_schema_sha256": "13acea6ee6c7a8c96772484fa8ee5ed66d8451d697bfc7558dbfbb664892b02d",
+        "binding": {
+          "kind": "factory_pending",
+          "name": "#/$defs/request",
+          "source": {
+            "path": "components/asset-factory/slots/parts.schema.json",
+            "line_start": 1,
+            "line_end": 1,
+            "sha256": "a86f5a02e14b53289d65ddbe7bdfed943a365304172d8b4e6b62224a05ded26e"
+          }
+        },
+        "contract_source": "D-OWNER / OWNER-ROUTES phase F",
+        "binding_sha256": "3a5e6491f14304f686e999fa0943a26f281dd7b7a3f41d6153fb6193b716e846",
+        "factory": {
+          "input_stage_choices": [
+            [
+              "glb"
+            ],
+            [
+              "image"
+            ]
+          ],
+          "slot": "parts",
+          "slot_contract": {
+            "path": "components/asset-factory/slots/parts.schema.json",
+            "line_start": 1,
+            "line_end": 1,
+            "sha256": "a86f5a02e14b53289d65ddbe7bdfed943a365304172d8b4e6b62224a05ded26e"
+          },
+          "pending_reason": "Factory slot contract exists. Owner wire command is absent."
+        }
+      },
+      "af.motion": {
+        "supported": false,
+        "operator_only": false,
+        "risk_class": "preparar",
+        "args_schema": "vp_factory_call.af.motion.args/v1",
+        "reply_schema": "vp_factory_call.af.motion.result/v1",
+        "args_schema_sha256": "50ef20cae6b64cedb23243460f33692d2a3efa9a2ab7ebdad53e2fe6e575e3be",
+        "reply_schema_sha256": "84b605ce0bd60b1ad7f2f8f998677ec125a4ea623fc75be0659029de07d6f167",
+        "binding": {
+          "kind": "factory_pending",
+          "name": "#/$defs/request",
+          "source": {
+            "path": "components/asset-factory/slots/motion.schema.json",
+            "line_start": 1,
+            "line_end": 1,
+            "sha256": "88ad8b706b4c778c5178ffd669f3524cdbe49c9745e6c52c03a0a2dc55d32ebb"
+          }
+        },
+        "contract_source": "D-OWNER / OWNER-ROUTES phase F",
+        "binding_sha256": "38ba565463c7a2e80fe82dcb60466ce97b97d11f17c9d0424bfbce0ab14ef236",
+        "factory": {
+          "input_stage_choices": [
+            [
+              "rig_glb",
+              "video"
+            ],
+            [
+              "rig_glb",
+              "text"
+            ]
+          ],
+          "slot": "motion",
+          "slot_contract": {
+            "path": "components/asset-factory/slots/motion.schema.json",
+            "line_start": 1,
+            "line_end": 1,
+            "sha256": "88ad8b706b4c778c5178ffd669f3524cdbe49c9745e6c52c03a0a2dc55d32ebb"
+          },
+          "pending_reason": "Factory slot contract exists. Owner wire command is absent."
+        }
+      },
+      "af.physics": {
+        "supported": false,
+        "operator_only": false,
+        "risk_class": "preparar",
+        "args_schema": "vp_factory_call.af.physics.args/v1",
+        "reply_schema": "vp_factory_call.af.physics.result/v1",
+        "args_schema_sha256": "feff240d9bd95f6751de70dc91c837ec5ccc406b4248267bd9d51eab88dd2ab9",
+        "reply_schema_sha256": "009dd15d130a48825ec8ac058ab689bfbf38e114b3da6288587465a226ce8ae9",
+        "binding": {
+          "kind": "factory_pending",
+          "name": "execute",
+          "source": {
+            "path": "components/asset-factory/providers/mujoco/adapter.py",
+            "line_start": 34,
+            "line_end": 34,
+            "sha256": "b86e26cbc8a767ba937523ef6e0bb5cd5eaa089908ab9e176ccd0027b4127ea0"
+          }
+        },
+        "contract_source": "D-OWNER / OWNER-ROUTES phase F",
+        "binding_sha256": "6e2447c358bb5aec1821a702f77fd36159f328110c67b5de5e7805dd31b64bee",
+        "factory": {
+          "input_stage_choices": [
+            [
+              "physics_scene",
+              "physics_protocol"
+            ]
+          ],
+          "slot": "physics",
+          "slot_contract": {
+            "path": "components/asset-factory/slots/physics.schema.json",
+            "line_start": 1,
+            "line_end": 1,
+            "sha256": "a5739f7e48b4c33b1559e2b7e60e45a04c9400bd6b3e9fa93a8e9a22e5f63d02"
+          },
+          "pending_reason": "Factory-native adapter exists. Owner wire command and runtime admission are absent.",
+          "parameter_contract": {
+            "path": "components/asset-factory/providers/mujoco/adapter.py",
+            "line_start": 20,
+            "line_end": 22,
+            "sha256": "b86e26cbc8a767ba937523ef6e0bb5cd5eaa089908ab9e176ccd0027b4127ea0"
+          }
+        }
+      },
+      "af.procedural": {
+        "supported": false,
+        "operator_only": false,
+        "risk_class": "preparar",
+        "args_schema": "vp_factory_call.af.procedural.args/v1",
+        "reply_schema": "vp_factory_call.af.procedural.result/v1",
+        "args_schema_sha256": "1787406892efc8f1c73f7a77f43de860edbf0815694fa37a7cac1ad988f5fa06",
+        "reply_schema_sha256": "87aec86c3a944f04dd98bd7a88bb0ed32b9691213f11801044890c58f2d54870",
+        "binding": {
+          "kind": "factory_pending",
+          "name": "#/$defs/request",
+          "source": {
+            "path": "components/asset-factory/slots/procedural.schema.json",
+            "line_start": 1,
+            "line_end": 1,
+            "sha256": "dab2e9f6d3aaf9370a91b99f1a625aa2bdfd6c6db9ce2a026557b260a4442538"
+          }
+        },
+        "contract_source": "D-OWNER / OWNER-ROUTES phase F",
+        "binding_sha256": "3e071ac3ffe5c618e5846ad308de8b098e23740b0b6d6bbf3be2471f5c93339b",
+        "factory": {
+          "input_stage_choices": [
+            [
+              "recipe"
+            ]
+          ],
+          "slot": "procedural",
+          "slot_contract": {
+            "path": "components/asset-factory/slots/procedural.schema.json",
+            "line_start": 1,
+            "line_end": 1,
+            "sha256": "dab2e9f6d3aaf9370a91b99f1a625aa2bdfd6c6db9ce2a026557b260a4442538"
+          },
+          "pending_reason": "Factory slot contract exists. Owner wire command is absent."
+        }
+      },
+      "af.denoise": {
+        "supported": false,
+        "operator_only": false,
+        "risk_class": "preparar",
+        "args_schema": "vp_factory_call.af.denoise.args/v1",
+        "reply_schema": "vp_factory_call.af.denoise.result/v1",
+        "args_schema_sha256": "acf68c249e7b5fc69758074d61cc8e7986bd6a049335bfe8092656c1b78da20c",
+        "reply_schema_sha256": "baa4a3ac7586ff36164216857e3810a38a5f43882b330f28cf41efed97188ee1",
+        "binding": {
+          "kind": "factory_pending",
+          "name": "#/$defs/request",
+          "source": {
+            "path": "components/asset-factory/slots/denoise.schema.json",
+            "line_start": 1,
+            "line_end": 1,
+            "sha256": "47bac740855ff6ac428882755789dea774b279bb1d4aba4e3fd98f33042b570c"
+          }
+        },
+        "contract_source": "D-OWNER / OWNER-ROUTES phase F",
+        "binding_sha256": "4d8a8b70391c72ea71843ffdd6213e43fe3846036f9352d98e211a53cf168090",
+        "factory": {
+          "input_stage_choices": [
+            [
+              "frame_set"
+            ]
+          ],
+          "slot": "denoise",
+          "slot_contract": {
+            "path": "components/asset-factory/slots/denoise.schema.json",
+            "line_start": 1,
+            "line_end": 1,
+            "sha256": "47bac740855ff6ac428882755789dea774b279bb1d4aba4e3fd98f33042b570c"
+          },
+          "pending_reason": "Factory slot contract exists. Owner wire command is absent."
+        }
+      },
+      "af.texture": {
+        "supported": false,
+        "operator_only": false,
+        "risk_class": "preparar",
+        "args_schema": "vp_factory_call.af.texture.args/v1",
+        "reply_schema": "vp_factory_call.af.texture.result/v1",
+        "args_schema_sha256": "cdca669f313bfa4fe0849020268945561ef74dadf4839d0d78084a9da0ef6b1a",
+        "reply_schema_sha256": "3bc2bd97703bf1196b46f933f4a8bcfbca3de060ecf9393a8c2566a463b9d1ca",
+        "binding": {
+          "kind": "factory_pending",
+          "name": "#/$defs/request",
+          "source": {
+            "path": "components/asset-factory/slots/texture.schema.json",
+            "line_start": 1,
+            "line_end": 1,
+            "sha256": "c4ff1b52baaa3475b2ec0fa2f131621d870580bc971c887dacada335cfbe18b9"
+          }
+        },
+        "contract_source": "D-OWNER / OWNER-ROUTES phase F",
+        "binding_sha256": "6cd5e36903dcd01614a3346cc071667f0f47a66a40c43f6b8fdf0ce2cbf34088",
+        "factory": {
+          "input_stage_choices": [
+            [
+              "glb",
+              "reference_image"
+            ]
+          ],
+          "slot": "texture",
+          "slot_contract": {
+            "path": "components/asset-factory/slots/texture.schema.json",
+            "line_start": 1,
+            "line_end": 1,
+            "sha256": "c4ff1b52baaa3475b2ec0fa2f131621d870580bc971c887dacada335cfbe18b9"
+          },
+          "pending_reason": "Factory slot contract exists. Owner wire command is absent."
+        }
       }
     }
   }

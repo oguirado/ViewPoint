@@ -7,18 +7,18 @@ oguirado <247666607+oguirado@users.noreply.github.com>
 ```
 
 Messages must be English and imperative. The subject starts with `core:`,
-`contracts:`, `ui:`, `ci:`, `docs:`, `deps:` or `tools:`, followed by a space and
+`contracts:`, `ui:`, `ci:`, `docs:`, `deps:`, `tools:` or `laws:`, followed by a space and
 an imperative verb. The subject is at most **72 characters** [CITED: `tools/check_laws.py`, `check_message`]. Example:
 
 ```text
 contracts: add frame reference schema
 ```
 
-The entire message, including its body, is checked case-insensitively for every
-entry in `tools/check_laws.py:FORBIDDEN`. The same checks apply to changelog
-fragments. They reject co-author trailers, generation notices and the other
-attribution wording listed there. Model identifiers and contribution credits
-are permitted under L1.
+The entire message, including its body, and each changelog fragment are checked
+case-insensitively for the attribution markers in `tools/check_laws.py:FORBIDDEN`.
+Model names are permitted, including when crediting contributions in messages,
+tags, release notes, changelog entries and repository files. L1 still reserves
+commit authorship and committer identity for the maintainer.
 
 ## Versions and tags
 

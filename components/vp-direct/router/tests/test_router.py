@@ -185,8 +185,8 @@ class RouterTest(unittest.TestCase):
             frozen = router._validation._adapter_rows()[tool]["ops"][op]
             row = {key: frozen[key] for key in (
                 "supported", "operator_only", "risk_class", "args_schema_sha256",
-                "reply_schema_sha256", "binding",
-            )}
+                "reply_schema_sha256", "binding", "binding_sha256",
+            ) if key in frozen}
             entry.update(ops=[op], op_table=[dict(row, op=op)], supported=False,
                          risk_class=frozen["risk_class"])
             self.entries.append(entry)

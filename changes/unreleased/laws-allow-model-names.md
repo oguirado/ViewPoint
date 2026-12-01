@@ -1,0 +1,1 @@
+- Allow model names and contribution credit in commit messages and changelog fragments while retaining maintainer identity, attribution-marker and privacy checks.

@@ -20,13 +20,50 @@
         "vqa3d.score",
         "vqa3d.gate",
         "af.publish",
-        "af.lipsync"
+        "af.lipsync",
+        "af.select_frames",
+        "af.project_views",
+        "af.face_fit",
+        "af.mux",
+        "af.scene_compose",
+        "af.cad",
+        "af.collision",
+        "af.refine",
+        "af.topology",
+        "af.uv_texture",
+        "af.parts",
+        "af.motion",
+        "af.physics",
+        "af.procedural",
+        "af.denoise",
+        "af.texture"
       ]
     },
-    "goal_id": {},
-    "inputs": {},
-    "permit_ref": {},
-    "seed": {}
+    "goal_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "inputs": {
+      "type": "array"
+    },
+    "permit_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "params": {
+      "additionalProperties": {
+        "type": [
+          "string",
+          "integer",
+          "boolean"
+        ]
+      },
+      "type": "object"
+    }
   },
   "required": [
     "op"
@@ -256,6 +293,246 @@
       },
       "then": {
         "$ref": "urn:vp_factory_call.af.lipsync.args:v1"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "op": {
+            "const": "af.select_frames"
+          }
+        },
+        "required": [
+          "op"
+        ]
+      },
+      "then": {
+        "$ref": "urn:vp_factory_call.af.select_frames.args:v1"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "op": {
+            "const": "af.project_views"
+          }
+        },
+        "required": [
+          "op"
+        ]
+      },
+      "then": {
+        "$ref": "urn:vp_factory_call.af.project_views.args:v1"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "op": {
+            "const": "af.face_fit"
+          }
+        },
+        "required": [
+          "op"
+        ]
+      },
+      "then": {
+        "$ref": "urn:vp_factory_call.af.face_fit.args:v1"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "op": {
+            "const": "af.mux"
+          }
+        },
+        "required": [
+          "op"
+        ]
+      },
+      "then": {
+        "$ref": "urn:vp_factory_call.af.mux.args:v1"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "op": {
+            "const": "af.scene_compose"
+          }
+        },
+        "required": [
+          "op"
+        ]
+      },
+      "then": {
+        "$ref": "urn:vp_factory_call.af.scene_compose.args:v1"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "op": {
+            "const": "af.cad"
+          }
+        },
+        "required": [
+          "op"
+        ]
+      },
+      "then": {
+        "$ref": "urn:vp_factory_call.af.cad.args:v1"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "op": {
+            "const": "af.collision"
+          }
+        },
+        "required": [
+          "op"
+        ]
+      },
+      "then": {
+        "$ref": "urn:vp_factory_call.af.collision.args:v1"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "op": {
+            "const": "af.refine"
+          }
+        },
+        "required": [
+          "op"
+        ]
+      },
+      "then": {
+        "$ref": "urn:vp_factory_call.af.refine.args:v1"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "op": {
+            "const": "af.topology"
+          }
+        },
+        "required": [
+          "op"
+        ]
+      },
+      "then": {
+        "$ref": "urn:vp_factory_call.af.topology.args:v1"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "op": {
+            "const": "af.uv_texture"
+          }
+        },
+        "required": [
+          "op"
+        ]
+      },
+      "then": {
+        "$ref": "urn:vp_factory_call.af.uv_texture.args:v1"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "op": {
+            "const": "af.parts"
+          }
+        },
+        "required": [
+          "op"
+        ]
+      },
+      "then": {
+        "$ref": "urn:vp_factory_call.af.parts.args:v1"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "op": {
+            "const": "af.motion"
+          }
+        },
+        "required": [
+          "op"
+        ]
+      },
+      "then": {
+        "$ref": "urn:vp_factory_call.af.motion.args:v1"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "op": {
+            "const": "af.physics"
+          }
+        },
+        "required": [
+          "op"
+        ]
+      },
+      "then": {
+        "$ref": "urn:vp_factory_call.af.physics.args:v1"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "op": {
+            "const": "af.procedural"
+          }
+        },
+        "required": [
+          "op"
+        ]
+      },
+      "then": {
+        "$ref": "urn:vp_factory_call.af.procedural.args:v1"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "op": {
+            "const": "af.denoise"
+          }
+        },
+        "required": [
+          "op"
+        ]
+      },
+      "then": {
+        "$ref": "urn:vp_factory_call.af.denoise.args:v1"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "op": {
+            "const": "af.texture"
+          }
+        },
+        "required": [
+          "op"
+        ]
+      },
+      "then": {
+        "$ref": "urn:vp_factory_call.af.texture.args:v1"
       }
     }
   ],
@@ -1513,6 +1790,1980 @@
       "additionalProperties": false,
       "$comment": "Parked. Only the empty refusal payload is defined. The outer reply carries the refusal code.",
       "maxProperties": 0
+    },
+    "af.select_frames.args": {
+      "$id": "urn:vp_factory_call.af.select_frames.args:v1",
+      "title": "vp_factory_call.af.select_frames.args/v1",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "af.select_frames"
+        },
+        "goal_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.artifact_ref:v1",
+            "properties": {
+              "stage": {
+                "enum": [
+                  "video"
+                ]
+              }
+            }
+          },
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "permit_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "op",
+        "goal_id",
+        "inputs"
+      ],
+      "additionalProperties": false
+    },
+    "af.select_frames.result": {
+      "$id": "urn:vp_factory_call.af.select_frames.result:v1",
+      "title": "vp_factory_call.af.select_frames.result/v1",
+      "type": "object",
+      "properties": {
+        "artifact_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.artifact_ref:v1"
+          }
+        },
+        "gate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "receipt": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "artifact_refs",
+        "receipt"
+      ],
+      "additionalProperties": false
+    },
+    "af.project_views.args": {
+      "$id": "urn:vp_factory_call.af.project_views.args:v1",
+      "title": "vp_factory_call.af.project_views.args/v1",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "af.project_views"
+        },
+        "goal_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.artifact_ref:v1",
+            "properties": {
+              "stage": {
+                "enum": [
+                  "registered_views",
+                  "mesh"
+                ]
+              }
+            }
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "allOf": [
+            {
+              "contains": {
+                "properties": {
+                  "stage": {
+                    "const": "registered_views"
+                  }
+                },
+                "required": [
+                  "stage"
+                ]
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "stage": {
+                    "const": "mesh"
+                  }
+                },
+                "required": [
+                  "stage"
+                ]
+              }
+            }
+          ]
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "permit_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "op",
+        "goal_id",
+        "inputs"
+      ],
+      "additionalProperties": false
+    },
+    "af.project_views.result": {
+      "$id": "urn:vp_factory_call.af.project_views.result:v1",
+      "title": "vp_factory_call.af.project_views.result/v1",
+      "type": "object",
+      "properties": {
+        "artifact_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.artifact_ref:v1"
+          }
+        },
+        "gate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "receipt": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "artifact_refs",
+        "receipt"
+      ],
+      "additionalProperties": false
+    },
+    "af.face_fit.args": {
+      "$id": "urn:vp_factory_call.af.face_fit.args:v1",
+      "title": "vp_factory_call.af.face_fit.args/v1",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "af.face_fit"
+        },
+        "goal_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.artifact_ref:v1",
+            "properties": {
+              "stage": {
+                "enum": [
+                  "mesh",
+                  "face_views"
+                ]
+              }
+            }
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "allOf": [
+            {
+              "contains": {
+                "properties": {
+                  "stage": {
+                    "const": "mesh"
+                  }
+                },
+                "required": [
+                  "stage"
+                ]
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "stage": {
+                    "const": "face_views"
+                  }
+                },
+                "required": [
+                  "stage"
+                ]
+              }
+            }
+          ]
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "permit_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "op",
+        "goal_id",
+        "inputs"
+      ],
+      "additionalProperties": false
+    },
+    "af.face_fit.result": {
+      "$id": "urn:vp_factory_call.af.face_fit.result:v1",
+      "title": "vp_factory_call.af.face_fit.result/v1",
+      "type": "object",
+      "properties": {
+        "artifact_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.artifact_ref:v1"
+          }
+        },
+        "gate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "receipt": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "artifact_refs",
+        "receipt"
+      ],
+      "additionalProperties": false
+    },
+    "af.mux.args": {
+      "$id": "urn:vp_factory_call.af.mux.args:v1",
+      "title": "vp_factory_call.af.mux.args/v1",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "af.mux"
+        },
+        "goal_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.artifact_ref:v1",
+            "properties": {
+              "stage": {
+                "enum": [
+                  "frames",
+                  "audio"
+                ]
+              }
+            }
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "allOf": [
+            {
+              "contains": {
+                "properties": {
+                  "stage": {
+                    "const": "frames"
+                  }
+                },
+                "required": [
+                  "stage"
+                ]
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "stage": {
+                    "const": "audio"
+                  }
+                },
+                "required": [
+                  "stage"
+                ]
+              }
+            }
+          ]
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "permit_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "op",
+        "goal_id",
+        "inputs"
+      ],
+      "additionalProperties": false
+    },
+    "af.mux.result": {
+      "$id": "urn:vp_factory_call.af.mux.result:v1",
+      "title": "vp_factory_call.af.mux.result/v1",
+      "type": "object",
+      "properties": {
+        "artifact_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.artifact_ref:v1"
+          }
+        },
+        "gate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "receipt": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "artifact_refs",
+        "receipt"
+      ],
+      "additionalProperties": false
+    },
+    "af.scene_compose.args": {
+      "$id": "urn:vp_factory_call.af.scene_compose.args:v1",
+      "title": "vp_factory_call.af.scene_compose.args/v1",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "af.scene_compose"
+        },
+        "goal_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.artifact_ref:v1",
+            "properties": {
+              "stage": {
+                "enum": [
+                  "asset_set",
+                  "layout_recipe"
+                ]
+              }
+            }
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "allOf": [
+            {
+              "contains": {
+                "properties": {
+                  "stage": {
+                    "const": "asset_set"
+                  }
+                },
+                "required": [
+                  "stage"
+                ]
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "stage": {
+                    "const": "layout_recipe"
+                  }
+                },
+                "required": [
+                  "stage"
+                ]
+              }
+            }
+          ]
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "permit_ref": {
+          "type": "string",
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+            },
+            {
+              "pattern": "^(?:af://|file:///)(?!.*(?:/)(?:\\.|\\.\\.)(?:/|$))[A-Za-z0-9_][A-Za-z0-9._/@:+-]*(?![\\s\\S])"
+            }
+          ]
+        },
+        "params": {
+          "additionalProperties": {
+            "type": [
+              "string",
+              "integer",
+              "boolean"
+            ]
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "op",
+        "goal_id",
+        "inputs"
+      ],
+      "additionalProperties": false
+    },
+    "af.scene_compose.result": {
+      "$id": "urn:vp_factory_call.af.scene_compose.result:v1",
+      "title": "vp_factory_call.af.scene_compose.result/v1",
+      "type": "object",
+      "properties": {
+        "artifact_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.artifact_ref:v1"
+          }
+        },
+        "gate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "receipt": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "artifact_refs",
+        "receipt"
+      ],
+      "additionalProperties": false
+    },
+    "af.cad.args": {
+      "$id": "urn:vp_factory_call.af.cad.args:v1",
+      "title": "vp_factory_call.af.cad.args/v1",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "af.cad"
+        },
+        "goal_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.artifact_ref:v1",
+            "properties": {
+              "stage": {
+                "enum": [
+                  "cad_source"
+                ]
+              }
+            }
+          },
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "permit_ref": {
+          "type": "string",
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+            },
+            {
+              "pattern": "^(?:af://|file:///)(?!.*(?:/)(?:\\.|\\.\\.)(?:/|$))[A-Za-z0-9_][A-Za-z0-9._/@:+-]*(?![\\s\\S])"
+            }
+          ]
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "units": {
+              "const": "mm"
+            },
+            "density_kg_m3": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "linear_deflection_um": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            "angular_deflection_mdeg": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 90000
+            },
+            "g10_policy_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            }
+          },
+          "required": [
+            "units",
+            "density_kg_m3",
+            "linear_deflection_um",
+            "angular_deflection_mdeg",
+            "g10_policy_sha256"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "op",
+        "goal_id",
+        "inputs",
+        "params"
+      ],
+      "additionalProperties": false
+    },
+    "af.cad.result": {
+      "$id": "urn:vp_factory_call.af.cad.result:v1",
+      "title": "vp_factory_call.af.cad.result/v1",
+      "type": "object",
+      "properties": {
+        "artifact_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.artifact_ref:v1"
+          }
+        },
+        "gate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "receipt": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "artifact_refs",
+        "receipt"
+      ],
+      "additionalProperties": false
+    },
+    "af.collision.args": {
+      "$id": "urn:vp_factory_call.af.collision.args:v1",
+      "title": "vp_factory_call.af.collision.args/v1",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "af.collision"
+        },
+        "goal_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.artifact_ref:v1",
+            "properties": {
+              "stage": {
+                "enum": [
+                  "visual_glb"
+                ]
+              },
+              "media_type": {
+                "const": "model/gltf-binary"
+              }
+            }
+          },
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "permit_ref": {
+          "type": "string",
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+            },
+            {
+              "pattern": "^(?:af://|file:///)(?!.*(?:/)(?:\\.|\\.\\.)(?:/|$))[A-Za-z0-9_][A-Za-z0-9._/@:+-]*(?![\\s\\S])"
+            }
+          ]
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "seed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "threshold_ppm": {
+              "type": "integer",
+              "minimum": 10000,
+              "maximum": 1000000
+            },
+            "resolution": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 10000
+            },
+            "max_hulls": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 256
+            }
+          },
+          "required": [
+            "seed",
+            "threshold_ppm",
+            "resolution",
+            "max_hulls"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "op",
+        "goal_id",
+        "inputs",
+        "params"
+      ],
+      "additionalProperties": false
+    },
+    "af.collision.result": {
+      "$id": "urn:vp_factory_call.af.collision.result:v1",
+      "title": "vp_factory_call.af.collision.result/v1",
+      "type": "object",
+      "properties": {
+        "artifact_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.artifact_ref:v1"
+          }
+        },
+        "gate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "receipt": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "artifact_refs",
+        "receipt"
+      ],
+      "additionalProperties": false
+    },
+    "af.refine.args": {
+      "$id": "urn:vp_factory_call.af.refine.args:v1",
+      "title": "vp_factory_call.af.refine.args/v1",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "af.refine"
+        },
+        "goal_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.artifact_ref:v1",
+            "properties": {
+              "stage": {
+                "enum": [
+                  "coarse_glb",
+                  "reference_image"
+                ]
+              }
+            }
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "allOf": [
+            {
+              "contains": {
+                "properties": {
+                  "stage": {
+                    "const": "coarse_glb"
+                  }
+                },
+                "required": [
+                  "stage"
+                ]
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "stage": {
+                    "const": "reference_image"
+                  }
+                },
+                "required": [
+                  "stage"
+                ]
+              }
+            }
+          ]
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "permit_ref": {
+          "type": "string",
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+            },
+            {
+              "pattern": "^(?:af://|file:///)(?!.*(?:/)(?:\\.|\\.\\.)(?:/|$))[A-Za-z0-9_][A-Za-z0-9._/@:+-]*(?![\\s\\S])"
+            }
+          ]
+        },
+        "params": {
+          "additionalProperties": {
+            "type": [
+              "string",
+              "integer",
+              "boolean"
+            ]
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "op",
+        "goal_id",
+        "inputs"
+      ],
+      "additionalProperties": false
+    },
+    "af.refine.result": {
+      "$id": "urn:vp_factory_call.af.refine.result:v1",
+      "title": "vp_factory_call.af.refine.result/v1",
+      "type": "object",
+      "properties": {
+        "artifact_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.artifact_ref:v1"
+          }
+        },
+        "gate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "receipt": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "artifact_refs",
+        "receipt"
+      ],
+      "additionalProperties": false
+    },
+    "af.topology.args": {
+      "$id": "urn:vp_factory_call.af.topology.args:v1",
+      "title": "vp_factory_call.af.topology.args/v1",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "af.topology"
+        },
+        "goal_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.artifact_ref:v1",
+            "properties": {
+              "stage": {
+                "enum": [
+                  "raw_glb"
+                ]
+              }
+            }
+          },
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "permit_ref": {
+          "type": "string",
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+            },
+            {
+              "pattern": "^(?:af://|file:///)(?!.*(?:/)(?:\\.|\\.\\.)(?:/|$))[A-Za-z0-9_][A-Za-z0-9._/@:+-]*(?![\\s\\S])"
+            }
+          ]
+        },
+        "params": {
+          "additionalProperties": {
+            "type": [
+              "string",
+              "integer",
+              "boolean"
+            ]
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "op",
+        "goal_id",
+        "inputs"
+      ],
+      "additionalProperties": false
+    },
+    "af.topology.result": {
+      "$id": "urn:vp_factory_call.af.topology.result:v1",
+      "title": "vp_factory_call.af.topology.result/v1",
+      "type": "object",
+      "properties": {
+        "artifact_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.artifact_ref:v1"
+          }
+        },
+        "gate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "receipt": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "artifact_refs",
+        "receipt"
+      ],
+      "additionalProperties": false
+    },
+    "af.uv_texture.args": {
+      "$id": "urn:vp_factory_call.af.uv_texture.args:v1",
+      "title": "vp_factory_call.af.uv_texture.args/v1",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "af.uv_texture"
+        },
+        "goal_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.artifact_ref:v1",
+            "properties": {
+              "stage": {
+                "enum": [
+                  "glb",
+                  "reference_image"
+                ]
+              }
+            }
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "allOf": [
+            {
+              "contains": {
+                "properties": {
+                  "stage": {
+                    "const": "glb"
+                  }
+                },
+                "required": [
+                  "stage"
+                ]
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "stage": {
+                    "const": "reference_image"
+                  }
+                },
+                "required": [
+                  "stage"
+                ]
+              }
+            }
+          ]
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "permit_ref": {
+          "type": "string",
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+            },
+            {
+              "pattern": "^(?:af://|file:///)(?!.*(?:/)(?:\\.|\\.\\.)(?:/|$))[A-Za-z0-9_][A-Za-z0-9._/@:+-]*(?![\\s\\S])"
+            }
+          ]
+        },
+        "params": {
+          "additionalProperties": {
+            "type": [
+              "string",
+              "integer",
+              "boolean"
+            ]
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "op",
+        "goal_id",
+        "inputs"
+      ],
+      "additionalProperties": false
+    },
+    "af.uv_texture.result": {
+      "$id": "urn:vp_factory_call.af.uv_texture.result:v1",
+      "title": "vp_factory_call.af.uv_texture.result/v1",
+      "type": "object",
+      "properties": {
+        "artifact_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.artifact_ref:v1"
+          }
+        },
+        "gate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "receipt": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "artifact_refs",
+        "receipt"
+      ],
+      "additionalProperties": false
+    },
+    "af.parts.args": {
+      "$id": "urn:vp_factory_call.af.parts.args:v1",
+      "title": "vp_factory_call.af.parts.args/v1",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "af.parts"
+        },
+        "goal_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.artifact_ref:v1",
+            "properties": {
+              "stage": {
+                "enum": [
+                  "glb",
+                  "image"
+                ]
+              }
+            }
+          },
+          "minItems": 1,
+          "maxItems": 1,
+          "oneOf": [
+            {
+              "allOf": [
+                {
+                  "contains": {
+                    "properties": {
+                      "stage": {
+                        "const": "glb"
+                      }
+                    },
+                    "required": [
+                      "stage"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "contains": {
+                    "properties": {
+                      "stage": {
+                        "const": "image"
+                      }
+                    },
+                    "required": [
+                      "stage"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "permit_ref": {
+          "type": "string",
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+            },
+            {
+              "pattern": "^(?:af://|file:///)(?!.*(?:/)(?:\\.|\\.\\.)(?:/|$))[A-Za-z0-9_][A-Za-z0-9._/@:+-]*(?![\\s\\S])"
+            }
+          ]
+        },
+        "params": {
+          "additionalProperties": {
+            "type": [
+              "string",
+              "integer",
+              "boolean"
+            ]
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "op",
+        "goal_id",
+        "inputs"
+      ],
+      "additionalProperties": false
+    },
+    "af.parts.result": {
+      "$id": "urn:vp_factory_call.af.parts.result:v1",
+      "title": "vp_factory_call.af.parts.result/v1",
+      "type": "object",
+      "properties": {
+        "artifact_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.artifact_ref:v1"
+          }
+        },
+        "gate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "receipt": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "artifact_refs",
+        "receipt"
+      ],
+      "additionalProperties": false
+    },
+    "af.motion.args": {
+      "$id": "urn:vp_factory_call.af.motion.args:v1",
+      "title": "vp_factory_call.af.motion.args/v1",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "af.motion"
+        },
+        "goal_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "urn:vp.artifact_ref:v1",
+                "properties": {
+                  "stage": {
+                    "enum": [
+                      "rig_glb",
+                      "video"
+                    ]
+                  }
+                }
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "role": {
+                    "const": "text"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "role",
+                  "text"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "oneOf": [
+            {
+              "allOf": [
+                {
+                  "contains": {
+                    "properties": {
+                      "stage": {
+                        "const": "rig_glb"
+                      }
+                    },
+                    "required": [
+                      "stage"
+                    ]
+                  }
+                },
+                {
+                  "contains": {
+                    "properties": {
+                      "stage": {
+                        "const": "video"
+                      }
+                    },
+                    "required": [
+                      "stage"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "contains": {
+                    "properties": {
+                      "stage": {
+                        "const": "rig_glb"
+                      }
+                    },
+                    "required": [
+                      "stage"
+                    ]
+                  }
+                },
+                {
+                  "contains": {
+                    "properties": {
+                      "role": {
+                        "const": "text"
+                      }
+                    },
+                    "required": [
+                      "role"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "permit_ref": {
+          "type": "string",
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+            },
+            {
+              "pattern": "^(?:af://|file:///)(?!.*(?:/)(?:\\.|\\.\\.)(?:/|$))[A-Za-z0-9_][A-Za-z0-9._/@:+-]*(?![\\s\\S])"
+            }
+          ]
+        },
+        "params": {
+          "additionalProperties": {
+            "type": [
+              "string",
+              "integer",
+              "boolean"
+            ]
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "op",
+        "goal_id",
+        "inputs"
+      ],
+      "additionalProperties": false
+    },
+    "af.motion.result": {
+      "$id": "urn:vp_factory_call.af.motion.result:v1",
+      "title": "vp_factory_call.af.motion.result/v1",
+      "type": "object",
+      "properties": {
+        "artifact_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.artifact_ref:v1"
+          }
+        },
+        "gate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "receipt": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "artifact_refs",
+        "receipt"
+      ],
+      "additionalProperties": false
+    },
+    "af.physics.args": {
+      "$id": "urn:vp_factory_call.af.physics.args:v1",
+      "title": "vp_factory_call.af.physics.args/v1",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "af.physics"
+        },
+        "goal_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.artifact_ref:v1",
+            "properties": {
+              "stage": {
+                "enum": [
+                  "physics_scene",
+                  "physics_protocol"
+                ]
+              }
+            }
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "allOf": [
+            {
+              "contains": {
+                "properties": {
+                  "stage": {
+                    "const": "physics_scene"
+                  }
+                },
+                "required": [
+                  "stage"
+                ]
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "stage": {
+                    "const": "physics_protocol"
+                  }
+                },
+                "required": [
+                  "stage"
+                ]
+              }
+            }
+          ]
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "permit_ref": {
+          "type": "string",
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+            },
+            {
+              "pattern": "^(?:af://|file:///)(?!.*(?:/)(?:\\.|\\.\\.)(?:/|$))[A-Za-z0-9_][A-Za-z0-9._/@:+-]*(?![\\s\\S])"
+            }
+          ]
+        },
+        "params": {
+          "type": "object",
+          "maxProperties": 0,
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "op",
+        "goal_id",
+        "inputs"
+      ],
+      "additionalProperties": false
+    },
+    "af.physics.result": {
+      "$id": "urn:vp_factory_call.af.physics.result:v1",
+      "title": "vp_factory_call.af.physics.result/v1",
+      "type": "object",
+      "properties": {
+        "artifact_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.artifact_ref:v1"
+          }
+        },
+        "gate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "receipt": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "artifact_refs",
+        "receipt"
+      ],
+      "additionalProperties": false
+    },
+    "af.procedural.args": {
+      "$id": "urn:vp_factory_call.af.procedural.args:v1",
+      "title": "vp_factory_call.af.procedural.args/v1",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "af.procedural"
+        },
+        "goal_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.artifact_ref:v1",
+            "properties": {
+              "stage": {
+                "enum": [
+                  "recipe"
+                ]
+              }
+            }
+          },
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "permit_ref": {
+          "type": "string",
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+            },
+            {
+              "pattern": "^(?:af://|file:///)(?!.*(?:/)(?:\\.|\\.\\.)(?:/|$))[A-Za-z0-9_][A-Za-z0-9._/@:+-]*(?![\\s\\S])"
+            }
+          ]
+        },
+        "params": {
+          "additionalProperties": {
+            "type": [
+              "string",
+              "integer",
+              "boolean"
+            ]
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "op",
+        "goal_id",
+        "inputs"
+      ],
+      "additionalProperties": false
+    },
+    "af.procedural.result": {
+      "$id": "urn:vp_factory_call.af.procedural.result:v1",
+      "title": "vp_factory_call.af.procedural.result/v1",
+      "type": "object",
+      "properties": {
+        "artifact_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.artifact_ref:v1"
+          }
+        },
+        "gate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "receipt": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "artifact_refs",
+        "receipt"
+      ],
+      "additionalProperties": false
+    },
+    "af.denoise.args": {
+      "$id": "urn:vp_factory_call.af.denoise.args:v1",
+      "title": "vp_factory_call.af.denoise.args/v1",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "af.denoise"
+        },
+        "goal_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.artifact_ref:v1",
+            "properties": {
+              "stage": {
+                "enum": [
+                  "frame_set"
+                ]
+              }
+            }
+          },
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "permit_ref": {
+          "type": "string",
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+            },
+            {
+              "pattern": "^(?:af://|file:///)(?!.*(?:/)(?:\\.|\\.\\.)(?:/|$))[A-Za-z0-9_][A-Za-z0-9._/@:+-]*(?![\\s\\S])"
+            }
+          ]
+        },
+        "params": {
+          "additionalProperties": {
+            "type": [
+              "string",
+              "integer",
+              "boolean"
+            ]
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "op",
+        "goal_id",
+        "inputs"
+      ],
+      "additionalProperties": false
+    },
+    "af.denoise.result": {
+      "$id": "urn:vp_factory_call.af.denoise.result:v1",
+      "title": "vp_factory_call.af.denoise.result/v1",
+      "type": "object",
+      "properties": {
+        "artifact_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.artifact_ref:v1"
+          }
+        },
+        "gate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "receipt": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "artifact_refs",
+        "receipt"
+      ],
+      "additionalProperties": false
+    },
+    "af.texture.args": {
+      "$id": "urn:vp_factory_call.af.texture.args:v1",
+      "title": "vp_factory_call.af.texture.args/v1",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "af.texture"
+        },
+        "goal_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.artifact_ref:v1",
+            "properties": {
+              "stage": {
+                "enum": [
+                  "glb",
+                  "reference_image"
+                ]
+              }
+            }
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "allOf": [
+            {
+              "contains": {
+                "properties": {
+                  "stage": {
+                    "const": "glb"
+                  }
+                },
+                "required": [
+                  "stage"
+                ]
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "stage": {
+                    "const": "reference_image"
+                  }
+                },
+                "required": [
+                  "stage"
+                ]
+              }
+            }
+          ]
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "permit_ref": {
+          "type": "string",
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+            },
+            {
+              "pattern": "^(?:af://|file:///)(?!.*(?:/)(?:\\.|\\.\\.)(?:/|$))[A-Za-z0-9_][A-Za-z0-9._/@:+-]*(?![\\s\\S])"
+            }
+          ]
+        },
+        "params": {
+          "additionalProperties": {
+            "type": [
+              "string",
+              "integer",
+              "boolean"
+            ]
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "op",
+        "goal_id",
+        "inputs"
+      ],
+      "additionalProperties": false
+    },
+    "af.texture.result": {
+      "$id": "urn:vp_factory_call.af.texture.result:v1",
+      "title": "vp_factory_call.af.texture.result/v1",
+      "type": "object",
+      "properties": {
+        "artifact_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vp.artifact_ref:v1"
+          }
+        },
+        "gate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "receipt": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "artifact_refs",
+        "receipt"
+      ],
+      "additionalProperties": false
     }
   },
   "$comment": "Named per-op args and result resources are embedded below. Only a verified binding in the registry admits dispatch."

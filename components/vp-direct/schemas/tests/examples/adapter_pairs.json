@@ -3078,6 +3078,933 @@
       "invalid_result": {
         "__unknown__": true
       }
+    },
+    "af.select_frames": {
+      "args": {
+        "op": "af.select_frames",
+        "goal_id": "fixture",
+        "inputs": [
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/video",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "video",
+            "copy": "none"
+          }
+        ]
+      },
+      "result": {
+        "artifact_refs": [],
+        "receipt": {
+          "path": "fixture",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "invalid_args": {
+        "op": "af.select_frames",
+        "goal_id": "fixture",
+        "inputs": [
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/video",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "wrong_stage",
+            "copy": "none"
+          }
+        ]
+      },
+      "invalid_result": {
+        "artifact_refs": [],
+        "receipt": {
+          "path": "fixture",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "__unknown__": true
+      }
+    },
+    "af.project_views": {
+      "args": {
+        "op": "af.project_views",
+        "goal_id": "fixture",
+        "inputs": [
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/registered_views",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "registered_views",
+            "copy": "none"
+          },
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/mesh",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "mesh",
+            "copy": "none"
+          }
+        ]
+      },
+      "result": {
+        "artifact_refs": [],
+        "receipt": {
+          "path": "fixture",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "invalid_args": {
+        "op": "af.project_views",
+        "goal_id": "fixture",
+        "inputs": [
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/registered_views",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "wrong_stage",
+            "copy": "none"
+          },
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/mesh",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "mesh",
+            "copy": "none"
+          }
+        ]
+      },
+      "invalid_result": {
+        "artifact_refs": [],
+        "receipt": {
+          "path": "fixture",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "__unknown__": true
+      }
+    },
+    "af.face_fit": {
+      "args": {
+        "op": "af.face_fit",
+        "goal_id": "fixture",
+        "inputs": [
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/mesh",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "mesh",
+            "copy": "none"
+          },
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/face_views",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "face_views",
+            "copy": "none"
+          }
+        ]
+      },
+      "result": {
+        "artifact_refs": [],
+        "receipt": {
+          "path": "fixture",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "invalid_args": {
+        "op": "af.face_fit",
+        "goal_id": "fixture",
+        "inputs": [
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/mesh",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "wrong_stage",
+            "copy": "none"
+          },
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/face_views",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "face_views",
+            "copy": "none"
+          }
+        ]
+      },
+      "invalid_result": {
+        "artifact_refs": [],
+        "receipt": {
+          "path": "fixture",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "__unknown__": true
+      }
+    },
+    "af.mux": {
+      "args": {
+        "op": "af.mux",
+        "goal_id": "fixture",
+        "inputs": [
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/frames",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "frames",
+            "copy": "none"
+          },
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/audio",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "audio",
+            "copy": "none"
+          }
+        ]
+      },
+      "result": {
+        "artifact_refs": [],
+        "receipt": {
+          "path": "fixture",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "invalid_args": {
+        "op": "af.mux",
+        "goal_id": "fixture",
+        "inputs": [
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/frames",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "wrong_stage",
+            "copy": "none"
+          },
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/audio",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "audio",
+            "copy": "none"
+          }
+        ]
+      },
+      "invalid_result": {
+        "artifact_refs": [],
+        "receipt": {
+          "path": "fixture",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "__unknown__": true
+      }
+    },
+    "af.scene_compose": {
+      "args": {
+        "op": "af.scene_compose",
+        "goal_id": "fixture",
+        "inputs": [
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/asset_set",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "asset_set",
+            "copy": "none"
+          },
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/layout_recipe",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "layout_recipe",
+            "copy": "none"
+          }
+        ]
+      },
+      "result": {
+        "artifact_refs": [],
+        "receipt": {
+          "path": "fixture",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "invalid_args": {
+        "op": "af.scene_compose",
+        "goal_id": "fixture",
+        "inputs": [
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/asset_set",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "wrong_stage",
+            "copy": "none"
+          },
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/layout_recipe",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "layout_recipe",
+            "copy": "none"
+          }
+        ]
+      },
+      "invalid_result": {
+        "artifact_refs": [],
+        "receipt": {
+          "path": "fixture",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "__unknown__": true
+      }
+    },
+    "af.cad": {
+      "args": {
+        "op": "af.cad",
+        "goal_id": "fixture",
+        "inputs": [
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/cad_source",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "cad_source",
+            "copy": "none"
+          }
+        ],
+        "params": {
+          "units": "mm",
+          "density_kg_m3": 7800,
+          "linear_deflection_um": 10,
+          "angular_deflection_mdeg": 90000,
+          "g10_policy_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "result": {
+        "artifact_refs": [],
+        "receipt": {
+          "path": "fixture",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "invalid_args": {
+        "op": "af.cad",
+        "goal_id": "fixture",
+        "inputs": [
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/cad_source",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "wrong_stage",
+            "copy": "none"
+          }
+        ]
+      },
+      "invalid_result": {
+        "artifact_refs": [],
+        "receipt": {
+          "path": "fixture",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "__unknown__": true
+      }
+    },
+    "af.collision": {
+      "args": {
+        "op": "af.collision",
+        "goal_id": "fixture",
+        "inputs": [
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/visual_glb",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "model/gltf-binary",
+            "stage": "visual_glb",
+            "copy": "none"
+          }
+        ],
+        "params": {
+          "seed": 0,
+          "threshold_ppm": 10000,
+          "resolution": 1000,
+          "max_hulls": 1
+        }
+      },
+      "result": {
+        "artifact_refs": [],
+        "receipt": {
+          "path": "fixture",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "invalid_args": {
+        "op": "af.collision",
+        "goal_id": "fixture",
+        "inputs": [
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/visual_glb",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "wrong_stage",
+            "copy": "none"
+          }
+        ]
+      },
+      "invalid_result": {
+        "artifact_refs": [],
+        "receipt": {
+          "path": "fixture",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "__unknown__": true
+      }
+    },
+    "af.refine": {
+      "args": {
+        "op": "af.refine",
+        "goal_id": "fixture",
+        "inputs": [
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/coarse_glb",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "coarse_glb",
+            "copy": "none"
+          },
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/reference_image",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "reference_image",
+            "copy": "none"
+          }
+        ]
+      },
+      "result": {
+        "artifact_refs": [],
+        "receipt": {
+          "path": "fixture",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "invalid_args": {
+        "op": "af.refine",
+        "goal_id": "fixture",
+        "inputs": [
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/coarse_glb",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "wrong_stage",
+            "copy": "none"
+          },
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/reference_image",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "reference_image",
+            "copy": "none"
+          }
+        ]
+      },
+      "invalid_result": {
+        "artifact_refs": [],
+        "receipt": {
+          "path": "fixture",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "__unknown__": true
+      }
+    },
+    "af.topology": {
+      "args": {
+        "op": "af.topology",
+        "goal_id": "fixture",
+        "inputs": [
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/raw_glb",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "raw_glb",
+            "copy": "none"
+          }
+        ]
+      },
+      "result": {
+        "artifact_refs": [],
+        "receipt": {
+          "path": "fixture",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "invalid_args": {
+        "op": "af.topology",
+        "goal_id": "fixture",
+        "inputs": [
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/raw_glb",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "wrong_stage",
+            "copy": "none"
+          }
+        ]
+      },
+      "invalid_result": {
+        "artifact_refs": [],
+        "receipt": {
+          "path": "fixture",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "__unknown__": true
+      }
+    },
+    "af.uv_texture": {
+      "args": {
+        "op": "af.uv_texture",
+        "goal_id": "fixture",
+        "inputs": [
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/glb",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "glb",
+            "copy": "none"
+          },
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/reference_image",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "reference_image",
+            "copy": "none"
+          }
+        ]
+      },
+      "result": {
+        "artifact_refs": [],
+        "receipt": {
+          "path": "fixture",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "invalid_args": {
+        "op": "af.uv_texture",
+        "goal_id": "fixture",
+        "inputs": [
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/glb",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "wrong_stage",
+            "copy": "none"
+          },
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/reference_image",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "reference_image",
+            "copy": "none"
+          }
+        ]
+      },
+      "invalid_result": {
+        "artifact_refs": [],
+        "receipt": {
+          "path": "fixture",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "__unknown__": true
+      }
+    },
+    "af.parts": {
+      "args": {
+        "op": "af.parts",
+        "goal_id": "fixture",
+        "inputs": [
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/glb",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "glb",
+            "copy": "none"
+          }
+        ]
+      },
+      "result": {
+        "artifact_refs": [],
+        "receipt": {
+          "path": "fixture",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "invalid_args": {
+        "op": "af.parts",
+        "goal_id": "fixture",
+        "inputs": [
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/glb",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "wrong_stage",
+            "copy": "none"
+          }
+        ]
+      },
+      "invalid_result": {
+        "artifact_refs": [],
+        "receipt": {
+          "path": "fixture",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "__unknown__": true
+      }
+    },
+    "af.motion": {
+      "args": {
+        "op": "af.motion",
+        "goal_id": "fixture",
+        "inputs": [
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/rig_glb",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "rig_glb",
+            "copy": "none"
+          },
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/video",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "video",
+            "copy": "none"
+          }
+        ]
+      },
+      "result": {
+        "artifact_refs": [],
+        "receipt": {
+          "path": "fixture",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "invalid_args": {
+        "op": "af.motion",
+        "goal_id": "fixture",
+        "inputs": [
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/rig_glb",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "wrong_stage",
+            "copy": "none"
+          },
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/video",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "video",
+            "copy": "none"
+          }
+        ]
+      },
+      "invalid_result": {
+        "artifact_refs": [],
+        "receipt": {
+          "path": "fixture",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "__unknown__": true
+      }
+    },
+    "af.physics": {
+      "args": {
+        "op": "af.physics",
+        "goal_id": "fixture",
+        "inputs": [
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/physics_scene",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "physics_scene",
+            "copy": "none"
+          },
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/physics_protocol",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "physics_protocol",
+            "copy": "none"
+          }
+        ]
+      },
+      "result": {
+        "artifact_refs": [],
+        "receipt": {
+          "path": "fixture",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "invalid_args": {
+        "op": "af.physics",
+        "goal_id": "fixture",
+        "inputs": [
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/physics_scene",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "wrong_stage",
+            "copy": "none"
+          },
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/physics_protocol",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "physics_protocol",
+            "copy": "none"
+          }
+        ]
+      },
+      "invalid_result": {
+        "artifact_refs": [],
+        "receipt": {
+          "path": "fixture",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "__unknown__": true
+      }
+    },
+    "af.procedural": {
+      "args": {
+        "op": "af.procedural",
+        "goal_id": "fixture",
+        "inputs": [
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/recipe",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "recipe",
+            "copy": "none"
+          }
+        ]
+      },
+      "result": {
+        "artifact_refs": [],
+        "receipt": {
+          "path": "fixture",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "invalid_args": {
+        "op": "af.procedural",
+        "goal_id": "fixture",
+        "inputs": [
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/recipe",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "wrong_stage",
+            "copy": "none"
+          }
+        ]
+      },
+      "invalid_result": {
+        "artifact_refs": [],
+        "receipt": {
+          "path": "fixture",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "__unknown__": true
+      }
+    },
+    "af.denoise": {
+      "args": {
+        "op": "af.denoise",
+        "goal_id": "fixture",
+        "inputs": [
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/frame_set",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "frame_set",
+            "copy": "none"
+          }
+        ]
+      },
+      "result": {
+        "artifact_refs": [],
+        "receipt": {
+          "path": "fixture",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "invalid_args": {
+        "op": "af.denoise",
+        "goal_id": "fixture",
+        "inputs": [
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/frame_set",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "wrong_stage",
+            "copy": "none"
+          }
+        ]
+      },
+      "invalid_result": {
+        "artifact_refs": [],
+        "receipt": {
+          "path": "fixture",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "__unknown__": true
+      }
+    },
+    "af.texture": {
+      "args": {
+        "op": "af.texture",
+        "goal_id": "fixture",
+        "inputs": [
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/glb",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "glb",
+            "copy": "none"
+          },
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/reference_image",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "reference_image",
+            "copy": "none"
+          }
+        ]
+      },
+      "result": {
+        "artifact_refs": [],
+        "receipt": {
+          "path": "fixture",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "invalid_args": {
+        "op": "af.texture",
+        "goal_id": "fixture",
+        "inputs": [
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/glb",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "wrong_stage",
+            "copy": "none"
+          },
+          {
+            "schema": "vp.artifact_ref/v1",
+            "locator": "af://fixture/reference_image",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 1,
+            "media_type": "application/octet-stream",
+            "stage": "reference_image",
+            "copy": "none"
+          }
+        ]
+      },
+      "invalid_result": {
+        "artifact_refs": [],
+        "receipt": {
+          "path": "fixture",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "__unknown__": true
+      }
     }
   }
 }

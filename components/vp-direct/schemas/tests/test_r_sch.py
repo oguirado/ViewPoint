@@ -110,7 +110,7 @@ class RepairSchemaTests(unittest.TestCase):
                 validate(row["reply_schema"], dict(legacy, **quality))
                 validation.validate_adapter_exchange(*exchange(FACTORY, case["args"], quality))
                 self.assertFalse(row["supported"])
-                self.assertEqual(row["binding"]["kind"], "none")
+                self.assertEqual(row["binding"]["kind"], "factory_pending")
                 with self.assertRaises(ValidationError):
                     validation.validate_adapter_exchange(*exchange(
                         FACTORY, case["args"], case["invalid_result"]

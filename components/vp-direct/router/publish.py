@@ -94,8 +94,8 @@ def main(argv=None):
             path = reviewed_judgments(args.held_out, args.held_out_sha256)
             if args.manifest_generation < 0:
                 raise ValueError("Manifest generation must be nonnegative")
-            if any(entry["supported"] and (model := router._model(entry))
-                   and router._model_denial(model) is None for entry in inputs["entries"]):
+            if any(entry["supported"] and router._model(entry)
+                   and router._model_denial(entry) is None for entry in inputs["entries"]):
                 raise ValueError("Model-bearing publication needs independently verified M2 evidence")
             index, receipt = router.build_index(
                 registry.entries(), manifest_generation=args.manifest_generation,

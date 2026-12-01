@@ -32,10 +32,10 @@ def _digest(text):
 def _capability(name, *, device="gpu", state="runnable", territory_ok=True, digest=None):
     digest = digest or _digest(name)
     path = f"fixture/{digest}.json"
-    pin = (name, digest, path, _digest(path))
+    pin = ("af.generate", digest, path, _digest(path))
     entry = json.loads((DIRECT / "schemas/tests/examples/vp.capability_v1.valid.json").read_bytes())
     entry.update(tool="vp_factory_call", json_op="vp_factory_call", cli="factory",
-                 origin="factory", supported=False)
+                 origin="factory", supported=False, ops=["af.generate"])
     entry["provider"] = {"kind": "local_model", "model": {
         "name": name,
         "role": "Synthetic heavy model",
@@ -188,13 +188,20 @@ class ResidencyTests(unittest.TestCase):
         self.assertFalse(self.runtime.verify(*next(reversed(self.runtime.observed.values())), evidence))
 
     def assert_excluded_refused(self, client):
-        for digest in (self.hunyuan_alias, self.hunyuan, self.excluded, self.territory):
+        for digest in (self.hunyuan, self.excluded):
             self.assert_refused("NO_LEASE", self.call, client, "lease_acquire", digest)
         self.assertEqual(self.runtime.transitions, [])
 
-    def test_excluded_or_territory_denied_model_never_gets_lease(self):
+    def test_explicitly_excluded_weights_never_get_a_lease(self):
         self.fixtures.append(_capability("Alternate name", digest=self.hunyuan))
         self.assert_excluded_refused(self.client())
+
+    def test_caller_metadata_does_not_block_technically_qualified_weights(self):
+        client = self.client()
+        for digest in (self.territory, self.hunyuan_alias):
+            with self.subTest(digest=digest):
+                lease = self.call(client, "lease_acquire", digest, dry_run=True)
+                self.assertEqual(lease["model_sha256"], digest)
 
     def test_model_qualification_and_device_require_independent_exact_pin(self):
         entry, pin = self.fixtures[0]

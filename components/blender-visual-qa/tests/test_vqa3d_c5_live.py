@@ -11,13 +11,16 @@ from vqa3d.check import verify_step, path_parts
 from vqa3d.fakes import RecordingAdapter
 from tests.test_vqa3d_profiles import selected
 
-CAMPAIGN = Path(os.environ.get("VQA3D_CAMPAIGN_DIR", str(Path(__file__).resolve().parents[1] / "build" / "campaign")))
-EVIDENCE = Path(os.environ.get("VQA3D_EVIDENCE_DIR", str(Path(__file__).resolve().parents[1] / "build" / "evidence")))
-KERNEL = os.environ.get("VQA3D_KERNEL_PATH", str(Path(__file__).resolve().parents[1] / "build" / "cycles_kernel"))
+COMPONENT = Path(__file__).resolve().parents[1]
+LOG_ROOT = COMPONENT / os.environ.get("VQA3D_LIVE_LOG_DIR", "build/vqa3d-live")
+CAMPAIGN = COMPONENT / os.environ.get("VQA3D_C5_CAMPAIGN_DIR", "build/vqa3d-campaign")
+EVIDENCE = COMPONENT / os.environ.get("VQA3D_C5_EVIDENCE_DIR", "build/vqa3d-evidence")
+KERNEL = str(COMPONENT / os.environ.get("VQA3D_C5_KERNEL_DIR", "build/cycles_source_gb10"))
 
 
 def write(label, obj):
-    path = CAMPAIGN / "live" / ("C5_" + label + ".json")
+    LOG_ROOT.mkdir(parents=True, exist_ok=True)
+    path = LOG_ROOT / ("C5_" + label + ".json")
     path.write_text(json.dumps(obj, indent=2) + "\n")
     return str(path)
 

@@ -66,12 +66,13 @@ def _model(entry):
     return entry.get("provider", {}).get("model")
 
 
-def _model_denial(model):
+def _model_denial(entry):
+    model = _model(entry)
     if model is None:
         return None
     qualification = model["qualification"]
-    if (qualification["state"] == "excluded" or not model["license"]["territory_ok"]
-            or "".join(_tokens(model["name"])) == "hunyuan3d21"):
+    if qualification["state"] == "excluded" or (not _validation.is_factory_capability(entry) and (
+            not model["license"]["territory_ok"] or "".join(_tokens(model["name"])) == "hunyuan3d21")):
         return "model_excluded"
     if qualification["state"] != "runnable" or not qualification["receipt"]:
         return "model_unqualified"
@@ -80,22 +81,28 @@ def _model_denial(model):
 
 def _named_model_denial(registry, query):
     words = _tokens(query)
-    # The frozen capability contract excludes this model even if the live
-    # registry has already removed its entry.
-    if _EXCLUDED_MODEL.search(unicodedata.normalize("NFKC", query).casefold()):
-        return "model_excluded"
+    excluded_alias = bool(_EXCLUDED_MODEL.search(unicodedata.normalize("NFKC", query).casefold()))
+    factory_match = False
     for entry in registry:
         model = _model(entry)
-        detail = _model_denial(model)
-        if detail and _phrase_in(model["name"], words):
-            return detail
+        if model is None:
+            continue
+        factory_alias = (excluded_alias and _validation.is_factory_capability(entry)
+                         and "".join(_tokens(model["name"])) == "hunyuan3d21")
+        if factory_alias or _phrase_in(model["name"], words):
+            detail = _model_denial(entry)
+            if detail:
+                return detail
+            factory_match |= factory_alias
+    if excluded_alias and not factory_match:
+        return "model_excluded"
     return None
 
 
 def _index_entries(entries):
     projected = []
     for entry in entries:
-        if _model_denial(_model(entry)) == "model_excluded":
+        if not _validation.is_factory_capability(entry) and _model_denial(entry) == "model_excluded":
             continue
         if entry.get("op_table"):
             rows = sorted(entry["op_table"], key=lambda row: row["op"])
@@ -157,16 +164,20 @@ def _decision(choices, score_min):
 
 
 def _static_policy(choice, context):
-    detail = _model_denial(_model(choice.entry))
-    if detail:
-        return False, detail
+    factory = _validation.is_factory_capability(choice.entry)
+    if not factory or choice.op in _validation.FACTORY_MODEL_OPS:
+        detail = _model_denial(choice.entry)
+        if factory and _model(choice.entry) is None and (choice.row or choice.entry)["supported"]:
+            detail = "model_unqualified"
+        if detail:
+            return False, detail
     rule = choice.row or choice.entry
     if choice.op:
         frozen = _validation._adapter_rows().get(choice.key[0], {}).get("ops", {}).get(choice.op)
         if (choice.row is None or frozen is None or not frozen["supported"]
-                or frozen.get("refusal_only") or choice.row["binding"]["kind"] == "none"
-                or any(choice.row[key] != frozen[key]
-                       for key in ("binding", "args_schema_sha256", "reply_schema_sha256"))
+                or frozen.get("refusal_only") or choice.row["binding"]["kind"] in {"none", "factory_pending"}
+                or any(choice.row.get(key) != frozen.get(key)
+                       for key in ("binding", "binding_sha256", "args_schema_sha256", "reply_schema_sha256"))
                 or _RISKS.index(choice.row["risk_class"]) < _RISKS.index(frozen["risk_class"])
                 or (frozen["operator_only"] and not choice.row["operator_only"])):
             return False, "op_unbound"
@@ -199,7 +210,7 @@ def _citations(choice, root, cache):
         if cite["sha256"] != digest or not 1 <= cite["line_start"] <= cite["line_end"] <= lines:
             raise ValueError("Citation bytes or coordinates differ from their pin")
     model = _model(choice.entry)
-    if model and not _model_denial(model):
+    if model and not _model_denial(choice.entry):
         receipt = model["qualification"]["receipt"]
         if _file_evidence(root, receipt["path"], cache)[0] != receipt["sha256"]:
             raise ValueError("Qualification receipt differs from its pin")

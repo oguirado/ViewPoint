@@ -61,8 +61,7 @@
         "vp_vision_stop",
         "vp_window_dismiss",
         "vp_window_summon",
-        "vp_workspace_call",
-        "rea.slot.project"
+        "vp_workspace_call"
       ]
     },
     "cli": {
@@ -123,8 +122,7 @@
         "vp_vision_stop",
         "vp_window_dismiss",
         "vp_window_summon",
-        "vp_workspace_call",
-        "rea.slot.project"
+        "vp_workspace_call"
       ]
     },
     "origin": {
@@ -382,8 +380,62 @@
                   "source"
                 ],
                 "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "const": "factory_pending"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "source": {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "line_start": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "line_end": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "sha256": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$",
+                        "minLength": 64,
+                        "maxLength": 64
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "line_start",
+                      "line_end",
+                      "sha256"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "kind",
+                  "name",
+                  "source"
+                ],
+                "additionalProperties": false
               }
             ]
+          },
+          "binding_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "minLength": 64,
+            "maxLength": 64
           }
         },
         "required": [
@@ -760,49 +812,7 @@
             "measured",
             "residency"
           ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "if": {
-                "properties": {
-                  "name": {
-                    "const": "Hunyuan3D-2.1"
-                  }
-                },
-                "required": [
-                  "name"
-                ]
-              },
-              "then": {
-                "properties": {
-                  "qualification": {
-                    "properties": {
-                      "state": {
-                        "const": "excluded"
-                      }
-                    },
-                    "required": [
-                      "state"
-                    ]
-                  },
-                  "license": {
-                    "properties": {
-                      "territory_ok": {
-                        "const": false
-                      }
-                    },
-                    "required": [
-                      "territory_ok"
-                    ]
-                  }
-                },
-                "required": [
-                  "qualification",
-                  "license"
-                ]
-              }
-            }
-          ]
+          "additionalProperties": false
         }
       },
       "required": [
@@ -2545,7 +2555,23 @@
                 "vqa3d.score",
                 "vqa3d.gate",
                 "af.publish",
-                "af.lipsync"
+                "af.lipsync",
+                "af.select_frames",
+                "af.project_views",
+                "af.face_fit",
+                "af.mux",
+                "af.scene_compose",
+                "af.cad",
+                "af.collision",
+                "af.refine",
+                "af.topology",
+                "af.uv_texture",
+                "af.parts",
+                "af.motion",
+                "af.physics",
+                "af.procedural",
+                "af.denoise",
+                "af.texture"
               ]
             },
             "uniqueItems": true
@@ -2569,7 +2595,23 @@
                     "vqa3d.score",
                     "vqa3d.gate",
                     "af.publish",
-                    "af.lipsync"
+                    "af.lipsync",
+                    "af.select_frames",
+                    "af.project_views",
+                    "af.face_fit",
+                    "af.mux",
+                    "af.scene_compose",
+                    "af.cad",
+                    "af.collision",
+                    "af.refine",
+                    "af.topology",
+                    "af.uv_texture",
+                    "af.parts",
+                    "af.motion",
+                    "af.physics",
+                    "af.procedural",
+                    "af.denoise",
+                    "af.texture"
                   ]
                 }
               },
@@ -2696,7 +2738,23 @@
                           "af.assemble",
                           "af.render",
                           "af.registry.put",
-                          "af.lipsync"
+                          "af.lipsync",
+                          "af.select_frames",
+                          "af.project_views",
+                          "af.face_fit",
+                          "af.mux",
+                          "af.scene_compose",
+                          "af.cad",
+                          "af.collision",
+                          "af.refine",
+                          "af.topology",
+                          "af.uv_texture",
+                          "af.parts",
+                          "af.motion",
+                          "af.physics",
+                          "af.procedural",
+                          "af.denoise",
+                          "af.texture"
                         ]
                       }
                     }
@@ -2736,6 +2794,29 @@
                         ]
                       }
                     }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "binding": {
+                        "properties": {
+                          "kind": {
+                            "const": "factory_pending"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "supported": {
+                        "const": false
+                      }
+                    },
+                    "required": [
+                      "binding_sha256"
+                    ]
                   }
                 }
               ]
@@ -2890,7 +2971,21 @@
         "required": [
           "supported",
           "provider"
-        ]
+        ],
+        "not": {
+          "properties": {
+            "origin": {
+              "const": "factory"
+            },
+            "tool": {
+              "const": "vp_factory_call"
+            }
+          },
+          "required": [
+            "origin",
+            "tool"
+          ]
+        }
       },
       "then": {
         "properties": {
@@ -2928,7 +3023,136 @@
                       "state",
                       "receipt"
                     ]
+                  }
+                },
+                "required": [
+                  "qualification"
+                ]
+              }
+            },
+            "required": [
+              "model"
+            ]
+          }
+        },
+        "required": [
+          "provider"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "provider": {
+            "properties": {
+              "model": {
+                "properties": {
+                  "name": {
+                    "const": "Hunyuan3D-2.1"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            },
+            "required": [
+              "model"
+            ]
+          }
+        },
+        "required": [
+          "provider"
+        ],
+        "not": {
+          "properties": {
+            "origin": {
+              "const": "factory"
+            },
+            "tool": {
+              "const": "vp_factory_call"
+            }
+          },
+          "required": [
+            "origin",
+            "tool"
+          ]
+        }
+      },
+      "then": {
+        "properties": {
+          "provider": {
+            "properties": {
+              "model": {
+                "properties": {
+                  "qualification": {
+                    "properties": {
+                      "state": {
+                        "const": "excluded"
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ]
                   },
+                  "license": {
+                    "properties": {
+                      "territory_ok": {
+                        "const": false
+                      }
+                    },
+                    "required": [
+                      "territory_ok"
+                    ]
+                  }
+                },
+                "required": [
+                  "qualification",
+                  "license"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "supported": {
+            "const": true
+          },
+          "provider": {
+            "required": [
+              "model"
+            ]
+          }
+        },
+        "required": [
+          "supported",
+          "provider"
+        ],
+        "not": {
+          "properties": {
+            "origin": {
+              "const": "factory"
+            },
+            "tool": {
+              "const": "vp_factory_call"
+            }
+          },
+          "required": [
+            "origin",
+            "tool"
+          ]
+        }
+      },
+      "then": {
+        "properties": {
+          "provider": {
+            "properties": {
+              "model": {
+                "properties": {
                   "license": {
                     "properties": {
                       "territory_ok": {
@@ -2941,7 +3165,6 @@
                   }
                 },
                 "required": [
-                  "qualification",
                   "license"
                 ]
               }

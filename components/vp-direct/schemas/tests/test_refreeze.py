@@ -320,8 +320,8 @@ class RefreezeTests(unittest.TestCase):
         self.assertFalse(validator(name).is_valid(cap))
         mutant = copy.deepcopy(SCHEMAS[name])
         for rule in mutant["allOf"]:
-            if "provider" in rule["if"].get("properties", {}):
-                del rule["then"]["properties"]["provider"]["properties"]["model"]["properties"]["license"]
+            if "not" in rule["if"] and "supported" in rule["if"].get("properties", {}):
+                rule["then"]["properties"]["provider"]["properties"]["model"] = {}
         self.assertTrue(validator(name, mutant).is_valid(cap))
 
     def test_mutant_accept_uncalibrated_index(self):

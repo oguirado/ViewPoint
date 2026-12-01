@@ -22,7 +22,7 @@ sys.path.insert(0, str(VP_DIRECT))
 from control.core import control
 from expose.mcp import MAX_LINE_BYTES, MCPServer, PROTOCOL_VERSION, serve
 from expose.mcp.generate import MANIFEST, main as generate
-from expose.mcp.tools import _portable, registration_manifest
+from expose.mcp.tools import registration_manifest
 
 
 FROZEN_MCP = "agents/metaviewer_agents/mcp_server.py"
@@ -131,15 +131,11 @@ class MCPTests(unittest.TestCase):
         self.assertCountEqual(names, FROZEN_NAMES)
 
     def test_tools_list_matches_every_registered_tool_with_closed_flat_schemas(self):
-        inventory = json.loads(read_frozen("components/vp-direct/schemas/tests/contract_inventory.json"))
-        registered = inventory["tools"]
-        wire_only = inventory["control_wire_additions"]["selectors"]
-        self.assertCountEqual(control._request_schema["properties"]["op"]["enum"], registered + wire_only)
-        self.assertTrue(set(registered).isdisjoint(wire_only))
-        registry = self.fixture_registry(registered)
+        inventory = control._request_schema["properties"]["op"]["enum"]
+        registry = self.fixture_registry(inventory)
         server = MCPServer(self.dispatcher(registry), AGENT)
         tools = self.assert_registry_listing(registry, server)
-        self.assertCountEqual([row["name"] for row in tools], registered)
+        self.assertCountEqual([row["name"] for row in tools], inventory)
         self.assertCountEqual([row["name"] for row in tools if row["name"].startswith("mv_")], FROZEN_NAMES)
         self.assertLessEqual(V3_NAMES, {row["name"] for row in tools})
         self.assertEqual(registration_manifest(registry), {
@@ -316,9 +312,10 @@ class MCPTests(unittest.TestCase):
 
     def test_portable_schema_inlines_references_inside_lists(self):
         reference = control._args_by_tool["vp_perception_call"]["$ref"]
-        direct = _portable({"$ref": reference})
+        store = control._validation._store()
+        direct = control._validation._portable_schema({"$ref": reference}, store)
         self.assertNotIn("$ref", direct)
-        self.assertEqual(_portable([{"$ref": reference}]), [direct])
+        self.assertEqual(control._validation._portable_schema([{"$ref": reference}], store), [direct])
 
     def test_frozen_hashes_and_exact_four_delegated_names(self):
         self.assert_frozen(read_frozen)

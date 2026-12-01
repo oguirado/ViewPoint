@@ -4,7 +4,9 @@ from threading import Lock
 from unicodedata import normalize
 from uuid import uuid4
 
-from schemas.validation import validate_contract
+from schemas.validation import (
+    FACTORY_MODEL_OPS, factory_qualification_key, is_factory_capability, validate_contract,
+)
 
 
 class ResidencyError(ValueError):
@@ -39,9 +41,16 @@ def _model_policy(capabilities, verified_qualifications):
         if model is None:
             continue
         digest = model["weights"]["tree_sha256"]
+        qualification = model["qualification"]
+        if is_factory_capability(entry):
+            if qualification["state"] == "excluded":
+                excluded.add(digest)
+            if any((pin := factory_qualification_key(op, model)) is not None and pin in pins
+                   for op in FACTORY_MODEL_OPS.intersection(entry["ops"])):
+                qualified.add((digest, model["device"]))
+            continue
         name = model["name"]
         model_key = "".join(c for c in normalize("NFKC", name).casefold() if c.isalnum())
-        qualification = model["qualification"]
         if (qualification["state"] == "excluded" or not model["license"]["territory_ok"]
                 or model_key == "hunyuan3d21"):
             excluded.add(digest)
@@ -56,7 +65,8 @@ class ResidencyClient:
     """One client per lease owner, shared across the owner's callers.
 
     Pass effective capability entries and independent qualification pins in
-    M1's (name, weight digest, receipt path, receipt digest) format.
+    M1's (operation, weight digest, receipt path, receipt digest) format for
+    factory entries. Other entries retain their model-name pins.
 
     The optional ports are provided by the runtime owner. reserve_gpu(digest)
     must hold a fresh P6 reservation for that digest through allocation.

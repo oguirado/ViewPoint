@@ -9,16 +9,23 @@ class LawsTests(unittest.TestCase):
     def test_forbidden_patterns(self):
         for pattern in ('co-authored-by', 'generated with', 'assistant', 'ai-generated'):
             with self.subTest(pattern=pattern):
-                self.assertTrue(laws.check_message('contracts: add schemas\n\n' + pattern.upper()))
-                self.assertTrue(laws.validate_fragment_bytes(
-                    'judge.md', f'- Add {pattern.upper()} to the judge profile.\n'.encode()))
+                self.assertIn(f'forbidden message pattern: {pattern}',
+                              laws.check_message('contracts: add schemas\n\n' + pattern.upper()))
+                self.assertIn(f'example.md:1: forbidden message pattern: {pattern}',
+                              laws.validate_fragment_bytes('example.md', f'- {pattern.upper()}\n'.encode()))
         self.assertEqual(laws.check_message('contracts: add v0.1 schemas\n\nDefine typed boundaries.'), [])
 
-    def test_model_names_are_allowed_in_messages_and_fragments(self):
-        self.assertEqual(laws.check_message(
-            'contracts: pin Gemini as the judge\n\nRecord Claude and GPT-4 as comparison models.'), [])
-        self.assertEqual(laws.validate_fragment_bytes(
-            'judge.md', b'- Record Gemini, Claude and GPT-4 in the judge comparison.\n'), [])
+    def test_model_names_in_messages_and_fragments(self):
+        for name in ('Claude', 'Anthropic Claude', 'ChatGPT', 'OpenAI GPT-6',
+                     'Gemini', 'Codex', 'Copilot', 'Muse Spark', 'Llama'):
+            note = f'Credit {name} for examining the schema.'
+            with self.subTest(name=name, surface='commit message'):
+                self.assertEqual(laws.check_message(f'contracts: add schemas\n\n{note}'), [])
+            with self.subTest(name=name, surface='changelog fragment'):
+                self.assertEqual(laws.validate_fragment_bytes('example.md', f'- {note}\n'.encode()), [])
+
+    def test_law_change_subject(self):
+        self.assertEqual(laws.check_message('laws: allow model names per operator ruling'), [])
 
     def test_subject(self):
         for message in ('add schemas', 'other: add schemas', 'core: added schemas',

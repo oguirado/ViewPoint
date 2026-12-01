@@ -12,7 +12,6 @@ from contextlib import redirect_stdout
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from asset_factory import contracts, core
-from tests.test_f0u1_contracts import MEDIA_SCHEMAS
 
 
 LEGACY = ("generate", "refine", "topology", "uv_texture", "parts", "rig", "motion", "render")
@@ -161,11 +160,17 @@ class W3ContractTests(unittest.TestCase):
             for value in (True, 0, -1, 1.5):
                 p = request(slot); p["context"]["timeout_s"] = value
                 self.reject(p, slot)
-            for value in (None, 0, "false"):
-                p = request(slot); p["context"]["commercial_use"] = value
-                self.reject(p, slot)
-            p = request(slot); del p["context"]["commercial_use"]
-            self.reject(p, slot)
+            for field, wrong_types in (("commercial_use", (None, 0, "false")),
+                                       ("jurisdiction", (None, 0, False))):
+                with self.subTest(slot=slot, absent=field):
+                    p = request(slot)
+                    del p["context"][field]
+                    self.assertIsNone(contracts.validate_slot(p, slot, "request"))
+                for value in wrong_types:
+                    with self.subTest(slot=slot, field=field, value=value):
+                        p = request(slot)
+                        p["context"][field] = value
+                        self.reject(p, slot)
 
     def test_all_stage_rcs_and_cannot_see_are_preserved(self):
         for slot in ROLES:
@@ -229,7 +234,7 @@ class W3ContractTests(unittest.TestCase):
         self.assertEqual(tuple(core.SLOTS), LEGACY)  # This lane must not mutate the kernel.
         schemas = {p.name.removesuffix(".schema.json"): json.loads(p.read_text())
                    for p in (ROOT / "slots").glob("*.schema.json")}
-        self.assertEqual(set(schemas), expected | {"provider"} | MEDIA_SCHEMAS.keys())
+        self.assertEqual(set(schemas), expected | {"provider"})
         self.assertEqual(set(schemas["provider"]["properties"]["slot"]["enum"]), expected)
         deps = schemas["provider"]["properties"]["licence"]["properties"]["deps"]
         self.assertEqual(set(deps["items"]["properties"]["used_by"]["items"]["enum"]), expected)

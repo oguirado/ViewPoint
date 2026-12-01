@@ -172,3 +172,4 @@ class Integration(unittest.TestCase):
             self.assertEqual((rc, json.loads(reply.getvalue())["code"]), (3, "HOLD"))
             req["args"]["inputs"] = []
             self.assertEqual(lane.handle(req)["code"], "INVALID_ARGS")
+

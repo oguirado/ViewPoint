@@ -1,4 +1,3 @@
-# SPDX-License-Identifier: AGPL-3.0-only
 """Deterministic request cases derived from the frozen ViewPoint JSON contracts."""
 
 from copy import deepcopy
@@ -29,14 +28,15 @@ WINDOW_ARGS = next(rule["then"]["properties"]["args"] for rule in REQUEST_SCHEMA
 DATA_TOOL = "vp_data_call"
 DATA_ARGS = read_json(SCHEMAS / "vp_data_call.args_v1.schema.json")["$defs"]["resolve.args"]
 DATA_FIXTURE = read_json(EXAMPLES / "adapter_pairs.json")[DATA_TOOL]["resolve"]["args"]
-CATALOG_DIGEST = "0d22e8f21b317e6b83e762694702f4c4265dd7da064ffa4284704d3daf69cd21"
+CATALOG_DIGEST = "80c573302007fd07737738141d800185e3cff734bec66311db574420063243a6"
 SCHEMA_PINS = {
-    "vp.control.req_v1.schema.json": "591f9778c4853dfbf89503116cee96787a4af651f367f2e1ab59ba0289feaadb",
-    "vp.control.reply_v1.schema.json": "dc41e17736dc6ffcc061426c8b451d030ec0fa40a600f5c48c0b37620ef95f6a",
+    "vp.control.req_v1.schema.json": "873dce0db2805ab9ecf52980f34125842c9dbfc6f766a879ebb362c094a1ab26",
+    "vp.control.reply_v1.schema.json": "191dd69d814f3190d5e2dcdaa59eaf894e3c087832e54ce35a36c3809a8eebcf",
     "vp.oflane.req_v1.schema.json": "da1d0ce47f0a8077801241bb8aef1b287b872e96c7f65966b520e3f13867551f",
     "vp.oflane.reply_v1.schema.json": "7dea3ae04322359b23341bd2d1de0d2858b52a4a916d60d93db7f412cf590bbd",
     "vp_data_call.args_v1.schema.json": "019ff4bf60795621b04a6472ccbc82969de3d88df351738b598d4cfe6b15d4ef",
-    "adapter_ops.json": "2fbd2997376f1fabde7d47a05b7fe7ca1126a8e9c047cd4f28eeca622dc6f92b",
+    "adapter_ops.json": "f66664a416ef5d5dcb6bfb08a7517593a8a84da864f687fffce2811f8cc01477",
+    "vp_factory_call.args_v1.schema.json": "52199c1c540403feb577feb462a856a9edfd6bbf157fd2633fe645950ca62999",
 }
 MISSING = object()
 

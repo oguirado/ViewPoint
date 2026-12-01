@@ -1,0 +1,3 @@
+- Freeze the 31 Phase F factory owner operations across all 15 asset-factory slots with deterministic FACTORY_BINDING_PENDING, OWNER, and ARGS_SCHEMA_ABSENT refusals.
+- Unify the canonical vp_factory_call argument schema across manifest discovery, CLI, MCP, and C4 mailbox lanes with typed slot params, seed, and permit_ref bounds.
+- Decouple factory slot qualification, provider routing, and verified measurement retention from caller-local model name, licence, and territory metadata.

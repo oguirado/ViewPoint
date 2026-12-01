@@ -99,7 +99,7 @@ def _licensing(root):
             failures.append("license_mismatch")
         if b"AGPL-3.0-only" not in readme:
             failures.append("spdx_election_missing")
-        # Check the component NOTICE recorded in PR4. Assembly approval is separate.
+        # This is the verified U6 notice, not a general third-party license auditor.
         if notice != NOTICE_TEXT.encode("utf-8"):
             failures.append("notice_provenance_unverified")
         return _summary(5 if failures else 0, 3, failures)
@@ -108,12 +108,13 @@ def _licensing(root):
 
 
 NOTICE_TEXT = ("Asset Factory — ViewPoint\n"
-               "SPDX-License-Identifier: AGPL-3.0-only\n"
-               "Copyright (C) 2026 oguirado (https://github.com/oguirado)\n\n"
-               "LICENSE is copied verbatim from the enclosing ViewPoint repository's LICENSE.\n\n"
+               "SPDX-License-Identifier: AGPL-3.0-only\n\n"
+               "LICENSE is copied verbatim from the enclosing ViewPoint repository's LICENSE.\n"
+               "The license document credits the Free Software Foundation; that attribution\n"
+               "does not establish copyright ownership of the component source.\n"
+               "Component copyright attribution: AUSENTE — no inventar.\n\n"
                "F0-U6 adds original stdlib gate tooling. No The-Construct source, third-party\n"
                "implementation, model weights, or model outputs are included by this unit.\n"
-               "Third-party material retains its own licence and attribution notices.\n"
                "Provider manifests describe separately supplied software and weights; their\n"
                "licences do not grant rights to this component's users automatically.\n")
 
@@ -637,6 +638,8 @@ def main(argv=None) -> int:
     parser.add_argument("--root", type=Path)
     parser.add_argument("--report", type=Path)
     parser.add_argument("--receipt", type=Path)
+    parser.add_argument("--st-schedule", type=Path,
+                        help="opt in to a pinned impact and shard configuration")
     parser.add_argument("--workers", type=int, choices=(1, 2), default=DEFAULT_WORKERS,
                         help="gate workers (default: %(default)s, 1 runs serially)")
     try:
@@ -669,8 +672,14 @@ def main(argv=None) -> int:
         protected = {Path(ref["path"]) for ref in before}
         if any(path in protected for path in excluded):
             raise ValueError("source_collision")
-        os.chdir(root)
-        legs = _run_legs(args.workers)
+        if args.st_schedule is None:
+            os.chdir(root)
+            legs = _run_legs(args.workers)
+        else:
+            from tools.testing import shard
+            config = shard.configuration(args.st_schedule)
+            os.chdir(root)
+            legs = shard.gate_legs(config, before, root, sys.modules[__name__])
         report = aggregate(legs)
         report["source_files"] = before
         after = _snapshot(root, excluded)
