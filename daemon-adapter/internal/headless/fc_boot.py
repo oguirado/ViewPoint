@@ -92,13 +92,15 @@ def sync_directory(path):
         os.close(fd)
 
 
-def write_record(path, record, *, replace=False):
+def write_record(path, record, *, replace=False, mode=None):
     payload = canonical(record)
     with NamedTemporaryFile(dir=path.parent, delete=False) as stream:
         temporary = Path(stream.name)
         try:
             stream.write(payload + b"\n")
             stream.flush()
+            if mode is not None:
+                os.fchmod(stream.fileno(), mode)
             os.fsync(stream.fileno())
             # A Boot owns its attempt directory exclusively. Recovery writes
             # to it only while holding the owner lock.

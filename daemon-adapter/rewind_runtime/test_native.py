@@ -77,7 +77,7 @@ class Tests(unittest.TestCase):
             with self.assertRaises(OSError):native._spawn()
             popen.assert_not_called()
     def test_unknown_close_prevents_replacement_process(self):
-        native=Native(CONFIG);native.mapped='point-old';native.record=Mock();native.verify_point=Mock()
+        native=Native(CONFIG);native.mapped='point-old';native.record=Mock();native.prepare_restore=Mock()
         native.close_process=Mock(side_effect=RuntimeError('closure unknown'));native._spawn=Mock()
         with self.assertRaises(RuntimeError):native.restore('point-new')
         native._spawn.assert_not_called();self.assertEqual(native.mapped,'point-old')

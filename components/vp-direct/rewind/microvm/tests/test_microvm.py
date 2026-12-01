@@ -7,7 +7,7 @@ from pathlib import Path
 import struct
 import subprocess
 import sys
-from threading import Event
+from threading import Event, RLock
 from unittest import TestCase
 from unittest.mock import Mock, patch
 
@@ -67,6 +67,7 @@ class MicroVMReplayTests(TestCase):
         backend.stream = None
         backend.process = None
         backend.abort = Event()
+        backend.close_lock = RLock()
         backend.paused = False
         backend.nonces = set()
         backend.config = {"startup_seconds": 1}

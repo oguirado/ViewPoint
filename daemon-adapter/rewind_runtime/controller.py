@@ -12,6 +12,16 @@ from guest_command_runtime.wire import scalar_safe
 from .native import Native, require
 
 
+class RewindRefused(RuntimeError):
+    def __init__(self, reason):
+        super().__init__(reason)
+        self.action = {'reason': reason, 'retry_after': None, 'next_command': 'status'}
+
+
+class RewindStopping(RewindRefused):
+    pass
+
+
 def binding(value,owner):
     keys={'owner_id','workload_id','reservation_id','generation','authority_epoch','session_id'}
     require(type(value)is dict and set(value)==keys,'closed binding')
@@ -35,14 +45,18 @@ class Controller:
             'points':copy.deepcopy(self.native.points),'cancel_supported':False}
     def _enter(self):
         require(self.lock.acquire(blocking=False),'actor busy')
-        if self.stop_requested.is_set():self.lock.release();raise RuntimeError('owner stopping')
+        if self.stop_requested.is_set():
+            self.lock.release()
+            raise RewindStopping('owner stopping')
     def _reserve(self,request_id):
         require(type(request_id)is str and re.fullmatch('request-[a-z0-9][a-z0-9._-]{0,63}',request_id),'request identity')
-        require(request_id not in self.ids and len(self.ids)<1024,'request replay/capacity')
+        if request_id in self.ids or len(self.ids) >= 1024:
+            raise RewindRefused('request replay/capacity')
         self.ids.add(request_id)
     def _phase(self,value):
         with self.state_lock:
-            require(not self.stop_requested.is_set(),'owner stopping')
+            if self.stop_requested.is_set():
+                raise RewindStopping('owner stopping')
             self.phase=value
     def _failed(self):
         with self.state_lock:
@@ -67,6 +81,10 @@ class Controller:
         require(result['authority_epoch']>self.current['authority_epoch'] and result['generation']>self.current['generation'],'stale host authority')
         require(result['session_id']!=self.current['session_id'] and result['reservation_id']!=self.current['reservation_id'],'reused session')
         return result
+    def _native_inactive(self):
+        process = self.native.process
+        return self.native.stream is None and (process is None or process.poll() is not None)
+
     def request(self,request,*,next_binding=None,point_id=None,defer_publication=False):
         self._enter()
         try:
@@ -76,7 +94,10 @@ class Controller:
             params=request['params'];keys={'workload_id','generation','authority_epoch'}|({'label'} if op=='mark' else {'point_id'} if op=='restore' else set())
             require(type(params)is dict and set(params)==keys,'request params')
             require(self.current is not None and all(type(params[k])is type(self.current[k]) and params[k]==self.current[k] for k in ('workload_id','generation','authority_epoch')),'stale request')
-            require(self.phase in ('ready','paused') or (op=='restore' and self.phase=='uncertain' and self.recoverable),'owner not operable')
+            recovering = op == 'restore' and self.phase == 'uncertain'
+            if recovering and (not self.recoverable or not self._native_inactive() or self.native.poisoned):
+                raise RewindRefused('native recovery unproved')
+            require(self.phase in ('ready', 'paused') or recovering, 'owner not operable')
             if op=='pause':require(self.phase=='ready','already paused')
             if op in ('mark','resume'):require(self.phase=='paused','pause required')
             if op=='mark':
@@ -84,7 +105,10 @@ class Controller:
                 require(type(point_id)is str and re.fullmatch('point-[a-z0-9][a-z0-9._-]{0,63}',point_id),'core point identity')
                 require(point_id not in self.native.points,'ring admission')
             following=self._next(next_binding) if op in ('resume','restore') else None
-            if op=='restore':self.native.verify_point(params['point_id'])
+            parent_process = None
+            if op == 'restore':
+                self.native.prepare_restore(params['point_id'])
+                parent_process = self.native.process
             self._reserve(request['request_id']);self.native.record(op,'owner_intent',{'request_id':request['request_id'],'next_binding':following})
             if following is not None:self.current=following
             self.recoverable=False
@@ -94,19 +118,32 @@ class Controller:
                 elif op=='mark':
                     self.native.snapshot(point_id);self._phase('paused')
                 elif op=='resume':
-                    self.native.resume_native();self.counter=self.native.reset(following);self.current=following;self._phase('ready')
+                    self.native.resume_native()
+                    self.counter = self.native.reset(following)
                 else:
-                    self.native.quiesce();self.native.restore(params['point_id']);self.counter=self.native.reset(following);self.current=following;self._phase('ready')
-                require(not self.stop_requested.is_set(),'operation interrupted by stop')
+                    if not recovering:
+                        self.native.quiesce()
+                    self.native.restore(params['point_id'])
+                    self.counter = self.native.reset(following)
+                if self.stop_requested.is_set():
+                    raise RewindStopping('operation interrupted by stop')
                 self.native.record(op,'owner_complete',{'request_id':request['request_id']})
+                if following is not None:
+                    self._phase('ready')
                 if op=='mark' and not defer_publication:self.native.finalize_mark(point_id)
                 return self.status()
             except BaseException:
                 if op=='mark':self.native.rollback_mark(point_id)
                 if op=='restore' and not self.stop_requested.is_set():
                     try:
-                        self.native.close_process()
-                        self.recoverable=(self.native.stream is None and (self.native.process is None or self.native.process.poll() is not None) and not self.native.poisoned)
+                        # Quiescence and the native integrity recheck can fail before replacement.
+                        # Only an explicitly requested Stop may close the still-retained parent here.
+                        replacement = self.native.process
+                        if replacement is not None and replacement is not parent_process:
+                            self.native.close_process()
+                        if self._native_inactive() and not self.native.poisoned:
+                            self.native.prepare_restore(params['point_id'])
+                            self.recoverable = True
                     except BaseException:self.recoverable=False
                 self._failed();raise
         finally:self.lock.release()
@@ -137,10 +174,11 @@ class Controller:
                         require(accepted and not data and event['job_id']==meta['job_id'] and event['job_empty'] is True,'job closure')
                         require(event['stdout_sent_bytes']==len(output['stdout']) and event['stderr_sent_bytes']==len(output['stderr']),'output byte accounting')
                         require(not self.stop_requested.is_set(),'command interrupted by stop')
-                        self.last_job={'request_id':meta['request_id'],'job_id':meta['job_id'],'terminal':copy.deepcopy(event),
+                        result={'request_id':meta['request_id'],'job_id':meta['job_id'],'terminal':copy.deepcopy(event),
                             'stdout':bytes(output['stdout']),'stderr':bytes(output['stderr'])}
                         self.native.record('run','complete',{'request_id':meta['request_id'],'job_id':meta['job_id'],'stdout_bytes':len(output['stdout']),'stderr_bytes':len(output['stderr'])})
-                        self._phase('ready');return copy.deepcopy(self.last_job)
+                        self.last_job = result
+                        self._phase('ready');return copy.deepcopy(result)
                     else:raise RuntimeError('unexpected job event')
             except BaseException:self._failed();raise
         finally:self.lock.release()

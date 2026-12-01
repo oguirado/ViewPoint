@@ -1,0 +1,4 @@
+- Verify sealed boot assets and checkpoint files before native Rewind replacement. Fence interrupted restores until native closure and renewed guest readiness are proved.
+- Preserve the parent when Rewind fails before replacement. Publish command results only after durable completion, and return structured recovery guidance to the Rewind caller.
+- Report a shutdown race with a read-only status action and retain the planned generation for Stop.
+- Check that the private runner reports a queued restore outcome before publishing Stop's ownership release.

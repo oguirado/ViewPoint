@@ -298,7 +298,7 @@ class NativeTier1:
                 raise
             raise IsolationUnverified("Tier 1 preflight could not be proved") from error
 
-    def _before_boot(self):
+    def preflight(self):
         value = self.policy.value
         require(os.uname().machine == "aarch64", "The fixed cell requires ARM64")
         require(BOOT_ID.read_text().strip() == self.grant["boot_id"], "Host boot changed")
@@ -336,6 +336,9 @@ class NativeTier1:
                 "The direct-leaf root lacks delegated controllers")
         require(max(len(os.fsencode(path)) for path in (self.api, self.vsock)) <= 107, "Unix socket path is too long")
         require(not os.path.lexists(self.workspace) and not os.path.lexists(self.scope), "Attempt leaf already exists")
+    def _before_boot(self):
+        self.preflight()
+        value = self.policy.value
         self.scope.mkdir(mode=0o700)
         self.scope_id = identity(self.scope)
         caps = value["leaf_caps"]
@@ -512,9 +515,9 @@ class NativeTier1:
                     "Socket peer does not match the retained VMM identity")
             yield channel
 
-    def configure(self, endpoint, body, deadline):
+    def configure(self, endpoint, body, deadline, *, method="PUT"):
         payload = json.dumps(body, separators=(",", ":")).encode()
-        header = (f"PUT {endpoint} HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\n"
+        header = (f"{method} {endpoint} HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\n"
                   f"Content-Length: {len(payload)}\r\nConnection: close\r\n\r\n").encode()
         with self.peer(self.api, deadline) as channel:
             channel.sendall(header + payload)

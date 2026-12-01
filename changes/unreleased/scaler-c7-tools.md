@@ -1,0 +1,38 @@
+- Add a MAIN owner client for the Tools-managed Firecracker checkpoint fence, reservation transfer, one-time restore authorization and signed retirement.
+- Exercise the managed protocol against the delivered Tools server using disposable custody, disk and effect evidence.
+- Return structured refusals for invalid restore inputs and recover the signed old-child witness from its attempt journal after an interruption.
+- Hold the replacement reservation when independent restore readback fails or returns a malformed reference, and reconcile on replay without dispatching again.
+- Report the original dispatch transaction when Tools rejects stale restore readback evidence, so reconciliation can find the held replacement.
+- Add a Tier 1 C7 live driver for Mark, Act, fenced Back, independent guest readback and signed custody retirement against Tools next.
+- Seal the C7 checkpoint with AES-256-GCM under a point secret kept only in the private owner journal, so the published artifact carries neither guest RAM nor the reset token.
+- Re-derive a completed C7 episode from MAIN's signed completion record and the verified releases before printing it or closing an interrupted run as completed.
+- Bind C7 readiness to the current Tools service invocation, socket and revision, and refuse a note left by an earlier invocation.
+- Cancel a C7 restore that failed before its transfer, and hold a failed dispatch behind signed reap witnesses while Tools keeps the reservation.
+- Report a read-only C7 diagnosis whose next command never repeats a permanent refusal.
+- Keep a live C7 episode for a bounded time while Tools answers busy or not at all, replaying the same transaction before custody is settled.
+- Name `--run` after a transient C7 failure only while the journal can resume the episode, and report the held Tools phase and the latest failure class.
+- Report failed C7 provisioning and an unverified completion record in the read-only diagnosis instead of `ready` or `completed`, and never repeat a `--check` refusal that names no delay.
+- Remove every decrypted C7 checkpoint section when a later section or the manifest check fails, so no plaintext depends on the caller.
+- Accept the Tools READY note that names no invocation only when the ledger shows it written since the service's current activation.
+- Add a native Firecracker gate for the sealed C7 point: launch, Mark, sealing, unsealing, snapshot load and custody on KVM.
+- Open and prove the sealed C7 point before a VMM is spawned, so a failed seal never reaches a VMM and closes as an attempt that never started.
+- Release a C7 attempt whose VMM was never spawned behind MAIN's signed witness instead of holding its reservation for a custody recovery.
+- Reject pre-activation Tools READY timestamps and malformed scoped readiness evidence anywhere in the ledger.
+- Give retryable C7 runs a positive backoff and recheck the grant before resuming a loaded snapshot.
+- Verify signed C7 retirement through the native custody publisher after a tampered seal prevents VMM spawn.
+- Require the current systemd invocation in C7 READY evidence and stream past oversized ledger entries outside C7 scope.
+- Report malformed C7 hold or dispatch records as a blocked journal during read-only diagnosis.
+- Add a G11 gate that checks matched cold and ready-fork throughput on the registered rewind artifacts.
+- Qualify C7 check and run against the activated Tools identity and owner-pinned service revision before a live START.
+- Validate oversized foreign ledger rows as bounded JSON and block startup on damaged hold or dispatch evidence.
+- Preserve damaged episode journals, verify attempt-bound retirement receipts, and reconcile recorded dispatches through authenticated read-only Tools status.
+- Apply the same Tools identity and competing-front checks in the C7 entry points, with executable scoped diagnosis for unattended refusals.
+- Bound ledger scan memory with disk-backed run tracking and a spillable JSON nesting stack.
+- Map the signed Tools session fixture and retain the installed gate on hold pending live U02/U09 bindings and provisioning.
+- Refuse C7 preflight and execution when independent readback survives without its dispatch record, and preserve the journal for scoped diagnosis.
+- Recheck the qualified Tools invocation and socket after the final C7 ledger scan before reporting readiness or appending a run record.
+- Require the matching Tools READY note in the same ledger scan that verifies C7 front exclusivity before preflight succeeds or execution appends a run record.
+- Recheck the Tools READY note, invocation and socket before C7 diagnosis recommends a run.
+- Repeat the C7 readiness check after reading restore status, before diagnosis recommends resuming or replaying a restore.
+- Report a malformed shared ledger as a MAIN repair when it prevents C7 from verifying Tools readiness.
+- Report the first malformed C7 ledger row by line number and assign an inaccessible shared ledger to MAIN before contacting Tools.

@@ -88,12 +88,13 @@ def default_socket_path():
 
 
 class SocketTools:
-    def __init__(self, root, contract, path=None, *, tier1=False):
+    def __init__(self, root, contract, path=None, *, tier1=False, peer_pid=None):
         self.path = default_socket_path() if path is None else Path(path)
         if not self.path.is_absolute() or os.getuid() != os.geteuid():
             raise ValueError("a same-user Tools socket with an absolute path is required")
         self.contract = contract
         self.tier1 = tier1
+        self.peer_pid = peer_pid
         self.pending = root / "pending-tools.json"
 
     def _validate_reply(self, reply, request):
@@ -140,8 +141,8 @@ class SocketTools:
                 deadline = time.monotonic() + EXCHANGE_TIMEOUT
                 channel.settimeout(EXCHANGE_TIMEOUT)
                 channel.connect(str(self.path))
-                _, uid, _ = struct.unpack("iII", channel.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
-                if uid != os.getuid():
+                pid, uid, _ = struct.unpack("iII", channel.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
+                if uid != os.getuid() or self.peer_pid is not None and pid != self.peer_pid:
                     raise PermissionError("TOOLS_PEER_MISMATCH")
                 self._set_remaining_timeout(channel, deadline)
                 may_have_sent = True

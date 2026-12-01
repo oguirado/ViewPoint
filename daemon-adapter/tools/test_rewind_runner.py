@@ -74,7 +74,7 @@ class Tests(unittest.TestCase):
                 adapter.submit(self.packet({'schema':'guest_command_request/v0.2','request_id':'request-create','op':'create','params':{'profile_id':'guest-command-arm64-v1'}}))
                 backend.stop=Mock()
                 with patch.object(adapter,'persist',side_effect=OSError('synthetic journal failure')):
-                    with self.assertRaises(OSError):adapter.stop({'schema':'guest_command_request/v0.2','request_id':'request-stop','op':'stop','params':{'workload_id':'workload-test','generation':1}})
+                    with self.assertRaises(OSError):adapter.stop({'schema':'guest_command_request/v0.2','request_id':'request-stop','op':'stop','params':{'workload_id':'workload-test','generation':1}},pending_rewind=None)
                 backend.stop.assert_called_once();self.assertEqual(adapter.gc['phase'],'uncertain');self.assertEqual(adapter.gc['ownership'],'held')
                 self.assertNotIn('stopped',[event['event'] for event in events])
             finally:m.os.close(adapter.journal)
@@ -86,12 +86,12 @@ class Tests(unittest.TestCase):
                 adapter.submit(self.packet({'schema':'guest_command_request/v0.2','request_id':'request-create','op':'create','params':{'profile_id':'guest-command-arm64-v1'}}))
                 backend.stop=Mock();done=threading.Event();failure=[]
                 packet=self.packet({'schema':'guest_command_request/v0.2','request_id':'request-stop','op':'stop','params':{'workload_id':'workload-test','generation':1}})
-                with patch.object(adapter,'persist',side_effect=OSError('intent journal failure')):m.dispatch_stop(adapter,packet,done,failure)
+                with patch.object(adapter,'persist',side_effect=OSError('intent journal failure')):m.dispatch_stop(adapter,packet,done,failure,pending_rewind=None)
                 backend.stop.assert_called_once();self.assertTrue(done.is_set());self.assertEqual(adapter.gc['ownership'],'held')
             finally:m.os.close(adapter.journal)
     def test_stop_thread_failure_sets_runner_guard(self):
         adapter=Mock();adapter.stop_attempted=False;adapter.gc=None;adapter.submit.side_effect=OSError('synthetic failure');done=threading.Event();failure=[]
-        m.dispatch_stop(adapter,{},done,failure)
+        m.dispatch_stop(adapter,{},done,failure,pending_rewind=None)
         self.assertTrue(done.is_set());self.assertEqual(failure,['OSError']);adapter.backend.stop.assert_called_once()
     def test_duplicate_request_never_runs_backend(self):
         events=[]

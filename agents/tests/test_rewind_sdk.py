@@ -66,6 +66,23 @@ class RewindTests(unittest.TestCase):
    time.sleep(.001)
   future=self.h.pool.submit(self.h.sdk.stop);stop=self.h.request();self.assertEqual(stop['params']['generation'],2)
   self.h.state=self.h.sdk.session;self.h.ack_control(stop);self.h.state.update(phase='stopped',ownership='released');self.h.emit(stop['request_id'],'stopped',{'native_absent':True});future.result(timeout=1);self.assertTrue(self.h.sdk.closed);self.assertRaises(GuestCommandUnknown,rw.result,1)
+ def test_stop_race_closure_preserves_status_action_and_planned_stop(self):
+  self.h.operation('pause')
+  rw=self.h.rewind.start('resume');body=self.h.request();self.h.accept(body)
+  self.h.rstate['phase']='uncertain'
+  self.h.emit_rewind(body,'outcome_unknown',data={'op':'resume','code':'CLOSURE'})
+  with self.assertRaises(GuestCommandUnknown) as refusal:rw.result(1)
+  self.assertEqual(refusal.exception.action, {'reason':'CLOSURE','retry_after':None,'next_command':'rewind.status'})
+  self.assertEqual(self.h.client.rewind.status['phase'],'uncertain')
+  self.assertRaises(RewindError,self.h.rewind.resume)
+  self.assertTrue(self.h.core.out.empty())
+  future=self.h.pool.submit(self.h.sdk.stop);stop=self.h.request()
+  self.assertEqual(stop['params']['generation'],2)
+  self.h.state=self.h.sdk.session;self.h.ack_control(stop)
+  self.h.state.update(phase='stopped',ownership='released')
+  self.h.emit(stop['request_id'],'stopped',{'native_absent':True})
+  future.result(timeout=1)
+  self.assertTrue(self.h.sdk.closed)
  def test_typed_shapes_and_family_crosspair(self):
   b=fixture('rewind_request.valid.pause.json');self.assertEqual(RewindRequest.parse(b).value,b)
   b['path']='/tmp/escape';self.assertRaises(RewindError,RewindRequest.parse,b)
@@ -94,7 +111,13 @@ class RewindAdditionalTests(unittest.TestCase):
   self.assertRaises(GuestCommandUnknown,op.result,1);self.assertTrue(self.h.core.out.empty());self.assertRaises(RewindError,self.h.rewind.start,'pause')
  def test_failed_restore_needs_recovery_then_new_manual_id(self):
   self.h.operation('mark',label='Point');self.h.operation('pause');point=self.h.rewind.status['last_good_usable']
-  op=self.h.rewind.start('restore',point_id=point);body=self.h.request();self.h.accept(body);self.h.rstate['phase']='uncertain';self.h.emit_rewind(body,'outcome_unknown',data={'op':'restore','code':'NATIVE'});self.assertRaises(GuestCommandUnknown,op.result,1)
+  op=self.h.rewind.start('restore',point_id=point);body=self.h.request();self.h.accept(body);self.h.rstate['phase']='uncertain';self.h.emit_rewind(body,'outcome_unknown',data={'op':'restore','code':'NATIVE'})
+  with self.assertRaises(GuestCommandUnknown) as unknown:op.result(1)
+  self.assertEqual(unknown.exception.action, {'reason':'NATIVE','retry_after':None,'next_command':'rewind.status'})
+  self.assertEqual(self.h.client.rewind.status['phase'],'uncertain')
+  with self.assertRaises(RewindError) as refusal:self.h.rewind.restore(point)
+  self.assertEqual(refusal.exception.action, {'reason':'rewind status uncertain','retry_after':None,'next_command':'rewind.status'})
+  self.assertTrue(self.h.core.out.empty())
   self.h.rstate.update(phase='recoverable',pending_request_id=None)
   for p in self.h.rstate['points']:p['active_references']=0
   self.h.emit_rewind(body,'recovery_ready',data={'op':'restore','failed_request_id':body['request_id'],'point_id':point,'no_active_vmm':True})
@@ -133,7 +156,9 @@ class NullUnknownTests(unittest.TestCase):
   self.h.state=self.h.sdk.session;self.h.ack_control(stop);self.h.state.update(phase='stopped',ownership='released');self.h.emit(stop['request_id'],'stopped',{'native_absent':True});future.result(timeout=1)
  def test_true_preadmission_refusal_leaves_old_target_usable(self):
   op=self.h.rewind.start('mark',label='First');body=self.h.request();self.h.emit_rewind(body,'refused',state=None,data={'op':'mark','code':'UNAVAILABLE'})
-  self.assertRaises(RewindError,op.result,1);self.assertEqual(self.h.rewind.target['generation'],1);self.assertTrue(self.h.rewind.command_allowed())
+  with self.assertRaises(RewindError) as refusal:op.result(1)
+  self.assertEqual(refusal.exception.action, {'reason':'UNAVAILABLE','retry_after':None,'next_command':'rewind.status'})
+  self.assertEqual(self.h.rewind.target['generation'],1);self.assertTrue(self.h.rewind.command_allowed())
  def test_passive_unknown_null_keeps_observer_fenced(self):
   self.h.sdk._observe_owned=True;self.emit_null({'request_id':'request-ui-mark','op':'mark'})
   until=time.monotonic()+1
