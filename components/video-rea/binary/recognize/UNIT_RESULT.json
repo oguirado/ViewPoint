@@ -1,0 +1,46 @@
+{
+  "unit": "B1U",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u REA_CHECK_STAGED PYTHONPATH=components/video-rea REA_EXTENSION_SHA256=6deabcc80b13c15c792858fb62c36a103bbf84d40691e32bc755785f12cd4d35 python3 -B -m unittest -v binary.recognize.test_inventory contracts.ext.tests.ExtensionTests.test_source_routes_and_opaque_round_trip contracts.ext.tests.ExtensionTests.test_record_and_route_contrasts",
+  "files": [
+    "components/video-rea/binary/godot/__init__.py",
+    "components/video-rea/binary/godot/family.fixture",
+    "components/video-rea/binary/recognize/UNIT_RESULT.json",
+    "components/video-rea/binary/recognize/__init__.py",
+    "components/video-rea/binary/recognize/admission.py",
+    "components/video-rea/binary/recognize/fixture_format.py",
+    "components/video-rea/binary/recognize/inventory.py",
+    "components/video-rea/binary/recognize/test_inventory.py",
+    "components/video-rea/binary/unity/__init__.py",
+    "components/video-rea/binary/unity/family.fixture",
+    "components/video-rea/binary/unreal/__init__.py",
+    "components/video-rea/binary/unreal/family.fixture"
+  ],
+  "oracles": {
+    "tests": "PASS. 16 scoped tests passed [MEASURED], including 2 read-only pinned GEN checks [MEASURED].",
+    "family_inventory": "PASS. The independent reader reopened exact hashed ranges, ordered occurrences with repeats, and typed fixture facts bound to the same artifact. Opaque ranges tile the remaining bytes and retain coalesced undecoded_range residuals.",
+    "round_trip": "PASS. The independent reader accepted byte-identical reconstruction of every fixture. Selected synthetic exports matched their source member bytes.",
+    "fixture_inventory_receipt_sha256": {
+      "godot": "a02fa3d6ca56ec16757e058929d20b3f8ed3f7c39c02cea67bda22e8cd1aa9b1 [MEASURED]",
+      "unity": "338402727c3d690919cbfa7fe48263b4aa7cb9ba5d570e2c38ce670b13ffc35c [MEASURED]",
+      "unreal": "76360ff778caa4194807a55a1e54bc31fc2cb782f3206e30b2e24a1c0bf884ec [MEASURED]"
+    },
+    "legacy_gen": "PASS. rea.binary.artifact/v1 and rea.binary.lift/v1 source-route and rejection tests passed for GEN 6deabcc80b13c15c792858fb62c36a103bbf84d40691e32bc755785f12cd4d35 [MEASURED]."
+  },
+  "negatives": {
+    "decoy_family": "PASS. family_mismatch and fixture_pin_mismatch.",
+    "swapped_chunk": "PASS. range_mismatch for reordered inventory and fixture_pin_mismatch for swapped or repacked bytes.",
+    "omitted_repeat": "PASS. occurrence_mismatch after renumbering.",
+    "fake_export": "PASS. export_mismatch, opaque_export and unknown_export.",
+    "dropped_residual": "PASS. residual_mismatch and coverage_mismatch.",
+    "malformed_or_foreign_evidence": "PASS. Bounded malformed containers, cross-fixture facts, fake types, extra fields and fixture promotion were rejected.",
+    "live_admission": "PASS. Exact operation preflight returned LIVE_EXECUTION_PARKED and promotion=false for absent pins, forged evidence and wrong routes. A test-only pin matched only its exact operation and still stayed parked."
+  },
+  "notes": [
+    "Worktree /tmp/rfn-B1U at 8204cf8f5 [MEASURED]. Result at /tmp/rfn-B1U/components/video-rea/binary/recognize/UNIT_RESULT.json.",
+    "B1U uses a custom synthetic container for the Godot, Unity and Unreal family cases. All inventories have origin=fixture and profile=offline_fixture. Actual engine format qualification, provider exports, C7 capture and B3u fact-admission receipts are AUSENTE.",
+    "Live route LIVE_EXECUTION_PARKED. Frozen U0 offline closure and image digest, U1a manifest and vector digests, applicable U6/U7/U8, U10 and U15 receipts, RF-Q live admission, MAIN enrolment, Tools T03/T05/T06 and production re.codefacts/v1 pins are AUSENTE. The owner-approved C7 path binding is AUSENTE for campaign:out/private/rea/rf-b/c7/ [TARGET]. Applicable H-SEED, H-15, H-BB, H-EXT and D-TORO-STANDBY-NO-CONNECTION clearance is AUSENTE.",
+    "B1u and RF-B scope from /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/u/B1U/BRIEF.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/u/B1U/OVERNIGHT_STRATEGY_REA.md (REA joint strategy v2r1).",
+    "Read-only contract /home/OPERATOR/Música/ORQUESTADOR_WAVEMIND_PROYECTOS/shared/re-joint/RE_JOINT_INTERFACE.md (AGREED r2). Read-only architecture /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+    "Read-only evidence /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/replan/rf-b-fixture-map/RECEIPT.json, candidate 4310ee0cccd6c1729369da38410d167070f43e4b2f8e549f5ae481762aeff3b3 [CITED]. Its independent review is pending. RF-B independent review and live promotion remain outside this unit's verification."
+  ]
+}

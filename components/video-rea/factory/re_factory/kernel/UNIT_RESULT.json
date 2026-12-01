@@ -1,0 +1,41 @@
+{
+  "unit": "K1_POST_RENAME_RECONCILIATION",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- env PYTHONPATH=components/video-rea:components/video-rea/factory/re_factory/kernel/tests sh -ec 'python3 -B -m unittest -q test_reconciliation test_records test_publication.PublicationTests.test_one_rename_publishes_complete_bundle_and_receipt_is_written_last test_publication.PublicationTests.test_rename_does_not_replace_a_destination_created_during_staging factory.re_factory.gates.test_gates.MutantTests.test_skipped_leg factory.re_factory.gates.test_gates.MutantTests.test_ok_without_receipt; exec unshare -Urpf -- python3 -B -m unittest -q test_publication.PublicationTests.test_kill_mid_publish_leaves_no_partial_artifact_at_destination'",
+  "files": [
+    "components/video-rea/factory/re_factory/kernel/UNIT_RESULT.json",
+    "components/video-rea/factory/re_factory/kernel/__init__.py",
+    "components/video-rea/factory/re_factory/kernel/publication.py",
+    "components/video-rea/factory/re_factory/kernel/tests/test_reconciliation.py"
+  ],
+  "oracles": {
+    "scoped_suite": "OK. All 31 tests passed [MEASURED] in run-rac688980fb4c4a15965352f5cc53fe58.scope, invocation 7c9a42a3e1a048ada3d5a75e485d0234.",
+    "post_rename_reconciliation": "OK. An injected parent sync failure after rename returned publication_durability_unknown. reconcile_fixture_publication reopened the bound destination, verified the complete file set and exact canonical receipt and artifact bytes, then synced the original parent. The same directory inode and receipt survived a single publication rename.",
+    "K1-C-07": "OK. Verified the frozen artifact digest, receipt-last staging and complete bundle visibility after one rename [MEASURED].",
+    "K1-C-08": "OK. SIGKILL before rename left the destination absent. The inherited retry published successfully inside the test namespace [MEASURED].",
+    "baseline_discrimination": "All 14 new tests failed against the pinned publisher [MEASURED]. In-memory mutants that bypassed byte comparison or hid an extra member were caught by their controls [MEASURED]."
+  },
+  "negatives": {
+    "missing_receipt": "publication_reconciliation_mismatch",
+    "missing_artifact": "publication_reconciliation_mismatch",
+    "extra_artifact": "publication_reconciliation_mismatch",
+    "changed_bytes_under_same_name": "publication_reconciliation_mismatch",
+    "noncanonical_receipt_bytes": "publication_reconciliation_mismatch",
+    "duplicate_receipt_keys": "publication_reconciliation_mismatch",
+    "substituted_bundle": "publication_reconciliation_mismatch, even with identical bytes",
+    "artifact_symlink": "publication_reconciliation_mismatch, even with identical target bytes",
+    "substituted_caller_inputs": "publication_reconciliation_mismatch",
+    "receiptless_ok": "ok_without_receipt in fixture reconciliation and the existing K3 control",
+    "skipped_aggregate_leg": "missing_or_unexpected_leg in the existing K3 control",
+    "failed_parent_resync": "publication_durability_unknown. A subsequent successful retry recovered the same fixture.",
+    "ordinary_publish_retry": "publication_conflict, rc 5 [MEASURED], for an existing destination or one created during staging",
+    "unbound_failure": "publication_reconciliation_unbound",
+    "live_or_undeclared_origin": "LIVE_EXECUTION_PARKED, rc 3 [MEASURED], before readback"
+  },
+  "notes": [
+    "Worktree /tmp/rfn-K1_POST_RENAME_RECONCILIATION at 1671845db [MEASURED].",
+    "BRIEF.md supplies the unit-specific requirements. OVERNIGHT_STRATEGY_REA.md supplies the RF-K row. The strategy has no separately named K1_POST_RENAME_RECONCILIATION row (AUSENTE — no inventar).",
+    "reconcile_fixture_publication takes the in-process publish failure and the original inputs with origin=\"fixture\". It returns the absolute destination after readback and parent sync.",
+    "K1 parity retains the accepted RF-K oracle and pins the current implementation from Q1 d971dd9f0 (runtime binding) and Q1OPT 661c41ef1 (projection schema). BRANCH_GREEN verified parity and rejects changes to either source.",
+    "Fixture publication evidence only. Live gates and independent review receipt are AUSENTE — no inventar. K3 owns re.g-all/v1. Full G-ALL is INCOMPLETE."
+  ]
+}

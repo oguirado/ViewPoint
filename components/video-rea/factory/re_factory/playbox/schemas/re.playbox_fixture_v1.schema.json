@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "re.playbox_fixture/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "origin", "target_kind", "target_sha256", "context", "actor",
+    "placement", "checkpoints", "frame_anchor", "last_seq", "gaps", "map_sha256", "limits"
+  ],
+  "properties": {
+    "schema": {"const": "re.playbox_fixture/v1"},
+    "origin": {"const": "fixture"},
+    "target_kind": {"enum": ["web_app", "desktop_program", "small_game"]},
+    "target_sha256": {"type": "string"},
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["image_sha256", "authority_epoch", "clock_id", "observer_id"],
+      "properties": {
+        "image_sha256": {"type": "string"},
+        "authority_epoch": {"type": "integer"},
+        "clock_id": {"type": "string"},
+        "observer_id": {"type": "string"}
+      }
+    },
+    "actor": {"type": "object"},
+    "placement": {"type": "object"},
+    "checkpoints": {"type": "array", "minItems": 1, "items": {"type": "object"}},
+    "frame_anchor": {"type": "object"},
+    "last_seq": {"type": "integer"},
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from_seq", "to_seq", "reason"],
+        "properties": {
+          "from_seq": {"type": "integer"},
+          "to_seq": {"type": "integer"},
+          "reason": {"type": "string"}
+        }
+      }
+    },
+    "map_sha256": {"type": "string"},
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["packet_bytes", "stream_bytes", "queue_bytes", "queue_messages"],
+      "properties": {
+        "packet_bytes": {"type": "integer"},
+        "stream_bytes": {"type": "integer"},
+        "queue_bytes": {"type": "integer"},
+        "queue_messages": {"type": "integer"}
+      }
+    }
+  }
+}

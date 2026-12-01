@@ -1,0 +1,39 @@
+{
+  "replay": {
+    "operations": [
+      "record",
+      "replay"
+    ],
+    "v1": {
+      "provider": "rea.provider/v1",
+      "request": "urn:rea.slot_request:v1#slot=replay",
+      "result": "urn:rea.slot_result:v1#slot=replay",
+      "execution_profile": "offline_fixture"
+    },
+    "v2": {
+      "provider": "rea.provider/v2",
+      "request": "urn:rea.slot_request:v2#slot=replay",
+      "result": "urn:rea.slot_result:v2#slot=replay",
+      "execution_profile": "external_process"
+    },
+    "compatibility": "explicit_new_binding_and_pins"
+  },
+  "verify": {
+    "operations": [
+      "compare"
+    ],
+    "v1": {
+      "provider": "rea.provider/v1",
+      "request": "urn:rea.slot_request:v1#slot=verify",
+      "result": "urn:rea.slot_result:v1#slot=verify",
+      "execution_profile": "offline_fixture"
+    },
+    "v2": {
+      "provider": "rea.provider/v2",
+      "request": "urn:rea.slot_request:v2#slot=verify",
+      "result": "urn:rea.slot_result:v2#slot=verify",
+      "execution_profile": "external_process"
+    },
+    "compatibility": "explicit_new_binding_and_pins"
+  }
+}

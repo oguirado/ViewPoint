@@ -1,0 +1,66 @@
+{
+  "unit": "V1_V2_CLOCK_SEAL_FIXTURE",
+  "tests_cmd": "RF_V_PUBLIC_EVIDENCE=/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env TMPDIR=\"$PWD/components/video-rea/game/fit\" PYTHONPATH=components/video-rea bash -c 'python3 -B -m unittest discover -s components/video-rea/game/fit/tests -q && python3 -B -m unittest game.qualify.test_replay_coverage -q'",
+  "files": [
+    "components/video-rea/game/fit/tests/test_fixture_clock.py",
+    "components/video-rea/game/scene/UNIT_RESULT.json",
+    "components/video-rea/game/fit/tests/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "V1-V2-CLOCK-SEAL-REGRESSION": "PASS [MEASURED]. The synthetic envelope reopens with RF_V_PUBLIC_EVIDENCE unset. Clock inference recovers the expected ticks and binds every row to its V1 presentation occurrence, including repeated PTS and identical pixels.",
+    "public_fixture_scope": "PASS [MEASURED]. The envelope uses VISUAL_SEAL, the verified WIDE and synth_gui commitment map, dict(LEGACY_PUBLIC_GATES), and heldout_truth=AUSENTE. G1A=fixture_candidate, G1B=fixture_candidate, origin=fixture, promotion=false.",
+    "branch_check_command_24": "PASS [MEASURED]. Replayed the original command from branch-check/SUITE.txt verbatim with RF_V_PUBLIC_EVIDENCE set so the public replay coverage ran. Both suites passed with zero skips."
+  },
+  "negatives": {
+    "seed_commitment_substitution": "REFUSED [MEASURED]. A distinct valid WIDE seed hash, with the report and receipt recomputed, failed the pinned public fixture commitment check.",
+    "forged_G1B_pass": "REFUSED [MEASURED]. An independently rehashed envelope claiming G1B=PASS failed the public gate disposition check.",
+    "live_path": "REFUSED [MEASURED]. LIVE_EXECUTION_PARKED with live gate AUSENTE before fixture access."
+  },
+  "commands": [
+    {
+      "cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u RF_V_PUBLIC_EVIDENCE PYTHONPATH=components/video-rea python3 -B -m unittest -v game.fit.tests.test_fixture_clock",
+      "rf_v_public_evidence": "unset",
+      "outcome": "FAIL [MEASURED]",
+      "rc": 1,
+      "tests": 13,
+      "failures": 4,
+      "errors": 5,
+      "skips": 0,
+      "phase": "pre-repair envelope with both new tests present"
+    },
+    {
+      "cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u RF_V_PUBLIC_EVIDENCE PYTHONPATH=components/video-rea python3 -B -m unittest -v game.fit.tests.test_fixture_clock",
+      "rf_v_public_evidence": "unset",
+      "outcome": "PASS [MEASURED]",
+      "rc": 0,
+      "tests": 13,
+      "skips": 0
+    },
+    {
+      "cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env RF_V_PUBLIC_EVIDENCE=/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence PYTHONPATH=components/video-rea python3 -B -m unittest discover -s components/video-rea/game/fit/tests -v",
+      "rf_v_public_evidence": "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence",
+      "outcome": "PASS [MEASURED]",
+      "rc": 0,
+      "tests": 43,
+      "skips": 0
+    },
+    {
+      "cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env TMPDIR=\"$PWD/components/video-rea/game/fit\" PYTHONPATH=components/video-rea bash -c 'python3 -B -m unittest discover -s components/video-rea/game/fit/tests -q && python3 -B -m unittest game.qualify.test_replay_coverage -q'",
+      "rf_v_public_evidence": "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence",
+      "outcome": "PASS [MEASURED]",
+      "rc": 0,
+      "fit_tests": 43,
+      "replay_coverage_tests": 16,
+      "skips": 0
+    }
+  ],
+  "notes": [
+    "Worktree /tmp/rfn-V1_V2_CLOCK_SEAL_FIXTURE at detached edbd43f210d9e02205bb91fc22655227a576a183 [MEASURED].",
+    "RF-V in OVERNIGHT_STRATEGY_REA.md (REA joint strategy v2r1) governs the fixture scope. The controlling architecture is /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+    "The FIXR_GAME baseline at /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/branch-check/SUITE.txt recorded command 24 failing with 4 failures and 3 errors in 41 tests [CITED]. Before the envelope repair, both new tests errored when reopening the nominal fixture [MEASURED].",
+    "Checked-in sealed inputs and production verifiers are byte-identical to the base [MEASURED]. V1_RECEIPT is components/video-rea/game/scene/fixture_candidate/receipt.json, SHA-256 023e986dc87a341e3641d714510a8ab3a0cc7e231207d0780da95766836a4d71 [MEASURED], status INCOMPLETE, rc=3 [MEASURED]. The bound file components/video-rea/game/scene/fixture_candidate/predictions.json has SHA-256 da23030cb92881ed2893442601629a5b0d8225f7ad4440f9945a7eb277cfe8fd [MEASURED].",
+    "VISUAL_SEAL matches seed/visual/SEAL.json under RF_V_PUBLIC_EVIDENCE, SHA-256 84bd4968e9f1e4fca7290d75b538039220268c4b315675155586769f3e5daf4d [MEASURED]. The reopened family map matches PUBLIC_SEED_COMMITMENTS_SHA256 d9c86e7a0aa73297e0da0dec80f3d15d18bcb31e783af41b38531b9cf12ea5c0 [MEASURED].",
+    "A temporary unittest startup hook redirected legacy fit and qualify scratch into components/video-rea/game/fit/tests for the discovery and closing runs. The hook was removed after verification.",
+    "ORACLE-F at campaign:out/custody/policies/ORACLE-F.json and campaign:out/custody/pilots/ORACLE-F/ remains AUSENTE. D37, W5-VISION, independent qualification and held-out truth remain AUSENTE."
+  ]
+}

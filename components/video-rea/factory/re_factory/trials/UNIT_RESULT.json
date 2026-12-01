@@ -1,0 +1,77 @@
+{
+  "unit": "VIDEO_EVENT_TRIAL_READBACK_K2",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u DISPLAY PYTHONPATH=components/video-rea:/home/OPERATOR/Música/ORQUESTADOR_WAVEMIND_PROYECTOS/campaigns/vp-medicion-0/engine-repo RF_V_PUBLIC_EVIDENCE=/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence python3 -B -m unittest factory.re_factory.trials.test_video_guard",
+  "files": [
+    "components/video-rea/factory/re_factory/trials/video_guard.py",
+    "components/video-rea/factory/re_factory/trials/test_video_guard.py",
+    "components/video-rea/factory/re_factory/trials/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "intact_preregistered_report": {
+      "provenance": "[MEASURED]",
+      "cell": "M-V-Q4",
+      "report_sha256": "f49568c056e3128a34659a1f899c80390b44b44ea1abe2bc6c3e042fc9156621",
+      "fixture_status": "PASS",
+      "disposition": "OPEN",
+      "value_id": null,
+      "promotion": false
+    },
+    "suite": {
+      "status": "PASS [MEASURED]",
+      "tests": 25,
+      "scope": "run-rfc804de9c09e4d7c83583dc25385adfb.scope",
+      "invocation_id": "b0fd0c9b9b2c447ab747524fb61d8eb4"
+    }
+  },
+  "negatives": {
+    "VIDEO-EVENT-WITNESS-FALSE-PASS": {
+      "provenance": "[MEASURED]",
+      "entry_point": "review_fixture_trial",
+      "cell": "M-V-Q4",
+      "case_id": "v1-gui-001",
+      "arm": "public",
+      "transition": "pointer_moved",
+      "tick": 2,
+      "genuine": {
+        "report_sha256": "8c270366c6d00ce0080ac68fd233f344230a81654fa6c79a1d103ebbc4fae6a2",
+        "fixture_status": "FAIL",
+        "disposition": "QUALITY_REGRESSION",
+        "failed_guards": [
+          "event_witness"
+        ],
+        "verified_prefix_occurrences": 2,
+        "oracle_verified": false,
+        "value_id": null,
+        "promotion": false
+      },
+      "contradictory": {
+        "report_sha256": "5fbc80ce9636e1f6632c769af08bb7d35a617c7496b84b60d1ce4f3934d5ee51",
+        "claimed_fixture_status": "PASS",
+        "claimed_oracle_verified": true,
+        "preregistered": true,
+        "rejection": "ContractError: inconsistent V2 event witness guard"
+      }
+    },
+    "guard_without_divergence": "ContractError: inconsistent V2 event witness guard [MEASURED]",
+    "prefix_past_divergence": "ContractError: invalid V2 event witness divergence or verified prefix [MEASURED]",
+    "before_fix": {
+      "status": "FAIL [MEASURED]",
+      "failed_regressions": 3,
+      "scope": "run-r231bbf300ef74d6c983760bd4e714ccd.scope",
+      "invocation_id": "4c96cb3dfcf94b73a79f4de82e4b59e8"
+    },
+    "live": {
+      "status": "LIVE_EXECUTION_PARKED [MEASURED]",
+      "disposition": "OPEN",
+      "promotion": false,
+      "live_gates": "AUSENTE — no inventar"
+    }
+  },
+  "notes": [
+    "Worktree /tmp/rfn-VIDEO_EVENT_TRIAL_READBACK_K2 at 2b2e35d63 [MEASURED].",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/u/VIDEO_EVENT_TRIAL_READBACK_K2/BRIEF.md supplies the unit contract. The dedicated unit row is AUSENTE — no inventar in /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/u/VIDEO_EVENT_TRIAL_READBACK_K2/OVERNIGHT_STRATEGY_REA.md. RF-V and RF-M govern fixture quality and trial disposition.",
+    "Architecture authority is /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+    "The reader follows components/video-rea/game/qualify/measure.py. Verified credit requires an explicit null first_event_witness_divergence. A reported divergence must agree with failed_guards and bound the verified prefix.",
+    "Tests regenerate the pinned reports from the public fixtures. The contradictory report is preregistered in both the decision trial and its matched A/A."
+  ]
+}

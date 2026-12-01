@@ -1,0 +1,332 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:rea.provider:v2",
+  "title": "REA provider v2 candidate",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "slot",
+    "kind",
+    "runnable",
+    "revision",
+    "implementation_sha256",
+    "execution_profile",
+    "licence",
+    "territory_excluded",
+    "commercial",
+    "gated",
+    "weights",
+    "runtime",
+    "known_issues",
+    "installation",
+    "tool_effects",
+    "capability_cells"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "rea.provider/v2"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "slot": {
+      "$ref": "urn:rea.provider:v2#/$defs/role"
+    },
+    "kind": {
+      "const": "tool"
+    },
+    "runnable": {
+      "type": "boolean"
+    },
+    "revision": {
+      "$ref": "urn:rea.provider:v2#/$defs/revision"
+    },
+    "implementation_sha256": {
+      "$ref": "urn:rea.provider:v2#/$defs/sha256"
+    },
+    "execution_profile": {
+      "$ref": "urn:rea.provider:v2#/$defs/profile"
+    },
+    "licence": {
+      "$ref": "urn:rea.provider:v1#/properties/licence"
+    },
+    "territory_excluded": {
+      "$ref": "urn:rea.provider:v1#/properties/territory_excluded"
+    },
+    "commercial": {
+      "$ref": "urn:rea.provider:v1#/properties/commercial"
+    },
+    "gated": {
+      "$ref": "urn:rea.provider:v1#/properties/gated"
+    },
+    "weights": {
+      "const": []
+    },
+    "runtime": {
+      "$ref": "urn:rea.provider:v1#/properties/runtime"
+    },
+    "known_issues": {
+      "$ref": "urn:rea.provider:v1#/properties/known_issues"
+    },
+    "installation": {
+      "type": "object",
+      "required": [
+        "user_installed",
+        "driver_location",
+        "executable_binding",
+        "vendored"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "user_installed": {
+          "const": true
+        },
+        "driver_location": {
+          "const": "outside_capsule"
+        },
+        "executable_binding": {
+          "const": "user_selected"
+        },
+        "vendored": {
+          "const": false
+        }
+      }
+    },
+    "tool_effects": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "EXECUTES_FOREIGN_CODE": {
+          "$ref": "urn:rea.provider:v2#/$defs/effectMapping"
+        },
+        "MUTATES_DEVICE": {
+          "$ref": "urn:rea.provider:v2#/$defs/effectMapping"
+        },
+        "CARRIES_TARGET_CONTENT": {
+          "$ref": "urn:rea.provider:v2#/$defs/effectMapping"
+        }
+      }
+    },
+    "capability_cells": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:rea.provider:v2#/$defs/capabilityCell"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "blocked_reason": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "if": {
+    "properties": {
+      "runnable": {
+        "const": false
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "blocked_reason"
+    ]
+  },
+  "else": {
+    "properties": {
+      "blocked_reason": false
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^(?!0{64})[0-9a-f]{64}$"
+    },
+    "role": {
+      "enum": [
+        "ingest",
+        "sample",
+        "segment",
+        "scene",
+        "track",
+        "atlas",
+        "fit",
+        "rules",
+        "replay",
+        "binary_ingest",
+        "binary_lift",
+        "binary_model",
+        "game_model",
+        "model",
+        "spec",
+        "plan",
+        "scaffold",
+        "export",
+        "verify",
+        "report"
+      ]
+    },
+    "profile": {
+      "const": "external_process"
+    },
+    "revision": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S(?:.*\\S)?$",
+      "not": {
+        "enum": [
+          "unpinned",
+          "0.0.0"
+        ]
+      }
+    },
+    "ordinal": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "binding": {
+      "type": "object",
+      "required": [
+        "manifest_digest",
+        "operation_id",
+        "adapter_sha256",
+        "installation_ref"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "manifest_digest": {
+          "$ref": "urn:rea.provider:v2#/$defs/sha256"
+        },
+        "operation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "adapter_sha256": {
+          "$ref": "urn:rea.provider:v2#/$defs/sha256"
+        },
+        "installation_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "capabilityCell": {
+      "type": "object",
+      "required": [
+        "isa",
+        "container_format",
+        "os",
+        "trial_receipt_sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "isa": {
+          "type": "string",
+          "minLength": 1
+        },
+        "container_format": {
+          "type": "string",
+          "minLength": 1
+        },
+        "os": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trial_receipt_sha256": {
+          "$ref": "urn:rea.provider:v2#/$defs/sha256"
+        }
+      }
+    },
+    "effectMapping": {
+      "type": "object",
+      "required": [
+        "required_effects",
+        "required_grants"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "required_effects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*[.][a-z][a-z0-9_]*:[a-z][a-z0-9_]*$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "required_grants": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+    "handle": {
+      "type": "object",
+      "required": [
+        "kind",
+        "id",
+        "generation"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "session",
+            "artifact",
+            "borrowed_view"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "generation": {
+          "$ref": "urn:rea.provider:v2#/$defs/ordinal"
+        },
+        "epoch": {
+          "$ref": "urn:rea.provider:v2#/$defs/ordinal"
+        }
+      },
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "borrowed_view"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "epoch"
+        ]
+      },
+      "else": {
+        "properties": {
+          "epoch": false
+        }
+      }
+    },
+    "measurement": {
+      "type": "object",
+      "required": [
+        "measure_contract_ref"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "measure_contract_ref": {
+          "$ref": "urn:rea.provider:v2#/$defs/sha256"
+        }
+      }
+    }
+  }
+}

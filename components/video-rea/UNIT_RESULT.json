@@ -1,0 +1,82 @@
+{
+  "unit": "BRANCH_GREEN",
+  "tests_cmd": "bash <<'BRANCH_GREEN_TESTS'\nset -euo pipefail\ncomponent=$PWD/components/video-rea\nexport RF_V_PUBLIC_EVIDENCE=/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence\nexport REA_K1_AF_ROOT=/home/OPERATOR/Documentos/publish/viewpoint-asset-factory/components/asset-factory\nexport PYTHONDONTWRITEBYTECODE=1 TMPDIR=\"$component\" GIT_OPTIONAL_LOCKS=0\nunset REA_RETENTION_SRC REA_K1_REFERENCE_EXPECTED PYTHONHOME PYTHONPATH PYTHONPYCACHEPREFIX\noffline() { unshare --user --map-current-user --net \"$@\"; }\noffline systemd-run --user --scope --expand-environment=no -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -p AllowedCPUs=0-15 -p CPUQuota=400% -p TasksMax=512 -- timeout 600s bash -c 'cd components/video-rea && export TMPDIR=\"$PWD/slot_host\" PYTHONDONTWRITEBYTECODE=1 && python3 -B -m unittest discover -s slot_host/adapters/rea/tests && python3 -B -m unittest discover -s slot_host/projections/tests && python3 -B -m unittest slot_host.adapters.rust-anything.tests.test_adapter_gate slot_host.adapters.craft-anything.tests.test_adapter_gate'\noffline systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -p AllowedCPUs=0-4,10-14 -p CPUQuota=400% -p TasksMax=512 -p RuntimeMaxSec=300 -- env -u DISPLAY REA_RETENTION_SRC=/home/OPERATOR/Documentos/construct-rescate/build/rea/out/retention-src-85d6cf9e PYTHONPATH=\"components/video-rea:/home/OPERATOR/Música/ORQUESTADOR_WAVEMIND_PROYECTOS/campaigns/vp-medicion-0/engine-repo\" python3 -B -S -m unittest -v factory.re_factory.measure_pilot2.test_measure_pilot2\noffline systemd-run --user --scope --expand-environment=no -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- \\\n  env PYTHONPATH=\"$component:$component/factory/re_factory/kernel/tests:/home/OPERATOR/Música/ORQUESTADOR_WAVEMIND_PROYECTOS/campaigns/vp-medicion-0/engine-repo\" \\\n  python3 -B -m unittest -q test_profiles factory.re_factory.gates.test_gates.GateTests.test_scoped_legs_pass_with_current_q1_sources factory.re_factory.gates.test_gates.MutantTests factory.re_factory.gates.test_gates.ScopedReceiptIdentityTests factory.re_factory.trials.test_video_guard factory.re_factory.trials.test_trials.ReplayTest.test_replay_advertises_the_pilot_used_by_video_review factory.re_factory.trials.test_trials.ReplayTest.test_substituted_public_video_assignment_fails\nBRANCH_GREEN_TESTS",
+  "files": [
+    "components/video-rea/UNIT_RESULT.json",
+    "components/video-rea/factory/re_factory/gates/UNIT_RESULT.json",
+    "components/video-rea/factory/re_factory/gates/test_gates.py",
+    "components/video-rea/factory/re_factory/kernel/UNIT_RESULT.json",
+    "components/video-rea/factory/re_factory/kernel/tests/test_profiles.py",
+    "components/video-rea/factory/re_factory/measure_pilot/UNIT_RESULT.json",
+    "components/video-rea/factory/re_factory/measure_pilot/__init__.py",
+    "components/video-rea/factory/re_factory/measure_pilot/__main__.py",
+    "components/video-rea/factory/re_factory/measure_pilot2/__init__.py",
+    "components/video-rea/factory/re_factory/measure_pilot2/__main__.py",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-public-video/M-V-Q4.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-public-video/M-V-Q4.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-public-video/M-V-Q4.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-public-video/M-V-Q6.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-public-video/M-V-Q6.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-public-video/M-V-Q6.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-public-video/M-V-Q7.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-public-video/M-V-Q7.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-public-video/M-V-Q7.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed-public-video/receipt.json",
+    "components/video-rea/factory/re_factory/trials/__init__.py",
+    "components/video-rea/factory/re_factory/trials/test_trials.py",
+    "components/video-rea/factory/re_factory/trials/test_video_guard.py",
+    "components/video-rea/factory/re_factory/trials/video_guard.py",
+    "components/video-rea/slot_host/UNIT_RESULT.json",
+    "components/video-rea/slot_host/projections/UNIT_RESULT.json",
+    "components/video-rea/slot_host/projections/tests/test_series_guard.py"
+  ],
+  "oracles": {
+    "unit_commands": "PASS [MEASURED]. All 24 inherited UNIT_RESULT.json commands and the BRANCH_GREEN tests_cmd passed.",
+    "slot_host_command": "PASS [MEASURED]. Ran 40 REA adapter tests, 88 projection tests with 2 skips, and 29 RustAnything and CraftAnything adapter tests.",
+    "mcap2_command": "PASS [MEASURED]. Ran 19 tests under python3 -S, including MCAP2 receipt readback through RF-M trials.",
+    "targeted_x1_x3": "PASS [MEASURED]. Ran 65 K1, K3 and video binding tests.",
+    "plain_discovery": "PASS [MEASURED]. Ran 867 tests with 54 skips in the required scope.",
+    "scoped_g_all": "OK/0 [MEASURED] across kernel-parity, pins, projections, oracle-bank-q1, adverse-fixtures and stub-scan. Full G-ALL is INCOMPLETE/3 [MEASURED].",
+    "public_video_pilot": {
+      "slot": "MCAP2-PUBLIC-VIDEO",
+      "receipt": "components/video-rea/factory/re_factory/measure_pilot2/sealed-public-video/receipt.json",
+      "sha256": "7d9a1a6ce86499a9066f26936bc2c45d383c8f35863e5a5bf688c597a1061809",
+      "public_schedule_sha256": "804d30018a39ca449539aacc8fe4c974591b88e2567e0105eb29389ffba22d23",
+      "provenance": "[MEASURED]",
+      "cells": [
+        "M-V-Q4",
+        "M-V-Q6",
+        "M-V-Q7"
+      ],
+      "strata": [
+        "WIDE.192x112",
+        "synth_game.192x112",
+        "synth_gui.640x360"
+      ],
+      "origin": "fixture",
+      "run_status": "queued",
+      "disposition": "OPEN",
+      "value_id": null,
+      "promotion": false
+    },
+    "rf_m_trial_suite": "PASS [MEASURED]. Ran 86 tests after the final video changes."
+  },
+  "negatives": {
+    "q1_source_drift": "The historical RF-K projection schema and single-byte substitutions of either current Q1 source pin are refused.",
+    "scoped_receipt_integrity": "A missing gate leg, receiptless OK and altered pinned receipt or member are refused.",
+    "video_binding": "Substituted strata, baseline, candidate, workload, stop policy, sealed assignments and V2 report bytes are refused. Recomputing the decision oracle leaves the pilot checks in force.",
+    "fixture_only": "The public-video publisher and trial reviewer refuse live requests with LIVE_EXECUTION_PARKED. Timing, matched A/A and signed live baseline gates remain in force."
+  },
+  "notes": [
+    "Worktree /tmp/rfn-BRANCH_GREEN started at ab63b6c75edbdbe2d590a8b8a519361c0a7623d0 [MEASURED]. Work is confined to components/video-rea. The brief did not authorize a commit.",
+    "Review inputs are /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/branch-check/GLM_factory.md and SUITE_before_green.txt in that directory. The scope follows the RF-K and RF-M rows in /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/u/BRANCH_GREEN/OVERNIGHT_STRATEGY_REA.md, /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+    "The two reported failures reproduced from /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/branch-check/green_fail_5.txt and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/branch-check/green_fail_16.txt. Loose projection discovery raised 'attempted relative import with no known parent package'. MCAP2 readback under python3 -S raised 'No module named jsonschema'. The restored Series tests required a 600 s watchdog [TARGET] after the 300 s command timed out [MEASURED].",
+    "GLM_factory.md X1 reproduced both rc 5 'Frozen evidence SHA-256 mismatch' failures on slot_host/projections/schema.py [MEASURED]. Fixing that pin exposed separate binding.py drift. The tested pins are Q1OPT 661c41ef1 at 81d89edea7b80d10cb5a10605a95fa14a4f69ab63ade75d16c4d8d9309b3adcb and Q1 d971dd9f0 at 14a3c4c574c5257685997b5eda3f7db0e7777089bb78f5505f0e8edb0e57412d [MEASURED]. The RF-K oracle remains at 502bdd854125a2bcbcdfdc7602c004a8d957d1eca4e9d190f7bb144bc1af4d62 and the opaque value_id is fae16391737e7afd22e11bd7367da4f63661d5873b4598f5b270c40be5b1f99e [MEASURED].",
+    "The X1 assertion that the assigned M-K-VALID seal pins the base checkout gates/test_gates.py at b9f3dd2a4571fe6e did not reproduce. The accepted MCAP seal pins gates/test_gates.py at 2c1dfbd27fa65b715e97040cec9741f34f467befd65d141a82654aa07d74eef3, matching 5730aa005cd88be3682e857bb07a679f9d243a95 [MEASURED]. Its state is fixture, queued and promotion=false.",
+    "Candidate-bound re.g-all/v1 and successor M-K-VALID receipts are AUSENTE — no inventar. The documented gates run returned dirty_checkout for the uncommitted candidate [MEASURED]. Publication requires a clean checkout at the integrated revision. The historical gate receipt reopens at b93178abdcddea599fb60197c976fa68050cd5099ddcf340340ce934e2567694 [MEASURED]. Full closure still needs NOTICE, a documentation-ratio threshold and RAM-frame evidence.",
+    "GLM_factory.md X3 reproduced refusal of the legacy synth_gui.720p stratum by the old video guard [MEASURED]. A resealed baseline control with substituted strata, baseline, candidate, workload and stop policy received fixture quality PASS and an OPEN decision [MEASURED]. RF-M replay and video review now select the same public-video pilot, published through python3 -B -m factory.re_factory.measure_pilot2 --public-video-fixture.",
+    "Historical MCAP and MCAP2 receipts reopen at 392955c09fb6ee077c024cbc64385a7709d44011996cff2b493c7e6ceaaa5776 and 18334cdb89f02757637d2fe42d9e513a5ed9b352218a775b7e8a82cf135470a8 [MEASURED]. Q1OPT q1opt:sha256:f62662bed39eb3d75d4dbd6940096d1a581e9b6f3bce5d051abd2038767be592 retains fixture INSUFFICIENT and native OPEN with collector_binding_absent. QSTAMPBUF stampbuf:sha256:d0e1d183d9b56a18e6e31552df575ef70540677cc0c9283adc11091e0d118c27 retains INSUFFICIENT [CITED].",
+    "Discovery was verified with a private /tmp backed by the assigned surface after the initial group-writable temporary path was refused by policy activation [MEASURED].",
+    "Production admission, physical readiness, the signed live baseline and independent acceptance are AUSENTE — no inventar. This unit covers offline fixture replay and its refusal controls."
+  ]
+}

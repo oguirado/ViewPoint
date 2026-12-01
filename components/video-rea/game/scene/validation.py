@@ -35,14 +35,14 @@ def _validator():
     return Draft202012Validator(scene, registry=Registry().with_resources(resources))
 
 
-def validate_scene(scene):
+def validate_scene(scene, *, sparse=False):
     """Check schema plus occurrence order, shot lineage, and visible tile footprints."""
     error = next(_validator().iter_errors(scene), None)
     if error is not None:
         raise ValueError(f"scene schema rejected {error.json_path} ({error.validator})")
     base = Fraction(int(scene["time_base"]["numerator"]), int(scene["time_base"]["denominator"]))
     origin = vision_origin(int(scene["shots"][0]["observations"][0]["pts_ticks"]))
-    next_index, previous_ticks = 0, None
+    previous_index, previous_ticks = -1, None
     viewport = tuple(scene.get("viewport_px", (WIDTH, HEIGHT)))
     for shot_id, shot in enumerate(scene["shots"]):
         if (shot["shot_id"] != shot_id or shot["geometry_epoch"] != shot_id
@@ -62,11 +62,12 @@ def validate_scene(scene):
             raise ValueError("unequal occurrence, camera and evidence counts")
         offsets = {}
         for observation, sample, evidence in zip(*records, strict=True):
+            index = observation["frame_index"]
             ticks = int(observation["pts_ticks"])
             pts_ms = vision_milliseconds(ticks, base, origin)
-            if (observation["frame_index"] != next_index or
+            if (index <= previous_index or (not sparse and index != previous_index + 1) or
                     (previous_ticks is not None and ticks < previous_ticks) or
-                    evidence["frame_index"] != next_index or evidence["video_sha256"] != scene["video_sha256"] or
+                    evidence["frame_index"] != index or evidence["video_sha256"] != scene["video_sha256"] or
                     evidence["pts_ms"] != pts_ms or evidence["label"] != "observed" or
                     sample["provenance"] != dict(evidence, label="inferred")):
                 raise ValueError("camera or evidence does not match its source occurrence")
@@ -76,11 +77,10 @@ def validate_scene(scene):
             elif descriptor != hud_descriptor(descriptor["panel_xywh"] is not None):
                 raise ValueError("HUD geometry is inconsistent with the raster profile")
             if observation.get("camera_reset") and (
-                    not next_index or sample["offset_px"][0] != 0 or any(observation["uncertainty_px"])):
+                    previous_index == -1 or sample["offset_px"][0] != 0 or any(observation["uncertainty_px"])):
                 raise ValueError("camera reset requires a resolved return to the origin")
-            offsets[next_index] = sample["offset_px"], observation["uncertainty_px"], descriptor
-            next_index += 1
-            previous_ticks = ticks
+            offsets[index] = sample["offset_px"], observation["uncertainty_px"], descriptor
+            previous_index, previous_ticks = index, ticks
         if level["derived_from"] != list(dict.fromkeys(item["frame_sha256"] for item in level["evidence"])):
             raise ValueError("derived_from does not match shot PNGs")
         _check_tiles(shot, offsets, viewport)

@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "re.frame_index/v1",
+  "$comment": "Metadata only. A gap names the inclusive missing sequence range before this row. prev_row_sha256 uses the Profile S digest of the preceding retained row. The initial chain anchor is AUSENTE.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "capsule_session",
+    "generation",
+    "seq",
+    "frame_sha256",
+    "width",
+    "height",
+    "pix_fmt",
+    "t_pixel_ns",
+    "boot_id",
+    "t_present_ns",
+    "tick",
+    "journal_offset",
+    "damage",
+    "ram_ref",
+    "gap",
+    "vision_pool_ticket",
+    "prev_row_sha256"
+  ],
+  "properties": {
+    "schema": {
+      "const": "re.frame_index/v1"
+    },
+    "capsule_session": {
+      "$ref": "#/$defs/text"
+    },
+    "generation": {
+      "$ref": "#/$defs/count"
+    },
+    "seq": {
+      "$ref": "#/$defs/count"
+    },
+    "frame_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "width": {
+      "$ref": "#/$defs/positive"
+    },
+    "height": {
+      "$ref": "#/$defs/positive"
+    },
+    "pix_fmt": {
+      "const": "rgb24"
+    },
+    "t_pixel_ns": {
+      "$ref": "#/$defs/count"
+    },
+    "boot_id": {
+      "$ref": "#/$defs/text"
+    },
+    "t_present_ns": {
+      "type": "null"
+    },
+    "tick": {
+      "$ref": "#/$defs/count_or_null"
+    },
+    "journal_offset": {
+      "$ref": "#/$defs/count_or_null"
+    },
+    "damage": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/rect"
+      }
+    },
+    "ram_ref": {
+      "$ref": "#/$defs/text"
+    },
+    "gap": {
+      "$ref": "#/$defs/gap"
+    },
+    "vision_pool_ticket": {
+      "$ref": "#/$defs/text_or_null"
+    },
+    "prev_row_sha256": {
+      "$ref": "#/$defs/sha256"
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "positive": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "count_or_null": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "text_or_null": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "rect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/count"
+        },
+        "y": {
+          "$ref": "#/$defs/count"
+        },
+        "width": {
+          "$ref": "#/$defs/positive"
+        },
+        "height": {
+          "$ref": "#/$defs/positive"
+        }
+      }
+    },
+    "gap": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "from_seq",
+        "to_seq",
+        "reason"
+      ],
+      "properties": {
+        "from_seq": {
+          "$ref": "#/$defs/count"
+        },
+        "to_seq": {
+          "$ref": "#/$defs/count"
+        },
+        "reason": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    }
+  }
+}

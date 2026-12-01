@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "re.actuation_fixture_receipt/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "status", "rc", "origin", "promotion", "target_kind", "target_sha256", "case_sha256", "run_nonce", "capsule_backend", "rewind_backend", "journal", "samples", "determinism", "coverage", "mcap", "live"],
+  "properties": {
+    "schema": {"const": "re.actuation_fixture_receipt/v1"},
+    "status": {"const": "OK"},
+    "rc": {"const": 0},
+    "origin": {"const": "fixture"},
+    "promotion": {"const": false},
+    "target_kind": {"enum": ["web_app", "desktop_program", "small_game"]},
+    "target_sha256": {"type": "string"},
+    "case_sha256": {"type": "string"},
+    "run_nonce": {"type": "string"},
+    "capsule_backend": {"type": "string"},
+    "rewind_backend": {"type": "string"},
+    "journal": {"type": "object"},
+    "samples": {"type": "array", "minItems": 2, "items": {"type": "object"}},
+    "determinism": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["class", "fidelity_ceiling", "rungs", "distribution", "masks"],
+      "properties": {
+        "class": {"enum": ["D0", "D1", "D2", "D3"]},
+        "fidelity_ceiling": {"enum": ["FL2", "FL4"]},
+        "rungs": {"type": "object"},
+        "distribution": {"type": ["null", "object"]},
+        "masks": {"type": "array"}
+      }
+    },
+    "qualification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policy_selection_sha256"],
+      "properties": {"policy_selection_sha256": {"type": "string"}}
+    },
+    "coverage": {"type": "object"},
+    "mcap": {"type": "object"},
+    "live": {"type": "object"}
+  }
+}

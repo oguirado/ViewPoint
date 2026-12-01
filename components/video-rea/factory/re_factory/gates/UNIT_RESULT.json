@@ -1,0 +1,29 @@
+{
+  "unit": "K3_SCOPED_RECEIPT_IDENTITY",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env PYTHONPATH=components/video-rea python3 -B -m unittest -v factory.re_factory.gates.test_gates.ScopedReceiptIdentityTests",
+  "files": [
+    "components/video-rea/factory/re_factory/gates/__main__.py",
+    "components/video-rea/factory/re_factory/gates/test_gates.py",
+    "components/video-rea/factory/re_factory/gates/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "identity_suite": "12 passed [MEASURED] in run-rb3fb1b42df95414d8f2e69f23817f387.scope. All 12 failed before the qualifier was implemented [MEASURED].",
+    "historical_receipt": "components/video-rea/factory/re_factory/gates/g-all-receipt/receipt.json SHA-256 b93178abdcddea599fb60197c976fa68050cd5099ddcf340340ce934e2567694 [MEASURED]. The accepted re.g-all/v1 reopens as scoped OK (rc 0) and full G-ALL INCOMPLETE (rc 3) [MEASURED].",
+    "historical_report": "components/video-rea/factory/re_factory/gates/g-all-receipt/report.json SHA-256 cfe95cb0ab7b9061a3a96caf53c68e854b486ab30a73db40d1c7cb986f604c91 [MEASURED]. NOTICE, the documentation-ratio threshold, and RAM-frame evidence are AUSENTE in this scope."
+  },
+  "negatives": {
+    "different_valid_bundle": "receipt_pin_mismatch (rc 5) under the historical pin after verify(directory) accepted the alternate bundle [MEASURED].",
+    "resealed_substituted_leg": "receipt_pin_mismatch (rc 5) under the historical pin after verify(directory) accepted the substituted pins.json with its regenerated report.json and receipt.json [MEASURED].",
+    "missing_or_malformed_pin": "Missing and malformed pins were rejected before readback (rc 2) [MEASURED].",
+    "damaged_leg": "leg_receipt_mismatch (rc 5) under the genuine receipt pin [MEASURED].",
+    "exact_bytes": "A whitespace-only receipt change failed with receipt_pin_mismatch (rc 5) before report readback [MEASURED].",
+    "duplicate_key": "A duplicate receipt key failed with duplicate_json_key even with a matching raw digest [MEASURED].",
+    "missing_leg": "ok_without_receipt (rc 2) under the genuine receipt pin [MEASURED].",
+    "receiptless_ok": "invalid_receipt_file (rc 2) for a scoped OK report without receipt.json [MEASURED].",
+    "live_mode": "The qualify-fixture command refused --mode live (rc 2) [MEASURED]. Live clearance is AUSENTE."
+  },
+  "notes": [
+    "qualify_fixture(directory, expected_receipt_sha256=...) and qualify-fixture --expected-receipt-sha256 require a consumer-supplied pin. They hash receipt.json before opening the report or legs and pass those same receipt bytes to the existing verifier.",
+    "K3's kernel-parity and adverse-fixtures legs depend on the K1 Q1 and Q1OPT source pins. BRANCH_GREEN ran both legs and the other scoped legs. A fresh pinned checkout receipt requires the candidate to be committed locally by the integrator."
+  ]
+}
