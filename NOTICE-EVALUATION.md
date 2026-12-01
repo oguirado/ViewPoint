@@ -71,18 +71,3 @@ The [Asset Factory component](components/asset-factory/NOTICE) is licensed under
 [AGPL-3.0-only](components/asset-factory/LICENSE). Provider terms and
 [upstream notices](components/asset-factory/providers/trellis2/build/THIRD_PARTY_NOTICES.txt)
 apply separately.
-
-## Retention service
-
-The `retention_service/` directory is licensed under `AGPL-3.0-only`.
-
-## Video REA
-
-The [Video REA component](components/video-rea/NOTICE.md) is licensed under
-[AGPL-3.0-only](components/video-rea/LICENSE).
-
-## VP Direct
-
-The [VP Direct component](components/vp-direct/NOTICE.md) is licensed under
-[AGPL-3.0-only](components/vp-direct/LICENSE). See the
-[vendor notice](components/vp-direct/vendor/NOTICE.md) for the vendored reference snapshots.
