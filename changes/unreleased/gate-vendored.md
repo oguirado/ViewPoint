@@ -1,0 +1,3 @@
+- Exempt digest-verified vendored files from the public privacy scanner's `PRIVATE` extension rule and keep all content checks active.
+- Load the vendored verifier from the trusted scanner checkout and require the whole scanned subtree to agree with the lockfile pin before exempting extensions.
+- Require the worktree scanner and verifier to read identical lockfile bytes before exempting extensions.

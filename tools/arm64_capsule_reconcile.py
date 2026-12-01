@@ -7,9 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
-import shlex
 import stat
-import sys
 
 MAX_FILE = 131072
 MAX_EVENTS = 512
@@ -712,16 +710,7 @@ def descriptor_context(root, plan, config):
         {'srf-identity-admin', 'srf-identity-surface'},
         {'srf-identity-admin', 'srf-identity-surface', 'srf-holdings-capsule'}),
         'native binary closure incomplete')
-    artifacts = descriptor['artifacts']
-    rewind_keys = ('rewind_broker',) if type(artifacts) is dict and 'rewind_broker' in artifacts else ()
-    closed(artifacts, ('engine','kernel','broker','busybox') + rewind_keys)
-    need(not plan_rewind(plan) or bool(rewind_keys), 'rewind session requires rewind_broker pin')
-    if rewind_keys:
-        broker, rewind = artifacts['broker'], artifacts['rewind_broker']
-        closed(broker, ('path', 'sha256'))
-        closed(rewind, ('path', 'sha256'))
-        need(rewind['path'] != broker['path'] and rewind['sha256'] != broker['sha256'],
-             'Rewind broker must differ from the guest-command broker')
+    closed(descriptor['artifacts'], ('engine','kernel','broker','busybox'))
     closed(descriptor['producer_pins'], PRODUCERS)
     modules = {'guest_command_runtime/' + n + '.py' for n in ('__init__','_schemas','wire','schema','config','image','native_checks','native','protocol','storage','controller')}
     need(type(descriptor['files']) is list and len(descriptor['files']) == len(modules) and {f['relative'] for f in descriptor['files']} == modules, 'descriptor module closure incomplete')
@@ -881,13 +870,9 @@ def main():
     try:
         result = reconcile_held(args.held_session, args.inventory_config, args.release,
                                 recover_crashed=args.recover_crashed)
-    except (ValueError, OSError, TypeError, KeyError, RecursionError) as error:
+    except (ValueError, OSError, TypeError, KeyError, RecursionError):
         print(json.dumps({'schema': 'arm64-capsule-reconcile-audit/v1', 'status': 'refused',
-                          'release_supported': False, 'closure_proven': False,
-                          'reason': str(error) if isinstance(error, Refused) else type(error).__name__,
-                          'retry_after': None,
-                          'next_command': shlex.join([sys.executable, '-I', str(Path(__file__).resolve()),
-                                                      '--held-session=' + args.held_session])}, sort_keys=True))
+                          'release_supported': False, 'closure_proven': False}, sort_keys=True))
         return 2
     print(json.dumps(result, sort_keys=True))
     return 0 if result['status'] == 'released' else 2

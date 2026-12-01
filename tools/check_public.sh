@@ -3,10 +3,12 @@
 # any push, and again after every history rewrite.
 #
 # Usage:
-#   tools/check_public.sh [--private-root LABEL=DIR[!PREFIX,...]]... \
+#   tools/check_public.sh [--repo DIR] [--private-root LABEL=DIR[!PREFIX,...]]... \
 #                         [--public-root DIR]... [--base REV] [--candidate REV] \
 #                         [--no-history] [--allow RULE:PATH:LINE]...
 #
+#   --repo          Checkout to scan. Defaults to the scanner's own checkout.
+#                   Use a trusted scanner checkout to scan an untrusted one.
 #   --private-root  A git checkout whose tracked text must never appear here.
 #                   It is compared in 5-line windows. '!PREFIX' excludes subtrees
 #                   that are published on purpose (for example '!hackathon/').
@@ -32,13 +34,14 @@
 # Exit codes: 0 clean, 1 findings, 2 usage or environment error.
 # Findings print as RULE<TAB>PATH:LINE<TAB>detail. Matched values are masked.
 set -euo pipefail
-here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 command -v python3 >/dev/null || { echo "check_public: python3 required" >&2; exit 2; }
 command -v git >/dev/null || { echo "check_public: git required" >&2; exit 2; }
-exec python3 -I - "$here" "$@" <<'PY'
-import hashlib, math, os, re, subprocess, sys
+exec python3 -IB - "${BASH_SOURCE[0]}" "$@" <<'PY'
+import hashlib, math, os, re, stat, subprocess, sys
+from pathlib import Path
 
-repo = sys.argv[1]
+scanner_root = Path(sys.argv[1]).resolve().parents[1]
+repo = str(scanner_root)
 args = sys.argv[2:]
 private_roots, public_roots, allows, history = [], [], set(), True
 base, candidate = None, None
@@ -46,9 +49,14 @@ base_id = None
 i = 0
 while i < len(args):
     a = args[i]
-    if a in ('--private-root', '--public-root', '--allow', '--base', '--candidate') and i + 1 < len(args):
+    if a in ('--repo', '--private-root', '--public-root', '--allow', '--base', '--candidate') and i + 1 < len(args):
         v = args[i + 1]; i += 2
-        if a == '--private-root':
+        if a == '--repo':
+            if not v:
+                print('check_public: --repo needs a checkout path', file=sys.stderr)
+                sys.exit(2)
+            repo = v
+        elif a == '--private-root':
             if '=' not in v: sys.exit('check_public: --private-root needs LABEL=DIR')
             label, rest = v.split('=', 1)
             d, _, ex = rest.partition('!')
@@ -65,10 +73,10 @@ while i < len(args):
     if a == '--no-history': history = False; i += 1; continue
     print('check_public: unknown argument ' + a, file=sys.stderr); sys.exit(2)
 
-def git(*cmd, cwd=None, binary=False):
+def git(*cmd, cwd=None, binary=False, stdin=None):
     out = subprocess.run(
         ['git', '--no-replace-objects', '-C', repo if cwd is None else cwd, *cmd],
-        capture_output=True, check=True)
+        input=stdin, capture_output=True, check=True)
     return out.stdout if binary else out.stdout.decode('utf-8', 'replace')
 
 def resolve_commit(revision):
@@ -133,6 +141,7 @@ PATH_RES = [
     ('host-specific runtime directory', re.compile(r'/tmp/claude-[0-9]+|/dev/shm/vqa-' + r'ramws')),
 ]
 PRIVATE_EXT = {'.go', '.rs', '.vue', '.ts', '.tsx'}
+PRIVATE_EXTENSION = 'source file in a private-tree language'
 
 findings = []
 def add(rule, where, line, detail):
@@ -202,10 +211,103 @@ for label, root, excludes in private_roots:
             if h not in public_set: private_index.setdefault(h, (label, name, a))
 
 # --- what gets scanned ------------------------------------------------------
+def git_tree(revision):
+    tree = git('ls-tree', '--full-tree', '-r', '-z', revision, binary=True)
+    entries = {}
+    for entry in tree.split(b'\0')[:-1]:
+        header, name = entry.split(b'\t', 1)
+        mode, kind, sha = header.split()
+        entries[os.fsdecode(name)] = (mode, kind, sha.decode('ascii'))
+    return entries
+
+def agrees_with_worktree(snapshot, observed, prefix):
+    if any(snapshot.get(key) != entry for key, entry in observed.items() if key.startswith(prefix)):
+        return False
+    missing = snapshot.keys() - observed.keys()
+    if not missing:
+        return True
+    # Untracked ignored files are outside the scan but inside the disk digest.
+    paths = b''.join(os.fsencode(name) + b'\0' for name in sorted(missing))
+    try:
+        ignored = git('check-ignore', '-z', '--stdin', binary=True, stdin=paths)
+    except subprocess.CalledProcessError:
+        return False
+    return {os.fsdecode(name) for name in ignored.split(b'\0') if name} == missing
+
+def verified_vendored_blobs(entries, *, observed=None, scanned_lock_bytes=None):
+    root = Path(repo).resolve()
+    lock = root / 'deps.lock'
+    if not lock.is_file() or lock.is_symlink():
+        return {}
+    # The caller chooses the scanner distribution by invoking its script.
+    trusted_agents = scanner_root / 'agents'
+    if not (trusted_agents / 'metaviewer_agents/perception/deps_lock.py').is_file():
+        return {}
+    sys.path.insert(0, str(trusted_agents))
+    try:
+        from metaviewer_agents.perception import deps_lock
+    except ImportError:
+        return {}
+    finally:
+        sys.path.pop(0)
+    try:
+        lock_bytes = lock.read_bytes()
+        object_format = 'sha256'
+        if entries is not None:
+            mode, _, sha = entries.get('deps.lock', (None, None, None))
+            if mode not in (b'100644', b'100755') or git('cat-file', 'blob', sha, binary=True) != lock_bytes:
+                return {}
+            object_format = git('rev-parse', '--show-object-format').strip()
+        elif lock_bytes != scanned_lock_bytes:
+            return {}
+        pins = deps_lock._locked_entries(lock_bytes)
+    except (deps_lock.DependencyLockError, OSError, subprocess.CalledProcessError):
+        return {}
+
+    verified = {}
+    for name, pin in pins.items():
+        vendored_path = pin.get('vendored_path')
+        expected = pin.get('vendored_tree_sha256')
+        if vendored_path is None or expected is None:
+            continue
+        relative = Path(vendored_path)
+        if not relative.parts or '.git' in relative.parts:
+            continue
+        path = root / relative
+        prefix = relative.as_posix() + '/'
+        try:
+            if (path.resolve(strict=True) != path or not path.is_dir()
+                    or (path / '.git').exists() or (path / '.git').is_symlink()):
+                continue
+            blobs = deps_lock._verify_vendored_tree(path, expected, name, object_format=object_format)
+            snapshot = {prefix + rel: (mode, b'blob', sha) for rel, (mode, sha) in blobs.items()}
+            if entries is not None and snapshot != {
+                key: entry for key, entry in entries.items() if key.startswith(prefix)
+            }:
+                continue
+            if observed is not None and not agrees_with_worktree(snapshot, observed, prefix):
+                continue
+        except (OSError, ValueError, RuntimeError):
+            continue
+        verified.update(snapshot)
+    return verified
+
+def worktree_blob(data, mode):
+    if stat.S_ISLNK(mode):
+        git_mode = b'120000'
+    elif stat.S_ISREG(mode):
+        git_mode = b'100755' if mode & 0o111 else b'100644'
+    else:
+        return None
+    digest = hashlib.sha256(f'blob {len(data)}\0'.encode('ascii'))
+    digest.update(data)
+    return git_mode, b'blob', digest.hexdigest()
+
+candidate_tree = git_tree(candidate) if candidate is not None else None
 SELF = 'tools/check_public.sh'
-def scan_candidate_file(name, data):
-    if os.path.splitext(name)[1].lower() in PRIVATE_EXT:
-        add('PRIVATE', name, 1, 'source file in a private-tree language')
+def scan_candidate_file(name, data, exempt_extension):
+    if os.path.splitext(name)[1].lower() in PRIVATE_EXT and not exempt_extension:
+        add('PRIVATE', name, 1, PRIVATE_EXTENSION)
     if not is_text(data): return
     text = data.decode('utf-8', 'replace')
     scan_text(name, text)
@@ -217,22 +319,43 @@ def scan_candidate_file(name, data):
                 add('PRIVATE', name, a, f'lines {a}-{b} match {hit[0]} {hit[1]}:{hit[2]}'); last = b
 
 seen = set()
-if candidate is not None:
-    tree = git('ls-tree', '--full-tree', '-r', '-z', candidate, binary=True)
-    for entry in tree.split(b'\0')[:-1]:
-        header, raw_name = entry.split(b'\t', 1)
-        _, kind, raw_sha = header.split()
+if candidate_tree is not None:
+    vendored_blobs = verified_vendored_blobs(candidate_tree)
+    for name, entry in candidate_tree.items():
+        _, kind, sha = entry
         if kind != b'blob': continue
-        name, sha = os.fsdecode(raw_name), raw_sha.decode('ascii')
-        scan_candidate_file(name, git('cat-file', 'blob', sha, binary=True))
+        scan_candidate_file(name, git('cat-file', 'blob', sha, binary=True),
+                            exempt_extension=vendored_blobs.get(name) == entry)
         seen.add((sha, name))
 else:
-    work = git('ls-files', '-z', '--cached', '--others', '--exclude-standard').split('\0')
-    for name in sorted(set(filter(None, work))):
+    work = git('ls-files', '-z', '--cached', '--others', '--exclude-standard', binary=True)
+    observed = {}
+    scanned_lock_bytes = None
+    for name in sorted({os.fsdecode(path) for path in work.split(b'\0') if path}):
         p = os.path.join(repo, name)
-        if not os.path.isfile(p) or os.path.islink(p): continue
-        with open(p, 'rb') as handle:
-            scan_candidate_file(name, handle.read())
+        observed[name] = None
+        try:
+            mode = os.lstat(p).st_mode
+            if stat.S_ISLNK(mode):
+                observed[name] = worktree_blob(os.fsencode(os.readlink(p)), mode)
+                continue
+            if not stat.S_ISREG(mode):
+                continue
+            with open(p, 'rb') as handle:
+                data = handle.read()
+                mode = os.fstat(handle.fileno()).st_mode
+        except (FileNotFoundError, NotADirectoryError):
+            continue
+        observed[name] = worktree_blob(data, mode)
+        scan_candidate_file(name, data, exempt_extension=False)
+        if name == 'deps.lock':
+            scanned_lock_bytes = data
+
+    # Require the verifier to agree with the scanned lockfile and vendored tree.
+    vendored_blobs = verified_vendored_blobs(
+        None, observed=observed, scanned_lock_bytes=scanned_lock_bytes)
+    exempt = {('PRIVATE', f'{name}:1', PRIVATE_EXTENSION) for name in vendored_blobs}
+    findings = [finding for finding in findings if finding not in exempt]
 
 if history:
     # Read changed paths from each commit so coverage includes blobs already
