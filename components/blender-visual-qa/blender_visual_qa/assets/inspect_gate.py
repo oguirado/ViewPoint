@@ -19,10 +19,10 @@ from pathlib import Path
 import sys
 
 from blender_visual_qa.assets import glb_core
-from blender_visual_qa.assets.runtime_config import asset_config_path
 
 SCHEMA = "bvqa.asset-inspect/v1"
-DEFAULT_MATRIX = asset_config_path("class_gate_matrix_v1.json")
+ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_MATRIX = ROOT / "config" / "class_gate_matrix_v1.json"
 RC_OK, RC_USAGE, RC_INCOMPLETE, RC_STALE, RC_FAIL = 0, 2, 3, 4, 5
 PPM = 1000000
 POLICY_KEYS = ("closed", "tris_min", "tris_max", "degenerate_max", "duplicate_max", "nonmanifold_max",

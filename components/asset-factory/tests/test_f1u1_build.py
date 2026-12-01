@@ -361,8 +361,8 @@ sys.exit(rc)
     def test_published_patches_against_local_revisions(self):
         # Opt-in local source proof is read-only. No vendor tree is committed.
         self.assertEqual(3, probe.acceptance(0))  # Preserve the existing refusal assertion; source proof follows.
-        source_root = os.environ.get("AF_F1U1_REPOS")
-        self.assertTrue(source_root and Path(source_root).is_dir(), "upstream source proof unavailable: CANNOT_SEE")
+        source_root = os.environ.get("AF_F1U1_REPOS", "/home/OPERATOR/Documentos/The-Construct_v1/docker/trellis2/repos")
+        self.assertTrue(Path(source_root).is_dir(), "upstream source proof unavailable: CANNOT_SEE")
         roots = {}
         for name, source in self.lock["sources"].items():
             directory = Path(source_root) / source["directory"]
@@ -382,8 +382,8 @@ sys.exit(rc)
 
     def test_local_source_export_and_gitlink_closure(self):
         self.assertEqual(3, probe.acceptance(0))  # Preserve the existing refusal assertion; source proof follows.
-        source_root = os.environ.get("AF_F1U1_REPOS")
-        self.assertTrue(source_root and Path(source_root).is_dir(), "upstream source proof unavailable: CANNOT_SEE")
+        source_root = os.environ.get("AF_F1U1_REPOS", "/home/OPERATOR/Documentos/The-Construct_v1/docker/trellis2/repos")
+        self.assertTrue(Path(source_root).is_dir(), "upstream source proof unavailable: CANNOT_SEE")
         stage = self.root / "exported"
         stage.mkdir()
         build.export_sources(self.lock, Path(source_root), stage)

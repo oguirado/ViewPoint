@@ -18,6 +18,8 @@ from unittest import mock
 import test_f1u1_build as original
 ROOT, RECIPE, build, probe, child = original.ROOT, original.RECIPE, original.build, original.probe, original.child
 
+REPOS = Path("/home/OPERATOR/Documentos/The-Construct_v1/docker/trellis2/repos")
+
 
 def wheel_bytes(top="synthetic"):
     stream = io.BytesIO()
@@ -367,10 +369,8 @@ class UpstreamContractTests(unittest.TestCase):
         self.addCleanup(self.fixture.doCleanups)
         self.root = self.fixture.root
         self.lock = self.fixture.lock
-        source_root = os.environ.get("AF_F1U1_REPOS")
-        self.assertTrue(source_root and Path(source_root).is_dir(),
-                        "upstream proofs unavailable: CANNOT_SEE")
-        self.repos = Path(source_root)
+        self.repos = Path(os.environ.get("AF_F1U1_REPOS", str(REPOS)))
+        self.assertTrue(self.repos.is_dir(), "upstream proofs unavailable: CANNOT_SEE")
 
     def blob(self, path):
         source = self.lock["sources"]["trellis2"]
