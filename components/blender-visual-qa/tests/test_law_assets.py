@@ -18,16 +18,14 @@ from blender_visual_qa.assets import bake_pbr as B  # noqa: E402
 from blender_visual_qa.assets import delight  # noqa: E402
 from blender_visual_qa.assets import render_sheet as rs  # noqa: E402
 from blender_visual_qa.assets import turntable as tt  # noqa: E402
-from bpy_side.canon import RAMWS_ROOT, require_ram_out as _require_ram_out  # noqa: E402
 from tests import test_ag1_turntable as t1  # noqa: E402
 from tests import test_ag2_sheet as t2  # noqa: E402
 from tests import test_ag3_bake as t3  # noqa: E402
 
-VISION_CONFIG = json.loads((ROOT / "config/vision.json").read_text())
-WHEEL = ROOT / VISION_CONFIG["engine_path"]
-WHEEL_SHA = VISION_CONFIG["pin"]["wheel_sha256"]
+WHEEL = ROOT / "tools" / "wheels" / "vision_engine-1.1.0-py3-none-any.whl"
+WHEEL_SHA = "ebcf3854d14ab77e1ae7b6d65fd88ed07e417cef920e3c2b7f6b4149e7416e89"
 IMAGE_EXT = {".png", ".exr", ".npy", ".npz", ".blend", ".jpg", ".tga", ".bmp"}
-RAM_BASE = Path(RAMWS_ROOT) / tt.RAM_TOOL
+RAM_BASE = Path("/dev/shm/vqa-ramws") / tt.RAM_TOOL
 SCRATCH = ROOT / "build" / "room_LAWB2"
 
 
@@ -35,6 +33,7 @@ def images(d):
     return sorted(str(p) for p in Path(d).rglob("*") if p.is_file() and p.suffix.lower() in IMAGE_EXT)
 
 
+@unittest.skipUnless(WHEEL.is_file(), "ve-sealed-1-law2 wheel absent")
 class LawBase(unittest.TestCase):
     def setUp(self):
         SCRATCH.mkdir(parents=True, exist_ok=True)
@@ -69,7 +68,7 @@ class PinTests(LawBase):
         mod, ws = tt.open_workspace(self.td / "o", config=self.cfg)
         try:
             self.assertEqual(ws.quota, 4 << 30)
-            self.assertTrue(str(ws.root).startswith(f"{RAMWS_ROOT}/{tt.RAM_TOOL}/"))
+            self.assertTrue(str(ws.root).startswith("/dev/shm/vqa-ramws/" + tt.RAM_TOOL + "/"))
         finally:
             ws.close()
 
@@ -93,8 +92,8 @@ class TurntableLaw(LawBase):
         self.assertEqual(rc, 0, rec["failed"])
         self.assertEqual(images(self.td), [])  # 0 images anywhere outside the workspace
         for argv in fb.calls:
-            self.assertTrue(argv[argv.index("--out") + 1].startswith(RAMWS_ROOT + "/"), argv)
-        self.assertTrue(seen and seen[0].startswith(RAMWS_ROOT + "/"))
+            self.assertTrue(argv[argv.index("--out") + 1].startswith("/dev/shm/vqa-ramws/"), argv)
+        self.assertTrue(seen and seen[0].startswith("/dev/shm/vqa-ramws/"))
         self.assertTrue((out / "turntable_receipt.json").is_file() and (out / "frames.manifest.json").is_file())
         ram = json.loads((out / "ram_receipt.json").read_text())
         self.assertEqual((ram["quota"], ram["fstype"]), (4 << 30, "tmpfs"))
@@ -140,7 +139,7 @@ class SheetLaw(LawBase):
         self.assertEqual(images(self.td), [])
         self.assertTrue(rec["sheets"])  # sheets were still built (in RAM) and hashed
         for argv in fb.calls:
-            self.assertTrue(argv[argv.index("--out") + 1].startswith(RAMWS_ROOT + "/"), argv)
+            self.assertTrue(argv[argv.index("--out") + 1].startswith("/dev/shm/vqa-ramws/"), argv)
         self.assertTrue((out / "render_receipt.json").is_file() and (out / "ram_receipt.json").is_file())
 
 
@@ -159,7 +158,7 @@ class BakeLaw(LawBase):
         r = t3.FakeRunner(64)
         rc, rec = self.bake(r)
         self.assertEqual((rc, rec["verdict"]), (0, "PASS"), rec["reason"])
-        self.assertTrue(r.calls[0][r.calls[0].index("--out-dir") + 1].startswith(RAMWS_ROOT + "/"))
+        self.assertTrue(r.calls[0][r.calls[0].index("--out-dir") + 1].startswith("/dev/shm/vqa-ramws/"))
         self.assertEqual(sorted(p.name for p in self.out.iterdir()),
                          sorted([m + ".png" for m in B.MAPS] + ["low_uv.glb", "ram_receipt.json"]))
         self.assertLessEqual(rec["deliverable_bytes"], B.DELIVERABLE_CAP)
@@ -205,11 +204,11 @@ class WorkerGuard(unittest.TestCase):
 
     def guard(self, name):
         src = (ROOT / "bpy_side/assets" / name).read_text()
-        self.assertIn("from canon import RAMWS_ROOT", src, name)
         tree = ast.parse(src)
-        keep = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "require_ram_out"]
-        self.assertEqual(len(keep), 1, name)
-        ns = {"os": os, "sys": sys, "RAMWS_ROOT": RAMWS_ROOT, "_require_ram_out": _require_ram_out}
+        keep = [n for n in tree.body if (isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "RAMWS_ROOT")
+                or (isinstance(n, ast.FunctionDef) and n.name == "require_ram_out")]
+        self.assertEqual(len(keep), 2, name)
+        ns = {"os": os, "sys": sys}
         exec(compile(ast.Module(keep, []), name, "exec"), ns)
         return ns["require_ram_out"]
 
@@ -220,8 +219,8 @@ class WorkerGuard(unittest.TestCase):
                 g("/tmp/not_ram/out")
             self.assertEqual(cm.exception.code, 5, name)
             with self.assertRaises(SystemExit):
-                g(RAMWS_ROOT + "/../escape")
-            g(f"{RAMWS_ROOT}/bvqa-asset/asset/run/render")
+                g("/dev/shm/vqa-ramws/../escape")
+            g("/dev/shm/vqa-ramws/bvqa-asset/asset/run/render")
             src = (ROOT / "bpy_side/assets" / name).read_text()
             self.assertIn("require_ram_out(a.out", src)
 

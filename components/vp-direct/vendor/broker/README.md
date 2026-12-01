@@ -15,7 +15,7 @@ Design source: `02_TURN_QUEUE_SPEC.md` (sections 2-7, 9) and the shared referenc
 
 ```sh
 N=$(python3 -c 'import secrets;print(secrets.token_hex(8))'); RT=/dev/shm/vqa-cu/ref1; mkdir -p $RT
-V="python3 -I ~/Documentos/vis-skill/vision"
+V="python3 -I /home/OPERATOR/Documentos/vis-skill/vision"
 cd /tmp && $V start --job vpref1 --size 1920x1080 --mem 8G \
   --app "env VP_SWARM_RT=$RT VP_SWARM_NONCE=$N blender --factory-startup --python $PWD_OF_REPO/product/ref_broker/bridge.py" --wait-title Blender
 # RT/claims.json = {"modeler-agent":["col:CHAR_mesh"],...}; agents write RT/intents/<agent_id>/<event_id>.json (tmp + rename)

@@ -8,7 +8,6 @@ import tempfile
 import types
 import unittest
 
-from pathlib import Path
 from tests.test_bpy_side import BLENDER, BPY, ROOT, blender, build, jlines, jload, truth
 
 sys.path.insert(0, BPY)
@@ -16,7 +15,7 @@ import bench_scenes as bsc  # noqa: E402
 import decode_exr as dx  # noqa: E402
 import passes  # noqa: E402
 
-VE = os.environ.get("BVQA_VISION_ENGINE_SRC", str(Path(ROOT).parents[1] / "components" / "vision-engine"))
+VE = os.environ.get("BVQA_VISION_ENGINE_SRC", os.path.expanduser("~/Documentos/vision-engine"))
 
 
 def ob(name, typ, idx):

@@ -35,7 +35,7 @@ FRAME_RING = 16
 MAX_DROPS = 3
 JOB_CAP_S = 120.0
 GUI_HOLD_MS = 60000
-VISION = ("python3", "-I", os.path.expanduser("~/Documentos/vis-skill/vision"))
+VISION = ("python3", "-I", "/home/OPERATOR/Documentos/vis-skill/vision")
 SCRIPT_SLOTS = {"modeler-agent": (1700, 200), "props-agent": (1700, 400),
                 "look-agent": (1700, 600), "camera-agent": (1700, 800)}
 VIEW_CENTRE = (FOOTPRINT[0] + FOOTPRINT[2] // 2, FOOTPRINT[1] + FOOTPRINT[3] // 2)

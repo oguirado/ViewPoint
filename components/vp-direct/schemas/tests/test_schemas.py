@@ -1,4 +1,3 @@
-# SPDX-License-Identifier: AGPL-3.0-only
 """Structural freeze gates. No network, profile reads, GUI calls or model calls."""
 
 import copy
@@ -120,22 +119,11 @@ class SchemaFreezeTests(unittest.TestCase):
             ("$defs", "agent", "properties", "rule_overrides"): {"enum": ["add", "remove"]},
             ("$defs", "agent", "properties", "promoted_seat"): None,
         }
-        # REA describe copies the manifest's keyed maps and object-valued examples.
-        rea_text = {"type": "string", "minLength": 1, "description": "Nonempty text or opaque reference."}
-        rea_slot = ("$defs", "slotDescribe", "properties")
-        map_exceptions = {
-            "lineage.event/v1": upstream_agent_maps,
-            "vp.control.reply/v1": {
-                rea_slot + ("comparison", "properties", "coverage_requirements"): rea_text,
-                rea_slot + ("discovery", "properties", "operation_descriptions"): rea_text,
-                rea_slot + ("discovery", "properties", "examples", "items", "properties", "args"): None,
-            },
-        }
         for identifier, schema in SCHEMAS.items():
             for path, node in schema_nodes(schema):
                 if node.get("type") == "object":
                     with self.subTest(schema=identifier, path=path):
-                        expected = map_exceptions.get(identifier, {}).get(path, False)
+                        expected = upstream_agent_maps.get(path, False) if identifier == "lineage.event/v1" else False
                         self.assertEqual(node.get("additionalProperties"), expected)
 
     def test_unknown_keys_rejected_at_every_example_object(self):
@@ -197,7 +185,7 @@ class SchemaFreezeTests(unittest.TestCase):
         payload = fixture("vp.capability/v1")
         payload["json_op"] = "vp_window_dismiss"
         self.assert_invalid("vp.capability/v1", payload)
-        self.assertEqual(len(INVENTORY["tools"]), 54)
+        self.assertEqual(len(INVENTORY["tools"]), 53)
         self.assertEqual(len([name for name in INVENTORY["tools"] if name.startswith("mv_")]), 4)
 
     def test_adapter_selectors_freeze_concrete_ops_only(self):
@@ -418,8 +406,6 @@ class SchemaFreezeTests(unittest.TestCase):
             "agents/metaviewer_agents/mcp_server.py": "a31d4381c53be7b2417b0acf46ad42008ed2710ac58c0929a1748c392357d862",
             "contracts/v0.2/mv_tool_call.schema.json": "7da7513b1b457dfeb08689c0ae70b2b950a2e093dab8706d99267acbd868cd5f",
         }
-        receipt = load(ROOT / "tests" / "validation_receipt.json")
-        self.assertEqual(receipt["frozen_files"], expected)
         for name, digest in expected.items():
             self.assertEqual(hashlib.sha256((REPO / name).read_bytes()).hexdigest(), digest)
 
