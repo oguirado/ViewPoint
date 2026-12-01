@@ -279,7 +279,7 @@ universal truths. Logs are under `vqa3d-campaign/live/F3_logs/`.
 | `/capture/max_frames` | 12 [TARGET] | `target` |
 | `/capture/max_h` | 72 [TARGET] | `target` |
 | `/capture/max_w` | 96 [TARGET] | `target` |
-| `/capture/samples` | 48 [MEASURED] | `measured:PLAYBOOK_VIDEO_A_3D.md` |
+| `/capture/samples` | 48 [MEASURED] | `measured:/home/OPERATOR/Música/PLAYBOOK_VIDEO_A_3D/PLAYBOOK_VIDEO_A_3D.md` |
 | `/checks/8/params/max_pairs` | 0 [TARGET] | `target` |
 | `/defaults/attachment/max_drift_um` | 1000 [TARGET] | `target` |
 | `/defaults/attachment/max_um` | 75000 [TARGET] | `target` |
@@ -295,7 +295,7 @@ universal truths. Logs are under `vqa3d-campaign/live/F3_logs/`.
 | `/defaults/frame_not_blank/max_uniform_ppm` | 995000 [TARGET] | `target` |
 | `/render/motion_blur` | 1 [TARGET] | `target` |
 | `/render/resolution_pct` | 100 [TARGET] | `target` |
-| `/render/samples` | 48 [MEASURED] | `measured:PLAYBOOK_VIDEO_A_3D.md` |
+| `/render/samples` | 48 [MEASURED] | `measured:/home/OPERATOR/Música/PLAYBOOK_VIDEO_A_3D/PLAYBOOK_VIDEO_A_3D.md` |
 
 #### Proposals, not implemented
 
@@ -433,42 +433,6 @@ Independent game replay still requires separate runs by its own contract.
 `profile check --gates-only` omits advisory checks. `--frame production.png`
 supplies the noise oracle with production pixels and promotes that check to a
 gate; otherwise preview noise reports ADVISORY with its measured proxy value.
-A production frame is judged against `production_max_outlier_ppm`, not the
-preview limit, because a 96x72 preview counts texture edges as outliers and its
-limit passes grainy full-size frames. film-animation declares 6000 ppm [TARGET].
-On 11 production frames of the nightclub take, labelled for grain by the
-orchestrator and the operator, it classified all 11 correctly
-(campaign `feedback/RETEST_0752_315b7a8c_video-montaje.md`) [MEASURED]:
-- publishable frames scored 6 to 1860 ppm;
-- unpublishable frames scored 14763 to 20159 ppm, raw and lightly denoised
-  frames alike.
-
-That is one take and one scene; other scenes may need their own limit.
-hyperreal-still keeps 5000 ppm [TARGET]. A profile without the key reports
-CANNOT_SEE `production_noise_limit_undeclared` for `--frame`.
-
-The outlier scale depends on frame size. The same frame scored 618 ppm at
-540x960 and 6 ppm after an upscale to 1080x1920, so a grainy frame rescaled
-before measuring can pass. The profile therefore declares
-`production_calibrated_px`, the pixel count of the frames the limit was
-calibrated on: 518400 for film-animation, which is 540x960 [MEASURED]. A FAIL
-stands at any size. A PASS on a frame of another pixel count, or under a profile
-without the key (hyperreal-still), becomes ADVISORY
-`uncalibrated_size:frame_px=…:calibrated_px=…`, with a suggested action to
-measure before any upscale. The rule compares pixel counts only, so pass the
-renderer's native output to `--frame`. A size check cannot catch a frame of a
-different shape with the same count, or a larger grainy frame downscaled to the
-calibrated size, which averages the grain away.
-The frame may be grey, grey with alpha, RGB or RGBA, at 8 or 16 bits. It is
-reduced to RGB8 by keeping the high byte and dropping alpha without compositing,
-which gives the same pixels as `ffmpeg -pix_fmt rgb24`. The receipt's
-`production_frame` records the source hash, size, colour type, bit depth,
-whether alpha was dropped, and the calibrated pixel count. Palette or interlaced PNGs give ERROR
-`frame_png_unsupported` with the ffmpeg command that converts them.
-A noise warning or failure carries `suggested_action`, also gathered in the
-summary's `suggested_actions`. The text depends on the denoisers the probe
-listed: with none, it says to expect visible grain and to raise samples or plan
-a post-render denoise.
 The existing threshold provenance is retained. `--nice 10 --cpus 0-15` [TARGET]
 controls the child. Nice values below `10` [TARGET] are refused. Summaries retain
 `total_wall_ms`, shared `timings.batch_sample_ms`, and each check's `wall_ms`.

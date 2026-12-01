@@ -13,7 +13,6 @@ import time
 
 from .canon import canonical_json, integer, sha256_canonical, validate as validate_json
 from .check import evaluate, lookup, validate_obligation, verify_step
-from .frame_input import production_rgb8
 from .contract import Observation
 from .receipt import make_receipt
 from .temporal import capability_check, evaluate_temporal, frames_from_spec, sample_adapter
@@ -31,7 +30,7 @@ PARAMS = {
     "max_delta_over_frames": {"path", "max_delta"},
     "within_distance": {"a", "b", "max_um"},
     "frame_not_blank": {"max_uniform_ppm"},
-    "frame_noise_below": {"max_outlier_ppm", "threshold", "production_max_outlier_ppm", "production_calibrated_px"},
+    "frame_noise_below": {"max_outlier_ppm", "threshold"},
     "frame_change": {"pixel_tolerance", "min_changed_ppm", "steps", "region"},
     "no_change": {"keys", "allow_derived", "allow_animated"}, "capability": CAP_FIELDS,
     "scene_camera": set(), "render_settings": {"enforce"},
@@ -177,7 +176,7 @@ def validate(profile, *, partial=False):
         _id(profile["extends"])
     if "intent" in profile:
         _line(profile["intent"])
-    for name, fields, optional in (("render", RENDER_FIELDS | {"env", "kernel_cache"}, {"look", "env", "kernel_cache"}),
+    for name, fields, optional in (("render", RENDER_FIELDS | {"env"}, {"look", "env"}),
                                    ("capture", {"engine", "samples", "max_w", "max_h", "max_frames"}, {"max_frames"})):
         if name not in profile:
             continue
@@ -187,7 +186,7 @@ def validate(profile, *, partial=False):
             if key == "env":
                 from .adapters.blender import validate_environment
                 validate_environment(item)
-            elif key in {"engine", "view_transform", "look", "kernel_cache"}:
+            elif key in {"engine", "view_transform", "look"}:
                 _line(item)
             else:
                 integer(item)
@@ -276,12 +275,6 @@ def validate(profile, *, partial=False):
                 elif kind != "scene_camera":
                     obligation = {"kind": kind, **effective}
                     obligation.pop("steps", None)
-                    production = obligation.pop("production_max_outlier_ppm", None)
-                    if production is not None:
-                        validate_obligation({"kind": kind, "max_outlier_ppm": production})
-                    calibrated = obligation.pop("production_calibrated_px", None)
-                    if calibrated is not None and (integer(calibrated) < 1 or calibrated > 16777216):
-                        raise ValueError("profile_invalid_production_calibrated_px")
                     if kind in TEMPORAL:
                         obligation["frames"] = [1, 2, 1]
                     validate_obligation(obligation)
@@ -350,19 +343,9 @@ def resolve(identifier, directory=DIRECTORY):
     return load(identifier, directory)
 
 
-# Profile parameters that steer the runner and never enter a core obligation.
-PROFILE_ONLY = {"production_max_outlier_ppm", "production_calibrated_px"}
-
-
 def apply_defaults(obligation, profile):
     kind = obligation["kind"]
-    merged = {**copy.deepcopy(profile.get("defaults", {}).get(kind, {})), **copy.deepcopy(obligation)}
-    return {k: v for k, v in merged.items() if k not in PROFILE_ONLY}
-
-
-def production_limit(template, profile, key="production_max_outlier_ppm"):
-    """A production-frame noise setting: check params first, then profile defaults."""
-    return template["params"].get(key, profile.get("defaults", {}).get(template["kind"], {}).get(key))
+    return {**copy.deepcopy(profile.get("defaults", {}).get(kind, {})), **copy.deepcopy(obligation)}
 
 
 def adapter_kwargs(profile, adapter_cls):
@@ -380,10 +363,6 @@ def adapter_kwargs(profile, adapter_cls):
         result.update(capture_engine=capture["engine"], capture_samples=capture["samples"])
     if "blender_env" in fields and profile["render"].get("env"):
         result["blender_env"] = profile["render"]["env"]
-    if profile["render"].get("kernel_cache"):
-        if "kernel_cache" not in fields:
-            raise CannotSee("kernel_cache_unsupported")
-        result["kernel_cache"] = profile["render"]["kernel_cache"]
     return result
 
 
@@ -659,30 +638,10 @@ def expand(profile, scene_state):
                 if obligation["kind"] in TEMPORAL | SHOT and spec is not None:
                     obligation["frames"] = frames_from_spec(spec) if obligation["kind"] == "within_distance" else spec
                 check_id = template["id"] + ":" + name + ((":" + bone) if bone else "")
-                step = {"check_id": check_id, "severity": template["severity"], "why": template["why"],
-                        "action": {}, "obligation": obligation, "frames": spec, "cannot_see": local_reason}
-                if obligation["kind"] == "frame_noise_below":
-                    # A production frame has its own limit; the core obligation never sees this key.
-                    step["production_max_outlier_ppm"] = production_limit(template, profile)
-                    step["production_calibrated_px"] = production_limit(template, profile, "production_calibrated_px")
-                result.append(step)
+                result.append({"check_id": check_id, "severity": template["severity"], "why": template["why"],
+                               "action": {}, "obligation": obligation, "frames": spec,
+                               "cannot_see": local_reason})
     return result
-
-
-def noise_action(probe, preview):
-    """Advice printed with a noise warning, chosen from the denoisers the runtime probe listed."""
-    probe = probe or {}
-    denoisers = sorted(str(d) for d in probe.get("denoisers") or [])
-    if denoisers:
-        text = "denoiser available (" + ", ".join(denoisers) + "): enable it for the production render or raise samples"
-    elif not probe.get("engines"):
-        # The render capability probe did not run or failed, so the build's denoisers are unknown.
-        text = "denoisers not probed: raise samples or plan a post-render denoise"
-    else:
-        text = "no denoiser in this build: expect visible grain; raise samples or plan a post-render denoise"
-    if preview:
-        text += "; measured on a small preview capture, pass --frame <png> to measure a production frame"
-    return text
 
 
 def summary(receipts, profile):
@@ -690,12 +649,8 @@ def summary(receipts, profile):
     verdict = max_precedence(gates) if gates else "CANNOT_SEE"
     if verdict == "PASS" and any(r["final_verdict"] != "PASS" for r in receipts if r.get("severity") == "advisory"):
         verdict = "ADVISORY"
-    result = {"schema": "vqa3d.profile-summary/v1", "profile": identity(profile),
-              "final_verdict": verdict, "verdict_rc": rc_of(verdict), "checks": len(receipts)}
-    actions = {r["check_id"]: r["suggested_action"] for r in receipts if r.get("suggested_action")}
-    if actions:
-        result["suggested_actions"] = actions
-    return result
+    return {"schema": "vqa3d.profile-summary/v1", "profile": identity(profile),
+            "final_verdict": verdict, "verdict_rc": rc_of(verdict), "checks": len(receipts)}
 
 
 def _get(state, path):
@@ -730,7 +685,9 @@ def blender_metadata(adapter):
     if getattr(adapter, "profile_metadata", None) is not None:
         return copy.deepcopy(adapter.profile_metadata)
     import hashlib
-    from blender_visual_qa.drive import containment, worker
+    import subprocess
+    import tempfile
+    from blender_visual_qa.drive.launch import declared_env, _owned_process
     from .adapters.blender import BLENDER
     expression = (
         "import bpy,json; s=bpy.context.scene; "
@@ -747,16 +704,16 @@ def blender_metadata(adapter):
         "'resolution_px':[s.render.resolution_x,s.render.resolution_y],'fps':s.render.fps}},sort_keys=True))")
     source = Path(adapter.source)
     before = hashlib.sha256(source.read_bytes()).hexdigest()
-    with containment.workspace() as scratch:
+    with tempfile.TemporaryDirectory(prefix="vqa3d-profile-meta-") as scratch:
         argv = [str(BLENDER), "-b", "--factory-startup", "-noaudio", "--disable-autoexec", str(source),
                 "--python-exit-code", "9", "--python-expr", expression]
-        rc, output, stderr, evidence = worker.run(argv, scratch, 90, inputs=(source,))
+        with _owned_process(argv, env=declared_env(Path(scratch), 1), stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT) as process:
+            output, _ = process.communicate(timeout=90)
         text = output.decode("utf-8", "replace")
-        adapter.process_logs.append({"mode": "profile_metadata", "rc": rc, "output": text[-12000:],
-                                     "stderr_tail": stderr.decode(errors="replace")[-4096:],
-                                     "containment": evidence})
+        adapter.process_logs.append({"mode": "profile_metadata", "rc": process.returncode, "output": text[-12000:]})
         rows = [line.split("=", 1)[1] for line in text.splitlines() if line.startswith("VQA3D_PROFILE_METADATA=")]
-        if rc != 0 or len(rows) != 1:
+        if process.returncode != 0 or len(rows) != 1:
             raise CannotSee("source_metadata_unavailable")
         if hashlib.sha256(source.read_bytes()).hexdigest() != before:
             raise CannotSee("source_changed_during_metadata")
@@ -1149,7 +1106,7 @@ def _state_oracle(adapter, profile, step, state, probe, factory):
         return ("PASS", "scene_camera:" + camera, None) if camera else ("FAIL", "scene_camera_absent:no_fallback_allowed", None)
     if kind == "render_settings":
         # Unlisted settings are recorded shot choices, not quality gates.
-        enforced = obligation.get("enforce", sorted(set(profile["render"]) & RENDER_FIELDS))
+        enforced = obligation.get("enforce", sorted(profile["render"]))
         for key in sorted(enforced):
             expected, actual = profile["render"][key], _get(state, pointer("render", key))
             if (integer(actual) < expected if key == "samples" else actual != expected):
@@ -1303,10 +1260,8 @@ def run(profile, adapter, *, frames=None, capture_reason=None, factory=None, met
         adapter = RecordingAdapter(adapter)
         adapter.profile_identity = identity(profile)
     records, replay_traces, observations = [], [], []
-    def append(step, verdict, reason, observation=None, action=None):
+    def append(step, verdict, reason, observation=None):
         receipt = _receipt(adapter, profile, step, verdict, reason, observation)
-        if action:
-            receipt["suggested_action"] = action
         receipt["wall_ms"] = max(0, round((time.monotonic()-check_started)*1000))
         if "sample_frames" in step["obligation"]:
             selected = step["obligation"]["sample_frames"]
@@ -1318,8 +1273,6 @@ def run(profile, adapter, *, frames=None, capture_reason=None, factory=None, met
         if step["obligation"].get("floor_declaration"):
             receipt["floor_declaration"] = {"declared_by": step["obligation"]["floor_declared_by"],
                                             **step["obligation"]["floor_declaration"]}
-        if "production_frame" in step:
-            receipt["production_frame"] = step["production_frame"]
         if "floors_used" in step["obligation"]:
             receipt["floors_used"] = step["obligation"]["floors_used"]
         receipt["declared_environment"] = getattr(raw_adapter, "environment_receipt", {})
@@ -1389,29 +1342,9 @@ def run(profile, adapter, *, frames=None, capture_reason=None, factory=None, met
             kind = step["obligation"]["kind"]
             observation = _observation(adapter, state)
             if kind == "frame_noise_below" and frame_png is not None:
-                step["severity"] = "gate"
-                limit = step.get("production_max_outlier_ppm")
-                if limit is None:
-                    # The preview limit is calibrated on small captures and passes grainy production frames.
-                    raise CannotSee("production_noise_limit_undeclared")
-                png, step["production_frame"] = production_rgb8(frame_png)
-                # The receipt's obligation must hold the limit the verdict was judged against.
-                step["obligation"] = {**step["obligation"], "max_outlier_ppm": limit}
-                step["production_frame"]["limit_source"] = "production_max_outlier_ppm"
-                observation = Observation.create(adapter.id, "production-frame", {}, png)
+                observation = Observation.create(adapter.id, "production-frame", {}, frame_png)
                 verdict, reason = evaluate(observation, observation, step["obligation"])
-                # The outlier scale depends on frame size: an upscaled or downscaled frame can hide grain,
-                # so a PASS only counts at the pixel count the limit was calibrated on. A FAIL still stands.
-                frame_px = step["production_frame"]["width"] * step["production_frame"]["height"]
-                calibrated = step.get("production_calibrated_px")
-                step["production_frame"]["calibrated_px"] = calibrated
-                if verdict == "PASS" and calibrated != frame_px:
-                    verdict = "ADVISORY"
-                    reason += ":uncalibrated_size:frame_px=%d:calibrated_px=%s" % (frame_px, calibrated or "undeclared")
-                    step["noise_action"] = (
-                        "measure the frame at the calibrated size (%s px) before any upscale, or declare "
-                        "production_calibrated_px after labelling frames of this size" % calibrated
-                        if calibrated else "declare production_calibrated_px after labelling production frames")
+                step["severity"] = "gate"
             elif kind in PIXELS:
                 if pixel_reason:
                     raise CannotSee(pixel_reason)
@@ -1468,9 +1401,7 @@ def run(profile, adapter, *, frames=None, capture_reason=None, factory=None, met
                     observation = _observation(adapter, extra)
             if kind == "frame_noise_below" and frame_png is None and verdict in {"PASS", "FAIL"}:
                 verdict, reason = "ADVISORY", "preview_noise:" + reason
-            action = (step.get("noise_action") or noise_action(probe, frame_png is None)
-                      if kind == "frame_noise_below" and verdict in {"ADVISORY", "FAIL"} else None)
-            append(step, verdict, reason, observation, action)
+            append(step, verdict, reason, observation)
         except CannotSee as exc:
             append(step, "CANNOT_SEE", str(exc))
         except Exception as exc:
