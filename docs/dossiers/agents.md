@@ -31,7 +31,7 @@ Answers: how to run the modules; MW_RUN_ATTACH; why a compiled workflow fails
 
 Stored MemoryWeb workflows need the pinned Wender checkout. `agents/metaviewer_agents/mw_owner.py:80` refuses `MW_COMPILED_WORKFLOW_UNAVAILABLE` when only the compiled runtime (`wender-runtime`) is present.
 
-Wender, vision-engine and OpenSuperficies are separate programs, vendored under `components/` (`AGPL-3.0-only`, see [NOTICE-EVALUATION.md](../../NOTICE-EVALUATION.md)). For the supplied release start with [Judge quickstart](../JUDGE_QUICKSTART.md).
+Wender, vision-engine and OpenSuperficies are separate private programs. Source, installation and evaluation rights are in [NOTICE-EVALUATION.md](../../NOTICE-EVALUATION.md); this file grants none. For the supplied release start with [Judge quickstart](../JUDGE_QUICKSTART.md).
 
 ## How does an observation become an admitted action, and why is admitted not completed?
 

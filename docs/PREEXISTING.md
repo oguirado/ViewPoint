@@ -77,9 +77,9 @@ Answers: external pre-existing components; private runtimes; integration pins
 
 | Component | Current source of its integration identity | Public audit boundary |
 | --- | --- | --- |
-| `wender-agent` | [deps.lock](../deps.lock) | Separate program, vendored under `components/` (`AGPL-3.0-only`) |
-| `vision-engine` | [deps.lock](../deps.lock) | Separate program, vendored under `components/` (`AGPL-3.0-only`) |
-| `OpenSuperficies` | [deps.lock](../deps.lock) | Separate program, vendored under `components/` (`AGPL-3.0-only`) |
+| `wender-agent` | [deps.lock](../deps.lock) | Separate private program |
+| `vision-engine` | [deps.lock](../deps.lock) | Separate private program |
+| `OpenSuperficies` | [deps.lock](../deps.lock) | Separate private program |
 | `capsule-ui-kit` | [ui/kit.lock.json](../ui/kit.lock.json) | Separate public repository |
 
 Current pins are integration identities. They do not establish that the pinned

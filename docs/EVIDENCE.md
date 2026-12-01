@@ -67,8 +67,8 @@ Evaluation of supplied compiled components follows the permission in
 
 Answers: private source; evaluation permission; source license
 
-`wender-agent`, `vision-engine` and `OpenSuperficies` are separate programs,
-vendored under `components/` under `AGPL-3.0-only`. MetaViewer's source is `AGPL-3.0-only`; the public
+`wender-agent`, `vision-engine` and `OpenSuperficies` are separate proprietary
+programs with private source. MetaViewer's source is `AGPL-3.0-only`; the public
 capsule UI kit has its own repository. Integration pins in [deps.lock](../deps.lock)
 and [ui/kit.lock.json](../ui/kit.lock.json) identify dependencies, not independent
 verification of their internals.

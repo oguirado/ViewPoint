@@ -1,8 +1,11 @@
 """Component prerequisite order and caller fixture contracts stay explicit."""
 from pathlib import Path
+import socket
 import tempfile
 import unittest
-from tools.vp_gate import ROOT, SHARED_RESOURCES, component_cases, component_environment, component_lanes, component_workdirs, guarded
+
+from tools.vp_gate import (SHARED_RESOURCES, component_cases, component_environment,
+                           component_lanes, component_workdirs, guarded)
 
 
 class ComponentPlanTests(unittest.TestCase):
@@ -14,9 +17,11 @@ class ComponentPlanTests(unittest.TestCase):
             work = component_workdirs(ctl)
             self.assertEqual(work['OpenSuperficies'].name, 'o')
             self.assertFalse(work['OpenSuperficies'].parent.is_symlink())
-            relative = work['OpenSuperficies'].relative_to(ctl)
-            socket = ROOT.parent / 'ctl' / relative / 'build/room_FB3/tmp/test-1451585838/peer.sock'
-            self.assertLess(len(str(socket).encode()), 108)
+            endpoint = work['OpenSuperficies'] / 'build/room_FB3/tmp/test-1451585838/peer.sock'
+            self.assertLess(len(str(endpoint).encode()), 108)
+            endpoint.parent.mkdir(parents=True)
+            with socket.socket(socket.AF_UNIX) as listener:
+                listener.bind(str(endpoint))
 
     def test_native_artifacts_precede_consumer_suites(self):
         with tempfile.TemporaryDirectory() as directory:
