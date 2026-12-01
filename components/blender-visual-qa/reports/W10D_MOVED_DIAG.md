@@ -8,7 +8,7 @@ Command (CAL seeds only; GATE seeds 10..39 are refused with rc 5):
       --out build/room_D/diag_cal_s0-1.r3.json --seeds 0-1 --frames 8 --res 320x180 --spp 4 --benches B1,B1x,B2,B4,B5o,B7,BS
 
 Scale: 2 CAL seeds (0,1), 8 f, 320x180, spp 4, 7 benches with RIGID tiles, ~46 s wall. Frames only in the RAM workspace
-(`<RAMWS_ROOT>/bvqa/w10d/...`, each unit released after its diagnosis); only numbers on disk. Ran 3 times; per-tile
+(`/dev/shm/vqa-ramws/bvqa/w10d/...`, each unit released after its diagnosis); only numbers on disk. Ran 3 times; per-tile
 records and summary byte-identical (sha 394d3c5b… / 1edd7cdf…). Assumption: CAL ≡ the W10b FIT arm `fit:0-9`.
 Cross-check: leaving out B1x (not one of the 9 CALIB scenes), recall is 120/492 = 0.244, vs CALIB_2026-10-17b 0.249.
 

@@ -16,11 +16,8 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-from bpy_side.canon import RAMWS_ROOT  # noqa: E402
 AD = ROOT / "adapters" / "example_scene"
-RAM_RUNS = Path(RAMWS_ROOT) / "blender-visual-qa/tests"
+RAM_RUNS = Path("/dev/shm/vqa-ramws/blender-visual-qa/tests")
 
 
 def load_e2e():
