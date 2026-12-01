@@ -27,7 +27,7 @@ import tl_project as TP     # noqa: E402
 import project as P         # noqa: E402  (ref_projection sinks: Ledger, OsbSink, McpStdioClient, TaskLightSink)
 
 RT_PREFIX, JOB_PREFIX = "/dev/shm/vqa-cu/ref-tl-live", "vptl"
-STACK = os.path.expanduser("~/Documentos/vp-wt-fable-demo/product")
+STACK = "/home/OPERATOR/Documentos/vp-wt-fable-demo/product"
 CW_REPO = P.CW_REPO
 WALL = {"modeler-agent": "tl-modeler-agent", "props-agent": "tl-props-agent", "camera-agent": "tl-camera-agent"}
 

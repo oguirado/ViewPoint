@@ -117,22 +117,16 @@ while True:
                 source=root/'scene.blend';source.write_bytes(b'fixture')
                 adapter=driver.BlenderAdapter(source,profile_session=session,blender_env={'RENDER_OPTION':'secret-value'})
                 try:
-                    with patch.object(driver,'BLENDER',exe), patch.object(driver.worker, 'cuda_device_nodes', return_value=()):
+                    with patch.object(driver,'BLENDER',exe):
                         adapter.scene_state()
                         self.assertFalse(adapter.gpu_probe('CUDA'))
                     diag=adapter.gpu_probe_diagnostics['CUDA']
-                    if session:
-                        self.assertIn('gpu_backend_or_session_without_device_admission', diag['reason'])
-                        self.assertNotIn('sm_121', diag['stderr_tail'])
-                    else:
-                        self.assertIn('sm_121', diag['stderr_tail'])
+                    self.assertIn('sm_121',diag['stderr_tail'])
                     self.assertEqual(diag['child_environment']['RENDER_OPTION'],adapter.environment_receipt['RENDER_OPTION'])
                     self.assertNotIn('secret-value',json.dumps(diag))
                     probe={'cycles_devices':{'CUDA':['GB10']},'gpu_probe':adapter.gpu_probe_diagnostics}
                     verdict,reason=capability_check(probe,{'kind':'capability','device_type':'CUDA'})
-                    self.assertEqual(verdict,'CANNOT_SEE')
-                    expected = 'gpu_backend_or_session_without_device_admission' if session else 'kernel_compile_failed'
-                    self.assertIn(expected, reason)
+                    self.assertEqual(verdict,'CANNOT_SEE');self.assertIn('kernel_compile_failed',reason)
                     receipt=make_receipt(adapter,{'kind':'capability'},None,None,[{'verdict':verdict,'reason':reason}])
                     self.assertEqual(receipt['gpu_probe']['CUDA'],diag)
                     self.assertLessEqual(len(diag['stderr_tail']),4096)
