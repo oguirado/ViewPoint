@@ -1,0 +1,440 @@
+{
+  "schema": "rp4.private-short-timeline/v1",
+  "unit": "SN-EF-SHORT",
+  "title": "GemDroid wakes the television",
+  "delivery_status": "private_clay_cut",
+  "fps": 24,
+  "resolution": [
+    1920,
+    1080
+  ],
+  "total_edit_frames": 720,
+  "edit_ranges": "zero-based half-open, source one-based inclusive",
+  "picture": {
+    "hero_take": "AUSENTE",
+    "shot_two": "continuous_clay_master",
+    "movie_sha256": "d2d097dd1a6351339e41d55808c02fbe30d60a8b75a1ae7092f4e677fb02d8b1",
+    "lossless_sha256": "156e2c3a67e62968db25500701f684324e096cf3210c2657acebb1f35b6ff87b",
+    "screen_probe_xy": {
+      "wide": [
+        1484,
+        610
+      ],
+      "master": [
+        1533,
+        587
+      ],
+      "crt": [
+        787,
+        727
+      ],
+      "reaction": [
+        1250,
+        534
+      ]
+    },
+    "play_probe_xy": [
+      1335,
+      627
+    ]
+  },
+  "asset_db": {
+    "snapshot": "e6e4503e3c8eb15ac147853272425d270db4a3fd0fbdc0b2eda583e0942048bc",
+    "resolution_receipt": "evidence/asset-db-resolved.json",
+    "resolved_shot": "gemdroid-tv-play",
+    "status": "example_resolved_without_admitted_hero_render"
+  },
+  "episode_binding": "evidence/episode-binding.json",
+  "caption_language": "en",
+  "captions": [
+    {
+      "start_frame": 8,
+      "end_frame_exclusive": 43,
+      "text": "[Door slides open and clunks]"
+    },
+    {
+      "start_frame": 151,
+      "end_frame_exclusive": 281,
+      "text": "[Metal footsteps]"
+    },
+    {
+      "start_frame": 328,
+      "end_frame_exclusive": 381,
+      "text": "[PLAY clicks. CRT crackles and hums.]"
+    }
+  ],
+  "sample_rate": 48000,
+  "audio_stems": {
+    "room": "stems/room.wav",
+    "door": "stems/door.wav",
+    "steps": "stems/steps.wav",
+    "play": "stems/play.wav",
+    "crt": "stems/crt.wav"
+  },
+  "audio_event_frames": {
+    "room": [
+      0
+    ],
+    "door": [
+      8,
+      30
+    ],
+    "steps": [
+      151,
+      168,
+      185,
+      202,
+      219,
+      236,
+      253,
+      270
+    ],
+    "play": [
+      328
+    ],
+    "crt": [
+      328
+    ]
+  },
+  "contact_frames_inclusive": [
+    322,
+    355
+  ],
+  "marks": {
+    "footfalls": [
+      151,
+      168,
+      185,
+      202,
+      219,
+      236,
+      253,
+      270
+    ],
+    "stance_inclusive": [
+      [
+        135,
+        151
+      ],
+      [
+        151,
+        168
+      ],
+      [
+        168,
+        185
+      ],
+      [
+        185,
+        202
+      ],
+      [
+        202,
+        219
+      ],
+      [
+        219,
+        236
+      ],
+      [
+        236,
+        253
+      ],
+      [
+        253,
+        270
+      ],
+      [
+        270,
+        287
+      ]
+    ],
+    "loaded_stop": 270,
+    "reach_start": 294,
+    "first_touch": 322,
+    "cap_bottom": 328,
+    "crt_on": 328,
+    "release_start": 349,
+    "cap_up": 355,
+    "hand_clear": 368,
+    "recognition_hold": 657
+  },
+  "shots": [
+    {
+      "id": "establish",
+      "edit": [
+        0,
+        120
+      ],
+      "source": [
+        1,
+        120
+      ],
+      "handles": [
+        0,
+        0
+      ],
+      "transition_in": "start",
+      "camera": "wide",
+      "scene_clock_start": 0,
+      "in": {
+        "crt": "off",
+        "play": "up"
+      },
+      "out": {
+        "crt": "off",
+        "play": "up"
+      },
+      "beat": "GemDroid notices the dark CRT and turns to face it.",
+      "clip": {
+        "name": "notice",
+        "frames": 120,
+        "pose_sha256": "9c0f73f8ded07eee5a0f545436e020ea36930a5971079b9090ca4176bee10739"
+      },
+      "source_assets": {
+        "character": {
+          "asset_id": "gemdroid-clay",
+          "kind": "mesh",
+          "sha256": "98a952f98273143392a8db82cbdb0243c3db157f8d9123c5514fce2e1e0837c0",
+          "selector": null,
+          "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/story-edit/inputs/proxy-assets.json"
+        },
+        "rig": {
+          "asset_id": "gemdroid-clay-fk",
+          "kind": "rig",
+          "sha256": "98a952f98273143392a8db82cbdb0243c3db157f8d9123c5514fce2e1e0837c0",
+          "selector": null,
+          "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/story-edit/inputs/proxy-assets.json"
+        },
+        "motion": {
+          "asset_id": "gemdroid-story-clay",
+          "kind": "motion",
+          "sha256": "ef1c2f8ff0aa5b46467e35a9f3246e354c21611fa9792678215d85feb0463460",
+          "selector": null,
+          "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/story-edit/inputs/motion-clips.json"
+        },
+        "set": {
+          "asset_id": "crt-workshop-clay",
+          "kind": "set",
+          "sha256": "98a952f98273143392a8db82cbdb0243c3db157f8d9123c5514fce2e1e0837c0",
+          "selector": null,
+          "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/story-edit/inputs/proxy-assets.json"
+        },
+        "camera": {
+          "asset_id": "wide",
+          "kind": "camera",
+          "sha256": "98a952f98273143392a8db82cbdb0243c3db157f8d9123c5514fce2e1e0837c0",
+          "selector": null,
+          "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/story-edit/inputs/proxy-assets.json"
+        }
+      }
+    },
+    {
+      "id": "approach-press",
+      "edit": [
+        120,
+        408
+      ],
+      "source": [
+        1,
+        288
+      ],
+      "handles": [
+        0,
+        0
+      ],
+      "transition_in": "cut",
+      "camera": "master",
+      "scene_clock_start": 120,
+      "in": {
+        "crt": "off",
+        "play": "up"
+      },
+      "out": {
+        "crt": "on",
+        "play": "up"
+      },
+      "beat": "In one continuous full-body camera, GemDroid walks right, loads the lead boot, presses PLAY and looks up.",
+      "clip": {
+        "name": "approach-press",
+        "frames": 288,
+        "pose_sha256": "50100054f3edcef13f571e5f4c139e5122d94091aa02e1067293b6bd9bedc5bd"
+      },
+      "source_assets": {
+        "character": {
+          "asset_id": "gemdroid-clay",
+          "kind": "mesh",
+          "sha256": "98a952f98273143392a8db82cbdb0243c3db157f8d9123c5514fce2e1e0837c0",
+          "selector": null,
+          "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/story-edit/inputs/proxy-assets.json"
+        },
+        "rig": {
+          "asset_id": "gemdroid-clay-fk",
+          "kind": "rig",
+          "sha256": "98a952f98273143392a8db82cbdb0243c3db157f8d9123c5514fce2e1e0837c0",
+          "selector": null,
+          "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/story-edit/inputs/proxy-assets.json"
+        },
+        "motion": {
+          "asset_id": "gemdroid-story-clay",
+          "kind": "motion",
+          "sha256": "ef1c2f8ff0aa5b46467e35a9f3246e354c21611fa9792678215d85feb0463460",
+          "selector": null,
+          "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/story-edit/inputs/motion-clips.json"
+        },
+        "set": {
+          "asset_id": "crt-workshop-clay",
+          "kind": "set",
+          "sha256": "98a952f98273143392a8db82cbdb0243c3db157f8d9123c5514fce2e1e0837c0",
+          "selector": null,
+          "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/story-edit/inputs/proxy-assets.json"
+        },
+        "camera": {
+          "asset_id": "master",
+          "kind": "camera",
+          "sha256": "98a952f98273143392a8db82cbdb0243c3db157f8d9123c5514fce2e1e0837c0",
+          "selector": null,
+          "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/story-edit/inputs/proxy-assets.json"
+        }
+      }
+    },
+    {
+      "id": "discovery",
+      "edit": [
+        408,
+        528
+      ],
+      "source": [
+        1,
+        120
+      ],
+      "handles": [
+        0,
+        0
+      ],
+      "transition_in": "cut",
+      "camera": "crt",
+      "scene_clock_start": 408,
+      "in": {
+        "crt": "on",
+        "play": "up"
+      },
+      "out": {
+        "crt": "on",
+        "play": "up"
+      },
+      "beat": "Eyeline cut to a lit CRT. Its image matches the head tilt and raised fork.",
+      "clip": {
+        "name": "discover",
+        "frames": 120,
+        "pose_sha256": "7d8a5b163bab684c462b454c31bbdaaeef425d9c1c6f2ac41833607af2af6204"
+      },
+      "source_assets": {
+        "character": {
+          "asset_id": "gemdroid-clay",
+          "kind": "mesh",
+          "sha256": "98a952f98273143392a8db82cbdb0243c3db157f8d9123c5514fce2e1e0837c0",
+          "selector": null,
+          "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/story-edit/inputs/proxy-assets.json"
+        },
+        "rig": {
+          "asset_id": "gemdroid-clay-fk",
+          "kind": "rig",
+          "sha256": "98a952f98273143392a8db82cbdb0243c3db157f8d9123c5514fce2e1e0837c0",
+          "selector": null,
+          "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/story-edit/inputs/proxy-assets.json"
+        },
+        "motion": {
+          "asset_id": "gemdroid-story-clay",
+          "kind": "motion",
+          "sha256": "ef1c2f8ff0aa5b46467e35a9f3246e354c21611fa9792678215d85feb0463460",
+          "selector": null,
+          "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/story-edit/inputs/motion-clips.json"
+        },
+        "set": {
+          "asset_id": "crt-workshop-clay",
+          "kind": "set",
+          "sha256": "98a952f98273143392a8db82cbdb0243c3db157f8d9123c5514fce2e1e0837c0",
+          "selector": null,
+          "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/story-edit/inputs/proxy-assets.json"
+        },
+        "camera": {
+          "asset_id": "crt",
+          "kind": "camera",
+          "sha256": "98a952f98273143392a8db82cbdb0243c3db157f8d9123c5514fce2e1e0837c0",
+          "selector": null,
+          "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/story-edit/inputs/proxy-assets.json"
+        }
+      }
+    },
+    {
+      "id": "reaction-end",
+      "edit": [
+        528,
+        720
+      ],
+      "source": [
+        1,
+        192
+      ],
+      "handles": [
+        0,
+        0
+      ],
+      "transition_in": "cut",
+      "camera": "reaction",
+      "scene_clock_start": 528,
+      "in": {
+        "crt": "on",
+        "play": "up"
+      },
+      "out": {
+        "crt": "on",
+        "play": "up"
+      },
+      "beat": "Same side of the axis. GemDroid tests the reflection with a second small wave, recognizes itself and settles.",
+      "clip": {
+        "name": "recognize",
+        "frames": 192,
+        "pose_sha256": "450a0ca1132f9b24a0013e3f81716750c1be254925dff5b5a7e7aaed6e851093"
+      },
+      "source_assets": {
+        "character": {
+          "asset_id": "gemdroid-clay",
+          "kind": "mesh",
+          "sha256": "98a952f98273143392a8db82cbdb0243c3db157f8d9123c5514fce2e1e0837c0",
+          "selector": null,
+          "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/story-edit/inputs/proxy-assets.json"
+        },
+        "rig": {
+          "asset_id": "gemdroid-clay-fk",
+          "kind": "rig",
+          "sha256": "98a952f98273143392a8db82cbdb0243c3db157f8d9123c5514fce2e1e0837c0",
+          "selector": null,
+          "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/story-edit/inputs/proxy-assets.json"
+        },
+        "motion": {
+          "asset_id": "gemdroid-story-clay",
+          "kind": "motion",
+          "sha256": "ef1c2f8ff0aa5b46467e35a9f3246e354c21611fa9792678215d85feb0463460",
+          "selector": null,
+          "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/story-edit/inputs/motion-clips.json"
+        },
+        "set": {
+          "asset_id": "crt-workshop-clay",
+          "kind": "set",
+          "sha256": "98a952f98273143392a8db82cbdb0243c3db157f8d9123c5514fce2e1e0837c0",
+          "selector": null,
+          "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/story-edit/inputs/proxy-assets.json"
+        },
+        "camera": {
+          "asset_id": "reaction",
+          "kind": "camera",
+          "sha256": "98a952f98273143392a8db82cbdb0243c3db157f8d9123c5514fce2e1e0837c0",
+          "selector": null,
+          "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/story-edit/inputs/proxy-assets.json"
+        }
+      }
+    }
+  ]
+}

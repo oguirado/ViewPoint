@@ -1,0 +1,13 @@
+# SN-V-FACE · GemDroid Reaction
+
+**PASS_TECHNICAL**. Operator blind preference and formal vision pool receipt are **AUSENTE**.
+
+The 75 mm Reaction shows both eye centres inside the image and unobstructed on **49/49 frames [MEASURED]** against **90% [TARGET]**. The 43 mm Approach measured **147/148 [MEASURED]**. The camera holds **27.8–33.8° [MEASURED]** off the face on the original side of the action axis. The CRT practical stays at or above **25.0 W [MEASURED]**. Eye emission goes from **0.75 to 1.18 [MEASURED]** at ignition, and the eye height grows **46.6% [MEASURED]** by the surprise beat. [Take](take.mp4) · [Contact sheet](contact-sheet.png) · [Reaction comparison](before-after-reaction.png)
+
+The head tilts **13.45 ° [MEASURED]** toward the dark screen in Notice, against **12° [TARGET]**. The Reaction hop reaches **106 mm [MEASURED]**. The two antenna tips peak **4 and 5 frames [MEASURED]** after the lift, with **74.1 and 65.7 mm [MEASURED]** of head-relative deflection before reversing. [Scene receipt](evidence/scene-positive.json)
+
+The video decodes at **1920 × 1080, 24 fps and 288 frames [MEASURED]**, with cuts at **55, 203, 222 and 240 [MEASURED]**. Contact occurs at **215 [MEASURED]** and CRT ignition at **219 [MEASURED]**. The edited head is composited over Cine2 for Notice and Approach. Contact and Ignition reuse the Cine2 pictures. Outside the head plates, pre-Reaction luma differs by **0.160 codes on average [MEASURED]** against **0.8 [TARGET]**, with a **0.279-code [MEASURED]** worst-frame mean. [Decode and image receipt](evidence/media.json) · [Shot timing](SHOTS.json)
+
+CPU Eevee used llvmpipe (LLVM 20.1.2, 128 bits), **24 samples, 86% denoise mix and 0.30-frame shutter [MEASURED]**. The delivered renders took **69.9 min [MEASURED]** against **90 min [TARGET]**. The user service resumed the render from saved frames after the command session timed out. Minimum projected admission headroom across successful scopes was **21.26 GiB [MEASURED]**. No GPU work was launched. [Render receipt](evidence/delivery-frames.jsonl) · [Admission](evidence/delivery-resume-scope.json)
+
+The positive gate returned **0 [MEASURED]**. The negative returned **1 [MEASURED]**, rejecting Cine2 on eye visibility and a second control on rigid antennas. Invalid input returned **2 [MEASURED]**. The **576-frame [MEASURED]** X/Y review stores its assignment in the private operator key. The Cine2 shot JSON and canonical unit row are **AUSENTE**. The edit was verified against the Cine shot data and Cine2 scene markers. The supplied task scopes the work. [Positive](evidence/check-positive.json) · [Negative](evidence/check-negative.json) · [Blind review](REVIEW_blind.mp4) · [Manifest](MANIFEST.json)

@@ -1,0 +1,230 @@
+{
+ "acting_arm": {
+  "measured": {
+   "R_a_reach40_yaw52": [
+    "gap_anticipation_px",
+    "overlap_window_frames",
+    "hand_outline_bg_anticipation",
+    "hand_outline_bg_release"
+   ],
+   "R_b_reach36_yaw30": [
+    "cap_visible_anticipation",
+    "hand_visible_impact",
+    "cap_visible_impact",
+    "cap_visible_release",
+    "gap_anticipation_px",
+    "gap_monotone_frames",
+    "hand_outline_bg_anticipation",
+    "hand_outline_bg_release"
+   ],
+   "R_c_reach38_yaw70": [
+    "gap_anticipation_px",
+    "overlap_window_frames",
+    "hand_outline_bg_release"
+   ],
+   "R_far_release": [
+    "hand_visible_release"
+   ]
+  },
+  "reason": "under CAM_M the right-arm cross-body family fails gap, overlap-window and negative-space gates; the left-arm side press keeps the glove outside the torso silhouette",
+  "recommended": "L (left side press)"
+ },
+ "for": "SN-C-PERFORMANCE (Sol)",
+ "frozen_camera": "CAM_M",
+ "frozen_camera_sha256": "7725bfe7c818deb679b4ba5b170c47b3d12ed80e4116da111291abeee3a33e98",
+ "how_to_check_your_motion": [
+  "For proxy rehearsal, animate the SN_PROXY objects in a scratch copy, retaining their names and sn_part/sn_role.",
+  "Set scene['sn_motion'] to the same record as the actual keys. Include arm, antic_frame, contact, bottomed, hold_end, release and settle.",
+  "Run /usr/bin/python3 -IB tools/replay_motion.py /absolute/path/to/rehearsal.blend RUN_ID. It renders CAM_M and analyzes those masks in the same verified CPU scope.",
+  "The analyzer reads masks_log.json for the actual beat frames. The in-scope invocation is /usr/bin/python3 -IB tools/analyze_dir.py MASKS_DIR --cams CAM_M --out REPORT.json.",
+  "For production, deliver an independently gated matched hit/miss and a replay on the qualified assembly."
+ ],
+ "open_decisions": [
+  "The performance unit owns the acting arm and final timing",
+  "AUSENTE \u2014 clearance and visibility replay on the qualified assembly"
+ ],
+ "production_set_source": "upstream/set.py",
+ "proxy_rehearsal": {
+  "motion": "PERF_STUB_v1_frozen",
+  "reference_beats": {
+   "anticipation": 150,
+   "bottomed": 169,
+   "contact": 163,
+   "hold_end": 172,
+   "last": 288,
+   "plant": 121,
+   "release": 180,
+   "screen_on": 193,
+   "settle": 205
+  },
+  "scene": "layout_pkg.blend",
+  "targets": {
+   "cap_axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "cap_rest_face_centre_m": [
+    0.22,
+    0.1,
+    1.05
+   ],
+   "cap_travel_m": 0.038,
+   "floor_plane_z_m": 0.0,
+   "glove_bottomed_point_m": [
+    0.22,
+    0.138,
+    0.955
+   ],
+   "glove_contact_point_m": [
+    0.22,
+    0.1,
+    0.955
+   ],
+   "note": "at the contact frame the evaluated acting glove must reach the finite cap front face within 1 mm [TARGET]"
+  }
+ },
+ "recommended_staging": {
+  "facing_yaw_deg": -40.0,
+  "plant_root_xy_m": [
+   -0.4541,
+   -0.5939
+  ],
+  "press_lean_deg": [
+   2.0,
+   6.0
+  ],
+  "press_twist_deg": 4.0,
+  "screen_direction": "left to right",
+  "shoulder_bearing_deg": 200.0,
+  "shoulder_to_wrist_line_m": 0.34,
+  "stance_forward_left_m": {
+   "L": [
+    -0.2,
+    0.19
+   ],
+   "R": [
+    0.2,
+    -0.19
+   ]
+  },
+  "walk_in_length_m": 1.7,
+  "walk_in_start_xy_m": [
+   -1.756376,
+   0.498839
+  ]
+ },
+ "requirements_under_CAM_M": {
+  "rules": {
+   "camera_fixed": true,
+   "cap_visible_frac_min": {
+    "anticipation": 0.75,
+    "impact": 0.4,
+    "release": 0.75
+   },
+   "contact_touch_tolerance_mm": 1.0,
+   "framing_robot_margin_frac_min": 0.02,
+   "framing_tv_margin_frac_min": 0.01,
+   "gap_anticipation_px_min": 40.0,
+   "gap_monotone_frames_min": 4,
+   "hand_outline_bg_frac_min": {
+    "anticipation": 0.3,
+    "release": 0.3
+   },
+   "hand_visible_frac_min": 0.8,
+   "min_visible_px": {
+    "cap": 2000,
+    "cap_impact": 800,
+    "hand": 1500,
+    "screen": 30000
+   },
+   "overlap_window_frames_max": 4,
+   "precontact_clearance_mm_min": 2.0,
+   "release_clearance_mm_min": 150.0,
+   "release_gap_px_min": 1.0,
+   "screen_visible_frac_min": 0.95,
+   "screen_width_factor_min": 0.5,
+   "stroke_projection_factor_min": 0.6,
+   "stroke_px_min": 10.0,
+   "stroke_travel_mm_min": 15.0,
+   "stroke_visible_mm_min": 24.0
+  },
+  "source": "GATES.json v2",
+  "stub_measured": {
+   "cap_visible": {
+    "anticipation": 1.0,
+    "impact": 0.615,
+    "release": 1.0
+   },
+   "gap_anticipation_px": 65.12,
+   "gap_monotone_frames": 11,
+   "hand_outline_bg": {
+    "anticipation": 0.3292,
+    "release": 0.4436
+   },
+   "hand_visible": {
+    "anticipation": 0.9914,
+    "impact": 1.0,
+    "release": 0.9991
+   },
+   "overlap_window_frames": 2,
+   "precontact_clearance_mm": 71.388,
+   "release_clearance_mm": 270.853,
+   "release_gap_px": 52.39,
+   "screen_visible": {
+    "anticipation": 1.0,
+    "impact": 1.0,
+    "release": 1.0
+   }
+  },
+  "tag": "[TARGET]"
+ },
+ "schema": "rp4.sn-layout-motion-contract/v1",
+ "stub_hand_path": {
+  "anticipation_offset_m": [
+   -0.06,
+   -0.36,
+   0.12
+  ],
+  "glove_orientation": "ready = unit(axis + 0.35 up) at anticipation, aligned to the axis for the straight run",
+  "jab": {
+   "ease_in_power": 2.4,
+   "frames": [
+    150,
+    163
+   ],
+   "straight_run_m": 0.14
+  },
+  "per_frame_keys": "baked in layout_pkg.blend (SN_PROXY), frames 1..288",
+  "release_offset_m": [
+   -0.08,
+   -0.3,
+   0.1
+  ]
+ },
+ "targets": {
+  "cap_axis": [
+   0,
+   1,
+   0
+  ],
+  "cap_rest_face_centre_m": [
+   0.22,
+   0.1,
+   0.91
+  ],
+  "cap_travel_m": 0.038,
+  "floor_plane_z_m": 0.0,
+  "glove_bottomed_point_m": [
+   0.22,
+   0.138,
+   0.91
+  ],
+  "glove_contact_point_m": [
+   0.22,
+   0.1,
+   0.91
+  ]
+ },
+ "unit": "SN-C-LAYOUT"
+}

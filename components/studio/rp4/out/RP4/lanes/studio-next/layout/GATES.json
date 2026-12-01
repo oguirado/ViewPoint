@@ -1,0 +1,146 @@
+{
+  "schema": "rp4.sn-layout-gates/v2",
+  "unit": "SN-C-LAYOUT",
+  "preregistered_before": [
+    "metrics/phase1_motion_sweep.json",
+    "metrics/phase2_camera_sweep.json"
+  ],
+  "resolution_px": [
+    1920,
+    1080
+  ],
+  "tags": {
+    "stroke_travel_mm_min": {
+      "value": 15.0,
+      "tag": "[TARGET]",
+      "source": "task: visible inward stroke >= 15 mm"
+    },
+    "stroke_visible_mm_min": {
+      "value": 24.0,
+      "tag": "[TARGET]",
+      "source": "1.5x task floor; incumbent press shot shows 15.9 mm of 38 mm [CITED STUDIO-QLOOP-2]"
+    },
+    "stroke_px_min": {
+      "value": 10.0,
+      "tag": "[TARGET]",
+      "source": "incumbent 2.59 px at 640x360 = 7.8 px at 1080p [CITED]; require > that"
+    },
+    "stroke_projection_factor_min": {
+      "value": 0.6,
+      "tag": "[TARGET]",
+      "source": "component of the stroke seen side-on"
+    },
+    "screen_width_factor_min": {
+      "value": 0.5,
+      "tag": "[TARGET]",
+      "source": "three-quarter band: TV front still legible"
+    },
+    "hand_visible_frac_min": {
+      "value": 0.8,
+      "tag": "[TARGET]",
+      "beats": [
+        "anticipation",
+        "impact",
+        "release"
+      ]
+    },
+    "cap_visible_frac_min": {
+      "value": {
+        "anticipation": 0.75,
+        "impact": 0.4,
+        "release": 0.75
+      },
+      "tag": "[TARGET]",
+      "source": "incumbent visible cap face at contact 33.3% [CITED STUDIO-QLOOP-2]"
+    },
+    "screen_visible_frac_min": {
+      "value": 0.95,
+      "tag": "[TARGET]",
+      "beats": [
+        "anticipation",
+        "impact",
+        "release"
+      ]
+    },
+    "min_visible_px": {
+      "value": {
+        "hand": 1500,
+        "cap_impact": 800,
+        "cap": 2000,
+        "screen": 30000
+      },
+      "tag": "[TARGET]"
+    },
+    "gap_anticipation_px_min": {
+      "value": 40.0,
+      "tag": "[TARGET]",
+      "source": "hand clearly apart from the cap at the anticipation beat"
+    },
+    "gap_monotone_frames_min": {
+      "value": 4,
+      "tolerance_px": 1.0,
+      "tag": "[TARGET]"
+    },
+    "overlap_window_frames_max": {
+      "value": 4,
+      "tag": "[TARGET]",
+      "source": "silhouettes merge only in the last frames before contact"
+    },
+    "precontact_clearance_mm_min": {
+      "value": 2.0,
+      "tag": "[TARGET]"
+    },
+    "contact_touch_tolerance_mm": {
+      "value": 1.0,
+      "tag": "[TARGET]"
+    },
+    "framing_robot_margin_frac_min": {
+      "value": 0.02,
+      "tag": "[TARGET]"
+    },
+    "framing_tv_margin_frac_min": {
+      "value": 0.01,
+      "tag": "[TARGET]"
+    },
+    "camera_fixed": {
+      "value": true,
+      "tag": "[TARGET]",
+      "source": "no camera or camera-data fcurves over 1..288"
+    },
+    "release_clearance_mm_min": {
+      "value": 150.0,
+      "tag": "[TARGET]",
+      "source": "hand has visibly left the cap at the release frame"
+    },
+    "release_gap_px_min": {
+      "value": 1.0,
+      "tag": "[TARGET]",
+      "source": "hand and cap silhouettes separated at release"
+    },
+    "hand_outline_bg_frac_min": {
+      "value": {
+        "anticipation": 0.3,
+        "release": 0.3
+      },
+      "tag": "[TARGET]",
+      "source": "negative space around the acting arm (STUDIO_ARCH camera contract)"
+    }
+  },
+  "report_only": [
+    "cap_outline_bg_frac",
+    "hand_outline_bg_frac_at_impact",
+    "screen_covered_by_robot_px",
+    "entry_frame",
+    "robot_view_angle_deg"
+  ],
+  "beat_frames": {
+    "anticipation": "motion.antic_frame",
+    "impact": "motion.bottomed",
+    "release": "motion.release"
+  },
+  "revision_note": "v1 (sha256 818de703cb6f203e198f15213f76018a16e00bde974cf4de3fa8d70a84104385) was hashed before the first phase-1 run. That run (metrics/work/phase1_try1.json) showed two negative controls passing: N_lingering_release (hand 50 mm off the cap at the release frame still leaves 83% of the off-centre cap visible) and a mis-specified creep control. v2 adds release separation and negative-space gates; both phases were re-run under v2.",
+  "selection": {
+    "rule": "maximise the minimum normalised margin over motion-dependent numeric passing checks (camera-only checks and fraction checks saturated at 1.0 are excluded); tie-break: fewer overlap frames, then name order",
+    "phases": "phase 1 frozen camera = CAM_M; phase 2 frozen motion = phase-1 winner"
+  }
+}

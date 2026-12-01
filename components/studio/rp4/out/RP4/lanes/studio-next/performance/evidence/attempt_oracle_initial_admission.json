@@ -1,0 +1,42 @@
+{
+  "argv": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "--quiet",
+    "--collect",
+    "--unit=rp4-sn-c-perf-oracle",
+    "--expand-environment=no",
+    "-p",
+    "MemoryHigh=6G",
+    "-p",
+    "MemoryMax=8G",
+    "-p",
+    "MemorySwapMax=0",
+    "--",
+    "taskset",
+    "-c",
+    "0-15",
+    "nice",
+    "-n",
+    "15",
+    "/usr/bin/python3",
+    "-IB",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/scope.py",
+    "inside",
+    "oracle"
+  ],
+  "available_bytes": 62658519040,
+  "live_8g_scopes_bytes": {
+    "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/medicion-dag167c-2457444.scope": 134316032,
+    "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/rp4-sn-c-perf.scope": 442376192,
+    "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-r044f0a3f3bd24698bc1ffd050a477cfc.scope": 17285120,
+    "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-r1bb54f4f4a264effa6c7265b1c04dc4a.scope": 1003827200,
+    "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-r6afbb487635c46dd94401410365590a0.scope": 25403392,
+    "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/metaviewer-arm64-8af940e3c4893d662f97874c.scope": 574459904
+  },
+  "projected_headroom_bytes": 30319443968,
+  "rc": 2,
+  "requested_bytes": 8589934592,
+  "reserved_bytes": 23749140480
+}

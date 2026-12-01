@@ -1,0 +1,227 @@
+{
+  "status": "REJECTED_CONTROLS",
+  "rc": 1,
+  "controls": {
+    "u1b_profile_cameras": {
+      "failed_shots": [
+        "Notice",
+        "Approach"
+      ],
+      "coverage": {
+        "Notice": {
+          "per_eye_pass_frames": {
+            "Left": 0,
+            "Right": 0
+          },
+          "both_pass_frames": 0,
+          "frames": 54,
+          "minimum_area_px2": 300,
+          "share": 0.0
+        },
+        "Approach": {
+          "per_eye_pass_frames": {
+            "Left": 73,
+            "Right": 0
+          },
+          "both_pass_frames": 0,
+          "frames": 148,
+          "minimum_area_px2": 850,
+          "share": 0.0
+        }
+      }
+    },
+    "near_eye_edge_centre_clear": {
+      "frame": 80,
+      "nearer_eye": "Left",
+      "base": {
+        "visible_px2": 1803.838579936076,
+        "front_patch_px2": 1803.919757264167,
+        "prop_blocked_px2": 0.0,
+        "blocker_depth_gap_m": {},
+        "center_px": [
+          758.9407483260268,
+          430.2554778694522
+        ],
+        "center_depth_m": 2.4498114585876465,
+        "center_first_hit": "FACE | Left eye",
+        "center_hit_depth_m": 2.4498119354248047,
+        "bounds_px": [
+          730.8363391565238,
+          406.2581238807978,
+          780.6069731370386,
+          454.03716796196017
+        ]
+      },
+      "mutant": {
+        "visible_px2": 1690.3415490434325,
+        "front_patch_px2": 1803.919757264167,
+        "prop_blocked_px2": 113.49703089264358,
+        "blocker_depth_gap_m": {
+          "U3 contrast prop | eye edge": 0.1654055118560791
+        },
+        "center_px": [
+          758.9407483260268,
+          430.2554778694522
+        ],
+        "center_depth_m": 2.4498114585876465,
+        "center_first_hit": "FACE | Left eye",
+        "center_hit_depth_m": 2.4498119354248047,
+        "bounds_px": [
+          730.8363391565238,
+          406.2581238807978,
+          780.6069731370386,
+          454.03716796196017
+        ]
+      },
+      "expected_eye": "FACE | Left eye"
+    },
+    "background_focus": {
+      "case": "background-focus",
+      "frame": 181,
+      "focus_distance_m": 4.530951976776123,
+      "background_surface": {
+        "object": "Left wall",
+        "depth_m": 4.530951976776123,
+        "pixel": [
+          120,
+          200
+        ]
+      },
+      "fstop": 5.599999904632568,
+      "targets": {
+        "near-eye": {
+          "object": "FACE | Left eye",
+          "depth_m": 1.2820584774017334,
+          "pixel": [
+            807.85510613699,
+            675.3662115286304
+          ],
+          "model_circle_px": 6.2040877685468825,
+          "reference_edge_10_90_px": 1.1231554237979289,
+          "rendered_edge_10_90_px": 5.944664902998305,
+          "edge_spread_increase_px": 4.821509479200376
+        },
+        "far-eye": {
+          "object": "FACE | Right eye",
+          "depth_m": 1.4100886583328247,
+          "pixel": [
+            1003.1629392998254,
+            685.6525393659699
+          ],
+          "model_circle_px": 5.418494313018999,
+          "reference_edge_10_90_px": 1.105595225424846,
+          "rendered_edge_10_90_px": 5.003638253638352,
+          "edge_spread_increase_px": 3.8980430282135057
+        },
+        "play": {
+          "object": "PLAY triangle",
+          "depth_m": 0.899303674697876,
+          "pixel": [
+            1031.1658862664772,
+            981.902364109815
+          ],
+          "model_circle_px": 9.886616957568075,
+          "reference_edge_10_90_px": 1.118275434528052,
+          "rendered_edge_10_90_px": 8.231022689356074,
+          "edge_spread_increase_px": 7.112747254828022
+        }
+      },
+      "renderer": "llvmpipe (LLVM 20.1.2, 128 bits)",
+      "samples": 48,
+      "scene_sha256": "c73121b8db63e846dd2f7c48b0161ebcce630a3027db91f313c53e000538fd8f"
+    },
+    "crossed_axis": {
+      "frame": 80,
+      "base_m": -1.6518009386638937,
+      "mutant_m": 1.6518008620450548,
+      "view": {
+        "status": "resolved",
+        "world_from_camera": [
+          -0.7970583438873291,
+          -0.06747527420520782,
+          0.6001209020614624,
+          0.7592921853065491,
+          0.603902280330658,
+          -0.08905711770057678,
+          0.7920674681663513,
+          1.8849154710769653,
+          4.091568328590256e-08,
+          0.9937384128570557,
+          0.11173209547996521,
+          1.3446125984191895,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "view_matrix": [
+          -0.7970584034919739,
+          0.6039023399353027,
+          6.705522537231445e-08,
+          -0.5331047773361206,
+          -0.06747523695230484,
+          -0.08905702084302902,
+          0.9937384128570557,
+          -1.1170947551727295,
+          0.6001209020614624,
+          0.7920674681663513,
+          0.11173218488693237,
+          -2.098883867263794,
+          -0.0,
+          0.0,
+          -0.0,
+          1.0
+        ],
+        "projection_matrix": [
+          1.8888888359069824,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          3.3580245971679688,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -1.0000799894332886,
+          -0.08000320196151733,
+          0.0,
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "raster": {
+          "width": 1920,
+          "height": 1080,
+          "pixel_aspect_x": 1.0,
+          "pixel_aspect_y": 1.0,
+          "crop": null
+        },
+        "optics": {
+          "type": "PERSP",
+          "lens_mm": 34.0,
+          "sensor_width_mm": 36.0,
+          "sensor_height_mm": 24.0,
+          "sensor_fit": "AUTO",
+          "shift_x": 0.0,
+          "shift_y": 0.0,
+          "near_m": 0.03999999910593033,
+          "far_m": 1000.0
+        }
+      }
+    },
+    "near_plane_corner_prop": {
+      "base": {
+        "object": null,
+        "depth_m": 0.15999999910593032,
+        "clearance_m": 0.12,
+        "lower_bound": true
+      },
+      "mutant": {
+        "object": "U3 contrast prop | near corner",
+        "depth_m": 0.02599996328353882,
+        "clearance_m": -0.01400003582239151
+      }
+    }
+  }
+}

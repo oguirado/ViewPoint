@@ -1,0 +1,1292 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "./check.sh",
+        "positive"
+      ],
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-L2",
+      "rc": 0,
+      "receipt": "check-positive.log"
+    },
+    {
+      "argv": [
+        "./check.sh",
+        "negative"
+      ],
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-L2",
+      "rc": 1,
+      "receipt": "check-negative.log"
+    },
+    {
+      "argv": [
+        "./check.sh",
+        "invalid"
+      ],
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-L2",
+      "rc": 2,
+      "receipt": "check-invalid.log"
+    },
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "archive_check.py"
+      ],
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-L2",
+      "rc": 0,
+      "receipt": "check-archived.log"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/cli.py",
+        "template",
+        "--method",
+        "auto",
+        "--selected",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/GEM-PIPELINE-PREP/LIVE/run-9kj1jva1/look_lod/selected.glb",
+        "--template",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/E2E-CLIPS-MAP-3/retargeted.glb",
+        "--joint-map",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/E2E-CLIPS-MAP-3/JOINT_MAP.json",
+        "--out-dir",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-L2/.archive-j43g96e7/auto"
+      ],
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig",
+      "rc": 0,
+      "receipt": "check-archived.log"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/cli.py",
+        "template",
+        "--method",
+        "auto",
+        "--selected",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/GEM-PIPELINE-PREP/LIVE/run-9kj1jva1/look_lod/selected.glb",
+        "--template",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/E2E-CLIPS-MAP-3/retargeted.glb",
+        "--joint-map",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/E2E-CLIPS-MAP-3/JOINT_MAP.json",
+        "--out-dir",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-L2/.archive-j43g96e7/auto"
+      ],
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig",
+      "rc": 0,
+      "receipt": "check-archived.log"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/cli.py",
+        "template",
+        "--method",
+        "rigid",
+        "--selected",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/GEM-PIPELINE-PREP/LIVE/run-9kj1jva1/look_lod/selected.glb",
+        "--template",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/E2E-CLIPS-MAP-3/retargeted.glb",
+        "--joint-map",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/E2E-CLIPS-MAP-3/JOINT_MAP.json",
+        "--out-dir",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-L2/.archive-j43g96e7/rigid"
+      ],
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig",
+      "rc": 0,
+      "receipt": "check-archived.log"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/cli.py",
+        "unirig-transfer",
+        "--original",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/L1-GEMDROID-PREP/attempts/A3H.PBR.01/live/work/generated/raw.glb",
+        "--source",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-UNIRIG-DIAG/runs/4abb74c154500c2f9b99fbc51e17cd002a8c7ec4eb7981fdc68f1d034cbfb62d/V3/repeat-1/try-001/runtime/rigged.glb",
+        "--inference",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-UNIRIG-DIAG/runs/4abb74c154500c2f9b99fbc51e17cd002a8c7ec4eb7981fdc68f1d034cbfb62d/V3/repeat-1/try-001/runtime/inference.json",
+        "--selected",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-REMESH-BAKE/studio.glb",
+        "--joint-map",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/E2E-CLIPS-MAP-3/JOINT_MAP.json",
+        "--height-m",
+        "1.7975599765777588",
+        "--out-dir",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-L2/.archive-j43g96e7/unirig"
+      ],
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig",
+      "rc": 1,
+      "receipt": "check-archived.log"
+    },
+    {
+      "argv": [
+        "bash",
+        "-n",
+        "check.sh"
+      ],
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-L2",
+      "rc": 0
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "diff",
+        "--check",
+        "--",
+        "components/studio/rig"
+      ],
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline",
+      "rc": 0
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "merge-base",
+        "main",
+        "HEAD"
+      ],
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline",
+      "rc": 1
+    }
+  ],
+  "environment": {
+    "LANG": "C.UTF-8",
+    "LC_ALL": "C.UTF-8",
+    "TZ": "UTC",
+    "blender_version": "Blender 4.0.2"
+  },
+  "files": [
+    {
+      "bytes": 2387,
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-L2/RESULT.md",
+      "sha256": "9d51cf7f1fa242b1ed2cf70532741572aeef09d316e177a504e2c4dcd5068372"
+    },
+    {
+      "bytes": 6245,
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-L2/archive_check.py",
+      "sha256": "35a9f98f33c2aa30038746be211737b5e1ce79dc1c1ede66eeca5ef5be20ec89"
+    },
+    {
+      "bytes": 7578,
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-L2/check-archived.log",
+      "sha256": "e3bd8d00cf08d03dd795a3f8591b8a3070e2b127b5ae860c0c5d9694f3bf2910"
+    },
+    {
+      "bytes": 200,
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-L2/check-invalid.log",
+      "sha256": "b274d3fc843dd373ed4fa38390ae9aa98e2547c76a94d23995dbd3fae1c1ac1a"
+    },
+    {
+      "bytes": 1595,
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-L2/check-negative.log",
+      "sha256": "8750012f5976e0809253062d9e94ef940bf7853eeef371460e3d19362644013c"
+    },
+    {
+      "bytes": 3508,
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-L2/check-positive.log",
+      "sha256": "c64588256a07fc47da19bdd5bcd77fe5527698d03de7fa9d88984154388dedec"
+    },
+    {
+      "bytes": 5684,
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-L2/check.sh",
+      "sha256": "053fa7d811cf61c60231ffc3c0c76c7a1a53bc98223a6fe066426655af65dba1"
+    },
+    {
+      "bytes": 6839,
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/USAGE.md",
+      "sha256": "7d3f456041329b7bed3798237cd9e1760d10e69686bb9ab849c358e02a168f04"
+    },
+    {
+      "bytes": 1951,
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/auto_weights.py",
+      "sha256": "899460c660341430f8f14ff6e17b82d19159a40003832e2147b3b8c31094f38d"
+    },
+    {
+      "bytes": 6559,
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/bindfix.py",
+      "sha256": "73447d91100932e87cb98bef79d752e64af1d22e6b36c1daa7a85d326036b078"
+    },
+    {
+      "bytes": 2727,
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/blender_template.py",
+      "sha256": "254c307f1998f2629e3686ab8b1fd937e3d05915d40e0c120718057e9781fc7d"
+    },
+    {
+      "bytes": 9782,
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/cli.py",
+      "sha256": "f0778463ae1995061b9dd8a08df559620872938c454cb21c70bf14159ea3e877"
+    },
+    {
+      "bytes": 6129,
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/diagnostics.py",
+      "sha256": "17fa42bcde8e67b21aefb03753a9c4a12197df8041a058a2280f0f72867ddce9"
+    },
+    {
+      "bytes": 4430,
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/glb_readback.py",
+      "sha256": "b504158036d05bf036e8f9c8db2ee19d7cbfe92c692a7a518d23ebe92e3b01b8"
+    },
+    {
+      "bytes": 2300,
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/glb_utils.py",
+      "sha256": "a1f2d27f7947411dac1e931c25fb438ee8ed0441ed013b1f244841fcc5ff4a8a"
+    },
+    {
+      "bytes": 7807,
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/pose/blender/blender_extract.py",
+      "sha256": "625ff9d82cdc3da3f66045199026ba9642988b28b116e96b1bb98c11f60611e0"
+    },
+    {
+      "bytes": 6936,
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/pose/blender/blender_inspect.py",
+      "sha256": "2bc3e2c88e2c06647a803cb698ba892f35101b78a36ce723352e12e6de75c632"
+    },
+    {
+      "bytes": 53055,
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/pose/blender/blender_measure.py",
+      "sha256": "3b90dd1b7bf0d25afa120071c72d2b008669ead648a9e954dc1842ff5a654ea7"
+    },
+    {
+      "bytes": 25455,
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/pose/blender/rigkit.py",
+      "sha256": "436c7db9e7fbdedd2f01d7d9a350e9b643a70df927572895dc0618f0b9d9e505"
+    },
+    {
+      "bytes": 3681,
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/pose/blender/scene_binding.py",
+      "sha256": "22211c03eb52f2db6e1b77927a8d55060c47d41ccae53d1295ed709f00967c7f"
+    },
+    {
+      "bytes": 41423,
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/pose/oracle",
+      "sha256": "b8db5f671498227db7e92a62012b3b1e5a251d29e45568f33aabb3236cfdfee1"
+    },
+    {
+      "bytes": 97,
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/pose/pose_oracle/__init__.py",
+      "sha256": "cee9d00b1f21c1b0a877a7d71c6ac7cdba57cdc38f08b9f61304a6efdcafe8e9"
+    },
+    {
+      "bytes": 2333,
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/pose/pose_oracle/cameras.py",
+      "sha256": "e115fb2c85773201349a852077defbda55e34711d19b09d968d3844101131537"
+    },
+    {
+      "bytes": 6239,
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/pose/pose_oracle/common.py",
+      "sha256": "8846dccbaecf1adeb0a2c07a3d590a7e7ecc882bc40b92e4944ef597927adc78"
+    },
+    {
+      "bytes": 11291,
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/pose/pose_oracle/glb.py",
+      "sha256": "a215e393884b7da15c551c47f691a7cc8266c08a9fa18c0dbb6606a9c3cc2e7b"
+    },
+    {
+      "bytes": 5222,
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/pose/pose_oracle/historical.py",
+      "sha256": "0847ec3486fc6c73224097614022a28d125b5eed72feebc8501c40238990d5e5"
+    },
+    {
+      "bytes": 13207,
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/pose/pose_oracle/sweep.py",
+      "sha256": "97be76376dace0a3eacff48035eb06561875889e042412163a6f7fd62c4104db"
+    },
+    {
+      "bytes": 16030,
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/pose/pose_oracle/synth.py",
+      "sha256": "000491c7b80adae78c159acdda3b3451109785483c0a569b552ba831ff9fb8ef"
+    },
+    {
+      "bytes": 4640,
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/pose_metrics.py",
+      "sha256": "8da93ddc2bad2c5877f39199f6c54befa4befcd064b5899ba5e093ab711fca7e"
+    },
+    {
+      "bytes": 5056,
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/pre_rig.py",
+      "sha256": "1a690e27e4a176abf7f657eb462de5c208918dc88dafc8d1dda8746240150dfe"
+    },
+    {
+      "bytes": 2258,
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/rig_common.py",
+      "sha256": "47903a8700a53d3078616f330465ca16c4df7b9a79665941e187e0c472e4c610"
+    },
+    {
+      "bytes": 606,
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/rigid_distance.py",
+      "sha256": "b7c2de9836fead236e97e44d7b45b66b9ba1d4c3c4d2111811c7cb2d056116b3"
+    },
+    {
+      "bytes": 7375,
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/rigid_skin.py",
+      "sha256": "c7ae198b2ac9c1a59bf4afdda10b8622a39ff0bd73f3965e05b4fec651dbf4f4"
+    },
+    {
+      "bytes": 2778,
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/subdivide.py",
+      "sha256": "83b5c0e924f8556d7db4084930358f1d4cd4237eddb05b9848e8f739158fffde"
+    },
+    {
+      "bytes": 991,
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/surface_bvh.py",
+      "sha256": "07d3eabca4bca6a8b78a09d53c156bba32be53cbb40cd6ab24d87e3812cf9f40"
+    },
+    {
+      "bytes": 22204,
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/template_rig.py",
+      "sha256": "1ff9579c3bea6e5b8f85dfd3d47d20d825f26d046d51cfc0c5c41d28790625b3"
+    },
+    {
+      "bytes": 5782,
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/tests/oracle_controls.py",
+      "sha256": "96c50d056b430aaf0fe760e7b447a58c1df6e258b99f43c048c852cde7add96c"
+    },
+    {
+      "bytes": 14758,
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/tests/test_rig.py",
+      "sha256": "f44a607c64b53f603897b8bcdea1822ff35458d5a34d14762deb407aa8b5cd79"
+    },
+    {
+      "bytes": 18527,
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/transfer.py",
+      "sha256": "b0d7b8a1e7091402ddebf7a00ae5cd55f8fb5153c715855cd80e376449042c6d"
+    }
+  ],
+  "input_pins": {
+    "dependencies": [
+      {
+        "bytes": 13075,
+        "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/GEM-PIPELINE-PREP/mesh.py",
+        "sha256": "36a9b1a60df03f47b35d511cf29476aa7a8d8deb690bd1e5a2672acdc0b89db3"
+      },
+      {
+        "bytes": 22701644,
+        "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/GEM-PIPELINE-PREP/LIVE/run-9kj1jva1/look_lod/selected.glb",
+        "sha256": "2b7bbd9175d0c99bf59ce1c7ea666eb2c08f05d7a6dec2fda0519d3ede18917c"
+      },
+      {
+        "bytes": 16859320,
+        "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/E2E-CLIPS-MAP-3/retargeted.glb",
+        "sha256": "90eb07d639d91bd01846aaaffbcb92517f86f673c08201ae54467c61bc6cfcf5"
+      },
+      {
+        "bytes": 16609,
+        "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/E2E-CLIPS-MAP-3/JOINT_MAP.json",
+        "sha256": "9532a74d4d343844e47919b2920a1f84d853143bb29e8d95610901f91817bfce"
+      }
+    ],
+    "lanes": {
+      "E2E-BINDFIX": {
+        "files": [
+          {
+            "bytes": 3040,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/E2E-BINDFIX/RESULT.md",
+            "sha256": "43c523735d3969b936fd1d2cb8f86204d7b4f587c0fe9fab28d83b0cab691f38"
+          },
+          {
+            "bytes": 13499,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/E2E-BINDFIX/MANIFEST.json",
+            "sha256": "dfcb753c9c9bedaed80960d04c445d9743eeb67c87b5fa20393a83a45f73d447"
+          },
+          {
+            "bytes": 7862,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/E2E-BINDFIX/implementation.patch",
+            "sha256": "66ff4cc462303a35e787ab4367e14f977b251a376540e7078450d0164c248b67"
+          },
+          {
+            "bytes": 9169,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/E2E-BINDFIX/receipt.json",
+            "sha256": "9e9ae5323f294cc4da6979182fa0a3362de104b1642fa1d2668b9ddb20943225"
+          },
+          {
+            "bytes": 17026,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/E2E-BINDFIX/RESIDUALS.json",
+            "sha256": "c02782c0e52116f92a354a4b9384df38a80e80c938469ccb66b9fdff5a4a0b8f"
+          }
+        ],
+        "source_status": "PASS_OFFLINE_BIND_RECOMPUTATION"
+      },
+      "STUDIO-RIG-FIT": {
+        "files": [
+          {
+            "bytes": 3754,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-RIG-FIT/RESULT.md",
+            "sha256": "9619c166fc5eb2f059058180b0e2ceb63a0b18930b0ff23d87996478c309ea21"
+          },
+          {
+            "bytes": 21784,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-RIG-FIT/MANIFEST.json",
+            "sha256": "a4bd2fa62968db638867706c2ef05587f955609db2dad618d5a0b7a6f481f27a"
+          },
+          {
+            "bytes": 5256,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-RIG-FIT/pre_rig.py",
+            "sha256": "7a2c2a387a9296ba91d7dbb6e433cec71c3311117d67307c8ea22b45b1dfbc81"
+          },
+          {
+            "bytes": 2751,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-RIG-FIT/implementation.patch",
+            "sha256": "6bce9f0a77a9601e3a4736fbd5bccf3caf3b7f36c0c7e0480bc3fca2b258756e"
+          },
+          {
+            "bytes": 5897,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-RIG-FIT/positive.json",
+            "sha256": "6003288cef62e07c6f753364410abfa5047a37099db1bc122f30641c5c2d6a95"
+          },
+          {
+            "bytes": 2218,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-RIG-FIT/negative.json",
+            "sha256": "4739210ed38cbf349512a10430b952203ff252b02b4943abb413c9cb8760cf00"
+          }
+        ],
+        "source_status": "PASS_CPU"
+      },
+      "STUDIO-RIG-TEMPLATE": {
+        "files": [
+          {
+            "bytes": 2727,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-RIG-TEMPLATE/RESULT.md",
+            "sha256": "ea3b08ed0c0a27ac53b5f24aa6e50e0fb7ea6dc4145c953f279e476936ce239b"
+          },
+          {
+            "bytes": 76544,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-RIG-TEMPLATE/MANIFEST.json",
+            "sha256": "a160a818888c018817736b9cd38c780270758f9a8a325e72818330c9cff4f131"
+          },
+          {
+            "bytes": 20150,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-RIG-TEMPLATE/template_rig.py",
+            "sha256": "73fa6392a4c6501aa6a2ac68c10848a87e328e1532c351a519c39653511c76b5"
+          },
+          {
+            "bytes": 4076,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-RIG-TEMPLATE/blender_template.py",
+            "sha256": "82685c4117fab89c8415e343fd35e8d35b37774507dce4e22fd1eed41154820b"
+          },
+          {
+            "bytes": 5257,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-RIG-TEMPLATE/pose_metrics.py",
+            "sha256": "830b202b9978cd59f8560828ea94d63c00c02d25e8cd41f5b3c36f6c6e30c6ae"
+          },
+          {
+            "bytes": 2245,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-RIG-TEMPLATE/evidence/determinism/commands.json",
+            "sha256": "6ebd751d57e32c87ad2fcd7c64c711dfbb91d17eb3bf87c87762b19b5a7830fb"
+          },
+          {
+            "bytes": 468,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-RIG-TEMPLATE/evidence/determinism/comparison.json",
+            "sha256": "4e961ca4bf1fecf5f65a0caf09ebc772d311a9ccbfcb451c61340db948c9b2b3"
+          },
+          {
+            "bytes": 231,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-RIG-TEMPLATE/evidence/determinism/weighting.json",
+            "sha256": "2d6d3e46269c317bcf043dc8334cfe3227710ce18c4f07853b9eb30679178be6"
+          },
+          {
+            "bytes": 22366,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-RIG-TEMPLATE/evidence/determinism/pose-report.json",
+            "sha256": "f13c61093bda81cb6078cd74c7cbc80bdf147de9acdd6febd23a101c68e25ef8"
+          },
+          {
+            "bytes": 6788,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-RIG-TEMPLATE/evidence/determinism/qualification.json",
+            "sha256": "1834472f2ba56622ab2b49031d8d8cbf319d7682a1fb37743508838afaabeb68"
+          },
+          {
+            "bytes": 1257418,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-RIG-TEMPLATE/evidence/determinism/fit.npz",
+            "sha256": "9af3c2001ae766c63aa9bd331230c66b71691b906f3c165d2c2521a19f1bac7e"
+          },
+          {
+            "bytes": 313112,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-RIG-TEMPLATE/evidence/determinism/heat.npz",
+            "sha256": "ef39505b79af090cd17543029b44fed631c1a5b170f65fdc1aa78e2d94c2bec8"
+          },
+          {
+            "bytes": 23470888,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-RIG-TEMPLATE/evidence/determinism/template-rig.glb",
+            "sha256": "4cb58a924b420fe792fcbb2ad5b58f19c249beb816d30f6b75d5e240bd458c71"
+          }
+        ],
+        "source_status": "PASS_TEMPLATE_ISOLATED"
+      },
+      "STUDIO-RIGID-SKIN": {
+        "files": [
+          {
+            "bytes": 2335,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-RIGID-SKIN/RESULT.md",
+            "sha256": "5c7ce060a048445881d9cb9fe853bdfe6190a281abae3c98885564bc779eed67"
+          },
+          {
+            "bytes": 60109,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-RIGID-SKIN/MANIFEST.json",
+            "sha256": "c7e4516e95b78e273a6f083a280e1759d39196a5eb0182531e8d220cbc840912"
+          },
+          {
+            "bytes": 7339,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-RIGID-SKIN/rigid_skin.py",
+            "sha256": "374d5990190024dc98276522e7a9e9a787630506568a3ea605ed55153945ae3e"
+          },
+          {
+            "bytes": 565,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-RIGID-SKIN/rigid_distance.py",
+            "sha256": "dc0c2b636e4f07b6090232ece6af5d22894cfca4fbf65af8852f66564e617f28"
+          },
+          {
+            "bytes": 791,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-RIGID-SKIN/baseline-admission.json",
+            "sha256": "369df9320762e8bad3e80bbbca15fc75adba93f09e5af389bf3754b733abab0c"
+          },
+          {
+            "bytes": 70462,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-RIGID-SKIN/work/render/rigid-render.json",
+            "sha256": "de7a4cd2da637b7823338073d5556a081d34c389fc18520eae4c9a804d7ff9be"
+          }
+        ],
+        "source_status": "PASS_RIGID_SKIN_CPU_REPLAY"
+      },
+      "STUDIO-UNIRIG-DIAG": {
+        "files": [
+          {
+            "bytes": 1868,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-UNIRIG-DIAG/RESULT.md",
+            "sha256": "6d1f7f4becb5464d8b27cef40552cdc0b6b9305db4c30d1af2ebdb50038ba2e0"
+          },
+          {
+            "bytes": 28721,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-UNIRIG-DIAG/MANIFEST.json",
+            "sha256": "9053fbe91a9aa4ec767f65d8c502364047e1db3d7d3bba0d3346a3451adf4214"
+          },
+          {
+            "bytes": 5036,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-UNIRIG-DIAG/DIAG.md",
+            "sha256": "3efd7a47f5792bb2a6c5890c3fa35704c3059c0749513191f8c8715b797cdc6a"
+          },
+          {
+            "bytes": 3303,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-UNIRIG-DIAG/EXPECTED_OUTPUTS.md",
+            "sha256": "88c42b0c83a33825aa7d57146e847cbbd558019b012e5321b540d62e502054e3"
+          },
+          {
+            "bytes": 4389,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-UNIRIG-DIAG/glb_readback.py",
+            "sha256": "a6d5cb15bed488a17723c0e3848f99813ccc2fe049a6791579f573f2882c8d13"
+          },
+          {
+            "bytes": 2615,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-UNIRIG-DIAG/subdivide.py",
+            "sha256": "bae45c2907d2c53490d2bc03aa7a5d01ee4c1e2ea6b09e1064ee327560f5d77f"
+          },
+          {
+            "bytes": 26829,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-UNIRIG-DIAG/trials.py",
+            "sha256": "aab33d3acea211191d6988160153e5b0f5b7a2febdfc0f0ff55f14e648d0027b"
+          },
+          {
+            "bytes": 554,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-UNIRIG-DIAG/check-positive.json",
+            "sha256": "e5792a35f3ae626815c2e589a9ab0a84068fed35b82a690083bfb98a849d0362"
+          },
+          {
+            "bytes": 319,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-UNIRIG-DIAG/check-negative.json",
+            "sha256": "6bf963b354cee0caa61482151f8b446bef91b400398f271f462912ed0bf05c40"
+          }
+        ],
+        "source_status": "PENDING"
+      },
+      "STUDIO-UNIRIG-PROD": {
+        "files": [
+          {
+            "bytes": 1601,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-UNIRIG-PROD/RESULT.md",
+            "sha256": "f1732ead04244da1477b9a990ed8e4cc1a6090c226330eec445af4eeccc64506"
+          },
+          {
+            "bytes": 97956,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-UNIRIG-PROD/MANIFEST.json",
+            "sha256": "4351ac2c8d7149a752fbe69e03505b1ff62f77dedf1e834606c7c602c746569d"
+          },
+          {
+            "bytes": 1730,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-UNIRIG-PROD/WIRING.md",
+            "sha256": "431a29ebd24ee998d686f9542e507fb33085a13b9e904ed8953176f2d525a398"
+          },
+          {
+            "bytes": 9554,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-UNIRIG-PROD/inputs.json",
+            "sha256": "05ed890810cb4b9df884cb535f291c2484b98f35f558a37b63795fe570d328cf"
+          },
+          {
+            "bytes": 28377,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-UNIRIG-PROD/transfer.py",
+            "sha256": "7997110730a5b7629e7cda2782bf3bb85e4f02b1989ad18272ebb070a0688d05"
+          },
+          {
+            "bytes": 856,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-UNIRIG-PROD/surface_bvh.py",
+            "sha256": "90dac454a0b2d88b4b2ebaa8683be1e3754fde99f46c2cb8f7b6eb3096a03031"
+          },
+          {
+            "bytes": 10490,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-UNIRIG-PROD/evidence/archived-source-readback.json",
+            "sha256": "9c59df57696967f3bbc49ef733fa1f0e5604d20c8281923c1f0c3939cf522ea7"
+          },
+          {
+            "bytes": 2614,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-UNIRIG-PROD/evidence/production-XE6khx3c/trial.json",
+            "sha256": "6d8c097514f694d655ebd96251f560ea82ef3b6c46cde6efce99733de038f33a"
+          },
+          {
+            "bytes": 5532,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-UNIRIG-PROD/evidence/production-XE6khx3c/transfer.json",
+            "sha256": "074b5b09bfa0e405d3ec48027c17d7fa05cf016535052bfcafb42d7cd1225115"
+          }
+        ],
+        "source_status": "HOLD"
+      },
+      "studio-next/pose-oracle": {
+        "files": [
+          {
+            "bytes": 3812,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/RESULT.md",
+            "sha256": "00451dfd92a5bf2961962eedd6972319d703b5235c5a74eaabae3a05c1877d04"
+          },
+          {
+            "bytes": 768850,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/MANIFEST.json",
+            "sha256": "d5f869411cf57864e46a24d0226a9d91ccb0ad78d9ba30770be2bf001234e499"
+          },
+          {
+            "bytes": 40803,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/oracle",
+            "sha256": "97d5b3d2c46864c569091bd7b84978205fb562940420b01241b481a7651425d7"
+          },
+          {
+            "bytes": 17669,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/evidence/compare-selected.json",
+            "sha256": "449282ae64bb10446a143a4b008a33a9ce99abe257b463dd501e8fb2ace63333"
+          },
+          {
+            "bytes": 9391,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/evidence/gate/positive/run-x09k827d/receipt.json",
+            "sha256": "546cfe0c690792179f6b3c8f62138d77ca25fb07d0034f57d9c4551ac3ab3bd0"
+          },
+          {
+            "bytes": 33736,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/evidence/gate/negative/run-okxmgsfk/receipt.json",
+            "sha256": "1401f6934111a1826f6d19993292319299eb1d811388c8d74170cc8f66432a9c"
+          },
+          {
+            "bytes": 6798,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/evidence/gate/negative/run-okxmgsfk/failed-readback.json",
+            "sha256": "e3431f8685a8bbe06870e10837572fd7aac7843d7d0f4ce021554d841f7eca6d"
+          },
+          {
+            "bytes": 3806,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/evidence/scene-binding.json",
+            "sha256": "b76df65c29acea9bd3dfa13cf9c4bfbab65dc8dcc084198428e5075c1d878318"
+          },
+          {
+            "bytes": 3528,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/panel/READY.json",
+            "sha256": "db6e76670cc0350384c84524cd488d4c01c015d39da43affcca2b606bf6ed01b"
+          },
+          {
+            "bytes": 82,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/pose_oracle/__init__.py",
+            "sha256": "1b84c40eced543e13441f234049f5fbc8727502c1eebfb260b948d516f2fff85"
+          },
+          {
+            "bytes": 2292,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/pose_oracle/cameras.py",
+            "sha256": "17f3fa775abd7e63205c5ffa3d9bd7d40d722c44fe887b33a149cefc66bb3246"
+          },
+          {
+            "bytes": 7443,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/pose_oracle/common.py",
+            "sha256": "f80e1f7499ec50f9abd8cc59724d5b27928f58c6472205ed030748bd4b72aa9f"
+          },
+          {
+            "bytes": 11250,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/pose_oracle/glb.py",
+            "sha256": "3d39998135e6fe3f99f60864c454af6c382838ef946b3bfb140f3b6aaac23f24"
+          },
+          {
+            "bytes": 5181,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/pose_oracle/historical.py",
+            "sha256": "4183b0d6251cb0f762d7fbd0ad6435afdda267814f6d611707349578d5f31adc"
+          },
+          {
+            "bytes": 13166,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/pose_oracle/sweep.py",
+            "sha256": "25879b243a81a087d469121edcbc65f63e788056caf3bce7307b6260a274891b"
+          },
+          {
+            "bytes": 15989,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/pose_oracle/synth.py",
+            "sha256": "55f7f68ac53fbc3ea0aa97d1013b175e7bd8dbbe3c457cfdb49f3225b17a135b"
+          },
+          {
+            "bytes": 7766,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/blender/blender_extract.py",
+            "sha256": "c9de3900b2f564b2d546ba0c020c2f0490bac49ae4b12bafb2c7c124a9a480f5"
+          },
+          {
+            "bytes": 6895,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/blender/blender_inspect.py",
+            "sha256": "8565fffcaee16308f0d51af479c8459ec3874f0a3fe7c448210767dc78c2b55d"
+          },
+          {
+            "bytes": 53624,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/blender/blender_measure.py",
+            "sha256": "ed3759918b94cbfdbc80583903f3f0a4ac4e96d81974437f3b967e38fed38e42"
+          },
+          {
+            "bytes": 5376,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/blender/control_geometry.py",
+            "sha256": "0f535e4bc382b28022ef20ced89687a54d15ed09960804d0b027fb7388ed592e"
+          },
+          {
+            "bytes": 25364,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/blender/rigkit.py",
+            "sha256": "27fea006318a0ece6c01b4a554ab1a5c3ad9c320f31bb04c3da12ede9c734651"
+          },
+          {
+            "bytes": 3484,
+            "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/blender/scene_binding.py",
+            "sha256": "110ce0e772e6438487b564b3fa709250cf4f8b9eec4288c1d18e57a5c3033755"
+          }
+        ],
+        "source_status": "candidate_rejected"
+      }
+    },
+    "pack": [
+      {
+        "bytes": 3443,
+        "path": "ctx.md",
+        "sha256": "ba2c2e1ecb43d795f5659865fe7be533574b443b45676d2eeb68416f5d5f2042"
+      },
+      {
+        "bytes": 2325,
+        "path": "wave/oneshot-inputs/task.md",
+        "sha256": "67641d7666106f04f240a5d931efd0b482498a2054d1429765c25dd2e485351e"
+      }
+    ],
+    "plan": [
+      {
+        "bytes": 21706,
+        "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/RP4_PLAN.md",
+        "sha256": "d58841f31102789e863b225a7d6c5ac8cf141e5bff61f648868b00e2abd4eb9a"
+      },
+      {
+        "bytes": 448326,
+        "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/RP4_UNITS.jsonl",
+        "sha256": "ca53d0b7afd82318e10a6c8a38a5d08892b236b37497a23a1290687988716724"
+      },
+      {
+        "bytes": 4805,
+        "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/CONTEXT_RP4.md",
+        "sha256": "dfae562d924abefedf1f0d9f86c0c756eadf9849d6958dcd92cff205f7abe8b9"
+      }
+    ],
+    "provider_archive_pins": {
+      "a3h": {
+        "bytes": 45303040,
+        "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/L1-GEMDROID-PREP/attempts/A3H.PBR.01/live/work/generated/raw.glb",
+        "sha256": "746459cbdce26112dbfdf2ba149ccfa094ed2e5cf04f1ca6c00e799191e0713b"
+      },
+      "joint_map": {
+        "bytes": 16609,
+        "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/E2E-CLIPS-MAP-3/JOINT_MAP.json",
+        "sha256": "9532a74d4d343844e47919b2920a1f84d853143bb29e8d95610901f91817bfce"
+      },
+      "studio": {
+        "bytes": 22701644,
+        "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-REMESH-BAKE/studio.glb",
+        "sha256": "2b7bbd9175d0c99bf59ce1c7ea666eb2c08f05d7a6dec2fda0519d3ede18917c"
+      },
+      "v3_1_admission": {
+        "bytes": 5589,
+        "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-UNIRIG-DIAG/runs/4abb74c154500c2f9b99fbc51e17cd002a8c7ec4eb7981fdc68f1d034cbfb62d/V3/repeat-1/try-001/admission.json",
+        "sha256": "6b2188c0a29aeb940b286971656cb023f0d90cd014aa9a0b379b1bed51ea123d"
+      },
+      "v3_1_inference": {
+        "bytes": 1073,
+        "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-UNIRIG-DIAG/runs/4abb74c154500c2f9b99fbc51e17cd002a8c7ec4eb7981fdc68f1d034cbfb62d/V3/repeat-1/try-001/runtime/inference.json",
+        "sha256": "d3329165bcdb151394dc2f3b3e62a2330f406f3b072a14835fc4f882488c7ffb"
+      },
+      "v3_1_result": {
+        "bytes": 2520,
+        "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-UNIRIG-DIAG/runs/4abb74c154500c2f9b99fbc51e17cd002a8c7ec4eb7981fdc68f1d034cbfb62d/V3/repeat-1/try-001/result.json",
+        "sha256": "ccf28083128c9dd99b719b4d65689d66c9d83db9e8f17d15fd37b1bfcf24402a"
+      },
+      "v3_1_rig": {
+        "bytes": 65648560,
+        "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-UNIRIG-DIAG/runs/4abb74c154500c2f9b99fbc51e17cd002a8c7ec4eb7981fdc68f1d034cbfb62d/V3/repeat-1/try-001/runtime/rigged.glb",
+        "sha256": "d6ac941fc75a966823c8e0db63c44a994d88f23ec5fc3613ba36553c70fd15e9"
+      },
+      "v3_1_skeleton": {
+        "bytes": 2429492,
+        "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-UNIRIG-DIAG/runs/4abb74c154500c2f9b99fbc51e17cd002a8c7ec4eb7981fdc68f1d034cbfb62d/V3/repeat-1/try-001/input/predict_skeleton.npz",
+        "sha256": "a476409895c0cd79570e8d468915314b4eadccf2bbbd0ccfa7f4162459555b5f"
+      },
+      "v3_2_admission": {
+        "bytes": 5962,
+        "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-UNIRIG-DIAG/runs/4abb74c154500c2f9b99fbc51e17cd002a8c7ec4eb7981fdc68f1d034cbfb62d/V3/repeat-2/try-001/admission.json",
+        "sha256": "b8b1d00e6de9359d29aef1cab2f8999248e78c78b6eeef8de6dcead63a6a2d9b"
+      },
+      "v3_2_inference": {
+        "bytes": 1073,
+        "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-UNIRIG-DIAG/runs/4abb74c154500c2f9b99fbc51e17cd002a8c7ec4eb7981fdc68f1d034cbfb62d/V3/repeat-2/try-001/runtime/inference.json",
+        "sha256": "2ed4fb9531595e7d60d2b71aabe718b1480f09a3e81c3554c0ba3015307abd66"
+      },
+      "v3_2_result": {
+        "bytes": 2520,
+        "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-UNIRIG-DIAG/runs/4abb74c154500c2f9b99fbc51e17cd002a8c7ec4eb7981fdc68f1d034cbfb62d/V3/repeat-2/try-001/result.json",
+        "sha256": "9826c0f4b49160a082d5bc904384ea6bb4707dfe9101f2fda1a073de6f124c9b"
+      },
+      "v3_2_rig": {
+        "bytes": 65648560,
+        "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-UNIRIG-DIAG/runs/4abb74c154500c2f9b99fbc51e17cd002a8c7ec4eb7981fdc68f1d034cbfb62d/V3/repeat-2/try-001/runtime/rigged.glb",
+        "sha256": "f53e4932d53fc543838cec10cecfbcd0e72c3b644b82689f9dba32a350504ad3"
+      },
+      "v3_2_skeleton": {
+        "bytes": 2429492,
+        "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-UNIRIG-DIAG/runs/4abb74c154500c2f9b99fbc51e17cd002a8c7ec4eb7981fdc68f1d034cbfb62d/V3/repeat-2/try-001/input/predict_skeleton.npz",
+        "sha256": "a476409895c0cd79570e8d468915314b4eadccf2bbbd0ccfa7f4162459555b5f"
+      }
+    },
+    "repo": [
+      {
+        "bytes": 2163,
+        "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/LAWS.md",
+        "sha256": "1b19cd2019040f562b95562f3e6a44d6831f2cf81c97f3890d19af3f0ea53ae7"
+      },
+      {
+        "bytes": 659,
+        "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/vision-engine/CONTRIBUTING.md",
+        "sha256": "13447e1c9631b47b2eddf7de6adb3b981ed9048dc4e3cddc044b1ae557b74fb7"
+      },
+      {
+        "bytes": 3736,
+        "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/asset-factory/providers/unirig/README.md",
+        "sha256": "0ea7b2e904a820a7b2613c4a9d50ad36999b17e02c245cd349cbc9a21e490894"
+      },
+      {
+        "bytes": 1166,
+        "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/asset-factory/providers/unirig/common.py",
+        "sha256": "bd5e49dc773304a52ea283154ed1377ee3289e30d67bda7b6afd525f4c76963f"
+      },
+      {
+        "bytes": 44022,
+        "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/asset-factory/providers/unirig/gate.py",
+        "sha256": "2afeee70d48178b648bf2281298ba2589b8d27b06faa1b00c89a4641b1742f8c"
+      },
+      {
+        "bytes": 9619,
+        "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/asset-factory/tools/mesh/api.py",
+        "sha256": "796515a7b9281853ebe9cbc379195471812d270ab58912223c18b0017daa59ac"
+      },
+      {
+        "bytes": 30181,
+        "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/asset-factory/tests/test_f2u1_mesh.py",
+        "sha256": "6e2e35412b56ea1e140a0bc6042b08a1411ff9e8b9ffb544107458e7b282ae3e"
+      }
+    ],
+    "unit_in_plan": "AUSENTE \u2014 no inventar"
+  },
+  "measurement_tag": "[MEASURED]",
+  "production_unirig": "WITHHELD",
+  "receipts": {
+    "archived": [
+      {
+        "admission": {
+          "available_bytes": 62685921280,
+          "live_8g_scopes_bytes": {
+            "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/medicion-dag186r7-1352352.scope": 127688704,
+            "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-r059f6a097faa4606959fb9e8f136d332.scope": 1179140096,
+            "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-r8752b2a893b84f8fa7e4eaf834e9a3c5.scope": 1023913984,
+            "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-rcf4cd2ef2b5543e687a2a8d9bbcc153d.scope": 616026112,
+            "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/metaviewer-arm64-8af940e3c4893d662f97874c.scope": 594653184
+          },
+          "measurement_tag": "[MEASURED]",
+          "new_scope_bytes": 8589934592,
+          "outstanding_bytes": 31073693696,
+          "projected_headroom_bytes": 23022292992
+        }
+      },
+      {
+        "scope": {
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-r05f98c0ec7b348d381ae09914819d346.scope",
+          "cpus": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "limits_bytes": {
+            "memory.high": 6442450944,
+            "memory.max": 8589934592,
+            "memory.swap.max": 0
+          },
+          "nice": 15
+        }
+      },
+      {
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/cli.py",
+          "template",
+          "--method",
+          "auto",
+          "--selected",
+          "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/GEM-PIPELINE-PREP/LIVE/run-9kj1jva1/look_lod/selected.glb",
+          "--template",
+          "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/E2E-CLIPS-MAP-3/retargeted.glb",
+          "--joint-map",
+          "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/E2E-CLIPS-MAP-3/JOINT_MAP.json",
+          "--out-dir",
+          "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-L2/.archive-j43g96e7/auto"
+        ],
+        "flagged_sections": [],
+        "joint_count": 22,
+        "max_bind_bound_m": 1.2120925340517702e-07,
+        "maximum_hull_loss": 0.20197554263487316,
+        "mode": "auto",
+        "output_sha256": {
+          "report.json": "7f994c6bf02acb136607aa500cd1a0be60c220be0aba6535b7ee1c8cf762ad4e",
+          "rig.glb": "c78ffea3ea76163c74699049df622b9eff6bdd06a1bc67474c1e11fadbcc5a60"
+        },
+        "rc": 0,
+        "reason": null,
+        "status": "PASS",
+        "stderr": "",
+        "step_shell_m": 9.541398640621973e-08,
+        "triangles": 31764,
+        "vertices": 38102,
+        "weights": {
+          "algorithm": "blender-bone-heat",
+          "chassis_constrained_vertices": 1359,
+          "heated_vertices": 15592,
+          "local_transfer_vertices": 38,
+          "mechanical_weight_power": 4
+        }
+      },
+      {
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/cli.py",
+          "template",
+          "--method",
+          "auto",
+          "--selected",
+          "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/GEM-PIPELINE-PREP/LIVE/run-9kj1jva1/look_lod/selected.glb",
+          "--template",
+          "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/E2E-CLIPS-MAP-3/retargeted.glb",
+          "--joint-map",
+          "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/E2E-CLIPS-MAP-3/JOINT_MAP.json",
+          "--out-dir",
+          "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-L2/.archive-j43g96e7/auto"
+        ],
+        "flagged_sections": [],
+        "joint_count": 22,
+        "max_bind_bound_m": 1.2120925340517702e-07,
+        "maximum_hull_loss": 0.20197554263487316,
+        "mode": "auto",
+        "output_sha256": {
+          "report.json": "7f994c6bf02acb136607aa500cd1a0be60c220be0aba6535b7ee1c8cf762ad4e",
+          "rig.glb": "c78ffea3ea76163c74699049df622b9eff6bdd06a1bc67474c1e11fadbcc5a60"
+        },
+        "rc": 0,
+        "reason": null,
+        "status": "PASS",
+        "stderr": "",
+        "step_shell_m": 9.541398640621973e-08,
+        "triangles": 31764,
+        "vertices": 38102,
+        "weights": {
+          "algorithm": "blender-bone-heat",
+          "chassis_constrained_vertices": 1359,
+          "heated_vertices": 15592,
+          "local_transfer_vertices": 38,
+          "mechanical_weight_power": 4
+        }
+      },
+      {
+        "auto_byte_idempotent": true
+      },
+      {
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/cli.py",
+          "template",
+          "--method",
+          "rigid",
+          "--selected",
+          "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/GEM-PIPELINE-PREP/LIVE/run-9kj1jva1/look_lod/selected.glb",
+          "--template",
+          "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/E2E-CLIPS-MAP-3/retargeted.glb",
+          "--joint-map",
+          "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/E2E-CLIPS-MAP-3/JOINT_MAP.json",
+          "--out-dir",
+          "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-L2/.archive-j43g96e7/rigid"
+        ],
+        "flagged_sections": null,
+        "joint_count": 22,
+        "max_bind_bound_m": 1.2120925340517702e-07,
+        "maximum_hull_loss": null,
+        "mode": "rigid",
+        "output_sha256": {
+          "report.json": "03d4178d18d8fe7f8f1c4032e42fc51530f5954a4395d4debe3f17361f609570",
+          "rig.glb": "6487ec2790cf00004220a43b8fa6a96c9c7b14b4cf6c5f56aef8390f67e5596a"
+        },
+        "rc": 0,
+        "reason": null,
+        "status": "PASS",
+        "stderr": "",
+        "step_shell_m": null,
+        "triangles": 36122,
+        "vertices": 44162,
+        "weights": {
+          "algorithm": "connected-components/joint-plane-clipping/v1",
+          "antenna_components_by_side": {
+            "left": 3,
+            "right": 4
+          },
+          "connected_components": 8,
+          "max_influences": 1,
+          "max_source_triangle_area_error_m2": 1.048835987569989e-08,
+          "plane_splits": 2180,
+          "vertices_by_joint": {
+            "bone_1": 7577,
+            "bone_11": 2019,
+            "bone_12": 533,
+            "bone_13": 1531,
+            "bone_14": 1044,
+            "bone_15": 489,
+            "bone_16": 1663,
+            "bone_18": 1014,
+            "bone_19": 532,
+            "bone_20": 1729,
+            "bone_5": 21799,
+            "bone_7": 2136,
+            "bone_8": 544,
+            "bone_9": 1552
+          },
+          "welded_vertices": 15630
+        }
+      },
+      {
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig/cli.py",
+          "unirig-transfer",
+          "--original",
+          "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/L1-GEMDROID-PREP/attempts/A3H.PBR.01/live/work/generated/raw.glb",
+          "--source",
+          "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-UNIRIG-DIAG/runs/4abb74c154500c2f9b99fbc51e17cd002a8c7ec4eb7981fdc68f1d034cbfb62d/V3/repeat-1/try-001/runtime/rigged.glb",
+          "--inference",
+          "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-UNIRIG-DIAG/runs/4abb74c154500c2f9b99fbc51e17cd002a8c7ec4eb7981fdc68f1d034cbfb62d/V3/repeat-1/try-001/runtime/inference.json",
+          "--selected",
+          "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-REMESH-BAKE/studio.glb",
+          "--joint-map",
+          "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/E2E-CLIPS-MAP-3/JOINT_MAP.json",
+          "--height-m",
+          "1.7975599765777588",
+          "--out-dir",
+          "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-L2/.archive-j43g96e7/unirig"
+        ],
+        "flagged_sections": null,
+        "joint_count": 19,
+        "max_bind_bound_m": 6.135796729596325e-08,
+        "maximum_hull_loss": null,
+        "mode": "unirig",
+        "output_sha256": {
+          "joint-map.json": "79a6488b00c4af5bcc33a4b7fedab08757b66d2ca45608a7d9c866b0b5c803c9",
+          "report.json": "fba239f9c5c0a692968f586085e782e8377759903ca7ac4f33d982592b0fa9f3",
+          "rig.glb": "de95615121cd02323cec9eb9b4c6e07122cdbacd140d67b93df0e181cb4fdbf1"
+        },
+        "rc": 1,
+        "reason": "template_step_distorts_lower_shell",
+        "status": "HOLD",
+        "stderr": "",
+        "step_shell_m": null,
+        "triangles": 31764,
+        "vertices": 38102,
+        "weights": null
+      },
+      {
+        "argv": [
+          "/usr/bin/systemd-run",
+          "--user",
+          "--scope",
+          "--quiet",
+          "--collect",
+          "--expand-environment=no",
+          "-p",
+          "MemoryHigh=6G",
+          "-p",
+          "MemoryMax=8G",
+          "-p",
+          "MemorySwapMax=0",
+          "--",
+          "/usr/bin/taskset",
+          "-c",
+          "0-15",
+          "nice",
+          "-n",
+          "15",
+          "/usr/bin/python3",
+          "-B",
+          "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-L2/archive_check.py",
+          "--scoped",
+          "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-L2/.archive-j43g96e7",
+          "auto",
+          "rigid",
+          "unirig"
+        ],
+        "scope_rc": 0
+      }
+    ],
+    "fresh_gpu_invocations": 0,
+    "invalid": [
+      {
+        "next_command": [
+          "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-L2/check.sh",
+          "positive"
+        ],
+        "reason": "invalid_mode",
+        "retry_when": "Use positive or negative."
+      }
+    ],
+    "negative": [
+      {
+        "admission": {
+          "available_bytes": 62083874816,
+          "headroom_bytes": 22067736576,
+          "live_scopes_bytes": {
+            "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/medicion-dag186r7-1352352.scope": 127680512,
+            "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-r059f6a097faa4606959fb9e8f136d332.scope": 1124503552,
+            "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-r10dd68394bb340bbad1eaa368a2c4c5e.scope": 29077504,
+            "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-r8752b2a893b84f8fa7e4eaf834e9a3c5.scope": 948461568,
+            "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-rc2656ca1ac1443deb5317799c41c8136.scope": 38891520,
+            "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-rcf4cd2ef2b5543e687a2a8d9bbcc153d.scope": 461987840,
+            "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/metaviewer-arm64-8af940e3c4893d662f97874c.scope": 594231296
+          },
+          "new_scope_bytes": 8589934592,
+          "reservation_bytes": 31426203648
+        }
+      },
+      {
+        "scope": {
+          "checkpoint_available_bytes": 62083973120,
+          "cpu_affinity": "0-15",
+          "limits": {
+            "memory.high": "6442450944",
+            "memory.max": "8589934592",
+            "memory.swap.max": "0"
+          },
+          "nice": 15,
+          "unit": "run-r792128f315d645968bcad93aa301e8ec.scope"
+        }
+      },
+      {
+        "observed": {
+          "failures": [
+            {
+              "bound_m": 0.05355650659822751,
+              "part": "0",
+              "pose": "move"
+            }
+          ],
+          "poses": {
+            "move": {
+              "0": 0.05355650659822751,
+              "1": 8.916411167297361e-16
+            }
+          },
+          "status": "HOLD",
+          "tolerance_m": 0.0005
+        },
+        "rc": 1,
+        "refusal": "rigidity_exceeded",
+        "status": "REJECTED_AS_EXPECTED"
+      }
+    ],
+    "passed_tests": 17,
+    "positive": [
+      {
+        "admission": {
+          "available_bytes": 62929321984,
+          "headroom_bytes": 22810701824,
+          "live_scopes_bytes": {
+            "/sys/fs/cgroup/system.slice/docker-0137866af4260078c5adaeef6224d8ee56cd528c857b3558fdfb69fdbdbaeb8f.scope": 2449408,
+            "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/medicion-dag186r7-1352352.scope": 128020480,
+            "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-r059f6a097faa4606959fb9e8f136d332.scope": 974712832,
+            "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-r8752b2a893b84f8fa7e4eaf834e9a3c5.scope": 938156032,
+            "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-r8cb65b980a0642f79a6c22b1c1a331d4.scope": 12562432,
+            "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-rcf4cd2ef2b5543e687a2a8d9bbcc153d.scope": 467345408,
+            "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/metaviewer-arm64-8af940e3c4893d662f97874c.scope": 593870848
+          },
+          "new_scope_bytes": 8589934592,
+          "reservation_bytes": 31528685568
+        }
+      },
+      {
+        "scope": {
+          "checkpoint_available_bytes": 62922543104,
+          "cpu_affinity": "0-15",
+          "limits": {
+            "memory.high": "6442450944",
+            "memory.max": "8589934592",
+            "memory.swap.max": "0"
+          },
+          "nice": 15,
+          "unit": "run-r6d0b3dc77ce142809ee1a8a0503018f8.scope"
+        }
+      }
+    ]
+  },
+  "schema": "studio.rig.landing/v1",
+  "status": "LANDED",
+  "unit": "LAND-L2",
+  "worktree": {
+    "branch": "feat/studio-pipeline",
+    "head": "4ebcabab490c345a1ad725fc34ce86164c4635a9",
+    "local_main": "e682a57ae0b68a86ab3bebd28f4e53e00305428b",
+    "merge_base_with_local_main": "AUSENTE \u2014 no inventar",
+    "origin_main": "4ebcabab490c345a1ad725fc34ce86164c4635a9",
+    "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline"
+  },
+  "write_surfaces": [
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-L2",
+    "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig"
+  ]
+}

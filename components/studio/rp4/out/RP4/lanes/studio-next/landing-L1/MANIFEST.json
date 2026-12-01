@@ -1,0 +1,377 @@
+{
+  "commands": [
+    {
+      "admission": {
+        "active_8g_reservations_bytes": 23756681216,
+        "headroom_bytes": 29335375872,
+        "mem_available_bytes": 61681991680,
+        "reserved_for_run_bytes": 8589934592,
+        "threshold_bytes": 21474836480
+      },
+      "argv": [
+        "./check.sh",
+        "positive"
+      ],
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-L1",
+      "rc": 0,
+      "receipt": "check-positive.log",
+      "scope": {
+        "cpu_affinity": "0-15",
+        "memory_high_bytes": 6442450944,
+        "memory_max_bytes": 8589934592,
+        "memory_swap_max_bytes": 0,
+        "niceness": 15
+      },
+      "tests_passed": 7,
+      "wall_seconds": 30.639
+    },
+    {
+      "admission": {
+        "active_8g_reservations_bytes": 24297385984,
+        "headroom_bytes": 28543909888,
+        "mem_available_bytes": 61431230464,
+        "reserved_for_run_bytes": 8589934592,
+        "threshold_bytes": 21474836480
+      },
+      "argv": [
+        "./check.sh",
+        "negative"
+      ],
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-L1",
+      "rc": 1,
+      "receipt": "check-negative.log",
+      "scope": {
+        "cpu_affinity": "0-15",
+        "memory_high_bytes": 6442450944,
+        "memory_max_bytes": 8589934592,
+        "memory_swap_max_bytes": 0,
+        "niceness": 15
+      },
+      "tests_passed": 5,
+      "wall_seconds": 0.521
+    },
+    {
+      "argv": [
+        "./check.sh",
+        "invalid"
+      ],
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-L1",
+      "rc": 2,
+      "receipt": "check-invalid.log",
+      "refusal": {
+        "next_command": "./check.sh positive",
+        "reason": "invalid_mode",
+        "retry_when": "Use positive or negative"
+      }
+    },
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "route/route_query.py",
+        "check"
+      ],
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline",
+      "rc": 0,
+      "result": "ROUTE_OK"
+    },
+    {
+      "argv": [
+        "bash",
+        "-n",
+        "check.sh"
+      ],
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-L1",
+      "rc": 0
+    }
+  ],
+  "environment": {
+    "LANG": "C.UTF-8",
+    "LC_ALL": "C.UTF-8",
+    "TZ": "UTC",
+    "blender": "4.0.2",
+    "blender_mode": "background",
+    "cycles_device": "CPU"
+  },
+  "input_pins": {
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/RP4_PLAN.md": {
+      "bytes": 21706,
+      "sha256": "d58841f31102789e863b225a7d6c5ac8cf141e5bff61f648868b00e2abd4eb9a"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/RP4_UNITS.jsonl": {
+      "bytes": 448326,
+      "sha256": "ca53d0b7afd82318e10a6c8a38a5d08892b236b37497a23a1290687988716724"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/GEM-PIPELINE-PREP/LIVE/run-9kj1jva1/receipt.json": {
+      "bytes": 16018,
+      "sha256": "e0ae32b067dd1f62573af6750f236511ef92caf232a076d3c1175ac8607c433f"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/GEM-PIPELINE-PREP/LIVE/run-jkjhxn64/look_lod/receipt.json": {
+      "bytes": 821,
+      "sha256": "fb6b6acdc428bb07ae31566ce3424a538a95a8f94cfc0b882495f0bd21ddeedf"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/GEM-PIPELINE-PREP/LIVE/run-jkjhxn64/receipt.json": {
+      "bytes": 4259,
+      "sha256": "e5ad41c6a0c5f190a7649eb42d32ec0ca69cc980d8113be4e91d634ca2c627cd"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/GEM-PIPELINE-PREP/MANIFEST.json": {
+      "bytes": 111325,
+      "sha256": "b76c57a9b1e722812917d7443dc09f18184ffe6590416b838b345d0152dd465a"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/GEM-PIPELINE-PREP/RESULT.md": {
+      "bytes": 2525,
+      "sha256": "eb2ca6bf61a509a76bb70fc2895296f151e09d7c97270eae7b4a62be86b8a108"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/GEM-PIPELINE-PREP/live.py": {
+      "bytes": 38689,
+      "sha256": "20b60dc5a0104a8b77b4f2a99e6d5590768897455f3bcf18ebd3f48472a04a3a"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/GEM-PIPELINE-PREP/stages.py": {
+      "bytes": 44303,
+      "sha256": "fbd8485ba2db20e230f7382c065fff9d8d5cbb1c698b7b9483f4052170ca2544"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/GEM-PIPELINE-PREP/studio-check-negative.json": {
+      "bytes": 5080,
+      "sha256": "53cd7e777bdc0299de2d1d36eebfddcec553be3df805072adfde4d5e40e40401"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/GEM-PIPELINE-PREP/studio-check-positive.json": {
+      "bytes": 6942,
+      "sha256": "906f4c0399e758a370b026a3f9ead0b01c0a34e5bc0c38f45643f72f88e07734"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/LIVE-EVIDENCE-AUTO/MANIFEST.json": {
+      "bytes": 50913,
+      "sha256": "218119496b74b7367882f8bc7ee4de1dc79a59c3b3e13bcdc49baf065d864ed5"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/LIVE-EVIDENCE-AUTO/RESULT.md": {
+      "bytes": 3467,
+      "sha256": "7f1d748229b56d5b513a7b840a45a717b31cacd1278f9eac6ad9e8fd05ecc96d"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/LIVE-EVIDENCE-AUTO/review_transport.py": {
+      "bytes": 17834,
+      "sha256": "54e271fbc895de45b7a8f299a29a4dd59630866060ae64e7c459763e24997104"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-REMESH-BAKE/MANIFEST.json": {
+      "bytes": 101289,
+      "sha256": "78b739ac9198135e99330fb9e6a3f1f350da7c4d347f8a0d363a963ecfbbd315"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-REMESH-BAKE/RESULT.md": {
+      "bytes": 4158,
+      "sha256": "b6923b607efcc8b0adef05e809abe1d519772b2a62328fd80ca4a8f96bcbbeec"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-REMESH-BAKE/VISION_REJECT_run-07b250ht.json": {
+      "bytes": 1528,
+      "sha256": "63c667ad60f9a9e698527d7fc79fcaaf8c8f46ab9992d89d8b5497ca1572e3f3"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-REMESH-BAKE/VISION_REJECT_run-btuar_f_.json": {
+      "bytes": 1605,
+      "sha256": "ca4563065ba3431f0a935e67994c9938a7f9a405290de200d28cc21441dc9920"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-REMESH-BAKE/antenna.py": {
+      "bytes": 8732,
+      "sha256": "27b9929c33a2e896fa2f212dad19fabb8782aaecc4a025dbd729f472ee4093b9"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-REMESH-BAKE/bake.py": {
+      "bytes": 15734,
+      "sha256": "cced77fad60d503ffae6f099e6dc547bfd8e4208c15c584f73bb868c79f1b42c"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-REMESH-BAKE/blockfix.py": {
+      "bytes": 5090,
+      "sha256": "db6a781376d7c2fa6a8b7c2230a85eebfd657c711c657e305d08c536af980304"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-REMESH-BAKE/evidence/round4/negative/result.log": {
+      "bytes": 440,
+      "sha256": "62a9ece05675ae8f1517af6db69af7f23d0da1a3ad68a4715065a3ff23ea7017"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-REMESH-BAKE/evidence/round4/positive/result.log": {
+      "bytes": 1298,
+      "sha256": "8f39a9f871b89439df27773684ef740b9175890f12f4d2879f1967a117d7de02"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-REMESH-BAKE/inputs.json": {
+      "bytes": 4690,
+      "sha256": "53bdfc33a5b9d84bd5b3291261e3cca92886b78403e4fd5c6a6d369733b1966d"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-REMESH-BAKE/inspect_glb.py": {
+      "bytes": 12451,
+      "sha256": "6ef16bd847089c7a414b99d6dfe67e92432437ebad49a2d93110b7d45f78f200"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-REMESH-BAKE/measure.py": {
+      "bytes": 20419,
+      "sha256": "3d9f26e26061620979317765d907b2d5abc273273938662f4a13abb0025c77a0"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-REMESH-BAKE/mesh.py": {
+      "bytes": 14843,
+      "sha256": "592c669c289d77786f9f934a7145fec5fedcae2fab2bb96b2317276333b2f75f"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-REMESH-BAKE/render.py": {
+      "bytes": 9614,
+      "sha256": "80c8e58b753a9d8a805285eb21977983453b5c5ad13f034ac4342a918e30ff1c"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-REMESH-BAKE/studio-metrics.json": {
+      "bytes": 13568,
+      "sha256": "627007e212054fb6ceee1e3242b19d836d860ec6b282c2b04a088dd77ec451f4"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-RENDER-FIX/MANIFEST.json": {
+      "bytes": 74970,
+      "sha256": "7ba333994e1299e75c9c95105ca77031309cbe7ea73068d652f7e6a041d05ac9"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-RENDER-FIX/RESULT.md": {
+      "bytes": 3061,
+      "sha256": "3ce3aee58601c0ff876dea0572955fe47acf50572cdf94827fc033fbca54d840"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-RENDER-FIX/evidence/pipeline-final/render-quality.json": {
+      "bytes": 18727,
+      "sha256": "bc20b4f87e173fd39cf2648c8e7f06a520354e9063b0c2c84f86a49993c38dc1"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-RENDER-FIX/evidence/pipeline-final/test-receipt.json": {
+      "bytes": 10289,
+      "sha256": "6464c152b28538a22dcf7791a9ec4d82ebb5a92e5834e8cc0e3a245cf977f626"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/STUDIO-RENDER-FIX/render_quality.py": {
+      "bytes": 13810,
+      "sha256": "35f87d497918487905bd50dafe0a330514493995edee205fc0d7711850684a96"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/incumbent/frozen/sources/out/RP4/lanes/GEM-PIPELINE-PREP/live.py": {
+      "bytes": 38689,
+      "sha256": "20b60dc5a0104a8b77b4f2a99e6d5590768897455f3bcf18ebd3f48472a04a3a"
+    },
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/incumbent/frozen/sources/out/RP4/lanes/GEM-PIPELINE-PREP/stages.py": {
+      "bytes": 44303,
+      "sha256": "fbd8485ba2db20e230f7382c065fff9d8d5cbb1c698b7b9483f4052170ca2544"
+    }
+  },
+  "lane_files": {
+    "RESULT.md": {
+      "bytes": 2005,
+      "sha256": "0073fef6729c62affda7ff03fd2f285724d48768f06c8b64123e55cb6d1d0891"
+    },
+    "check-invalid.log": {
+      "bytes": 103,
+      "sha256": "0835ac6a10a477bf2723530590bd13849ae95962d8d0a7ad9d281089f20467a2"
+    },
+    "check-negative.log": {
+      "bytes": 1245,
+      "sha256": "3762471c3861ed23d4f586e1b8fbc64d9b5c168d1f0675b49b0183ae1f10ad27"
+    },
+    "check-positive.log": {
+      "bytes": 1348,
+      "sha256": "2c3b472d0616a944e9f568da1ce4e116dcfabd896029448d3a0f1a6caacffbc2"
+    },
+    "check.sh": {
+      "bytes": 4201,
+      "sha256": "913729974a212044adac46dc02a01e1a00af132c65d5a94833d5892cccc8e46d"
+    }
+  },
+  "lane_files_root": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-L1",
+  "measurement_tag": "MEASURED",
+  "product_files": {
+    "components/studio/look/USAGE.md": {
+      "bytes": 5905,
+      "sha256": "482db8c97cb90461663cdb8bc264c2c29b671445566ed449ad360d872f7e854c"
+    },
+    "components/studio/look/antenna.py": {
+      "bytes": 8875,
+      "sha256": "af701caf9cdafe310c5ae5981fda357382165577c69dcdc17d00b1f728de8469"
+    },
+    "components/studio/look/bake.py": {
+      "bytes": 15990,
+      "sha256": "2abfbf1492e0f0d64b0a70d4464c8016cb9e0d794d1922d1e7cdb877e40149db"
+    },
+    "components/studio/look/blockfix.py": {
+      "bytes": 5131,
+      "sha256": "7c202a6fbc497326b8444f758472552fa797d5cfa87ead2bac64d372ed3babd8"
+    },
+    "components/studio/look/inspect_glb.py": {
+      "bytes": 10980,
+      "sha256": "a41c47d4261846c4ba933b6358583b2da13fe6643debbf59e74cce3fc832f79a"
+    },
+    "components/studio/look/look.py": {
+      "bytes": 22287,
+      "sha256": "2bf048d995113901df4af11359d9b5ee1085f2e09753204ece128e0c9dedc128"
+    },
+    "components/studio/look/measure.py": {
+      "bytes": 11662,
+      "sha256": "5e8f7417e1780de6aed07faec1ed792fa021b8f31d85c6f1306e5eb83a09c506"
+    },
+    "components/studio/look/mesh.py": {
+      "bytes": 14388,
+      "sha256": "15e9b27cd42e850825436908216b9d1a6421e140aeb5d6ad1bd1afaea5e67c84"
+    },
+    "components/studio/look/pose_capture.py": {
+      "bytes": 4032,
+      "sha256": "311b9140ece51906d08c3cbdc8404170993029b5cb8e7bc657389890684854f9"
+    },
+    "components/studio/look/render.py": {
+      "bytes": 7878,
+      "sha256": "a1390c0eb1f09e365680ab53d684316afe8c3865ccf4b81fbd55147b988c7b9e"
+    },
+    "components/studio/look/render_quality.py": {
+      "bytes": 12057,
+      "sha256": "135e8bb2a8459ab31aa7ce2d877d19ee12d5d9efa678daa323d7c1da1ad4bf16"
+    },
+    "components/studio/look/tests/fixture_blender.py": {
+      "bytes": 3043,
+      "sha256": "671c080c61924a09e34cfdc29ac3f38f9fcbdc17ba628afb51aa9be6691db05a"
+    },
+    "components/studio/look/tests/test_look.py": {
+      "bytes": 10817,
+      "sha256": "e756cf00e32c259b97c9be5a22632aa813a24dff44cfdfc6e42d089f5e8aa17c"
+    },
+    "components/studio/look/vision_review.py": {
+      "bytes": 4655,
+      "sha256": "3c383fa0b28366ba89a71b6ee7b007cb15ce7eb167b9939e20636c3315d98a6d"
+    }
+  },
+  "product_files_root": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline",
+  "schema": "rp4.viewpoint-studio-look-landing/v1",
+  "source_package": {
+    "ctx.md": {
+      "bytes": 3443,
+      "sha256": "7ca0415144bbb5fb45059909f97f3770bce4b9aee658fc7300f8675734cb76b8"
+    },
+    "measurement_tag": "CITED",
+    "wave/oneshot-inputs/task.md": {
+      "bytes": 2186,
+      "sha256": "9b68cb584fe9bcacb356e646df6ac2607a98ced8c991abb9b4c82257b5231477"
+    }
+  },
+  "source_scope": {
+    "GEM-PIPELINE-PREP custody": "Read live.py and stages.py matched to the frozen incumbent. The historical lane manifest lists earlier versions.",
+    "LAND-L1 plan row": "AUSENTE",
+    "authenticated independent vision response": "AUSENTE",
+    "fresh panel-actor production run": "AUSENTE"
+  },
+  "source_status": {
+    "GEM-PIPELINE-PREP": "PASS_OFFLINE",
+    "LIVE-EVIDENCE-AUTO": "HOLD",
+    "STUDIO-REMESH-BAKE": "PASS",
+    "STUDIO-RENDER-FIX": "PASS",
+    "retained_vision_rejections": [
+      "VISION_REJECT_run-btuar_f_.json",
+      "VISION_REJECT_run-07b250ht.json"
+    ],
+    "run-9kj1jva1": {
+      "production_admission": "WITHHELD",
+      "status": "PASS_LIVE_RENDER"
+    },
+    "run-jkjhxn64": {
+      "production_admission": "WITHHELD",
+      "reason": "live_evidence_missing:geometry_lod",
+      "run_id": "run-jkjhxn64",
+      "status": "HOLD"
+    }
+  },
+  "status": "PASS_OFFLINE",
+  "unit": "LAND-L1",
+  "worktree": {
+    "branch": "feat/studio-pipeline",
+    "head": "4ebcabab490c345a1ad725fc34ce86164c4635a9",
+    "local_main": "e682a57ae0b68a86ab3bebd28f4e53e00305428b",
+    "local_main_ancestor_rc": 1,
+    "origin/main": "4ebcabab490c345a1ad725fc34ce86164c4635a9",
+    "origin_main_ancestor_rc": 0
+  },
+  "write_surface": [
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-L1",
+    "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/look"
+  ]
+}

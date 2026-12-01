@@ -1,0 +1,39 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "evidence/fix-name-audit.py"
+  ],
+  "rc": 0,
+  "files": [
+    "cut_rules.py",
+    "scene.py",
+    "gate.py",
+    "media.py"
+  ],
+  "undefined_globals": [],
+  "undefined_name_contrast": [
+    "cut_rules.py:framing_failures:CAP_MESHES"
+  ],
+  "scene_meshes": [
+    {
+      "name": "PLAY Button",
+      "type": "MESH",
+      "mesh": "PLAY | continuous rounded cap",
+      "parent": "Television"
+    },
+    {
+      "name": "PLAY triangle",
+      "type": "MESH",
+      "mesh": "PLAY triangle",
+      "parent": "PLAY Button"
+    }
+  ],
+  "framing_pass": {
+    "PLAY Button": [],
+    "PLAY triangle": []
+  },
+  "framing_rejection": [
+    "control centre at cut"
+  ]
+}

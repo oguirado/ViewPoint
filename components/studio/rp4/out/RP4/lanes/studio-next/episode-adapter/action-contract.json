@@ -1,0 +1,31 @@
+{
+  "schema": "rp4.action-contract.v2",
+  "id": "episode-approach-press-and-wake",
+  "intended_action": "GemDroid approaches a dark television, pushes its PLAY control, sees the screen light as a result, and draws its hand away.",
+  "order": "The approach precedes the press. The display lights because of the press while the hand is still on the control, before the hand withdraws.",
+  "elements": [
+    {
+      "id": "approach_dark_television",
+      "label": "GemDroid moves toward a television whose display is dark.",
+      "required": true
+    },
+    {
+      "id": "press_control",
+      "label": "GemDroid deliberately pushes a control on or beside the television.",
+      "required": true,
+      "after": "approach_dark_television"
+    },
+    {
+      "id": "screen_lights_from_press",
+      "label": "The press causes the television screen to light. The account must connect the press with the change.",
+      "required": true,
+      "after": "press_control"
+    },
+    {
+      "id": "release",
+      "label": "GemDroid withdraws its hand after the screen lights.",
+      "required": false,
+      "after": "screen_lights_from_press"
+    }
+  ]
+}

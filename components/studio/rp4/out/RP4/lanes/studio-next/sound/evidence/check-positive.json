@@ -1,0 +1,391 @@
+{
+  "gates": {
+    "video_bitstream": true,
+    "audio_format_duration": true,
+    "integrated_loudness": true,
+    "true_peak": true,
+    "no_digital_clipping": true,
+    "button_sync": true,
+    "crt_sync": true
+  },
+  "rejected": [],
+  "video": {
+    "sha256": "90f05314aaf2271397b2e2a1fe1342b15901a33f464036d5059edc5aa8459b9d",
+    "extradata_hash": "SHA256:cc558ac4ff591c3fd0e9722db189f90823f9c05df45a7692812bfd53494d2599"
+  },
+  "audio": {
+    "codec": "aac",
+    "channels": 2,
+    "sample_rate": 48000,
+    "layout": "stereo",
+    "duration_s": 12.0,
+    "duration_ts": 576000,
+    "time_base": "1/48000",
+    "measured_samples": 576000,
+    "untrimmed_decode_samples": 576512,
+    "coded_tail_padding_samples": 512,
+    "start_time_s": 0.0,
+    "peak_dbfs": -2.4362842319449056
+  },
+  "loudness": {
+    "integrated_lufs": -15.91,
+    "true_peak_dbtp": -2.08,
+    "loudness_range_lu": 9.6
+  },
+  "onsets": {
+    "button": {
+      "expected_frame": 215,
+      "detected_frame": 215.0,
+      "detected_sample": 428000,
+      "expected_sample": 428000,
+      "time_s": 8.916666666666666,
+      "lag_samples": 0,
+      "lag_ms": 0.0,
+      "score": 0.9995109981672204,
+      "relative_gain": 0.8108379568299311,
+      "accepted": true
+    },
+    "crt": {
+      "expected_frame": 219,
+      "detected_frame": 219.0,
+      "detected_sample": 436000,
+      "expected_sample": 436000,
+      "time_s": 9.083333333333334,
+      "lag_samples": 0,
+      "lag_ms": 0.0,
+      "score": 0.8774882453305436,
+      "relative_gain": 0.8029982429708025,
+      "accepted": true
+    }
+  },
+  "stems": {
+    "mix_sample_peak_dbfs": -2.399999883308927,
+    "samples": 576000,
+    "rms_dbfs": {
+      "ambience": -32.550077357699806,
+      "foley": -28.077627183030145,
+      "music": -21.0488109137872
+    }
+  },
+  "review": {
+    "accepted": true,
+    "frames": 576,
+    "audio_samples": 1152000,
+    "silent_half_linear_peak": 0.0,
+    "sound_half_waveform_correlation": 0.9997180514657857,
+    "worst_frame_mean_luma_error_outside_label": 0.1480034722222222,
+    "bright_label_pixels": {
+      "silent": 873,
+      "sound": 933
+    },
+    "differing_bright_label_pixels": 1087
+  },
+  "reference_video": {
+    "sha256": "90f05314aaf2271397b2e2a1fe1342b15901a33f464036d5059edc5aa8459b9d",
+    "extradata_hash": "SHA256:cc558ac4ff591c3fd0e9722db189f90823f9c05df45a7692812bfd53494d2599"
+  },
+  "rc": 0,
+  "commands": [
+    {
+      "argv": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-show_streams",
+        "-show_format",
+        "-show_data_hash",
+        "sha256",
+        "-of",
+        "json",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/face/take.mp4"
+      ],
+      "rc": 0
+    },
+    {
+      "argv": [
+        "ffmpeg",
+        "-hide_banner",
+        "-nostdin",
+        "-y",
+        "-v",
+        "error",
+        "-i",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/face/take.mp4",
+        "-map",
+        "0:v:0",
+        "-c:v",
+        "copy",
+        "-f",
+        "streamhash",
+        "-hash",
+        "sha256",
+        "-"
+      ],
+      "rc": 0
+    },
+    {
+      "argv": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-show_streams",
+        "-show_format",
+        "-show_data_hash",
+        "sha256",
+        "-of",
+        "json",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/sound/take.mp4"
+      ],
+      "rc": 0
+    },
+    {
+      "argv": [
+        "ffmpeg",
+        "-hide_banner",
+        "-nostdin",
+        "-y",
+        "-v",
+        "error",
+        "-i",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/sound/take.mp4",
+        "-map",
+        "0:v:0",
+        "-c:v",
+        "copy",
+        "-f",
+        "streamhash",
+        "-hash",
+        "sha256",
+        "-"
+      ],
+      "rc": 0
+    },
+    {
+      "argv": [
+        "ffmpeg",
+        "-hide_banner",
+        "-nostdin",
+        "-y",
+        "-v",
+        "error",
+        "-i",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/sound/take.mp4",
+        "-map",
+        "0:a:0",
+        "-c:a",
+        "pcm_f32le",
+        "-f",
+        "f32le",
+        "-"
+      ],
+      "rc": 0
+    },
+    {
+      "argv": [
+        "ffmpeg",
+        "-hide_banner",
+        "-nostdin",
+        "-y",
+        "-nostats",
+        "-i",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/sound/take.mp4",
+        "-map",
+        "0:a:0",
+        "-af",
+        "atrim=end_sample=576000,loudnorm=I=-16:TP=-1:LRA=11:print_format=json",
+        "-f",
+        "null",
+        "-"
+      ],
+      "rc": 0
+    },
+    {
+      "argv": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-show_streams",
+        "-show_format",
+        "-show_data_hash",
+        "sha256",
+        "-of",
+        "json",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/sound/REVIEW.mp4"
+      ],
+      "rc": 0
+    },
+    {
+      "argv": [
+        "ffmpeg",
+        "-hide_banner",
+        "-nostdin",
+        "-y",
+        "-v",
+        "error",
+        "-i",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/sound/REVIEW.mp4",
+        "-map",
+        "0:a:0",
+        "-af",
+        "atrim=end_sample=1152000",
+        "-c:a",
+        "pcm_f32le",
+        "-f",
+        "f32le",
+        "-"
+      ],
+      "rc": 0
+    },
+    {
+      "argv": [
+        "ffmpeg",
+        "-hide_banner",
+        "-nostdin",
+        "-y",
+        "-v",
+        "error",
+        "-i",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/sound/take.mp4",
+        "-map",
+        "0:a:0",
+        "-af",
+        "atrim=end_sample=576000",
+        "-c:a",
+        "pcm_f32le",
+        "-f",
+        "f32le",
+        "-"
+      ],
+      "rc": 0
+    },
+    {
+      "argv": [
+        "ffmpeg",
+        "-hide_banner",
+        "-nostdin",
+        "-y",
+        "-v",
+        "error",
+        "-threads",
+        "4",
+        "-i",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/face/take.mp4",
+        "-map",
+        "0:v:0",
+        "-an",
+        "-sn",
+        "-dn",
+        "-filter_threads",
+        "2",
+        "-vf",
+        "crop=iw:ih-160:0:160,scale=96:48,format=gray",
+        "-threads:v",
+        "1",
+        "-c:v",
+        "rawvideo",
+        "-f",
+        "rawvideo",
+        "-"
+      ],
+      "rc": 0
+    },
+    {
+      "argv": [
+        "ffmpeg",
+        "-hide_banner",
+        "-nostdin",
+        "-y",
+        "-v",
+        "error",
+        "-threads",
+        "4",
+        "-i",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/sound/REVIEW.mp4",
+        "-map",
+        "0:v:0",
+        "-an",
+        "-sn",
+        "-dn",
+        "-filter_threads",
+        "2",
+        "-vf",
+        "crop=iw:ih-160:0:160,scale=96:48,format=gray",
+        "-threads:v",
+        "1",
+        "-c:v",
+        "rawvideo",
+        "-f",
+        "rawvideo",
+        "-"
+      ],
+      "rc": 0
+    },
+    {
+      "argv": [
+        "ffmpeg",
+        "-hide_banner",
+        "-nostdin",
+        "-y",
+        "-v",
+        "error",
+        "-ss",
+        "0",
+        "-threads",
+        "4",
+        "-i",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/sound/REVIEW.mp4",
+        "-map",
+        "0:v:0",
+        "-an",
+        "-frames:v",
+        "1",
+        "-filter_threads",
+        "1",
+        "-vf",
+        "crop=166:48:63:50,format=gray",
+        "-threads:v",
+        "1",
+        "-c:v",
+        "rawvideo",
+        "-f",
+        "rawvideo",
+        "-"
+      ],
+      "rc": 0
+    },
+    {
+      "argv": [
+        "ffmpeg",
+        "-hide_banner",
+        "-nostdin",
+        "-y",
+        "-v",
+        "error",
+        "-ss",
+        "12",
+        "-threads",
+        "4",
+        "-i",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/sound/REVIEW.mp4",
+        "-map",
+        "0:v:0",
+        "-an",
+        "-frames:v",
+        "1",
+        "-filter_threads",
+        "1",
+        "-vf",
+        "crop=166:48:63:50,format=gray",
+        "-threads:v",
+        "1",
+        "-c:v",
+        "rawvideo",
+        "-f",
+        "rawvideo",
+        "-"
+      ],
+      "rc": 0
+    }
+  ],
+  "final_mem_available_bytes": 56028360704
+}

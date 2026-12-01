@@ -1,0 +1,7518 @@
+{
+  "blender": "4.0.2",
+  "engine": "BLENDER_EEVEE",
+  "frames": [
+    1,
+    288,
+    24
+  ],
+  "view": [
+    "AgX",
+    "None",
+    0.0,
+    1.0
+  ],
+  "render": [
+    640,
+    360,
+    100
+  ],
+  "cycles": {
+    "device": "CPU",
+    "samples": 256,
+    "use_denoising": false,
+    "max_bounces": 6,
+    "adaptive_threshold": 0.009999999776482582
+  },
+  "eevee": {
+    "taa_render_samples": 10,
+    "use_gtao": true,
+    "use_bloom": false,
+    "use_ssr": false,
+    "shadow_cube_size": "512"
+  },
+  "images": [],
+  "objects": {
+    "PLAY Cap | front plane": {
+      "type": "EMPTY",
+      "parent": null,
+      "materials": [],
+      "action": "PLAY Cap | front planeAction",
+      "loc": [
+        0.22,
+        0.1,
+        1.05
+      ],
+      "bounds": null,
+      "data": null
+    },
+    "GemDroid | pelvis": {
+      "type": "EMPTY",
+      "parent": null,
+      "materials": [],
+      "action": "GemDroid | pelvisAction",
+      "loc": [
+        -1.2933,
+        -0.15748,
+        0.304
+      ],
+      "bounds": null,
+      "data": null
+    },
+    "GemDroid | torso": {
+      "type": "EMPTY",
+      "parent": null,
+      "materials": [],
+      "action": "GemDroid | torsoAction",
+      "loc": [
+        -1.2933,
+        -0.15748,
+        0.304
+      ],
+      "bounds": null,
+      "data": null
+    },
+    "Belly shell": {
+      "type": "MESH",
+      "parent": "GemDroid | torso",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.27981,
+        -0.16151,
+        0.57465
+      ],
+      "bounds": [
+        [
+          -1.6422,
+          -0.5049,
+          0.3223
+        ],
+        [
+          -0.9174,
+          0.1818,
+          0.827
+        ]
+      ],
+      "data": "Sphere"
+    },
+    "Waist joint": {
+      "type": "MESH",
+      "parent": "GemDroid | torso",
+      "materials": [
+        "GemDroid | recessed neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.29003,
+        -0.15891,
+        0.38792
+      ],
+      "bounds": [
+        [
+          -1.492,
+          -0.371,
+          0.2539
+        ],
+        [
+          -1.0881,
+          0.0532,
+          0.522
+        ]
+      ],
+      "data": "Sphere.001"
+    },
+    "Chest emblem": {
+      "type": "MESH",
+      "parent": "GemDroid | torso",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -0.99659,
+        -0.10741,
+        0.57956
+      ],
+      "bounds": [
+        [
+          -1.0321,
+          -0.1811,
+          0.5062
+        ],
+        [
+          -0.961,
+          -0.0337,
+          0.6529
+        ]
+      ],
+      "data": "Sphere.002"
+    },
+    "Inset chest emblem": {
+      "type": "MESH",
+      "parent": "GemDroid | torso",
+      "materials": [
+        "GemDroid | recessed neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -0.97892,
+        -0.10401,
+        0.57893
+      ],
+      "bounds": [
+        [
+          -0.999,
+          -0.147,
+          0.5366
+        ],
+        [
+          -0.9588,
+          -0.061,
+          0.6213
+        ]
+      ],
+      "data": "Sphere.003"
+    },
+    "GemDroid | head gimbal": {
+      "type": "EMPTY",
+      "parent": null,
+      "materials": [],
+      "action": "GemDroid | head gimbalAction",
+      "loc": [
+        -1.2749,
+        -0.1655,
+        0.77657
+      ],
+      "bounds": null,
+      "data": null
+    },
+    "Large dome": {
+      "type": "MESH",
+      "parent": "GemDroid | head gimbal",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.2749,
+        -0.1655,
+        0.83557
+      ],
+      "bounds": [
+        [
+          -1.5773,
+          -0.4679,
+          0.6116
+        ],
+        [
+          -0.9725,
+          0.1369,
+          1.0596
+        ]
+      ],
+      "data": "Sphere.004"
+    },
+    "Face inset": {
+      "type": "MESH",
+      "parent": "GemDroid | head gimbal",
+      "materials": [
+        "GemDroid | recessed neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.0341,
+        -0.15586,
+        0.85157
+      ],
+      "bounds": [
+        [
+          -1.1046,
+          -0.3722,
+          0.7446
+        ],
+        [
+          -0.9636,
+          0.0604,
+          0.9586
+        ]
+      ],
+      "data": "Sphere.005"
+    },
+    "Inset eye.001": {
+      "type": "MESH",
+      "parent": "GemDroid | head gimbal",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -0.9823,
+        -0.07473,
+        0.85957
+      ],
+      "bounds": [
+        [
+          -1.0001,
+          -0.1203,
+          0.8236
+        ],
+        [
+          -0.9645,
+          -0.0291,
+          0.8956
+        ]
+      ],
+      "data": "Sphere.006"
+    },
+    "Dome side plate.001": {
+      "type": "MESH",
+      "parent": "GemDroid | head gimbal",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.27051,
+        0.09989,
+        0.81357
+      ],
+      "bounds": [
+        [
+          -1.3629,
+          0.0593,
+          0.7316
+        ],
+        [
+          -1.1781,
+          0.1405,
+          0.8956
+        ]
+      ],
+      "data": "Sphere.007"
+    },
+    "Antenna stalk.001": {
+      "type": "MESH",
+      "parent": "GemDroid | head gimbal",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.2798,
+        -0.00557,
+        1.06257
+      ],
+      "bounds": [
+        [
+          -1.3077,
+          -0.0467,
+          0.9945
+        ],
+        [
+          -1.2519,
+          0.0356,
+          1.1307
+        ]
+      ],
+      "data": "Cone"
+    },
+    "Fork tine": {
+      "type": "MESH",
+      "parent": "GemDroid | head gimbal",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.27976,
+        0.03096,
+        1.15957
+      ],
+      "bounds": [
+        [
+          -1.2928,
+          -0.0025,
+          1.1176
+        ],
+        [
+          -1.2667,
+          0.0644,
+          1.2016
+        ]
+      ],
+      "data": "Cone.001"
+    },
+    "Tine cap": {
+      "type": "MESH",
+      "parent": "GemDroid | head gimbal",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.27966,
+        0.05348,
+        1.19457
+      ],
+      "bounds": [
+        [
+          -1.2911,
+          0.0421,
+          1.1836
+        ],
+        [
+          -1.2682,
+          0.0649,
+          1.2056
+        ]
+      ],
+      "data": "Sphere.008"
+    },
+    "Fork tine.001": {
+      "type": "MESH",
+      "parent": "GemDroid | head gimbal",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.27848,
+        -0.00101,
+        1.15957
+      ],
+      "bounds": [
+        [
+          -1.2944,
+          -0.0247,
+          1.1212
+        ],
+        [
+          -1.2625,
+          0.0226,
+          1.198
+        ]
+      ],
+      "data": "Cone.002"
+    },
+    "Tine cap.001": {
+      "type": "MESH",
+      "parent": "GemDroid | head gimbal",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.27711,
+        -0.01047,
+        1.19457
+      ],
+      "bounds": [
+        [
+          -1.2885,
+          -0.0219,
+          1.1836
+        ],
+        [
+          -1.2657,
+          0.001,
+          1.2056
+        ]
+      ],
+      "data": "Sphere.009"
+    },
+    "Inset eye": {
+      "type": "MESH",
+      "parent": "GemDroid | head gimbal",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -0.97598,
+        -0.2326,
+        0.85957
+      ],
+      "bounds": [
+        [
+          -0.9938,
+          -0.2782,
+          0.8236
+        ],
+        [
+          -0.9582,
+          -0.187,
+          0.8956
+        ]
+      ],
+      "data": "Sphere.010"
+    },
+    "Dome side plate": {
+      "type": "MESH",
+      "parent": "GemDroid | head gimbal",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.24932,
+        -0.42969,
+        0.81357
+      ],
+      "bounds": [
+        [
+          -1.3417,
+          -0.4703,
+          0.7316
+        ],
+        [
+          -1.1569,
+          -0.3891,
+          0.8956
+        ]
+      ],
+      "data": "Sphere.011"
+    },
+    "Antenna stalk": {
+      "type": "MESH",
+      "parent": "GemDroid | head gimbal",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.26701,
+        -0.32531,
+        1.06257
+      ],
+      "bounds": [
+        [
+          -1.2977,
+          -0.3683,
+          0.9945
+        ],
+        [
+          -1.2363,
+          -0.2823,
+          1.1307
+        ]
+      ],
+      "data": "Cone.003"
+    },
+    "Fork tine.002": {
+      "type": "MESH",
+      "parent": "GemDroid | head gimbal",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.26533,
+        -0.32975,
+        1.15957
+      ],
+      "bounds": [
+        [
+          -1.2796,
+          -0.3525,
+          1.1212
+        ],
+        [
+          -1.251,
+          -0.307,
+          1.198
+        ]
+      ],
+      "data": "Cone.004"
+    },
+    "Tine cap.002": {
+      "type": "MESH",
+      "parent": "GemDroid | head gimbal",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.26471,
+        -0.32022,
+        1.19457
+      ],
+      "bounds": [
+        [
+          -1.2761,
+          -0.3316,
+          1.1836
+        ],
+        [
+          -1.2533,
+          -0.3088,
+          1.2056
+        ]
+      ],
+      "data": "Sphere.012"
+    },
+    "Fork tine.003": {
+      "type": "MESH",
+      "parent": "GemDroid | head gimbal",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.26405,
+        -0.36172,
+        1.15957
+      ],
+      "bounds": [
+        [
+          -1.2797,
+          -0.3961,
+          1.1176
+        ],
+        [
+          -1.2484,
+          -0.3274,
+          1.2016
+        ]
+      ],
+      "data": "Cone.005"
+    },
+    "Tine cap.003": {
+      "type": "MESH",
+      "parent": "GemDroid | head gimbal",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.26215,
+        -0.38417,
+        1.19457
+      ],
+      "bounds": [
+        [
+          -1.2736,
+          -0.3956,
+          1.1836
+        ],
+        [
+          -1.2507,
+          -0.3727,
+          1.2056
+        ]
+      ],
+      "data": "Sphere.013"
+    },
+    "L | boot sole": {
+      "type": "EMPTY",
+      "parent": null,
+      "materials": [],
+      "action": "L | boot soleAction",
+      "loc": [
+        -1.2697,
+        -0.05734,
+        0.0
+      ],
+      "bounds": null,
+      "data": null
+    },
+    "L flat sole": {
+      "type": "MESH",
+      "parent": "L | boot sole",
+      "materials": [
+        "GemDroid | recessed neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.2697,
+        -0.05734,
+        0.021
+      ],
+      "bounds": [
+        [
+          -1.3687,
+          -0.1538,
+          0.0
+        ],
+        [
+          -1.1707,
+          0.0391,
+          0.042
+        ]
+      ],
+      "data": "Cube"
+    },
+    "L boot shell": {
+      "type": "MESH",
+      "parent": "L | boot sole",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.27446,
+        -0.05889,
+        0.065
+      ],
+      "bounds": [
+        [
+          -1.3723,
+          -0.1558,
+          0.0175
+        ],
+        [
+          -1.1766,
+          0.038,
+          0.1125
+        ]
+      ],
+      "data": "Cube.001"
+    },
+    "L boot cuff": {
+      "type": "MESH",
+      "parent": "L | boot sole",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.29252,
+        -0.06479,
+        0.106
+      ],
+      "bounds": [
+        [
+          -1.3716,
+          -0.1458,
+          0.048
+        ],
+        [
+          -1.2134,
+          0.0162,
+          0.164
+        ]
+      ],
+      "data": "Sphere.014"
+    },
+    "L | upper leg": {
+      "type": "EMPTY",
+      "parent": null,
+      "materials": [],
+      "action": "L | upper legAction",
+      "loc": [
+        -1.31419,
+        -0.05969,
+        0.304
+      ],
+      "bounds": null,
+      "data": null
+    },
+    "L thigh guard": {
+      "type": "MESH",
+      "parent": "L | upper leg",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.25751,
+        -0.03934,
+        0.24761
+      ],
+      "bounds": [
+        [
+          -1.3644,
+          -0.1265,
+          0.156
+        ],
+        [
+          -1.1507,
+          0.0479,
+          0.3393
+        ]
+      ],
+      "data": "Cone.006"
+    },
+    "L | lower leg": {
+      "type": "EMPTY",
+      "parent": null,
+      "materials": [],
+      "action": "L | lower legAction",
+      "loc": [
+        -1.20083,
+        -0.01898,
+        0.19123
+      ],
+      "bounds": null,
+      "data": null
+    },
+    "L knee socket": {
+      "type": "MESH",
+      "parent": "L | lower leg",
+      "materials": [
+        "GemDroid | recessed neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.20083,
+        -0.01898,
+        0.19123
+      ],
+      "bounds": [
+        [
+          -1.2998,
+          -0.1076,
+          0.1097
+        ],
+        [
+          -1.1019,
+          0.0696,
+          0.2728
+        ]
+      ],
+      "data": "Sphere.015"
+    },
+    "L shin guard": {
+      "type": "MESH",
+      "parent": "L | lower leg",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.24589,
+        -0.04183,
+        0.12856
+      ],
+      "bounds": [
+        [
+          -1.3454,
+          -0.1299,
+          0.0451
+        ],
+        [
+          -1.1464,
+          0.0462,
+          0.212
+        ]
+      ],
+      "data": "Cone.007"
+    },
+    "L | upper arm": {
+      "type": "EMPTY",
+      "parent": null,
+      "materials": [],
+      "action": "L | upper armAction",
+      "loc": [
+        -1.3245,
+        0.10095,
+        0.73699
+      ],
+      "bounds": null,
+      "data": null
+    },
+    "L shoulder shell": {
+      "type": "MESH",
+      "parent": "L | upper arm",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.32696,
+        0.11708,
+        0.71804
+      ],
+      "bounds": [
+        [
+          -1.4304,
+          -0.017,
+          0.5937
+        ],
+        [
+          -1.2235,
+          0.2511,
+          0.8423
+        ]
+      ],
+      "data": "Sphere.016"
+    },
+    "L upper arm guard": {
+      "type": "MESH",
+      "parent": "L | upper arm",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.33635,
+        0.17868,
+        0.64567
+      ],
+      "bounds": [
+        [
+          -1.4147,
+          0.0676,
+          0.5409
+        ],
+        [
+          -1.258,
+          0.2897,
+          0.7504
+        ]
+      ],
+      "data": "Cone.008"
+    },
+    "L | forearm": {
+      "type": "EMPTY",
+      "parent": null,
+      "materials": [],
+      "action": "L | forearmAction",
+      "loc": [
+        -1.34603,
+        0.24221,
+        0.57103
+      ],
+      "bounds": null,
+      "data": null
+    },
+    "L elbow socket": {
+      "type": "MESH",
+      "parent": "L | forearm",
+      "materials": [
+        "GemDroid | recessed neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.34603,
+        0.24221,
+        0.57103
+      ],
+      "bounds": [
+        [
+          -1.4364,
+          0.1535,
+          0.5024
+        ],
+        [
+          -1.2556,
+          0.3309,
+          0.6397
+        ]
+      ],
+      "data": "Sphere.017"
+    },
+    "L forearm guard": {
+      "type": "MESH",
+      "parent": "L | forearm",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.3598,
+        0.23154,
+        0.4756
+      ],
+      "bounds": [
+        [
+          -1.4693,
+          0.1244,
+          0.3842
+        ],
+        [
+          -1.2503,
+          0.3387,
+          0.567
+        ]
+      ],
+      "data": "Cone.009"
+    },
+    "L | hand": {
+      "type": "EMPTY",
+      "parent": null,
+      "materials": [],
+      "action": "L | handAction",
+      "loc": [
+        -1.37186,
+        0.22219,
+        0.39199
+      ],
+      "bounds": null,
+      "data": null
+    },
+    "L wrist socket": {
+      "type": "MESH",
+      "parent": "L | hand",
+      "materials": [
+        "GemDroid | recessed neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.37186,
+        0.22219,
+        0.39199
+      ],
+      "bounds": [
+        [
+          -1.4339,
+          0.1677,
+          0.3368
+        ],
+        [
+          -1.3099,
+          0.2767,
+          0.4472
+        ]
+      ],
+      "data": "Sphere.018"
+    },
+    "L pressure pad": {
+      "type": "MESH",
+      "parent": "L | hand",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.36384,
+        0.22373,
+        0.35795
+      ],
+      "bounds": [
+        [
+          -1.4251,
+          0.1571,
+          0.3145
+        ],
+        [
+          -1.3026,
+          0.2904,
+          0.4014
+        ]
+      ],
+      "data": "Cube.002"
+    },
+    "R | boot sole": {
+      "type": "EMPTY",
+      "parent": null,
+      "materials": [],
+      "action": "R | boot soleAction",
+      "loc": [
+        -1.33998,
+        -0.33618,
+        0.0
+      ],
+      "bounds": null,
+      "data": null
+    },
+    "R flat sole": {
+      "type": "MESH",
+      "parent": "R | boot sole",
+      "materials": [
+        "GemDroid | recessed neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.33998,
+        -0.33618,
+        0.021
+      ],
+      "bounds": [
+        [
+          -1.427,
+          -0.4196,
+          0.0
+        ],
+        [
+          -1.253,
+          -0.2527,
+          0.042
+        ]
+      ],
+      "data": "Cube.003"
+    },
+    "R boot shell": {
+      "type": "MESH",
+      "parent": "R | boot sole",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.34495,
+        -0.33671,
+        0.065
+      ],
+      "bounds": [
+        [
+          -1.4306,
+          -0.421,
+          0.0175
+        ],
+        [
+          -1.2593,
+          -0.2524,
+          0.1125
+        ]
+      ],
+      "data": "Cube.004"
+    },
+    "R boot cuff": {
+      "type": "MESH",
+      "parent": "R | boot sole",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.36385,
+        -0.33871,
+        0.106
+      ],
+      "bounds": [
+        [
+          -1.4323,
+          -0.4099,
+          0.048
+        ],
+        [
+          -1.2953,
+          -0.2675,
+          0.164
+        ]
+      ],
+      "data": "Sphere.019"
+    },
+    "R | upper leg": {
+      "type": "EMPTY",
+      "parent": null,
+      "materials": [],
+      "action": "R | upper legAction",
+      "loc": [
+        -1.2724,
+        -0.25527,
+        0.304
+      ],
+      "bounds": null,
+      "data": null
+    },
+    "R thigh guard": {
+      "type": "MESH",
+      "parent": "R | upper leg",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.25166,
+        -0.28088,
+        0.22837
+      ],
+      "bounds": [
+        [
+          -1.35,
+          -0.3827,
+          0.14
+        ],
+        [
+          -1.1533,
+          -0.1791,
+          0.3168
+        ]
+      ],
+      "data": "Cone.010"
+    },
+    "R | lower leg": {
+      "type": "EMPTY",
+      "parent": null,
+      "materials": [],
+      "action": "R | lower legAction",
+      "loc": [
+        -1.23093,
+        -0.30648,
+        0.15273
+      ],
+      "bounds": null,
+      "data": null
+    },
+    "R knee socket": {
+      "type": "MESH",
+      "parent": "R | lower leg",
+      "materials": [
+        "GemDroid | recessed neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.23093,
+        -0.30648,
+        0.15273
+      ],
+      "bounds": [
+        [
+          -1.3225,
+          -0.382,
+          0.0727
+        ],
+        [
+          -1.1394,
+          -0.231,
+          0.2327
+        ]
+      ],
+      "data": "Sphere.020"
+    },
+    "R shin guard": {
+      "type": "MESH",
+      "parent": "R | lower leg",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.29704,
+        -0.32279,
+        0.1098
+      ],
+      "bounds": [
+        [
+          -1.3905,
+          -0.3976,
+          0.029
+        ],
+        [
+          -1.2036,
+          -0.248,
+          0.1906
+        ]
+      ],
+      "data": "Cone.011"
+    },
+    "R | upper arm": {
+      "type": "EMPTY",
+      "parent": null,
+      "materials": [],
+      "action": "R | upper armAction",
+      "loc": [
+        -1.22299,
+        -0.42926,
+        0.72404
+      ],
+      "bounds": null,
+      "data": null
+    },
+    "R shoulder shell": {
+      "type": "MESH",
+      "parent": "R | upper arm",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.22067,
+        -0.44405,
+        0.70401
+      ],
+      "bounds": [
+        [
+          -1.3244,
+          -0.5767,
+          0.5798
+        ],
+        [
+          -1.117,
+          -0.3114,
+          0.8282
+        ]
+      ],
+      "data": "Sphere.021"
+    },
+    "R upper arm guard": {
+      "type": "MESH",
+      "parent": "R | upper arm",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.2118,
+        -0.50054,
+        0.62752
+      ],
+      "bounds": [
+        [
+          -1.2903,
+          -0.6101,
+          0.5226
+        ],
+        [
+          -1.1333,
+          -0.391,
+          0.7325
+        ]
+      ],
+      "data": "Cone.012"
+    },
+    "R | forearm": {
+      "type": "EMPTY",
+      "parent": null,
+      "materials": [],
+      "action": "R | forearmAction",
+      "loc": [
+        -1.20264,
+        -0.55881,
+        0.54863
+      ],
+      "bounds": null,
+      "data": null
+    },
+    "R elbow socket": {
+      "type": "MESH",
+      "parent": "R | forearm",
+      "materials": [
+        "GemDroid | recessed neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.20264,
+        -0.55881,
+        0.54863
+      ],
+      "bounds": [
+        [
+          -1.2907,
+          -0.634,
+          0.4722
+        ],
+        [
+          -1.1146,
+          -0.4836,
+          0.625
+        ]
+      ],
+      "data": "Sphere.022"
+    },
+    "R forearm guard": {
+      "type": "MESH",
+      "parent": "R | forearm",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.16843,
+        -0.55057,
+        0.45824
+      ],
+      "bounds": [
+        [
+          -1.2771,
+          -0.6414,
+          0.3581
+        ],
+        [
+          -1.0597,
+          -0.4597,
+          0.5584
+        ]
+      ],
+      "data": "Cone.013"
+    },
+    "R | hand": {
+      "type": "EMPTY",
+      "parent": null,
+      "materials": [],
+      "action": "R | handAction",
+      "loc": [
+        -1.13845,
+        -0.54335,
+        0.37904
+      ],
+      "bounds": null,
+      "data": null
+    },
+    "R wrist socket": {
+      "type": "MESH",
+      "parent": "R | hand",
+      "materials": [
+        "GemDroid | recessed neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.13845,
+        -0.54335,
+        0.37904
+      ],
+      "bounds": [
+        [
+          -1.2005,
+          -0.5978,
+          0.3238
+        ],
+        [
+          -1.0764,
+          -0.4889,
+          0.4343
+        ]
+      ],
+      "data": "Sphere.023"
+    },
+    "R pressure pad": {
+      "type": "MESH",
+      "parent": "R | hand",
+      "materials": [
+        "GemDroid | untextured neutral clay"
+      ],
+      "action": null,
+      "loc": [
+        -1.13042,
+        -0.54181,
+        0.345
+      ],
+      "bounds": [
+        [
+          -1.1917,
+          -0.6084,
+          0.3016
+        ],
+        [
+          -1.0692,
+          -0.4752,
+          0.3884
+        ]
+      ],
+      "data": "Cube.005"
+    },
+    "Hand contact witness": {
+      "type": "EMPTY",
+      "parent": "R | hand",
+      "materials": [],
+      "action": null,
+      "loc": [
+        -1.12263,
+        -0.54031,
+        0.31194
+      ],
+      "bounds": null,
+      "data": null
+    },
+    "Floor": {
+      "type": "MESH",
+      "parent": null,
+      "materials": [
+        "SN clay bg_floor"
+      ],
+      "action": null,
+      "loc": [
+        0.0,
+        0.0,
+        -0.072
+      ],
+      "bounds": [
+        [
+          -8.0,
+          -7.0,
+          -0.144
+        ],
+        [
+          8.0,
+          7.0,
+          0.0
+        ]
+      ],
+      "data": "Floor"
+    },
+    "Back wall": {
+      "type": "MESH",
+      "parent": null,
+      "materials": [
+        "SN clay bg_wall"
+      ],
+      "action": null,
+      "loc": [
+        0.0,
+        2.31,
+        2.504
+      ],
+      "bounds": [
+        [
+          -7.5,
+          2.22,
+          0.004
+        ],
+        [
+          7.5,
+          2.4,
+          5.004
+        ]
+      ],
+      "data": "Back wall"
+    },
+    "Left wall": {
+      "type": "MESH",
+      "parent": null,
+      "materials": [
+        "SN clay bg_wall"
+      ],
+      "action": null,
+      "loc": [
+        -3.42,
+        -2.63,
+        2.5
+      ],
+      "bounds": [
+        [
+          -3.51,
+          -7.63,
+          0.0
+        ],
+        [
+          -3.33,
+          2.37,
+          5.0
+        ]
+      ],
+      "data": "Left wall"
+    },
+    "Back skirting": {
+      "type": "MESH",
+      "parent": null,
+      "materials": [
+        "SN clay bg_wall"
+      ],
+      "action": null,
+      "loc": [
+        0.0,
+        2.194,
+        0.079
+      ],
+      "bounds": [
+        [
+          -7.0,
+          2.172,
+          0.0
+        ],
+        [
+          7.0,
+          2.216,
+          0.158
+        ]
+      ],
+      "data": "Back skirting"
+    },
+    "Left skirting": {
+      "type": "MESH",
+      "parent": null,
+      "materials": [
+        "SN clay bg_wall"
+      ],
+      "action": null,
+      "loc": [
+        -3.309,
+        -2.596,
+        0.079
+      ],
+      "bounds": [
+        [
+          -3.33,
+          -7.416,
+          0.0
+        ],
+        [
+          -3.288,
+          2.224,
+          0.158
+        ]
+      ],
+      "data": "Left skirting"
+    },
+    "CRT cabinet": {
+      "type": "MESH",
+      "parent": null,
+      "materials": [
+        "SN clay set"
+      ],
+      "action": null,
+      "loc": [
+        0.935,
+        0.694,
+        1.12
+      ],
+      "bounds": [
+        [
+          0.42,
+          0.364,
+          0.787
+        ],
+        [
+          1.45,
+          1.024,
+          1.453
+        ]
+      ],
+      "data": "CRT cabinet"
+    },
+    "CRT rear housing": {
+      "type": "MESH",
+      "parent": null,
+      "materials": [
+        "SN clay set"
+      ],
+      "action": null,
+      "loc": [
+        0.935,
+        1.005,
+        1.13
+      ],
+      "bounds": [
+        [
+          0.545,
+          0.77,
+          0.875
+        ],
+        [
+          1.325,
+          1.24,
+          1.385
+        ]
+      ],
+      "data": "CRT rear housing"
+    },
+    "CRT front trim": {
+      "type": "MESH",
+      "parent": null,
+      "materials": [
+        "SN clay set"
+      ],
+      "action": null,
+      "loc": [
+        0.935,
+        0.365,
+        1.114
+      ],
+      "bounds": [
+        [
+          0.4505,
+          0.3025,
+          0.8155
+        ],
+        [
+          1.4195,
+          0.4275,
+          1.4125
+        ]
+      ],
+      "data": "CRT front trim"
+    },
+    "CRT glass gasket": {
+      "type": "MESH",
+      "parent": null,
+      "materials": [
+        "SN clay set"
+      ],
+      "action": null,
+      "loc": [
+        0.935,
+        0.317,
+        1.157
+      ],
+      "bounds": [
+        [
+          0.5215,
+          0.2885,
+          0.906
+        ],
+        [
+          1.3485,
+          0.3455,
+          1.408
+        ]
+      ],
+      "data": "CRT glass gasket"
+    },
+    "CRT Screen": {
+      "type": "MESH",
+      "parent": null,
+      "materials": [
+        "SN clay screen"
+      ],
+      "action": null,
+      "loc": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bounds": [
+        [
+          0.552,
+          0.277,
+          0.935
+        ],
+        [
+          1.318,
+          0.277,
+          1.379
+        ]
+      ],
+      "data": "CRT Screen"
+    },
+    "Stand deck": {
+      "type": "MESH",
+      "parent": null,
+      "materials": [
+        "SN clay set"
+      ],
+      "action": null,
+      "loc": [
+        0.819,
+        0.602,
+        0.746
+      ],
+      "bounds": [
+        [
+          0.039,
+          0.167,
+          0.704
+        ],
+        [
+          1.599,
+          1.037,
+          0.788
+        ]
+      ],
+      "data": "Stand deck"
+    },
+    "Stand lower shelf": {
+      "type": "MESH",
+      "parent": null,
+      "materials": [
+        "SN clay set"
+      ],
+      "action": null,
+      "loc": [
+        0.819,
+        0.611,
+        0.244
+      ],
+      "bounds": [
+        [
+          0.099,
+          0.256,
+          0.223
+        ],
+        [
+          1.539,
+          0.966,
+          0.265
+        ]
+      ],
+      "data": "Stand lower shelf"
+    },
+    "Stand upright 0": {
+      "type": "MESH",
+      "parent": null,
+      "materials": [
+        "SN clay set"
+      ],
+      "action": null,
+      "loc": [
+        0.19,
+        0.2925,
+        0.365
+      ],
+      "bounds": [
+        [
+          0.164,
+          0.265,
+          0.017
+        ],
+        [
+          0.216,
+          0.32,
+          0.713
+        ]
+      ],
+      "data": "Stand upright 0"
+    },
+    "Stand foot 0": {
+      "type": "MESH",
+      "parent": null,
+      "materials": [
+        "SN clay set"
+      ],
+      "action": null,
+      "loc": [
+        0.19,
+        0.2925,
+        0.021
+      ],
+      "bounds": [
+        [
+          0.151,
+          0.251,
+          0.0
+        ],
+        [
+          0.229,
+          0.334,
+          0.042
+        ]
+      ],
+      "data": "Stand foot 0"
+    },
+    "Stand upright 1": {
+      "type": "MESH",
+      "parent": null,
+      "materials": [
+        "SN clay set"
+      ],
+      "action": null,
+      "loc": [
+        0.19,
+        0.923,
+        0.365
+      ],
+      "bounds": [
+        [
+          0.164,
+          0.8955,
+          0.017
+        ],
+        [
+          0.216,
+          0.9505,
+          0.713
+        ]
+      ],
+      "data": "Stand upright 1"
+    },
+    "Stand foot 1": {
+      "type": "MESH",
+      "parent": null,
+      "materials": [
+        "SN clay set"
+      ],
+      "action": null,
+      "loc": [
+        0.19,
+        0.923,
+        0.021
+      ],
+      "bounds": [
+        [
+          0.151,
+          0.8815,
+          0.0
+        ],
+        [
+          0.229,
+          0.9645,
+          0.042
+        ]
+      ],
+      "data": "Stand foot 1"
+    },
+    "Stand upright 2": {
+      "type": "MESH",
+      "parent": null,
+      "materials": [
+        "SN clay set"
+      ],
+      "action": null,
+      "loc": [
+        1.4475,
+        0.2925,
+        0.365
+      ],
+      "bounds": [
+        [
+          1.4215,
+          0.265,
+          0.017
+        ],
+        [
+          1.4735,
+          0.32,
+          0.713
+        ]
+      ],
+      "data": "Stand upright 2"
+    },
+    "Stand foot 2": {
+      "type": "MESH",
+      "parent": null,
+      "materials": [
+        "SN clay set"
+      ],
+      "action": null,
+      "loc": [
+        1.4475,
+        0.2925,
+        0.021
+      ],
+      "bounds": [
+        [
+          1.4085,
+          0.251,
+          0.0
+        ],
+        [
+          1.4865,
+          0.334,
+          0.042
+        ]
+      ],
+      "data": "Stand foot 2"
+    },
+    "Stand upright 3": {
+      "type": "MESH",
+      "parent": null,
+      "materials": [
+        "SN clay set"
+      ],
+      "action": null,
+      "loc": [
+        1.4475,
+        0.923,
+        0.365
+      ],
+      "bounds": [
+        [
+          1.4215,
+          0.8955,
+          0.017
+        ],
+        [
+          1.4735,
+          0.9505,
+          0.713
+        ]
+      ],
+      "data": "Stand upright 3"
+    },
+    "Stand foot 3": {
+      "type": "MESH",
+      "parent": null,
+      "materials": [
+        "SN clay set"
+      ],
+      "action": null,
+      "loc": [
+        1.4475,
+        0.923,
+        0.021
+      ],
+      "bounds": [
+        [
+          1.4085,
+          0.8815,
+          0.0
+        ],
+        [
+          1.4865,
+          0.9645,
+          0.042
+        ]
+      ],
+      "data": "Stand foot 3"
+    },
+    "PLAY bracket": {
+      "type": "MESH",
+      "parent": null,
+      "materials": [
+        "SN clay set"
+      ],
+      "action": null,
+      "loc": [
+        0.35,
+        0.333,
+        1.05
+      ],
+      "bounds": [
+        [
+          0.26,
+          0.302,
+          0.95
+        ],
+        [
+          0.44,
+          0.364,
+          1.15
+        ]
+      ],
+      "data": "PLAY bracket"
+    },
+    "PLAY housing": {
+      "type": "MESH",
+      "parent": null,
+      "materials": [
+        "SN clay set"
+      ],
+      "action": null,
+      "loc": [
+        0.22,
+        0.1,
+        1.05
+      ],
+      "bounds": [
+        [
+          0.01,
+          0.15,
+          0.84
+        ],
+        [
+          0.43,
+          0.302,
+          1.26
+        ]
+      ],
+      "data": "PLAY housing"
+    },
+    "PLAY cap": {
+      "type": "MESH",
+      "parent": "PLAY Cap | front plane",
+      "materials": [
+        "SN clay cap"
+      ],
+      "action": null,
+      "loc": [
+        0.22,
+        0.1,
+        1.05
+      ],
+      "bounds": [
+        [
+          0.05,
+          0.1,
+          0.88
+        ],
+        [
+          0.39,
+          0.21,
+          1.22
+        ]
+      ],
+      "data": "PLAY cap"
+    },
+    "PLAY glyph": {
+      "type": "MESH",
+      "parent": "PLAY Cap | front plane",
+      "materials": [
+        "SN clay glyph"
+      ],
+      "action": null,
+      "loc": [
+        0.22,
+        0.1,
+        1.05
+      ],
+      "bounds": [
+        [
+          0.12,
+          0.096,
+          1.08
+        ],
+        [
+          0.22,
+          0.1,
+          1.17
+        ]
+      ],
+      "data": "PLAY glyph"
+    },
+    "SN Key | warm": {
+      "type": "LIGHT",
+      "parent": null,
+      "materials": [],
+      "action": null,
+      "loc": [
+        1.07335,
+        -2.4869,
+        4.16739
+      ],
+      "bounds": null,
+      "data": "SN Key | warm",
+      "light": [
+        "AREA",
+        620.0,
+        [
+          1.0,
+          0.87,
+          0.72
+        ]
+      ]
+    },
+    "SN Fill | cool": {
+      "type": "LIGHT",
+      "parent": null,
+      "materials": [],
+      "action": null,
+      "loc": [
+        4.40466,
+        -0.24751,
+        2.67319
+      ],
+      "bounds": null,
+      "data": "SN Fill | cool",
+      "light": [
+        "AREA",
+        170.0,
+        [
+          0.74,
+          0.84,
+          1.0
+        ]
+      ]
+    },
+    "SN Rim | rear": {
+      "type": "LIGHT",
+      "parent": null,
+      "materials": [],
+      "action": null,
+      "loc": [
+        -0.70864,
+        2.69264,
+        3.82736
+      ],
+      "bounds": null,
+      "data": "SN Rim | rear",
+      "light": [
+        "AREA",
+        330.0,
+        [
+          0.64,
+          0.84,
+          1.0
+        ]
+      ]
+    },
+    "CAM_A1": {
+      "type": "CAMERA",
+      "parent": null,
+      "materials": [],
+      "action": null,
+      "loc": [
+        4.69771,
+        -3.30017,
+        2.25996
+      ],
+      "bounds": null,
+      "data": "CAM_A1"
+    },
+    "CAM_A2": {
+      "type": "CAMERA",
+      "parent": null,
+      "materials": [],
+      "action": null,
+      "loc": [
+        4.02189,
+        -3.79748,
+        2.43989
+      ],
+      "bounds": null,
+      "data": "CAM_A2"
+    },
+    "CAM_M": {
+      "type": "CAMERA",
+      "parent": null,
+      "materials": [],
+      "action": null,
+      "loc": [
+        4.53423,
+        -3.44083,
+        2.0605
+      ],
+      "bounds": null,
+      "data": "CAM_M"
+    }
+  },
+  "poses": {
+    "1": {
+      "PLAY Cap | front plane": [
+        [
+          0.22,
+          0.1,
+          1.05
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | pelvis": [
+        [
+          -1.2933,
+          -0.15748,
+          0.304
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | torso": [
+        [
+          -1.2933,
+          -0.15748,
+          0.304
+        ],
+        [
+          0.77069,
+          -0.00585,
+          0.02039,
+          -0.63686
+        ]
+      ],
+      "GemDroid | head gimbal": [
+        [
+          -1.2749,
+          -0.1655,
+          0.77657
+        ],
+        [
+          0.72111,
+          0.0,
+          0.0,
+          -0.69282
+        ]
+      ],
+      "Large dome": [
+        [
+          -1.2749,
+          -0.1655,
+          0.83557
+        ],
+        [
+          0.72111,
+          0.0,
+          0.0,
+          -0.69282
+        ]
+      ],
+      "Face inset": [
+        [
+          -1.0341,
+          -0.15586,
+          0.85157
+        ],
+        [
+          0.72111,
+          0.0,
+          0.0,
+          -0.69282
+        ]
+      ],
+      "L | boot sole": [
+        [
+          -1.2697,
+          -0.05734,
+          0.0
+        ],
+        [
+          0.80942,
+          0.0,
+          0.0,
+          -0.58723
+        ]
+      ],
+      "L | upper leg": [
+        [
+          -1.31419,
+          -0.05969,
+          0.304
+        ],
+        [
+          0.22889,
+          0.52786,
+          0.7504,
+          0.32539
+        ]
+      ],
+      "L | lower leg": [
+        [
+          -1.20083,
+          -0.01898,
+          0.19123
+        ],
+        [
+          0.28356,
+          0.80356,
+          -0.49351,
+          -0.17415
+        ]
+      ],
+      "L | upper arm": [
+        [
+          -1.3245,
+          0.10095,
+          0.73699
+        ],
+        [
+          0.02629,
+          0.07083,
+          -0.93482,
+          -0.347
+        ]
+      ],
+      "L | forearm": [
+        [
+          -1.34603,
+          0.24221,
+          0.57103
+        ],
+        [
+          0.08096,
+          0.89432,
+          -0.43825,
+          -0.03967
+        ]
+      ],
+      "L | hand": [
+        [
+          -1.37186,
+          0.22219,
+          0.39199
+        ],
+        [
+          0.07483,
+          0.63243,
+          0.76565,
+          0.09059
+        ]
+      ],
+      "R | boot sole": [
+        [
+          -1.33998,
+          -0.33618,
+          0.0
+        ],
+        [
+          0.74342,
+          0.0,
+          0.0,
+          -0.66883
+        ]
+      ],
+      "R | upper leg": [
+        [
+          -1.2724,
+          -0.25527,
+          0.304
+        ],
+        [
+          0.19228,
+          0.92282,
+          0.3268,
+          0.06809
+        ]
+      ],
+      "R | lower leg": [
+        [
+          -1.23093,
+          -0.30648,
+          0.15273
+        ],
+        [
+          0.38028,
+          0.6893,
+          -0.53993,
+          -0.29788
+        ]
+      ],
+      "R | upper arm": [
+        [
+          -1.22299,
+          -0.42926,
+          0.72404
+        ],
+        [
+          0.31454,
+          0.94605,
+          0.07385,
+          0.02456
+        ]
+      ],
+      "R | forearm": [
+        [
+          -1.20264,
+          -0.55881,
+          0.54863
+        ],
+        [
+          0.11422,
+          0.6082,
+          0.77202,
+          0.14499
+        ]
+      ],
+      "R | hand": [
+        [
+          -1.13845,
+          -0.54335,
+          0.37904
+        ],
+        [
+          0.07483,
+          0.63243,
+          0.76565,
+          0.09059
+        ]
+      ],
+      "Hand contact witness": [
+        [
+          -1.12263,
+          -0.54031,
+          0.31194
+        ],
+        [
+          0.07483,
+          0.63243,
+          0.76565,
+          0.09059
+        ]
+      ],
+      "CRT Screen": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "PLAY cap": [
+        [
+          0.22,
+          0.1,
+          1.05
+        ],
+        [
+          0.0,
+          0.0,
+          0.70711,
+          0.70711
+        ]
+      ],
+      "CAM_A1": [
+        [
+          4.69771,
+          -3.30017,
+          2.25996
+        ],
+        [
+          0.70826,
+          0.55335,
+          0.26989,
+          0.34544
+        ]
+      ],
+      "CAM_A2": [
+        [
+          4.02189,
+          -3.79748,
+          2.43989
+        ],
+        [
+          0.74048,
+          0.55799,
+          0.22544,
+          0.29917
+        ]
+      ],
+      "CAM_M": [
+        [
+          4.53423,
+          -3.44083,
+          2.0605
+        ],
+        [
+          0.70433,
+          0.57036,
+          0.26596,
+          0.32844
+        ]
+      ]
+    },
+    "30": {
+      "PLAY Cap | front plane": [
+        [
+          0.22,
+          0.1,
+          1.05
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | pelvis": [
+        [
+          -1.12521,
+          -0.10112,
+          0.30522
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | torso": [
+        [
+          -1.12521,
+          -0.10112,
+          0.30522
+        ],
+        [
+          0.78531,
+          -0.02333,
+          0.01754,
+          -0.61841
+        ]
+      ],
+      "GemDroid | head gimbal": [
+        [
+          -1.09853,
+          -0.09405,
+          0.77742
+        ],
+        [
+          0.73707,
+          0.0,
+          0.0,
+          -0.67582
+        ]
+      ],
+      "Large dome": [
+        [
+          -1.09853,
+          -0.09405,
+          0.83642
+        ],
+        [
+          0.73707,
+          0.0,
+          0.0,
+          -0.67582
+        ]
+      ],
+      "Face inset": [
+        [
+          -0.85843,
+          -0.0732,
+          0.85242
+        ],
+        [
+          0.73707,
+          0.0,
+          0.0,
+          -0.67582
+        ]
+      ],
+      "L | boot sole": [
+        [
+          -1.08488,
+          -0.01784,
+          0.0
+        ],
+        [
+          0.80942,
+          0.0,
+          0.0,
+          -0.58723
+        ]
+      ],
+      "L | upper leg": [
+        [
+          -1.14611,
+          -0.00333,
+          0.30522
+        ],
+        [
+          0.24858,
+          0.55474,
+          0.7246,
+          0.3247
+        ]
+      ],
+      "L | lower leg": [
+        [
+          -1.02723,
+          0.0288,
+          0.19541
+        ],
+        [
+          0.27635,
+          0.84108,
+          -0.44175,
+          -0.14514
+        ]
+      ],
+      "L | upper arm": [
+        [
+          -1.16153,
+          0.16843,
+          0.73097
+        ],
+        [
+          0.0311,
+          0.09148,
+          -0.94236,
+          -0.32034
+        ]
+      ],
+      "L | forearm": [
+        [
+          -1.1872,
+          0.29941,
+          0.55734
+        ],
+        [
+          0.13874,
+          0.79994,
+          -0.57523,
+          -0.09977
+        ]
+      ],
+      "L | hand": [
+        [
+          -1.2453,
+          0.2799,
+          0.38597
+        ],
+        [
+          0.0727,
+          0.61441,
+          0.78019,
+          0.09231
+        ]
+      ],
+      "R | boot sole": [
+        [
+          -1.21397,
+          -0.30925,
+          0.07439
+        ],
+        [
+          0.73834,
+          -0.08672,
+          0.07802,
+          -0.66426
+        ]
+      ],
+      "R | upper leg": [
+        [
+          -1.10431,
+          -0.19891,
+          0.30522
+        ],
+        [
+          0.30555,
+          0.92878,
+          0.19928,
+          0.06556
+        ]
+      ],
+      "R | lower leg": [
+        [
+          -1.06412,
+          -0.28825,
+          0.17245
+        ],
+        [
+          0.48668,
+          0.57634,
+          -0.50158,
+          -0.42355
+        ]
+      ],
+      "R | upper arm": [
+        [
+          -1.03489,
+          -0.35651,
+          0.73167
+        ],
+        [
+          0.30453,
+          0.94609,
+          0.10501,
+          0.0338
+        ]
+      ],
+      "R | forearm": [
+        [
+          -1.00688,
+          -0.48115,
+          0.55379
+        ],
+        [
+          0.12538,
+          0.60733,
+          0.76829,
+          0.15861
+        ]
+      ],
+      "R | hand": [
+        [
+          -0.93675,
+          -0.46451,
+          0.38667
+        ],
+        [
+          0.0727,
+          0.61441,
+          0.78019,
+          0.09231
+        ]
+      ],
+      "Hand contact witness": [
+        [
+          -0.9211,
+          -0.46074,
+          0.31958
+        ],
+        [
+          0.0727,
+          0.61441,
+          0.78019,
+          0.09231
+        ]
+      ],
+      "CRT Screen": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "PLAY cap": [
+        [
+          0.22,
+          0.1,
+          1.05
+        ],
+        [
+          0.0,
+          0.0,
+          0.70711,
+          0.70711
+        ]
+      ],
+      "CAM_A1": [
+        [
+          4.69771,
+          -3.30017,
+          2.25996
+        ],
+        [
+          0.70826,
+          0.55335,
+          0.26989,
+          0.34544
+        ]
+      ],
+      "CAM_A2": [
+        [
+          4.02189,
+          -3.79748,
+          2.43989
+        ],
+        [
+          0.74048,
+          0.55799,
+          0.22544,
+          0.29917
+        ]
+      ],
+      "CAM_M": [
+        [
+          4.53423,
+          -3.44083,
+          2.0605
+        ],
+        [
+          0.70433,
+          0.57036,
+          0.26596,
+          0.32844
+        ]
+      ]
+    },
+    "70": {
+      "PLAY Cap | front plane": [
+        [
+          0.22,
+          0.1,
+          1.05
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | pelvis": [
+        [
+          -0.74994,
+          -0.01718,
+          0.30693
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | torso": [
+        [
+          -0.74994,
+          -0.01718,
+          0.30693
+        ],
+        [
+          0.78837,
+          -0.02164,
+          0.01874,
+          -0.61454
+        ]
+      ],
+      "GemDroid | head gimbal": [
+        [
+          -0.72338,
+          -0.01194,
+          0.77915
+        ],
+        [
+          0.74044,
+          0.0,
+          0.0,
+          -0.67213
+        ]
+      ],
+      "Large dome": [
+        [
+          -0.72338,
+          -0.01194,
+          0.83815
+        ],
+        [
+          0.74044,
+          0.0,
+          0.0,
+          -0.67213
+        ]
+      ],
+      "Face inset": [
+        [
+          -0.4835,
+          0.01131,
+          0.85415
+        ],
+        [
+          0.74044,
+          0.0,
+          0.0,
+          -0.67213
+        ]
+      ],
+      "L | boot sole": [
+        [
+          -0.7338,
+          0.05718,
+          0.0
+        ],
+        [
+          0.80942,
+          0.0,
+          0.0,
+          -0.58723
+        ]
+      ],
+      "L | upper leg": [
+        [
+          -0.77083,
+          0.08061,
+          0.30693
+        ],
+        [
+          0.22293,
+          0.57602,
+          0.73344,
+          0.28386
+        ]
+      ],
+      "L | lower leg": [
+        [
+          -0.66292,
+          0.10693,
+          0.18492
+        ],
+        [
+          0.31621,
+          0.815,
+          -0.45269,
+          -0.17564
+        ]
+      ],
+      "L | upper arm": [
+        [
+          -0.78893,
+          0.25012,
+          0.73385
+        ],
+        [
+          0.04253,
+          0.11209,
+          -0.92821,
+          -0.35221
+        ]
+      ],
+      "L | forearm": [
+        [
+          -0.82351,
+          0.39122,
+          0.56998
+        ],
+        [
+          0.04898,
+          0.9988,
+          0.00106,
+          5e-05
+        ]
+      ],
+      "L | hand": [
+        [
+          -0.82348,
+          0.37342,
+          0.38885
+        ],
+        [
+          0.07223,
+          0.6105,
+          0.78325,
+          0.09267
+        ]
+      ],
+      "R | boot sole": [
+        [
+          -0.76218,
+          -0.2127,
+          0.07439
+        ],
+        [
+          0.73834,
+          -0.08672,
+          0.07802,
+          -0.66426
+        ]
+      ],
+      "R | upper leg": [
+        [
+          -0.72904,
+          -0.11498,
+          0.30693
+        ],
+        [
+          0.35961,
+          0.79015,
+          0.45174,
+          0.2056
+        ]
+      ],
+      "R | lower leg": [
+        [
+          -0.62182,
+          -0.1781,
+          0.19855
+        ],
+        [
+          0.45379,
+          0.64206,
+          -0.50462,
+          -0.35665
+        ]
+      ],
+      "R | upper arm": [
+        [
+          -0.65718,
+          -0.27356,
+          0.73226
+        ],
+        [
+          0.32253,
+          0.94122,
+          0.09496,
+          0.03254
+        ]
+      ],
+      "R | forearm": [
+        [
+          -0.63035,
+          -0.40517,
+          0.55928
+        ],
+        [
+          0.09482,
+          0.56496,
+          0.80835,
+          0.13567
+        ]
+      ],
+      "R | hand": [
+        [
+          -0.57455,
+          -0.38475,
+          0.38726
+        ],
+        [
+          0.07223,
+          0.6105,
+          0.78325,
+          0.09267
+        ]
+      ],
+      "Hand contact witness": [
+        [
+          -0.55894,
+          -0.38082,
+          0.32016
+        ],
+        [
+          0.07223,
+          0.6105,
+          0.78325,
+          0.09267
+        ]
+      ],
+      "CRT Screen": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "PLAY cap": [
+        [
+          0.22,
+          0.1,
+          1.05
+        ],
+        [
+          0.0,
+          0.0,
+          0.70711,
+          0.70711
+        ]
+      ],
+      "CAM_A1": [
+        [
+          4.69771,
+          -3.30017,
+          2.25996
+        ],
+        [
+          0.70826,
+          0.55335,
+          0.26989,
+          0.34544
+        ]
+      ],
+      "CAM_A2": [
+        [
+          4.02189,
+          -3.79748,
+          2.43989
+        ],
+        [
+          0.74048,
+          0.55799,
+          0.22544,
+          0.29917
+        ]
+      ],
+      "CAM_M": [
+        [
+          4.53423,
+          -3.44083,
+          2.0605
+        ],
+        [
+          0.70433,
+          0.57036,
+          0.26596,
+          0.32844
+        ]
+      ]
+    },
+    "110": {
+      "PLAY Cap | front plane": [
+        [
+          0.22,
+          0.1,
+          1.05
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | pelvis": [
+        [
+          -0.37314,
+          0.01451,
+          0.29707
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | torso": [
+        [
+          -0.37314,
+          0.01451,
+          0.29707
+        ],
+        [
+          0.80748,
+          -0.01172,
+          0.00856,
+          -0.58971
+        ]
+      ],
+      "GemDroid | head gimbal": [
+        [
+          -0.36006,
+          0.01869,
+          0.76987
+        ],
+        [
+          0.80757,
+          0.0,
+          0.0,
+          -0.58977
+        ]
+      ],
+      "Large dome": [
+        [
+          -0.36006,
+          0.01869,
+          0.82887
+        ],
+        [
+          0.80757,
+          0.0,
+          0.0,
+          -0.58977
+        ]
+      ],
+      "Face inset": [
+        [
+          -0.1305,
+          0.09203,
+          0.84487
+        ],
+        [
+          0.80757,
+          0.0,
+          0.0,
+          -0.58977
+        ]
+      ],
+      "L | boot sole": [
+        [
+          -0.37491,
+          0.13388,
+          0.0
+        ],
+        [
+          0.80942,
+          0.0,
+          0.0,
+          -0.58723
+        ]
+      ],
+      "L | upper leg": [
+        [
+          -0.40358,
+          0.10976,
+          0.29707
+        ],
+        [
+          0.19866,
+          0.45031,
+          0.79643,
+          0.35136
+        ]
+      ],
+      "L | lower leg": [
+        [
+          -0.29915,
+          0.17259,
+          0.18584
+        ],
+        [
+          0.30223,
+          0.78917,
+          -0.49931,
+          -0.19122
+        ]
+      ],
+      "L | upper arm": [
+        [
+          -0.44065,
+          0.27638,
+          0.72381
+        ],
+        [
+          0.05596,
+          0.14749,
+          -0.92327,
+          -0.35027
+        ]
+      ],
+      "L | forearm": [
+        [
+          -0.48591,
+          0.41442,
+          0.55992
+        ],
+        [
+          0.04944,
+          0.99869,
+          0.01279,
+          0.00063
+        ]
+      ],
+      "L | hand": [
+        [
+          -0.48545,
+          0.39645,
+          0.37881
+        ],
+        [
+          0.0693,
+          0.58569,
+          0.80197,
+          0.09489
+        ]
+      ],
+      "R | boot sole": [
+        [
+          -0.36774,
+          -0.18942,
+          0.07439
+        ],
+        [
+          0.84234,
+          -0.09893,
+          0.0618,
+          -0.52617
+        ]
+      ],
+      "R | upper leg": [
+        [
+          -0.34271,
+          -0.08075,
+          0.29707
+        ],
+        [
+          0.36778,
+          0.77385,
+          0.46573,
+          0.22135
+        ]
+      ],
+      "R | lower leg": [
+        [
+          -0.22966,
+          -0.14065,
+          0.19288
+        ],
+        [
+          0.48426,
+          0.65822,
+          -0.46429,
+          -0.34158
+        ]
+      ],
+      "R | upper arm": [
+        [
+          -0.27631,
+          -0.238,
+          0.72381
+        ],
+        [
+          0.33281,
+          0.92223,
+          0.18512,
+          0.06681
+        ]
+      ],
+      "R | forearm": [
+        [
+          -0.22234,
+          -0.36702,
+          0.55527
+        ],
+        [
+          0.05935,
+          0.47773,
+          0.86981,
+          0.10805
+        ]
+      ],
+      "R | hand": [
+        [
+          -0.18476,
+          -0.34313,
+          0.37881
+        ],
+        [
+          0.0693,
+          0.58569,
+          0.80197,
+          0.09489
+        ]
+      ],
+      "Hand contact witness": [
+        [
+          -0.16942,
+          -0.33823,
+          0.31171
+        ],
+        [
+          0.0693,
+          0.58569,
+          0.80197,
+          0.09489
+        ]
+      ],
+      "CRT Screen": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "PLAY cap": [
+        [
+          0.22,
+          0.1,
+          1.05
+        ],
+        [
+          0.0,
+          0.0,
+          0.70711,
+          0.70711
+        ]
+      ],
+      "CAM_A1": [
+        [
+          4.69771,
+          -3.30017,
+          2.25996
+        ],
+        [
+          0.70826,
+          0.55335,
+          0.26989,
+          0.34544
+        ]
+      ],
+      "CAM_A2": [
+        [
+          4.02189,
+          -3.79748,
+          2.43989
+        ],
+        [
+          0.74048,
+          0.55799,
+          0.22544,
+          0.29917
+        ]
+      ],
+      "CAM_M": [
+        [
+          4.53423,
+          -3.44083,
+          2.0605
+        ],
+        [
+          0.70433,
+          0.57036,
+          0.26596,
+          0.32844
+        ]
+      ]
+    },
+    "145": {
+      "PLAY Cap | front plane": [
+        [
+          0.22,
+          0.1,
+          1.05
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | pelvis": [
+        [
+          -0.07043,
+          -0.24448,
+          0.29626
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | torso": [
+        [
+          -0.07043,
+          -0.24448,
+          0.29626
+        ],
+        [
+          0.98698,
+          -0.02154,
+          0.00348,
+          -0.15933
+        ]
+      ],
+      "GemDroid | head gimbal": [
+        [
+          -0.06394,
+          -0.22489,
+          0.7688
+        ],
+        [
+          0.98722,
+          0.0,
+          0.0,
+          -0.15937
+        ]
+      ],
+      "Large dome": [
+        [
+          -0.06394,
+          -0.22489,
+          0.8278
+        ],
+        [
+          0.98722,
+          0.0,
+          0.0,
+          -0.15937
+        ]
+      ],
+      "Face inset": [
+        [
+          0.01189,
+          0.00386,
+          0.8438
+        ],
+        [
+          0.98722,
+          0.0,
+          0.0,
+          -0.15937
+        ]
+      ],
+      "L | boot sole": [
+        [
+          -0.12229,
+          -0.0244,
+          0.00931
+        ],
+        [
+          0.99992,
+          0.00823,
+          -0.00219,
+          0.00902
+        ]
+      ],
+      "L | upper leg": [
+        [
+          -0.16535,
+          -0.21301,
+          0.29626
+        ],
+        [
+          0.04759,
+          0.07125,
+          0.82848,
+          0.55343
+        ]
+      ],
+      "L | lower leg": [
+        [
+          -0.13933,
+          -0.06282,
+          0.23308
+        ],
+        [
+          0.02954,
+          0.37903,
+          0.92211,
+          0.07187
+        ]
+      ],
+      "L | upper arm": [
+        [
+          -0.31991,
+          -0.13899,
+          0.72272
+        ],
+        [
+          0.20314,
+          0.53734,
+          -0.76565,
+          -0.28946
+        ]
+      ],
+      "L | forearm": [
+        [
+          -0.45616,
+          -0.08973,
+          0.55849
+        ],
+        [
+          0.03451,
+          0.51747,
+          0.85311,
+          0.05689
+        ]
+      ],
+      "L | hand": [
+        [
+          -0.43473,
+          -0.07857,
+          0.3781
+        ],
+        [
+          0.01873,
+          0.15827,
+          0.98038,
+          0.116
+        ]
+      ],
+      "R | boot sole": [
+        [
+          0.01,
+          -0.283,
+          0.0
+        ],
+        [
+          0.99818,
+          0.0,
+          0.0,
+          -0.06036
+        ]
+      ],
+      "R | upper leg": [
+        [
+          0.02449,
+          -0.27595,
+          0.29626
+        ],
+        [
+          0.07447,
+          0.23461,
+          0.92381,
+          0.29323
+        ]
+      ],
+      "R | lower leg": [
+        [
+          0.06989,
+          -0.19232,
+          0.16146
+        ],
+        [
+          0.43852,
+          0.86214,
+          -0.22623,
+          -0.11507
+        ]
+      ],
+      "R | upper arm": [
+        [
+          0.19265,
+          -0.30891,
+          0.72272
+        ],
+        [
+          0.21182,
+          0.76527,
+          0.58584,
+          0.16215
+        ]
+      ],
+      "R | forearm": [
+        [
+          0.30136,
+          -0.3383,
+          0.53489
+        ],
+        [
+          0.02012,
+          0.31598,
+          -0.94663,
+          -0.06029
+        ]
+      ],
+      "R | hand": [
+        [
+          0.28749,
+          -0.31984,
+          0.35436
+        ],
+        [
+          0.01873,
+          0.15827,
+          0.98038,
+          0.116
+        ]
+      ],
+      "Hand contact witness": [
+        [
+          0.29256,
+          -0.30456,
+          0.28726
+        ],
+        [
+          0.01873,
+          0.15827,
+          0.98038,
+          0.116
+        ]
+      ],
+      "CRT Screen": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "PLAY cap": [
+        [
+          0.22,
+          0.1,
+          1.05
+        ],
+        [
+          0.0,
+          0.0,
+          0.70711,
+          0.70711
+        ]
+      ],
+      "CAM_A1": [
+        [
+          4.69771,
+          -3.30017,
+          2.25996
+        ],
+        [
+          0.70826,
+          0.55335,
+          0.26989,
+          0.34544
+        ]
+      ],
+      "CAM_A2": [
+        [
+          4.02189,
+          -3.79748,
+          2.43989
+        ],
+        [
+          0.74048,
+          0.55799,
+          0.22544,
+          0.29917
+        ]
+      ],
+      "CAM_M": [
+        [
+          4.53423,
+          -3.44083,
+          2.0605
+        ],
+        [
+          0.70433,
+          0.57036,
+          0.26596,
+          0.32844
+        ]
+      ]
+    },
+    "175": {
+      "PLAY Cap | front plane": [
+        [
+          0.22,
+          0.1,
+          1.05
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | pelvis": [
+        [
+          -0.077,
+          -0.19806,
+          0.27074
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | torso": [
+        [
+          -0.077,
+          -0.19806,
+          0.27074
+        ],
+        [
+          0.99952,
+          -0.02852,
+          0.00035,
+          -0.01229
+        ]
+      ],
+      "GemDroid | head gimbal": [
+        [
+          -0.07634,
+          -0.1711,
+          0.74297
+        ],
+        [
+          0.95438,
+          0.13562,
+          -0.03743,
+          -0.26339
+        ]
+      ],
+      "Large dome": [
+        [
+          -0.08477,
+          -0.18521,
+          0.79963
+        ],
+        [
+          0.95438,
+          0.13562,
+          -0.03743,
+          -0.26339
+        ]
+      ],
+      "Face inset": [
+        [
+          0.03166,
+          0.00966,
+          0.88214
+        ],
+        [
+          0.95438,
+          0.13562,
+          -0.03743,
+          -0.26339
+        ]
+      ],
+      "L | boot sole": [
+        [
+          -0.109,
+          -0.006,
+          0.0
+        ],
+        [
+          0.99899,
+          0.0,
+          0.0,
+          0.04498
+        ]
+      ],
+      "L | upper leg": [
+        [
+          -0.17697,
+          -0.19561,
+          0.27074
+        ],
+        [
+          0.00706,
+          0.01035,
+          0.82595,
+          0.5636
+        ]
+      ],
+      "L | lower leg": [
+        [
+          -0.17312,
+          -0.04201,
+          0.21058
+        ],
+        [
+          0.13686,
+          0.60224,
+          0.76694,
+          0.17429
+        ]
+      ],
+      "L | upper arm": [
+        [
+          -0.34625,
+          -0.16409,
+          0.69687
+        ],
+        [
+          0.24859,
+          0.64992,
+          -0.6708,
+          -0.25658
+        ]
+      ],
+      "L | forearm": [
+        [
+          -0.49232,
+          -0.15947,
+          0.53378
+        ],
+        [
+          0.03196,
+          0.61738,
+          0.78497,
+          0.04063
+        ]
+      ],
+      "L | hand": [
+        [
+          -0.47406,
+          -0.15504,
+          0.35275
+        ],
+        [
+          0.00144,
+          0.01221,
+          0.993,
+          0.11749
+        ]
+      ],
+      "R | boot sole": [
+        [
+          0.01,
+          -0.283,
+          0.0
+        ],
+        [
+          0.99818,
+          0.0,
+          0.0,
+          -0.06036
+        ]
+      ],
+      "R | upper leg": [
+        [
+          0.02297,
+          -0.20052,
+          0.27074
+        ],
+        [
+          0.02328,
+          0.15743,
+          0.97663,
+          0.14443
+        ]
+      ],
+      "R | lower leg": [
+        [
+          0.03798,
+          -0.15518,
+          0.1128
+        ],
+        [
+          0.59733,
+          0.79557,
+          -0.08101,
+          -0.06082
+        ]
+      ],
+      "R | upper arm": [
+        [
+          0.19359,
+          -0.17737,
+          0.69687
+        ],
+        [
+          0.41341,
+          0.59051,
+          0.56779,
+          0.3975
+        ]
+      ],
+      "R | forearm": [
+        [
+          0.39921,
+          -0.18543,
+          0.62194
+        ],
+        [
+          0.69532,
+          0.15588,
+          -0.15348,
+          -0.6846
+        ]
+      ],
+      "R | hand": [
+        [
+          0.32153,
+          -0.18664,
+          0.78652
+        ],
+        [
+          0.0,
+          -0.0,
+          -0.70711,
+          -0.70711
+        ]
+      ],
+      "Hand contact witness": [
+        [
+          0.32153,
+          -0.11764,
+          0.78652
+        ],
+        [
+          0.0,
+          -0.0,
+          -0.70711,
+          -0.70711
+        ]
+      ],
+      "CRT Screen": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "PLAY cap": [
+        [
+          0.22,
+          0.1,
+          1.05
+        ],
+        [
+          0.0,
+          0.0,
+          0.70711,
+          0.70711
+        ]
+      ],
+      "CAM_A1": [
+        [
+          4.69771,
+          -3.30017,
+          2.25996
+        ],
+        [
+          0.70826,
+          0.55335,
+          0.26989,
+          0.34544
+        ]
+      ],
+      "CAM_A2": [
+        [
+          4.02189,
+          -3.79748,
+          2.43989
+        ],
+        [
+          0.74048,
+          0.55799,
+          0.22544,
+          0.29917
+        ]
+      ],
+      "CAM_M": [
+        [
+          4.53423,
+          -3.44083,
+          2.0605
+        ],
+        [
+          0.70433,
+          0.57036,
+          0.26596,
+          0.32844
+        ]
+      ]
+    },
+    "186": {
+      "PLAY Cap | front plane": [
+        [
+          0.22,
+          0.1,
+          1.05
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | pelvis": [
+        [
+          -0.09178,
+          -0.21352,
+          0.29069
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | torso": [
+        [
+          -0.09178,
+          -0.21352,
+          0.29069
+        ],
+        [
+          0.99962,
+          -0.02538,
+          0.00026,
+          -0.01039
+        ]
+      ],
+      "GemDroid | head gimbal": [
+        [
+          -0.09128,
+          -0.18952,
+          0.76308
+        ],
+        [
+          0.95425,
+          0.13511,
+          -0.0374,
+          -0.26412
+        ]
+      ],
+      "Large dome": [
+        [
+          -0.0997,
+          -0.20357,
+          0.81976
+        ],
+        [
+          0.95425,
+          0.13511,
+          -0.0374,
+          -0.26412
+        ]
+      ],
+      "Face inset": [
+        [
+          0.01706,
+          -0.0088,
+          0.90204
+        ],
+        [
+          0.95425,
+          0.13511,
+          -0.0374,
+          -0.26412
+        ]
+      ],
+      "L | boot sole": [
+        [
+          -0.109,
+          -0.006,
+          0.0
+        ],
+        [
+          0.99899,
+          0.0,
+          0.0,
+          0.04498
+        ]
+      ],
+      "L | upper leg": [
+        [
+          -0.19176,
+          -0.21144,
+          0.29069
+        ],
+        [
+          0.03702,
+          0.06577,
+          0.86898,
+          0.48906
+        ]
+      ],
+      "L | lower leg": [
+        [
+          -0.17053,
+          -0.072,
+          0.20507
+        ],
+        [
+          0.11712,
+          0.43828,
+          0.86097,
+          0.23007
+        ]
+      ],
+      "L | upper arm": [
+        [
+          -0.36121,
+          -0.18324,
+          0.71699
+        ],
+        [
+          0.24746,
+          0.64915,
+          -0.6721,
+          -0.25621
+        ]
+      ],
+      "L | forearm": [
+        [
+          -0.5069,
+          -0.17818,
+          0.55356
+        ],
+        [
+          0.029,
+          0.52246,
+          0.85086,
+          0.04723
+        ]
+      ],
+      "L | hand": [
+        [
+          -0.48894,
+          -0.16907,
+          0.37268
+        ],
+        [
+          0.00122,
+          0.01033,
+          0.99302,
+          0.11749
+        ]
+      ],
+      "R | boot sole": [
+        [
+          0.01,
+          -0.283,
+          0.0
+        ],
+        [
+          0.99818,
+          0.0,
+          0.0,
+          -0.06036
+        ]
+      ],
+      "R | upper leg": [
+        [
+          0.0082,
+          -0.2156,
+          0.29069
+        ],
+        [
+          0.03713,
+          0.20585,
+          0.96235,
+          0.1736
+        ]
+      ],
+      "R | lower leg": [
+        [
+          0.03179,
+          -0.16299,
+          0.13609
+        ],
+        [
+          0.53314,
+          0.84169,
+          -0.07227,
+          -0.04578
+        ]
+      ],
+      "R | upper arm": [
+        [
+          0.17868,
+          -0.19447,
+          0.71699
+        ],
+        [
+          0.37673,
+          0.30734,
+          0.55239,
+          0.67711
+        ]
+      ],
+      "R | forearm": [
+        [
+          0.36097,
+          -0.08136,
+          0.76097
+        ],
+        [
+          0.54915,
+          0.1864,
+          -0.26186,
+          -0.77144
+        ]
+      ],
+      "R | hand": [
+        [
+          0.25629,
+          -0.04509,
+          0.90536
+        ],
+        [
+          0.0,
+          -0.0,
+          -0.70711,
+          -0.70711
+        ]
+      ],
+      "Hand contact witness": [
+        [
+          0.25629,
+          0.02391,
+          0.90536
+        ],
+        [
+          0.0,
+          -0.0,
+          -0.70711,
+          -0.70711
+        ]
+      ],
+      "CRT Screen": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "PLAY cap": [
+        [
+          0.22,
+          0.1,
+          1.05
+        ],
+        [
+          0.0,
+          0.0,
+          0.70711,
+          0.70711
+        ]
+      ],
+      "CAM_A1": [
+        [
+          4.69771,
+          -3.30017,
+          2.25996
+        ],
+        [
+          0.70826,
+          0.55335,
+          0.26989,
+          0.34544
+        ]
+      ],
+      "CAM_A2": [
+        [
+          4.02189,
+          -3.79748,
+          2.43989
+        ],
+        [
+          0.74048,
+          0.55799,
+          0.22544,
+          0.29917
+        ]
+      ],
+      "CAM_M": [
+        [
+          4.53423,
+          -3.44083,
+          2.0605
+        ],
+        [
+          0.70433,
+          0.57036,
+          0.26596,
+          0.32844
+        ]
+      ]
+    },
+    "191": {
+      "PLAY Cap | front plane": [
+        [
+          0.22,
+          0.1,
+          1.05
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | pelvis": [
+        [
+          -0.101,
+          -0.232,
+          0.3
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | torso": [
+        [
+          -0.101,
+          -0.232,
+          0.3
+        ],
+        [
+          0.99991,
+          -0.008,
+          8e-05,
+          -0.0104
+        ]
+      ],
+      "GemDroid | head gimbal": [
+        [
+          -0.10084,
+          -0.22443,
+          0.77294
+        ],
+        [
+          0.95331,
+          0.1358,
+          -0.03804,
+          -0.26705
+        ]
+      ],
+      "Large dome": [
+        [
+          -0.1094,
+          -0.23851,
+          0.82959
+        ],
+        [
+          0.95331,
+          0.1358,
+          -0.03804,
+          -0.26705
+        ]
+      ],
+      "Face inset": [
+        [
+          0.00849,
+          -0.04459,
+          0.91225
+        ],
+        [
+          0.95331,
+          0.1358,
+          -0.03804,
+          -0.26705
+        ]
+      ],
+      "L | boot sole": [
+        [
+          -0.109,
+          -0.006,
+          0.0
+        ],
+        [
+          0.99899,
+          0.0,
+          0.0,
+          0.04498
+        ]
+      ],
+      "L | upper leg": [
+        [
+          -0.20098,
+          -0.22992,
+          0.3
+        ],
+        [
+          0.07956,
+          0.19444,
+          0.90487,
+          0.37024
+        ]
+      ],
+      "L | lower leg": [
+        [
+          -0.15347,
+          -0.12447,
+          0.18232
+        ],
+        [
+          0.08129,
+          0.20195,
+          0.90542,
+          0.36444
+        ]
+      ],
+      "L | upper arm": [
+        [
+          -0.37074,
+          -0.21656,
+          0.7269
+        ],
+        [
+          0.23912,
+          0.64099,
+          -0.68335,
+          -0.25492
+        ]
+      ],
+      "L | forearm": [
+        [
+          -0.51388,
+          -0.20739,
+          0.56141
+        ],
+        [
+          0.0227,
+          0.27344,
+          0.95833,
+          0.07955
+        ]
+      ],
+      "L | hand": [
+        [
+          -0.49804,
+          -0.1819,
+          0.3819
+        ],
+        [
+          0.00122,
+          0.01033,
+          0.99302,
+          0.11749
+        ]
+      ],
+      "R | boot sole": [
+        [
+          0.01,
+          -0.283,
+          0.0
+        ],
+        [
+          0.99818,
+          0.0,
+          0.0,
+          -0.06036
+        ]
+      ],
+      "R | upper leg": [
+        [
+          -0.00102,
+          -0.23408,
+          0.3
+        ],
+        [
+          0.04524,
+          0.20334,
+          0.95472,
+          0.21243
+        ]
+      ],
+      "R | lower leg": [
+        [
+          0.02749,
+          -0.17019,
+          0.15057
+        ],
+        [
+          0.48878,
+          0.86923,
+          -0.06482,
+          -0.03645
+        ]
+      ],
+      "R | upper arm": [
+        [
+          0.16915,
+          -0.22779,
+          0.7269
+        ],
+        [
+          0.24243,
+          0.16258,
+          0.53272,
+          0.79436
+        ]
+      ],
+      "R | forearm": [
+        [
+          0.28228,
+          -0.0597,
+          0.81002
+        ],
+        [
+          0.28086,
+          0.09451,
+          -0.30459,
+          -0.90521
+        ]
+      ],
+      "R | hand": [
+        [
+          0.22,
+          0.031,
+          0.955
+        ],
+        [
+          0.0,
+          -0.0,
+          -0.70711,
+          -0.70711
+        ]
+      ],
+      "Hand contact witness": [
+        [
+          0.22,
+          0.1,
+          0.955
+        ],
+        [
+          0.0,
+          -0.0,
+          -0.70711,
+          -0.70711
+        ]
+      ],
+      "CRT Screen": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "PLAY cap": [
+        [
+          0.22,
+          0.1,
+          1.05
+        ],
+        [
+          0.0,
+          0.0,
+          0.70711,
+          0.70711
+        ]
+      ],
+      "CAM_A1": [
+        [
+          4.69771,
+          -3.30017,
+          2.25996
+        ],
+        [
+          0.70826,
+          0.55335,
+          0.26989,
+          0.34544
+        ]
+      ],
+      "CAM_A2": [
+        [
+          4.02189,
+          -3.79748,
+          2.43989
+        ],
+        [
+          0.74048,
+          0.55799,
+          0.22544,
+          0.29917
+        ]
+      ],
+      "CAM_M": [
+        [
+          4.53423,
+          -3.44083,
+          2.0605
+        ],
+        [
+          0.70433,
+          0.57036,
+          0.26596,
+          0.32844
+        ]
+      ]
+    },
+    "194": {
+      "PLAY Cap | front plane": [
+        [
+          0.22,
+          0.13479,
+          1.05
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | pelvis": [
+        [
+          -0.101,
+          -0.232,
+          0.30089
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | torso": [
+        [
+          -0.101,
+          -0.232,
+          0.30089
+        ],
+        [
+          0.99989,
+          -0.0107,
+          0.00011,
+          -0.0104
+        ]
+      ],
+      "GemDroid | head gimbal": [
+        [
+          -0.10079,
+          -0.22188,
+          0.77378
+        ],
+        [
+          0.95294,
+          0.13576,
+          -0.03823,
+          -0.26836
+        ]
+      ],
+      "Large dome": [
+        [
+          -0.10939,
+          -0.23594,
+          0.83044
+        ],
+        [
+          0.95294,
+          0.13576,
+          -0.03823,
+          -0.26836
+        ]
+      ],
+      "Face inset": [
+        [
+          0.00904,
+          -0.04235,
+          0.9131
+        ],
+        [
+          0.95294,
+          0.13576,
+          -0.03823,
+          -0.26836
+        ]
+      ],
+      "L | boot sole": [
+        [
+          -0.109,
+          -0.006,
+          0.0
+        ],
+        [
+          0.99899,
+          0.0,
+          0.0,
+          0.04498
+        ]
+      ],
+      "L | upper leg": [
+        [
+          -0.20098,
+          -0.22992,
+          0.30089
+        ],
+        [
+          0.07937,
+          0.19451,
+          0.90522,
+          0.36937
+        ]
+      ],
+      "L | lower leg": [
+        [
+          -0.15356,
+          -0.12467,
+          0.183
+        ],
+        [
+          0.08109,
+          0.20201,
+          0.90577,
+          0.36358
+        ]
+      ],
+      "L | upper arm": [
+        [
+          -0.37069,
+          -0.21425,
+          0.72773
+        ],
+        [
+          0.23912,
+          0.64099,
+          -0.68335,
+          -0.25492
+        ]
+      ],
+      "L | forearm": [
+        [
+          -0.51383,
+          -0.20509,
+          0.56224
+        ],
+        [
+          0.0227,
+          0.27344,
+          0.95833,
+          0.07955
+        ]
+      ],
+      "L | hand": [
+        [
+          -0.498,
+          -0.1796,
+          0.38273
+        ],
+        [
+          0.00122,
+          0.01033,
+          0.99302,
+          0.11749
+        ]
+      ],
+      "R | boot sole": [
+        [
+          0.01,
+          -0.283,
+          0.0
+        ],
+        [
+          0.99818,
+          0.0,
+          0.0,
+          -0.06036
+        ]
+      ],
+      "R | upper leg": [
+        [
+          -0.00102,
+          -0.23408,
+          0.30089
+        ],
+        [
+          0.04503,
+          0.20377,
+          0.95494,
+          0.21105
+        ]
+      ],
+      "R | lower leg": [
+        [
+          0.02736,
+          -0.1706,
+          0.15126
+        ],
+        [
+          0.48653,
+          0.87051,
+          -0.06471,
+          -0.03617
+        ]
+      ],
+      "R | upper arm": [
+        [
+          0.16919,
+          -0.22548,
+          0.72773
+        ],
+        [
+          0.19558,
+          0.126,
+          0.52673,
+          0.81757
+        ]
+      ],
+      "R | forearm": [
+        [
+          0.25944,
+          -0.04765,
+          0.81826
+        ],
+        [
+          0.15581,
+          0.05871,
+          -0.34768,
+          -0.92271
+        ]
+      ],
+      "R | hand": [
+        [
+          0.22,
+          0.06579,
+          0.955
+        ],
+        [
+          0.0,
+          -0.0,
+          -0.70711,
+          -0.70711
+        ]
+      ],
+      "Hand contact witness": [
+        [
+          0.22,
+          0.13479,
+          0.955
+        ],
+        [
+          0.0,
+          -0.0,
+          -0.70711,
+          -0.70711
+        ]
+      ],
+      "CRT Screen": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "PLAY cap": [
+        [
+          0.22,
+          0.13479,
+          1.05
+        ],
+        [
+          0.0,
+          0.0,
+          0.70711,
+          0.70711
+        ]
+      ],
+      "CAM_A1": [
+        [
+          4.69771,
+          -3.30017,
+          2.25996
+        ],
+        [
+          0.70826,
+          0.55335,
+          0.26989,
+          0.34544
+        ]
+      ],
+      "CAM_A2": [
+        [
+          4.02189,
+          -3.79748,
+          2.43989
+        ],
+        [
+          0.74048,
+          0.55799,
+          0.22544,
+          0.29917
+        ]
+      ],
+      "CAM_M": [
+        [
+          4.53423,
+          -3.44083,
+          2.0605
+        ],
+        [
+          0.70433,
+          0.57036,
+          0.26596,
+          0.32844
+        ]
+      ]
+    },
+    "195": {
+      "PLAY Cap | front plane": [
+        [
+          0.22,
+          0.138,
+          1.05
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | pelvis": [
+        [
+          -0.101,
+          -0.232,
+          0.301
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | torso": [
+        [
+          -0.101,
+          -0.232,
+          0.301
+        ],
+        [
+          0.99989,
+          -0.011,
+          0.00011,
+          -0.0104
+        ]
+      ],
+      "GemDroid | head gimbal": [
+        [
+          -0.10078,
+          -0.2216,
+          0.77389
+        ],
+        [
+          0.9529,
+          0.13575,
+          -0.03825,
+          -0.26851
+        ]
+      ],
+      "Large dome": [
+        [
+          -0.10939,
+          -0.23565,
+          0.83054
+        ],
+        [
+          0.9529,
+          0.13575,
+          -0.03825,
+          -0.26851
+        ]
+      ],
+      "Face inset": [
+        [
+          0.0091,
+          -0.04209,
+          0.9132
+        ],
+        [
+          0.9529,
+          0.13575,
+          -0.03825,
+          -0.26851
+        ]
+      ],
+      "L | boot sole": [
+        [
+          -0.109,
+          -0.006,
+          0.0
+        ],
+        [
+          0.99899,
+          0.0,
+          0.0,
+          0.04498
+        ]
+      ],
+      "L | upper leg": [
+        [
+          -0.20098,
+          -0.22992,
+          0.301
+        ],
+        [
+          0.07935,
+          0.19452,
+          0.90527,
+          0.36927
+        ]
+      ],
+      "L | lower leg": [
+        [
+          -0.15357,
+          -0.1247,
+          0.18308
+        ],
+        [
+          0.08107,
+          0.20202,
+          0.90581,
+          0.36348
+        ]
+      ],
+      "L | upper arm": [
+        [
+          -0.37068,
+          -0.214,
+          0.72783
+        ],
+        [
+          0.23912,
+          0.64099,
+          -0.68335,
+          -0.25492
+        ]
+      ],
+      "L | forearm": [
+        [
+          -0.51383,
+          -0.20483,
+          0.56234
+        ],
+        [
+          0.0227,
+          0.27344,
+          0.95833,
+          0.07955
+        ]
+      ],
+      "L | hand": [
+        [
+          -0.49799,
+          -0.17934,
+          0.38283
+        ],
+        [
+          0.00122,
+          0.01033,
+          0.99302,
+          0.11749
+        ]
+      ],
+      "R | boot sole": [
+        [
+          0.01,
+          -0.283,
+          0.0
+        ],
+        [
+          0.99818,
+          0.0,
+          0.0,
+          -0.06036
+        ]
+      ],
+      "R | upper leg": [
+        [
+          -0.00102,
+          -0.23408,
+          0.301
+        ],
+        [
+          0.04501,
+          0.20382,
+          0.95497,
+          0.21088
+        ]
+      ],
+      "R | lower leg": [
+        [
+          0.02735,
+          -0.17065,
+          0.15134
+        ],
+        [
+          0.48626,
+          0.87066,
+          -0.0647,
+          -0.03613
+        ]
+      ],
+      "R | upper arm": [
+        [
+          0.1692,
+          -0.22522,
+          0.72783
+        ],
+        [
+          0.19051,
+          0.12204,
+          0.52541,
+          0.82022
+        ]
+      ],
+      "R | forearm": [
+        [
+          0.25688,
+          -0.04665,
+          0.8194
+        ],
+        [
+          0.14362,
+          0.05489,
+          -0.35278,
+          -0.92299
+        ]
+      ],
+      "R | hand": [
+        [
+          0.22,
+          0.069,
+          0.955
+        ],
+        [
+          0.0,
+          -0.0,
+          -0.70711,
+          -0.70711
+        ]
+      ],
+      "Hand contact witness": [
+        [
+          0.22,
+          0.138,
+          0.955
+        ],
+        [
+          0.0,
+          -0.0,
+          -0.70711,
+          -0.70711
+        ]
+      ],
+      "CRT Screen": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "PLAY cap": [
+        [
+          0.22,
+          0.138,
+          1.05
+        ],
+        [
+          0.0,
+          0.0,
+          0.70711,
+          0.70711
+        ]
+      ],
+      "CAM_A1": [
+        [
+          4.69771,
+          -3.30017,
+          2.25996
+        ],
+        [
+          0.70826,
+          0.55335,
+          0.26989,
+          0.34544
+        ]
+      ],
+      "CAM_A2": [
+        [
+          4.02189,
+          -3.79748,
+          2.43989
+        ],
+        [
+          0.74048,
+          0.55799,
+          0.22544,
+          0.29917
+        ]
+      ],
+      "CAM_M": [
+        [
+          4.53423,
+          -3.44083,
+          2.0605
+        ],
+        [
+          0.70433,
+          0.57036,
+          0.26596,
+          0.32844
+        ]
+      ]
+    },
+    "198": {
+      "PLAY Cap | front plane": [
+        [
+          0.22,
+          0.138,
+          1.05
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | pelvis": [
+        [
+          -0.10112,
+          -0.232,
+          0.30088
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | torso": [
+        [
+          -0.10112,
+          -0.232,
+          0.30088
+        ],
+        [
+          0.99989,
+          -0.01059,
+          0.00011,
+          -0.0104
+        ]
+      ],
+      "GemDroid | head gimbal": [
+        [
+          -0.10092,
+          -0.22198,
+          0.77377
+        ],
+        [
+          0.95294,
+          0.13573,
+          -0.03823,
+          -0.26838
+        ]
+      ],
+      "Large dome": [
+        [
+          -0.10951,
+          -0.23603,
+          0.83043
+        ],
+        [
+          0.95294,
+          0.13573,
+          -0.03823,
+          -0.26838
+        ]
+      ],
+      "Face inset": [
+        [
+          0.00893,
+          -0.04244,
+          0.91308
+        ],
+        [
+          0.95294,
+          0.13573,
+          -0.03823,
+          -0.26838
+        ]
+      ],
+      "L | boot sole": [
+        [
+          -0.109,
+          -0.006,
+          0.0
+        ],
+        [
+          0.99899,
+          0.0,
+          0.0,
+          0.04498
+        ]
+      ],
+      "L | upper leg": [
+        [
+          -0.2011,
+          -0.22992,
+          0.30088
+        ],
+        [
+          0.07948,
+          0.19473,
+          0.90515,
+          0.36942
+        ]
+      ],
+      "L | lower leg": [
+        [
+          -0.15362,
+          -0.12468,
+          0.183
+        ],
+        [
+          0.0812,
+          0.20224,
+          0.90569,
+          0.36363
+        ]
+      ],
+      "L | upper arm": [
+        [
+          -0.37082,
+          -0.21434,
+          0.72772
+        ],
+        [
+          0.23912,
+          0.64099,
+          -0.68335,
+          -0.25492
+        ]
+      ],
+      "L | forearm": [
+        [
+          -0.51396,
+          -0.20518,
+          0.56223
+        ],
+        [
+          0.0227,
+          0.27344,
+          0.95833,
+          0.07955
+        ]
+      ],
+      "L | hand": [
+        [
+          -0.49812,
+          -0.17969,
+          0.38272
+        ],
+        [
+          0.00122,
+          0.01033,
+          0.99302,
+          0.11749
+        ]
+      ],
+      "R | boot sole": [
+        [
+          0.01,
+          -0.283,
+          0.0
+        ],
+        [
+          0.99818,
+          0.0,
+          0.0,
+          -0.06036
+        ]
+      ],
+      "R | upper leg": [
+        [
+          -0.00115,
+          -0.23408,
+          0.30088
+        ],
+        [
+          0.04517,
+          0.20425,
+          0.95481,
+          0.21114
+        ]
+      ],
+      "R | lower leg": [
+        [
+          0.02732,
+          -0.1706,
+          0.15127
+        ],
+        [
+          0.48653,
+          0.87053,
+          -0.06457,
+          -0.03609
+        ]
+      ],
+      "R | upper arm": [
+        [
+          0.16907,
+          -0.22557,
+          0.72772
+        ],
+        [
+          0.18993,
+          0.1215,
+          0.52499,
+          0.8207
+        ]
+      ],
+      "R | forearm": [
+        [
+          0.25642,
+          -0.04696,
+          0.81953
+        ],
+        [
+          0.14154,
+          0.05419,
+          -0.35342,
+          -0.92311
+        ]
+      ],
+      "R | hand": [
+        [
+          0.22,
+          0.069,
+          0.955
+        ],
+        [
+          0.0,
+          -0.0,
+          -0.70711,
+          -0.70711
+        ]
+      ],
+      "Hand contact witness": [
+        [
+          0.22,
+          0.138,
+          0.955
+        ],
+        [
+          0.0,
+          -0.0,
+          -0.70711,
+          -0.70711
+        ]
+      ],
+      "CRT Screen": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "PLAY cap": [
+        [
+          0.22,
+          0.138,
+          1.05
+        ],
+        [
+          0.0,
+          0.0,
+          0.70711,
+          0.70711
+        ]
+      ],
+      "CAM_A1": [
+        [
+          4.69771,
+          -3.30017,
+          2.25996
+        ],
+        [
+          0.70826,
+          0.55335,
+          0.26989,
+          0.34544
+        ]
+      ],
+      "CAM_A2": [
+        [
+          4.02189,
+          -3.79748,
+          2.43989
+        ],
+        [
+          0.74048,
+          0.55799,
+          0.22544,
+          0.29917
+        ]
+      ],
+      "CAM_M": [
+        [
+          4.53423,
+          -3.44083,
+          2.0605
+        ],
+        [
+          0.70433,
+          0.57036,
+          0.26596,
+          0.32844
+        ]
+      ]
+    },
+    "207": {
+      "PLAY Cap | front plane": [
+        [
+          0.22,
+          0.1,
+          1.05
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | pelvis": [
+        [
+          -0.10486,
+          -0.23278,
+          0.29557
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | torso": [
+        [
+          -0.10486,
+          -0.23278,
+          0.29557
+        ],
+        [
+          0.9998,
+          -0.00324,
+          6e-05,
+          -0.01968
+        ]
+      ],
+      "GemDroid | head gimbal": [
+        [
+          -0.10474,
+          -0.22972,
+          0.76856
+        ],
+        [
+          0.9527,
+          0.13648,
+          -0.03851,
+          -0.26881
+        ]
+      ],
+      "Large dome": [
+        [
+          -0.1134,
+          -0.24384,
+          0.82519
+        ],
+        [
+          0.9527,
+          0.13648,
+          -0.03851,
+          -0.26881
+        ]
+      ],
+      "Face inset": [
+        [
+          0.00516,
+          -0.05047,
+          0.90821
+        ],
+        [
+          0.9527,
+          0.13648,
+          -0.03851,
+          -0.26881
+        ]
+      ],
+      "L | boot sole": [
+        [
+          -0.109,
+          -0.006,
+          0.0
+        ],
+        [
+          0.99899,
+          0.0,
+          0.0,
+          0.04498
+        ]
+      ],
+      "L | upper leg": [
+        [
+          -0.20478,
+          -0.22884,
+          0.29557
+        ],
+        [
+          0.07105,
+          0.15199,
+          0.89306,
+          0.41749
+        ]
+      ],
+      "L | lower leg": [
+        [
+          -0.16291,
+          -0.10937,
+          0.18976
+        ],
+        [
+          0.09854,
+          0.27281,
+          0.90009,
+          0.32513
+        ]
+      ],
+      "L | upper arm": [
+        [
+          -0.37443,
+          -0.21639,
+          0.72254
+        ],
+        [
+          0.23675,
+          0.63462,
+          -0.68927,
+          -0.25713
+        ]
+      ],
+      "L | forearm": [
+        [
+          -0.51737,
+          -0.20457,
+          0.55705
+        ],
+        [
+          0.02344,
+          0.28232,
+          0.95575,
+          0.07934
+        ]
+      ],
+      "L | hand": [
+        [
+          -0.50107,
+          -0.17938,
+          0.37754
+        ],
+        [
+          0.00231,
+          0.01954,
+          0.99288,
+          0.11748
+        ]
+      ],
+      "R | boot sole": [
+        [
+          0.01,
+          -0.283,
+          0.0
+        ],
+        [
+          0.99818,
+          0.0,
+          0.0,
+          -0.06036
+        ]
+      ],
+      "R | upper leg": [
+        [
+          -0.00494,
+          -0.23671,
+          0.29557
+        ],
+        [
+          0.05381,
+          0.22271,
+          0.94617,
+          0.22862
+        ]
+      ],
+      "R | lower leg": [
+        [
+          0.02867,
+          -0.16929,
+          0.14878
+        ],
+        [
+          0.4944,
+          0.86571,
+          -0.06788,
+          -0.03877
+        ]
+      ],
+      "R | upper arm": [
+        [
+          0.16516,
+          -0.23764,
+          0.72254
+        ],
+        [
+          0.36597,
+          0.31317,
+          0.56978,
+          0.66584
+        ]
+      ],
+      "R | forearm": [
+        [
+          0.34782,
+          -0.12167,
+          0.75639
+        ],
+        [
+          0.41631,
+          0.12279,
+          -0.25486,
+          -0.86409
+        ]
+      ],
+      "R | hand": [
+        [
+          0.27058,
+          -0.06012,
+          0.90926
+        ],
+        [
+          0.0,
+          -0.0,
+          -0.70711,
+          -0.70711
+        ]
+      ],
+      "Hand contact witness": [
+        [
+          0.27058,
+          0.00888,
+          0.90926
+        ],
+        [
+          0.0,
+          -0.0,
+          -0.70711,
+          -0.70711
+        ]
+      ],
+      "CRT Screen": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "PLAY cap": [
+        [
+          0.22,
+          0.1,
+          1.05
+        ],
+        [
+          0.0,
+          0.0,
+          0.70711,
+          0.70711
+        ]
+      ],
+      "CAM_A1": [
+        [
+          4.69771,
+          -3.30017,
+          2.25996
+        ],
+        [
+          0.70826,
+          0.55335,
+          0.26989,
+          0.34544
+        ]
+      ],
+      "CAM_A2": [
+        [
+          4.02189,
+          -3.79748,
+          2.43989
+        ],
+        [
+          0.74048,
+          0.55799,
+          0.22544,
+          0.29917
+        ]
+      ],
+      "CAM_M": [
+        [
+          4.53423,
+          -3.44083,
+          2.0605
+        ],
+        [
+          0.70433,
+          0.57036,
+          0.26596,
+          0.32844
+        ]
+      ]
+    },
+    "217": {
+      "PLAY Cap | front plane": [
+        [
+          0.22,
+          0.1,
+          1.05
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | pelvis": [
+        [
+          -0.11058,
+          -0.23376,
+          0.28881
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | torso": [
+        [
+          -0.11058,
+          -0.23376,
+          0.28881
+        ],
+        [
+          0.99838,
+          0.00635,
+          -0.00036,
+          -0.05663
+        ]
+      ],
+      "GemDroid | head gimbal": [
+        [
+          -0.11126,
+          -0.23974,
+          0.76177
+        ],
+        [
+          0.93406,
+          0.13075,
+          -0.04607,
+          -0.32911
+        ]
+      ],
+      "Large dome": [
+        [
+          -0.12142,
+          -0.25236,
+          0.8185
+        ],
+        [
+          0.93406,
+          0.13075,
+          -0.04607,
+          -0.32911
+        ]
+      ],
+      "Face inset": [
+        [
+          0.02109,
+          -0.07523,
+          0.90006
+        ],
+        [
+          0.93406,
+          0.13075,
+          -0.04607,
+          -0.32911
+        ]
+      ],
+      "L | boot sole": [
+        [
+          -0.109,
+          -0.006,
+          0.0
+        ],
+        [
+          0.99899,
+          0.0,
+          0.0,
+          0.04498
+        ]
+      ],
+      "L | upper leg": [
+        [
+          -0.20994,
+          -0.22246,
+          0.28881
+        ],
+        [
+          0.06817,
+          0.12778,
+          0.87298,
+          0.46576
+        ]
+      ],
+      "L | lower leg": [
+        [
+          -0.17066,
+          -0.09115,
+          0.19693
+        ],
+        [
+          0.1145,
+          0.35847,
+          0.88256,
+          0.2819
+        ]
+      ],
+      "L | upper arm": [
+        [
+          -0.37913,
+          -0.20565,
+          0.71581
+        ],
+        [
+          0.22708,
+          0.60871,
+          -0.71226,
+          -0.26571
+        ]
+      ],
+      "L | forearm": [
+        [
+          -0.52081,
+          -0.1833,
+          0.55032
+        ],
+        [
+          0.02635,
+          0.31746,
+          0.94466,
+          0.07842
+        ]
+      ],
+      "L | hand": [
+        [
+          -0.50269,
+          -0.15938,
+          0.37081
+        ],
+        [
+          0.00665,
+          0.05624,
+          0.99148,
+          0.11731
+        ]
+      ],
+      "R | boot sole": [
+        [
+          0.01,
+          -0.283,
+          0.0
+        ],
+        [
+          0.99818,
+          0.0,
+          0.0,
+          -0.06036
+        ]
+      ],
+      "R | upper leg": [
+        [
+          -0.01123,
+          -0.24507,
+          0.28881
+        ],
+        [
+          0.07623,
+          0.26479,
+          0.92377,
+          0.26593
+        ]
+      ],
+      "R | lower leg": [
+        [
+          0.03525,
+          -0.17066,
+          0.14906
+        ],
+        [
+          0.49237,
+          0.86428,
+          -0.08945,
+          -0.05096
+        ]
+      ],
+      "R | upper arm": [
+        [
+          0.15741,
+          -0.26671,
+          0.71581
+        ],
+        [
+          0.31036,
+          0.68938,
+          0.59685,
+          0.26871
+        ]
+      ],
+      "R | forearm": [
+        [
+          0.31968,
+          -0.29017,
+          0.57063
+        ],
+        [
+          0.08044,
+          0.02205,
+          0.26347,
+          0.96105
+        ]
+      ],
+      "R | hand": [
+        [
+          0.33511,
+          -0.19865,
+          0.72718
+        ],
+        [
+          0.00151,
+          0.0018,
+          0.76504,
+          0.64398
+        ]
+      ],
+      "Hand contact witness": [
+        [
+          0.33543,
+          -0.13066,
+          0.71541
+        ],
+        [
+          0.00151,
+          0.0018,
+          0.76504,
+          0.64398
+        ]
+      ],
+      "CRT Screen": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "PLAY cap": [
+        [
+          0.22,
+          0.1,
+          1.05
+        ],
+        [
+          0.0,
+          0.0,
+          0.70711,
+          0.70711
+        ]
+      ],
+      "CAM_A1": [
+        [
+          4.69771,
+          -3.30017,
+          2.25996
+        ],
+        [
+          0.70826,
+          0.55335,
+          0.26989,
+          0.34544
+        ]
+      ],
+      "CAM_A2": [
+        [
+          4.02189,
+          -3.79748,
+          2.43989
+        ],
+        [
+          0.74048,
+          0.55799,
+          0.22544,
+          0.29917
+        ]
+      ],
+      "CAM_M": [
+        [
+          4.53423,
+          -3.44083,
+          2.0605
+        ],
+        [
+          0.70433,
+          0.57036,
+          0.26596,
+          0.32844
+        ]
+      ]
+    },
+    "229": {
+      "PLAY Cap | front plane": [
+        [
+          0.22,
+          0.1,
+          1.05
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | pelvis": [
+        [
+          -0.10657,
+          -0.22853,
+          0.2988
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | torso": [
+        [
+          -0.10657,
+          -0.22853,
+          0.2988
+        ],
+        [
+          0.99759,
+          -0.00235,
+          0.00016,
+          -0.06931
+        ]
+      ],
+      "GemDroid | head gimbal": [
+        [
+          -0.10626,
+          -0.22633,
+          0.7718
+        ],
+        [
+          0.85754,
+          0.13193,
+          -0.07561,
+          -0.49144
+        ]
+      ],
+      "Large dome": [
+        [
+          -0.12157,
+          -0.23529,
+          0.82807
+        ],
+        [
+          0.85754,
+          0.13193,
+          -0.07561,
+          -0.49144
+        ]
+      ],
+      "Face inset": [
+        [
+          0.0726,
+          -0.12152,
+          0.91577
+        ],
+        [
+          0.85754,
+          0.13193,
+          -0.07561,
+          -0.49144
+        ]
+      ],
+      "L | boot sole": [
+        [
+          -0.109,
+          -0.006,
+          0.0
+        ],
+        [
+          0.99899,
+          0.0,
+          0.0,
+          0.04498
+        ]
+      ],
+      "L | upper leg": [
+        [
+          -0.20561,
+          -0.21471,
+          0.2988
+        ],
+        [
+          0.06827,
+          0.13543,
+          0.88263,
+          0.44493
+        ]
+      ],
+      "L | lower leg": [
+        [
+          -0.16584,
+          -0.08816,
+          0.20067
+        ],
+        [
+          0.10477,
+          0.35368,
+          0.8912,
+          0.26401
+        ]
+      ],
+      "L | upper arm": [
+        [
+          -0.37329,
+          -0.18623,
+          0.72578
+        ],
+        [
+          0.22369,
+          0.59961,
+          -0.71993,
+          -0.26857
+        ]
+      ],
+      "L | forearm": [
+        [
+          -0.51436,
+          -0.16029,
+          0.56029
+        ],
+        [
+          0.02735,
+          0.32944,
+          0.94055,
+          0.07807
+        ]
+      ],
+      "L | hand": [
+        [
+          -0.49563,
+          -0.13684,
+          0.38078
+        ],
+        [
+          0.00814,
+          0.06883,
+          0.99068,
+          0.11722
+        ]
+      ],
+      "R | boot sole": [
+        [
+          0.01,
+          -0.283,
+          0.0
+        ],
+        [
+          0.99818,
+          0.0,
+          0.0,
+          -0.06036
+        ]
+      ],
+      "R | upper leg": [
+        [
+          -0.00753,
+          -0.24236,
+          0.2988
+        ],
+        [
+          0.07379,
+          0.28112,
+          0.92548,
+          0.24294
+        ]
+      ],
+      "R | lower leg": [
+        [
+          0.03754,
+          -0.17501,
+          0.15507
+        ],
+        [
+          0.47213,
+          0.87402,
+          -0.10102,
+          -0.05457
+        ]
+      ],
+      "R | upper arm": [
+        [
+          0.16153,
+          -0.26091,
+          0.72578
+        ],
+        [
+          0.33367,
+          0.68097,
+          0.58538,
+          0.28683
+        ]
+      ],
+      "R | forearm": [
+        [
+          0.33263,
+          -0.28688,
+          0.59158
+        ],
+        [
+          0.05163,
+          0.30689,
+          -0.93717,
+          -0.15767
+        ]
+      ],
+      "R | hand": [
+        [
+          0.2974,
+          -0.23887,
+          0.4196
+        ],
+        [
+          0.00798,
+          0.04869,
+          0.98564,
+          0.16151
+        ]
+      ],
+      "Hand contact witness": [
+        [
+          0.29957,
+          -0.21695,
+          0.35421
+        ],
+        [
+          0.00798,
+          0.04869,
+          0.98564,
+          0.16151
+        ]
+      ],
+      "CRT Screen": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "PLAY cap": [
+        [
+          0.22,
+          0.1,
+          1.05
+        ],
+        [
+          0.0,
+          0.0,
+          0.70711,
+          0.70711
+        ]
+      ],
+      "CAM_A1": [
+        [
+          4.69771,
+          -3.30017,
+          2.25996
+        ],
+        [
+          0.70826,
+          0.55335,
+          0.26989,
+          0.34544
+        ]
+      ],
+      "CAM_A2": [
+        [
+          4.02189,
+          -3.79748,
+          2.43989
+        ],
+        [
+          0.74048,
+          0.55799,
+          0.22544,
+          0.29917
+        ]
+      ],
+      "CAM_M": [
+        [
+          4.53423,
+          -3.44083,
+          2.0605
+        ],
+        [
+          0.70433,
+          0.57036,
+          0.26596,
+          0.32844
+        ]
+      ]
+    },
+    "246": {
+      "PLAY Cap | front plane": [
+        [
+          0.22,
+          0.1,
+          1.05
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | pelvis": [
+        [
+          -0.106,
+          -0.226,
+          0.29301
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | torso": [
+        [
+          -0.106,
+          -0.226,
+          0.29301
+        ],
+        [
+          0.99752,
+          -0.00349,
+          0.00025,
+          -0.07034
+        ]
+      ],
+      "GemDroid | head gimbal": [
+        [
+          -0.10554,
+          -0.22272,
+          0.766
+        ],
+        [
+          0.83518,
+          0.13761,
+          -0.08657,
+          -0.5254
+        ]
+      ],
+      "Large dome": [
+        [
+          -0.1226,
+          -0.23092,
+          0.82188
+        ],
+        [
+          0.83518,
+          0.13761,
+          -0.08657,
+          -0.5254
+        ]
+      ],
+      "Face inset": [
+        [
+          0.07854,
+          -0.13432,
+          0.91435
+        ],
+        [
+          0.83518,
+          0.13761,
+          -0.08657,
+          -0.5254
+        ]
+      ],
+      "L | boot sole": [
+        [
+          -0.109,
+          -0.006,
+          0.0
+        ],
+        [
+          0.99899,
+          0.0,
+          0.0,
+          0.04498
+        ]
+      ],
+      "L | upper leg": [
+        [
+          -0.20501,
+          -0.21197,
+          0.29301
+        ],
+        [
+          0.06303,
+          0.11557,
+          0.87028,
+          0.47464
+        ]
+      ],
+      "L | lower leg": [
+        [
+          -0.16881,
+          -0.07806,
+          0.20367
+        ],
+        [
+          0.11219,
+          0.40547,
+          0.87434,
+          0.24194
+        ]
+      ],
+      "L | upper arm": [
+        [
+          -0.37249,
+          -0.18218,
+          0.71998
+        ],
+        [
+          0.22341,
+          0.59886,
+          -0.72055,
+          -0.2688
+        ]
+      ],
+      "L | forearm": [
+        [
+          -0.5135,
+          -0.15595,
+          0.55449
+        ],
+        [
+          0.02743,
+          0.33041,
+          0.9402,
+          0.07805
+        ]
+      ],
+      "L | hand": [
+        [
+          -0.49473,
+          -0.13253,
+          0.37498
+        ],
+        [
+          0.00826,
+          0.06985,
+          0.99061,
+          0.11721
+        ]
+      ],
+      "R | boot sole": [
+        [
+          0.01,
+          -0.283,
+          0.0
+        ],
+        [
+          0.99818,
+          0.0,
+          0.0,
+          -0.06036
+        ]
+      ],
+      "R | upper leg": [
+        [
+          -0.00699,
+          -0.24003,
+          0.29301
+        ],
+        [
+          0.07573,
+          0.284,
+          0.92356,
+          0.24627
+        ]
+      ],
+      "R | lower leg": [
+        [
+          0.03917,
+          -0.17207,
+          0.14992
+        ],
+        [
+          0.48878,
+          0.86436,
+          -0.10289,
+          -0.05818
+        ]
+      ],
+      "R | upper arm": [
+        [
+          0.16217,
+          -0.25796,
+          0.71998
+        ],
+        [
+          0.25892,
+          0.69405,
+          0.62938,
+          0.23479
+        ]
+      ],
+      "R | forearm": [
+        [
+          0.30492,
+          -0.27194,
+          0.55449
+        ],
+        [
+          0.0162,
+          0.1952,
+          -0.97727,
+          -0.08112
+        ]
+      ],
+      "R | hand": [
+        [
+          0.29339,
+          -0.24424,
+          0.37498
+        ],
+        [
+          0.00826,
+          0.06985,
+          0.99061,
+          0.11721
+        ]
+      ],
+      "Hand contact witness": [
+        [
+          0.29565,
+          -0.2283,
+          0.30789
+        ],
+        [
+          0.00826,
+          0.06985,
+          0.99061,
+          0.11721
+        ]
+      ],
+      "CRT Screen": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "PLAY cap": [
+        [
+          0.22,
+          0.1,
+          1.05
+        ],
+        [
+          0.0,
+          0.0,
+          0.70711,
+          0.70711
+        ]
+      ],
+      "CAM_A1": [
+        [
+          4.69771,
+          -3.30017,
+          2.25996
+        ],
+        [
+          0.70826,
+          0.55335,
+          0.26989,
+          0.34544
+        ]
+      ],
+      "CAM_A2": [
+        [
+          4.02189,
+          -3.79748,
+          2.43989
+        ],
+        [
+          0.74048,
+          0.55799,
+          0.22544,
+          0.29917
+        ]
+      ],
+      "CAM_M": [
+        [
+          4.53423,
+          -3.44083,
+          2.0605
+        ],
+        [
+          0.70433,
+          0.57036,
+          0.26596,
+          0.32844
+        ]
+      ]
+    },
+    "268": {
+      "PLAY Cap | front plane": [
+        [
+          0.22,
+          0.1,
+          1.05
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | pelvis": [
+        [
+          -0.106,
+          -0.226,
+          0.29358
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | torso": [
+        [
+          -0.106,
+          -0.226,
+          0.29358
+        ],
+        [
+          0.99752,
+          -0.00349,
+          0.00025,
+          -0.07034
+        ]
+      ],
+      "GemDroid | head gimbal": [
+        [
+          -0.10554,
+          -0.22272,
+          0.76657
+        ],
+        [
+          0.83521,
+          0.13742,
+          -0.08645,
+          -0.52542
+        ]
+      ],
+      "Large dome": [
+        [
+          -0.12258,
+          -0.23091,
+          0.82246
+        ],
+        [
+          0.83521,
+          0.13742,
+          -0.08645,
+          -0.52542
+        ]
+      ],
+      "Face inset": [
+        [
+          0.0786,
+          -0.13429,
+          0.91483
+        ],
+        [
+          0.83521,
+          0.13742,
+          -0.08645,
+          -0.52542
+        ]
+      ],
+      "L | boot sole": [
+        [
+          -0.109,
+          -0.006,
+          0.0
+        ],
+        [
+          0.99899,
+          0.0,
+          0.0,
+          0.04498
+        ]
+      ],
+      "L | upper leg": [
+        [
+          -0.20501,
+          -0.21197,
+          0.29358
+        ],
+        [
+          0.06336,
+          0.11684,
+          0.87126,
+          0.47248
+        ]
+      ],
+      "L | lower leg": [
+        [
+          -0.16858,
+          -0.07856,
+          0.20358
+        ],
+        [
+          0.11162,
+          0.4025,
+          0.87554,
+          0.24281
+        ]
+      ],
+      "L | upper arm": [
+        [
+          -0.37249,
+          -0.18218,
+          0.72055
+        ],
+        [
+          0.22341,
+          0.59886,
+          -0.72055,
+          -0.2688
+        ]
+      ],
+      "L | forearm": [
+        [
+          -0.5135,
+          -0.15595,
+          0.55506
+        ],
+        [
+          0.02743,
+          0.33041,
+          0.9402,
+          0.07805
+        ]
+      ],
+      "L | hand": [
+        [
+          -0.49473,
+          -0.13254,
+          0.37555
+        ],
+        [
+          0.00826,
+          0.06985,
+          0.99061,
+          0.11721
+        ]
+      ],
+      "R | boot sole": [
+        [
+          0.01,
+          -0.283,
+          0.0
+        ],
+        [
+          0.99818,
+          0.0,
+          0.0,
+          -0.06036
+        ]
+      ],
+      "R | upper leg": [
+        [
+          -0.00699,
+          -0.24003,
+          0.29358
+        ],
+        [
+          0.07553,
+          0.28428,
+          0.92371,
+          0.24542
+        ]
+      ],
+      "R | lower leg": [
+        [
+          0.03906,
+          -0.17231,
+          0.15034
+        ],
+        [
+          0.48744,
+          0.86515,
+          -0.1028,
+          -0.05792
+        ]
+      ],
+      "R | upper arm": [
+        [
+          0.16217,
+          -0.25796,
+          0.72055
+        ],
+        [
+          0.25892,
+          0.69405,
+          0.62938,
+          0.23479
+        ]
+      ],
+      "R | forearm": [
+        [
+          0.30492,
+          -0.27194,
+          0.55506
+        ],
+        [
+          0.0162,
+          0.1952,
+          -0.97727,
+          -0.08112
+        ]
+      ],
+      "R | hand": [
+        [
+          0.29339,
+          -0.24424,
+          0.37555
+        ],
+        [
+          0.00826,
+          0.06985,
+          0.99061,
+          0.11721
+        ]
+      ],
+      "Hand contact witness": [
+        [
+          0.29565,
+          -0.2283,
+          0.30846
+        ],
+        [
+          0.00826,
+          0.06985,
+          0.99061,
+          0.11721
+        ]
+      ],
+      "CRT Screen": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "PLAY cap": [
+        [
+          0.22,
+          0.1,
+          1.05
+        ],
+        [
+          0.0,
+          0.0,
+          0.70711,
+          0.70711
+        ]
+      ],
+      "CAM_A1": [
+        [
+          4.69771,
+          -3.30017,
+          2.25996
+        ],
+        [
+          0.70826,
+          0.55335,
+          0.26989,
+          0.34544
+        ]
+      ],
+      "CAM_A2": [
+        [
+          4.02189,
+          -3.79748,
+          2.43989
+        ],
+        [
+          0.74048,
+          0.55799,
+          0.22544,
+          0.29917
+        ]
+      ],
+      "CAM_M": [
+        [
+          4.53423,
+          -3.44083,
+          2.0605
+        ],
+        [
+          0.70433,
+          0.57036,
+          0.26596,
+          0.32844
+        ]
+      ]
+    },
+    "288": {
+      "PLAY Cap | front plane": [
+        [
+          0.22,
+          0.1,
+          1.05
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | pelvis": [
+        [
+          -0.106,
+          -0.226,
+          0.294
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "GemDroid | torso": [
+        [
+          -0.106,
+          -0.226,
+          0.294
+        ],
+        [
+          0.99752,
+          -0.00349,
+          0.00025,
+          -0.07034
+        ]
+      ],
+      "GemDroid | head gimbal": [
+        [
+          -0.10554,
+          -0.22272,
+          0.76699
+        ],
+        [
+          0.83523,
+          0.13729,
+          -0.08637,
+          -0.52544
+        ]
+      ],
+      "Large dome": [
+        [
+          -0.12256,
+          -0.2309,
+          0.82288
+        ],
+        [
+          0.83523,
+          0.13729,
+          -0.08637,
+          -0.52544
+        ]
+      ],
+      "Face inset": [
+        [
+          0.07864,
+          -0.13427,
+          0.91519
+        ],
+        [
+          0.83523,
+          0.13729,
+          -0.08637,
+          -0.52544
+        ]
+      ],
+      "L | boot sole": [
+        [
+          -0.109,
+          -0.006,
+          0.0
+        ],
+        [
+          0.99899,
+          0.0,
+          0.0,
+          0.04498
+        ]
+      ],
+      "L | upper leg": [
+        [
+          -0.20501,
+          -0.21197,
+          0.294
+        ],
+        [
+          0.0636,
+          0.11778,
+          0.87198,
+          0.47088
+        ]
+      ],
+      "L | lower leg": [
+        [
+          -0.16841,
+          -0.07894,
+          0.20351
+        ],
+        [
+          0.1112,
+          0.40031,
+          0.87642,
+          0.24346
+        ]
+      ],
+      "L | upper arm": [
+        [
+          -0.37249,
+          -0.18218,
+          0.72097
+        ],
+        [
+          0.22341,
+          0.59886,
+          -0.72055,
+          -0.2688
+        ]
+      ],
+      "L | forearm": [
+        [
+          -0.5135,
+          -0.15595,
+          0.55548
+        ],
+        [
+          0.02743,
+          0.33041,
+          0.9402,
+          0.07805
+        ]
+      ],
+      "L | hand": [
+        [
+          -0.49473,
+          -0.13254,
+          0.37597
+        ],
+        [
+          0.00826,
+          0.06985,
+          0.99061,
+          0.11721
+        ]
+      ],
+      "R | boot sole": [
+        [
+          0.01,
+          -0.283,
+          0.0
+        ],
+        [
+          0.99818,
+          0.0,
+          0.0,
+          -0.06036
+        ]
+      ],
+      "R | upper leg": [
+        [
+          -0.00699,
+          -0.24003,
+          0.294
+        ],
+        [
+          0.07538,
+          0.28449,
+          0.92383,
+          0.2448
+        ]
+      ],
+      "R | lower leg": [
+        [
+          0.03897,
+          -0.17248,
+          0.15065
+        ],
+        [
+          0.48645,
+          0.86573,
+          -0.10273,
+          -0.05772
+        ]
+      ],
+      "R | upper arm": [
+        [
+          0.16217,
+          -0.25796,
+          0.72097
+        ],
+        [
+          0.25892,
+          0.69405,
+          0.62938,
+          0.23479
+        ]
+      ],
+      "R | forearm": [
+        [
+          0.30492,
+          -0.27194,
+          0.55548
+        ],
+        [
+          0.0162,
+          0.1952,
+          -0.97727,
+          -0.08112
+        ]
+      ],
+      "R | hand": [
+        [
+          0.29339,
+          -0.24424,
+          0.37597
+        ],
+        [
+          0.00826,
+          0.06985,
+          0.99061,
+          0.11721
+        ]
+      ],
+      "Hand contact witness": [
+        [
+          0.29565,
+          -0.2283,
+          0.30887
+        ],
+        [
+          0.00826,
+          0.06985,
+          0.99061,
+          0.11721
+        ]
+      ],
+      "CRT Screen": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "PLAY cap": [
+        [
+          0.22,
+          0.1,
+          1.05
+        ],
+        [
+          0.0,
+          0.0,
+          0.70711,
+          0.70711
+        ]
+      ],
+      "CAM_A1": [
+        [
+          4.69771,
+          -3.30017,
+          2.25996
+        ],
+        [
+          0.70826,
+          0.55335,
+          0.26989,
+          0.34544
+        ]
+      ],
+      "CAM_A2": [
+        [
+          4.02189,
+          -3.79748,
+          2.43989
+        ],
+        [
+          0.74048,
+          0.55799,
+          0.22544,
+          0.29917
+        ]
+      ],
+      "CAM_M": [
+        [
+          4.53423,
+          -3.44083,
+          2.0605
+        ],
+        [
+          0.70433,
+          0.57036,
+          0.26596,
+          0.32844
+        ]
+      ]
+    }
+  },
+  "markers": [
+    [
+      "Approach",
+      1,
+      null
+    ],
+    [
+      "Final plant",
+      141,
+      null
+    ],
+    [
+      "Both feet load",
+      149,
+      null
+    ],
+    [
+      "Anticipation",
+      177,
+      null
+    ],
+    [
+      "Contact",
+      191,
+      null
+    ],
+    [
+      "Bottom / screen",
+      195,
+      null
+    ],
+    [
+      "Release",
+      204,
+      null
+    ],
+    [
+      "Recoil",
+      212,
+      null
+    ],
+    [
+      "Look at the screen",
+      237,
+      null
+    ]
+  ]
+}

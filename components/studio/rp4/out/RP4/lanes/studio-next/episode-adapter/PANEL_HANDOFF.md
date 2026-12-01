@@ -1,0 +1,7 @@
+# SN-C-EPISODE · fixture panel handoff
+
+From this lane, run `./run-panel.sh --check-only` to validate the sealed package and exercise both queue-listing commands without dispatch. The depth-zero orchestrator runs `./run-panel.sh`. The launcher seals primary blind accounts, runs the card and independent action-match queues, and repeats those stages for the reserve if arbitration calls for it. It saves run state under `review/run/` and propagates the score command's exit.
+
+Pack `c5362102fc81f379` is `READY_FOR_DEPTH_0` and `REPLAY_IDENTICAL`. It binds `viewer-1` to `astra-read`, `viewer-2` to `glm-read`, and `reserve` to the protocol's reserve slot. The movie is 72 frames at 640 × 360 and 24 fps, lasting 3.00 s [MEASURED]. The panel receipt binds SHA-256 `b1fab11a0f20be32b9d1ea755540df87d6d3033394503e14ef22bb1da14ed98c`, the registered `Full-body three-quarter` camera, the decoded PTS and consecutive contact samples. [Panel receipt](review/receipt.json) · [Sealed sample manifest](review/packs/c5362102fc81f379/manifest.json)
+
+Give each viewer the complete movie once at normal speed before they inspect the sampled frames. The existing runner can seal a still-frame account when playback is unavailable. Require an explicit playback record before using an account as picture-lock evidence. Withhold the action contract, contact sheet and captions until the appropriate later stage. The fixture carries a technical verdict. Full-speed first views and visual results are AUSENTE.
