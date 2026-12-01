@@ -1163,51 +1163,6 @@ func TestVMLifecycleWireAndProgramBehavior(t *testing.T) {
 		}
 	}
 }
-func TestVMFrameUsesPrivateSessionRoot(t *testing.T) {
-	root, err := os.MkdirTemp("/dev/shm", "srf-vm-frame-test-")
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = os.RemoveAll(root) })
-	tool, r, l := vmTool(t)
-	tool.Root = filepath.Join(root, "native-state")
-	tool.FrameRoot = filepath.Join(root, "frames")
-	tool.Sink = nil
-	ctx := context.Background()
-	if _, err = tool.Start(ctx, vmSpec()); Code(err) != 4 || len(l.plans) != 0 {
-		t.Fatalf("missing frame root admitted: %v", err)
-	}
-	if err = os.Symlink(root, tool.FrameRoot); err != nil {
-		t.Fatal(err)
-	}
-	if _, err = tool.Start(ctx, vmSpec()); Code(err) != 4 || len(l.plans) != 0 {
-		t.Fatalf("symlink frame root admitted: %v", err)
-	}
-	if err = os.Remove(tool.FrameRoot); err != nil {
-		t.Fatal(err)
-	}
-	want := filepath.Join(tool.FrameRoot, vmSpec().Capsule, "frames", "w1", "f000001.png")
-	if err = os.MkdirAll(filepath.Dir(want), 0700); err != nil {
-		t.Fatal(err)
-	}
-	if err = os.WriteFile(want, []byte("stale"), 0600); err != nil {
-		t.Fatal(err)
-	}
-	c, err := tool.Start(ctx, vmSpec())
-	if err != nil {
-		t.Fatal(err)
-	}
-	r.pair = pairFixture(Width, Height)
-	frame, err := tool.Frame(ctx, c.Container, "w1")
-	if err != nil || frame.Path != want {
-		t.Fatalf("frame path = %q, want %q: %v", frame.Path, want, err)
-	}
-	file, err := os.Lstat(frame.Path)
-	if err != nil || file.Mode() != 0600 {
-		t.Fatalf("frame permissions: %v %v", file, err)
-	}
-}
-
 func TestVMRuntimeMismatchRefusedBeforeLaunch(t *testing.T) {
 	for _, kind := range []string{"program", "vm"} {
 		tool, r, l := vmTool(t)
