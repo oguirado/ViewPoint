@@ -260,3 +260,4 @@ class MotionDeadlines(unittest.TestCase):
                         with self.assertRaises(bvh.Refusal) as failure:
                             call()
                         self.assertEqual(failure.exception.rc, rc)
+
