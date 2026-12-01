@@ -133,7 +133,6 @@ impl ToolState {
                                     .get(sid)
                                     .is_some_and(|cur| frame_matches_committed(cur, &frame_val));
                                 if matches_current {
-                                    self.frames.insert(sid.clone(), frame_val.clone());
                                     let ring = self.ground_truths.entry(sid.clone()).or_default();
                                     ring.retain(|(gen, sha, _)| {
                                         !(*gen == obs.frame_ref.generation
@@ -168,11 +167,6 @@ impl ToolState {
                                                         == Some(obs.frame_ref.sha256.as_str())
                                             });
                                         if is_based_on_frame {
-                                            if let Some((_, before_frame)) =
-                                                self.verification_contexts.get_mut(&pid)
-                                            {
-                                                *before_frame = frame_val.clone();
-                                            }
                                             if let Some(entry) =
                                                 self.proposal_witnesses.get_mut(&pid)
                                             {
@@ -409,13 +403,8 @@ impl ToolState {
                     .into(),
             );
         }
-        if witness_frame != receipt.after_frame
-            || receipt.after_frame.tick != after_gt.tick
-            || before_gt
-                .as_ref()
-                .is_some_and(|bgt| before_frame["tick"].as_u64() != Some(bgt.tick))
-        {
-            return Some("witness tick does not match frame_ref.tick".into());
+        if !frame_follows_dispatch(before_frame, &receipt.after_frame, receipt.executed_at_ns) {
+            return Some("capture does not follow dispatch".into());
         }
         None
     }
@@ -597,17 +586,17 @@ impl ToolState {
     }
 }
 fn frame_matches_committed(committed: &Value, candidate: &Value) -> bool {
-    if committed == candidate {
-        return true;
-    }
-    let mut a = committed.clone();
-    let mut b = candidate.clone();
-    if let (Some(ao), Some(bo)) = (a.as_object_mut(), b.as_object_mut()) {
-        ao.remove("tick");
-        bo.remove("tick");
-        return ao == bo;
-    }
-    false
+    committed["tick"].is_u64() && committed == candidate
+}
+
+fn frame_follows_dispatch(before: &Value, after: &FrameRef, dispatched_at_ns: u64) -> bool {
+    before["tick"]
+        .as_u64()
+        .is_some_and(|tick| tick < after.tick)
+        && before["ts_ns"]
+            .as_u64()
+            .is_some_and(|stamp| stamp <= dispatched_at_ns)
+        && dispatched_at_ns < after.ts_ns
 }
 
 impl Server {
@@ -1230,6 +1219,7 @@ fn verified_native_fields_with_witness(
             || r.after_frame.surface_id != p.surface_id
             || witness_frame != r.after_frame
             || r.after_frame.generation <= p.based_on_frame.generation
+            || !frame_follows_dispatch(before, &r.after_frame, r.executed_at_ns)
         {
             return None;
         }
@@ -1382,6 +1372,31 @@ mod holdings_witness_unit_tests {
         frame["width"] = 100.into();
         frame["height"] = 60.into();
         frame
+    }
+
+    #[test]
+    fn committed_frame_identity_includes_producer_tick() {
+        let frame = test_frame("surface-holdings", 2, 'a');
+        let mut substituted = frame.clone();
+        substituted["tick"] = (frame["tick"].as_u64().unwrap() + 1).into();
+        assert!(frame_matches_committed(&frame, &frame));
+        assert!(!frame_matches_committed(&frame, &substituted));
+        assert!(!frame_matches_committed(&substituted, &frame));
+    }
+
+    #[test]
+    fn fresh_occurrence_requires_both_sequence_and_dispatch_order() {
+        let stashed = test_frame("surface-holdings", 1, 'a');
+        let mut next = test_frame("surface-holdings", 2, 'a');
+        assert_eq!(stashed["sha256"], next["sha256"]);
+        let dispatched = stashed["ts_ns"].as_u64().unwrap() + 2;
+        next["ts_ns"] = (dispatched + 1).into();
+        let mut after: FrameRef = serde_json::from_value(next).unwrap();
+        assert!(!frame_follows_dispatch(&stashed, &after, dispatched));
+        after.tick += 1;
+        assert!(frame_follows_dispatch(&stashed, &after, dispatched));
+        after.ts_ns = dispatched - 1;
+        assert!(!frame_follows_dispatch(&stashed, &after, dispatched));
     }
 
     fn test_proposal(

@@ -178,8 +178,8 @@ pub fn verify_receipt(
                         && want.min_tick <= want.max_tick
                         && (want.min_tick..=want.max_tick).contains(&a.tick)
                         && a.tick > b.tick
-                        && a.tick == after.frame_ref.tick
-                        && b.tick == before.frame_ref.tick
+                        // Lane ticks order the semantic state, while frame ticks
+                        // order independently committed producer occurrences.
                         && b.state_sha256 == want.before
                         && a.state_sha256 != b.state_sha256
                         && evidence.previous_state_sha256 == Some(b.state_sha256.as_str())

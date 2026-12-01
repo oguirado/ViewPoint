@@ -1270,11 +1270,10 @@ fn holdings_state_matching_canonicalises_and_settles_verified_true() {
 
         let f1 = SharedFrame::new(b'u');
         let f2 = SharedFrame::new(b'v');
-        let frame1 = f1.value("surface-holdings", 1, 1_000);
-        let mut frame1_obs = frame1.clone();
-        frame1_obs["tick"] = 3.into();
+        let mut frame1 = f1.value("surface-holdings", 1, 1_000);
+        frame1["tick"] = 21.into();
         let mut frame2 = f2.value("surface-holdings", 2, 2_500);
-        frame2["tick"] = 5.into();
+        frame2["tick"] = 22.into();
 
         // Canonical bytes vs Go encoding/json relayed bytes (with \u003c\u003e\u0026 and unsorted keys).
         let before_canonical =
@@ -1337,7 +1336,7 @@ fn holdings_state_matching_canonicalises_and_settles_verified_true() {
 
         // Before-input observation on frame1 (bound to tick 3) + after-input frame2 and observation (bound to tick 5).
         daemon
-            .send(holdings_observation(&frame1_obs, &before_digest, 3))
+            .send(holdings_observation(&frame1, &before_digest, 3))
             .await;
         daemon
             .send(json!({
@@ -1607,8 +1606,8 @@ fn negative_control_state_digest_mismatch_refused() {
 }
 
 #[test]
-fn negative_control_state_tick_mismatch_settles_verified_false() {
-    // Named mutation: frame_ref.tick does not match ground_truth.tick when canonical state bytes are present.
+fn negative_control_uncommitted_producer_tick_settles_verified_false() {
+    // A producer observation cannot change the tick on an accepted Core reference.
     support::run(async {
         let temp = support::Temp::new();
         let socket = temp.0.join("runtime/core.sock");
@@ -1626,11 +1625,10 @@ fn negative_control_state_tick_mismatch_settles_verified_false() {
         let f1 = SharedFrame::new(b'1');
         let f2 = SharedFrame::new(b'2');
         let frame1 = f1.value("surface-holdings", 1, 1_000);
-        let mut frame1_obs = frame1.clone();
-        frame1_obs["tick"] = 3.into();
         let mut frame2 = f2.value("surface-holdings", 2, 2_500);
-        // Frame tick is 4 while ground_truth.tick is 5 -> tick mismatch.
         frame2["tick"] = 4.into();
+        let mut substituted = frame2.clone();
+        substituted["tick"] = 5.into();
 
         let before_canonical = br#"{"meta":{"tick":3},"nodes":{"level":1}}"#;
         let before_digest = sha256_hex(before_canonical);
@@ -1677,7 +1675,7 @@ fn negative_control_state_tick_mismatch_settles_verified_false() {
         daemon.receive().await;
 
         daemon
-            .send(holdings_observation(&frame1_obs, &before_digest, 3))
+            .send(holdings_observation(&frame1, &before_digest, 3))
             .await;
         daemon
             .send(json!({
@@ -1688,8 +1686,11 @@ fn negative_control_state_tick_mismatch_settles_verified_false() {
             .await;
         ui.receive().await;
         daemon
-            .send(holdings_observation(&frame2, &after_digest, 5))
+            .send(holdings_observation(&substituted, &after_digest, 5))
             .await;
+        let refusal = daemon.receive_json().await;
+        assert_eq!(refusal["schema"], "action_verdict/v0.2");
+        assert_eq!(refusal["decision"], "refused");
         daemon
             .send(daemon_receipt("prop-tick-mismatch", &frame2))
             .await;
@@ -1699,7 +1700,7 @@ fn negative_control_state_tick_mismatch_settles_verified_false() {
         assert_eq!(settled["verification"]["method"], "state_sha256");
         assert_eq!(
             settled["verification"]["detail"],
-            "witness tick does not match frame_ref.tick"
+            "missing holdings_lane ground_truth witness"
         );
 
         agent
@@ -1715,7 +1716,7 @@ fn negative_control_state_tick_mismatch_settles_verified_false() {
         assert_eq!(wait_res["code"], "VERIFICATION_FAILED");
         assert_eq!(
             wait_res["detail"],
-            "witness tick does not match frame_ref.tick"
+            "missing holdings_lane ground_truth witness"
         );
 
         task.abort();

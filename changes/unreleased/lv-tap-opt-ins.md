@@ -1,0 +1,3 @@
+- Wire the default-off ViewPoint browser readiness and warm bridge settings into the capsule-owned computer-use loop.
+- Restore the pinned Wender vendor tree and preserve fresh-frame verification when a browser readiness signal is unavailable.
+- Preserve browser readiness across steps after an advisory timeout, share the readiness window with setup, and report a late capsule fence as an episode failure.

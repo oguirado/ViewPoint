@@ -1,0 +1,4 @@
+- Keep the exact Core-committed producer tick on Holdings frame references and require a newer capture for action verification.
+- Bind opt-in LV-TAP read receipts to the original action and baseline, and check the result against the Core observation and transported pixels.
+- Fence input after an uncertain dispatch, validate warm element tables against the captured raster, and enforce one deadline for capture and Core readback.
+- Reject overlapping readbacks that would replace a newer input baseline or publish under a different dispatch attempt.

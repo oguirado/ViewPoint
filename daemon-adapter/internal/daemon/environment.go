@@ -83,7 +83,7 @@ func networkModesFromEnv() ([]string, error) {
 }
 
 func RuntimeFromEnv() (Runtime, error) {
-	return runtimeFromEnv(rewindGuestCommandFromEnv)
+	return runtimeFromEnv(func() (guestCommandOwner, error) { return guestcommand.NewRewindFromEnv() })
 }
 
 func runtimeFromEnv(loadRewind func() (guestCommandOwner, error)) (Runtime, error) {
@@ -1106,10 +1106,8 @@ func wireHandlerWithoutAdmission(m *capsule.Manager, profiles map[string]capsule
 				}
 			}
 		}
-		if canObserve {
-			beforeRef.Tick = evidence.BeforeGroundTruth.Tick
-			ref.Tick = evidence.GroundTruth.Tick
-		}
+		// Keep the published producer sequence on both frame references.
+		// Holdings state ticks travel separately in ground_truth.
 		rawRef, _ := json.Marshal(ref)
 		frameMu.Lock()
 		if owned[id] == nil {

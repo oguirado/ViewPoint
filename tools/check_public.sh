@@ -4,8 +4,7 @@
 #
 # Usage:
 #   tools/check_public.sh [--private-root LABEL=DIR[!PREFIX,...]]... \
-#                         [--public-root DIR]... [--base REV] [--candidate REV] \
-#                         [--no-history] [--allow RULE:PATH:LINE]...
+#                         [--public-root DIR]... [--no-history] [--allow RULE:PATH:LINE]...
 #
 #   --private-root  A git checkout whose tracked text must never appear here.
 #                   It is compared in 5-line windows. '!PREFIX' excludes subtrees
@@ -13,11 +12,7 @@
 #   --public-root   A git checkout that is already public (for example the
 #                   MetaViewer AGPL repository). Its windows are subtracted from
 #                   the private set, so shared upstream code is not reported.
-#   --base          Previous public main (default: pinned release base).
-#                   A nonempty base must be an ancestor of the candidate.
-#                   Use an empty value to scan the candidate's full ancestry.
-#   --candidate     Commit whose tree and release history are scanned (default: HEAD).
-#   --no-history    Scan only the working tree, or the explicitly selected candidate tree.
+#   --no-history    Scan only the working tree, not every blob in git history.
 #   --allow         Accept one reviewed finding, for example PERSONAL:README.md:44.
 #
 # The rules:
@@ -41,12 +36,10 @@ import hashlib, math, os, re, subprocess, sys
 repo = sys.argv[1]
 args = sys.argv[2:]
 private_roots, public_roots, allows, history = [], [], set(), True
-base, candidate = None, None
-base_id = None
 i = 0
 while i < len(args):
     a = args[i]
-    if a in ('--private-root', '--public-root', '--allow', '--base', '--candidate') and i + 1 < len(args):
+    if a in ('--private-root', '--public-root', '--allow') and i + 1 < len(args):
         v = args[i + 1]; i += 2
         if a == '--private-root':
             if '=' not in v: sys.exit('check_public: --private-root needs LABEL=DIR')
@@ -55,42 +48,15 @@ while i < len(args):
             private_roots.append((label, d, [p for p in ex.split(',') if p]))
         elif a == '--public-root':
             public_roots.append(v)
-        elif a == '--base':
-            base = v
-        elif a == '--candidate':
-            candidate = v
         else:
             allows.add(v)
         continue
     if a == '--no-history': history = False; i += 1; continue
     print('check_public: unknown argument ' + a, file=sys.stderr); sys.exit(2)
 
-def git(*cmd, cwd=None, binary=False):
-    out = subprocess.run(
-        ['git', '--no-replace-objects', '-C', repo if cwd is None else cwd, *cmd],
-        capture_output=True, check=True)
+def git(*cmd, cwd=repo, binary=False):
+    out = subprocess.run(['git', '-C', cwd, *cmd], capture_output=True, check=True)
     return out.stdout if binary else out.stdout.decode('utf-8', 'replace')
-
-def resolve_commit(revision):
-    return git('rev-parse', '--verify', '--end-of-options', revision + '^{commit}').strip()
-
-try:
-    repo = git('rev-parse', '--show-toplevel').removesuffix('\n')
-    if history and git('rev-parse', '--is-shallow-repository').strip() != 'false':
-        raise ValueError
-    if history or candidate is not None:
-        candidate = resolve_commit('HEAD' if candidate is None else candidate)
-    if history:
-        revisions = candidate
-        if base != '':
-            if base is None:
-                base = '47ef47fbaacf5e5b0872f9970424b7c7aee1a415'  # Previous public main.
-            base_id = resolve_commit(base)
-            git('merge-base', '--is-ancestor', base_id, candidate)
-            revisions = f'{base_id}..{candidate}'
-except (subprocess.CalledProcessError, ValueError):
-    print('check_public: invalid revision or incomplete history', file=sys.stderr)
-    sys.exit(2)
 
 def is_text(data):
     return b'\0' not in data[:8192]
@@ -203,10 +169,14 @@ for label, root, excludes in private_roots:
 
 # --- what gets scanned ------------------------------------------------------
 SELF = 'tools/check_public.sh'
-def scan_candidate_file(name, data):
+work = [f for f in git('ls-files', '-z', '--cached', '--others', '--exclude-standard').split('\0') if f]
+for name in sorted(set(work)):
+    p = os.path.join(repo, name)
+    if not os.path.isfile(p) or os.path.islink(p): continue
     if os.path.splitext(name)[1].lower() in PRIVATE_EXT:
         add('PRIVATE', name, 1, 'source file in a private-tree language')
-    if not is_text(data): return
+    data = open(p, 'rb').read()
+    if not is_text(data): continue
     text = data.decode('utf-8', 'replace')
     scan_text(name, text)
     if private_index and name != SELF:
@@ -216,43 +186,15 @@ def scan_candidate_file(name, data):
             if hit and a > last:
                 add('PRIVATE', name, a, f'lines {a}-{b} match {hit[0]} {hit[1]}:{hit[2]}'); last = b
 
-seen = set()
-if candidate is not None:
-    tree = git('ls-tree', '--full-tree', '-r', '-z', candidate, binary=True)
-    for entry in tree.split(b'\0')[:-1]:
-        header, raw_name = entry.split(b'\t', 1)
-        _, kind, raw_sha = header.split()
-        if kind != b'blob': continue
-        name, sha = os.fsdecode(raw_name), raw_sha.decode('ascii')
-        scan_candidate_file(name, git('cat-file', 'blob', sha, binary=True))
-        seen.add((sha, name))
-else:
-    work = git('ls-files', '-z', '--cached', '--others', '--exclude-standard').split('\0')
-    for name in sorted(set(filter(None, work))):
-        p = os.path.join(repo, name)
-        if not os.path.isfile(p) or os.path.islink(p): continue
-        with open(p, 'rb') as handle:
-            scan_candidate_file(name, handle.read())
-
-if history:
-    # Read changed paths from each commit so coverage includes blobs already
-    # stored in the repository. Compare merges with each parent.
-    changes = git('log', '--format=', '--raw', '-r', '-z', '--root',
-                  '--no-renames', '--no-abbrev', '--diff-merges=separate',
-                  '--diff-filter=AMT', revisions, '--', binary=True).split(b'\0')
-    if changes.pop() or len(changes) % 2:
-        print('check_public: invalid history diff', file=sys.stderr)
-        sys.exit(2)
-    entries = iter(changes)
-    for metadata, raw_path in zip(entries, entries, strict=True):
-        _, mode, _, raw_sha, _ = metadata.split()
-        if mode == b'160000': continue  # Gitlink.
-        sha, path = raw_sha.decode('ascii'), os.fsdecode(raw_path)
-        if (sha, path) in seen: continue
-        seen.add((sha, path))
+if history and git('rev-parse', '--verify', '-q', 'HEAD').strip():
+    seen = set(git('ls-files', '-s').split())  # current blobs are covered above
+    for row in git('rev-list', '--all', '--objects').splitlines():
+        sha, _, path = row.partition(' ')
+        if not path or sha in seen: continue
+        if git('cat-file', '-t', sha).strip() != 'blob': continue
         data = git('cat-file', 'blob', sha, binary=True)
         if is_text(data): scan_text(f'history:{path}@{sha[:10]}', data.decode('utf-8', 'replace'))
-    for n, who in enumerate(sorted(set(git('log', revisions, '--format=%ae%n%ce').split())), 1):
+    for n, who in enumerate(sorted(set(git('log', '--all', '--format=%ae%n%ce').split())), 1):
         dom = who.rpartition('@')[2]
         if who and not OK_EMAIL_DOMAINS.search(dom):
             add('PERSONAL', 'git-metadata', n, f'author/committer email {mask(who)} (rewrite to a noreply address before pushing)')
@@ -261,10 +203,7 @@ for rule, where, detail in findings:
     print(f'{rule}\t{where}\t{detail}')
 counts = {}
 for rule, _, _ in findings: counts[rule] = counts.get(rule, 0) + 1
-history_status = 'off'
-if history:
-    history_status = 'empty range' if base_id == candidate else 'on'
 print(f'check_public: {len(findings)} finding(s) ' + ' '.join(f'{k}={v}' for k, v in sorted(counts.items())) +
-      f'; private roots {len(private_roots)}, history {history_status}', file=sys.stderr)
+      f'; private roots {len(private_roots)}, history {"on" if history else "off"}', file=sys.stderr)
 sys.exit(1 if findings else 0)
 PY
