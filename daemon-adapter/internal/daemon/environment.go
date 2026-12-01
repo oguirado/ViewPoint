@@ -83,20 +83,18 @@ func networkModesFromEnv() ([]string, error) {
 }
 
 func RuntimeFromEnv() (Runtime, error) {
-	return runtimeFromEnv(rewindGuestCommandFromEnv)
-}
-
-func runtimeFromEnv(loadRewind func() (guestCommandOwner, error)) (Runtime, error) {
 	var zero Runtime
-	enabled, hasEnabled := os.LookupEnv("MV_REWIND_ENABLED")
-	only, hasOnly := os.LookupEnv("MV_REWIND_ONLY")
-	if hasEnabled || hasOnly {
-		_, guestOnly := os.LookupEnv("MV_GUEST_COMMAND_ONLY")
-		_, headlessOnly := os.LookupEnv("MV_HEADLESS_ONLY")
-		if enabled != "1" || only != "1" || guestOnly || headlessOnly {
-			return zero, configuration("exclusive rewind requires MV_REWIND_ENABLED=1 and MV_REWIND_ONLY=1")
+	if enabled := os.Getenv("MV_REWIND_ENABLED"); enabled != "" && enabled != "1" {
+		return zero, configuration("MV_REWIND_ENABLED must be 1 when set")
+	}
+	if os.Getenv("MV_REWIND_ENABLED") == "1" && (os.Getenv("MV_GUEST_COMMAND_ONLY") != "" || os.Getenv("MV_HEADLESS_ONLY") != "") {
+		return zero, configuration("rewind mode conflicts with other exclusive modes")
+	}
+	if only := os.Getenv("MV_REWIND_ONLY"); only != "" {
+		if only != "1" || os.Getenv("MV_REWIND_ENABLED") != "1" || os.Getenv("MV_GUEST_COMMAND_ONLY") != "" || os.Getenv("MV_HEADLESS_ONLY") != "" {
+			return zero, configuration("exclusive rewind opt-in required")
 		}
-		return guestCommandOnlyRuntimeFromEnv(loadRewind)
+		return guestCommandOnlyRuntimeFromEnv(func() (guestCommandOwner, error) { return guestcommand.NewRewindFromEnv() })
 	}
 	if mode := os.Getenv("MV_GUEST_COMMAND_ONLY"); mode != "" {
 		if mode != "1" || os.Getenv("MV_HEADLESS_ONLY") != "" {
@@ -802,11 +800,8 @@ func wireHandlerWithoutAdmission(m *capsule.Manager, profiles map[string]capsule
 		if q.Op == "input" {
 			// Snapshot the actual publication before native input. Subscriptions
 			// can advance independently of this handler's diagnostic lastFrames.
-			current, baselineErr := m.SubscriptionBinding(input.SurfaceID)
-			hostWindow := current.NativeKind == "host-xpra" || current.NativeKind == "host-window"
-			pixelBaseline := input.Origin != "human" && (input.Action.Type == "click" || input.Action.Type == "type" || input.Action.Type == "key")
-			var published func() (capsule.PublishedHostFrame, bool)
-			if hostWindow || pixelBaseline {
+			if input.Origin != "human" && (input.Action.Type == "click" || input.Action.Type == "type" || input.Action.Type == "key") {
+				current, baselineErr := m.SubscriptionBinding(input.SurfaceID)
 				if baselineErr != nil {
 					return failure(baselineErr)
 				}
@@ -817,8 +812,7 @@ func wireHandlerWithoutAdmission(m *capsule.Manager, profiles map[string]capsule
 				if !ok {
 					return failure(configuration("current input frame publisher required"))
 				}
-				publisher := pubs[profile.RAMRoot]
-				ref, baselineErr := publisher.Current(input.SurfaceID)
+				ref, baselineErr := pubs[profile.RAMRoot].Current(input.SurfaceID)
 				if baselineErr != nil {
 					return failure(configuration("current published input frame required"))
 				}
@@ -827,18 +821,8 @@ func wireHandlerWithoutAdmission(m *capsule.Manager, profiles map[string]capsule
 					return failure(baselineErr)
 				}
 				currentBaseline = currentJSON
-				if hostWindow {
-					published = func() (capsule.PublishedHostFrame, bool) {
-						latest, witness, err := publisher.CurrentHostInput(input.SurfaceID)
-						return witness, err == nil && latest == ref
-					}
-				}
 			}
-			if published != nil {
-				events, evidence, err = m.HandleInputWithPublishedFrame(ctx, q, published)
-			} else {
-				events, evidence, err = m.HandleInputWithEvidence(ctx, q)
-			}
+			events, evidence, err = m.HandleInputWithEvidence(ctx, q)
 		} else {
 			events, err = m.Handle(ctx, q)
 		}
@@ -1534,7 +1518,7 @@ func (s *helloState) accept(ctx context.Context, profiles map[string]capsule.Pro
 		if ring != nil {
 			pub.UseRingSource(ring)
 		}
-		sub, err := newSubscriptions(session.ctx, frames.SubscriptionConfig{MaxSubscriptions: 16, PollInterval: pollInterval, CaptureTimeout: 90 * time.Second, ShutdownTimeout: 5 * time.Second, SurfaceLock: session.surfaceLock, TraceSessionID: session.traceSessionID, Diagnostics: os.Stderr, DeduplicateUnchanged: true, InitialUnchangedPolls: 2}, source, pub, session.emit)
+		sub, err := newSubscriptions(session.ctx, frames.SubscriptionConfig{MaxSubscriptions: 16, PollInterval: pollInterval, CaptureTimeout: 90 * time.Second, ShutdownTimeout: 5 * time.Second, SurfaceLock: session.surfaceLock, Diagnostics: os.Stderr, DeduplicateUnchanged: true, InitialUnchangedPolls: 2}, source, pub, session.emit)
 		if err != nil {
 			for _, staged := range pending {
 				_ = staged.Close(context.Background())

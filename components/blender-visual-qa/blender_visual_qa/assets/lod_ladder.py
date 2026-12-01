@@ -19,14 +19,15 @@ import json
 import math
 import os
 import re
+import signal
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from blender_visual_qa.assets import glb_core, inspect_gate, limits
-from blender_visual_qa.drive import containment, worker
 
 SCHEMA = "bvqa.asset-lod-ladder/v1"
-
 ROOT = Path(__file__).resolve().parents[2]
 WORKER = ROOT / "bpy_side/assets/export_runtime.py"
 BLENDER = "/usr/bin/blender"
@@ -312,7 +313,19 @@ def check_inspected(path, input_sha, cls):
 
 # --------------------------------------------------------------------------- Blender worker
 def default_runner(argv, timeout):
-    return worker.asset(argv, timeout, input_flags=("--in", "--plan"), output_flag="--out")
+    proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+    try:
+        out, err = proc.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        os.killpg(proc.pid, signal.SIGKILL)
+        proc.communicate()
+        raise LodError(RC_BUDGET, "blender worker timeout %ss" % timeout)
+    except BaseException:
+        if proc.poll() is None:
+            os.killpg(proc.pid, signal.SIGKILL)
+        proc.communicate()
+        raise
+    return proc.returncode, out, err
 
 
 def worker_argv(blender, src, out, plan):
@@ -389,23 +402,23 @@ def run(argv, runner=default_runner):
             if rec["prev_receipt_sha256"] is None:
                 rec["prev_receipt_sha256"] = rec["inspected_sha256"]
         if a.verify_only:
-            ladder = Path(a.lods).read_bytes()
+            ladder_path = Path(a.lods)
         else:
+            out_dir = Path(a.out_dir)
+            out_dir.mkdir(parents=True, exist_ok=True)
+            ladder_path = out_dir / "ladder.glb"
             plan = {p: {"f0": ntris(v), "caps": caps_for(ntris(v)), "floor": FLOOR} for p, v in sorted(source.items())}
-            with containment.workspace() as td:
+            with tempfile.TemporaryDirectory(prefix="bvqa_lod_") as td:
                 plan_path = Path(td) / "plan.json"
-                ladder_path = Path(td) / "ladder.glb"
                 plan_path.write_text(canon(plan))
                 rec["worker"] = build(Path(a.inp).resolve(), ladder_path.resolve(), plan_path,
                                       blender=a.blender, timeout=a.timeout, runner=runner)
-                ladder = worker.read_output(ladder_path)
+        ladder = ladder_path.read_bytes()
         rec["ladder_sha256"] = glb_core.sha256(ladder)
         checks, per = verify_ladder(glb_core.parse_glb(ladder), source, pol["tris_max"])
     except LodError as exc:
         return done(exc.rc, "STALE" if exc.rc == RC_STALE else "BUDGET" if exc.rc == RC_BUDGET else
                     "INCOMPLETE" if exc.rc == RC_INCOMPLETE else "ERROR", exc.reason)
-    except containment.ContainmentError as exc:
-        return done(RC_USAGE, "ERROR", "containment:" + str(exc))
     except (OSError, glb_core.GlbError) as exc:
         return done(RC_USAGE, "ERROR", str(exc))
     rec.update(checks=checks, per_prefix=per, failed=[c["id"] for c in checks if not c["ok"]])
@@ -413,11 +426,6 @@ def run(argv, runner=default_runner):
         rec["failed"].append("no_lod_groups")
     if rec["failed"]:
         return done(RC_FAIL, "FAIL", "failed: " + ",".join(rec["failed"]))
-    if not a.verify_only:
-        try:
-            worker.publish(Path(a.out_dir) / "ladder.glb", ladder)
-        except OSError as exc:
-            return done(RC_USAGE, "ERROR", str(exc))
     return done(RC_OK, "PASS")
 
 
@@ -433,8 +441,9 @@ def main(argv=None):
         out = a.out or (str(Path(a.out_dir) / "lod_receipt.json") if a.out_dir else None)
     except SystemExit:
         pass
-    if out and "containment:" not in (rec["reason"] or ""):
-        worker.publish(out, text.encode())
+    if out:
+        Path(out).parent.mkdir(parents=True, exist_ok=True)
+        Path(out).write_text(text)
     sys.stdout.write(text)
     if rc:
         print(rec["reason"], file=sys.stderr)
