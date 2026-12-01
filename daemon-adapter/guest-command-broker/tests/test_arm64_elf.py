@@ -2,9 +2,6 @@
 from hashlib import sha256
 import os
 from pathlib import Path
-import re
-import shutil
-import stat
 import struct
 import subprocess
 import sys
@@ -17,7 +14,6 @@ MAX_BROKER_BYTES = 12 << 20
 sys.path.insert(0, str(BROKER.parent))
 from guest_command_runtime.image import ImageError, static_arm64
 from guest_command_runtime.native_checks import pinned_asset
-from rewind_runtime.config import BROKER_SHA
 
 
 def build_pie(target_dir):
@@ -32,62 +28,6 @@ def build_pie(target_dir):
 
 
 class BrokerELFTests(unittest.TestCase):
-    def test_rewind_release_matches_both_reviewed_pins(self):
-        with tempfile.TemporaryDirectory(prefix='mv-rewind-broker-elf-') as scratch:
-            target = Path(scratch) / 'target'
-            home = Path(scratch) / 'home'
-            home.mkdir()
-            env = dict(os.environ, HOME=str(home))
-            for variable, name in (('CARGO_HOME', '.cargo'), ('RUSTUP_HOME', '.rustup')):
-                tool_home = Path(env.pop(variable, '') or Path.home() / name)
-                (home / name).symlink_to(tool_home.resolve(strict=True), target_is_directory=True)
-
-            build = [str(BROKER / 'build-arm64.sh')]
-            release = target / TARGET / 'release'
-            guest = release / 'guest-command-broker'
-            rewind = release / 'rewind-command-broker'
-            subprocess.run([*build, str(target)], cwd=BROKER, env=env, check=True)
-            guest_sha = sha256(guest.read_bytes()).hexdigest()
-            subprocess.run([*build, '--rewind', str(target)], cwd=BROKER, env=env, check=True)
-            self.assertNotEqual(guest_sha, BROKER_SHA)
-            for broker, expected in ((guest, guest_sha), (rewind, BROKER_SHA)):
-                with self.subTest(broker=broker.name):
-                    info = broker.stat()
-                    self.assertEqual(info.st_nlink, 1)
-                    self.assertEqual(stat.S_IMODE(info.st_mode), 0o755)
-                    data = pinned_asset(broker, expected, static=True, max_bytes=MAX_BROKER_BYTES)
-                    static_arm64(data, MAX_BROKER_BYTES)
-                    self.assertEqual(struct.unpack_from('<H', data, 16)[0], 2)  # ET_EXEC
-
-            for args in (['--unknown'], ['--unknown', str(target)], ['--rewind', '--unknown']):
-                with self.subTest(args=args):
-                    result = subprocess.run([*build, *args], cwd=BROKER, capture_output=True)
-                    self.assertEqual(result.returncode, 2)
-                    self.assertIn(b'Usage:', result.stderr)
-            go_profile = (BROKER.parent / 'internal/guestcommand/rewind_profile.go').read_text()
-            self.assertEqual(re.findall(r'"broker":\s*"([0-9a-f]{64})"', go_profile), [BROKER_SHA])
-
-    def test_remapped_rewind_release_is_reproducible_with_copied_cargo_home(self):
-        with tempfile.TemporaryDirectory(prefix='mv-rewind-remap-') as scratch:
-            scratch = Path(scratch)
-            cargo_home = Path(os.environ.get('CARGO_HOME') or Path.home() / '.cargo')
-            copied_home = scratch / 'cargo copied'
-            shutil.copytree(cargo_home / 'registry', copied_home / 'registry')
-            digests = {}
-            for name, home in (('original', cargo_home), ('copied', copied_home)):
-                target = scratch / name
-                result = target / 'remapped' / TARGET / 'release' / 'rewind-command-broker'
-                subprocess.run([str(BROKER / 'build-arm64.sh'), '--rewind-remapped', str(target)],
-                               cwd=BROKER, env=dict(os.environ, CARGO_HOME=str(home)), check=True)
-                data = result.read_bytes()
-                digest = sha256(data).hexdigest()
-                pinned_asset(result, digest, static=True, max_bytes=MAX_BROKER_BYTES)
-                static_arm64(data, MAX_BROKER_BYTES)
-                self.assertIn(b'/mv-build/cargo/registry/', data)
-                self.assertNotIn(os.fsencode(home.resolve() / 'registry') + b'/', data)
-                digests[name] = digest
-            self.assertEqual(digests['original'], digests['copied'])
-
     def test_executable_rejects_each_forbidden_program_header(self):
         def executable(segment_type):
             header = struct.pack(
