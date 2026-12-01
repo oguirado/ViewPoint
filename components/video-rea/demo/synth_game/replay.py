@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Replay the published input tape using fixture data alone."""
 import math
-from collections import defaultdict
 
 
 def enemy_at(spawn, age_s):
@@ -38,48 +37,35 @@ def check_trajectory(truth, inputs, tolerance_px=0.5):
     width, height = truth["video"]["width"], truth["video"]["height"]
     floor_cells = level["rows"][floor // level["tile_px"]]
     max_camera = len(floor_cells) * level["tile_px"] - width
-    camera_anchor = truth.get("camera_anchor_px", width // 2)
     spawns, pickups = truth["enemy_spawns"], truth["pickup_centres_px"]
     x, y, dx = start, floor, 0
     takeoff, impulse, air_ticks = floor, 0, 0
     screen, grounded, pending = "title", True, False
-    episode, age, lives, score = 0, 0, rules["initial_lives"], 0
+    age, lives, score = 0, rules["initial_lives"], 0
     collected = set()
     maximum = None
     half_width, body_height = rules["player_half_width_px"], rules["player_height_px"]
-    holdout = truth.get("profile") == "holdout"
-    witnessed = defaultdict(list)
-    if holdout:
-        for event in truth["events"]:
-            witnessed[event["frame_index"]].append((event["kind"], event["subject"], event["episode"]))
 
     def contact(cx, cy, radius):
         return abs(x - cx) <= half_width + radius and y - body_height - radius <= cy <= y + radius
 
     for frame, row in zip(truth["frames"], inputs, strict=True):
-        events = []
         for keys in row["steps"]:
-            tick = keys.get("tick")
             if screen != "play":
                 if keys["start"]:
                     screen, lives, age, score = "play", rules["initial_lives"], 0, 0
                     x, y, dx, grounded = start, floor, 0, True
                     collected.clear()
-                    episode += 1
-                    events.append(("start", "player", episode, tick))
                 continue
             age += 1
             if pending:
                 x, y, dx, grounded, pending = start, floor, 0, True, False
-                events.append(("respawn", "player", episode, tick))
                 continue
             dx = speed if keys["right"] else max(0, dx - drag)
             x += dx
             if grounded:
                 air_ticks, takeoff = 0, y
                 impulse = jump_step if keys["jump"] else 0
-                if keys["jump"]:
-                    events.append(("jump", "player", episode, tick))
             air_ticks += 1
             previous_y = y
             # Closed-form displacement of semi-implicit Euler.
@@ -93,31 +79,18 @@ def check_trajectory(truth, inputs, tolerance_px=0.5):
                 if actor not in collected and contact(px, py, rules["pickup_radius_px"]):
                     collected.add(actor)
                     score += rules["pickup_points"]
-                    events.append(("pickup", actor, episode, tick))
-            hazard = "pit" if y > height else next(
-                (actor for actor, spawn in spawns.items()
-                 if contact(*enemy_at(spawn, age * dt)[:2], rules["enemy_radius_px"])), None)
-            if hazard is not None:
+            if y > height or any(contact(*enemy_at(spawn, age * dt)[:2], rules["enemy_radius_px"])
+                                 for spawn in spawns.values()):
                 lives -= rules["damage_lives"]
-                events.extend((kind, subject, episode, tick)
-                              for kind, subject in (("damage", hazard), ("death", "player")))
                 pending = bool(lives)
                 if not pending:
                     screen = "game_over"
-                    events.append(("lose", "player", episode, tick))
             elif x >= rules["goal_x_px"]:
                 screen = "win"
-                events.append(("win", "beacon", episode, tick))
 
         index = frame["frame_index"]
-        if holdout and events != [(*event, frame["tick"]) for event in witnessed.pop(index, ())]:
-            raise ValueError(f"trajectory error at frame {index}: event witness mismatch")
         if frame["screen"] != screen:
             raise ValueError(f"trajectory error at frame {index}: expected screen {screen}")
-        if holdout:
-            expected_entities = set() if screen == "title" else {"player", *spawns, *pickups}
-            if set(frame["entities"]) != expected_entities:
-                raise ValueError(f"trajectory error at frame {index}: entity set mismatch")
         if screen != "title":
             player_state = "run" if dx else "idle"
             if not grounded:
@@ -136,15 +109,10 @@ def check_trajectory(truth, inputs, tolerance_px=0.5):
                 if observed["state"] != state:
                     raise ValueError(f"trajectory error for {actor} at frame {index}: expected state {state}")
                 maximum = error if maximum is None else max(maximum, error)
-        fields = {"camera_x_px": min(max(round(x) - camera_anchor, 0), max_camera),
-                  "camera_y_px": 0, "score": score, "lives": lives}
-        if holdout:
-            fields.update(episode=episode, episode_tick=age)
-        for field, expected in fields.items():
+        for field, expected in (("camera_x_px", min(max(round(x) - width // 2, 0), max_camera)),
+                                ("camera_y_px", 0), ("score", score), ("lives", lives)):
             if frame[field] != expected:
                 raise ValueError(f"trajectory error at frame {index}: expected {field}={expected}")
     if maximum is None:
         raise ValueError("trajectory error: empty comparison")
-    if witnessed:
-        raise ValueError("trajectory error: events reference missing frames")
     return maximum

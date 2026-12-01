@@ -20,8 +20,8 @@ Run from the component root with a fresh output directory:
 ```sh
 systemd-run --user --scope -q -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 \
   taskset -c 0-15 nice -n 15 env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. timeout 300 \
-  "${AF_CAD_VENV:?set the qualified CAD virtual environment}/bin/python" -B -m tools.cad.native_qualify \
-  --freeze "${AF_CAD_FREEZE:?set the qualified CAD package freeze}" --out /absolute/fresh/output
+  /home/OPERATOR/venvs/factory-cad/bin/python -B -m tools.cad.native_qualify \
+  --freeze /home/OPERATOR/venvs/factory-cad.freeze.txt --out /absolute/fresh/output
 ```
 
 The approved interpreter and freeze digest are pinned in `runtime.json`, with

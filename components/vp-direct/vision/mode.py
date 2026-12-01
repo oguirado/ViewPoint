@@ -23,8 +23,6 @@ from perception.lifecycle import LifecycleError, PerceptionLifecycle
 from privacy import PrivacyBlocked, PrivacyState, classify_host_privacy, host_privacy_for
 from schemas.validation import ValidationError, validate_contract
 
-from .admission import PooledPerceiver, VisionAdmissionError
-
 
 # The sentinel runs synchronously inside the admitted capture. A shared frame
 # source must fence the requesting owner, even when two modes use it.
@@ -99,8 +97,6 @@ class VisionFrames:
                 and all(owner.binding[key] == getattr(bound, key)
                         for key in ("surface_id", "incarnation", "authority_epoch"))):
             self._privacy_owner = owner
-            return True
-        return False
 
     def confirm_privacy_clear(self, binding):
         """Use A2's bound revision checks without acquiring content or ending a gap."""
@@ -115,7 +111,7 @@ class VisionFrames:
                     and self.current(binding) == state)
 
     def provision_lifecycle(self, *args, **ports):
-        """Provision P4 with this source's A2 check, including for opaque adapters."""
+        """Provision the replacement P4 with this capture source's fresh A2 check."""
         owner = PerceptionLifecycle(*args, confirm_privacy_clear=self.confirm_privacy_clear, **ports)
         self._bind_lifecycle(owner)
         return owner
@@ -196,19 +192,16 @@ class VisionFrames:
 
 
 def local_adapters(*, ve_root, wender_root, timeout, allow_oneshot_fallback=False,
-                   marks_out=None, ocr_marks=False, tessdata_prefix=None, pool_helper=None):
-    """Build locked providers and admit pixel work through the host vision pool."""
+                   marks_out=None, ocr_marks=False, tessdata_prefix=None):
+    """Build dedicated, dependency-locked providers with optional RAM-backed OCR."""
     from metaviewer_agents.perception.vcore import VCorePerceptionAdapter
     from metaviewer_agents.wender_bridge import WenderSubprocessAdapter
 
-    def engine():
-        return VCorePerceptionAdapter(ve_root, timeout=timeout, verify_lock=True,
-                                      marks_out=marks_out, ocr_marks=ocr_marks,
-                                      tessdata_prefix=tessdata_prefix,
-                                      fallback_oneshot=allow_oneshot_fallback)
-
     return (
-        lambda: PooledPerceiver(engine, pool_helper),
+        lambda: VCorePerceptionAdapter(ve_root, timeout=timeout, verify_lock=True,
+                                       marks_out=marks_out, ocr_marks=ocr_marks,
+                                       tessdata_prefix=tessdata_prefix,
+                                       fallback_oneshot=allow_oneshot_fallback),
         lambda: WenderSubprocessAdapter(wender_root=wender_root, timeout=timeout, verify_lock=True),
     )
 
@@ -238,14 +231,8 @@ class VisionMode:
                 and type(allow_oneshot_fallback) is bool, "HOLD")
         self._lifecycle = lifecycle
         self._frames = frames
-        self._capture_frames = frames
-        # A port can expose the host's capture as a bound method. Register it
-        # before S5 can capture directly. Opaque adapters that share S5 must
-        # provision their lifecycle through the host frames before exposing S5.
-        host_frames = frames if isinstance(frames, VisionFrames) else getattr(
-            getattr(frames, "capture", None), "__self__", None)
-        if isinstance(host_frames, VisionFrames) and host_frames._bind_lifecycle(lifecycle):
-            self._capture_frames = host_frames
+        if isinstance(frames, VisionFrames):
+            frames._bind_lifecycle(lifecycle)
         self._vision_factory, self._planner_factory = adapters
         self._origin_ns = session_origin_ns
         self._capsule_id = capsule_id
@@ -351,7 +338,7 @@ class VisionMode:
             return Outcome(False, str(exc))
         except ValidationError:
             return Outcome(False, "-32602")
-        except (FrameUnavailable, OSError, PerceptionError, VisionAdmissionError):
+        except (FrameUnavailable, OSError, PerceptionError):
             return Outcome(False, "HOLD")
 
     def execute(self, request):
@@ -385,7 +372,7 @@ class VisionMode:
                 if code == "HUMAN_NEEDED":
                     try:
                         self.drain()
-                    except (OSError, PerceptionError, VisionAdmissionError):
+                    except (OSError, PerceptionError):
                         raise VisionError("HOLD") from None
                 else:
                     with self._resources:
@@ -412,7 +399,7 @@ class VisionMode:
             stream = self._lifecycle.stream.status()
             require(stream["state"] == "ACTIVE" and stream["fresh_observation_id"] == observation_id,
                     "STALE_FRAME")
-            token = _capture_owner.set((self._capture_frames, self._lifecycle))
+            token = _capture_owner.set((self._frames, self._lifecycle))
             try:
                 captured = self._frames.capture(state)
             except (FrameUnavailable, VisionError) as exc:
@@ -463,10 +450,7 @@ class VisionMode:
         provider = self._perceiver
         self._transport = None
         prior_error = provider.last_vserve_error
-        try:
-            vision = provider.perceive(ref, frame, prev=previous)
-        except VisionAdmissionError:
-            raise VisionError("HOLD") from None
+        vision = provider.perceive(ref, frame, prev=previous)
         transport = provider.last_transport
         fallback = None
         if transport == "oneshot":

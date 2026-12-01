@@ -21,14 +21,15 @@ import hashlib
 import json
 import math
 import os
+import shutil
+import signal
+import subprocess
 import sys
 from pathlib import Path
 
 from blender_visual_qa.assets import glb_core, limits, mesh_gate, orm_pack
-from blender_visual_qa.drive import worker
 
 SCHEMA = "bvqa.asset-bake-pbr/v1"
-
 ROOT = Path(__file__).resolve().parents[2]
 WORKER = ROOT / "bpy_side/assets/bake_worker.py"
 BLENDER = "/usr/bin/blender"
@@ -215,7 +216,19 @@ def verify_outputs(out_dir, low_scene, res):
 
 # --------------------------------------------------------------------------- Blender worker
 def default_runner(argv, timeout):
-    return worker.asset(argv, timeout, input_flags=("--high", "--low"), output_flag="--out-dir")
+    proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+    try:
+        out, err = proc.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        os.killpg(proc.pid, signal.SIGKILL)
+        proc.communicate()
+        raise BakeError(RC_BUDGET, "blender worker timeout %ss" % timeout)
+    except BaseException:
+        if proc.poll() is None:
+            os.killpg(proc.pid, signal.SIGKILL)
+        proc.communicate()
+        raise
+    return proc.returncode, out, err
 
 
 def worker_argv(blender, a):
@@ -272,7 +285,7 @@ def deliver(work, out_dir):
         raise BakeError(RC_FAIL, "deliverables %d bytes > cap %d" % (total, DELIVERABLE_CAP))
     Path(out_dir).mkdir(parents=True, exist_ok=True)
     for n in names:
-        worker.publish(Path(out_dir) / n, worker.read_output(Path(work) / n))
+        shutil.copyfile(Path(work) / n, Path(out_dir) / n)
     return total
 
 
@@ -342,6 +355,10 @@ def _run(argv, runner, work, ws, mod):
             rec["failed"] = ["aabb_misaligned"]
             return done(RC_FAIL, "FAIL", "high/low AABB delta %d ppm > %d" % (dppm, AABB_TOL_PPM))
         if not a.verify_only:
+            Path(a.out_dir).mkdir(parents=True, exist_ok=True)
+            for m in MAPS:  # stale outputs from an earlier run must never pass as this bake
+                (Path(a.out_dir) / (m + ".png")).unlink(missing_ok=True)
+            (Path(a.out_dir) / LOW_UV).unlink(missing_ok=True)
             rec["worker"] = bake(a, runner)
             tt.ram_account(mod, ws)
         checks, failed = verify_outputs(work if work is not None else a.out_dir, low_scene, a.res)

@@ -62,29 +62,9 @@ def moving_enemy(kind, spawn, age):
     return pose(spawn["x_px"], spawn["y_px"] + distance, "fall" if phase < span else "rise")
 
 
-@dataclass(frozen=True)
-class Course:
-    rows: list[str]
-    pickups: dict[str, int]
-    goal_x_px: int
-    camera_anchor_px: int
-
-    @property
-    def floor_row(self):
-        return self.rows[FLOOR // TILE]
-
-    @property
-    def width_px(self):
-        return len(self.floor_row) * TILE
-
-
-DEV_COURSE = Course(ROWS, PICKUPS, RULES["goal_x_px"], WIDTH // 2)
-
-
 @dataclass
 class Game:
     enemies: dict
-    course: Course = field(default=DEV_COURSE, kw_only=True)
     screen: str = "title"
     episode: int = 0
     age: int = 0
@@ -113,7 +93,7 @@ class Game:
         entities = {"player": pose(self.x, self.y, state)}
         for kind, spawn in self.enemies.items():
             entities[kind] = moving_enemy(kind, spawn, self.age)
-        for name, x in self.course.pickups.items():
+        for name, x in PICKUPS.items():
             entities[name] = pose(x, FLOOR - 7, "collected" if name in self.collected else "available")
         return entities
 
@@ -147,13 +127,12 @@ class Game:
         self.x += self.vx * DT
         self.y += self.vy * DT
         tile = math.floor(self.x / TILE)
-        floor_row = self.course.floor_row
-        solid = 0 <= tile < len(floor_row) and floor_row[tile] == "#"
+        solid = 0 <= tile < len(ROWS[-1]) and ROWS[-1][tile] == "#"
         self.grounded = solid and previous_y <= FLOOR <= self.y
         if self.grounded:
             self.y, self.vy = FLOOR, 0
 
-        for name, x in self.course.pickups.items():
+        for name, x in PICKUPS.items():
             if name not in self.collected and self.touches(x, FLOOR - 7, RULES["pickup_radius_px"]):
                 self.collected.add(name)
                 self.score += RULES["pickup_points"]
@@ -174,7 +153,7 @@ class Game:
             else:
                 self.screen = "game_over"
                 events.append(("lose", "player"))
-        elif self.x >= self.course.goal_x_px:
+        elif self.x >= RULES["goal_x_px"]:
             self.screen = "win"
             events.append(("win", "beacon"))
         return events
@@ -184,7 +163,8 @@ class Game:
                 and self.y - RULES["player_height_px"] <= y + radius and y - radius <= self.y)
 
     def snapshot(self):
-        camera = min(max(round(self.x) - self.course.camera_anchor_px, 0), self.course.width_px - WIDTH)
+        level_width = len(ROWS[-1]) * TILE
+        camera = min(max(round(self.x) - WIDTH // 2, 0), level_width - WIDTH)
         return {"screen": self.screen, "episode": self.episode, "episode_tick": self.age,
                 "camera_x_px": camera, "camera_y_px": 0, "lives": self.lives,
                 "score": self.score, "entities": self.entities()}

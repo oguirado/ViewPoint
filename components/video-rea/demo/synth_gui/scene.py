@@ -26,7 +26,6 @@ class State:
     notes: str = ""
     status: str = "Draft note"
     scroll_offset: int = 0
-    note_min_length: int = 1
 
 
 @dataclass(frozen=True)
@@ -118,28 +117,17 @@ def paint_widget(draw, widget, font, hovered):
     return [dx + ox + left, dy + oy + top, right - left, bottom - top]
 
 
-def render(screen: str, state: State, pointer, emphasis, hover_target, font: ImageFont.FreeTypeFont,
-           *, layout=None):
+def render(screen: str, state: State, pointer, emphasis, hover_target, font: ImageFont.FreeTypeFont):
     """Return the raster and the geometry painted into it, before cursor occlusion."""
     parent = PARENTS.get(screen)
-    detail = (parent or screen) == "detail"
-    if layout is None:
-        size, header, radius, scrim = (WIDTH, HEIGHT), 43, 6, 50
-        background, chrome = ("#e2eef0" if detail else "#e6eef3"), "#14253c"
-        widgets_for, paint = scene, paint_widget
-    else:
-        size, header = layout.size, layout.header
-        radius, scrim = layout.dialog_radius, layout.scrim_percent
-        background, chrome = layout.palette["detail" if detail else "main"], layout.palette["chrome"]
-        widgets_for, paint = layout.widgets, layout.paint_widget
-    image = Image.new("RGB", size, background)
-    ImageDraw.Draw(image).rectangle((0, 0, size[0]-1, header-1), fill=chrome)
+    image = Image.new("RGB", (WIDTH, HEIGHT), "#e2eef0" if (parent or screen) == "detail" else "#e6eef3")
+    ImageDraw.Draw(image).rectangle((0, 0, WIDTH-1, 42), fill="#14253c")
     labels = []
 
     def layer(widgets, layer_name):
         draw = ImageDraw.Draw(image)
         for w in widgets:
-            ink = paint(draw, w, font, w.id == hover_target)
+            ink = paint_widget(draw, w, font, w.id == hover_target)
             labels.append({
                 "id": w.id, "kind": w.kind, "text": w.text,
                 "slot_bbox": list(w.slot), "text_bbox": ink,
@@ -148,14 +136,14 @@ def render(screen: str, state: State, pointer, emphasis, hover_target, font: Ima
                 "enabled": w.enabled, "layer": layer_name, "modal_occlusion": "none",
             })
 
-    foreground = widgets_for(screen, state)
+    foreground = scene(screen, state)
     if parent:
-        layer(widgets_for(parent, state), "parent")
-        image = image.point([i * scrim // 100 for i in range(256)] * 3)
+        layer(scene(parent, state), "parent")
+        image = image.point([i // 2 for i in range(256)] * 3)
         dialog = next(w for w in foreground if w.kind == "dialog")
         x, y, w, h = dialog.slot
         mask = Image.new("L", image.size)
-        ImageDraw.Draw(mask).rounded_rectangle((x, y, x+w-1, y+h-1), radius=radius, fill=255)
+        ImageDraw.Draw(mask).rounded_rectangle((x, y, x+w-1, y+h-1), radius=6, fill=255)
         for label in labels:
             x, y, w, h = label["bbox"]
             low, high = mask.crop((x, y, x+w, y+h)).getextrema()

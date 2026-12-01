@@ -24,13 +24,13 @@ import argparse
 import hashlib
 import json
 import os
+import subprocess
 import sys
 import tempfile
 from collections import defaultdict
 from pathlib import Path
 
 from blender_visual_qa.assets import glb_core, limits, mesh_gate, ortho4
-from blender_visual_qa.drive import worker
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = "bvqa.asset-heal/v1"
@@ -376,7 +376,21 @@ def silhouette_iou_ppm(before, after, res=ortho4.RES):
 
 # --------------------------------------------------------------------------- blender engine
 def default_runner(argv, timeout):
-    return worker.asset(argv, timeout, input_flags=("--mesh",))
+    """Run one Blender subprocess -> (rc, stdout, stderr). Own process group, killed on timeout."""
+    import signal
+    proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+    try:
+        out, err = proc.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        os.killpg(proc.pid, signal.SIGKILL)
+        proc.communicate()
+        raise HealError(limits.RC_BUDGET, "E_TIMEOUT", "blender worker")
+    except BaseException:
+        if proc.poll() is None:
+            os.killpg(proc.pid, signal.SIGKILL)
+        proc.communicate()
+        raise
+    return proc.returncode, out, err
 
 
 def worker_argv(blender, mesh_json, tol, max_hole_edges, max_passes):
@@ -521,8 +535,9 @@ def run(argv, runner=None):
         rc, body, input_sha, prev = exc.rc, {"status": exc.code, "reason": exc.detail}, None, ""
     rec = _receipt(rc, body, input_sha, prev)
     dest = a.receipt or os.path.join(os.path.dirname(os.path.abspath(a.out)), "heal_receipt.json")
-    if "containment:" not in (body.get("reason") or ""):
-        worker.publish(dest, canon(rec).encode())
+    os.makedirs(os.path.dirname(os.path.abspath(dest)), exist_ok=True)
+    with open(dest, "w") as fh:
+        fh.write(canon(rec))
     return rc, rec
 
 

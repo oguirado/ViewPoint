@@ -14,9 +14,9 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import tempfile
 
-from blender_visual_qa.drive.launch import declared_env, env_sha256
-from blender_visual_qa.drive import containment, worker
+from blender_visual_qa.drive.launch import declared_env, env_sha256, _owned_process
 from ..kernel_cache import KernelCache, log_lines
 from ..contract import EnvAdapter, Observation
 from ..canon import canonical_json, integer, state_copy
@@ -29,10 +29,8 @@ def validate_environment(values):
     if type(values) is not dict or any(type(k) is not str or not re.fullmatch(r"[A-Z_][A-Z0-9_]*", k)
                                       or type(v) is not str or "\x00" in v for k, v in values.items()):
         raise ValueError("invalid_blender_environment")
-    # Interpreter injection, loader, display/X-authority, session/D-Bus/XDG, and profile overrides do not belong to a renderer allowlist.
-    if any(k.startswith(("LD_", "PYTHON", "BLENDER_USER_", "BLENDER_SYSTEM_", "XDG_", "DBUS_"))
-           or k in {"HOME", "PATH", "DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY"}
-           for k in values):
+    # Interpreter injection and loader settings do not belong to a renderer allowlist.
+    if any(k.startswith(("LD_", "PYTHON")) or k in {"HOME", "PATH"} for k in values):
         raise ValueError("unsafe_blender_environment_key")
     return dict(values)
 
@@ -82,12 +80,7 @@ class BlenderAdapter(EnvAdapter):
                  max_width=96, max_height=72, capture_engine="workbench", capture_samples=1, capture_denoising=False,
                  max_capture_samples=4096, color_mode="RGB", color_depth="8", max_sample_frames=2000,
                  probe_width=8, probe_height=8, probe_samples=1, probe_timeout=300,
-                 blender_env=None, nice=10, cpus=None, profile_session=False, capture_timeout=30, kernel_cache=None,
-                 captive_cuda=False):
-        if type(captive_cuda) is not bool or (captive_cuda and profile_session):
-            raise ValueError("invalid_captive_cuda_profile")
-        if kernel_cache is not None and isinstance(blender_env, dict) and "XDG_CACHE_HOME" in blender_env:
-            raise ValueError("kernel_cache_conflicts_with_XDG_CACHE_HOME")
+                 blender_env=None, nice=10, cpus=None, profile_session=False, capture_timeout=30, kernel_cache=None):
         self.blender_env = validate_environment(blender_env or {})
         self.environment_receipt = environment_receipt(self.blender_env)
         if type(nice) is not int or not 10 <= nice <= 19:
@@ -95,7 +88,6 @@ class BlenderAdapter(EnvAdapter):
         if cpus is not None and (type(cpus) is not str or not re.fullmatch(r"[0-9]+(?:-[0-9]+)?(?:,[0-9]+(?:-[0-9]+)?)*", cpus)):
             raise ValueError("invalid_blender_cpus")
         self.nice, self.cpus, self.profile_session = nice, cpus, profile_session
-        self.captive_cuda = captive_cuda
         self._session = self._session_owner = self._session_log = self._session_stderr = None
         self.child_environment = {}
         self.gpu_probe_diagnostics = {}
@@ -149,20 +141,19 @@ class BlenderAdapter(EnvAdapter):
         if self._tmp is None:
             if not BLENDER.is_file() or not self.source.is_file():
                 raise RuntimeError("blender_or_source_unavailable")
-            owner = containment.workspace(self._scratch_parent)
-            self.scratch = owner.__enter__()
-            self._tmp = owner
+            self._tmp = tempfile.TemporaryDirectory(prefix="vqa3d-blender-", dir=self._scratch_parent)
+            self.scratch = Path(self._tmp.name)
+            self.blend = self.scratch / "scene.blend"
+            shutil.copyfile(self.source, self.blend)
             try:
-                self.blend = self.scratch / "scene.blend"
-                shutil.copyfile(self.source, self.blend)
                 initial = self._invoke("init")
                 if self._kernel_cache is not None:
                     self._kernel_cache.bind(self.runtime_version,
-                        self.blender_env.get("CYCLES_KERNEL_PATH") or initial["kernel_source_path"],
-                        self.scratch, managed=True)
+                        self.blender_env.get("CYCLES_KERNEL_PATH") or initial["kernel_source_path"], self.scratch)
                     self.kernel_cache_receipt = self._kernel_cache.receipt()
             except Exception:
-                self.close()
+                self._tmp.cleanup()
+                self._tmp = None
                 raise
             self.capabilities.update(scene_state=True, act=True)
 
@@ -175,15 +166,18 @@ class BlenderAdapter(EnvAdapter):
     def _tail(self, path, start=0, limit=4096):
         if not path.exists():
             return ""
-        return self._redact(worker.read_output(path, offset=start, limit=limit).decode("utf-8", "replace"))
+        with path.open("rb") as stream:
+            stream.seek(0, 2)
+            stream.seek(max(start, stream.tell()-limit))
+            return self._redact(stream.read(limit).decode("utf-8", "replace"))
 
     def _invoke(self, mode, action=None, *, frames=None, paths=None, device_type=None):
         result, error = None, None
         cache = self._kernel_cache if self._kernel_cache and self._kernel_cache.directory is not None else None
         before_cache = cache.snapshot() if cache else None
         self._kernel_lines = []
-        self._request_offsets = tuple(path.stat().st_size if path else 0
-                                      for path in (self._session_log, self._session_stderr))
+        self._request_offsets = tuple(stream.tell() if stream else 0
+                                      for stream in (self._session_log, self._session_stderr))
         try:
             result = self._invoke_request(mode, action, frames=frames, paths=paths, device_type=device_type)
             if "environment" in result:
@@ -202,8 +196,11 @@ class BlenderAdapter(EnvAdapter):
                     for filename, offset in zip(("session.log", "session.stderr.log"), self._request_offsets):
                         path = self.scratch / filename
                         if path.exists():
-                            self._kernel_lines.extend(log_lines(self._tail(path, offset, 12000)))
-                            self._kernel_lines = self._kernel_lines[-64:]
+                            with path.open("rb") as stream:
+                                stream.seek(offset)
+                                for line in stream:
+                                    self._kernel_lines.extend(log_lines(line.decode("utf-8", "replace")))
+                                    self._kernel_lines = self._kernel_lines[-64:]
                 cache_event = cache.finish(mode, before_cache, self._kernel_lines, error is None)
                 self.kernel_cache_receipt = cache.receipt()
             if mode == "gpu_probe":
@@ -223,8 +220,6 @@ class BlenderAdapter(EnvAdapter):
                     "declared_environment": self.environment_receipt,
                     "child_environment": self.child_environment,
                     "width": self.probe_width, "height": self.probe_height, "samples": self.probe_samples,
-                    **({key: result[key] for key in ("gpu_artifact_sha256", "gpu_devices")}
-                       if result and "gpu_artifact_sha256" in result else {}),
                     **({"kernel_cache": cache_event} if cache_event is not None else {})}
 
     def _invoke_request(self, mode, action=None, *, frames=None, paths=None, device_type=None):
@@ -232,7 +227,7 @@ class BlenderAdapter(EnvAdapter):
         response = self.scratch / "response.json"
         if mode == "act":
             validate_action(action)
-        env = {**declared_env(self.scratch, 1), **validate_environment(self.blender_env)}
+        env = {**declared_env(self.scratch, 1), **self.blender_env}
         payload = {"mode": mode, "action": action, "environment_keys": sorted(env),
                                           "width": self.width, "height": self.height,
                                           "frames": frames, "paths": paths, "device_type": device_type,
@@ -245,12 +240,7 @@ class BlenderAdapter(EnvAdapter):
                                           "session": self.profile_session,
                                           "kernel_cache_declared": self._kernel_cache is not None,
                                           "contact_feet": self.contact_feet, "floor": self.floor_declaration}
-        if mode == "gpu_probe" and (device_type != "CUDA" or self.profile_session):
-            raise containment.ContainmentError("gpu_backend_or_session_without_device_admission:" + str(device_type))
-        devices = worker.cuda_device_nodes() if mode == "gpu_probe" else ()
-        if mode == "gpu_probe" and self.captive_cuda:
-            containment._check_captive_cuda(True, devices, None)
-        worker.publish(request, canonical_json(payload).encode())
+        request.write_text(canonical_json(payload), encoding="utf-8")
         response.unlink(missing_ok=True)
         argv = [str(BLENDER), "-b", "--factory-startup", "-noaudio", "--disable-autoexec",
                 str(self.blend), "--python-exit-code", "9", "--python",
@@ -260,77 +250,50 @@ class BlenderAdapter(EnvAdapter):
         argv = ["nice", "-n", str(max(0, self.nice-os.getpriority(os.PRIO_PROCESS, 0)))] + argv
         if self.cpus is not None:
             argv = ["taskset", "-c", self.cpus] + argv
-        side_script = Path(__file__).with_name("blender_side.py")
-        inputs = (request, side_script) if mode in {"init", "act"} else (request, side_script, self.blend)
-        runtime = ()
-        runtime_aliases = ()
-        if "CYCLES_KERNEL_PATH" in env:
-            directory = Path(env["CYCLES_KERNEL_PATH"]).resolve(strict=True)
-            if directory.is_relative_to("/tmp"):
-                target = Path("/run/blender-input/kernel-source")
-                runtime_aliases = ((directory, target),)
-                env["CYCLES_KERNEL_PATH"] = str(target)
-            else:
-                runtime = (directory,)
-                env["CYCLES_KERNEL_PATH"] = str(directory)
-        settings = dict(env=env, inputs=inputs, runtime=runtime, runtime_aliases=runtime_aliases, executable=BLENDER)
+        env = {**declared_env(self.scratch, 1), **self.blender_env}
         if self.profile_session:
-            return self._session_invoke(argv, settings, payload, response)
-        if mode == "gpu_probe":
-            (self.scratch / "gpu-probe.png").unlink(missing_ok=True)
-            settings["devices"] = devices
-            if self.captive_cuda:
-                settings["captive_cuda"] = True
-        budget = (min(self.timeout, 15 if self.capture_engine == "eevee" else self.capture_timeout) if mode == "capture"
-                  else min(self.timeout, self.probe_timeout) if mode == "gpu_probe" else self.timeout)
-        with worker.admitted_process(argv, self.scratch, timeout=budget, **settings) as (proc, stdout, stderr, evidence):
+            return self._session_invoke(argv, env, payload, response)
+
+        with _owned_process(argv, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                            **({"umask": 0o077} if self._kernel_cache is not None else {})) as proc:
             try:
                 pgid = os.getpgid(proc.pid)
             except ProcessLookupError:
                 pgid = None
+            budget = (min(self.timeout, 15 if self.capture_engine == "eevee" else self.capture_timeout) if mode == "capture"
+                      else min(self.timeout, self.probe_timeout) if mode == "gpu_probe" else self.timeout)
             try:
-                proc.stdin.close()
-                proc.wait(timeout=budget)
+                output, stderr = proc.communicate(timeout=budget)
             except subprocess.TimeoutExpired as exc:
                 self.process_logs.append({"mode": mode, "pid": proc.pid, "pgid": pgid,
                                           "timeout": True, "declared_environment": self.environment_receipt,
-                                          "stderr_tail": self._tail(stderr), "output": self._tail(stdout, limit=12000),
-                                          "containment": evidence})
+                                          "stderr_tail": self._redact((exc.stderr or b"").decode("utf-8", "replace"))[-4096:],
+                                          "output": self._redact((exc.output or b"").decode("utf-8", "replace"))[-12000:]})
                 raise TimeoutError("driver_timeout:" + str(budget)) from exc
-            worker.verify_outputs(self.scratch)
-            text = self._tail(stdout, limit=12000)
-            stderr_text = self._tail(stderr, limit=12000)
+            text = self._redact(output.decode("utf-8", "replace"))
+            stderr_text = self._redact((stderr or b"").decode("utf-8", "replace"))
             self._kernel_lines = log_lines(text + "\n" + stderr_text)
             self.process_logs.append({"mode": mode, "pid": proc.pid, "pgid": pgid,
                                       "rc": proc.returncode, "env_sha256": env_sha256(env, self.scratch),
                                       "declared_environment": self.environment_receipt,
-                                      "stderr_tail": stderr_text[-4096:], "output": text[-12000:],
-                                      "containment": evidence})
+                                      "stderr_tail": stderr_text[-4096:], "output": text[-12000:]})
             if proc.returncode < 0:
                 raise RuntimeError("driver_killed:" + signal.Signals(-proc.returncode).name)
             if response.is_file():
-                error = json.loads(worker.read_output(response))
+                error = json.loads(response.read_text(encoding="utf-8"))
                 if "environment" in error:
                     self.child_environment = error["environment"]
                 if error.get("ok") is False:
                     raise RuntimeError(error.get("error", "blender_side_failed"))
             if proc.returncode != 0 or any(line.lstrip().startswith(("Error:", "ERROR", "Traceback")) for line in (text + "\n" + stderr_text).splitlines()):
                 raise RuntimeError("blender_process_or_log_error:" + str(proc.returncode))
-        result = json.loads(worker.read_output(response))
+        result = json.loads(response.read_text(encoding="utf-8"))
         if result.get("ok") is not True:
             raise RuntimeError("blender_side_failed")
-        if mode == "gpu_probe":
-            from blender_visual_qa.drive.png import decode
-            artifact = worker.read_output(self.scratch / "gpu-probe.png")
-            devices = result.get("gpu_devices")
-            if (tuple(decode(artifact)[:2]) != (self.probe_width, self.probe_height) or not devices
-                    or (self.captive_cuda and devices != [containment.CUDA_DEVICE])):
-                raise RuntimeError("gpu_artifact_or_device_unverified")
-            result["gpu_artifact_sha256"] = hashlib.sha256(artifact).hexdigest()
         self.runtime_version = result["runtime_version"]
         return result
 
-    def _session_invoke(self, argv, settings, payload, response):
+    def _session_invoke(self, argv, env, payload, response):
         mode = payload["mode"]
         if self._session_failed:
             raise RuntimeError(self._session_failed)
@@ -338,13 +301,14 @@ class BlenderAdapter(EnvAdapter):
         if self._profile_deadline is None:
             self._profile_deadline = call_started + self.timeout
         if self._session is None:
-            logs = (self.scratch / "session.log", self.scratch / "session.stderr.log")
-            owner = worker.admitted_process(argv, self.scratch, timeout=self.timeout, logs=logs, **settings)
-            self._session, self._session_log, self._session_stderr, evidence = owner.__enter__()
-            self._session_owner = owner
+            self._session_log = (self.scratch / "session.log").open("wb")
+            self._session_stderr = (self.scratch / "session.stderr.log").open("wb")
+            self._session_owner = _owned_process(argv, env=env, stdin=subprocess.PIPE,
+                                                  stdout=self._session_log, stderr=self._session_stderr,
+                                                  **({"umask": 0o077} if self._kernel_cache is not None else {}))
+            self._session = self._session_owner.__enter__()
             self.process_logs.append({"mode": "profile_session", "pid": self._session.pid,
-                                      "pgid": os.getpgid(self._session.pid), "env_sha256": env_sha256(settings["env"], self.scratch),
-                                      "containment": evidence,
+                                      "pgid": os.getpgid(self._session.pid), "env_sha256": env_sha256(env, self.scratch),
                                       "declared_environment": self.environment_receipt, "nice": self.nice, "cpus": self.cpus})
         else:
             rc = self._session.poll()
@@ -380,7 +344,7 @@ class BlenderAdapter(EnvAdapter):
                 self.process_logs[0]["failed_mode"] = mode
                 raise TimeoutError(self._session_failed)
             time.sleep(0.01)
-        result = json.loads(worker.read_output(response))
+        result = json.loads(response.read_text(encoding="utf-8"))
         if "environment" in result:
             self.child_environment = result["environment"]
         if not result.get("ok"):
@@ -433,10 +397,7 @@ class BlenderAdapter(EnvAdapter):
         return report
 
     def gpu_probe(self, device_type):
-        """Run a one-shot diagnostic, with captive admission only when explicitly configured."""
         try:
-            if self.captive_cuda and device_type == "CUDA" and not self.profile_session:
-                self._prepare()
             return self._invoke("gpu_probe", device_type=device_type).get("gpu_render_ok") is True
         except Exception:
             return False
@@ -479,17 +440,13 @@ class BlenderAdapter(EnvAdapter):
 
     def flush_process_logs(self):
         if self._session_log is not None:
+            self._session_log.flush()
+            self._session_stderr.flush()
             self.process_logs[0]["output"] = self._tail(self.scratch / "session.log", limit=12000)
             self.process_logs[0]["stderr_tail"] = self._tail(self.scratch / "session.stderr.log")
 
     def close(self):
         if self._session_owner is not None:
-            try:
-                if self._session.poll() is None:
-                    self._session.stdin.close()
-                    self._session.wait(timeout=1)
-            except (BrokenPipeError, subprocess.TimeoutExpired):
-                pass
             try:
                 self._session_owner.__exit__(None, None, None)
             except BrokenPipeError:
@@ -499,9 +456,11 @@ class BlenderAdapter(EnvAdapter):
             self._session_owner = self._session = None
         if self._session_log is not None:
             self.flush_process_logs()
+            self._session_log.close()
+            self._session_stderr.close()
             self._session_log = self._session_stderr = None
         if self._tmp is not None:
-            self._tmp.__exit__(None, None, None)
+            self._tmp.cleanup()
             self._tmp = None
         self._closed = True
         self.capabilities = {key: False for key in self.capabilities}

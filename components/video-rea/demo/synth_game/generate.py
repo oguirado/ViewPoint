@@ -6,15 +6,10 @@ import json
 import tempfile
 from pathlib import Path
 
-from .game import DEV_COURSE, Game, HEIGHT, RULES, SCALE, STEP_MS, TILE, WIDTH, WORLD, controls, spawns
-from .holdout import HOLDOUT_TICKS, seeded_holdout
+from .game import Game, HEIGHT, PICKUPS, ROWS, RULES, SCALE, STEP_MS, TILE, WIDTH, WORLD, controls, spawns
 from .media import MEDIA_TIMEOUT_S, run_media_tool
-from .render import holdout_cells, render
+from .render import render
 from .timing import probe_timing, validate_timing
-from .wide import PROFILE as WIDE_PROFILE, write_observations
-
-
-PROFILES = ("dev", "holdout", WIDE_PROFILE)
 
 
 def digest(path):
@@ -43,37 +38,28 @@ def encode_movie(stage, frames, duration_ms):
     manifest.unlink()
 
 
-def screen_transitions(frames):
-    return [{"from": previous["screen"], "to": frame["screen"], "provenance": frame["provenance"]}
-            for previous, frame in zip(frames, frames[1:]) if previous["screen"] != frame["screen"]]
-
-
-def write_fixture(stage, seed, randomized, holdout=None):
+def write_fixture(stage, seed, randomized):
     (stage / "frames").mkdir()
-    course = DEV_COURSE if holdout is None else holdout.course
-    enemies = spawns(seed, randomized) if holdout is None else holdout.enemies
-    game = Game(enemies, course=course)
-    input_at = controls if holdout is None else holdout.controls
-    ticks = 370 if holdout is None else HOLDOUT_TICKS
+    game = Game(spawns(seed, randomized))
     frames, events, inputs, steps = [], [], [], []
     gaps = (2, 1, 3, 2, 4)
     sample_tick = 0
     sample_number = 0
-    for tick in range(ticks):
-        keys = input_at(tick)
+    for tick in range(370):
+        keys = controls(tick)
         emitted = game.step(keys)
         steps.append(keys)
         scheduled = tick == sample_tick
         if scheduled:
             sample_tick += gaps[sample_number % len(gaps)]
             sample_number += 1
-        if not (scheduled or emitted or tick == ticks - 1):
+        if not (scheduled or emitted or tick == 369):
             continue
         index = len(frames)
         path = f"frames/{index:05d}.png"
         frame = {**game.snapshot(), "tick": tick, "frame_index": index,
                  "pts_ms": tick * STEP_MS, "path": path}
-        render(frame, holdout).save(stage / path)
+        render(frame).save(stage / path)
         frame["frame_sha256"] = digest(stage / path)
         frames.append(frame)
         for kind, subject in emitted:
@@ -114,29 +100,19 @@ def write_fixture(stage, seed, randomized, holdout=None):
                                "friction_px_s2": WORLD["friction_m_s2"] * SCALE},
                     "axes": "Level origin top left, positive x right, positive y down. Player anchor at feet.",
                     "integration": "Set run speed or apply coast friction, then jump, gravity, position, floor contact."},
-        "rules": dict(RULES, goal_x_px=course.goal_x_px),
-        "level": {"tile_px": TILE, "rows": course.rows, "legend": {".": "air", "#": "solid"}},
-        "enemy_spawns": game.enemies,
-        "pickup_centres_px": {k: [x, RULES["floor_y_px"] - 7] for k, x in course.pickups.items()},
+        "rules": RULES,
+        "level": {"tile_px": TILE, "rows": ROWS, "legend": {".": "air", "#": "solid"}},
+        "enemy_spawns": game.enemies, "pickup_centres_px": {k: [x, RULES["floor_y_px"] - 7] for k, x in PICKUPS.items()},
         "inputs": "inputs.jsonl", "frames": frames, "events": events,
         "audio_cues": audio_cues, "audio_cue_pts_ms": [cue["pts_ms"] for cue in audio_cues],
     }
-    if holdout is not None:
-        truth.update(profile="holdout", palette=holdout.palette, camera_anchor_px=course.camera_anchor_px,
-                     hud_origin_px=holdout.hud_origin, screen_transitions=screen_transitions(frames))
-        truth["level"]["width_px"] = course.width_px
-        cells = holdout_cells(truth["level"], frames)
-        truth.update(cells=cells, unseen_cell_count=sum(value is None for value in cells.values()))
     (stage / "ground_truth.json").write_text(json.dumps(truth, indent=2) + "\n", encoding="utf-8")
     with (stage / "inputs.jsonl").open("w", encoding="utf-8") as output:
         for row in inputs:
             output.write(json.dumps(row, separators=(",", ":")) + "\n")
 
 
-def generate(out, seed, randomized=False, *, profile="dev"):
-    """Publish a fixture. The wide profile emits observations for later custody scoring."""
-    if profile not in PROFILES:
-        raise ValueError(f"Unknown game profile: {profile}")
+def generate(out, seed, randomized=False):
     out = Path(out).absolute()
     out.parent.mkdir(parents=True, exist_ok=True)
     if out.is_symlink() or (out.exists() and (not out.is_dir() or any(out.iterdir()))):
@@ -144,11 +120,7 @@ def generate(out, seed, randomized=False, *, profile="dev"):
     with tempfile.TemporaryDirectory(dir=out.parent, prefix=".synth-game-") as temporary:
         stage = Path(temporary) / "recording"
         stage.mkdir()
-        if profile == WIDE_PROFILE:
-            write_observations(stage, seed, encode_movie, probe_timing, validate_timing)
-        else:
-            holdout = seeded_holdout(seed) if profile == "holdout" else None
-            write_fixture(stage, seed, randomized or holdout is not None, holdout)
+        write_fixture(stage, seed, randomized)
         stage.replace(out)
 
 
@@ -156,10 +128,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--seed", type=int, required=True)
-    parser.add_argument("--random", action="store_true", help="Vary enemy spawns in the dev profile")
-    parser.add_argument("--profile", choices=PROFILES, default="dev", help="Recording profile (default: dev). wide-v1 emits observations only.")
+    parser.add_argument("--random", action="store_true", help="Vary enemy spawns from the seed")
     args = parser.parse_args(argv)
-    generate(args.out, args.seed, args.random, profile=args.profile)
+    generate(args.out, args.seed, args.random)
 
 
 if __name__ == "__main__":

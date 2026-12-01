@@ -16,7 +16,6 @@ from PIL import ImageFont
 from .ground_truth import (
     frame_witness, probe_timing, transition_graph, validate_ground_truth, validate_timing,
 )
-from .holdout import HoldoutLayout
 from .media import run_media_tool
 from .scene import EXITS, HEIGHT, PARENTS, WIDTH, State, render, scene
 
@@ -75,50 +74,19 @@ def sha256_file(path: Path) -> str:
         return hashlib.file_digest(source, "sha256").hexdigest()
 
 
-def holdout_workflows(rng: random.Random, subject: str):
-    (edit_id, edit), (settings_id, settings), archive = WORKFLOWS
-    edit = edit[:8] + (
-        Step("notes", "type", rng.choice(("Log", "Plan", "Check"))),
-        Step("save", "cursor_move"),
-        Step("save"),
-        Step("notes", "cursor_move"),
-        Step("notes"),
-        Step("notes", "type", f" the {subject.lower()} survey on Friday"),
-    ) + edit[10:]
-    settings = settings[:6] + (
-        Step("workspace", "type", rng.choice((" East", " West", " Annex"))),
-    ) + settings[7:]
-    flows = [(edit_id, edit), (settings_id, settings), archive]
-    rng.shuffle(flows)
-    return flows
-
-
-def render_session(out: Path, seed: int, *, layout: HoldoutLayout | None = None
-                   ) -> tuple[list[dict], list[dict], list[dict]]:
+def render_session(out: Path, seed: int) -> tuple[list[dict], list[dict], list[dict]]:
     rng = random.Random(seed)
-    if layout is None:
-        font = ImageFont.load_default(size=16)
-        state = State(f"Kepler survey {rng.randrange(100, 1000)}",
-                      f"North desk {rng.randrange(1, 20)}", rng.randint(18, 42))
-        pointer = (606, 325)
-        widgets_for = scene
-        flows = WORKFLOWS if seed % 2 == 0 else (WORKFLOWS[1], WORKFLOWS[0], WORKFLOWS[2])
-    else:
-        font = ImageFont.load_default(size=layout.font_size)
-        state = State(f"{layout.subject} site {rng.randint(10, 999)}",
-                      f"{layout.subject} desk {rng.randint(1, 180)}", 0,
-                      note_min_length=layout.note_min_length)
-        pointer = (layout.size[0]-34, layout.size[1]-35)
-        widgets_for = layout.widgets
-        flows = holdout_workflows(rng, layout.subject)
+    font = ImageFont.load_default(size=16)
+    state = State(f"Kepler survey {rng.randrange(100, 1000)}",
+                  f"North desk {rng.randrange(1, 20)}", rng.randint(18, 42))
     frames, actions, workflows = [], [], []
-    screen = "main"
+    screen, pointer = "main", (606, 325)
     pts = 0
 
     def snapshot(role, *, gap=0, emphasis="", hover=None, action=None, cause=None):
         nonlocal pts
         pts += gap
-        image, widgets = render(screen, state, pointer, emphasis, hover, font, layout=layout)
+        image, widgets = render(screen, state, pointer, emphasis, hover, font)
         index = len(frames)
         path = Path("frames") / f"frame_{index:06d}.png"
         image.save(out / path)
@@ -134,10 +102,12 @@ def render_session(out: Path, seed: int, *, layout: HoldoutLayout | None = None
 
     (out / "frames").mkdir()
     snapshot("initial")
+    # Both workflows start and end on main, so either can precede the other.
+    flows = WORKFLOWS if seed % 2 == 0 else (WORKFLOWS[1], WORKFLOWS[0], WORKFLOWS[2])
     for flow_id, steps in flows:
         action_ids = []
         for step in steps:
-            target = next(w for w in widgets_for(screen, state) if w.id == step.target)
+            target = next(w for w in scene(screen, state) if w.id == step.target)
             if step.kind == "cursor_move":
                 start = pointer
                 for tick in (1, 2, 3):
@@ -207,19 +177,13 @@ def encode(out: Path, frames: list[dict]) -> None:
     )
 
 
-def generate(out: Path, seed: int, *, profile: str = "dev") -> None:
-    if profile not in ("dev", "holdout"):
-        raise ValueError(f"Unknown synthetic GUI profile: {profile}")
-    layout = (HoldoutLayout.seeded(random.Random(f"synth_gui/holdout/{seed}"))
-              if profile == "holdout" else None)
-    width, height = layout.size if layout is not None else (WIDTH, HEIGHT)
-    note_min_length = layout.note_min_length if layout is not None else None
+def generate(out: Path, seed: int) -> None:
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".synth-gui-", dir=out) as temporary:
         stage = Path(temporary)
         if any(entry != stage for entry in out.iterdir()):
             raise ValueError("The output directory must be empty")
-        frames, actions, workflows = render_session(stage, seed, layout=layout)
+        frames, actions, workflows = render_session(stage, seed)
         duration_ms = frames[-1]["pts_ms"] + frames[-1]["duration_ms"]
         encode(stage, frames)
         timing = probe_timing(stage / RECORDING)
@@ -233,15 +197,13 @@ def generate(out: Path, seed: int, *, profile: str = "dev") -> None:
             "seed": seed,
             "video": {
                 "path": RECORDING, "sha256": video_sha256,
-                "width": width, "height": height, "duration_ms": duration_ms,
+                "width": WIDTH, "height": HEIGHT, "duration_ms": duration_ms,
             },
             "frames": frames,
             "actions": actions,
-            "transition_graph": transition_graph(frames, note_min_length=note_min_length),
+            "transition_graph": transition_graph(frames),
             "workflows": workflows,
         }
-        if layout is not None:
-            truth.update(profile=profile, appearance=layout.appearance(), note_min_length=note_min_length)
         validate_ground_truth(truth)
         validate_timing(truth, timing)
         (stage / "ground_truth.json").write_text(
@@ -255,10 +217,9 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--seed", required=True, type=int)
-    parser.add_argument("--profile", choices=("dev", "holdout"), default="dev")
     args = parser.parse_args(argv)
     try:
-        generate(args.out, args.seed, profile=args.profile)
+        generate(args.out, args.seed)
     except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
         parser.exit(1, f"{parser.prog}: {error}\n")
 

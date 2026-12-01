@@ -16,14 +16,9 @@ import time
 import uuid
 
 from schemas.validation import validate_contract
+from vendor.broker.broker import MAX_DROPS, QUEUE_MAX, EVENT_ID_RE
 from vendor.rewind import schema as rw
 from .journal import BrokerError, Journal
-
-
-# Queue and identity limits from the operator-owned broker protocol.
-QUEUE_MAX = 8
-MAX_DROPS = 3
-EVENT_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.\-]{0,79}$")
 
 
 def serialized(method):
