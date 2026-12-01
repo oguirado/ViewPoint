@@ -1,7 +1,6 @@
 """ViewPoint's Lineage journal, backed by an exclusively locked JSONL file."""
 
 from contextlib import contextmanager
-from copy import deepcopy
 import fcntl
 from hashlib import sha256
 import io
@@ -13,9 +12,8 @@ import secrets
 import stat
 import time
 
-from jsonschema import Draft202012Validator, ValidationError
+from jsonschema import ValidationError
 
-from schemas import validation as contracts
 from schemas.validation import SCHEMA_DIR, canonical_bytes, validate_contract
 
 
@@ -25,7 +23,6 @@ HUMAN = "vp.human_lease/v1"
 FORGE = "vp.forge_receipt/v1"
 TRANSITION = "vp.transition_receipt/v1"
 RUN_CLOSE = "run.close"
-_RUN_URI = "urn:lineage.run:v1"
 GENESIS = "0" * 64
 FILENAME = "lineage.jsonl"
 _FROZEN = {
@@ -93,36 +90,9 @@ def _require_frozen(schema):
         raise JournalError(f"SCHEMA_GAP: {schema} is absent from the frozen bundle")
 
 
-def _validate_run(payload, run_validator):
-    if _FROZEN[RUN].is_file():
-        try:
-            validate_contract(RUN, payload.get("record", payload))
-        except KeyError as error:
-            if error.args not in ((RUN,), (_RUN_URI,)):
-                raise
-        else:
-            return False
-
-    if run_validator is None:
-        raise JournalError(f"SCHEMA_GAP: {RUN} is absent from the frozen bundle")
-    if payload.get("schema") != RUN or "record" in payload:
-        raise JournalError("SCHEMA_GAP: the explicit run validator only admits flat run.close records")
-    run_validator(deepcopy(payload))
-    return True
-
-
-def _validate_event(event, explicit_run=False):
+def _validate_event(event):
     try:
-        if explicit_run:
-            # The caller already validated the flat run. Supply that one
-            # reference locally and still check the frozen event envelope.
-            store = dict(contracts._store())
-            schema = store["urn:lineage.event:v1"]
-            store[_RUN_URI] = True
-            resolver = contracts._LocalResolver.from_schema(schema, store=store)
-            Draft202012Validator(schema, resolver=resolver).validate(event)
-        else:
-            contracts.validate_contract(EVENT, event)
+        validate_contract(EVENT, event)
     except KeyError as error:
         raise JournalError(f"SCHEMA_GAP: {EVENT} is missing from the contract registry") from error
 
@@ -135,7 +105,7 @@ def _lineage_reference(event):
     }
 
 
-def _read(file, run_validator=None):
+def _read(file):
     records = []
     by_request = {}
     ids = set()
@@ -166,8 +136,9 @@ def _read(file, run_validator=None):
             body = {key: value for key, value in event.items() if key != "sha256"}
             if canonical_bytes(_sign(body)) != line:
                 raise JournalError("invalid embedded SHA-256 or noncanonical JSON")
-            explicit_run = event["kind"] == RUN_CLOSE and _validate_run(event["payload"], run_validator)
-            _validate_event(event, explicit_run)
+            if event["kind"] == RUN_CLOSE:
+                _require_frozen(RUN)
+            _validate_event(event)
             if event["kind"] == TRANSITION and event["request_sha256"] != _digest(_json_bytes(request)):
                 raise JournalError("transition request SHA-256 mismatch")
             key = (event["agent"], event["op_id"])
@@ -183,15 +154,10 @@ def _read(file, run_validator=None):
 
 
 class Journal:
-    """Use an existing, caller-owned runtime directory for the dedicated journal.
+    """Use an existing, caller-owned runtime directory for the dedicated journal."""
 
-    A caller may supply a validator for flat run.close records if the local
-    run contract is absent. The validator must raise on refusal.
-    """
-
-    def __init__(self, directory, *, run_validator=None):
+    def __init__(self, directory):
         self.directory = Path(directory)
-        self.run_validator = run_validator
 
     @contextmanager
     def _open(self, *, write=False):
@@ -216,25 +182,20 @@ class Journal:
             os.close(directory)
 
     @staticmethod
-    def _read(file, run_validator=None):
+    def _read(file):
         # Buffer only reads. An exception while writing must never cause a
         # buffered retry at close, since the first write may have taken effect.
         reader = io.BufferedReader(file)
         try:
-            return _read(reader, run_validator)
+            return _read(reader)
         finally:
             reader.detach()
-
-    def _history(self, file):
-        if self.run_validator is None:
-            return self._read(file)
-        return self._read(file, self.run_validator)
 
     def verify(self):
         """Read the complete verified history, including after a process restart."""
         _require_frozen(EVENT)
         with self._open() as (file, _):
-            return [] if file is None else self._history(file)[0]
+            return [] if file is None else self._read(file)[0]
 
     def append(self, *, agent, op_id, kind, payload, evidence=None):
         """Return a durable event, or the lineage reference for a receipt payload.
@@ -254,13 +215,13 @@ class Journal:
         if kind not in (HUMAN, FORGE, TRANSITION, RUN_CLOSE):
             raise JournalError("unregistered event kind")
         if kind == FORGE and "lineage" in request["payload"]:
-            raise JournalError("SCHEMA_GAP: forge lineage.event_hash must be computed after append")
-        _require_frozen(EVENT)
-        if kind == RUN_CLOSE and self.run_validator is None:
+            raise JournalError("forge lineage.event_hash must be computed after append")
+        if kind == RUN_CLOSE:
             _require_frozen(RUN)
+        _require_frozen(EVENT)
 
         with self._open(write=True) as (file, directory):
-            records, by_request, ids, head = self._history(file)
+            records, by_request, ids, head = self._read(file)
             prior = by_request.get((agent, op_id))
             if prior is not None:
                 if prior["request_sha256"] != request_hash:
@@ -270,13 +231,11 @@ class Journal:
                 os.fsync(directory)
                 event = prior
             else:
-                explicit_run = kind == RUN_CLOSE and _validate_run(request["payload"], self.run_validator)
-                event = self._write(file, directory, request, request_hash, len(records) + 1, ids, head,
-                                    explicit_run)
+                event = self._write(file, directory, request, request_hash, len(records) + 1, ids, head)
             return _lineage_reference(event) if kind in (FORGE, TRANSITION) else event
 
     @staticmethod
-    def _write(file, directory, request, request_hash, lamport, ids, head, explicit_run=False):
+    def _write(file, directory, request, request_hash, lamport, ids, head):
         event_id = "e-" + secrets.token_hex(8)
         while event_id in ids:
             event_id = "e-" + secrets.token_hex(8)
@@ -284,7 +243,7 @@ class Journal:
                     ts=time.time_ns() // 1_000_000, ledger="main", prev_sha256=head,
                     request_sha256=request_hash)
         event = _sign(body)
-        _validate_event(event, explicit_run)
+        _validate_event(event)
         line = canonical_bytes(event)
         if file.write(line) != len(line):
             raise OSError("short Lineage write")

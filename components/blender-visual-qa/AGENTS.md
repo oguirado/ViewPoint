@@ -34,12 +34,11 @@ Do not run make, commit, push, rewrite history, launch unbounded processes, or m
 Thresholds marked DESIGN_CHOICE remain uncalibrated until their named calibration step passes.
 The mandate is limited to the provided Blender, Godot baseline and pinned vision-engine corpus.
 
-## External web agents
+## External web agents (ChatGPT / Gemini / Jules)
 - Work only on branch `web/<tool>/<task-id>`; open a PR; never push to main.
 - Read AGENTS.md, QUICKSTART.md, llms.txt and the relevant HyperBook (hyperbooks/HB-BVQA-*.md) first.
 - Run: `PYTHONDONTWRITEBYTECODE=1 timeout 300 python3 -m unittest discover -s tests -p 'test_b0*.py'` and `python3 tools/gates.py --all`.
 - Performance numbers from your VM are not evidence: tag them [VM], never [MEASURED].
 - Do not touch sealed trees (tests/golden/, catalogue/, hyperbooks/, copy_manifest.tsv, migration/) or pinned tools/wheels/, tools/VENDORED.json, tools/*.json receipts.
-- Frames never on disk (STORAGE LAW): every directory and file written by workers must lie on the verified RAM root device (`st_dev == root_dev`) and not be a symlink, enforced pre-write on exact final paths (`require_ram_out`, `ram_child`) and post-write via `os.lstat` walk (`verify_written`).
-- Non-goal residual (STORAGE LAW): concurrent local actor TOCTOU races between guard/write/verify are not closed.
+- Frames never on disk (STORAGE LAW): captures stay in RAM scratch.
 - PR body: task id, files touched, commands run with rc, open questions.

@@ -7,7 +7,6 @@ import struct
 import sys
 from tempfile import TemporaryDirectory
 from threading import Event
-from time import monotonic, sleep
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -141,64 +140,24 @@ class PoolTests(unittest.TestCase):
                 late = executor.submit(a.describe, BLACK)
                 try:
                     self.assertTrue(waiting.wait(5))
-                    retired = executor.submit(a.describe, WHITE)
-                    self.assert_queued(pool, 1)
+                    with self.assertRaisesRegex(PoolError, "call capacity"):
+                        a.describe(WHITE)
                     a.close()
-                    with self.assertRaisesRegex(PoolError, "retired"):
-                        retired.result(timeout=5)
                     self.assertEqual(pool.status().reserved_bytes, 27)
                     self.assertEqual(pool.status().retiring_sessions, 1)
                     b = self.open(pool, "same")
                     self.assertIsNot(b, a)
                     self.assertEqual(a._slot, b._slot)
-                    queued = executor.submit(b.describe, WHITE)
-                    self.assert_queued(pool, 1)
+                    self.assertIsNone(b.describe(WHITE).description.changed)
                 finally:
                     release.set()
                 with self.assertRaisesRegex(PoolError, "retired"):
                     late.result(timeout=5)
-                self.assertIsNone(queued.result(timeout=5).description.changed)
         self.assertIsNone(a.diagnostics.last_transport)
         self.assertFalse(b.describe(WHITE).description.changed)
         self.assertIsNone(other.describe(WHITE).description.changed)
         self.assertEqual(pool.status().reserved_bytes, 24)
         self.assertEqual(worker.close_count, 0)
-
-    def assert_queued(self, pool, count):
-        deadline = monotonic() + 5
-        while pool.status().queued_calls != count:
-            self.assertLess(monotonic(), deadline, "queue did not reach expected depth")
-            sleep(0.005)
-
-    def test_engine_admission_is_fifo_under_saturation(self):
-        pool = self.make_pool()
-        client = self.open(pool, "fixture")
-        worker = self.workers[0]
-        engine = worker.describe
-        frames = [Frame(1, 1, bytes([value]) * 3) for value in range(3)]
-        started, release = Event(), Event()
-
-        def hold_first(transport, frame, previous, masks):
-            if frame is frames[0]:
-                started.set()
-                if not release.wait(5):
-                    raise AssertionError("engine did not release")
-            return engine(transport, frame, previous, masks)
-
-        with patch.object(worker, "describe", side_effect=hold_first):
-            with ThreadPoolExecutor(max_workers=3) as executor:
-                jobs = [executor.submit(client.describe, frames[0])]
-                try:
-                    self.assertTrue(started.wait(5))
-                    for position, frame in enumerate(frames[1:], 1):
-                        jobs.append(executor.submit(client.describe, frame))
-                        self.assert_queued(pool, position)
-                    self.assertEqual(pool.status().inflight, 1)
-                finally:
-                    release.set()
-                for job in jobs:
-                    job.result(timeout=5)
-        self.assertEqual([call[1] for call in worker.calls], frames)
 
     def assert_peer_survives_close(self, pool):
         a, b = self.open(pool, "a"), self.open(pool, "b")

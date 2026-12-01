@@ -8,19 +8,14 @@ _Static_assert(sizeof(vp_capture_frame_info) == 24, "unexpected frame info size"
 _Static_assert(offsetof(vp_capture_frame_info, byte_len) == 16, "unexpected byte_len offset");
 
 int main(int argc, char **argv) {
-    vp_capture *capture = NULL;
-    vp_capture_frame_info frame = {0};
-
-    assert(vp_capture_start(0, 1, &capture, &frame) == VP_CAPTURE_BAD_DISPLAY);
-    assert(capture == NULL);
-    assert(vp_capture_stop(&capture) == VP_CAPTURE_OK);
-    if (argc == 1) {
-        return 0;
-    }
-
     assert(argc == 3);
     uint32_t display = (uint32_t)strtoul(argv[1], NULL, 10);
     int32_t pid = (int32_t)strtol(argv[2], NULL, 10);
+    vp_capture *capture = NULL;
+    vp_capture_frame_info frame = {0};
+
+    assert(vp_capture_start(0, pid, &capture, &frame) == VP_CAPTURE_BAD_DISPLAY);
+    assert(capture == NULL);
     assert(vp_capture_start(display, pid, &capture, &frame) == VP_CAPTURE_OK);
     assert(capture != NULL);
     assert(frame.width > 0 && frame.height > 0 && frame.row_stride == frame.width * 3);

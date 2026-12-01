@@ -14,7 +14,7 @@ in this tree. Upstream licences as declared by each project:
 | golang.org/x/sys | `go.mod` | BSD-3-Clause |
 | go-json-experiment/json | `go.mod` (indirect) | BSD-3-Clause |
 | wailsapp/wails/v2 and its deps (labstack/echo, gorilla/websocket, godbus/dbus, google/uuid, go-ole, leaanthony/*, go-toast, …) | `cockpit/go.mod` | MIT / BSD-2-Clause / BSD-3-Clause |
-| Wails generated runtime | `cockpit/frontend/wailsjs/runtime/` (shipped) | MIT, © Lea Anthony. See the [full upstream grant](cockpit/frontend/wailsjs/LICENSE) from [the pinned Wails release](https://github.com/wailsapp/wails/blob/v2.12.0/LICENSE). |
+| Wails generated runtime | `cockpit/frontend/wailsjs/` (shipped) | MIT, © Lea Anthony |
 | svelte, @sveltejs/vite-plugin-svelte, vite, vitest, @xterm/xterm | `cockpit/frontend/package.json` (dev) | MIT |
 | typescript, @playwright/test, playwright-core | `cockpit/frontend/package.json` (dev) | Apache-2.0 |
 | DejaVu Sans Mono font | `bench/wl/scenes/v{2,3}/fonts/` (shipped, with its `LICENSE`) | Bitstream Vera / DejaVu font licence (permissive; the font may not be sold by itself) |

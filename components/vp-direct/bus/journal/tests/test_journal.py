@@ -9,13 +9,12 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from jsonschema import Draft202012Validator, ValidationError
+from jsonschema import ValidationError
 
 SURFACE = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(SURFACE))
 
 from bus.journal import Journal, journal
-from schemas import validation as contracts
 from schemas.validation import validate_contract
 
 
@@ -213,43 +212,6 @@ class JournalTests(unittest.TestCase):
         self.assertEqual(self.append("run-0001", kind=journal.RUN_CLOSE, payload=run), closed)
         self.assertEqual(closed["payload"], run)
         self.assertEqual(self.path.read_bytes(), before)
-
-    def test_explicit_run_validator_checks_flat_records_on_append_and_recovery(self):
-        run = run_example()
-        schema = json.loads((SURFACE / "schemas/lineage.run_v1.schema.json").read_bytes())
-        validator = Draft202012Validator(schema).validate
-        store = dict(contracts._store())
-        del store[schema["$id"]]
-        with patch.dict(journal._FROZEN, {journal.RUN: self.directory / "missing-run"}), \
-             patch.object(contracts, "_store", return_value=store):
-            self.journal = Journal(self.directory, run_validator=validator)
-            event = self.append("run-0001", kind=journal.RUN_CLOSE, payload=run)
-            self.journal = Journal(self.directory, run_validator=validator)
-            self.assertEqual(self.journal.verify(), [event])
-            self.assertEqual(self.append("run-0001", kind=journal.RUN_CLOSE, payload=run), event)
-            with self.assertRaisesRegex(journal.JournalError, "SCHEMA_GAP: lineage.run/v1"):
-                Journal(self.directory).verify()
-            before = self.path.read_bytes()
-            invalid = dict(run)
-            del invalid["memory"]
-            with self.assertRaises(ValidationError):
-                self.append("run-0002", kind=journal.RUN_CLOSE, payload=invalid)
-            with self.assertRaisesRegex(journal.JournalError, "only admits flat"):
-                self.append("run-0003", kind=journal.RUN_CLOSE, payload={"record": run})
-            self.assertEqual(self.path.read_bytes(), before)
-            self.path.write_bytes(resign(dict(event, payload=invalid)))
-            with self.assertRaises(journal.JournalError):
-                self.journal.verify()
-
-    def test_present_run_contract_cannot_be_overridden(self):
-        def fail_if_called(_):
-            self.fail("explicit validator invoked with a frozen run contract present")
-
-        self.journal = Journal(self.directory, run_validator=fail_if_called)
-        invalid = run_example()
-        del invalid["memory"]
-        with self.assertRaises(ValidationError):
-            self.append("run-0001", kind=journal.RUN_CLOSE, payload=invalid)
 
     def test_three_chains_use_distinct_files_and_records(self):
         broker = self.directory / "events.jsonl"

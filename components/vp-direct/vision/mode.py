@@ -23,8 +23,6 @@ from perception.lifecycle import LifecycleError, PerceptionLifecycle
 from privacy import PrivacyBlocked, PrivacyState, classify_host_privacy, host_privacy_for
 from schemas.validation import ValidationError, validate_contract
 
-from .admission import PooledPerceiver, VisionAdmissionError
-
 
 # The sentinel runs synchronously inside the admitted capture. A shared frame
 # source must fence the requesting owner, even when two modes use it.
@@ -196,19 +194,16 @@ class VisionFrames:
 
 
 def local_adapters(*, ve_root, wender_root, timeout, allow_oneshot_fallback=False,
-                   marks_out=None, ocr_marks=False, tessdata_prefix=None, pool_helper=None):
-    """Build locked providers and admit pixel work through the host vision pool."""
+                   marks_out=None, ocr_marks=False, tessdata_prefix=None):
+    """Build dedicated, dependency-locked providers with optional RAM-backed OCR."""
     from metaviewer_agents.perception.vcore import VCorePerceptionAdapter
     from metaviewer_agents.wender_bridge import WenderSubprocessAdapter
 
-    def engine():
-        return VCorePerceptionAdapter(ve_root, timeout=timeout, verify_lock=True,
-                                      marks_out=marks_out, ocr_marks=ocr_marks,
-                                      tessdata_prefix=tessdata_prefix,
-                                      fallback_oneshot=allow_oneshot_fallback)
-
     return (
-        lambda: PooledPerceiver(engine, pool_helper),
+        lambda: VCorePerceptionAdapter(ve_root, timeout=timeout, verify_lock=True,
+                                       marks_out=marks_out, ocr_marks=ocr_marks,
+                                       tessdata_prefix=tessdata_prefix,
+                                       fallback_oneshot=allow_oneshot_fallback),
         lambda: WenderSubprocessAdapter(wender_root=wender_root, timeout=timeout, verify_lock=True),
     )
 
@@ -351,7 +346,7 @@ class VisionMode:
             return Outcome(False, str(exc))
         except ValidationError:
             return Outcome(False, "-32602")
-        except (FrameUnavailable, OSError, PerceptionError, VisionAdmissionError):
+        except (FrameUnavailable, OSError, PerceptionError):
             return Outcome(False, "HOLD")
 
     def execute(self, request):
@@ -385,7 +380,7 @@ class VisionMode:
                 if code == "HUMAN_NEEDED":
                     try:
                         self.drain()
-                    except (OSError, PerceptionError, VisionAdmissionError):
+                    except (OSError, PerceptionError):
                         raise VisionError("HOLD") from None
                 else:
                     with self._resources:
@@ -463,10 +458,7 @@ class VisionMode:
         provider = self._perceiver
         self._transport = None
         prior_error = provider.last_vserve_error
-        try:
-            vision = provider.perceive(ref, frame, prev=previous)
-        except VisionAdmissionError:
-            raise VisionError("HOLD") from None
+        vision = provider.perceive(ref, frame, prev=previous)
         transport = provider.last_transport
         fallback = None
         if transport == "oneshot":
