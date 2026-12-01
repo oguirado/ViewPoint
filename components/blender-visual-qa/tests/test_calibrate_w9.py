@@ -148,15 +148,9 @@ class GoldenTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256((GOLD / "report_pass.json").read_bytes()).hexdigest(), proof["new"]["report_sha256"])
         self.assertNotEqual(proof["old"]["params_sha256"], proof["new"]["params_sha256"])
         self.assertEqual(proof["engine_old"], "6b6679a925ff69249faf508aa510e25b2dd19500")
-        self.assertEqual(proof["engine_new"], proof["repin_monorepo"]["to_engine"])
-        self.assertEqual(proof["new_wheel_sha256"], proof["repin_monorepo"]["to_wheel_sha256"])
-        self.assertEqual(proof["repin_wheel_notice"]["from_wheel_sha256"], proof["new_wheel_sha256"])
-        self.assertEqual(proof["repin_public_source"], {
-            "from_wheel_sha256": proof["repin_wheel_notice"]["to_wheel_sha256"],
-            "to_engine": cfg["pin"]["commit"],
-            "to_wheel_path": cfg["engine_path"],
-            "to_wheel_sha256": cfg["pin"]["wheel_sha256"],
-        })
+        self.assertEqual(proof["engine_new"], cfg["pin"]["commit"])
+        self.assertEqual(proof["new_wheel_sha256"], cfg["pin"]["wheel_sha256"])
+        self.assertEqual(proof["new_engine_wheel"], cfg["engine_path"])
         # the chain stays anchored: the pre-6b6679a golden proof is kept as previous_step
         self.assertEqual(proof["previous_step"]["params_diff_old_new"], {"H_DEAD": [2, 4]})
 

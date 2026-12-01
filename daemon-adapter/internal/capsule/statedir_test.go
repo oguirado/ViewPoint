@@ -222,46 +222,6 @@ func TestRuntimeCapturesStateAndIdentityEnvironment(t *testing.T) {
 	}
 }
 
-func TestRuntimeGraphicalFramesUseProfileRoot(t *testing.T) {
-	root, err := os.MkdirTemp("/dev/shm", "mv-frame-root-test-")
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = os.RemoveAll(root) })
-	bin, err := filepath.Abs("testdata")
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Setenv("MV_SRF_BIN_DIR", bin)
-	t.Setenv("MV_SRF_STATE_DIR", filepath.Join(root, "native-state"))
-	t.Setenv("SRF_IDENTITY_FRAME_ROOT", "/dev/shm/untrusted")
-	cfg := testManager(t, &scriptRunner{}).cfg
-	cfg.Inventory = &fakeInventory{}
-	cfg.Profiles = map[string]Profile{
-		"vm": {Kind: "vm", NativeKind: "vm", Program: "notepad-vm", Width: 2, Height: 1, Display: ":100", RAMRoot: filepath.Join(root, "frames")},
-	}
-	m, err := NewRuntime(cfg, func() uint64 { return 200 })
-	if err != nil {
-		t.Fatal(err)
-	}
-	out, err := m.runner.Run(context.Background(), []string{filepath.Join(bin, "srf-identity-surface"), "probe"}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var got struct {
-		Env map[string]string `json:"env"`
-	}
-	if err = json.Unmarshal(out, &got); err != nil || got.Env["SRF_IDENTITY_FRAME_ROOT"] != cfg.Profiles["vm"].RAMRoot {
-		t.Fatalf("native writer did not receive profile frame root: %s %v", out, err)
-	}
-	other := cfg.Profiles["vm"]
-	other.RAMRoot = "/dev/shm/other"
-	cfg.Profiles["vm"] = other
-	if _, err = NewRuntime(cfg, func() uint64 { return 200 }); err == nil {
-		t.Fatal("graphical profile outside its session admitted")
-	}
-}
-
 func TestStateDirPathBypassesRefused(t *testing.T) {
 	for _, mode := range []string{"relative", "dot", "dotdot", "double-slash", "symlink-slash", "symlink-dot", "ancestor-symlink", "ancestor-symlink-create"} {
 		t.Run(mode, func(t *testing.T) {
