@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "tests" / "golden" / "truth" / "bt_manifest.json"
-VE = Path(os.environ.get("BVQA_VISION_ENGINE_SRC", str(ROOT.parents[1])))
+VE = Path(os.environ.get("BVQA_VISION_ENGINE_SRC", os.path.expanduser("~/Documentos/vision-engine")))
 
 
 def hunks_sha(hunks):
@@ -191,8 +191,7 @@ def copy_tree(dst):
         shutil.copytree(ROOT / pkg, Path(dst) / pkg, ignore=shutil.ignore_patterns("__pycache__"))
     eng = Path(dst) / "engine"
     eng.mkdir()
-    tree_ref = f"{pinned_commit()}:components/vision-engine" if (VE / "components" / "vision-engine").is_dir() else pinned_commit()
-    a = subprocess.run(["git", "-C", str(VE), "archive", "--format=tar", tree_ref, "visioncore", "vadapt"],
+    a = subprocess.run(["git", "-C", str(VE), "archive", "--format=tar", pinned_commit(), "visioncore", "vadapt"],
                        capture_output=True, timeout=60, check=True)
     subprocess.run(["tar", "-x", "-C", str(eng)], input=a.stdout, capture_output=True, timeout=60, check=True)
 
@@ -240,8 +239,7 @@ class BtKillTests(unittest.TestCase):
         self.assertEqual(cov["file"], "blender_visual_qa/truth/labels.py")
         self.assertIn("300000", cov["hunks"][0]["new"])
         self.assertNotIn("COV_TL = ()", cov["hunks"][0]["new"])
-        spec_ref = f"{pinned_commit()}:components/vision-engine/{sel['file']}" if (VE / "components" / "vision-engine").is_dir() else f"{pinned_commit()}:{sel['file']}"
-        a = subprocess.run(["git", "-C", str(VE), "show", spec_ref], capture_output=True,
+        a = subprocess.run(["git", "-C", str(VE), "show", "%s:%s" % (pinned_commit(), sel["file"])], capture_output=True,
                            timeout=60, check=True).stdout
         self.assertEqual(hashlib.sha256(a).hexdigest(), sel["file_sha256"])
 

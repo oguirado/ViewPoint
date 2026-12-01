@@ -93,58 +93,6 @@ def scan_symbols(root, layers):
     return rows
 
 
-def sym_docs(root, rows):
-    """F3: first docstring line (or trailing anchor-line comment) of each anchored symbol -> symbols.jsonl "doc"."""
-    import ast
-    trees = {}
-    for r in rows:
-        p = os.path.join(root, r["path"])
-        if p not in trees:
-            with open(p, encoding="utf-8") as f:
-                src = f.read()
-            trees[p] = (ast.parse(src), src.split("\n"))
-        tree, lines = trees[p]
-        doc = ""
-        for n in ast.walk(tree):
-            if isinstance(n, (ast.FunctionDef, ast.ClassDef)) and n.lineno <= r["line"] <= n.lineno + 1:
-                doc = (ast.get_docstring(n) or "").strip().split("\n")[0][:160]
-                break
-        if not doc:
-            ln = lines[r["line"] - 1]
-            doc = re.sub(r"#\s*@anchor:\S+", "", ln.split("#", 1)[1] if "#" in ln else "").strip()[:160]
-        r["doc"] = doc
-
-
-def book_sections(root, known):
-    """F4: one row per book section: id#anchor, path, line, title, purpose, cited code anchors, tags."""
-    hb = re.compile(r"<!-- hb\.section\.v1 (\{.*\}) -->")
-    an = re.compile(r"\b(?:vc|vm|va|tools)\.[a-z0-9_]+\.[A-Za-z0-9_]+")
-    out = []
-    base = os.path.join(root, "hyperbooks")
-    for b in sorted(os.listdir(base)) if os.path.isdir(base) else []:
-        rel = "hyperbooks/%s/book.md" % b
-        if not os.path.isfile(os.path.join(root, rel)):
-            continue
-        with open(os.path.join(root, rel), encoding="utf-8") as f:
-            L = f.read().split("\n")
-        idx = [(i, json.loads(m.group(1))) for i, l in enumerate(L) for m in [hb.search(l)] if m]
-        if not idx:
-            hid = (re.findall(r"HB-[A-Za-z0-9-]+", L[0]) or [b])[0]
-            for i, l in enumerate(L):
-                m = re.match(r'## (?:<a id="(hb-s[0-9a-z]+)"></a>)?(?:<a id="[^"]*"></a>)*\s*(.*)', l)
-                if m:
-                    idx.append((i, {"hb_id": hid, "anchor": m.group(1) or "h%d" % i,
-                                    "title": re.sub(r"<[^>]+>", "", m.group(2)), "purpose": "", "code_anchors": []}))
-        for j, (i, h) in enumerate(idx):
-            if not h.get("route", {}).get("emit", True):
-                continue
-            end = idx[j + 1][0] if j + 1 < len(idx) else len(L)
-            cited = sorted((set(an.findall("\n".join(L[i:end]))) | set(h.get("code_anchors", []))) & known)
-            out.append("\t".join([h["hb_id"] + "#" + h["anchor"], rel, str(i + 1), h["title"], h.get("purpose", ""),
-                                  ",".join(cited), ",".join(h.get("route", {}).get("tags", []))]) + "\n")
-    return "".join(sorted(out))
-
-
 def build(root):
     cat = os.path.join(root, "catalogue")
     out = {}
@@ -186,9 +134,7 @@ def build(root):
     out["subjects.json"] = canon(src["subjects"])
     out["measurements.json"] = canon(meas)
     sym = scan_symbols(root, src["layers"])
-    sym_docs(root, sym)
     out["symbols.jsonl"] = "".join(canon(r) for r in sym)
-    out["book_sections.tsv"] = book_sections(root, {r["anchor"] for r in sym})
     known = {r["anchor"] for r in sym}
     unresolved = sorted({r[1] for r in src["routes"]} - known)
     return out, {"files": len(out), "symbols": len(sym), "routes_unresolved": len(unresolved)}
