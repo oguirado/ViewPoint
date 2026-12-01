@@ -1,142 +1,92 @@
-"""Clean-room RGB8 PNG codec (non-interlaced colour type 2, 8-bit) under AGPL-3.0-only."""
+"""Strict RGB8 PNG decoding, adapted from the source listed in PROVENANCE.md.
+
+Only the capture contract's non-interlaced colour type 2 is accepted.
+"""
 import struct
 import zlib
-
 from .journal import DriveError
 
 PNG_SIG = b"\x89PNG\r\n\x1a\n"
-_MAX_DIM = 16384
-_MAX_PIXELS = 16777216
-
-
-def _fail(reason):
-    raise DriveError("E_DECODE", reason)
 
 
 def chunk(kind, data):
-    """Build a single PNG chunk with length and CRC-32."""
-    crc = zlib.crc32(kind + data) & 0xFFFFFFFF
-    return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", crc)
+    return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xffffffff)
 
 
-# @anchor:bv.drive.png.encode
 def encode(w, h, rgb):
-    """Encode packed RGB8 bytes into a non-interlaced filter-0 PNG byte string."""
-    if w < 1 or h < 1 or len(rgb) != w * h * 3:
-        _fail("pixel size")
-    stride = w * 3
-    rows = b"".join(b"\0" + rgb[y * stride:(y + 1) * stride] for y in range(h))
-    ihdr = struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)
-    idat = zlib.compress(rows, level=6)
-    return PNG_SIG + chunk(b"IHDR", ihdr) + chunk(b"IDAT", idat) + chunk(b"IEND", b"")
-
-
-def _paeth(left, up, up_left):
-    est = left + up - up_left
-    dl = abs(est - left)
-    du = abs(est - up)
-    dul = abs(est - up_left)
-    if dl <= du and dl <= dul:
-        return left
-    if du <= dul:
-        return up
-    return up_left
-
-
-def _unfilter_rows(raw, w, h):
-    stride = w * 3
-    out = bytearray(h * stride)
-    prev = bytearray(stride)
-    step = stride + 1
-    for y in range(h):
-        base = y * step
-        filt = raw[base]
-        if filt > 4:
-            _fail("filter")
-        cur = bytearray(raw[base + 1:base + step])
-        if filt == 1:
-            for i in range(3, stride):
-                cur[i] = (cur[i] + cur[i - 3]) & 0xFF
-        elif filt == 2:
-            for i in range(stride):
-                cur[i] = (cur[i] + prev[i]) & 0xFF
-        elif filt == 3:
-            for i in range(stride):
-                left = cur[i - 3] if i >= 3 else 0
-                cur[i] = (cur[i] + ((left + prev[i]) >> 1)) & 0xFF
-        elif filt == 4:
-            for i in range(stride):
-                left = cur[i - 3] if i >= 3 else 0
-                up_left = prev[i - 3] if i >= 3 else 0
-                cur[i] = (cur[i] + _paeth(left, prev[i], up_left)) & 0xFF
-        out[y * stride:(y + 1) * stride] = cur
-        prev = cur
-    return bytes(out)
+    if len(rgb) != w * h * 3 or w < 1 or h < 1:
+        raise DriveError("E_DECODE", "pixel size")
+    scan = b"".join(b"\0" + rgb[y*w*3:(y+1)*w*3] for y in range(h))
+    return (PNG_SIG + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(scan, level=6)) + chunk(b"IEND", b""))
 
 
 def decode(data):
-    """Decode and strictly validate a non-interlaced 8-bit RGB PNG byte string."""
+    def bad(why):
+        raise DriveError("E_DECODE", why)
     if not data.startswith(PNG_SIG):
-        _fail("PNG signature")
-    pos = len(PNG_SIG)
-    ihdr = None
-    idat_parts = []
-    seen_idat = False
-    after_idat = False
-    ended = False
-    total_len = len(data)
-
-    while pos < total_len:
-        if pos + 12 > total_len:
-            _fail("truncated chunk")
-        length, kind = struct.unpack(">I4s", data[pos:pos + 8])
-        end_payload = pos + 8 + length
-        if end_payload + 4 > total_len:
-            _fail("chunk length")
-        payload = data[pos + 8:end_payload]
-        expected_crc = struct.unpack(">I", data[end_payload:end_payload + 4])[0]
-        if (zlib.crc32(kind + payload) & 0xFFFFFFFF) != expected_crc:
-            _fail("chunk CRC")
-        pos = end_payload + 4
-
-        if ihdr is None and kind != b"IHDR":
-            _fail("IHDR must be first")
+        bad("PNG signature")
+    pos, header, ended, idat, phase = 8, None, False, [], 0
+    while pos < len(data):
+        if pos + 12 > len(data):
+            bad("truncated chunk")
+        n, kind = struct.unpack(">I4s", data[pos:pos+8])
+        if pos + n + 12 > len(data):
+            bad("chunk length")
+        payload = data[pos+8:pos+8+n]
+        crc = struct.unpack(">I", data[pos+8+n:pos+12+n])[0]
+        if zlib.crc32(kind + payload) & 0xffffffff != crc:
+            bad("chunk CRC")
+        pos += n + 12
+        if header is None and kind != b"IHDR":
+            bad("IHDR must be first")
         if kind == b"IHDR":
-            if ihdr is not None or length != 13:
-                _fail("IHDR")
-            w, h, depth, color, comp, filt, interlace = struct.unpack(">IIBBBBB", payload)
-            if not (1 <= w <= _MAX_DIM and 1 <= h <= _MAX_DIM and w * h <= _MAX_PIXELS):
-                _fail("dimensions")
-            if (depth, color, comp, filt, interlace) != (8, 2, 0, 0, 0):
-                _fail("RGB8 non-interlaced required")
-            ihdr = (w, h)
+            if header is not None or n != 13:
+                bad("IHDR")
+            header = struct.unpack(">IIBBBBB", payload)
+            w, h, depth, color, compression, filt, interlace = header
+            if not 1 <= w <= 16384 or not 1 <= h <= 16384 or w*h > 16777216:
+                bad("dimensions")
+            if (depth, color, compression, filt, interlace) != (8, 2, 0, 0, 0):
+                bad("RGB8 non-interlaced required")
         elif kind == b"IDAT":
-            if after_idat:
-                _fail("nonconsecutive IDAT")
-            seen_idat = True
-            idat_parts.append(payload)
+            if phase == 2:
+                bad("nonconsecutive IDAT")
+            phase = 1
+            idat.append(payload)
         elif kind == b"IEND":
-            if length != 0 or not seen_idat or pos != total_len:
-                _fail("IEND/trailing data")
+            if n or not idat or pos != len(data):
+                bad("IEND/trailing data")
             ended = True
             break
         else:
-            is_critical = (kind[0] & 32) == 0
-            if is_critical and kind != b"PLTE":
-                _fail("unknown critical chunk")
-            if seen_idat:
-                after_idat = True
-
-    if not ended or ihdr is None:
-        _fail("missing chunks")
-    w, h = ihdr
-    expected_bytes = h * (w * 3 + 1)
+            if not kind[0] & 32 and kind != b"PLTE":
+                bad("unknown critical chunk")
+            if phase == 1:
+                phase = 2
+    if not ended or header is None:
+        bad("missing chunks")
+    expected = h * (w*3 + 1)
     try:
-        decomp = zlib.decompressobj()
-        raw = decomp.decompress(b"".join(idat_parts), expected_bytes + 1)
-        if len(raw) != expected_bytes or not decomp.eof or decomp.unused_data or decomp.unconsumed_tail:
-            _fail("decompressed size/stream")
-    except zlib.error as exc:
-        _fail(str(exc))
-
-    return w, h, _unfilter_rows(raw, w, h)
+        dec = zlib.decompressobj()
+        raw = dec.decompress(b"".join(idat), expected + 1)
+        if len(raw) != expected or not dec.eof or dec.unused_data or dec.unconsumed_tail:
+            bad("decompressed size/stream")
+    except zlib.error as e:
+        bad(str(e))
+    stride, out, prev = w*3, bytearray(), bytearray(w*3)
+    for y in range(h):
+        f = raw[y*(stride+1)]
+        if f > 4:
+            bad("filter")
+        row = bytearray(raw[y*(stride+1)+1:(y+1)*(stride+1)])
+        for i in range(stride):
+            a = row[i-3] if i >= 3 else 0
+            b = prev[i]
+            c = prev[i-3] if i >= 3 else 0
+            p = a + b - c
+            predictor = a if abs(p-a) <= abs(p-b) and abs(p-a) <= abs(p-c) else b if abs(p-b) <= abs(p-c) else c
+            row[i] = (row[i] + (0, a, b, (a+b)//2, predictor)[f]) & 255
+        out.extend(row)
+        prev = row
+    return w, h, bytes(out)
