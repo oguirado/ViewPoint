@@ -89,8 +89,7 @@ type Tool struct {
 	programRunArgs func(string, string, string, programsurface.Program, []programsurface.Tile, string) []string
 	R              Runner
 	Clock          Clock
-	Root           string // private control state
-	FrameRoot      string // optional protected session frame directory
+	Root           string // private control state; frames always use the fixed RAM sink
 	Store          *store.Store
 	StoreRoot      string
 	Registry       string
@@ -176,6 +175,7 @@ func (p *programLaunch) UnmarshalJSON(b []byte) error {
 }
 
 type session struct {
+	VM            *vmSession     `json:"vm_custody,omitempty"`
 	ProgramLaunch *programLaunch `json:"program_launch,omitempty"`
 	Kind          string         `json:"kind,omitempty"`
 	Program       string         `json:"program,omitempty"`
@@ -203,28 +203,6 @@ func (t Tool) root() string {
 	}
 	return filepath.Join(RAMRoot, "identity-state")
 }
-func (t Tool) frameRoot() (string, error) {
-	if t.FrameRoot == "" {
-		return RAMRoot, nil
-	}
-	root := t.FrameRoot
-	if !strings.HasPrefix(root, "/dev/shm/") || filepath.Clean(root) != root ||
-		filepath.Base(t.Root) != "native-state" || root != filepath.Join(filepath.Dir(t.Root), "frames") {
-		return "", fail(3, "frame root must belong to the private state session")
-	}
-	resolved, e := filepath.EvalSymlinks(root)
-	if e != nil || resolved != root {
-		return "", fail(4, "private frame root missing or unsafe")
-	}
-	if e := privateDir(root); e != nil {
-		return "", e
-	}
-	if e := requireFrameTmpfs(root); e != nil {
-		return "", e
-	}
-	return root, nil
-}
-
 func (t Tool) ports() error {
 	if t.R == nil || t.Clock == nil || t.Store == nil || t.StoreRoot == "" || t.Registry == "" || t.Launcher == nil {
 		return fail(3, "explicit runner, clock, store, registry and launcher required")
@@ -311,6 +289,14 @@ func (t Tool) save(s session) error {
 	return atomicJSON(t.statePath(s.Capsule.Container), s)
 }
 func (t Tool) load(c string) (session, error) {
+	s, err := t.loadSession(c)
+	if err == nil && s.Capsule.Kind == "vm" && (s.VM == nil || !s.VM.StartConfirmed || s.VM.Reaped) {
+		return session{}, fail(4, "active VM custody unavailable")
+	}
+	return s, err
+}
+
+func (t Tool) loadSession(c string) (session, error) {
 	var s session
 	if !capsuleRE.MatchString(c) {
 		return s, fail(2, "invalid identity capsule")
@@ -319,8 +305,12 @@ func (t Tool) load(c string) (session, error) {
 	if e != nil {
 		return s, fail(4, "capsule state unavailable")
 	}
-	if json.Unmarshal(b, &s) != nil || s.Capsule.Container != c || s.Capsule.RunID != c || s.Lease.Holder != c || s.Lease.Token == "" || s.Lease.Counter == 0 || s.XIDs == nil || s.Seq == nil || !identityRE.MatchString(s.Lease.ProfileID) || len(s.Capsule.Windows) < 1 || len(s.Capsule.Windows) > 16 {
+	if json.Unmarshal(b, &s) != nil || s.Capsule.Container != c || s.Capsule.RunID != c || s.Lease.Holder != c || s.Lease.Counter == 0 || s.XIDs == nil || s.Seq == nil || !identityRE.MatchString(s.Lease.ProfileID) || len(s.Capsule.Windows) < 1 || len(s.Capsule.Windows) > 16 {
 		return s, fail(6, "invalid capsule state")
+	}
+	if s.VM == nil && s.Lease.Token == "" ||
+		s.VM != nil && (s.Kind != "vm" || !s.VM.valid() || s.VM.Retired != (s.Lease.Token == "")) {
+		return s, fail(6, "invalid capsule custody state")
 	}
 	if s.Kind == "" {
 		s.Kind = "browser"
@@ -556,10 +546,6 @@ func (t Tool) Start(ctx context.Context, spec StartSpec) (Capsule, error) {
 	if e := ValidateStartSpec(spec); e != nil {
 		return out, e
 	}
-	frameRoot, e := t.frameRoot()
-	if e != nil {
-		return out, e
-	}
 	if e := t.ports(); e != nil {
 		return out, e
 	}
@@ -596,14 +582,6 @@ func (t Tool) Start(ctx context.Context, spec StartSpec) (Capsule, error) {
 		seccomp, singleton = program.SeccompIdentity, program.ClearSingleton
 		minWidth, minHeight = program.MinWidth, program.MinHeight
 	}
-	var kvmGID string
-	if spec.Kind == "vm" {
-		var err error
-		kvmGID, err = t.vmAdmission()
-		if err != nil {
-			return out, err
-		}
-	}
 	mode := spec.Net
 	if mode == "" {
 		mode = NetLegacy
@@ -616,6 +594,7 @@ func (t Tool) Start(ctx context.Context, spec StartSpec) (Capsule, error) {
 	if e := t.netPreflight(spec); e != nil {
 		return out, e
 	}
+	var e error
 	if e = t.Launcher.Available(); e != nil {
 		return out, e
 	}
@@ -624,6 +603,20 @@ func (t Tool) Start(ctx context.Context, spec StartSpec) (Capsule, error) {
 		return out, e
 	}
 	defer unlock()
+	var kvmGID, imageID string
+	var vm *vmSession
+	if spec.Kind == "vm" {
+		var err error
+		kvmGID, err = t.vmAdmission()
+		if err != nil {
+			return out, err
+		}
+		var nonce [16]byte
+		if _, err := rand.Read(nonce[:]); err != nil {
+			return out, fail(6, "VM incarnation entropy unavailable")
+		}
+		vm = &vmSession{Incarnation: hex.EncodeToString(nonce[:])}
+	}
 	if legacy {
 		if e = t.proxyRunning(ctx); e != nil {
 			return out, e
@@ -671,6 +664,12 @@ func (t Tool) Start(ctx context.Context, spec StartSpec) (Capsule, error) {
 	if e != nil {
 		return out, e
 	}
+	if vm != nil {
+		imageID, e = t.vmImageID(ctx, program.Image)
+		if e != nil {
+			return out, e
+		}
+	}
 	lease, e := t.Store.Acquire(spec.Identity, spec.Capsule)
 	if e != nil {
 		return out, fail(4, "identity unavailable or exclusively held")
@@ -708,7 +707,7 @@ func (t Tool) Start(ctx context.Context, spec StartSpec) (Capsule, error) {
 			done()
 		}
 	}
-	state := session{Capsule: out, Kind: spec.Kind, Program: spec.Program, NetMode: out.NetMode, Lease: lease, XIDs: map[string]string{}, Seq: map[string]int{}}
+	state := session{Capsule: out, Kind: spec.Kind, Program: spec.Program, NetMode: out.NetMode, Lease: lease, VM: vm, XIDs: map[string]string{}, Seq: map[string]int{}}
 	if spec.Kind == "program" || spec.Kind == "vm" {
 		state.ProgramLaunch = &programLaunch{Networked: networked, ExchangeDir: program.ExchangeDir, SeccompIdentity: seccomp, ClearSingleton: singleton}
 	}
@@ -729,18 +728,7 @@ func (t Tool) Start(ctx context.Context, spec StartSpec) (Capsule, error) {
 		}
 	}
 	// Frames of a previous run of this capsule name would collide with the reset sequence.
-	frameRun := filepath.Join(frameRoot, out.Container)
-	if t.FrameRoot != "" {
-		// A stale run directory is private too. Never traverse a link to remove its frames.
-		if _, e = os.Lstat(frameRun); !os.IsNotExist(e) {
-			if e = privateDir(frameRun); e != nil {
-				cleanupRegistry()
-				_ = t.Store.Release(lease)
-				return out, e
-			}
-		}
-	}
-	if e = os.RemoveAll(filepath.Join(frameRun, "frames")); e != nil {
+	if e = os.RemoveAll(filepath.Join(RAMRoot, out.Container, "frames")); e != nil {
 		cleanupRegistry()
 		_ = t.Store.Release(lease)
 		return out, fail(4, "stale RAM frames could not be cleared")
@@ -784,9 +772,24 @@ func (t Tool) Start(ctx context.Context, spec StartSpec) (Capsule, error) {
 	if len(args) < 5 {
 		return out, fail(3, "program launch arguments refused")
 	}
+	if vm != nil {
+		// Keep the image selected at admission if the local tag is moved.
+		args[len(args)-1] = imageID
+		extra = append(extra, "--pull=never", "--label", vmIncarnationLabel+"="+vm.Incarnation)
+		vm.StartIssued = true
+		if e = t.save(state); e != nil {
+			return out, e
+		}
+	}
 	args = append(args[:5], append(extra, args[5:]...)...)
 	if e = t.Launcher.Start(ctx, Launch{out.Container, args}); e != nil {
 		return out, fail(6, "launch indeterminate; lease retained; stop capsule to recover")
+	}
+	if vm != nil {
+		vm.StartConfirmed = true
+		if e = t.save(state); e != nil {
+			return out, e
+		}
 	}
 	if legacy {
 		actual, e := t.R.Run(ctx, []string{"docker", "inspect", "--format", `{{(index .NetworkSettings.Networks "srf-idnet").IPAddress}}`, out.Container}, nil)
@@ -808,6 +811,9 @@ func (t Tool) Start(ctx context.Context, spec StartSpec) (Capsule, error) {
 			return out, fail(4, "capsule readiness unavailable")
 		}
 		for _, line := range strings.Split(string(logs), "\n") {
+			if vm != nil && strings.HasPrefix(line, "SRF_VM_REFUSAL ") {
+				return out, fail(6, "VM entry refused startup; lease retained")
+			}
 			if line == "xpra layer up" {
 				xpraReady = true
 			} else if (spec.Kind == "program" || spec.Kind == "vm") && strings.HasPrefix(line, programsurface.ReadyToken) {
@@ -917,9 +923,12 @@ func (t Tool) Stop(ctx context.Context, c string) error {
 		return e
 	}
 	defer unlock()
-	s, e := t.load(c)
+	s, e := t.loadSession(c)
 	if e != nil {
 		return e
+	}
+	if s.Capsule.Kind == "vm" {
+		return t.stopVM(ctx, s)
 	}
 	if e = t.Launcher.Remove(ctx, c); e != nil {
 		return fail(6, "capsule removal indeterminate; lease retained")
@@ -1013,13 +1022,13 @@ func (t Tool) vmAdmission() (string, error) {
 		fields := strings.Fields(line)
 		if len(fields) == 3 && fields[0] == "MemAvailable:" && fields[2] == "kB" {
 			available, err := strconv.ParseUint(fields[1], 10, 64)
-			if err == nil && available >= 16*1024*1024 {
-				return gid, nil
+			if err == nil {
+				return gid, t.vmCapacity(available)
 			}
 			break
 		}
 	}
-	return "", fail(3, "VM requires MemAvailable >= 16 GiB")
+	return "", fail(3, "VM memory admission unavailable")
 }
 
 var decimalGID = regexp.MustCompile(`^[0-9]+$`)

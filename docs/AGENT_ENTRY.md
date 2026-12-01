@@ -242,40 +242,39 @@ table; do not send it through the browser observation recipe.
 Answers: how does an AI observe a Program or Host program without input.
 
 Set `CAPSULE` and `IDENTITY` to the copied values and source the attachment above.
-Run from `$MV_OPERATOR_REPO`. This uses the same locked perception adapter and
-RAM marks workspace as the program runner, without creating a proposal
-[CITED: tools/mw_run_program.py, agents/metaviewer_agents/perception/vcore.py].
-The observation deadline and per-call timeout below are example bounds [TARGET].
+Run from `$MV_OPERATOR_REPO`. The launcher supplies the Tools helper through the
+attachment and Tools registers the surface policy. The runner checks the binding
+and policy, acquires a vision lease and releases it after perception closes.
 
 ```sh
-PYTHONPATH=agents python3 -B - "$CAPSULE" "$IDENTITY" <<'PYPROGRAM'
-import json, os, sys, tempfile, time
-from pathlib import Path
-from tools import mw_run_program as program
-
-capsule, identity = sys.argv[1:]
-evidence = Path(tempfile.mkdtemp(prefix="metaviewer-program-observe-", dir="/dev/shm"))
-with program.host.connect(dict(os.environ)) as client:
-    backend = program.ProgramBackend(client, identity, evidence, dict(os.environ))
-    if backend.surface_id != capsule:
-        raise SystemExit("CAPSULE_IDENTITY_MISMATCH")
-    backend.run_deadline_ns = time.monotonic_ns() + 30_000_000_000
-    with program.marks_workspace() as marks:
-        with program.VCorePerceptionAdapter(timeout=10, verify_lock=True,
-                marks_out=marks, ocr_marks=True,
-                tessdata_prefix=os.environ.get("TESSDATA_PREFIX")) as vision:
-            backend.vision = vision
-            sensed = backend.perceive(backend.observe(10000), allow_empty=True)
-            print(json.dumps({"surface_id": backend.surface_id,
-                              "frame": sensed["frame"],
-                              "elements": sensed["table"]["elements"]}))
-PYPROGRAM
+PYTHONPATH=agents python3 -B -m metaviewer_agents.mw_run \
+  --identity "$IDENTITY" --surface-id "$CAPSULE" --observe
 ```
+
+The JSON result carries `observation.frame`, `observation.table` and a private
+receipt. The result and saved observation scrub vision labels and accessibility
+snapshots for credentials and protected fields. The run report records the
+scrubbed result and frame custody metadata. MCP clients can start
+`python3 -B -m metaviewer_agents.mw_run --mcp`
+with the same attachment and import path, then call `mw_program_observe` with
+`identity` and `surface_id`. Python clients can call
+`metaviewer_agents.mw_run.observe_program(identity, surface_id=capsule)`.
+Each entry returns the same observation fields. A refusal includes `reason`,
+`retry_after` in nanoseconds (or null), `next_command.argv` for the current
+attached lane, and the equivalent `next_action`.
+
+An expired vision lease can be retried immediately with the emitted observation
+command, which acquires a new lease. A missing helper or foreign policy emits
+`--check-observe`. That command checks the current ownership, Tools policy and
+helper registration without capture or input. A still-blocked check returns the
+current refusal and a read-only `next_command` to run after the returned
+`retry_after`. Once the Tools attachment and policy are valid,
+`PROGRAM_OBSERVATION_READY` supplies the observation command.
 
 An empty element table does not authorize an invented click target. Use a name
 actually returned, or the explicitly supported focused-text/key modes only when
-the current focus and intended input are known. Stop on missing dependencies,
-a binding mismatch or any refusal. Retained frames stay in the private evidence
+the current focus and intended input are known. Follow the read-only recovery
+command when observation is refused. Retained frames stay in the private evidence
 directory; inspect and redact them before sharing. After inspection, remove only
 the observation directory created by this invocation when its evidence is no
 longer needed. Repeated observations otherwise retain files in RAM.

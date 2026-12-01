@@ -1,0 +1,4 @@
+- Require the requested Firecracker workload and a distinct signed release for every qualification attempt. Report recovery details for isolation refusals in the native CLI.
+- Complete batch Firecracker qualification only after every attempt releases the same approved batch profile.
+- Record authenticated command measurements alongside the matching release receipt IDs in completed batch qualification markers.
+- Return a reason, retry condition and recovery command for native Firecracker request and reconciliation refusals. Use the diagnostic command when the refusal supplies no command.

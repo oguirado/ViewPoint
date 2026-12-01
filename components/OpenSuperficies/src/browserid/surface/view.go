@@ -44,7 +44,13 @@ func (t Tool) createViewDir(c string) error {
 	if err := os.Mkdir(inner, 0700); err != nil {
 		return fail(4, "view socket directory already exists or unavailable")
 	}
-	if err := os.Chmod(inner, 0777); err != nil {
+	mode := os.FileMode(0777)
+	if vmCapsuleRE.MatchString(c) {
+		// The wrapper UID needs search and create access inside the bind.
+		// Keep listing private and prevent unlink by another wrapper UID.
+		mode = os.ModeSticky | 0733
+	}
+	if err := os.Chmod(inner, mode); err != nil {
 		return fail(4, "view socket directory permissions unavailable")
 	}
 	return nil

@@ -4,6 +4,16 @@ Use the exact `--allow RULE:PATH:LINE` flags evaluated for the release
 candidate. Recheck each line and reason before reusing a flag on another
 revision. Run without the flags first to see what each one suppresses.
 
+The `PRIVATE` extension rule exempts files under a `deps.lock` `vendored_path`
+when the assembly verifier confirms the on-disk `vendored_tree_sha256`. In a
+worktree scan, the lockfile bytes scanned for content supply the pin and the
+entire vendored subtree must agree with the verified tree.
+The disk digest also covers Git-ignored paths. A committed candidate must
+match the captured lockfile and vendored subtree. To scan an untrusted
+checkout, run `tools/check_public.sh
+--repo DIR` from a trusted scanner distribution that includes its verifier.
+`PATH`, `PERSONAL`, `SECRET` and `PRIVATE` copied-source findings still apply.
+
 | Scanner location | Review |
 | --- | --- |
 | `PATH:components/blender-visual-qa/bpy_side/canon.py:26` | Default Linux shared-memory workspace. The code verifies that the selected root resides on a RAM filesystem. |

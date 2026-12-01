@@ -25,6 +25,12 @@ class Refused(ValueError):
     pass
 
 
+class PinnedImageUnavailable(Refused):
+    def __init__(self, image):
+        super().__init__(f'Cannot inspect pinned local ARM64 Docker image {image}')
+        self.image = image
+
+
 def need(ok, reason):
     if not ok:
         raise Refused(reason)
@@ -133,13 +139,6 @@ def registry_path(env=None):
     need(Path(base).is_absolute(), 'absolute XDG_DATA_HOME required')
     return Path(base) / 'metaviewer/capsules/arm64/setup.json'
 
-def refusal(error):
-    return {
-        'reason': str(error) if isinstance(error, Refused) else type(error).__name__,
-        'retry_after': None,
-        'next_command': shlex.join([sys.executable, '-I', str(Path(__file__).resolve()), 'status']),
-    }
-
 
 def validate(value):
     keys = ('schema', 'source_commit', 'source_root', 'package', 'python',
@@ -173,21 +172,14 @@ def validate(value):
          'packaged reconciler binding')
     executable(value['python'])
     need(canonical(value['python_prefix']).is_dir(), 'Python prefix directory')
-    artifacts = value['artifacts']
-    rewind_keys = ('rewind_broker',) if type(artifacts) is dict and 'rewind_broker' in artifacts else ()
-    closed(artifacts, ('engine', 'kernel', 'broker', 'busybox') + rewind_keys)
-    for name in ('engine', 'kernel', 'broker', 'busybox'):
-        raw = pin(artifacts[name])
+    closed(value['artifacts'], ('engine', 'kernel', 'broker', 'busybox'))
+    for name, asset in value['artifacts'].items():
+        raw = pin(asset)
         if name != 'kernel':
             need(len(raw) >= 20 and raw[:6] == b'\x7fELF\x02\x01'
                  and int.from_bytes(raw[18:20], 'little') == 183, 'ARM64 artifact ELF required')
         else:
             need(len(raw) >= 64 and raw[56:60] == b'ARM\x64', 'ARM64 raw kernel required')
-    if rewind_keys:
-        executable(artifacts['rewind_broker'])
-        need(artifacts['rewind_broker']['sha256'] != artifacts['broker']['sha256']
-             and artifacts['rewind_broker']['path'] != artifacts['broker']['path'],
-             'Rewind broker must differ from the guest-command broker')
     closed(value['native'], NATIVE)
     for native in value['native'].values():
         executable(native)
@@ -212,7 +204,7 @@ def validate(value):
     closed(legal, ('scope', 'operator_local_use_confirmed', 'redistribute', 'assets'))
     need(legal['scope'] == 'operator-provided-local-only' and legal['operator_local_use_confirmed'] is True
          and legal['redistribute'] is False, 'explicit local-use scope required')
-    closed(legal['assets'], ('engine', 'kernel', 'broker', 'busybox', 'vm_image', 'native') + rewind_keys)
+    closed(legal['assets'], ('engine', 'kernel', 'broker', 'busybox', 'vm_image', 'native'))
     for facts in legal['assets'].values():
         closed(facts, ('license', 'source', 'evidence'))
         need(all(type(x) is str and 0 < len(x.encode()) <= 4096 for x in facts.values()),
@@ -277,7 +269,11 @@ def host_check(value):
         os.close(fd)
     images = [value['vm_image']] + [r['image_id'] for r in value.get('normal_profiles', {}).values()]
     for image in images:
-        rows = decode(run(['/usr/bin/docker', 'image', 'inspect', image], env={'PATH': '/usr/bin:/bin'}))
+        try:
+            raw = run(['/usr/bin/docker', 'image', 'inspect', image], env={'PATH': '/usr/bin:/bin'})
+        except (Refused, OSError, subprocess.SubprocessError) as error:
+            raise PinnedImageUnavailable(image) from error
+        rows = decode(raw)
         need(type(rows) is list and len(rows) == 1 and rows[0].get('Id') == image
              and rows[0].get('Architecture') == 'arm64' and rows[0].get('Os') == 'linux',
              'local capsule image mismatch')
@@ -353,8 +349,25 @@ def main():
         print(json.dumps({'schema': 'metaviewer-arm64-setup-result/v1', 'operation': args.operation,
                           'configured': True, 'capabilities': ['vm', 'microvm'], 'host': observation}))
     except (OSError, ValueError, subprocess.SubprocessError) as error:
+        next_command = [sys.executable, '-I', str(Path(__file__).resolve()), args.operation]
+        if args.descriptor:
+            next_command.extend(('--descriptor', args.descriptor))
+        if isinstance(error, PinnedImageUnavailable):
+            cause_code = 'PINNED_IMAGE_UNAVAILABLE'
+            reason = str(error)
+            retry_after = f'when local Docker inspection verifies ARM64 image {error.image}'
+        elif isinstance(error, FileExistsError):
+            cause_code = 'REGISTRY_OCCUPIED'
+            reason = 'The existing registration was preserved'
+            retry_after = 'when the default registration path is available'
+        else:
+            cause_code = 'SETUP_PRECONDITION_FAILED'
+            reason = str(error) if isinstance(error, Refused) else 'A local setup input cannot be read or verified'
+            retry_after = 'when the descriptor, local assets, and host checks pass'
         print(json.dumps({'schema': 'metaviewer-arm64-setup-result/v1', 'operation': args.operation,
-                          'configured': False, 'error': 'ARM64_SETUP_REFUSED', **refusal(error)}))
+                          'configured': False, 'error': 'ARM64_SETUP_REFUSED', 'cause_code': cause_code,
+                          'reason': reason, 'retry_after': retry_after,
+                          'next_command': shlex.join(next_command)}))
         return 2
     return 0
 

@@ -45,7 +45,7 @@ class PackageRegressions(unittest.TestCase):
         # No matrix member may skip any prerequisite step or the gate step.
         gate_index = next(i for i, step in enumerate(yaml_steps)
                           if step.get('name') == 'Execute gate and publish receipt')
-        self.assertEqual(gate_index, len(yaml_steps) - 3)
+        self.assertEqual(gate_index, len(yaml_steps) - 4)
         for member in members:
             platform = member['platform']
             for step in yaml_steps[:gate_index]:
@@ -114,14 +114,28 @@ class PackageRegressions(unittest.TestCase):
         workflow = yaml.safe_load(text)
         self.assertEqual(workflow['permissions'], {'contents': 'read'})
         steps = workflow['jobs']['linux-package']['steps']
-        verified, build, upload = steps[-3:]
+        verified, build, g01, upload = steps[-4:]
         self.assertEqual(verified['id'], 'package-verify')
         self.assertEqual(verified['name'], 'Execute gate and publish receipt')
         self.assertNotIn('continue-on-error', verified)
         self.assertEqual(build['name'], 'Build public judge assets')
         self.assertNotIn('continue-on-error', build)
-        for step in (build, upload):
+        self.assertEqual(g01['id'], 'g01')
+        self.assertNotIn('continue-on-error', g01)
+        for step in (build, g01):
             self.assertEqual(step['if'], "success() && steps.package-verify.outcome == 'success'")
+        self.assertEqual(g01['env']['PLATFORM'], '${{ matrix.platform }}')
+        offline_command = g01['run'].replace('\\\n', '').splitlines()
+        self.assertIn(
+            ['bash', '.github/workflows/offline.sh', 'unshare', '-Urpf', '--map-current-user',
+             '--mount-proc', 'python3', '-B', 'tests/test_scaler_g01.py'],
+            [line.split()[:9] for line in offline_command],
+        )
+        self.assertIn('--platform "$PLATFORM" --archive "$assets/metaviewer-linux-${PLATFORM}.tar.gz"',
+                      g01['run'])
+        self.assertIn('--receipt "$assets/g01-${PLATFORM}.json"', g01['run'])
+        self.assertIn('test -s "$assets/g01-${PLATFORM}.json"', g01['run'])
+        self.assertEqual(upload['if'], "success() && steps.g01.outcome == 'success'")
         self.assertEqual(upload['uses'],
                          'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02')
         self.assertEqual(upload['with'], {
@@ -129,6 +143,7 @@ class PackageRegressions(unittest.TestCase):
             'path': ''.join('${{ runner.temp }}/metaviewer-judge-assets/' + name + '\n'
                             for name in (
                                 'SHA256SUMS',
+                                 'g01-${{ matrix.platform }}.json',
                                 'metaviewer-linux-${{ matrix.platform }}.tar.gz',
                                 'metaviewer-linux-${{ matrix.platform }}.tar.gz.sha256',
                                 'node-linux-${{ matrix.platform }}.tar.xz',
@@ -141,6 +156,11 @@ class PackageRegressions(unittest.TestCase):
         self.assert_asset_upload(text)
         for mutant in (
             text.replace("success() && steps.package-verify.outcome == 'success'", 'always()'),
+            text.replace("success() && steps.g01.outcome == 'success'",
+                         "success() && steps.package-verify.outcome == 'success'"),
+            text.replace('          test -s "$assets/g01-${PLATFORM}.json"\n', ''),
+            text.replace('bash .github/workflows/offline.sh \\\n'
+                         '    ', ''),
             text.replace('retention-days: 3', 'retention-days: 90'),
             text.replace('if-no-files-found: error', 'if-no-files-found: warn'),
             text.replace('upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02',
@@ -155,7 +175,8 @@ class PackageRegressions(unittest.TestCase):
 
     def test_public_asset_builder_contents_and_failures(self):
         steps = yaml.safe_load(source())['jobs']['linux-package']['steps']
-        script = steps[-2]['run'].split("python3 - <<'PYEOF'\n", 1)[1].rsplit('PYEOF', 1)[0]
+        build = next(step for step in steps if step.get('name') == 'Build public judge assets')
+        script = build['run'].split("python3 - <<'PYEOF'\n", 1)[1].rsplit('PYEOF', 1)[0]
         for arch in ('x64', 'arm64'):
             for mode in ('valid', 'missing-app', 'missing-node', 'unsupported-arch'):
                 with self.subTest(arch=arch, mode=mode), tempfile.TemporaryDirectory() as tmp:
@@ -199,11 +220,15 @@ class PackageRegressions(unittest.TestCase):
                         self.assertEqual(set(archive.getnames()),
                                          {f'MetaViewer-linux-{arch}',
                                           f'MetaViewer-linux-{arch}/metaviewer',
+                                           f'MetaViewer-linux-{arch}/viewpoint-install.py',
                                           f'MetaViewer-linux-{arch}/licenses',
                                           f'MetaViewer-linux-{arch}/licenses/metaviewer',
                                           f'MetaViewer-linux-{arch}/licenses/metaviewer/LICENSE',
                                           f'MetaViewer-linux-{arch}/licenses/metaviewer/NOTICE-EVALUATION.md',
                                           f'MetaViewer-linux-{arch}.sha256'})
+                        self.assertEqual(archive.extractfile(
+                            f'MetaViewer-linux-{arch}/viewpoint-install.py').read(),
+                            (ROOT / 'scripts/judge/viewpoint-install.py').read_bytes())
                         for notice in ('LICENSE', 'NOTICE-EVALUATION.md'):
                             self.assertEqual(archive.extractfile(
                                 f'MetaViewer-linux-{arch}/licenses/metaviewer/{notice}').read(),

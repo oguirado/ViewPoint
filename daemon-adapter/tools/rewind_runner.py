@@ -75,10 +75,10 @@ class Adapter:
             'disk_scope':'immutable-boot-and-ram-workspace','external_effects_warning':'External effects are not rewound.','phase':phase,'ownership':'held','pending_request_id':pending,
             'guest_counter':self.backend.counter,'points':[{**p,'active_references':int(self.backend.native.mapped==key)} for key,p in self.points.items()],
             'last_good_usable':next(reversed(self.points)) if self.points else None}
-    def submit(self,packet):
+    def submit(self,packet,*,pending_rewind=None):
         if type(packet)is not dict or set(packet)!={'request','binding','point_id','public_reservation'}:raise ValueError('private packet shape')
         request=packet['request'];rid=request['request_id'];op=request['op'];family=request['schema'];binding=packet['binding']
-        from rewind_runtime.controller import binding as validate_binding
+        from rewind_runtime.controller import RewindStopping, binding as validate_binding
         validate_binding(binding,self.backend.owner)
         if rid in self.seen or len(self.seen)>=1024:raise ValueError('private request replay')
         self.seen.add(rid);self.persist({'request_id':rid,'sha256':hashlib.sha256(json.dumps(packet,sort_keys=True).encode()).hexdigest()})
@@ -95,13 +95,14 @@ class Adapter:
                 return
             if op=='cancel':self.event('guest_command_event/v0.2',request,'refused',{'op':op,'code':'UNAVAILABLE'},self.gc);return
             if op=='run':return self.run_job(request)
-            if op=='stop':return self.stop(request)
+            if op=='stop':return self.stop(request,pending_rewind)
             raise ValueError('unsupported guest operation')
         if family!='rewind_request/v0.2':raise ValueError('request family')
         phase={'pause':'pausing','resume':'resuming','mark':'marking','restore':'restoring'}[op]
         if self.gc is None:raise ValueError('create required')
         self.gc['generation']=binding['generation']
-        self.event('rewind_event/v0.2',request,'accepted',{'op':op},self.rw_session(binding,phase,rid))
+        admitted = self.rw_session(binding,phase,rid)
+        self.event('rewind_event/v0.2',request,'accepted',{'op':op},admitted)
         try:
             old=copy.deepcopy(self.backend.current);composite=(op=='mark' and self.backend.phase=='ready')
             if composite:
@@ -119,15 +120,23 @@ class Adapter:
                     'state_sha256':p['state']['sha256'],'memory_sha256':p['memory']['sha256'],'state_bytes':p['state']['bytes'],'memory_bytes':p['memory']['bytes'],
                     'counter_value':p['counter'],'status':'usable','active_references':0}
                 self.points={key:value for key,value in self.points.items() if key in self.backend.native.points}
-            if self.stopping:return
+            if self.stopping:
+                raise RewindStopping('operation interrupted by stop')
             state=self.rw_session(binding,self.backend.phase,None)
             if op=='restore':state['last_good_usable']=request['params']['point_id']
             if state['phase']=='ready':
                 self.gc.update(phase='ready',job=None,controls={'cancel':None,'stop':None})
             self.event('rewind_event/v0.2',request,'completed',{'op':op,'point_id':packet['point_id'] or None},state)
-        except BaseException:
+        except BaseException as error:
             if op=='mark':self.backend.native.rollback_mark(packet['point_id'])
-            if self.stopping:return
+            stopping = isinstance(error, RewindStopping)
+            if stopping or self.stopping:
+                # Core has already fenced the planned generation. Preserve its
+                # custody until the outstanding operation is reported.
+                self.event('rewind_event/v0.2', request, 'outcome_unknown',
+                           {'op': op, 'code': 'CLOSURE' if stopping else 'NATIVE'},
+                           {**admitted, 'phase': 'uncertain'})
+                return
             self.event('rewind_event/v0.2',request,'outcome_unknown',{'op':op,'code':'NATIVE'},self.rw_session(binding,'uncertain',rid))
             if op=='restore' and self.backend.recoverable:
                 point=request['params']['point_id'];self.backend.native.verify_point(point)
@@ -151,17 +160,20 @@ class Adapter:
             if not self.stopping:
                 self.gc['phase']='uncertain';self.gc['job']['state']='unknown';self.event('guest_command_event/v0.2',request,'outcome_unknown',{'op':'run','code':'TRANSPORT'},self.gc)
         finally:self.finished.set()
-    def stop(self,request):
+    def stop(self,request,pending_rewind):
         self.stopping=True;failure=None
         try:
             if self.gc is None:raise ValueError('stop session unavailable')
-            self.gc['phase']='stopping';self.gc['controls']['stop']={'request_id':request['request_id'],'ack':'accepted'}
+            self.gc.update(generation=request['params']['generation'],phase='stopping')
+            self.gc['controls']['stop']={'request_id':request['request_id'],'ack':'accepted'}
             self.event('guest_command_event/v0.2',request,'accepted',{'op':'stop'},self.gc)
         except BaseException as error:failure=error
         try:
             # Persistence failure must never prevent the owned physical close.
             self.stop_attempted=True;self.backend.stop()
             if not self.finished.wait(5):raise ValueError('actor close unproved')
+            if pending_rewind is not None and not pending_rewind.wait(5):
+                raise ValueError('rewind settlement unproved')
             if failure is not None:raise failure
             if self.gc['job'] is not None and self.gc['job']['state']=='running':self.gc['job']['state']='unknown'
             self.gc.update(phase='stopped',ownership='released');self.event('guest_command_event/v0.2',request,'stopped',{'native_absent':True},self.gc)
@@ -174,8 +186,8 @@ class Adapter:
             raise
 
 
-def dispatch_stop(adapter,packet,done,failure):
-    try:adapter.submit(packet)
+def dispatch_stop(adapter,packet,done,failure,pending_rewind):
+    try:adapter.submit(packet,pending_rewind=pending_rewind)
     except BaseException as error:
         failure.append(type(error).__name__);adapter.stopping=True
         if not adapter.stop_attempted:
@@ -202,6 +214,7 @@ def run(attempt):
     pending=queue.Queue(maxsize=4);done=threading.Event();failure=[];stop_started=False
     def reader():
         nonlocal stop_started
+        pending_rewind = None
         try:
             while True:
                 line=sys.stdin.buffer.readline(262145)
@@ -211,8 +224,12 @@ def run(attempt):
                 if packet['request']['op']=='stop':
                     if stop_started:raise ValueError('duplicate stop dispatch')
                     stop_started=True
-                    threading.Thread(target=dispatch_stop,args=(adapter,packet,done,failure),daemon=True,name='rewind-stop').start()
-                else:pending.put_nowait(packet)
+                    threading.Thread(target=dispatch_stop,args=(adapter,packet,done,failure,pending_rewind),daemon=True,name='rewind-stop').start()
+                else:
+                    settlement = None
+                    if packet['request']['schema'] == 'rewind_request/v0.2':
+                        settlement = pending_rewind = threading.Event()
+                    pending.put_nowait((packet,settlement))
         except BaseException as error:failure.append(type(error).__name__)
         finally:done.set();controller.stop()
     def finish(*_):done.set();controller.stop()
@@ -221,7 +238,7 @@ def run(attempt):
     threading.Thread(target=reader,daemon=True,name='rewind-input').start()
     try:
         while not done.is_set():
-            try:packet=pending.get(timeout=1)
+            try:packet,settlement=pending.get(timeout=1)
             except queue.Empty:
                 if adapter.gc is not None and controller.phase in ('ready','paused'):
                     try:controller.native.live()
@@ -230,7 +247,8 @@ def run(attempt):
                         adapter.event('guest_command_event/v0.2',{'request_id':adapter.create_id},'outcome_unknown',{'op':'create','code':'PROCESS_IDENTITY'},adapter.gc)
                 continue
             adapter.submit(packet)
-            if adapter.stopping:break
+            if settlement is not None:
+                settlement.set()
     finally:controller.stop();os.close(adapter.journal)
     if failure:raise RuntimeError('private input failure')
 

@@ -22,6 +22,17 @@ SYSTEM = {
     'git': 'usr/bin/git',
     **{f'lib/{name}': f'lib/{name}' for name in LIBS},
 }
+FORMATTER = {
+    'bin/mkfs.ext4': ('usr/sbin/mke2fs', '84419f91298e173cf1569b3a9c957c9f3e26a28852a6025800ed9e0cd9227ea2'),
+    'etc/mke2fs.conf': ('etc/mke2fs.conf', 'def9e1d4dbf51f44c51303349338086cf23d60c3cc7e9e99442ee554eb9f5de6'),
+    **{f'lib/aarch64-linux-gnu/{name}': (f'lib/aarch64-linux-gnu/{name}', pin) for name, pin in {
+        'libext2fs.so.2': 'dc59a13fbff5218a8aad104415189fe00eda3badf984f66ec7f77487e90a8bd1',
+        'libcom_err.so.2': '6a9d07af8817ed06466027a77fc7f2e8972a4a0e68895738d9acdc35470f416e',
+        'libblkid.so.1': '4b0c0835eecf17b9b900f02f7ed76352b7746de7c63ca3e027cbb9df44868dfb',
+        'libuuid.so.1': 'c5e4db4464688e9fa7a67c7219a478927de65450bcb2815fec10cb3e1b5bfc0d',
+        'libe2p.so.2': '1a56588e9bc241fd2fb2a0aca90286d83d648a103af927549ae9c51ef976d51d',
+    }.items()},
+}
 LTP = {
     'openat201': 'openat2',
     'openat203': 'openat2',
@@ -50,7 +61,24 @@ def read_pin(path, expected, limit=16 << 20):
     return data
 
 
-def build(input_root, ltp_root, lock):
+def compile_guest(source, compiler_pin, *flags):
+    with tempfile.TemporaryDirectory(prefix='atalaya-lane-build-') as directory:
+        work = Path(directory)
+        (work / 'guest.c').write_bytes(source)
+        compiler = Path('/usr/bin/cc').resolve(strict=True)
+        read_pin(compiler, compiler_pin, 128 << 20)
+        subprocess.run(
+            [str(compiler), '-O2', '-Wall', '-Wextra', '-Werror',
+             '-static', '-s', '-Wl,--build-id=none', *flags, '-o', 'guest', 'guest.c'],
+            cwd=work, env={'PATH': '/usr/bin:/bin', 'LC_ALL': 'C', 'SOURCE_DATE_EPOCH': '0'},
+            check=True,
+        )
+        executable = (work / 'guest').read_bytes()
+    static_arm64(executable, 4 << 20)
+    return executable
+
+
+def build(input_root, ltp_root, lock, *, live_init=None):
     pins = lock['inputs']
     ltp_paths = {f'ltp/{name}': ltp_root / 'testcases/kernel/syscalls' / category / name
                  for name, category in LTP.items()}
@@ -68,19 +96,7 @@ def build(input_root, ltp_root, lock):
             raise ImageError(f'ARM64 ELF required: {name}')
     scripts = {target: read_pin(GUEST / source, pins[source])
                for source, target in SCRIPTS.items()}
-    with tempfile.TemporaryDirectory(prefix='atalaya-lane-build-') as directory:
-        work = Path(directory)
-        (work / 'enter.c').write_bytes(read_pin(GUEST / 'enter.c', pins['enter.c']))
-        compiler = Path('/usr/bin/cc').resolve(strict=True)
-        read_pin(compiler, lock['compiler_sha256'], 128 << 20)
-        subprocess.run(
-            [str(compiler), '-O2', '-Wall', '-Wextra', '-Werror',
-             '-static', '-s', '-Wl,--build-id=none', '-o', 'lane-enter', 'enter.c'],
-            cwd=work, env={'PATH': '/usr/bin:/bin', 'LC_ALL': 'C', 'SOURCE_DATE_EPOCH': '0'},
-            check=True,
-        )
-        enter = (work / 'lane-enter').read_bytes()
-    static_arm64(enter, 4 << 20)
+    enter = compile_guest(read_pin(GUEST / 'enter.c', pins['enter.c']), lock['compiler_sha256'])
     if digest(enter) != lock['lane_enter_sha256']:
         raise ImageError('compiled lane-enter digest mismatch')
 
@@ -113,6 +129,15 @@ def build(input_root, ltp_root, lock):
     data = encode_initramfs(entries)
     if digest(data) != lock['image_sha256']:
         raise ImageError('image digest mismatch')
+    if live_init is not None:
+        static_arm64(live_init, 4 << 20)
+        probe = compile_guest((GUEST / 'probe.c').read_bytes(), lock['compiler_sha256'])
+        live = [entry('sbin/lane-live', stat.S_IFREG, 0o500, (GUEST / 'live.sh').read_bytes()),
+                entry('bin/lane-probe', stat.S_IFREG, 0o555, probe)]
+        live += [entry(name, stat.S_IFREG, 0o555 if name.startswith('bin/') else 0o444,
+                       read_pin(input_root / path, pin)) for name, (path, pin) in FORMATTER.items()]
+        data = encode_initramfs([entry('init', stat.S_IFREG, 0o500, live_init)]
+                               + [row for row in entries[:-1] if row[0] != 'init'] + live + entries[-1:])
     return data
 
 
@@ -121,9 +146,19 @@ def main():
     parser.add_argument('--input-root', required=True, type=Path)
     parser.add_argument('--ltp-root', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--live-init-output', type=Path, help='Build the Tier 1 candidate and export its init pin')
     options = parser.parse_args()
     lock = json.loads((GUEST / 'inputs.json').read_bytes())
-    data = build(options.input_root, options.ltp_root, lock)
+    live_init = None
+    if options.live_init_output is not None:
+        source = GUEST.parents[1] / 'guest-kit/guest/init.c'
+        live_init = compile_guest(source.read_bytes(), lock['compiler_sha256'],
+                                  '-DATALAYA_LANES', '-I', str(GUEST.resolve()))
+    data = build(options.input_root, options.ltp_root, lock, live_init=live_init)
+    if live_init is not None:
+        with options.live_init_output.open('xb') as destination:
+            destination.write(live_init)
+        print(digest(live_init), options.live_init_output)
     with options.output.open('xb') as destination:
         destination.write(data)
     print(digest(data), options.output)

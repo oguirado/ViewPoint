@@ -9,6 +9,16 @@ import time
 from .guest_command import GuestOperation, GuestCommandError, GuestCommandUnknown, _timeout
 
 class RewindError(GuestCommandError):
+    def __init__(self, message, *, reason=None):
+        super().__init__(message)
+        self.action = {
+            'reason': message if reason is None else reason,
+            'retry_after': None,
+            'next_command': 'rewind.status',
+        }
+
+
+class RewindOutcomeUnknown(RewindError, GuestCommandUnknown):
     pass
 
 class _TypedBody:
@@ -82,8 +92,9 @@ class RewindSession:
         _timeout(timeout_ms)
         with self.guest._lock:
             if not self.guest._bootstrap_complete:raise RewindError('guest bootstrap is not complete')
+            if self._uncertain:raise RewindError('rewind status uncertain')
             target=self.target
-            if target is None or self.guest._closed or self.guest._halt.is_set() or self._pending is not None or self._uncertain:
+            if target is None or self.guest._closed or self.guest._halt.is_set() or self._pending is not None:
                 raise RewindError('no ready owned rewind target')
             if self.guest._run is not None and not self.guest._run.done():raise RewindError('active guest command')
             if any(not item.done() for item in self.guest._ops.values()):raise RewindError('guest control pending')
@@ -122,18 +133,18 @@ class RewindSession:
     def restore(self,point_id,*,timeout_ms=30000):return self._sync('restore',point_id=point_id,timeout_ms=timeout_ms)
 
     def _stop_pending(self):return self._external_stopping or any(o.op=='stop' and not o.done() for o in self.guest._ops.values())
-    def _failed(self,reason):
+    def _failed(self,message,*,reason=None):
         self._uncertain=True
         if self._session is not None and self._session['ownership']=='held':self._session['phase']='uncertain'
         for item in self._ops.values():
             if not item.done():
-                item.unknown=True;item.deadline=None;item._future.set_exception(GuestCommandUnknown(reason))
+                item.unknown=True;item.deadline=None;item._future.set_exception(RewindOutcomeUnknown(message,reason=reason))
     def _poll(self,now):
         if any(not o.done() and o.deadline is not None and now>=o.deadline for o in self._ops.values()):self._failed('rewind deadline; no replay')
     def _closed(self):
         for item in self._ops.values():
             if not item.done():
-                item.unknown=True;item.deadline=None;item._future.set_exception(GuestCommandUnknown('guest closed before rewind completion'))
+                item.unknown=True;item.deadline=None;item._future.set_exception(RewindOutcomeUnknown('guest closed before rewind completion'))
         if self._session is not None:
             self._session.update(phase='stopped',ownership='released',pending_request_id=None)
             for point in self._session['points']:point['active_references']=0
@@ -176,7 +187,8 @@ class RewindSession:
         if kind=='refused':
             if item.accepted or item.unknown:raise RewindError('late rewind refusal')
             item.refused=True;item.deadline=None
-            if not item.done():item._future.set_exception(RewindError('request refused: '+e['data']['code']))
+            code=e['data']['code']
+            if not item.done():item._future.set_exception(RewindError('request refused: '+code,reason=code))
             self._pending=None
             if s is not None:
                 self._session=copy.deepcopy(s);self._target={k:s[k] for k in ('workload_id','generation','authority_epoch')}
@@ -192,7 +204,7 @@ class RewindSession:
             if s is not None:
                 if s['phase']!='uncertain' or s['pending_request_id']!=item.request_id or s['points']!=old_points or s['last_good_usable']!=old_good:raise RewindError('unknown metadata injection')
                 self._session=copy.deepcopy(s)
-            self._target=copy.deepcopy(item.planned);self._failed('core rewind outcome unknown')
+            self._target=copy.deepcopy(item.planned);self._failed('core rewind outcome unknown',reason=e['data']['code'])
         elif kind=='recovery_ready':
             if not self._uncertain or not item.unknown or item.op!='restore' or item.request_id in self._recovered or self._target!=item.planned or self._session is None or self._session['phase']!='uncertain' or self._stop_pending() or e['data']['failed_request_id']!=item.request_id or not e['data']['no_active_vmm']:raise RewindError('invalid recovery')
             if s['phase']!='recoverable' or s['pending_request_id'] is not None or s['last_good_usable']!=e['data']['point_id'] or any(p['active_references']!=0 for p in s['points']):raise RewindError('invalid recovery state')

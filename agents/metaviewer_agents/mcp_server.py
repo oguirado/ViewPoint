@@ -395,16 +395,41 @@ def _bounded_id(ident):
 class Server:
     """Minimal serial MCP server; framing is UTF-8 NDJSON with byte caps."""
 
-    def __init__(self, client):
-        self.name = SERVER_NAME
+    def __init__(self, client, program_observe=None):
+        self.name = SERVER_NAME if client is not None else "metaviewer-mw-run"
         self.client = client
+        self.program_observe = program_observe
+        self.program_tool = None
+        if program_observe is not None:
+            from ._contracts_v02 import FILES
+            input_schema = copy.deepcopy(FILES["mw_program_observe.schema.json"])
+            input_schema["properties"].pop("schema")
+            input_schema["required"].remove("schema")
+            self.program_tool = Tool("mw_program_observe", "Observe an owned program without input.",
+                                     input_schema)
         self.initialized = False
 
     async def list_tools(self):
-        return [Tool(name, _TOOL_DESCRIPTIONS[name],
-                     copy.deepcopy(_TOOL_SCHEMAS[name])) for name in TOOL_NAMES]
+        tools = [Tool(name, _TOOL_DESCRIPTIONS[name], copy.deepcopy(_TOOL_SCHEMAS[name]))
+                 for name in TOOL_NAMES] if self.client is not None else []
+        if self.program_tool is not None:
+            tools.append(copy.deepcopy(self.program_tool))
+        return tools
 
     async def call_tool(self, name, arguments):
+        if self.program_tool is not None and name == self.program_tool.name:
+            schema = self.program_tool.inputSchema
+            if (not isinstance(arguments, dict) or set(arguments) - schema["properties"].keys()
+                    or not set(schema["required"]).issubset(arguments)
+                    or ("surface_id" in arguments and arguments["surface_id"] is None)):
+                return _error(_TEXT_INVALID_ARGS, {"code": "invalid_arguments"})
+            try:
+                result = self.program_observe(**arguments)
+            except ValueError:
+                return _error(_TEXT_INVALID_ARGS, {"code": "invalid_arguments"})
+            return _error(result["reason"], result) if result["rc"] else _success(result)
+        if self.client is None:
+            return _error(_TEXT_UNKNOWN_TOOL, {"code": "unknown_tool"})
         return await _call_tool_impl(name, arguments, client=self.client)
 
     async def handle(self, message):
@@ -455,10 +480,11 @@ class Server:
         return {"jsonrpc": "2.0", "id": ident, "result": result}
 
 
-def create_server(*, client: ToolClient) -> Server:
+def create_server(*, client: ToolClient | None = None, program_observe=None) -> Server:
     """Build a standard-library server bound to one synchronous client."""
-    _check_client(client)
-    return Server(client)
+    if client is not None or program_observe is None:
+        _check_client(client)
+    return Server(client, program_observe)
 
 
 def _decode_frame(raw):
@@ -476,9 +502,9 @@ def _decode_frame(raw):
     return json.loads(raw, object_pairs_hook=pairs, parse_constant=invalid_constant)
 
 
-async def serve(*, client: ToolClient) -> None:
+async def serve(*, client: ToolClient | None = None, program_observe=None) -> None:
     """Run bounded stdio requests until EOF; emit protocol responses only."""
-    server = create_server(client=client)
+    server = create_server(client=client, program_observe=program_observe)
     reader = sys.stdin.buffer
     writer = sys.stdout.buffer
     while True:

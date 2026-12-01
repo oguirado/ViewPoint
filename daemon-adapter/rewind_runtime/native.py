@@ -21,6 +21,8 @@ from guest_command_runtime.schema import Contracts
 from guest_command_runtime.wire import FramedSocket, strict_object
 from .config import validate
 
+BOOT_ASSET_MODES = {'fc': 0o500, 'Image': 0o400, 'initrd.gz': 0o400}
+
 
 def require(ok,message):
     if not ok:raise RuntimeError(message)
@@ -39,15 +41,25 @@ def scope(path,child=None):
     require(members==({os.getpid()}|({child} if child is not None else set())),'foreign cgroup member')
 
 
-def pin(path):
-    fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK|os.O_CLOEXEC)
-    with os.fdopen(fd,'rb') as stream:
-        st=os.fstat(stream.fileno());require(stat.S_ISREG(st.st_mode) and st.st_uid==os.getuid() and stat.S_IMODE(st.st_mode)==0o600 and st.st_nlink==1,'point custody')
-        digest=hashlib.sha256()
-        for block in iter(lambda:stream.read(1<<20),b''):digest.update(block)
-        end=os.fstat(stream.fileno());named=Path(path).lstat()
-        require(all(getattr(st,k)==getattr(end,k)==getattr(named,k) for k in ('st_dev','st_ino','st_size','st_mtime_ns','st_ctime_ns','st_mode','st_uid','st_nlink')),'point changed')
-    return {'device':st.st_dev,'inode':st.st_ino,'bytes':st.st_size,'sha256':digest.hexdigest()}
+def pin(path, *, mode=0o600, max_bytes=1 << 30):
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+    with os.fdopen(fd, 'rb') as stream:
+        st = os.fstat(stream.fileno())
+        require(stat.S_ISREG(st.st_mode) and st.st_uid == os.getuid()
+                and stat.S_IMODE(st.st_mode) == mode and st.st_nlink == 1
+                and 0 < st.st_size <= max_bytes, 'artifact custody')
+        digest = hashlib.sha256()
+        size = 0
+        for block in iter(lambda: stream.read(1 << 20), b''):
+            size += len(block)
+            require(size <= st.st_size, 'artifact changed')
+            digest.update(block)
+        end = os.fstat(stream.fileno())
+        named = Path(path).lstat()
+        fields = ('st_dev', 'st_ino', 'st_size', 'st_mtime_ns', 'st_ctime_ns', 'st_mode', 'st_uid', 'st_nlink')
+        require(size == st.st_size and all(getattr(st, key) == getattr(end, key) == getattr(named, key)
+                                          for key in fields), 'artifact changed')
+    return {'device': st.st_dev, 'inode': st.st_ino, 'bytes': size, 'sha256': digest.hexdigest()}
 
 
 class Native:
@@ -56,6 +68,7 @@ class Native:
         self.thread=None;self.fences=0;self.counter=None;self.stream=None;self.points={};self.mapped=None;self.staged=set();self.retired=set();self.point_order=0;self.pending_publication={}
         self.boot_token=None;self.nonces=set();self.close_forced=None;self.directory_identity=None;self.ledger=None;self.owner=None;self.base_owner=None;self.seq=0;self.head='0'*64
         self.opened=False;self.closed=False;self.poisoned=False;self.paused=False
+        self.boot_assets = None
         self.abort=threading.Event();self.record_lock=threading.RLock();self.close_lock=threading.RLock()
         self.compatibility=hashlib.sha256(json.dumps({k:v["sha256"] for k,v in self.config["artifacts"].items()},sort_keys=True).encode()).hexdigest()
     def record(self,op,stage,data=None):
@@ -132,7 +145,7 @@ class Native:
         self.ledger=os.open(self.root/'ledger.jsonl',os.O_WRONLY|os.O_APPEND|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
         self.record('allocate','intent')
         for name,data in [('fc',assets['engine']),('Image',assets['kernel']),('initrd.gz',build_initramfs(assets['broker'],assets['busybox']))]:
-            fd=os.open(self.root/name,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o500 if name=='fc' else 0o400)
+            fd=os.open(self.root/name,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,BOOT_ASSET_MODES[name])
             with os.fdopen(fd,'wb') as out:out.write(data);out.flush();os.fsync(out.fileno())
         self.record('allocate','sealed',{'sha256':self._seal_allocation()})
         self.boot_token=secrets.token_hex(32);self._spawn()
@@ -144,17 +157,8 @@ class Native:
     def _seal_allocation(self):
         # Kept inside this already sealed module: no expansion of runner imports.
         def identity(st):return {'device':st.st_dev,'inode':st.st_ino}
-        assets={}
-        for name,mode in (('fc',0o500),('Image',0o400),('initrd.gz',0o400)):
-            fd=os.open(self.root/name,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK|os.O_CLOEXEC)
-            with os.fdopen(fd,'rb') as stream:
-                st=os.fstat(stream.fileno())
-                require(stat.S_ISREG(st.st_mode) and st.st_uid==os.getuid() and st.st_nlink==1 and stat.S_IMODE(st.st_mode)==mode and 0<st.st_size<=128<<20,'seal asset custody')
-                digest=hashlib.sha256()
-                for block in iter(lambda:stream.read(1<<20),b''):digest.update(block)
-                end=os.fstat(stream.fileno());named=(self.root/name).lstat()
-                require(all(getattr(st,k)==getattr(end,k)==getattr(named,k) for k in ('st_dev','st_ino','st_size','st_mtime_ns','st_ctime_ns','st_mode','st_uid','st_nlink')),'seal asset changed')
-            assets[name]=dict(identity(st),bytes=st.st_size,sha256=digest.hexdigest())
+        assets = {name: pin(self.root / name, mode=mode, max_bytes=128 << 20)
+                  for name, mode in BOOT_ASSET_MODES.items()}
         cg=Path(self.config['external_cgroup'])
         require(cg==cg.resolve(strict=True) and 'newton-ia.slice' in cg.parts,'seal cgroup custody')
         owner_start=checks.pid_identity(os.getpid());require(type(owner_start)is int and owner_start>0,'seal owner identity')
@@ -168,6 +172,7 @@ class Native:
         dfd=os.open(self.root,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC)
         try:os.fsync(dfd)
         finally:os.close(dfd)
+        self.boot_assets = assets
         return hashlib.sha256(raw).hexdigest()
     def _spawn(self):
         with self.close_lock:return self._spawn_locked()
@@ -245,14 +250,34 @@ class Native:
         require(point_id in self.points,'unknown point');point=self.points[point_id]
         require(point['compatibility_hash']==self.compatibility,'point compatibility changed')
         require(pin(self.root/(point_id+'.state'))==point['state'] and pin(self.root/(point_id+'.mem'))==point['memory'],'point changed');return point
+    def prepare_restore(self, point_id):
+        require(self.boot_assets is not None, 'boot asset seal unavailable')
+        root = self.root.lstat()
+        require(stat.S_ISDIR(root.st_mode) and stat.S_IMODE(root.st_mode) == 0o700
+                and root.st_uid == os.getuid() and (root.st_dev, root.st_ino) == self.directory_identity,
+                'runtime directory replaced')
+        for name, mode in BOOT_ASSET_MODES.items():
+            require(pin(self.root / name, mode=mode, max_bytes=128 << 20) == self.boot_assets[name],
+                    'boot asset changed')
+        self.verify_point(point_id)
     def resume_native(self):
         require(self.paused,'native not paused');self.record('resume','intent');self._api('PATCH','/vm',{'state':'Resumed'});self.paused=False
-    def restore(self,point_id):
-        self.verify_point(point_id);require(self.stream is None,'accepted stream retained')
-        self.record('restore','intent',{'point_id':point_id});self.close_process();self._spawn();self.mapped=point_id
-        self._api('PUT','/snapshot/load',{'snapshot_path':str(self.root/(point_id+'.state')),
-            'mem_backend':{'backend_type':'File','backend_path':str(self.root/(point_id+'.mem'))},'resume_vm':False,
-            'vsock_override':{'uds_path':str(self.root/'vsock.sock')}});self._api('PATCH','/vm',{'state':'Resumed'});self.paused=False
+    def restore(self, point_id):
+        with self.close_lock:
+            self.prepare_restore(point_id)
+            require(self.stream is None, 'accepted stream retained')
+            self.record('restore', 'intent', {'point_id': point_id})
+            self.close_process()
+            self._spawn()
+            self.mapped = point_id
+            self._api('PUT', '/snapshot/load', {
+                'snapshot_path': str(self.root / (point_id + '.state')),
+                'mem_backend': {'backend_type': 'File', 'backend_path': str(self.root / (point_id + '.mem'))},
+                'resume_vm': False,
+                'vsock_override': {'uds_path': str(self.root / 'vsock.sock')},
+            })
+            self._api('PATCH', '/vm', {'state': 'Resumed'})
+            self.paused = False
     def reset(self,binding):
         require(not self.abort.is_set() and not self.paused,'runtime not accepting');require(self.stream is None,'one stream owner');self.record('reset','intent',{'generation':binding['generation'],'authority_epoch':binding['authority_epoch']})
         request={'schema':'rewind_guest_reset/v0.2','op':'reseed','boot_token':self.boot_token,'session_id':binding['session_id'],
@@ -279,7 +304,10 @@ class Native:
                 'owner_id':binding['owner_id'],'profile_id':'guest-command-arm64-v1','nonce':reply['guest_nonce']},deadline=deadline)
             kind,meta,data=wire.receive(lifetime_deadline=deadline)
             require(kind==5 and meta['kind']=='ready' and not data and all(meta[k]==binding[k] for k in ('workload_id','generation','reservation_id')),'ready correlation')
-            self.stream=wire;self.record('reset','complete',{'counter':reply['counter']});return reply['counter']
+            with self.close_lock:
+                self.record('reset', 'complete', {'counter': reply['counter']})
+                self.stream = wire
+            return reply['counter']
         except BaseException:sock.close();raise
     def close_process(self):
         with self.close_lock:return self._close_process()

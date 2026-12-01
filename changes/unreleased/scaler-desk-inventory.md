@@ -1,0 +1,10 @@
+- Verify the QEMU desk relay mount and private socket before accepting the native binding, and require the relay directory to be gone before recording teardown.
+- Verify the QEMU relay directory and socket ownership, mode and identity across readiness observations. Expose a read-only recovery command for unbound desk lifecycle refusals on the control CLI and MCP lanes.
+- Preserve the typed relay-change refusal across failed readiness and expose the read-only current-lane recovery command when a bound desk add is refused.
+- Include the provisioned Core registration and transport arguments in desk recovery commands so CLI and MCP callers can run the emitted arguments directly.
+- Test that replayed desk refusals expose the same executable list command on the control CLI and MCP streams, even with a foreign registration in the environment.
+- Add the MAIN custody client for pinned QEMU desk profiles, correlated claim replay, and Tools-signed debits. Verify it offline against the Tools socket server and desk fence fixtures.
+- Preserve QEMU desk custody requests in a private owner journal so a restarted MAIN owner can recover the signed debit after a lost reply.
+- Replay the QEMU desk custody journal through the scoped MAIN owner command using the provisioned public signer pins.
+- Preserve authenticated expired desk custody for retirement, recover unclaimed reservations through the native owner, and allow verified cleanup while another admission reply remains unresolved.
+- Require a private host-owned VM relay, reject unexpected VM mounts, and check relay identity before native dispatch. Retain a lost binding for cleanup when verified retirement cannot complete during startup.

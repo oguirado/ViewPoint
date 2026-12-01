@@ -19,6 +19,8 @@ _TOOLS = (
     "vp_headless_call",
 )
 _CORE_COMPONENT = "agent"
+_DESK_ROUTE = "qemu-desk"
+_DESK_PROFILE = "notepad-vm"
 _HEADLESS_TERMINAL = {
     "create": ("state_changed", "ready", "held"),
     "run": ("completed", "completed", "held"),
@@ -69,6 +71,9 @@ class NativeCoreTransport:
         if (self.component != _CORE_COMPONENT or tool == "vp_saved_data_call"
                 or (tool, args["op"]) in _UI_ONLY):
             outcome = control.Outcome(False, "policy_denied")
+        elif tool == "vp_capsule_call" and route == _DESK_ROUTE:
+            # The native mailbox has no qualified Tools launch-fence endpoint for a desk.
+            outcome = control.Outcome(False, "TOOLS_DESK_AUTHORITY_UNAVAILABLE")
         elif tool == "vp_headless_call" and args["op"] in _HEADLESS_TERMINAL:
             outcome = self._headless(request)
         elif tool == "vp_guest_command_call" and args["op"] == "create":
@@ -153,6 +158,12 @@ def _dispatch(transport, route, operations, dry_run, request):
         return control.Outcome(False, "policy_denied")
     if getattr(transport, "component", None) != _CORE_COMPONENT:
         return control.Outcome(False, "policy_denied")
+
+    if route == _DESK_ROUTE and selector == "add":
+        args = request["args"]
+        if ("program" in args
+                or (args.get("kind"), args.get("mode"), args.get("profile_id")) != ("vm", "agent", _DESK_PROFILE)):
+            return control.Outcome(False, "policy_denied")
 
     send = transport.preview if dry_run else transport.execute
     try:

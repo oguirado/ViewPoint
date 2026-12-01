@@ -1,0 +1,2 @@
+- Verify the selected archive before running recovery and preserve damaged installations when recovering to a fresh prefix.
+- Ship the ViewPoint Direct routing and schema dependencies with the installed operator runtime.

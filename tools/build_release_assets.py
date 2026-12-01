@@ -170,14 +170,15 @@ def build_app_asset(app_dir: Path, out_dir: Path, arch: str) -> Path:
 
     # [TARGET, unit decision] Keep the product's relative LICENSE link valid,
     # preserve Electron's root LICENSE, and seal the delivered notice bytes.
-    product_notices = {
+    extra_files = {
         f"licenses/metaviewer/{name}": REPO_ROOT / name
         for name in ("LICENSE", "NOTICE-EVALUATION.md")
     }
-    for source in product_notices.values():
+    for source in extra_files.values():
         if not source.is_file() or source.is_symlink():
             raise AssetBuildError(f"missing regular product notice: {source}")
-    manifest_bytes = compute_app_manifest(app_dir, product_notices)
+    extra_files["viewpoint-install.py"] = REPO_ROOT / "scripts/judge/viewpoint-install.py"
+    manifest_bytes = compute_app_manifest(app_dir, extra_files)
 
     out_path = out_dir / f"metaviewer-linux-{arch}.tar.gz"
     raw, gz, tf = _open_deterministic_tar_gz(out_path)
@@ -196,12 +197,12 @@ def build_app_asset(app_dir: Path, out_dir: Path, arch: str) -> Path:
             for fname in files:
                 src = Path(root) / fname
                 rel_f = (rel_root / fname).as_posix() if rel_root != Path(".") else fname
-                if rel_f not in product_notices:
+                if rel_f not in extra_files:
                     _add_file_from_disk(tf, f"{bundle_name}/{rel_f}", src)
         for directory in ("licenses", "licenses/metaviewer"):
             if not (app_dir / directory).is_dir():
                 _add_dir(tf, f"{bundle_name}/{directory}")
-        for relative, source in product_notices.items():
+        for relative, source in extra_files.items():
             _add_file_from_disk(tf, f"{bundle_name}/{relative}", source, mode=0o644)
         _add_bytes(tf, f"{bundle_name}.sha256", manifest_bytes, 0o644)
     finally:
@@ -284,22 +285,6 @@ def build_opensuperficies_asset(
     if not (srf_bin_dir / "srf-identity-surface").is_file():
         raise AssetBuildError(f"srf-identity-surface not found in {srf_bin_dir}")
 
-    notice_sources = {
-        "opensuperficies/bin" if source_dir == srf_bin_dir else "opensuperficies": source_dir
-        for source_dir in (notice_root, srf_bin_dir)
-    }
-    wails_prefixes = {
-        prefix for prefix, source_dir in notice_sources.items()
-        if (source_dir / "THIRD_PARTY_NOTICES.md").is_file()
-    }
-    cockpit = srf_bin_dir / "srf-cockpit"
-    wails_grant_path = "cockpit/frontend/wailsjs/LICENSE"
-    wails_grant = REPO_ROOT / "components/OpenSuperficies" / wails_grant_path
-    if wails_prefixes or (cockpit.is_file() and not cockpit.is_symlink()):
-        wails_prefixes.add("opensuperficies")
-        if not wails_grant.is_file() or wails_grant.is_symlink() or wails_grant.stat().st_size == 0:
-            raise AssetBuildError(f"Wails runtime LICENSE not found: {wails_grant}")
-
     out_path = out_dir / f"opensuperficies-linux-{arch}.tar.gz"
     raw, gz, tf = _open_deterministic_tar_gz(out_path)
     try:
@@ -312,13 +297,11 @@ def build_opensuperficies_asset(
                 _add_file_from_disk(tf, f"opensuperficies/bin/{item.name}", item, mode=0o755)
         # [TARGET, unit decision] Retain supplied legal files only; no grant is
         # inferred from their presence. Flat inputs keep their bin layout.
-        for prefix, source_dir in notice_sources.items():
+        for source_dir in dict.fromkeys((notice_root, srf_bin_dir)):
+            prefix = "opensuperficies/bin" if source_dir == srf_bin_dir else "opensuperficies"
             for item in sorted(source_dir.iterdir()):
                 if re.match(r"^(LICENSE|LICENCE|NOTICE|COPYING|COPYRIGHT|EULA|THIRD[-_]PARTY[-_](?:LICENSES?|NOTICES?))(?:[._-].*)?$", item.name, re.I):
                     _add_file_from_disk(tf, f"{prefix}/{item.name}", item, mode=0o644)
-        # Keep the relative grant link valid even when a notice lands under bin/.
-        for prefix in sorted(wails_prefixes):
-            _add_file_from_disk(tf, f"{prefix}/{wails_grant_path}", wails_grant, mode=0o644)
         if firewall_dir is not None and firewall_dir.is_dir():
             _add_dir(tf, "opensuperficies/firewall", 0o755)
             for fname in ("apply.sh", "srf-open-egress.rules", "srf-open-egress6.rules", "srf-open-egress.service"):

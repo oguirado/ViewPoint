@@ -1,0 +1,1 @@
+- Record the exact locally rebuilt ARM64 image and matching OpenSuperficies tree digest.

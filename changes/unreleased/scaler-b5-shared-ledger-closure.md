@@ -1,0 +1,1 @@
+- Keep a desk's signed retirement record readable after another front fills the shared scheduling ledger.

@@ -34,9 +34,10 @@ import signal
 import stat
 import sys
 import time
+from types import SimpleNamespace
 import uuid
 
-from metaviewer_agents.mw_refusals import RefusalOutput
+from metaviewer_agents.mw_refusals import RefusalOutput, refusal_sentence
 
 WALL_DEADLINE_CODE = 'MW_WALL_DEADLINE'
 WALL_DEADLINE_RC = 6
@@ -47,6 +48,10 @@ PRESERVE_INPUT_UNCERTAIN_ON_DEADLINE = True
 MAX_NOTICE_S = 300
 MAX_WORKFLOW_BYTES = 65536
 _ID_RE = re.compile(r'^[a-z0-9][a-z0-9-]{0,63}$')
+_SURFACE_RE = re.compile(r'[A-Za-z0-9][A-Za-z0-9._:-]{0,127}')
+PROGRAM_OBSERVE_MODES = ('vision', 'auto', 'cdp-atspi')
+# [TARGET, unit decision] Pace retries of a still-blocked read-only check.
+PROGRAM_OBSERVE_RECHECK_NS = 5_000_000_000
 
 
 class WallDeadlineError(RuntimeError):
@@ -336,12 +341,64 @@ def _write_fallback_report(error):
     return result['rc']
 
 
+def _load_backend(filename):
+    path = Path(__file__).resolve().parents[2] / 'tools' / filename
+    spec = importlib.util.spec_from_file_location('mv_' + path.stem, path)
+    backend = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(backend)
+    return backend
+
+
+def observe_program(identity, *, surface_id=None, mode='vision', timeout_ms=10000):
+    """Observe an owned program and return the same result as CLI and MCP."""
+    return _run_program_observation(identity, surface_id=surface_id, mode=mode,
+                                    timeout_ms=timeout_ms, check=False)
+
+
+def _run_program_observation(identity, *, surface_id, mode, timeout_ms, check):
+    if not isinstance(identity, str) or not _ID_RE.fullmatch(identity):
+        raise ValueError('invalid program identity')
+    if surface_id is not None and (not isinstance(surface_id, str) or not _SURFACE_RE.fullmatch(surface_id)):
+        raise ValueError('invalid surface id')
+    if mode not in PROGRAM_OBSERVE_MODES:
+        raise ValueError('invalid observation mode')
+    _strict_nonneg_int(timeout_ms, minimum=1, maximum=30000)
+    args = SimpleNamespace(surface_kind='program', identity=identity, surface_id=surface_id,
+                           goal=None, steps=1, timeout_ms=timeout_ms, planner='rules', observe=mode,
+                           check_observation=check)
+    result = _load_backend('mw_run_program.py').run_result(args)
+    if not check and result['rc'] == 0:
+        return result
+
+    code = result['verdict_code']
+    expired = not check and code == 'MW_PROGRAM_POOL_EXPIRED'
+    blocked_check = check and result['rc'] != 0
+    flag = '--observe' if expired or (check and not blocked_check) else '--check-observe'
+    command_args = ['-B', '-m', 'metaviewer_agents.mw_run', '--surface-kind', 'program',
+                    '--identity', identity, flag, mode, '--timeout-ms', str(timeout_ms)]
+    if surface_id is not None:
+        command_args.extend(['--surface-id', surface_id])
+    result['next_command'] = dict(argv=['python3', *command_args], scope='current_lane')
+    if result['rc']:
+        retry_after = PROGRAM_OBSERVE_RECHECK_NS if blocked_check else (0 if expired else None)
+        result.update(code=code, reason=refusal_sentence(code), retry_after=retry_after,
+                      next_action=dict(command='python3', args=command_args, retryable=expired or blocked_check,
+                                       retry_after_ns=retry_after, requires_operator=False,
+                                       effect_class='diagnose_readonly'))
+    return result
+
+
 def build_parser():
     parser = argparse.ArgumentParser(description=__doc__, add_help=False, allow_abbrev=False)
     parser.add_argument('--identity', required=True)
     for flag in ('site', 'workflow'):
         parser.add_argument('--' + flag)
-    parser.add_argument('--surface-kind', choices=('browser', 'program'), default='browser')
+    parser.add_argument('--surface-kind', choices=('browser', 'program'))
+    parser.add_argument('--surface-id', help='Require this exact surface for program observation')
+    observation = parser.add_mutually_exclusive_group()
+    observation.add_argument('--observe', nargs='?', const='vision', choices=PROGRAM_OBSERVE_MODES)
+    observation.add_argument('--check-observe', choices=PROGRAM_OBSERVE_MODES,
+                             help='Check observation attachment and policy without capture')
     parser.add_argument('--goal')
     parser.add_argument('--text')
     parser.add_argument('--key', choices=('Enter', 'Up', 'Down', 'Left', 'Right'))
@@ -354,8 +411,32 @@ def build_parser():
 
 
 def main(argv=None, *, runner=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if argv == ['--mcp']:
+        import asyncio
+        from metaviewer_agents.mcp_server import serve
+        asyncio.run(serve(program_observe=observe_program))
+        return 0
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.observe is not None or args.check_observe is not None:
+        if (args.surface_kind == 'browser' or args.goal is not None or args.site is not None
+                or args.workflow is not None or args.text is not None or args.key is not None or args.slot
+                or args.steps != 1 or args.planner != 'rules' or args.model_timeout_ms != 120000):
+            parser.error('program observation accepts a program identity, optional surface id, mode and timeout')
+        try:
+            result = _run_program_observation(args.identity, surface_id=args.surface_id,
+                                              mode=args.observe or args.check_observe,
+                                              timeout_ms=args.timeout_ms, check=args.check_observe is not None)
+        except ValueError as error:
+            parser.error(str(error))
+        if result['rc']:
+            print(f"mw_run: {result['code']}: {result['reason']}", file=sys.stderr)
+        print(json.dumps(result))
+        return result['rc']
+    if args.surface_id is not None:
+        parser.error('--surface-id requires --observe or --check-observe')
+    args.surface_kind = args.surface_kind or 'browser'
     if args.surface_kind == 'program' or args.goal is not None:
         if args.site is not None or args.workflow is not None or args.slot:
             parser.error('goal mode does not accept --site, --workflow or --slot')
@@ -386,11 +467,7 @@ def main(argv=None, *, runner=None):
           args.text is not None or args.key is not None):
         parser.error('browser mode requires --site and --workflow; program options require --surface-kind program')
     if runner is None:
-        path = Path(__file__).resolve().parents[2] / 'tools' / 'mw_run_backend.py'
-        spec = importlib.util.spec_from_file_location('mv_mw_run_backend', path)
-        host = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(host)
-        runner = host.run_entry
+        runner = _load_backend('mw_run_backend.py').run_entry
     budget_s = resolve_wall_deadline_s(args)
     args.wall_deadline_mono_ns = time.monotonic_ns() + int(budget_s * 1e9)
     args.finish_wall_deadline = _disarm_itimer

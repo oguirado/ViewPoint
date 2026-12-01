@@ -1,0 +1,1 @@
+- Ship the QEMU desk binding and its Python runtime in the application archive, and check the installed registration against the package revision.

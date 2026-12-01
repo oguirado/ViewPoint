@@ -44,9 +44,9 @@ SERVER_NAME = "viewpoint-agent"
 SERVER_VERSION = "0.2.0"
 PROTOCOL_VERSION = "2024-11-05"
 HEADLESS_TOOL = "vp_headless_call"
-HEADLESS_REGISTRY = "0d22e8f21b317e6b83e762694702f4c4265dd7da064ffa4284704d3daf69cd21"
+HEADLESS_REGISTRY = "6d6a7fa22a6cffa4de3128d8870bacfc9b3c229d017d43c203ba6eaf3185e957"
 HEADLESS_MANIFEST = "components/vp-direct/expose/mcp/registration_manifest.json"
-HEADLESS_MANIFEST_SHA256 = "2ad3695e724ab1d3432160fce6c135cf864ea0d3d2688b436b8b596ff3538b95"
+HEADLESS_MANIFEST_SHA256 = "3726feb9258cef9a0a28cb4a0cc3a88b3302c9450c7652dc54ee867f03fe59d1"
 
 # Subprocess timeouts (seconds).
 TIMEOUT_SRF = 10.0  # read-only ax only

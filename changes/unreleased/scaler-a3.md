@@ -1,0 +1,5 @@
+- Ship an archive-contained Linux installer with atomic reinstall, manifest verification, and uninstall that refuses active installed processes. Gate both native package jobs on the released archive lifecycle.
+- Bound installer metadata and boot witness reads, preserve unowned staging directories, roll back a failed post-exchange check, and emit executable recovery commands. Attach the platform and archive qualification receipt to each passing package job.
+- Preserve staging used by live processes and retain the original installation if publication cannot be rolled back. Return a structured refusal when a recovery archive cannot supply its installer. Withhold native qualification receipts without a completed installed boot and cleanup, and keep application output out of boot failure diagnostics.
+- Require a valid installer result from stdin recovery. If the installer exits without one, return a structured refusal with a retry against a verified native archive.
+- Check that package publication depends on a passing G01 result and ships the native receipt and the archive-contained installer.

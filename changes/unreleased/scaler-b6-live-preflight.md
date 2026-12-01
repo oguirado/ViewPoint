@@ -1,0 +1,18 @@
+- Add a read-only Scaler B6 preflight for the dedicated Tools service and its readiness receipt.
+- Accept the deployed Tools READY note and bind it to the active service invocation by its start time; classify a revision pin mismatch, a stale receipt and a failing result, and stop retrying an unwitnessed receipt after the startup grace.
+- Refuse an invalid LIVE_LINES record through the structured response only inside the live slot window, and check the service and socket again after reading readiness.
+- Run the Scaler B6 desk transaction: a journaled grant and claim, a provisioned fenced desk launch, one vision observation, one protected send, an independent saved-byte readback and a verified Tools-signed debit.
+- Write one START and at most one END per attempt, hold the live slot while Tools charges the desk, and replay an open attempt without a second send.
+- Verify the desk closure independently before signing a witness, and keep the attempt open while any member, scope, endpoint or overlay is still present.
+- Classify a protected send as delivered only against the core action receipt contract the managed program returns, so a verified send is no longer reported as uncertain and a claimed effect without saved bytes is named as such.
+- Keep the attempt open, with no END, whenever retirement ends without a Tools-signed receipt: a Tools socket that goes away during the release, or a journal input that cannot be read, no longer closes an attempt whose reservation Tools still charges; the refusal names the earlier cause and the next command resumes the attempt.
+- Hold LIVE_LINES as the desk resource vm-desk:<desk-id> with one holder per desk, and wait only on lines of that resource and on an exclusive window; a run on another resource, or a line without one, no longer blocks the desk, and the read-only check lists the resources currently held.
+- Refuse as an unclean document a saved marker of this attempt that no journaled send produced, instead of reporting an edit the attempt never made.
+- Stop asking the desk binding to launch once the grant lease has expired with a dispatch still unsettled; the refusal names the expired lease and carries no retry.
+- Name the resource a foreign live run holds when it keeps the desk busy.
+- Accept the READY record the second Tools instance publishes as fields (socket, unit, revision) beside the note tokens of the first publisher, with no result code; a revision that differs or is absent is still a pin mismatch.
+- Name the live bracket of the gate B6-G06 on front MAIN.
+- Require the desk binding to launch, not to ask Tools for the desk: an unbound driver writes its START, sends the grant and stops without claiming, retires an unclaimed grant once its lease has expired, and keeps the Tools refusal on record.
+- Track delivery, effect and goal separately in every live report, measure request to verified goal and stop to signed debit, and count the operator touches: a terminal or an operator display refuses the live transaction.
+- Take the latest START of a front on a resource as the hold in force, so a stale line without a run ID no longer hides a fresh hold or another resource of the same front.
+- Let an attempt whose START is on record resume and retire its desk while another front later holds an exclusive window, and keep the resume command in its refusal.

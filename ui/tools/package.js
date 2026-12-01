@@ -594,7 +594,7 @@ export function validateAttachRecord(value) {
   const SESSION = /^pkg-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
   const PATHS = ['XDG_RUNTIME_DIR', 'MV_CORE_CONFIG', 'MV_SRF_BIN_DIR', 'MV_SRF_STATE_DIR',
     'SRF_IDENTITY_STORE_ROOT', 'SRF_PROXY_REGISTRY', 'MV_WENDER_ROOT', 'MV_WENDER_EXECUTABLE', 'MV_VISION_EXECUTABLE', 'VQA_VE_ROOT', 'MV_MW_HOME', 'MV_OPERATOR_REPO',
-    'MV_MEMORYWEB_REPO'];
+    'MV_MEMORYWEB_REPO', 'MV_VISION_POOL_HELPER'];
   const isPath = (/** @type {unknown} */ v) => typeof v === 'string' && v.length > 1 && v.length <= 4096 &&
     v.startsWith('/') && !/[\0\r\n]/.test(v);
   const keys = (/** @type {any} */ o, /** @type {string[]} */ want) => o !== null && typeof o === 'object' &&
@@ -624,7 +624,8 @@ export function validateAttachRecord(value) {
  * @param {{sessionId: string, pid: number, runtime: string, configPath: string, env: NodeJS.ProcessEnv}} input */
 export function buildAttachRecord({sessionId, pid, runtime, configPath, env}) {
   const optional = ['MV_SRF_BIN_DIR', 'MV_SRF_STATE_DIR', 'SRF_IDENTITY_STORE_ROOT', 'SRF_PROXY_REGISTRY',
-    'MV_WENDER_ROOT', 'MV_WENDER_EXECUTABLE', 'MV_VISION_EXECUTABLE', 'VQA_VE_ROOT', 'MV_MW_HOME', 'MV_OPERATOR_REPO', 'MV_MEMORYWEB_REPO'];
+    'MV_WENDER_ROOT', 'MV_WENDER_EXECUTABLE', 'MV_VISION_EXECUTABLE', 'VQA_VE_ROOT', 'MV_MW_HOME', 'MV_OPERATOR_REPO', 'MV_MEMORYWEB_REPO',
+    'MV_VISION_POOL_HELPER'];
   /** @type {Record<string, string>} */
   const out = {XDG_RUNTIME_DIR: runtime, MV_CORE_CONFIG: configPath, MV_SESSION_ID: sessionId};
   for (const name of optional) {
@@ -749,7 +750,8 @@ not an identity id. mw_run requires an identity-store id shown in Identities
 The env block carries MV_CORE_CONFIG and XDG_RUNTIME_DIR (the private runtime
 holding metaviewer/core.sock) plus, when the operator set them, MV_SRF_BIN_DIR,
 MV_SRF_STATE_DIR, SRF_IDENTITY_STORE_ROOT, SRF_PROXY_REGISTRY, MV_SRF_LIVE_PROFILE,
-MV_WENDER_ROOT, MV_MW_HOME, MV_OPERATOR_REPO and MV_MEMORYWEB_REPO. It holds paths
+MV_WENDER_ROOT, MV_MW_HOME, MV_OPERATOR_REPO, MV_MEMORYWEB_REPO and the Tools
+vision lease helper MV_VISION_POOL_HELPER. It holds paths
 and identifiers only, never credentials or identity-store contents.
 
 Source it in a subshell, because it points XDG_RUNTIME_DIR at the private runtime:
@@ -768,6 +770,11 @@ export const OPERATOR_RESOURCES = Object.freeze([...new Set(['docs/AGENT_ENTRY.m
   'tools/mv_identity.py', 'tools/mv_ram_admission.py', 'deps.lock', 'VERSION',
   'tests/e2e/e2e1_slice/live.py','agents/metaviewer_agents/mw_run.py',
   'tools/mw_run_backend.py','tools/mw_run_program.py','tools/mw_program_muse.py',...publicRuntimeFiles(repo)])]);
+
+const OPERATOR_EXECUTABLES = new Set([
+  'daemon-adapter/tools/b5_desk_driver.py',
+  'daemon-adapter/tools/b5_desk_preflight.py',
+]);
 
 /** [TARGET, unit decision] Public runtime closure; private components remain external.
  * @param {string} root */
@@ -788,7 +795,17 @@ function publicRuntimeFiles(root) {
       return entry.isFile() && /\.(py|json)$/.test(entry.name) && !entry.name.startsWith('test_') ? [path] : [];
     });
   };
-  return [...walk('agents/metaviewer_agents'),...walk('tools'),...walk('contracts/v0.2'),...walk('daemon-adapter/guest_command_runtime'),...walk('daemon-adapter/rewind_runtime'),'daemon-adapter/tools/guest_command_runner.py','daemon-adapter/tools/rewind_runner.py','daemon-adapter/tools/rewind_recover.py'].sort();
+  const viewpointDirect = ['control', 'expose', 'modelroute', 'router', 'schemas']
+    .flatMap(part => walk(join('components', 'vp-direct', part)));
+  const deskRuntime = [
+    'daemon-adapter/tools/b5_desk_driver.py',
+    'daemon-adapter/tools/b5_desk_gate.py',
+    'daemon-adapter/tools/b5_desk_preflight.py',
+    'daemon-adapter/internal/headless/fc_boot.py',
+    'daemon-adapter/internal/headless/fc_boot_owner.py',
+    'daemon-adapter/internal/headless/qemu_desk.py',
+  ];
+  return [...walk('agents/metaviewer_agents'),...walk('tools'),...walk('contracts/v0.2'),...walk('daemon-adapter/guest_command_runtime'),...walk('daemon-adapter/rewind_runtime'),'daemon-adapter/tools/guest_command_runner.py','daemon-adapter/tools/rewind_runner.py','daemon-adapter/tools/rewind_recover.py',...deskRuntime,...viewpointDirect].sort();
 }
 
 /** Packaged relative directory for the out-of-ASAR node-pty runtime (P18H-R2-PTY). */
@@ -1031,8 +1048,8 @@ export async function createPackagedBootLifecycle(options = {}) {
       await fs.mkdir(dir, { recursive: true, mode: 0o700 });
       await fs.chmod(dir, 0o700);
     }
+    const rewindCoreEnabled = env.MV_REWIND_ENABLED === '1';
     const agentInstance = await headlessAgentInstance(env);
-    const rewindEnv = packagedRewindCoreEnv(env, agentInstance);
     const registration = (component) => ({
       endpoint: { component, instance: component === 'agent' && agentInstance ? agentInstance : `${component}-${randomUUID()}` },
       hello: {
@@ -1068,7 +1085,7 @@ export async function createPackagedBootLifecycle(options = {}) {
     delete env.MV_CORE_BOOTSTRAP;
     const coreEnv = {
       ...scrubFn(env, runtime),
-      ...rewindEnv,
+      ...(rewindCoreEnabled && agentInstance ? { MV_REWIND_ENABLED: '1' } : {}),
       XDG_STATE_HOME: stateHome,
       MV_CORE_CONFIG: configPath,
     };
@@ -1156,20 +1173,6 @@ export async function headlessAgentInstance(env) {
   } finally {await f.close();}
 }
 
-/** Only the exclusive, host-bound Rewind mode may extend the scrubbed core environment.
- * @param {NodeJS.ProcessEnv} env
- * @param {string|null} agentInstance
- */
-function packagedRewindCoreEnv(env, agentInstance) {
-  const {MV_REWIND_ENABLED: enabled, MV_REWIND_ONLY: only} = env;
-  if (enabled === undefined && only === undefined) return {};
-  if (enabled !== '1' || only !== '1' || !agentInstance ||
-      env.MV_GUEST_COMMAND_ONLY !== undefined || env.MV_HEADLESS_ONLY !== undefined) {
-    throw new Error('REWIND_PROFILE_INVALID');
-  }
-  return {MV_REWIND_ENABLED: '1', MV_REWIND_ONLY: '1'};
-}
-
 /** Plan an optional configured ARM session before starting any owned core.
  * The registry is never used to choose a host executable by this wrapper.
  * @param {NodeJS.ProcessEnv} env @param {string} arch @param {string} appPath
@@ -1213,7 +1216,6 @@ import { fileURLToPath } from 'node:url';
 import { createHash, randomUUID } from 'node:crypto';
 import { format } from 'node:util';
 ${headlessAgentInstance.toString().replace('export ', '')}
-${packagedRewindCoreEnv.toString()}
 ${arm64CapsuleSessionPlan.toString().replace('export ', '')}
 ${preparePackagedAdmission.toString().replace('export ', '')}
 ${museRuntimeParent.toString().replace('export ', '')}
@@ -1505,8 +1507,8 @@ try {
     }
     // [TARGET, unit decision] mv-daemon-adapter pins hello/v0.2 component_version
     // to 0.1.1 in daemon/environment.go; core pins pin.version from VERSION.
+    const rewindCoreEnabled = process.env.MV_REWIND_ENABLED === '1';
     const agentInstance = await headlessAgentInstance(process.env);
-    const rewindEnv = packagedRewindCoreEnv(process.env, agentInstance);
     const registration = component => ({endpoint:{component,instance:component==='agent'&&agentInstance?agentInstance:component+'-'+randomUUID()},hello:{
       schema:'hello/v0.2',contract_version:'v0.2',component,component_version:component==='daemon'?'0.1.1':pin.version,
       component_commit:pin.commit,dependencies:[]}});
@@ -1536,7 +1538,7 @@ try {
       if(captureEnv.MV_RECORDING_DESTINATION!==undefined) process.env.MV_RECORDING_DESTINATION=captureEnv.MV_RECORDING_DESTINATION;
       if(captureEnv.MV_CAPTURE_PREFERENCES_ERROR) process.env.MV_CAPTURE_PREFERENCES_ERROR=captureEnv.MV_CAPTURE_PREFERENCES_ERROR;
     }
-    const coreEnv = {...scrubChildEnv(process.env, runtime), ...rewindEnv, XDG_STATE_HOME:stateHome, MV_CORE_CONFIG:configPath};
+    const coreEnv = {...scrubChildEnv(process.env, runtime), ...(rewindCoreEnabled && agentInstance ? {MV_REWIND_ENABLED:'1'} : {}), XDG_STATE_HOME:stateHome, MV_CORE_CONFIG:configPath};
     core = spawn(join(resourcesPath,'bin/metaviewer-core'), [], {env:coreEnv,stdio:['pipe','pipe','pipe'],shell:false});
     let failure;
     core.on('error', error => {failure=error;});
@@ -3052,11 +3054,13 @@ export async function packageShell(env = process.env) {
     for(const relative of OPERATOR_RESOURCES) {
       await fs.mkdir(dirname(join(operatorRoot,relative)),{recursive:true});
       await fs.copyFile(join(repo,relative),join(operatorRoot,relative));
-      await fs.chmod(join(operatorRoot,relative),0o644);
+      await fs.chmod(join(operatorRoot,relative),OPERATOR_EXECUTABLES.has(relative) ? 0o755 : 0o644);
     }
     await fs.writeFile(join(operatorRoot,'ATTACH.md'),ATTACH_GUIDE);
     const runtimeFiles=Object.fromEntries(await Promise.all(OPERATOR_RESOURCES.map(async path=>[path,await digest(join(operatorRoot,path))])));
-    await fs.writeFile(join(operatorRoot,'runtime.manifest.json'),JSON.stringify({schema:'metaviewer.operator-runtime/v1',files:runtimeFiles})+'\n');
+    await fs.writeFile(join(operatorRoot,'runtime.manifest.json'),JSON.stringify({
+      schema:'metaviewer.operator-runtime/v1',source_commit:commit,files:runtimeFiles,
+    })+'\n');
     await stageNodePtyRuntime(built[0], architecture.arch, { env });
 
     await fs.copyFile(join(ui,'kit.lock.json'),join(built[0],'resources/kit.lock.json'));

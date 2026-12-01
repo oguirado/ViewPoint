@@ -1,0 +1,5 @@
+- Add a MAIN owner client for the Tools-managed Firecracker checkpoint fence, reservation transfer, one-time restore authorization and signed retirement.
+- Exercise the managed protocol against the delivered Tools server using disposable custody, disk and effect evidence.
+- Return structured refusals for invalid restore inputs and recover the signed old-child witness from its attempt journal after an interruption.
+- Hold the replacement reservation when independent restore readback fails or returns a malformed reference, and reconcile on replay without dispatching again.
+- Report the original dispatch transaction when Tools rejects stale restore readback evidence, so reconciliation can find the held replacement.

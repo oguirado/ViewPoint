@@ -13,6 +13,7 @@ import sys
 from control.core.control import InvalidRequest, LaneIdentity, canonical_bytes
 
 from .._json import unique_object as _unique_object
+from ..desk_refusal import desk_refusal
 from .verbs import REQUEST_FILE_FLAG, TRANSPORT_FLAGS, registration_manifest
 
 
@@ -27,6 +28,26 @@ class TransportBinding:
     timeout_ms: int
     max_line_bytes: int
     max_reply_bytes: int
+    config: str | None = None
+
+    def __post_init__(self):
+        if self.config is not None and not os.path.isabs(self.config):
+            raise ValueError("Core registration path must be absolute")
+
+    def recovery_flags(self):
+        """Pass only host-provisioned lane metadata to the read-only client."""
+        if self.config is None:
+            return []
+        return [
+            "--config", self.config,
+            "--socket", self.socket,
+            "--session-id", self.session_id,
+            "--agent-instance", self.identity.agent_instance,
+            "--core-instance", self.core_instance,
+            "--timeout-ms", str(self.timeout_ms),
+            "--max-line-bytes", str(self.max_line_bytes),
+            "--max-reply-bytes", str(self.max_reply_bytes),
+        ]
 
     def matches(self, args):
         return (
@@ -141,4 +162,7 @@ def run(argv, dispatcher, binding, *, stdout=None, stderr=None):
     if len(data) > args.max_reply_bytes:
         return _refuse(stderr, "reply_too_large", 3)
     stdout.write(data.decode("utf-8"))
+    recovery = desk_refusal(dispatcher.registry, request["args"], reply, binding)
+    if recovery is not None:
+        stderr.write(canonical_bytes(recovery).decode("utf-8"))
     return 0 if reply["ok"] else 3

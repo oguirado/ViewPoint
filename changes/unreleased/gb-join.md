@@ -1,0 +1,10 @@
+- Join handled GrokBot decisions to the matching Firecracker claim and signed release while rejecting stale bus identity.
+- Keep Firecracker workload commands on the authenticated guest channel after final isolation verification.
+- Reuse the authenticated Tier 1 guest channel from readiness through fixed-job dispatch and close it during retirement.
+- Refuse release readback when the current GrokBot authority store is unavailable.
+- Hold native runs when the shared live ledger has an open run or cannot prove an idle window.
+- Join replayed Firecracker claims using the same custody checks as the boot owner.
+- Return an actionable hold when the native owner cannot safely open the live ledger.
+- Bind native completion markers to distinct, matching signed reap receipts.
+- Record campaign START and END alongside native custody markers under one live-ledger lock.
+- Close visible Firecracker start markers when ledger synchronization fails before dispatch.

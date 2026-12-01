@@ -275,8 +275,8 @@ func TestHoldingsAgentInputWireForwardsGroundTruthAndFrameBinding(t *testing.T) 
 	if err := json.Unmarshal(events[1], &beforeObs); err != nil || beforeObs.Schema != "observation/v0.2" || beforeObs.GroundTruth == nil {
 		t.Fatalf("unexpected before observation event: %s (%v)", events[1], err)
 	}
-	if beforeObs.FrameRef.Tick != beforeObs.GroundTruth.Tick {
-		t.Fatalf("before observation frame_ref.tick %d != ground_truth.tick %d", beforeObs.FrameRef.Tick, beforeObs.GroundTruth.Tick)
+	if beforeObs.FrameRef.Tick != runner.seq-1 || beforeObs.GroundTruth.Tick != 19 {
+		t.Fatalf("baseline did not preserve producer and semantic ticks: %+v", beforeObs)
 	}
 
 	var readyEv struct {
@@ -309,8 +309,8 @@ func TestHoldingsAgentInputWireForwardsGroundTruthAndFrameBinding(t *testing.T) 
 	if *obs.GroundTruth != wantGT {
 		t.Fatalf("ground_truth mismatch: got %+v, want %+v", *obs.GroundTruth, wantGT)
 	}
-	if obs.FrameRef.Tick != 19 || readyEv.Data.FrameRef.Tick != 19 {
-		t.Fatalf("expected after frame_ref.tick bound to 19, got obs=%d ready=%d", obs.FrameRef.Tick, readyEv.Data.FrameRef.Tick)
+	if obs.FrameRef.Tick != runner.seq || readyEv.Data.FrameRef.Tick != runner.seq {
+		t.Fatalf("expected producer sequence %d, got obs=%d ready=%d", runner.seq, obs.FrameRef.Tick, readyEv.Data.FrameRef.Tick)
 	}
 	if !reflect.DeepEqual(obs.FrameRef, readyEv.Data.FrameRef) {
 		t.Fatalf("observation frame_ref %+v does not match post-input frame_ready %+v", obs.FrameRef, readyEv.Data.FrameRef)
@@ -885,10 +885,10 @@ func TestHoldingsAgentInputWireCarriesBeforeAfterStateAndTickBinding(t *testing.
 	if err := json.Unmarshal(events[3], &afterObs); err != nil {
 		t.Fatal(err)
 	}
-	if beforeObs.FrameRef.Tick != 7 || beforeObs.GroundTruth.Tick != 7 || beforeObs.GroundTruth.StateSHA256 != beforeDigest {
+	if beforeObs.FrameRef.Tick != runner.seq-1 || beforeObs.GroundTruth.Tick != 7 || beforeObs.GroundTruth.StateSHA256 != beforeDigest {
 		t.Fatalf("before observation mismatch: %+v", beforeObs)
 	}
-	if afterObs.FrameRef.Tick != 11 || afterObs.GroundTruth.Tick != 11 || afterObs.GroundTruth.StateSHA256 != afterDigest {
+	if afterObs.FrameRef.Tick != runner.seq || afterObs.GroundTruth.Tick != 11 || afterObs.GroundTruth.StateSHA256 != afterDigest {
 		t.Fatalf("after observation mismatch: %+v", afterObs)
 	}
 

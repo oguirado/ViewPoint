@@ -1,0 +1,2 @@
+- Refuse mutation when an external Python module may use a legacy installation.
+- Reserve a fresh recovery prefix before publication and verify that same installation when the recovery command is replayed.

@@ -3,8 +3,10 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net"
 	"opensuperficies.local/srf/src/vmsurface/helpers"
 	"opensuperficies.local/srf/src/vmsurface/proto"
@@ -16,6 +18,25 @@ import (
 	"time"
 )
 
+func writeVMRefusal(out io.Writer, err error) int {
+	code, reason := 3, "VM boot refused"
+	var refusal *proto.Error
+	if errors.As(err, &refusal) {
+		code = refusal.Code
+		reason = refusal.Detail
+		if code == 4 {
+			reason = "guest startup refused"
+		}
+	}
+	record, _ := json.Marshal(struct {
+		Reason      string   `json:"reason"`
+		RetryAfter  int      `json:"retry_after"`
+		NextCommand []string `json:"next_command"`
+	}{reason, 0, []string{"srf-identity-surface", "capabilities"}})
+	fmt.Fprintf(out, "SRF_VM_REFUSAL %s\n", record)
+	return code
+}
+
 func run(ctx context.Context, name string, args []string) int {
 	switch name {
 	case "srf-vm-entry", "identity-entrypoint.sh":
@@ -26,12 +47,7 @@ func run(ctx context.Context, name string, args []string) int {
 				env[k] = v
 			}
 			if e := boot(ctx, env, os.Stdout); e != nil {
-				fmt.Fprintln(os.Stderr, e)
-				var p *proto.Error
-				if errors.As(e, &p) {
-					return p.Code
-				}
-				return 3
+				return writeVMRefusal(os.Stdout, e)
 			}
 			return 0
 		}

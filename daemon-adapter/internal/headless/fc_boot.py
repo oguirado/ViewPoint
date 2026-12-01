@@ -20,6 +20,8 @@ BINDING = ("slot_id", "lease_id", "epoch", "attempt_id")
 WITNESS_BINDING = ("host_id", "boot_id", *BINDING, "profile_sha256", "backend")
 GRANT_BINDING = ("host_id", "boot_id", "principal_id", *BINDING, "admission_request_id")
 BOOT_ID = Path("/proc/sys/kernel/random/boot_id")
+BATCH_IMAGE_NAME = "guest-command-arm64-batch-v1"
+BATCH_INPUTS = (10, 11, 12)
 
 
 class Refusal(ValueError):
@@ -37,6 +39,11 @@ class IsolationUnverified(Refusal):
     def __init__(self, reason):
         super().__init__("ISOLATION_UNVERIFIED")
         self.reason = reason
+
+
+class LaneDenied(Refusal):
+    def __init__(self):
+        super().__init__("LANE_DENIED")
 
 
 class RuntimeFailure(RuntimeError):
@@ -84,6 +91,14 @@ def selected(value, fields):
     return {key: value[key] for key in fields}
 
 
+def claim_matches(reply, call, expires_mono_ns):
+    if not isinstance(reply, dict) or reply.get("outcome") not in ("claimed", "already_claimed"):
+        return False
+    return canonical(reply) == canonical({
+        **call, "outcome": reply["outcome"], "expires_mono_ns": expires_mono_ns,
+    })
+
+
 def sync_directory(path):
     fd = os.open(path, os.O_DIRECTORY)
     try:
@@ -92,13 +107,15 @@ def sync_directory(path):
         os.close(fd)
 
 
-def write_record(path, record, *, replace=False):
+def write_record(path, record, *, replace=False, mode=None):
     payload = canonical(record)
     with NamedTemporaryFile(dir=path.parent, delete=False) as stream:
         temporary = Path(stream.name)
         try:
             stream.write(payload + b"\n")
             stream.flush()
+            if mode is not None:
+                os.fchmod(stream.fileno(), mode)
             os.fsync(stream.fileno())
             # A Boot owns its attempt directory exclusively. Recovery writes
             # to it only while holding the owner lock.
@@ -196,7 +213,7 @@ class Contract:
 
 
 class Boot:
-    """One create and SUMSQ effect with an exclusive, durable attempt journal."""
+    """One create and its profile-bound SUMSQ workload with an exclusive journal."""
 
     def __init__(self, contract, tools, runtime, root, observer, verify_keys,
                  sign_witness, *, authority, psi_mode, accepted_ttl_ns,
@@ -219,6 +236,7 @@ class Boot:
         self.sequence = 0
         self.used = False
         self.claim_call = None
+        self.lane_refusal = None
         self.root.mkdir(mode=0o700, exist_ok=False)
         sync_directory(self.root.parent)
 
@@ -319,8 +337,7 @@ class Boot:
         reply = self.tools.claim(call)
         if "code" in reply:
             reject(reply["code"])
-        positive = {**call, "expires_mono_ns": grant["expires_mono_ns"]}
-        if reply not in ({"outcome": "claimed", **positive}, {"outcome": "already_claimed", **positive}):
+        if not claim_matches(reply, call, grant["expires_mono_ns"]):
             reject("GRANT_UNAVAILABLE")
         self.write("claim.json", reply)
         self.claim_call = call
@@ -334,6 +351,18 @@ class Boot:
     def terminal(self, outcome, status):
         evidence = self.write("terminal.json", {"authority": self.authority, **status})
         self.stage("terminal", "observer", outcome=outcome, evidence_ref=evidence)
+
+    def record_unverified_retirement(self, grant, failure, *, details=None):
+        status = {"code": "TEARDOWN_UNVERIFIED", "recovery_required": True}
+        if isinstance(failure, Refusal):
+            status["cause"] = str(failure)
+        if isinstance(failure, IsolationUnverified):
+            status["reason"] = failure.reason
+        evidence = self.write("recovery-required.json", {
+            "authority": self.authority, **selected(grant, WITNESS_BINDING), **status,
+        })
+        self.terminal("outcome_unknown", {**status, **(details or {}), "recovery_ref": evidence})
+        return status
 
     def retire(self, grant):
         if self.runtime is None or (self.prepare_runtime is not None and not callable(self.observe_custody)):
@@ -356,7 +385,7 @@ class Boot:
         try:
             reply = self.tools.release(witness)
         except Refusal as error:
-            self.write("release-refusal.json", {"code": str(error)})
+            self.write("release-refusal.json", {"code": str(error), **getattr(error, "action", {})})
             raise
         receipt = verify_release(self.contract, reply, grant, witness, self.verify_keys["tools"])
         self.write("release.json", receipt)
@@ -378,7 +407,9 @@ class Boot:
             self.terminal("refused", {"code": str(error)})
             raise
 
-        result = None
+        batch = self.authorize_profile is not None and request["profile"]["image"]["name"] == BATCH_IMAGE_NAME
+        verified = []
+        ready = False
         dispatched = False
         failure = None
         try:
@@ -392,42 +423,47 @@ class Boot:
             self.stage("create_request")
             self.runtime.launch(request["profile"], self.stage)
             self.stage("ready", "observer")
-            self.require_fresh(grant)
-            if self.authorize_profile is not None:
-                self.runtime.verify_dispatch()
+            ready = True
+            for n in BATCH_INPUTS if batch else (10,):
                 self.require_fresh(grant)
-            self.stage("work_start")
-            dispatched = True
-            result = self.runtime.sumsq(10)
-            if type(result) is not int or result != sum(n * n for n in range(1, 11)):
-                raise RuntimeFailure("SUMSQ oracle disagrees")
-            self.require_fresh(grant)
+                if self.authorize_profile is not None:
+                    self.runtime.verify_dispatch()
+                    self.require_fresh(grant)
+                if not dispatched:
+                    self.stage("work_start")
+                    dispatched = True
+                result = self.runtime.sumsq(n)
+                if type(result) is not int or result != sum(i * i for i in range(1, n + 1)):
+                    raise RuntimeFailure("SUMSQ oracle disagrees")
+                self.require_fresh(grant)
+                verified.append({"n": n, "sum": result})
             self.stage("work_end")
         except (Refusal, RuntimeFailure, OSError) as error:
             failure = error
+            if isinstance(error, LaneDenied):
+                self.lane_refusal = error
 
+        details = {}
+        if batch:
+            measurement = {"commands": verified, "authenticated_boots": int(ready),
+                           "verified_commands": len(verified),
+                           "verified_commands_per_boot": len(verified) if ready else None}
+            details["measurement"] = measurement
         try:
             receipt = self.retire(grant)
-        except (RuntimeFailure, OSError, ValueError, ValidationError, InvalidSignature):
-            status = {"code": "TEARDOWN_UNVERIFIED", "recovery_required": True}
-            if isinstance(failure, Refusal):
-                status["cause"] = str(failure)
-            if isinstance(failure, IsolationUnverified):
-                status["reason"] = failure.reason
-            evidence = self.write("recovery-required.json", {
-                "authority": self.authority, **selected(grant, WITNESS_BINDING), **status,
-            })
-            self.terminal("outcome_unknown", {**status, "recovery_ref": evidence})
+        except (RuntimeFailure, OSError, ValueError, ValidationError, InvalidSignature) as error:
+            self.record_unverified_retirement(grant, failure or error, details=details)
             return self.response(request, outcome="unknown", code="OUTCOME_UNKNOWN",
                                  binding=selected(grant, BINDING)), None, None
         if failure is not None:
             outcome = "outcome_unknown" if dispatched else "failed"
             if isinstance(failure, IsolationUnverified) and not dispatched:
-                self.terminal(outcome, {"code": str(failure), "reason": failure.reason})
+                self.terminal(outcome, {"code": str(failure), "reason": failure.reason, **details})
                 return self.response(request, outcome="refused", code=str(failure)), None, receipt
-            self.terminal(outcome, {"code": str(failure)})
+            self.terminal(outcome, {"code": str(failure), **details})
             return self.response(request, outcome="unknown", code="OUTCOME_UNKNOWN",
                                  binding=selected(grant, BINDING)), None, receipt
+        result = details["measurement"] if batch else verified[0]["sum"]
         self.terminal("succeeded", {"result": result})
         return self.response(request, outcome="known", binding=selected(grant, BINDING),
                              state="reaped", operation_state="completed"), result, receipt

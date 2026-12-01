@@ -1,0 +1,6 @@
+{
+        "$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://gb.invalid/v1/decision","type":"object",
+        "properties":{"decision_id":{"$ref":"types#id"},"call_id":{"$ref":"types#id"},"owner_principal":{"$ref":"types#id"},"room_id":{"$ref":"types#id"},"binding_id":{"$ref":"types#id"},"binding_revision":{"$ref":"types#pos"},"fence":{"$ref":"types#fence"},"seat_id":{"$ref":"types#id"},"effective_request_sha256":{"$ref":"types#sha"},"scope":{"const":"single_request"},"expires_at":{"$ref":"types#time"},"state":{"enum":["pending","allow_once","deny","handled","expired","revoked"]}},
+        "required":["decision_id","call_id","owner_principal","room_id","binding_id","binding_revision","fence","seat_id","effective_request_sha256","scope","expires_at","state"],"additionalProperties":false,
+        "examples":[{"decision_id":"d","call_id":"c","owner_principal":"actor-example","room_id":"r","binding_id":"b","binding_revision":1,"fence":{"generation":1,"holder_fence":"f"},"seat_id":"s","effective_request_sha256":"0f692e2577cbff99e6c5f32139373edc9da2b0c8f9cbfefa449084675120c131","scope":"single_request","expires_at":"2030-01-01T00:00:00Z","state":"pending"}]
+      }

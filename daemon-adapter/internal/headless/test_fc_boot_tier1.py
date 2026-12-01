@@ -6,19 +6,22 @@ import fcntl
 from io import StringIO
 import os
 from pathlib import Path
+import shlex
 import signal
+import socket
 import subprocess
 import tempfile
 import time
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import ANY, Mock, call, patch
 
 import fc_boot_tier1 as tier1
-from fc_boot import Contract, FixtureBoot, IsolationUnverified, UnsupportedProfile, canonical, decode, digest, hash_bytes
-from fc_boot_owner import authorize_job, main
+from fc_boot import (BINDING, Contract, FixtureBoot, IsolationUnverified, Refusal, UnsupportedProfile,
+                     canonical, decode, digest, hash_bytes, selected)
+from fc_boot_owner import OWNER, TOOLS_SOCKET, ReconciliationRequired, authorize_job, main
 from fc_boot_tier1 import (CELL_IMAGE, LIMIT_FILES, NativeTier1, Tier1Policy, identity, read_caps,
                            read_pin, sandbox_args, sealed, verify_mounts)
-from test_fc_boot import ToolsFixture
+from test_fc_boot import RuntimeFixture, ToolsFixture, ticks
 
 
 class Tier1(unittest.TestCase):
@@ -94,6 +97,42 @@ class Tier1(unittest.TestCase):
         self.assertEqual(self.tools.claim_calls, 0)
         self.assertFalse((boot.root / "launch-intent.json").exists())
 
+    def batch_profile(self):
+        provenance = {"clean_base_attestation": "AUSENTE",
+                      "guest_init_sha256": tier1.BATCH_IMAGE["guest_init_sha256"], "status": "FIXTURE_GRANT"}
+        return {**self.profile, "image": tier1.BATCH_IMAGE.copy(), "credential_free": False,
+                "credential_provenance": {"id": "credential-provenance.batch-v1.json", "sha256": digest(provenance)},
+                "guardian_policy_sha256": "ea4d4a70de5ceba26b72cc0b6bc100d756df4c74d31233234288c27934af7af7",
+                "profile_id": "fcbootl-lean-arm64-fixture", "trust_domain": "fcbootl-lean-fixture"}
+
+    def test_batch_requires_independent_approval_and_exact_image_pins(self):
+        profile = self.batch_profile()
+        self.contract.validate("capsule_profile", profile)
+        batch_pin = digest(profile)
+        self.policy.value["guardian"]["sha256"] = profile["guardian_policy_sha256"]
+        with self.assertRaises(UnsupportedProfile):
+            self.policy.resolve(batch_pin, profile)
+        self.policy.value["profiles"][batch_pin] = self.entry
+        with self.assertRaises(UnsupportedProfile):
+            self.policy.resolve(batch_pin, profile)
+        entry = {**self.entry, "image": tier1.BATCH_IMAGE.copy()}
+        self.policy.value["profiles"][batch_pin] = entry
+        self.assertIs(self.policy.resolve(batch_pin, profile), entry)
+
+    def test_batch_refuses_registered_profile_with_legacy_provenance(self):
+        profile = self.batch_profile()
+        profile["credential_provenance"] = {
+            "id": "credential-provenance.json",
+            "sha256": "6ef5573ace129f84da069bf0e7d3c48e8d3ef9be7d7594d7d78eccfc71ee0063",
+        }
+        self.contract.validate("capsule_profile", profile)
+        batch_pin = digest(profile)
+        self.assertEqual(batch_pin, "37b8eec2abf28e0f3e80ed0b3ffd610380e5bece5d4689ffe8cd1e6bd4a0404a")
+        self.policy.value["guardian"]["sha256"] = profile["guardian_policy_sha256"]
+        self.policy.value["profiles"][batch_pin] = {**self.entry, "image": tier1.BATCH_IMAGE.copy()}
+        with self.assertRaises(UnsupportedProfile):
+            self.policy.resolve(batch_pin, profile)
+
     def test_grant_expiring_during_verify_dispatch_never_reaches_sumsq(self):
         runtime = Mock()
         runtime.retire.return_value = (tier1.NEVER_STARTED, {"scope_gone": True, "surviving_pids": []})
@@ -127,6 +166,254 @@ class Tier1(unittest.TestCase):
                 runtime.sumsq(10)
         exchange.assert_not_called()
 
+    def run_batch(self, *, fault=None):
+        self.profile["image"] = {**CELL_IMAGE, "name": "guest-command-arm64-batch-v1"}
+        request = self.tools.create()
+        boot = self.boot("batch")
+        # Pin the signed fixture profile. The production image registry has
+        # a separate test so this oracle also runs against the R7 baseline.
+        def authorize(pin, profile):
+            self.assertEqual(profile, self.profile)
+            self.assertEqual(pin, digest(profile))
+
+        boot.authorize_profile = authorize
+        runtime = NativeTier1(self.policy, request["grant"], boot.root)
+        boot.runtime = runtime
+        teardown = RuntimeFixture(self.root)
+        runtime.workspace.mkdir(mode=0o700, parents=True)
+        runtime.workspace_id = identity(runtime.workspace)
+        runtime.runtime = {"pid": os.getpid(), "start_ticks": ticks(os.getpid())}
+        listener = self.enterContext(socket.socket(socket.AF_UNIX, socket.SOCK_STREAM))
+        listener.bind(str(runtime.vsock))
+        runtime.vsock.chmod(0o600)
+        listener.listen()
+        self.addCleanup(runtime._close_guest)
+
+        def spawn(_deadline):
+            teardown.launch(request["profile"], lambda _stage: None)
+            runtime.process = teardown.vmm
+
+        def exchange(_channel, command, _deadline):
+            if command == f"CONNECT {runtime.harness.PORT}":
+                return "OK 12345"
+            op, nonce, *args = command.split()
+            self.assertEqual(nonce, runtime.nonce)
+            if op == "HELLO":
+                return command
+            if op == "PING":
+                return f"PONG {nonce}"
+            if op == "UNAME":
+                return f"UNAME {nonce} Linux fixture aarch64"
+            self.assertEqual(op, "SUMSQ")
+            n, = args
+            payload(int(n))
+            if fault == "lost-reply" and n == "11":
+                raise RuntimeError("unexpected EOF")
+            if fault == "wrong-reply" and n == "11":
+                return f"SUMSQ {nonce} 10 385"
+            return f"SUMSQ {nonce} {n} " + {"10": "385", "11": "506", "12": "650"}[n]
+
+        def verify_dispatch():
+            if fault == "stale-grant" and payload.call_count == 1:
+                runtime.grant["expires_mono_ns"] = str(time.monotonic_ns() - 1)
+
+        payload = Mock()
+        with (patch.object(runtime, "before_boot"), patch.object(runtime, "_spawn", side_effect=spawn) as spawned,
+              patch.object(runtime, "configure") as configure, patch.object(runtime, "check_vmm", return_value={}),
+              patch.object(runtime, "verify_dispatch", side_effect=verify_dispatch),
+              patch.object(runtime.harness, "wait_socket"),
+              patch.object(runtime.harness, "exchange", side_effect=exchange) as wire,
+              patch.object(runtime, "retire", side_effect=teardown.retire) as retire):
+            response, result, receipt = boot.run(canonical(request))
+        retire.assert_called_once_with()
+        spawned.assert_called_once_with(ANY)
+        self.assertEqual([params for _, params, _ in configure.mock_calls if params[0] == "/actions"],
+                         [("/actions", {"action_type": "InstanceStart"}, ANY)])
+        self.assertEqual(self.tools.claim_calls, 1)
+        self.tools.verify(receipt, "tools")
+        self.assertEqual(receipt["release_basis"], "reaped")
+        self.assertFalse(teardown.scope.exists())
+        journal = decode((boot.root / "terminal.json").read_bytes())
+        operations = [params[1].split()[0] for _, params, _ in wire.mock_calls]
+        return response, result, receipt, journal, payload.mock_calls, operations
+
+    def test_b9_batch_one_boot_authenticated_results_signed_cleanup(self):
+        response, result, _, journal, sent, operations = self.run_batch()
+        self.assertEqual(sent, [call(10), call(11), call(12)])
+        self.assertEqual(operations, ["CONNECT", "HELLO", "PING", "UNAME"] + ["SUMSQ"] * 3)
+        expected = {"commands": [{"n": 10, "sum": 385}, {"n": 11, "sum": 506}, {"n": 12, "sum": 650}],
+                    "authenticated_boots": 1, "verified_commands": 3, "verified_commands_per_boot": 3}
+        self.assertEqual(response["state"], "reaped")
+        self.assertEqual(result, expected)
+        self.assertEqual(journal["result"], expected)
+
+    def qualification(self, *, batch=True, profile_id=None):
+        profile = self.batch_profile() if batch else {**self.profile, "image": CELL_IMAGE}
+        if profile_id is not None:
+            profile["profile_id"] = profile_id
+        admission_request = self.contract.schemas["admission_request"].schema["examples"][0]
+        admission = {**admission_request, "profile": profile, "profile_sha256": digest(profile),
+                     "principal_id": OWNER}
+        reservation = decode(self.contract.paired_schema.read_bytes())["examples"][0]
+        reservation.update(selected(admission, ("host_id", "boot_id", "profile_sha256")),
+                           design="A/A", draw_budget=2)
+        stage = {**selected(reservation, ("cell_id", "block_id")), "arm": "A"}
+        jobs = [{"admission": {**admission, "request_id": f"admit-{arm}"},
+                 "create_request_id": f"create-{arm}", "stage_identity": {**stage, "run_id": arm}}
+                for arm in ("n1", "a1", "a2")]
+        policy = self.root / "policy.json"
+        policy.write_bytes(canonical({}))
+        policy.chmod(0o600)
+        config = {"mode": TOOLS_SOCKET, "journal_root": str(self.root),
+                  "contract_root": os.environ["FC_BOOT_CONTRACT_ROOT"],
+                  "socket_path": str(self.root / "tools.sock"),
+                  "tier1_policy": {"path": str(policy), "sha256": digest({})},
+                  "single": jobs[0], "pair": {"reservation": reservation, "jobs": jobs[1:]}}
+        measurement = {"commands": [{"n": 10, "sum": 385}, {"n": 11, "sum": 506}, {"n": 12, "sum": 650}],
+                       "authenticated_boots": 1, "verified_commands": 3, "verified_commands_per_boot": 3}
+        receipt_example = self.contract.schemas["release_receipt"].schema["examples"][0]
+        response_example = self.contract.schemas["boot_response"].schema["examples"][0]
+        attempts = []
+        for job in jobs:
+            arm = job["stage_identity"]["run_id"]
+            receipt = self.tools.sign({**receipt_example, **selected(admission, ("host_id", "boot_id",
+                                      "profile_sha256", "backend")), "receipt_id": f"release-{arm}",
+                                      "attempt_id": f"attempt-{arm}"}, "tools")
+            response = {**response_example, "request_id": job["create_request_id"], "state": "reaped",
+                        "binding": selected(receipt, BINDING)}
+            self.contract.validate("boot_response", response)
+            self.contract.validate("release_receipt", receipt)
+            self.tools.verify(receipt, "tools")
+            attempts.append((response, measurement if batch else 385, receipt))
+        return config, {"single": attempts[0], "pair": {"attempts": attempts[1:], "pair_state": "closed"}}
+
+    def invoke_qualification(self, config, result, *, error=None):
+        path = self.root / "config.json"
+        path.write_bytes(canonical(config))
+        path.chmod(0o600)
+        lines = self.root / "live.jsonl"
+        lines.write_bytes(b"")
+        with (patch("fc_boot_owner.SocketTools") as client, patch.object(Tier1Policy, "authorize"),
+              patch("fc_boot_owner.run_jobs", return_value=result, side_effect=error),
+              redirect_stdout(StringIO()) as output):
+            client.return_value.pending = self.root / "pending.json"
+            rc = main(["fcbootl", "--inside-owner", "--config", str(path),
+                       "--socket", config["socket_path"], "--live-lines", str(lines)])
+        return rc, decode(output.getvalue().encode()), [decode(row) for row in lines.read_bytes().splitlines()]
+
+    def test_b9_completion_rejects_legacy_workload(self):
+        config, result = self.qualification()
+        response, _, receipt = result["single"]
+        result["single"] = response, 385, receipt
+        result["pair"]["attempts"] = [(response, 385, receipt)
+                                      for response, _, receipt in result["pair"]["attempts"]]
+        rc, _, (_, end) = self.invoke_qualification(config, result)
+        self.assertEqual((rc, end["status"]), (1, "failed"))
+
+    def test_b9_completion_rejects_copied_pair_attempt(self):
+        config, result = self.qualification()
+        attempts = result["pair"]["attempts"]
+        attempts[1] = attempts[0]
+        rc, _, (_, end) = self.invoke_qualification(config, result)
+        self.assertEqual((rc, end["status"]), (1, "failed"))
+
+    def test_b9_completion_rejects_release_from_another_attempt(self):
+        config, result = self.qualification()
+        attempts = result["pair"]["attempts"]
+        response, measurement, _ = attempts[1]
+        attempts[1] = response, measurement, attempts[0][2]
+        rc, _, (_, end) = self.invoke_qualification(config, result)
+        self.assertEqual((rc, end["status"]), (1, "failed"))
+
+    def test_b9_completion_rejects_mixed_profiles(self):
+        for pair_profile in ({"batch": False}, {"profile_id": "alternate-batch-arm64"}):
+            with self.subTest(pair_profile=pair_profile):
+                config, result = self.qualification()
+                pair_config, pair_result = self.qualification(**pair_profile)
+                config["pair"] = pair_config["pair"]
+                result["pair"] = pair_result["pair"]
+
+                rc, reply, markers = self.invoke_qualification(config, result)
+
+                self.assertEqual((rc, reply["code"]), (1, "PROFILE_UNSUPPORTED"))
+                self.assertEqual(markers, [])
+
+    def test_b9_markers_identify_batch_profile_and_releases(self):
+        config, result = self.qualification()
+        rc, _, (start, end) = self.invoke_qualification(config, result)
+        self.assertEqual((rc, end["status"]), (0, "completed"))
+        self.assertEqual((start["event"], end["event"]), ("LIVE_START", "LIVE_END"))
+        self.assertEqual(start["run"], end["run"])
+        for marker in (start, end):
+            self.assertEqual(marker["what"], "SCALER-B9")
+            self.assertEqual(marker["resource"], "fc")
+            self.assertEqual(marker["profile_sha256"], config["single"]["admission"]["profile_sha256"])
+        self.assertEqual(end["release_receipt_ids"],
+                         {"attempt-n1": "release-n1", "attempt-a1": "release-a1", "attempt-a2": "release-a2"})
+        expected = {"commands": [{"n": 10, "sum": 385}, {"n": 11, "sum": 506}, {"n": 12, "sum": 650}],
+                    "authenticated_boots": 1, "verified_commands": 3, "verified_commands_per_boot": 3}
+        self.assertEqual(end["measurements"], dict.fromkeys(end["release_receipt_ids"], expected))
+
+    def test_legacy_qualification_keeps_r7_markers(self):
+        config, result = self.qualification(batch=False)
+        rc, _, (start, end) = self.invoke_qualification(config, result)
+
+        self.assertEqual((rc, end["status"]), (0, "completed"))
+        for marker in (start, end):
+            self.assertEqual(marker["what"], "FC-BOOT-L")
+            self.assertNotIn("profile_sha256", marker)
+        self.assertNotIn("release_receipt_ids", end)
+        self.assertNotIn("measurements", end)
+
+    def test_native_invalid_request_has_recovery_fields(self):
+        config, _ = self.qualification()
+        config["pair"]["jobs"][0]["create_request_id"] = config["single"]["create_request_id"]
+        rc, reply, markers = self.invoke_qualification(config, None)
+        self.assertEqual((rc, reply["outcome"], reply["code"]), (1, "refused", "INVALID_REQUEST"))
+        self.assertEqual(markers, [])
+        self.assertTrue(reply["reason"])
+        self.assertTrue(reply["retry_after"])
+        self.assertEqual(shlex.split(reply["next_command"])[-2], "--check-config")
+
+    def test_native_reconciliation_refusal_has_recovery_fields(self):
+        config, _ = self.qualification()
+        refusal = {"outcome": "refused", "code": "REPLAY_SUPERSEDED"}
+        rc, reply, (_, end) = self.invoke_qualification(config, None, error=ReconciliationRequired(refusal))
+        self.assertEqual((rc, end["status"]), (1, "failed"))
+        self.assertEqual(selected(reply, refusal), refusal)
+        self.assertTrue(reply["reason"])
+        self.assertIsNone(reply["retry_after"])
+        self.assertEqual(shlex.split(reply["next_command"])[-2:], ["fcbootl", "--help"])
+
+    def test_native_exception_preserves_supplied_recovery_fields(self):
+        config, _ = self.qualification()
+        recovery = {"reason": "Reconcile the recorded transaction", "retry_after": None,
+                    "next_command": "fcbootl --config /fixture/owner.json --socket /fixture/tools.sock --replay-pending"}
+        refusal = Refusal("REPLAY_SUPERSEDED")
+        refusal.action = recovery
+        expected = {"outcome": "refused", "code": "REPLAY_SUPERSEDED", **recovery}
+        for error in (ReconciliationRequired(expected), refusal):
+            with self.subTest(error=type(error).__name__):
+                rc, reply, (_, end) = self.invoke_qualification(config, None, error=error)
+                self.assertEqual((rc, end["status"]), (1, "failed"))
+                self.assertEqual(reply, expected)
+
+    def assert_batch_stops(self, fault, sent_n):
+        response, result, _, journal, sent, operations = self.run_batch(fault=fault)
+        self.assertEqual((response["outcome"], result), ("unknown", None))
+        self.assertEqual(sent, [call(n) for n in sent_n])
+        self.assertEqual(operations.count("SUMSQ"), len(sent_n))
+        self.assertEqual(journal["measurement"]["verified_commands_per_boot"], 1)
+
+    def test_b9_batch_stops_on_wrong_reply(self):
+        self.assert_batch_stops("wrong-reply", [10, 11])
+
+    def test_b9_batch_stops_on_lost_reply(self):
+        self.assert_batch_stops("lost-reply", [10, 11])
+
+    def test_b9_batch_stops_on_expired_grant(self):
+        self.assert_batch_stops("stale-grant", [10])
+
     def test_missing_cap_refuses_before_spawn_and_proves_zero_spawn(self):
         cgroup = self.root / "cap-readback"
         cgroup.mkdir()
@@ -136,7 +423,7 @@ class Tier1(unittest.TestCase):
         read_caps(cgroup, caps)
         (cgroup / "cpu.max").unlink()
         request = self.tools.create()
-        boot = self.boot("missing-cap")
+        boot = self.boot(request["grant"]["attempt_id"])
         runtime = NativeTier1(self.policy, request["grant"], boot.root)
         boot.runtime = runtime
         with patch.object(runtime, "_before_boot", side_effect=lambda: read_caps(cgroup, caps)):
@@ -147,6 +434,16 @@ class Tier1(unittest.TestCase):
         self.assertEqual(self.tools.claim_calls, 1)
         self.assertEqual(receipt["release_basis"], "never_started")
         self.tools.verify(receipt, "tools")
+        config, _ = self.qualification(batch=False)
+        config["single"]["create_request_id"] = request["request_id"]
+        rc, output, (_, end) = self.invoke_qualification(config, {"single": (response, result, receipt)})
+        self.assertEqual((rc, end["status"]), (1, "failed"))
+        self.assertEqual(output["single"][0], response)
+        terminal = boot.root / "terminal.json"
+        action = output["refusals"][response["request_id"]]
+        self.assertEqual(action, {"reason": "Tier 1 preflight could not be proved", "retry_after": None,
+                                  "next_command": shlex.join(["cat", "--", str(terminal)])})
+        self.assertEqual(decode(terminal.read_bytes())["reason"], action["reason"])
 
     def test_host_writes_are_confined_by_the_actual_mount_boundary(self):
         workspace = self.root / "workspace"

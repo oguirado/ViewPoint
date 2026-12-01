@@ -1,0 +1,49 @@
+{
+  "image": "opensuperficies-vm-arm64:0.1.0",
+  "image_id": "sha256:301971047b7fe60aad803bb3f8559d4b13ffb9bd2b4ef0360ba13043f1cdaccd",
+  "guest_manifest_sha256": "aaedf3195387507d1195ba13ccf442455243e0ba0ae5fa862c6fd470e8ff12b7",
+  "recipe_sha256": "52ab17eb0131580003520005a9daef0b748875f784a0c1b7fab0733b52e2a4e7",
+  "source_date_epoch": 1795810261,
+  "descriptor_patch": [
+    {
+      "op": "test",
+      "path": "/vm_image",
+      "value": "sha256:91a8a4b921aa078450cdeb9c97fecc7cfc7eac457dd7648def6343f495be3730"
+    },
+    {
+      "op": "replace",
+      "path": "/vm_image",
+      "value": "sha256:301971047b7fe60aad803bb3f8559d4b13ffb9bd2b4ef0360ba13043f1cdaccd"
+    },
+    {
+      "op": "test",
+      "path": "/legal/assets/vm_image/source",
+      "value": "Local Docker store, tag opensuperficies-vm-arm64:0.1.0; exact ID sha256:91a8a4b921aa078450cdeb9c97fecc7cfc7eac457dd7648def6343f495be3730; no RepoDigests. H1-ENTRY components/OpenSuperficies/docker/vm/recipe.json names the tag; exact image build correspondence is AUSENTE \u2014 no inventar."
+    },
+    {
+      "op": "test",
+      "path": "/legal/assets/vm_image/evidence",
+      "value": "[MEASURED] Docker image inspect reports the pinned ID and linux/arm64. OCI version label 24.04. Local image presence only."
+    },
+    {
+      "op": "replace",
+      "path": "/legal/assets/vm_image/source",
+      "value": "Local Docker store, tag opensuperficies-vm-arm64:0.1.0, exact ID sha256:301971047b7fe60aad803bb3f8559d4b13ffb9bd2b4ef0360ba13043f1cdaccd, and no RepoDigests. M5 built the image offline from the digest-pinned Ubuntu base and the guest inputs in components/OpenSuperficies/docker/vm/recipe.json."
+    },
+    {
+      "op": "replace",
+      "path": "/legal/assets/vm_image/evidence",
+      "value": "[MEASURED] Docker image inspect reports the pinned ID and linux/arm64. The M5 Docker build verified vendored package checksums and the baked guest manifest."
+    }
+  ],
+  "descriptor": {
+    "source_commit": "06f60dd7a0c16a10fc302729c8b9d647596f2a3c",
+    "before_sha256": "781e4fe4328cde6dbc1bbefbfd00bf244714adb6771a490d3b3c617ddaee6649",
+    "after_sha256": "8e3f39e4194a91907e28f4051a1676861fb76199ef663dcdee3d38910d492449"
+  },
+  "baseline_setup": {
+    "source_commit": "8ddf13b7c0bae74ca2f4ad05b801c0b65b4cfcfb",
+    "before_sha256": "74ecad83c880b55723d09e8b34cf754fb9f4b2b085770976f219aeceee9fd2ec",
+    "after_sha256": "bb29a86eb9c5c63e4a2aafdeda91da587a3b0c2b6a07ce60350a6efaea1c91e3"
+  }
+}

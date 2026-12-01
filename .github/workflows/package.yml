@@ -242,14 +242,28 @@ jobs:
               asset.with_name(asset.name + '.sha256').write_text(
                   f'{sha256_file(asset)}  {asset.name}\n', encoding='utf-8')
           PYEOF
-      - name: Upload public judge assets
+      - name: Verify released archive lifecycle (G01)
+        id: g01
         if: success() && steps.package-verify.outcome == 'success'
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          unset DISPLAY WAYLAND_DISPLAY
+          assets="${RUNNER_TEMP}/metaviewer-judge-assets"
+          bash .github/workflows/offline.sh \
+            unshare -Urpf --map-current-user --mount-proc python3 -B tests/test_scaler_g01.py \
+            --platform "$PLATFORM" --archive "$assets/metaviewer-linux-${PLATFORM}.tar.gz" \
+            --receipt "$assets/g01-${PLATFORM}.json" -v
+          test -s "$assets/g01-${PLATFORM}.json"
+      - name: Upload public judge assets
+        if: success() && steps.g01.outcome == 'success'
         # actions/upload-artifact v4.6.2 release commit (full immutable pin).
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: metaviewer-judge-linux-${{ matrix.platform }}
           path: |
             ${{ runner.temp }}/metaviewer-judge-assets/SHA256SUMS
+            ${{ runner.temp }}/metaviewer-judge-assets/g01-${{ matrix.platform }}.json
             ${{ runner.temp }}/metaviewer-judge-assets/metaviewer-linux-${{ matrix.platform }}.tar.gz
             ${{ runner.temp }}/metaviewer-judge-assets/metaviewer-linux-${{ matrix.platform }}.tar.gz.sha256
             ${{ runner.temp }}/metaviewer-judge-assets/node-linux-${{ matrix.platform }}.tar.xz

@@ -1,9 +1,12 @@
 """Synthetic setup fixtures only; no host/guest commands execute."""
 import copy
 import importlib.util
+import io
 import json
 import os
 from pathlib import Path
+import shlex
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -55,37 +58,10 @@ class Fixture(unittest.TestCase):
         p.chmod(0o700)
         return {'path': str(p), 'sha256': c.digest(data)}
 
-    def add_rewind_broker(self):
-        self.value['artifacts']['rewind_broker'] = self.file('rewind-command-broker', self.elf + b'rewind')
-        self.value['legal']['assets']['rewind_broker'] = self.value['legal']['assets']['broker'].copy()
-
 
 class SetupTests(Fixture):
     def test_complete_local_descriptor(self):
         self.assertEqual(c.validate(self.value), self.value)
-
-    def test_rewind_broker_requires_distinct_protected_pin_and_legal_facts(self):
-        self.add_rewind_broker()
-        self.assertEqual(c.validate(self.value), self.value)
-        for kind in ('same-path', 'same-bytes', 'nonexecutable', 'wrong-hash', 'missing-legal', 'orphan-legal'):
-            with self.subTest(kind=kind):
-                v = copy.deepcopy(self.value)
-                if kind == 'same-path':
-                    v['artifacts']['rewind_broker'] = v['artifacts']['broker']
-                elif kind == 'same-bytes':
-                    v['artifacts']['rewind_broker'] = self.file('rewind-copy', self.elf)
-                elif kind == 'nonexecutable':
-                    asset = self.file('rewind-data', self.elf + b'rewind')
-                    Path(asset['path']).chmod(0o600)
-                    v['artifacts']['rewind_broker'] = asset
-                elif kind == 'wrong-hash':
-                    v['artifacts']['rewind_broker']['sha256'] = '0' * 64
-                elif kind == 'missing-legal':
-                    del v['legal']['assets']['rewind_broker']
-                else:
-                    del v['artifacts']['rewind_broker']
-                with self.assertRaises(c.Refused):
-                    c.validate(v)
 
     def test_wrong_isa_changed_hash_and_missing_module(self):
         for kind in ('isa', 'hash', 'missing'):
@@ -143,6 +119,51 @@ class SetupTests(Fixture):
             with self.assertRaises(c.Refused):
                 c.configure(self.value, env)
         self.assertFalse((self.root / 'absent').exists())
+
+    def test_missing_pinned_image_refuses_then_registers_when_available(self):
+        descriptor = self.root / 'setup candidate.json'
+        c.write_new(descriptor, self.value)
+        env = {'XDG_DATA_HOME': str(self.root / 'data')}
+        available = False
+
+        def inspect(argv, env):
+            image = self.value['vm_image']
+            self.assertEqual(argv, ['/usr/bin/docker', 'image', 'inspect', image])
+            self.assertEqual(env, {'PATH': '/usr/bin:/bin'})
+            if not available:
+                raise c.Refused('bounded command failed')
+            return json.dumps([{'Id': image, 'Architecture': 'arm64', 'Os': 'linux'}]).encode()
+
+        def invoke(arguments):
+            output = io.StringIO()
+            with patch.object(sys, 'argv', arguments), patch.object(sys, 'stdout', output):
+                return c.main(), json.loads(output.getvalue())
+
+        real_open = os.open
+
+        def open_file(path, *args):
+            return real_open('/dev/null' if path == '/dev/kvm' else path, *args)
+
+        with (patch.dict(os.environ, env), patch.object(c.os, 'uname') as uname,
+              patch.object(c.fcntl, 'ioctl', return_value=12),
+              patch.object(c.os, 'open', side_effect=open_file),
+              patch.object(c, 'interpreter_check'), patch.object(c, 'run', side_effect=inspect)):
+            uname.return_value.machine = 'aarch64'
+            rc, refused = invoke([str(c.__file__), 'configure-local', '--descriptor', str(descriptor)])
+            self.assertEqual(rc, 2)
+            self.assertEqual(refused['error'], 'ARM64_SETUP_REFUSED')
+            self.assertEqual(refused['cause_code'], 'PINNED_IMAGE_UNAVAILABLE')
+            self.assertIn(self.value['vm_image'], refused['reason'])
+            self.assertTrue(refused['retry_after'])
+            self.assertFalse(c.registry_path().exists())
+
+            available = True
+            retry = shlex.split(refused['next_command'])
+            self.assertEqual(retry[:3], [sys.executable, '-I', str(Path(c.__file__).resolve())])
+            rc, result = invoke(retry[2:])
+            self.assertEqual(rc, 0)
+            self.assertTrue(result['configured'])
+            self.assertEqual(c.load_registry(), self.value)
 
     def test_extra_key_and_foreign_module_path(self):
         for extra in (True, False):

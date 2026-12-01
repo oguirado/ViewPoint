@@ -84,9 +84,10 @@ def _read_json(path: Path):
                       object_pairs_hook=_unique_object)
 
 
-def _locked_entries(lock_path: Path) -> dict[str, dict]:
+def _locked_entries(source: Path | bytes) -> dict[str, dict]:
     try:
-        lock = _read_json(lock_path)
+        data = source.read_bytes() if isinstance(source, Path) else source
+        lock = json.loads(data.decode("utf-8"), object_pairs_hook=_unique_object)
         if not isinstance(lock, dict) or not isinstance(lock.get("components"), list):
             raise ValueError("components must be a list")
         entries: dict[str, dict] = {}
@@ -417,10 +418,23 @@ def _validate_vendored_symlink(path: Path, root: Path, rel: str) -> bytes:
 
 def _vendored_tree_sha256(root: Path) -> str:
     """Compute deterministic git-stable sha256 over sorted files, modes, and symlinks."""
+    digest, _ = _vendored_tree_digests(root)
+    return digest
+
+
+def _raise_walk_error(error: OSError) -> None:
+    raise error
+
+
+def _vendored_tree_digests(
+    root: Path, object_format: str | None = None,
+) -> tuple[str, dict[str, tuple[bytes, str]]]:
+    """Hash the pinned format and any requested Git blob IDs from the same reads."""
     root = root.resolve(strict=True)
     hasher = hashlib.sha256()
+    blobs = {}
     entries: list[tuple[str, Path, os.stat_result]] = []
-    for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+    for dirpath, dirnames, filenames in os.walk(root, followlinks=False, onerror=_raise_walk_error):
         dirnames.sort()
         current = Path(dirpath)
         kept_dirnames: list[str] = []
@@ -454,25 +468,42 @@ def _vendored_tree_sha256(root: Path) -> str:
                 + str(len(target_bytes)).encode("ascii") + b"\0"
                 + target_bytes + b"\0"
             )
+            if object_format is not None:
+                blob = hashlib.new(object_format, f"blob {len(target_bytes)}\0".encode("ascii"))
+                blob.update(target_bytes)
+                blobs[rel] = (b"120000", blob.hexdigest())
         elif stat.S_ISREG(info.st_mode):
             mode_bytes = b"755" if (info.st_mode & 0o111) else b"644"
             hasher.update(
                 b"F\0" + mode_bytes + b"\0" + rel_bytes + b"\0"
                 + str(info.st_size).encode("ascii") + b"\0"
             )
+            blob = None
+            if object_format is not None:
+                blob = hashlib.new(object_format, f"blob {info.st_size}\0".encode("ascii"))
+            size = 0
             with path.open("rb") as stream:
                 while chunk := stream.read(65536):
                     hasher.update(chunk)
+                    if blob is not None:
+                        blob.update(chunk)
+                    size += len(chunk)
+            if size != info.st_size:
+                raise ValueError(f"file size changed while reading vendored tree: {rel}")
+            if blob is not None:
+                blobs[rel] = (b"100" + mode_bytes, blob.hexdigest())
             hasher.update(b"\0")
         else:
             raise ValueError(f"unsupported file type in vendored tree: {rel}")
-    return hasher.hexdigest()
+    return hasher.hexdigest(), blobs
 
 
-def _verify_vendored_tree(root: Path, expected_sha256: str, name: str) -> None:
-    """Verify a vendored component directory against its pinned content digest."""
+def _verify_vendored_tree(
+    root: Path, expected_sha256: str, name: str, *, object_format: str | None = None,
+) -> dict[str, tuple[bytes, str]]:
+    """Verify the pinned tree and optionally return Git blob IDs for the verified bytes."""
     try:
-        actual = _vendored_tree_sha256(root)
+        actual, blobs = _vendored_tree_digests(root, object_format)
     except (OSError, ValueError, UnicodeError, RuntimeError) as error:
         raise DependencyLockError(
             "dirty_tree",
@@ -483,6 +514,7 @@ def _verify_vendored_tree(root: Path, expected_sha256: str, name: str) -> None:
             "dirty_tree",
             f"{name} vendored tree sha256 {actual}, expected {expected_sha256}",
         )
+    return blobs
 
 
 def resolve_locked_component(name: str, *, lock_path: str | Path | None = None) -> Path:

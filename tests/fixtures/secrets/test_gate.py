@@ -172,10 +172,8 @@ def _stdout_of(func, *args, **kwargs):
 
 
 def _check_public(repo, *args, env=None):
-    script = repo / "tools" / "check_public.sh"
-    script.parent.mkdir(exist_ok=True)
-    shutil.copyfile(REPO_ROOT / "tools" / "check_public.sh", script)
-    return subprocess.run(["bash", str(script), *args], cwd=repo,
+    script = REPO_ROOT / "tools" / "check_public.sh"
+    return subprocess.run(["bash", str(script), "--repo", str(repo), *args], cwd=repo,
                           capture_output=True, text=True, timeout=120, env=env)
 
 
@@ -283,6 +281,179 @@ class ReleaseScopeTests(unittest.TestCase):
         self.assertEqual(len(calls), 2)
         for argv in calls:
             self.assertEqual(argv[argv.index("--config") + 1], str(config))
+
+
+class PublicPrivacyVendoredTests(unittest.TestCase):
+    relative = Path("components/OpenSuperficies")
+    source = relative / "fixture.go"
+    extension_finding = "source file in a private-tree language"
+
+    def setUp(self):
+        self.tmp = _scratch(self)
+        self.repo = self.tmp / "repo"
+        _make_repo(self.repo, [(str(self.source), "package fixture\n")])
+        self.vendored = self.repo / self.relative
+        self.pin_tree()
+
+    def git(self, *args):
+        result = _run_git(self.repo, *args, env=_git_env())
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def pin_tree(self):
+        with mock.patch.object(sys, "path", [str(REPO_ROOT / "agents"), *sys.path]):
+            from metaviewer_agents.perception.deps_lock import _vendored_tree_sha256
+
+        entries = [{"name": name, "commit": "a" * 40}
+                   for name in ("vision-engine", "wender-agent", "opensuperficies")]
+        entries[-1].update(vendored_path=self.relative.as_posix(),
+                           vendored_tree_sha256=_vendored_tree_sha256(self.vendored))
+        (self.repo / "deps.lock").write_text(json.dumps({"components": entries}),
+                                             encoding="utf-8")
+
+    def scan(self, *args, expected):
+        result = _check_public(self.repo, "--no-history", *args)
+        self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
+        return result.stdout
+
+    def test_matching_digest_exempts_extension_in_worktree_and_candidate(self):
+        self.git("add", "deps.lock")
+        self.git("commit", "-qm", "pin vendor fixture")
+        self.assertEqual(self.scan(expected=0), "")
+        self.assertEqual(self.scan("--candidate", "HEAD", expected=0), "")
+
+    def test_unscanned_lock_does_not_authorize_worktree_exemption(self):
+        with (self.repo / ".git/info/exclude").open("a", encoding="utf-8") as exclude:
+            exclude.write("/deps.lock\n")
+        self.assertEqual(self.scan(expected=1).splitlines(), [
+            f"PRIVATE\t{self.source}:1\t{self.extension_finding}",
+        ])
+
+    def test_target_verifier_does_not_control_exemptions(self):
+        verifier = self.repo / "agents/metaviewer_agents/perception/deps_lock.py"
+        verifier.parent.mkdir(parents=True, exist_ok=True)
+        verifier.write_text("# Only the scanner distribution supplies a verifier.\n", encoding="utf-8")
+        self.git("add", "deps.lock", str(verifier.relative_to(self.repo)))
+        self.git("commit", "-qm", "pin fixture with passive verifier placeholder")
+        for args in ((), ("--candidate", "HEAD")):
+            with self.subTest(args=args):
+                self.assertEqual(self.scan(*args, expected=0), "")
+
+    def scan_with_worktree_change(self, *script):
+        git = shutil.which("git")
+        shim = self.tmp / "git"
+        shim.write_text(
+            f"#!{sys.executable}\n"
+            "import os, subprocess, sys\n"
+            "from pathlib import Path\n"
+            f"command = [{git!r}, *sys.argv[1:]]\n"
+            "if sys.argv[4:] == ['ls-files', '-z', '--cached', '--others', '--exclude-standard']:\n"
+            + "".join(f"    {line}\n" for line in script)
+            + "os.execv(command[0], command)\n",
+            encoding="utf-8",
+        )
+        shim.chmod(0o755)
+        env = _git_env({"PATH": str(self.tmp) + os.pathsep + os.environ["PATH"]})
+        return _check_public(self.repo, "--no-history", env=env)
+
+    def test_worktree_changes_during_enumeration_keep_extension_findings(self):
+        source = self.repo / self.source
+        unchanged = self.vendored / "unchanged.go"
+        unchanged_text = "package unchanged\n"
+        unchanged.write_text(unchanged_text, encoding="utf-8")
+        self.pin_tree()
+        added = self.vendored / "added.go"
+        changes = "package changed\n"
+        result = self.scan_with_worktree_change(
+            f"Path({str(source)!r}).write_text({changes!r}, encoding='utf-8')",
+            f"Path({str(added)!r}).write_text('package added\\n', encoding='utf-8')",
+        )
+        self.assertEqual(source.read_text(encoding="utf-8"), changes)
+        self.assertEqual(unchanged.read_text(encoding="utf-8"), unchanged_text)
+        self.assertTrue(added.is_file())
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertCountEqual(result.stdout.splitlines(), [
+            f"PRIVATE\t{path.relative_to(self.repo)}:1\t{self.extension_finding}"
+            for path in (source, added, unchanged)
+        ])
+
+    def test_worktree_omission_during_enumeration_keeps_extension_finding(self):
+        sibling = self.vendored / "sibling.txt"
+        content = "pinned untracked sibling\n"
+        sibling.write_text(content, encoding="utf-8")
+        self.pin_tree()
+        result = self.scan_with_worktree_change(
+            f"sibling = Path({str(sibling)!r})",
+            "sibling.unlink()",
+            "listed = subprocess.check_output(command)",
+            f"sibling.write_text({content!r}, encoding='utf-8')",
+            "sys.stdout.buffer.write(listed)",
+            "sys.exit(0)",
+        )
+        self.assertEqual(sibling.read_text(encoding="utf-8"), content)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(result.stdout.splitlines(), [
+            f"PRIVATE\t{self.source}:1\t{self.extension_finding}"
+        ])
+
+    def test_matching_worktree_digest_includes_ignored_vendor_file(self):
+        ignored = self.vendored / "ignored.txt"
+        ignored.write_text("pinned ignored sibling\n", encoding="utf-8")
+        with (self.repo / ".git/info/exclude").open("a", encoding="utf-8") as exclude:
+            exclude.write(f"/{ignored.relative_to(self.repo)}\n")
+        self.pin_tree()
+        self.assertEqual(self.scan(expected=0), "")
+        ignored.write_text("changed ignored sibling\n", encoding="utf-8")
+        self.assertEqual(self.scan(expected=1).splitlines(), [
+            f"PRIVATE\t{self.source}:1\t{self.extension_finding}"
+        ])
+
+    def test_tampered_disk_tree_keeps_extension_finding(self):
+        self.git("add", "deps.lock")
+        self.git("commit", "-qm", "pin vendor fixture")
+        (self.repo / self.source).write_text("package changed\n", encoding="utf-8")
+        for args in ((), ("--candidate", "HEAD")):
+            with self.subTest(args=args):
+                self.assertIn(f"PRIVATE\t{self.source}:1\t{self.extension_finding}",
+                              self.scan(*args, expected=1))
+
+    def test_disk_pin_does_not_exempt_different_candidate_tree(self):
+        self.git("add", "deps.lock")
+        self.git("commit", "-qm", "pin vendor fixture")
+        sibling = self.relative / "extra.txt"
+        (self.repo / sibling).write_text("candidate-only sibling\n", encoding="utf-8")
+        self.git("add", str(sibling))
+        self.git("commit", "-qm", "change candidate tree")
+        (self.repo / sibling).unlink()
+        self.assertEqual(self.scan(expected=0), "")
+        self.assertIn(f"PRIVATE\t{self.source}:1\t{self.extension_finding}",
+                      self.scan("--candidate", "HEAD", expected=1))
+
+    def test_similarly_named_sibling_directory_keeps_extension_finding(self):
+        outside = Path(f"{self.relative}-local/fixture.go")
+        (self.repo / outside).parent.mkdir()
+        (self.repo / outside).write_text("package fixture\n", encoding="utf-8")
+        self.assertEqual(self.scan(expected=1).splitlines(),
+                         [f"PRIVATE\t{outside}:1\t{self.extension_finding}"])
+
+    def test_matching_digest_keeps_content_findings(self):
+        copied_text = "".join(f"// copied private fixture line {n}\n" for n in range(5))
+        personal = "// synthetic.person" + "@vendor.example\n"
+        path = "// /" + "home/fixture-account/work\n"
+        secret = "// " + "AK" + "IA" + "0123456789ABCDEF\n"
+        (self.repo / self.source).write_text(copied_text + personal + path + secret,
+                                             encoding="utf-8")
+        self.pin_tree()
+        private = self.tmp / "private"
+        _make_repo(private, [("note.txt", copied_text)])
+        self.git("add", ".")
+        self.git("commit", "-qm", "pin vendor fixture with content findings")
+        for args in ((), ("--candidate", "HEAD")):
+            with self.subTest(args=args):
+                output = self.scan("--private-root", f"fixture={private}", *args, expected=1)
+                for rule, line in (("PRIVATE", 1), ("PERSONAL", 6),
+                                   ("PATH", 7), ("SECRET", 8)):
+                    self.assertIn(f"{rule}\t{self.source}:{line}\t", output)
+                self.assertNotIn(self.extension_finding, output)
 
 
 class GateUnitTests(unittest.TestCase):

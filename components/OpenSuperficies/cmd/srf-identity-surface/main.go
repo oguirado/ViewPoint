@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"os/signal"
+	"regexp"
 	"strconv"
 	"strings"
 	"syscall"
@@ -99,14 +100,22 @@ const (
 )
 
 func main() {
-	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr, surface.Tool{R: execRunner{}, FrameRoot: os.Getenv("SRF_IDENTITY_FRAME_ROOT"), S: execStreamer{}, Clock: mono, Launcher: surface.DockerLauncher{R: execRunner{}}}))
+	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr, surface.Tool{R: execRunner{}, S: execStreamer{}, Clock: mono, Launcher: surface.DockerLauncher{R: execRunner{}}}))
 }
+
+var vmName = regexp.MustCompile(`^srf-vm-[a-z0-9][a-z0-9-]{0,39}$`)
+
 func run(args []string, out, errOut io.Writer, t surface.Tool) int {
 	_ = errOut // Errors are JSON, with no raw runner stderr or typed input.
+	nextCommand := []string{"srf-identity-surface", "capabilities"}
+	retryAfter := 0 // Seconds before running the suggested command.
 	emit := func(v any, e error) int {
 		code := surface.Code(e)
 		if e != nil {
-			m := map[string]any{"error": map[string]any{"code": code, "detail": e.Error()}}
+			m := map[string]any{"error": map[string]any{
+				"code": code, "detail": e.Error(), "reason": e.Error(),
+				"retry_after": retryAfter, "next_command": nextCommand,
+			}}
 			if v != nil {
 				m["result"] = v
 			}
@@ -397,11 +406,29 @@ func run(args []string, out, errOut io.Writer, t surface.Tool) int {
 			t.Proxy = surface.ProxyURL
 		}
 	}
+	// Replay the caller's explicit stop configuration. Omitted roots still
+	// resolve through the same environment and defaults.
+	recoverVM := func(name string) {
+		if !vmName.MatchString(name) {
+			return
+		}
+		nextCommand = []string{"srf-identity-surface", "stop", "--container", name}
+		for _, key := range []string{"state-dir", "store-root", "registry", "timeout"} {
+			if seen[key] {
+				nextCommand = append(nextCommand, "--"+key, fs.Lookup(key).Value.String())
+			}
+		}
+		retryAfter = 1
+	}
 	var value any
 	var e error
 	switch verb {
 	case "start":
-		value, e = t.Start(ctx, startSpec)
+		capsule, err := t.Start(ctx, startSpec)
+		value, e = capsule, err
+		if err != nil && capsule.Kind == "vm" {
+			recoverVM(capsule.Container)
+		}
 	case "ax":
 		value, e = t.AX(ctx, *container, *window, *textContainer)
 	case "frame":
@@ -447,6 +474,8 @@ func run(args []string, out, errOut io.Writer, t surface.Tool) int {
 		e = t.Stop(ctx, *container)
 		if e == nil {
 			value = map[string]any{"stopped": *container, "removed_verified": true}
+		} else if surface.Code(e) == 6 {
+			recoverVM(*container)
 		}
 	}
 	return emit(value, e)

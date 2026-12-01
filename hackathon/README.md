@@ -53,23 +53,6 @@ Demo identities (operator-chosen names): `arxiv`, `chatgpt`, `gemini`, `wikipedi
 
 Gemini is the **planner in the Cloud Run gateway** — it turns a recorded task into a short plan with a stated rationale, shown next to the recorded actions. This is **[TARGET] until a deploy receipt exists**: no real Gemini call receipt yet, the key is not configured, and the model is not configured. Today's verified takes use the bounded browser runner instead. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Run swarm agents
-
-Install and sign in to a supported harness on the machine, such as OpenAI Codex
-(`codex`), Claude Code (`claude`), or Antigravity for Gemini (`agy`). The
-harness manages its own login. The repository reads no harness keys.
-
-```bash
-cd hackathon
-python3 -m swarm.agents.runner --harness codex --dry-run
-```
-
-Omit `--dry-run` to launch. Use `--model` to select a model for that harness,
-or omit `--harness` to select an installed CLI. The [swarm runner guide](swarm/agents/README.md)
-documents detection order, generic command templates, and launch receipts.
-For ViewPoint browser tools, configure the [`viewpoint-agent` MCP stdio server](mcp/vp_mcp/README.md)
-in the selected harness.
-
 ## What is in this repo vs private
 
 In this repo:

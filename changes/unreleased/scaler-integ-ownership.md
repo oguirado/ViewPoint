@@ -1,0 +1,3 @@
+- Verify archive bytes before installer retries, provide read-only prefix diagnostics, and publish alternate recoveries only to distinct vacant destinations.
+- Detect installed Python services running outside the prefix before reinstall or uninstall, and bind worktree vendored exemptions to the lockfile bytes scanned for content.
+- Run release qualification inside a private process namespace whose process metadata is visible to the installer.

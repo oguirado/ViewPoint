@@ -15,7 +15,7 @@ import unittest
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from fc_boot import (BOOT_ID, WITNESS_BINDING, Contract, FixtureBoot,
+from fc_boot import (BOOT_ID, WITNESS_BINDING, Contract, FixtureBoot, LaneDenied,
                      Refusal, RuntimeFailure, canonical, decode, digest, selected,
                      signing_bytes, verify_signature)
 
@@ -44,6 +44,7 @@ class ToolsFixture:
         })}
         self.claimed = None
         self.receipt = None
+        self.release_id = "fixture-release"
         self.mismatch_claim = False
         self.mismatch_release = False
         self.claim_calls = 0
@@ -57,7 +58,7 @@ class ToolsFixture:
     def verify(self, record, role):
         verify_signature(record, role, "fixture-" + role, self.keys[role].public_key())
 
-    def create(self, expired=False):
+    def create(self, expired=False, *, request_id="fixture-create"):
         now = time.monotonic_ns()
         self.grant = self.sign({
             "schema": "vp.admission_grant/v1", **self.expected, "backend": "firecracker",
@@ -69,7 +70,7 @@ class ToolsFixture:
                         "memory_full_avg10_bps": 1, "cpu_some_avg10_bps": 1, "io_full_avg10_bps": 0,
                     }},
         }, "tools")
-        self.request = {"schema": "vp.boot_request/v1", "request_id": "fixture-create",
+        self.request = {"schema": "vp.boot_request/v1", "request_id": request_id,
                         "op": "create", "profile": self.profile, "grant": self.grant}
         self.contract.validate("boot_request", self.request)
         return copy.deepcopy(self.request)
@@ -102,7 +103,7 @@ class ToolsFixture:
             "release_basis": witness["proof"]["kind"],
             "prior_admission_receipt_ref": self.admission_ref,
             "proof_ref": {"id": witness["witness_id"], "sha256": digest(witness)},
-            "receipt_id": "fixture-release",
+            "receipt_id": self.release_id,
         }
         if self.mismatch_release:
             receipt["attempt_id"] = "other-attempt"
@@ -289,6 +290,20 @@ class BootTest(unittest.TestCase):
         boot, tools, runtime = self.setup_attempt()
         response, value, receipt = boot.run(canonical(tools.create()))
         self.assertEqual((response["state"], value), ("reaped", 385))
+        self.check_settled(boot, tools, runtime, receipt)
+
+    def test_bound_lane_denial_still_requires_signed_retirement(self):
+        boot, tools, runtime = self.setup_attempt()
+
+        def refuse(_):
+            raise LaneDenied()
+
+        runtime.sumsq = refuse
+        response, result, receipt = boot.run(canonical(tools.create()))
+        self.assertIsInstance(boot.lane_refusal, LaneDenied)
+        self.assertEqual(response["code"], "OUTCOME_UNKNOWN")
+        self.assertIsNone(result)
+        self.assertEqual(decode((boot.root / "terminal.json").read_bytes())["code"], "LANE_DENIED")
         self.check_settled(boot, tools, runtime, receipt)
 
     def test_refusals_zero_effect(self):

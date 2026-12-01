@@ -1,0 +1,3 @@
+- Expose managed program observation over the public runner, MCP stdio and the Python API, with Tools lease discovery, frame and table parity, and typed recovery.
+- Return executable program observation recovery and redact credentials from public observation text and accessibility metadata.
+- Keep blocked program observation checks retryable and scrub credentials before saving observation receipts and reports.

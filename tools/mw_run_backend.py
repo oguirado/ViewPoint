@@ -55,7 +55,8 @@ import uuid
 ROOT = Path(__file__).resolve().parents[1]
 ATTACH_KEYS = ('MV_CORE_CONFIG', 'XDG_RUNTIME_DIR', 'MV_SRF_BIN_DIR', 'MV_SRF_STATE_DIR',
                'SRF_IDENTITY_STORE_ROOT', 'SRF_PROXY_REGISTRY', 'MV_WENDER_EXECUTABLE',
-               'MV_VISION_EXECUTABLE', 'MV_WENDER_ROOT', 'VQA_VE_ROOT', 'MV_OPERATOR_REPO')
+               'MV_VISION_EXECUTABLE', 'MV_VISION_POOL_HELPER', 'MV_WENDER_ROOT',
+               'VQA_VE_ROOT', 'MV_OPERATOR_REPO')
 SCHEMA_KINDS = ('site', 'workflow', 'step', 'run')
 MAX_NOTICE_S = 300
 CAPTCHA_CUES = {

@@ -1,9 +1,12 @@
 """Rootless owner for the digest-pinned R7 fixed-job Firecracker cell."""
 
 from contextlib import ExitStack, contextmanager
+from concurrent.futures import ThreadPoolExecutor
 import fcntl
 import grp
+import gzip
 import importlib.util
+import io
 import json
 import os
 from pathlib import Path
@@ -17,10 +20,11 @@ import stat
 import struct
 import subprocess
 import sys
+import tempfile
 import time
 
-from fc_boot import (BOOT_ID, IsolationUnverified, RuntimeFailure, UnsupportedProfile, canonical,
-                     decode, digest, hash_bytes, sync_directory, write_record)
+from fc_boot import (BATCH_IMAGE_NAME, BOOT_ID, WITNESS_BINDING, IsolationUnverified, LaneDenied, RuntimeFailure, UnsupportedProfile,
+                     canonical, decode, digest, hash_bytes, selected, sync_directory, write_record)
 
 
 CELL_IMAGE = {
@@ -31,6 +35,17 @@ CELL_IMAGE = {
     "image_sha256": "2c9605ec9ce7aa5be24ea1e3c97f329115db2a2bfa0c800764272983f1838980",
     "config_sha256": "c36113e9927ced5328dccbd35242f7623e7829b4f88fd1acce7a1b70c2c3b4b0",
 }
+# Build guest/init.c with the guest kit's static AArch64 flags and -DFC_BOOT_BATCH.
+BATCH_IMAGE = {
+    **CELL_IMAGE,
+    "name": BATCH_IMAGE_NAME,
+    "guest_init_sha256": "bc3508b415b46a9e32d93cc1e4ea4669fb72f5cf384adc56bd4b2f52bea1a923",
+    "image_sha256": "9733a947f337f0d1ad68d90e5598a18db04506678e3b37f0f7e64f56f7960aa1",
+}
+BATCH_PROFILE_SHA256 = "858d3dae5576a01e178140c6aa37a74a582565c09b51afeeb3e1051f854289e0"
+LANE_IMAGE_NAME = "atalaya-lanes-arm64-v1"
+LANE_PORTS = (19002, 19003)
+MOUNT03_UNAVAILABLE = {"LOOP_UNAVAILABLE", "EXT4_UNAVAILABLE"}
 LIMIT_FILES = ("memory.high", "memory.max", "memory.swap.max", "cpu.max", "pids.max", "cpuset.cpus")
 CGROUP = Path("/sys/fs/cgroup")
 PROC = Path("/proc")
@@ -39,6 +54,23 @@ APPS = {"firecracker": "/assets/firecracker", "Image": "/assets/Image", "initrd"
 NEVER_STARTED = {"kind": "never_started", "launch_fenced": True, "spawn_count": 0,
                  "runtime_inventory_absent": True, "sockets_absent": True}
 STARTUP, JOB, STOP = 15, 5, 10
+LANE_ENDPOINTS = ("api.sock", "vsock.sock")
+
+CAPTURE_LANE_SOCKETS = """
+import json, sys
+from pathlib import Path
+from types import ModuleType
+
+sys.path.insert(0, sys.argv[1])
+from tools import vp_fc_lanes, vp_fc_wire
+module = ModuleType("tools.vp_fc_custody")
+module.__file__ = sys.argv[2]
+if any(Path(dependency.__file__).resolve().parent != Path(module.__file__).parent
+       for dependency in (vp_fc_lanes, vp_fc_wire)):
+    raise ValueError("Tools custody dependencies did not resolve to the approved installation")
+exec(compile(sys.stdin.buffer.read(), module.__file__, "exec"), vars(module))
+print(json.dumps(module.capture_lane_sockets(sys.argv[3])))
+"""
 
 
 def require(condition, message):
@@ -58,6 +90,18 @@ def read_pin(path, expected, limit=128 << 20):
     return data
 
 
+def verify_lane_init(initrd, init):
+    # The candidate image builder writes init as the first newc member.
+    with gzip.GzipFile(fileobj=io.BytesIO(initrd)) as archive:
+        header = archive.read(110)
+        require(len(header) == 110 and header[:6] == b"070701"
+                and int(header[14:22], 16) == stat.S_IFREG | 0o500
+                and int(header[54:62], 16) == len(init)
+                and int(header[94:102], 16) == 5
+                and archive.read(6) == b"init\0\0"
+                and archive.read(len(init)) == init, "Atalaya init is not bound to the pinned archive")
+
+
 def arm_harness():
     source = Path(__file__).resolve().parents[2] / "guest-kit/mc04-runtime/arm_harness.py"
     spec = importlib.util.spec_from_file_location("fc_boot_arm_harness", source)
@@ -73,6 +117,7 @@ class Tier1Policy:
         self.value = value
         self.harness = arm_harness()
         self.held = None
+        self.lane_capture = None
 
     def resolve(self, profile_sha256, profile):
         entry = self.value["profiles"].get(profile_sha256)
@@ -88,8 +133,22 @@ class Tier1Policy:
                 resources["pids_max"], resources["swap_max_bytes"], resources["disk_bytes"]) != (
                 "headless", "firecracker", "vm", {"mode": "none"}, 256, 1, 512 << 20, 64, 0, 0):
             raise UnsupportedProfile("The profile does not match the fixed R7 cell")
-        if profile["image"] != CELL_IMAGE or entry.get("image") != CELL_IMAGE:
-            raise UnsupportedProfile("The approved R7 artifact digests differ from the profile")
+        image = profile["image"]
+        if entry.get("image") != image:
+            raise UnsupportedProfile("The approved artifact digests differ from the profile")
+        if image not in (CELL_IMAGE, BATCH_IMAGE) and (
+            image.get("name") != LANE_IMAGE_NAME
+            or set(image) != set(CELL_IMAGE)
+            or image["runtime_sha256"] != CELL_IMAGE["runtime_sha256"]
+            or image["kernel_sha256"] != CELL_IMAGE["kernel_sha256"]
+            or image["config_sha256"] != CELL_IMAGE["config_sha256"]
+            or image["image_sha256"] == CELL_IMAGE["image_sha256"]
+            or image["guest_init_sha256"] == CELL_IMAGE["guest_init_sha256"]
+            or set(entry.get("artifacts", {})) != {"firecracker", "kernel", "init", "initrd", "config"}
+        ):
+            raise UnsupportedProfile("A separately approved and pinned Atalaya lanes image is required")
+        if image == BATCH_IMAGE and profile_sha256 != BATCH_PROFILE_SHA256:
+            raise UnsupportedProfile("The approved batch profile must pin batch credential provenance")
         if profile["guardian_policy_sha256"] != self.value["guardian"]["sha256"]:
             raise UnsupportedProfile("The profile does not pin the provisioned guardian")
         return entry
@@ -99,12 +158,17 @@ class Tier1Policy:
         if self.held is None:
             try:
                 pins = entry["artifacts"]
-                engine = read_pin(pins["firecracker"], CELL_IMAGE["runtime_sha256"])
-                kernel = read_pin(pins["kernel"], CELL_IMAGE["kernel_sha256"])
-                init = read_pin(pins["init"], CELL_IMAGE["guest_init_sha256"])
-                initrd = self.harness.initramfs(init)
-                require(hash_bytes(initrd) == CELL_IMAGE["image_sha256"], "Derived boot image digest differs")
-                read_pin(pins["config"], CELL_IMAGE["config_sha256"], 1 << 20)
+                image = entry["image"]
+                engine = read_pin(pins["firecracker"], image["runtime_sha256"])
+                kernel = read_pin(pins["kernel"], image["kernel_sha256"])
+                init = read_pin(pins["init"], image["guest_init_sha256"])
+                if image["name"] == LANE_IMAGE_NAME:
+                    initrd = read_pin(pins["initrd"], image["image_sha256"])
+                    verify_lane_init(initrd, init)
+                else:
+                    initrd = self.harness.initramfs(init)
+                    require(hash_bytes(initrd) == image["image_sha256"], "Derived boot image digest differs")
+                read_pin(pins["config"], image["config_sha256"], 1 << 20)
                 guardian = self.value["guardian"]
                 policy = decode(read_pin(guardian["path"], guardian["file_sha256"], 1 << 20))
                 # The registered R7 profile pins the raw file. Earlier profiles
@@ -113,6 +177,12 @@ class Tier1Policy:
                         "Guardian policy digest differs")
                 sandbox = self.value["sandbox"]
                 executable = read_pin(sandbox["path"], sandbox["sha256"], 8 << 20)
+                if image["name"] == LANE_IMAGE_NAME:
+                    pin = self.value["lane_custody"]
+                    path = Path(pin["path"])
+                    require(path.parts[-2:] == ("tools", "vp_fc_custody.py"),
+                            "Expected the installed Tools custody module")
+                    self.lane_capture = path, read_pin(path, pin["sha256"], 1 << 20)
             except (OSError, KeyError, ValueError) as error:
                 raise UnsupportedProfile("The provisioned artifact bytes do not match their approved pins") from error
             self.held = profile_sha256, executable, {"firecracker": engine, "Image": kernel, "initrd": initrd}
@@ -124,8 +194,42 @@ class Tier1Policy:
         if grant["profile_sha256"] != job["admission"]["profile_sha256"]:
             raise UnsupportedProfile("The Tools grant changed the selected profile")
         self.authorize(grant["profile_sha256"], profile)
-        runtime = NativeTier1(self, grant, journal_root / grant["attempt_id"])
+        runtime = NativeTier1(self, grant, journal_root / grant["attempt_id"],
+                              lane_cell=profile["image"]["name"] == LANE_IMAGE_NAME)
         return runtime, runtime.observe
+
+    def capture_lane_sockets(self, workspace):
+        path, source = self.lane_capture
+        try:
+            reply = subprocess.run(
+                [sys.executable, "-E", "-P", "-B", "-c", CAPTURE_LANE_SOCKETS,
+                 str(path.parents[1]), str(path), str(workspace)],
+                input=source, capture_output=True, check=True, timeout=JOB,
+            )
+            bindings = decode(reply.stdout)
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            raise IsolationUnverified("Tools could not capture both live lane handles in the owner namespace") from error
+        require(isinstance(bindings, dict) and isinstance(bindings.get("endpoints"), dict)
+                and set(bindings["endpoints"]) == set(LANE_ENDPOINTS),
+                "Tools did not capture the lane socket bindings")
+        return bindings
+
+    def check_lane_custody(self):
+        try:
+            root = Path(self.value["runtime_root"])
+            directory(root, private=True)
+            require(filesystem(root) == "tmpfs", "Expected a RAM runtime root for lane custody")
+            with tempfile.TemporaryDirectory(prefix=".fc-preflight-", dir=root) as temporary, ExitStack() as listeners:
+                workspace = Path(temporary)
+                for endpoint in LANE_ENDPOINTS:
+                    listener = listeners.enter_context(socket.socket(socket.AF_UNIX, socket.SOCK_STREAM))
+                    listener.bind(str(workspace / endpoint))
+                    listener.listen(1)
+                self.capture_lane_sockets(workspace)
+        except IsolationUnverified:
+            raise
+        except (OSError, KeyError, ValueError, TypeError) as error:
+            raise IsolationUnverified("The private lane handle preflight could not complete") from error
 
 
 def identity(path):
@@ -268,7 +372,7 @@ os.execve(executable, ["bwrap", *sys.argv[4:]], {"LANG": "C", "PATH": "/usr/bin:
 
 
 class NativeTier1:
-    def __init__(self, policy, grant, journal):
+    def __init__(self, policy, grant, journal, *, lane_cell=False):
         self.policy = policy
         value = policy.value
         self.harness = policy.harness
@@ -279,14 +383,21 @@ class NativeTier1:
         self.evidence = Path(value["evidence_root"])
         self.name = "fc-" + digest([grant["boot_id"], grant["attempt_id"], grant["lease_id"]])[:32]
         self.scope, self.workspace = self.root / self.name, self.runtime_root / self.name
-        self.api, self.vsock = (self.workspace / name for name in ("api.sock", "vsock.sock"))
+        # The VMM cannot rename the host relay endpoints from its writable mount.
+        self.vmm_dir = self.workspace / "vmm" if lane_cell else self.workspace
+        self.api, self.vsock = (self.vmm_dir / name for name in LANE_ENDPOINTS)
         self.scope_id = self.workspace_id = self.process = self.status_stream = None
+        self.vmm_dir_id = None
         self.status_buffer = bytearray()
         self.supervisor = self.runtime = None
         self.pidfds = {}
         self.spawn_attempted = self.boot_requested = self.fenced = False
         self.bootstrap_released = False
+        self.lane_cell = lane_cell
+        self.lane_relays = {}
+        self.lane_bindings = None
         self.api_seen = self.vsock_requested = self.vsock_seen = False
+        self._guest_stack = self._guest_channel = self._guest_identity = None
         self.nonce = secrets.token_hex(32)
         self.uid, self.gid = os.getuid(), os.getgid()
 
@@ -297,6 +408,10 @@ class NativeTier1:
             if isinstance(error, IsolationUnverified):
                 raise
             raise IsolationUnverified("Tier 1 preflight could not be proved") from error
+
+    @property
+    def vmm_identity(self):
+        return self.vmm_dir_id if self.lane_cell else self.workspace_id
 
     def _before_boot(self):
         value = self.policy.value
@@ -334,7 +449,10 @@ class NativeTier1:
                   effective_cpus=value["guardian"].get("cpuset_cpus_effective"))
         require({"cpuset", "cpu", "memory", "pids"} <= set((self.root / "cgroup.subtree_control").read_text().split()),
                 "The direct-leaf root lacks delegated controllers")
-        require(max(len(os.fsencode(path)) for path in (self.api, self.vsock)) <= 107, "Unix socket path is too long")
+        paths = (self.api, self.vsock)
+        if self.lane_cell:
+            paths += tuple(self.workspace / name for name in LANE_ENDPOINTS)
+        require(max(len(os.fsencode(path)) for path in paths) <= 107, "Unix socket path is too long")
         require(not os.path.lexists(self.workspace) and not os.path.lexists(self.scope), "Attempt leaf already exists")
         self.scope.mkdir(mode=0o700)
         self.scope_id = identity(self.scope)
@@ -346,11 +464,30 @@ class NativeTier1:
         require(self.members() == set(), "New leaf contains processes")
         self.workspace.mkdir(mode=0o700)
         self.workspace_id = directory(self.workspace, private=True)
+        if self.lane_cell:
+            self.vmm_dir.mkdir(mode=0o700)
+            self.vmm_dir_id = directory(self.vmm_dir, private=True)
         write_record(self.journal / "native-reservation.json", {
             "invocation_id": self.name, "boot_id": self.grant["boot_id"], "scope": str(self.scope),
             "scope_identity": list(map(str, self.scope_id)), "runtime_dir": str(self.workspace),
-            "runtime_identity": list(map(str, self.workspace_id)), "sockets": [str(self.api), str(self.vsock)],
+            "runtime_identity": list(map(str, self.workspace_id)), "sockets": list(map(str, paths)),
         })
+        if self.lane_cell:
+            self.open_lane_relays()
+
+    def open_lane_relays(self):
+        for native, name in zip((self.api, self.vsock), LANE_ENDPOINTS, strict=True):
+            path = self.workspace / name
+            listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            try:
+                listener.bind(str(path))
+                self.lane_relays[native] = path, listener, identity(path)
+                path.chmod(0o600)
+                listener.listen(1)
+            except BaseException:
+                listener.close()
+                raise
+        self.lane_bindings = self.policy.capture_lane_sockets(self.workspace)
 
     def members(self):
         require(self.scope_id == identity(self.scope) and self.cgroup_root_id == identity(self.root),
@@ -399,7 +536,8 @@ class NativeTier1:
         require(not self.fenced and not self.spawn_attempted, "The launch fence is closed")
         require(self.members() == set(), "The cgroup is no longer empty")
         read_caps(self.scope, self.policy.value["leaf_caps"])
-        require(identity(self.workspace) == self.workspace_id, "The RAM workspace changed identity")
+        require(identity(self.workspace) == self.workspace_id and identity(self.vmm_dir) == self.vmm_identity,
+                "The RAM workspace changed identity")
         _, sandbox, held = self.policy.held
         with ExitStack() as stack:
             executable = stack.enter_context(sealed("sandbox", sandbox))
@@ -415,11 +553,11 @@ class NativeTier1:
             start_read, start_write = os.pipe2(os.O_CLOEXEC)
             stack.callback(os.close, start_read)
             stack.callback(os.close, start_write)
-            console = stack.enter_context((self.workspace / "console").open("xb"))
+            console = stack.enter_context((self.vmm_dir / "console").open("xb"))
             stdin = stack.enter_context(open(os.devnull, "rb"))
             self.console_id = os.fstat(console.fileno()).st_dev, os.fstat(console.fileno()).st_ino
             command = [sys.executable, "-I", "-B", "-c", ATTACH, str(attach), str(executable), str(start_read),
-                       *sandbox_args(self.workspace, files, writer, self.uid, self.gid),
+                       *sandbox_args(self.vmm_dir, files, writer, self.uid, self.gid),
                        "--api-sock", "/workspace/api.sock"]
             self.spawn_attempted = True
             self.process = subprocess.Popen(command, stdin=stdin, stdout=console, stderr=console,
@@ -445,7 +583,7 @@ class NativeTier1:
                 "Incomplete live custody roster")
         read_caps(self.scope, self.policy.value["leaf_caps"])
         verify_ancestor_caps(self.scope, self.policy.value["leaf_caps"])
-        verify_mounts(base, self.workspace_id, self.mount_ns)
+        verify_mounts(base, self.vmm_identity, self.mount_ns)
         # The pinned Bubblewrap launch has no filter input or preload. Confirm
         # its retained process still has exactly the inherited host stack.
         supervisor = PROC / str(self.supervisor["pid"])
@@ -498,19 +636,66 @@ class NativeTier1:
                 "limits": self.policy.value["leaf_caps"], "uid": self.uid, "gid": self.gid,
                 "groups": sorted(self.groups)}
 
+    def _socket_identity(self, path):
+        sock_info = path.lstat()
+        require(identity(self.workspace) == self.workspace_id and identity(self.vmm_dir) == self.vmm_identity
+                and stat.S_ISSOCK(sock_info.st_mode)
+                and sock_info.st_uid == self.uid and not sock_info.st_mode & 0o077, "Unsafe private socket")
+        return sock_info.st_dev, sock_info.st_ino
+
+    def _verify_peer(self, channel):
+        creds = channel.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i"))
+        require(struct.unpack("3i", creds) == (self.runtime["pid"], self.uid, self.gid)
+                and self.harness.pid_identity(self.runtime["pid"]) == int(self.runtime["start_ticks"]),
+                "Socket peer does not match the retained VMM identity")
+
     @contextmanager
     def peer(self, path, deadline):
-        sock_info = path.lstat()
-        require(identity(self.workspace) == self.workspace_id and stat.S_ISSOCK(sock_info.st_mode)
-                and sock_info.st_uid == self.uid and not sock_info.st_mode & 0o077, "Unsafe private socket")
+        expected = self._socket_identity(path)
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as channel:
             channel.settimeout(self.harness.remaining(deadline))
             channel.connect(str(path))
-            creds = channel.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i"))
-            require(struct.unpack("3i", creds) == (self.runtime["pid"], self.uid, self.gid)
-                    and self.harness.pid_identity(self.runtime["pid"]) == int(self.runtime["start_ticks"]),
-                    "Socket peer does not match the retained VMM identity")
-            yield channel
+            require(self._socket_identity(path) == expected, "Private socket changed during connect")
+            self._verify_peer(channel)
+            if self.lane_cell:
+                with self.relay_peer(path, channel, deadline) as relayed:
+                    yield relayed
+            else:
+                yield channel
+
+    @contextmanager
+    def relay_peer(self, native, upstream, deadline):
+        path, listener, binding = self.lane_relays[native]
+        require(identity(path) == binding, "The host lane listener changed identity")
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
+            client.settimeout(self.harness.remaining(deadline))
+            client.connect(str(path))
+            listener.settimeout(self.harness.remaining(deadline))
+            accepted, _ = listener.accept()
+            with accepted, ThreadPoolExecutor(max_workers=1) as relay:
+                peer = accepted.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i"))
+                require(struct.unpack("3i", peer) == (os.getpid(), self.uid, self.gid),
+                        "The host lane relay did not accept its owner")
+                forwarded = relay.submit(self.forward_lane, accepted, upstream, deadline)
+                try:
+                    yield client
+                finally:
+                    client.close()
+                    forwarded.result()
+
+    def forward_lane(self, downstream, upstream, deadline):
+        streams = {downstream: upstream, upstream: downstream}
+        while streams:
+            readable, _, _ = select.select(list(streams), [], [], self.harness.remaining(deadline))
+            for source in readable:
+                target = streams[source]
+                data = source.recv(65536)
+                if data:
+                    target.settimeout(self.harness.remaining(deadline))
+                    target.sendall(data)
+                else:
+                    target.shutdown(socket.SHUT_WR)
+                    del streams[source]
 
     def configure(self, endpoint, body, deadline):
         payload = json.dumps(body, separators=(",", ":")).encode()
@@ -528,14 +713,47 @@ class NativeTier1:
                     response.split(b"\r\n", 1)[0]) is not None, "The Firecracker API refused configuration")
 
     @contextmanager
-    def guest(self, deadline):
+    def _open_guest(self, deadline, expected=None, *, port=None):
+        socket_identity = self._socket_identity(self.vsock)
+        require(expected is None or socket_identity == expected, "Guest socket identity changed")
         with self.peer(self.vsock, deadline) as channel:
-            ack = self.harness.exchange(channel, f"CONNECT {self.harness.PORT}", deadline)
+            require(self._socket_identity(self.vsock) == socket_identity, "Guest socket changed during connect")
+            port = self.harness.PORT if port is None else port
+            ack = self.harness.exchange(channel, f"CONNECT {port}", deadline)
             require(re.fullmatch(r"OK [1-9][0-9]{0,9}", ack) and int(ack[3:]) <= 0xffffffff,
                     "The vsock connection was not acknowledged")
             hello = f"HELLO {self.nonce}"
             require(self.harness.exchange(channel, hello, deadline) == hello, "Guest identity proof failed")
+            yield channel, socket_identity
+
+    def _close_guest(self):
+        if self._guest_stack is not None:
+            stack = self._guest_stack
+            self._guest_stack = self._guest_channel = None
+            stack.close()
+
+    @contextmanager
+    def guest(self, deadline, *, cleanup=False, port=None):
+        if self.lane_cell:
+            with self._open_guest(deadline, self._guest_identity, port=port) as (channel, _):
+                yield channel
+            return
+        require(port is None, "Alternate guest ports require a qualified lane cell")
+        if self._guest_channel is None:
+            require(cleanup, "No authenticated guest channel is ready for work")
+            with self._open_guest(deadline, self._guest_identity) as (channel, _):
+                yield channel
+            return
+
+        try:
+            channel = self._guest_channel
+            require(BOOT_ID.read_text().strip() == self.grant["boot_id"]
+                    and self._socket_identity(self.vsock) == self._guest_identity, "Guest socket identity changed")
+            self._verify_peer(channel)
             yield channel
+        except (OSError, RuntimeError, ValueError):
+            self._close_guest()
+            raise
 
     def launch(self, profile, stage):
         try:
@@ -556,7 +774,8 @@ class NativeTier1:
         for endpoint, body in (
             ("/machine-config", {"mem_size_mib": 256, "vcpu_count": 1}),
             ("/boot-source", {"kernel_image_path": APPS["Image"], "initrd_path": APPS["initrd"],
-                              "boot_args": f"panic=1 rdinit=/init mv_nonce={self.nonce}"}),
+                               "boot_args": (f"panic=1 rdinit=/init mv_nonce={self.nonce}"
+                                             + (" psi=1" if self.lane_cell else ""))}),
             ("/vsock", {"guest_cid": 3, "uds_path": "/workspace/vsock.sock"}),
         ):
             if endpoint == "/vsock":
@@ -566,18 +785,27 @@ class NativeTier1:
         self.boot_requested = True
         self.configure("/actions", {"action_type": "InstanceStart"}, deadline)
         while True:
-            try:
-                with self.guest(min(deadline, time.monotonic() + 0.5)) as channel:
+            with ExitStack() as candidate:
+                try:
+                    channel, socket_identity = candidate.enter_context(
+                        self._open_guest(min(deadline, time.monotonic() + 0.5)))
                     self.vsock_seen = True
                     pong = self.harness.exchange(channel, f"PING {self.nonce}", deadline)
                     require(pong == f"PONG {self.nonce}", "Guest readiness mismatch")
                     uname = self.harness.exchange(channel, f"UNAME {self.nonce}", deadline)
                     require(re.fullmatch(rf"UNAME {self.nonce} Linux [!-~]+ aarch64", uname) is not None,
                             "Guest architecture identity differs")
-                    break
-            except (ConnectionError, FileNotFoundError, TimeoutError, RuntimeError):
-                time.sleep(min(0.02, self.harness.remaining(deadline)))
-        write_record(self.journal / "isolation.json", self.check_vmm())
+                    require(self._socket_identity(self.vsock) == socket_identity, "Guest socket changed during readiness")
+                except (ConnectionError, FileNotFoundError, TimeoutError, RuntimeError):
+                    candidate.close()
+                    time.sleep(min(0.02, self.harness.remaining(deadline)))
+                    continue
+                self._guest_identity = socket_identity
+                write_record(self.journal / "isolation.json", self.check_vmm())
+                if not self.lane_cell:
+                    self._guest_stack = candidate.pop_all()
+                    self._guest_channel = channel
+                return
 
     def verify_dispatch(self):
         try:
@@ -589,14 +817,61 @@ class NativeTier1:
 
     def sumsq(self, n):
         deadline = time.monotonic() + JOB
-        with self.guest(deadline) as channel:
-            require(time.monotonic_ns() < int(self.grant["expires_mono_ns"]),
-                    "Grant expired before SUMSQ dispatch")
-            result = self.harness.exchange(channel, f"SUMSQ {self.nonce} {n}", deadline)
+        require(not self.fenced, "The attempt is fenced")
+        try:
+            with self.guest(deadline) as channel:
+                expires = int(self.grant["expires_mono_ns"])
+                require(time.monotonic_ns() < expires, "Grant expired before SUMSQ dispatch")
+                result = self.harness.exchange(channel, f"SUMSQ {self.nonce} {n}", min(deadline, expires / 1e9))
+        except RuntimeError as error:
+            raise RuntimeFailure("Guest SUMSQ exchange failed") from error
         match = re.fullmatch(rf"SUMSQ {self.nonce} {n} ([0-9]+)", result)
         if match is None:
             raise RuntimeFailure("Guest SUMSQ proof failed")
+        if self.lane_cell:
+            self.witness_lanes()
         return int(match[1])
+
+    def lane_exchange(self, request, deadline, *, port=None):
+        with self.guest(deadline, port=port) as channel:
+            require(time.monotonic_ns() < int(self.grant["expires_mono_ns"]),
+                    "Grant expired before Atalaya lane dispatch")
+            reply = self.harness.exchange(channel, request, deadline)
+            if port is not None:
+                channel.settimeout(self.harness.remaining(deadline))
+                require(channel.recv(1) == b"", "Guest lane relay did not close")
+        require(channel.fileno() == -1, "Host lane handle did not close")
+        return reply
+
+    def witness_lanes(self):
+        deadline = time.monotonic() + 25
+        try:
+            for lane, port in enumerate(LANE_PORTS):
+                denied = self.lane_exchange(f"RUN {self.nonce} {1 - lane}", deadline, port=port)
+                refusal = f"LANE_DENIED {self.nonce} {lane}"
+                require(denied == refusal, "Cross-lane request was not refused")
+                started = self.lane_exchange(f"RUN {self.nonce}", deadline, port=port)
+                if started == refusal:
+                    raise LaneDenied()
+                require(started == f"LANE_STARTED {self.nonce} {lane}", "Bound lane did not start")
+            result = self.lane_exchange(f"FINISH {self.nonce}", deadline)
+            prefix = f"LANES {self.nonce} {len(LANE_PORTS)} "
+            require(result.startswith(prefix), "Guest did not clean both independent lanes")
+            mount = result.removeprefix(prefix)
+            reason = mount.removeprefix("LIVE-ONLY ")
+            require(mount == "PASS" or (mount != reason and reason in MOUNT03_UNAVAILABLE),
+                    "Guest mount03 outcome was not proved")
+            require(time.monotonic_ns() < int(self.grant["expires_mono_ns"]),
+                    "Grant expired before the lane witness closed")
+            write_record(self.journal / "lanes.json", {
+                **selected(self.grant, WITNESS_BINDING),
+                "guest_nonce_sha256": hash_bytes(self.nonce.encode("ascii")),
+                "cross_lane_refusals": list(range(len(LANE_PORTS))),
+                "clean_lanes": len(LANE_PORTS), "mount03": (
+                    {"status": "PASS"} if mount == "PASS" else {"status": "LIVE-ONLY", "reason": reason}),
+            })
+        except (OSError, RuntimeError) as error:
+            raise IsolationUnverified("Atalaya lane relay did not complete") from error
 
     def _freeze(self, frozen, deadline):
         self.members()
@@ -671,7 +946,7 @@ class NativeTier1:
         forced = False
         if self.process.poll() is None and self.boot_requested and self.runtime is not None:
             try:
-                with self.guest(deadline) as channel:
+                with self.guest(deadline, cleanup=True) as channel:
                     reply = self.harness.exchange(channel, f"STOP {self.nonce}", deadline)
                     require(reply == f"STOPPING {self.nonce}", "Guest stop proof failed")
                 self.process.wait(timeout=self.harness.remaining(deadline))
@@ -729,6 +1004,8 @@ class NativeTier1:
         except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
             raise RuntimeFailure("Native retirement is unproved") from error
         finally:
+            for _, listener, _ in self.lane_relays.values():
+                listener.close()
             if self.status_stream is not None:
                 self.status_stream.close()
             for fd in self.pidfds.values():
@@ -736,14 +1013,22 @@ class NativeTier1:
             self.pidfds.clear()
 
     def _retire(self):
-        members = self._stop() if self.spawn_attempted else []
+        try:
+            members = self._stop() if self.spawn_attempted else []
+        finally:
+            self._close_guest()
         sockets = []
         sockets_proved = True
         if self.workspace_id is not None:
             require(identity(self.workspace) == self.workspace_id
                     and identity(self.runtime_root) == self.runtime_root_id, "The RAM workspace changed")
-            require({item.name for item in self.workspace.iterdir()} <= {"api.sock", "vsock.sock", "console"},
-                    "Unexpected runtime inventory")
+            if self.lane_cell:
+                require({item.name for item in self.workspace.iterdir()} <= {"vmm", *LANE_ENDPOINTS},
+                        "Unexpected host lane inventory")
+            if self.vmm_identity is not None:
+                require(identity(self.vmm_dir) == self.vmm_identity
+                        and {item.name for item in self.vmm_dir.iterdir()} <= {"console", *LANE_ENDPOINTS},
+                        "Unexpected runtime inventory")
             for path, seen, creation_possible in (
                     (self.api, self.api_seen, self.bootstrap_released),
                     (self.vsock, self.vsock_seen, self.vsock_requested)):
@@ -757,7 +1042,19 @@ class NativeTier1:
                     sockets.append({"path": str(path), "state": "never_created"})
                 else:
                     sockets_proved = False
-            (self.workspace / "console").unlink(missing_ok=True)
+            if self.lane_cell:
+                sockets = []
+                for path, listener, binding in self.lane_relays.values():
+                    listener.close()
+                    require(identity(path) == binding, "The retired host lane listener changed identity")
+                    path.unlink()
+                    sockets.append({"path": str(path), "state": "removed"})
+                require(not members or self.lane_bindings is not None and len(sockets) == len(LANE_ENDPOINTS),
+                        "The live host lane handles were not captured")
+            if self.vmm_identity is not None:
+                (self.vmm_dir / "console").unlink(missing_ok=True)
+                if self.lane_cell:
+                    self.vmm_dir.rmdir()
             self.workspace.rmdir()
         if self.scope_id is not None:
             require(self.members() == set(), "The leaf is populated")
@@ -778,6 +1075,9 @@ class NativeTier1:
         require(not os.path.lexists(self.scope) and not os.path.lexists(self.workspace), "Closure paths survive")
         value = {"schema": "vp.fc_custody/v1", "claim": claim, "proof": proof, "observed_mono_ns": observed,
                  "scope_path": str(self.scope), "runtime_dir": str(self.workspace)}
+        if self.lane_cell and proof["kind"] == "reaped":
+            require(self.lane_bindings is not None, "The reap witness lacks captured Tools lane socket bindings")
+            value["lane_socket_bindings"] = self.lane_bindings
         path = self.evidence / (self.name + ".json")
         record = canonical(value)
         # Publish immutable bytes atomically. Tools independently verifies them

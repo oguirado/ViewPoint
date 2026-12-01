@@ -40,7 +40,7 @@ _INT_PATTERN = re.compile(r"[1-9][0-9]*")
 _MAX_INT_DIGITS = 10
 _HEADLESS_TOOL = "vp_headless_call"
 _HEADLESS_VERB = "headless"
-_HEADLESS_REGISTRY = "0d22e8f21b317e6b83e762694702f4c4265dd7da064ffa4284704d3daf69cd21"
+_HEADLESS_REGISTRY = "6d6a7fa22a6cffa4de3128d8870bacfc9b3c229d017d43c203ba6eaf3185e957"
 _REFUSAL_TEXT = {
     "usage_error": "invalid command line",
     "input_error": "invalid input file",

@@ -14,7 +14,7 @@ Search the exact code. Every discovered code has a compact row with source coord
 
 Coordinates use path:line [CITED: named source]. If a line moved, search the literal. The scan reads tracked non-test source under core, daemon-adapter, ui, agents, tools, scripts/judge; tests and inline Rust test modules are excluded. It is a lexical inventory, so it can include internal status labels and cannot discover every dynamically built code.
 
-Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection covers judge prerequisites, admission, capsule/profile selection, runner outcomes, ARM setup, journal and replay.
+Reviewed codes: 60 [MEASURED]; lookup rows: 1009 [MEASURED]. Review selection covers judge prerequisites, admission, capsule/profile selection, runner outcomes, ARM setup, journal and replay.
 
 | Family | Lookup rows [MEASURED] |
 |---|---|
@@ -28,7 +28,7 @@ Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection co
 | [mw_run and tool codes without a registered remedy](#family-mw-unregistered-mw_run-and-tool-codes-without-a-registered-remedy) | 26 |
 | [Electron host and packaging codes](#family-ui-host-electron-host-and-packaging-codes) | 444 |
 | [Renderer (wall UI) codes](#family-ui-renderer-renderer-wall-ui-codes) | 138 |
-| [Tool and agent package codes](#family-tool-code-tool-and-agent-package-codes) | 68 |
+| [Tool and agent package codes](#family-tool-code-tool-and-agent-package-codes) | 74 |
 | [Judge launcher failures](#family-judge-judge-launcher-failures) | 31 |
 
 ## Family replay: Journal replay diagnostics
@@ -996,6 +996,7 @@ Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection co
 | <a id="baseline_paint_absent"></a>`BASELINE_PAINT_ABSENT` | `tools/xpra_tile_r3_client.py:77` | unreviewed | — |
 | <a id="boot_refused"></a>`BOOT_REFUSED` | `tools/p18c_smoke.py:109` | unreviewed | — |
 | <a id="browser_bounded_actions_verified"></a>`BROWSER_BOUNDED_ACTIONS_VERIFIED` | `tools/mw_run_browser_goal.py:357` | unreviewed | — |
+| <a id="canonical_tar_generation_failed"></a>`CANONICAL_TAR_GENERATION_FAILED` | `tools/shipped_inventory.py:229` | unreviewed | — |
 | <a id="capsule_refused"></a>`CAPSULE_REFUSED` | `tools/xpra_tile_r3_client.py:17` | unreviewed | — |
 | <a id="demo_host_unavailable"></a>`DEMO_HOST_UNAVAILABLE` | `tools/mv_demo.py:415`, `tools/mv_demo.py:421`, `tools/mv_demo.py:423`, `tools/mv_demo.py:439`, `tools/mv_demo.py:521` | unreviewed | — |
 | <a id="hidden_view_not_released"></a>`HIDDEN_VIEW_NOT_RELEASED` | `tools/p18b_smoke.py:141` | unreviewed | — |
@@ -1008,10 +1009,12 @@ Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection co
 | <a id="invalid_lease"></a>`INVALID_LEASE` | `tools/mv_demo.py:245`, `tools/mv_identity.py:654` | unreviewed | — |
 | <a id="invalid_recording"></a>`INVALID_RECORDING` | `tools/mv_demo.py:125`, `tools/mv_demo.py:132`, `tools/mv_demo.py:134`, `tools/mv_demo.py:136`, `tools/mv_demo.py:138`, `tools/mv_demo.py:152` | unreviewed | — |
 | <a id="inventory_absence_unknown"></a>`INVENTORY_ABSENCE_UNKNOWN` | `tools/mv_identity.py:175`, `tools/mv_identity.py:178`, `tools/mv_identity.py:576` | unreviewed | — |
+| <a id="inventory_arguments_invalid"></a>`INVENTORY_ARGUMENTS_INVALID` | `tools/shipped_inventory.py:48`, `tools/shipped_inventory.py:283` | unreviewed | — |
 | <a id="inventory_cid"></a>`INVENTORY_CID` | `tools/mv_identity.py:167` | unreviewed | — |
 | <a id="inventory_context"></a>`INVENTORY_CONTEXT` | `tools/mv_identity.py:124`, `tools/mv_identity.py:127`, `tools/mv_identity.py:142`, `tools/mv_identity.py:145` | unreviewed | — |
 | <a id="inventory_custody"></a>`INVENTORY_CUSTODY` | `tools/mv_identity.py:80`, `tools/mv_identity.py:87`, `tools/mv_identity.py:94` | unreviewed | — |
 | <a id="inventory_helper_foreign"></a>`INVENTORY_HELPER_FOREIGN` | `tools/mv_identity.py:613` | unreviewed | — |
+| <a id="inventory_input_invalid"></a>`INVENTORY_INPUT_INVALID` | `tools/shipped_inventory.py:387` | unreviewed | — |
 | <a id="inventory_json"></a>`INVENTORY_JSON` | `tools/mv_identity.py:105`, `tools/mv_identity.py:109` | unreviewed | — |
 | <a id="inventory_payload"></a>`INVENTORY_PAYLOAD` | `tools/mv_identity.py:539` | unreviewed | — |
 | <a id="inventory_payload_changed"></a>`INVENTORY_PAYLOAD_CHANGED` | `tools/mv_identity.py:574` | unreviewed | — |
@@ -1047,10 +1050,13 @@ Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection co
 | <a id="recovered_paint_absent"></a>`RECOVERED_PAINT_ABSENT` | `tools/xpra_tile_r3_client.py:89` | unreviewed | — |
 | <a id="recovery_timeout"></a>`RECOVERY_TIMEOUT` | `tools/xpra_tile_r3_client.py:87` | unreviewed | — |
 | <a id="registration_mismatch"></a>`REGISTRATION_MISMATCH` | `agents/metaviewer_agents/mvctl.py:663` | unreviewed | — |
+| <a id="release_tag_object_mismatch"></a>`RELEASE_TAG_OBJECT_MISMATCH` | `tools/shipped_inventory.py:80`, `tools/shipped_inventory.py:83` | unreviewed | — |
+| <a id="release_tag_signature_invalid"></a>`RELEASE_TAG_SIGNATURE_INVALID` | `tools/shipped_inventory.py:91` | unreviewed | — |
 | <a id="release_unverified"></a>`RELEASE_UNVERIFIED` | `tools/mv_identity.py:808`, `tools/mv_identity.py:810`, `tools/mv_identity.py:814`, `tools/mv_identity.py:846` | unreviewed | — |
 | <a id="reserved_id"></a>`RESERVED_ID` | `tools/mv_identity.py:66`, `tools/mv_identity.py:281` | unreviewed | — |
 | <a id="restart_not_ready"></a>`RESTART_NOT_READY` | `tools/p18c_smoke.py:112` | unreviewed | — |
 | <a id="root_refused"></a>`ROOT_REFUSED` | `tools/xpra_tile_r3_client.py:13` | unreviewed | — |
+| <a id="secret_scan_rejected"></a>`SECRET_SCAN_REJECTED` | `tools/shipped_inventory.py:278` | unreviewed | — |
 | <a id="switch_ui_unproven"></a>`SWITCH_UI_UNPROVEN` | `tools/p18_r2_live.py:102` | unreviewed | — |
 | <a id="uncertain_outcome"></a>`UNCERTAIN_OUTCOME` | `agents/metaviewer_agents/mvctl.py:538`, `agents/metaviewer_agents/mvctl.py:685` | unreviewed | — |
 | <a id="unsafe_control_path"></a>`UNSAFE_CONTROL_PATH` | `tools/mv_identity.py:307` | unreviewed | — |

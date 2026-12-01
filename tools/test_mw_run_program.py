@@ -1,4 +1,5 @@
 """Program lane custody and core-bound planning, without live host input."""
+import asyncio
 import copy
 import json
 from pathlib import Path
@@ -18,6 +19,7 @@ from unittest.mock import Mock, patch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mw_run_program as program
 from metaviewer_agents import mw_run
+from metaviewer_agents.observe import build_observation
 host = program.host
 
 
@@ -2181,6 +2183,7 @@ class PoolTests(unittest.TestCase):
         self.adapter.last_c2_payload = None
         self.adapter.close.side_effect = lambda: self.events.append('close')
         self.pool_process = Mock(side_effect=self.pool_reply)
+        self.run_process = program.subprocess.run
         self.start = Mock(side_effect=self.start_engine)
         self.pixels = b'\0' * (100 * 80 * 3)
         directory = self.root / 'frames-pool-tests'
@@ -2296,6 +2299,210 @@ class PoolTests(unittest.TestCase):
         self.capture.assert_not_called()
         self.wender.assert_not_called()
         self.client.subscribe_frames.assert_not_called()
+
+    def managed_cli(self, arguments):
+        with contextlib.redirect_stdout(io.StringIO()) as output, \
+             contextlib.redirect_stderr(io.StringIO()):
+            try:
+                rc = mw_run.main(arguments)
+            except SystemExit as error:
+                self.fail(f'public mw_run rejected the managed request (rc {error.code})')
+        return rc, json.loads(output.getvalue())
+
+    def managed_projections(self, request):
+        from metaviewer_agents import mcp_server
+
+        command = ['--identity', request['identity'], '--surface-id', request['surface_id'],
+                   '--observe', request['mode'], '--timeout-ms', str(request['timeout_ms'])]
+        rc, result = self.managed_cli(command)
+        api = mw_run.observe_program(**request)
+
+        async def mcp_call():
+            server = mcp_server.create_server(program_observe=mw_run.observe_program)
+            await server.handle(dict(jsonrpc='2.0', id=1, method='initialize', params=dict(
+                protocolVersion=mcp_server.PROTOCOL_VERSION, capabilities={}, clientInfo={})))
+            reply = await server.handle(dict(jsonrpc='2.0', id=2, method='tools/call',
+                params=dict(name='mw_program_observe', arguments=request)))
+            return reply['result']
+
+        mcp = asyncio.run(mcp_call())
+        self.assertEqual(rc, result['rc'])
+        self.assertEqual(mcp['isError'], rc != 0)
+        for other in (api, mcp['structuredContent']):
+            self.assertEqual({k: v for k, v in result.items() if k not in ('receipt', 'report')},
+                             {k: v for k, v in other.items() if k not in ('receipt', 'report')})
+        return result
+
+    def test_g06_managed_program_observation_parity(self):
+        request = dict(identity='vision', surface_id='surface-vision',
+                       mode='vision', timeout_ms=10000)
+        backend = getattr(mw_run, '_load_backend', None)
+        with contextlib.ExitStack() as fixtures:
+            if backend is not None:
+                fixtures.enter_context(patch.object(mw_run, '_load_backend', return_value=program))
+            fixtures.enter_context(patch.object(program, 'build_observation', wraps=build_observation))
+            capture = Path(self.ref['ramws_path']).read_bytes()
+            digest = host.hashlib.sha256(capture).hexdigest()
+            expected_table = dict(element_table(), frame_sha256=digest)
+            fixtures.enter_context(patch.object(program, 'project_element_table',
+                                               wraps=program.vcore.project_element_table))
+            fixture_element = expected_table['elements'][0]
+            fixture_vision = program.vcore._BoundVision(dict(summary='', changed_regions=[], elements=[
+                dict(bbox=fixture_element['bbox'], role='button', name='Covered square', confidence=0.9)
+            ]), digest)
+            self.adapter.perceive.side_effect = lambda frame: fixture_vision
+            self.client.host_env, _ = host.attach_env({}, discover=lambda: dict(
+                self.env, MV_CORE_CONFIG='/fixture/config.json', XDG_RUNTIME_DIR='/fixture'))
+
+            result = self.managed_projections(request)
+            self.assertEqual(result['verdict_code'], 'PROGRAM_OBSERVATION_VERIFIED')
+            self.assertEqual(result['observation']['frame']['sha256'], digest)
+            self.assertEqual(result['observation']['table'], expected_table)
+            self.assertEqual(self.events, ['acquire', 'start', 'capture', 'close', 'release'] * 3)
+
+            self.events.clear()
+            self.client.host_env.pop('MV_VISION_POOL_HELPER')
+            missing = self.managed_projections(request)
+            self.assertEqual(missing['verdict_code'], 'MW_PROGRAM_POOL_UNAVAILABLE')
+            self.assertEqual(self.events, [])
+            self.client.host_env['MV_VISION_POOL_HELPER'] = str(self.helper)
+
+            policy = self.root / 'program-perception' / 'surface-vision.json'
+            correct = json.loads(policy.read_text())
+            wrong = dict(correct, run_id='run-hw-foreign')
+            self.write_private('program-perception', 'surface-vision', wrong, 0o400)
+            foreign = self.managed_projections(request)
+            self.assertEqual(foreign['verdict_code'], 'MW_PROGRAM_POLICY_BINDING')
+            self.assertEqual(self.events, [])
+
+            self.write_private('program-perception', 'surface-vision', correct, 0o400)
+            original_reply = self.pool_process.side_effect
+
+            def expired_reply(command, **kwargs):
+                reply = original_reply(command, **kwargs)
+                if command[4] == 'acquire':
+                    lease = json.loads(reply.stdout)
+                    lease['expires_at_monotonic'] = time.monotonic() - 1
+                    return self.reply(**lease)
+                return reply
+
+            self.pool_process.side_effect = expired_reply
+            expired = self.managed_projections(request)
+            self.assertEqual(expired['verdict_code'], 'MW_PROGRAM_POOL_EXPIRED')
+            self.assertEqual(self.events, ['acquire', 'release'] * 3)
+            for failure in (missing, foreign, expired):
+                self.assertEqual(failure['rc'], 6)
+                self.assertNotIn('observation', failure)
+                self.assertTrue(failure['reason'])
+                self.assertEqual(failure['next_action']['command'], 'python3')
+                self.assertFalse(failure['next_action']['requires_operator'])
+            self.assertTrue(expired['next_action']['retryable'])
+            self.pool_process.side_effect = original_reply
+            for failure, fixture_change in (
+                (missing, lambda: self.client.host_env.pop('MV_VISION_POOL_HELPER')),
+                (foreign, lambda: self.write_private('program-perception', 'surface-vision', wrong, 0o400)),
+            ):
+                with self.subTest(code=failure['verdict_code']):
+                    self.assertIn('retry_after', failure)
+                    self.assertIsNone(failure['retry_after'])
+                    next_command = failure['next_command']
+                    argv = next_command['argv']
+                    self.assertEqual(next_command['scope'], 'current_lane')
+                    self.assertEqual(argv[:4], ['python3', '-B', '-m', 'metaviewer_agents.mw_run'])
+                    self.assertEqual(argv, ['python3', *failure['next_action']['args']])
+                    self.assertIn('--check-observe', argv)
+                    self.assertNotIn('--observe', argv)
+                    fixture_change()
+                    self.events.clear()
+                    self.pool_process.reset_mock()
+                    before = policy.read_bytes()
+                    try:
+                        rc, diagnosis = self.managed_cli(argv[4:])
+                        self.assertEqual(rc, 6)
+                        self.assertEqual(diagnosis['code'], failure['code'])
+                        self.assertTrue(diagnosis['reason'])
+                        self.assertIsNotNone(diagnosis['next_command'])
+                        self.assertGreater(diagnosis['retry_after'], 0)
+                        self.assertEqual(diagnosis['next_command'], next_command)
+                        action = diagnosis['next_action']
+                        self.assertEqual([action['command'], *action['args']], argv)
+                        self.assertEqual(action['retry_after_ns'], diagnosis['retry_after'])
+                        self.assertTrue(action['retryable'])
+                        self.assertFalse(action['requires_operator'])
+                        self.assertEqual(action['effect_class'], 'diagnose_readonly')
+                        rc, still_blocked = self.managed_cli(diagnosis['next_command']['argv'][4:])
+                        self.assertEqual((rc, still_blocked['code']), (6, failure['code']))
+                        self.assertEqual(still_blocked['next_command'], next_command)
+                        self.assertEqual(still_blocked['next_action'], action)
+                        self.assertEqual(self.events, [])
+                        self.pool_process.assert_not_called()
+                        self.assertEqual(policy.read_bytes(), before)
+                    finally:
+                        self.client.host_env['MV_VISION_POOL_HELPER'] = str(self.helper)
+                        self.write_private('program-perception', 'surface-vision', correct, 0o400)
+                    rc, diagnosis = self.managed_cli(still_blocked['next_command']['argv'][4:])
+                    self.assertEqual(rc, 0)
+                    self.assertEqual(diagnosis['verdict_code'], 'PROGRAM_OBSERVATION_READY')
+                    self.assertEqual(self.events, [])
+                    self.assertEqual(self.managed_cli(diagnosis['next_command']['argv'][4:])[0], 0)
+
+                    env = dict(os.environ, PYTHONPATH=str(program.ROOT / 'agents'),
+                               MV_CORE_CONFIG=str(self.root / 'missing-config.json'))
+                    child = self.run_process(argv, cwd=self.root, env=env, capture_output=True,
+                                             text=True, timeout=15, check=False)
+                    self.assertEqual(child.returncode, 6, child.stderr)
+                    self.assertEqual(json.loads(child.stdout)['code'], 'MW_RUN_ATTACH')
+
+            with self.subTest(code=expired['verdict_code']):
+                self.assertIn('retry_after', expired)
+                self.assertEqual(expired['retry_after'], 0)
+                argv = expired['next_command']['argv']
+                self.assertEqual(argv, ['python3', *expired['next_action']['args']])
+                self.assertIn('--observe', argv)
+                self.events.clear()
+                self.assertEqual(self.managed_cli(argv[4:])[0], 0)
+                self.assertEqual(self.events, ['acquire', 'start', 'capture', 'close', 'release'])
+            self.client.subscribe_frames.assert_not_called()
+
+    def test_g06_public_observation_scrubs_credentials(self):
+        fixture = 'synthetic-credential-marker'
+        label = 'Status Authorization: Bearer ' + fixture
+        ax = dict(elements=[
+            dict(name=label, role='button', nested={'authorization': fixture}),
+            dict(name='Ordinary label', role='button'),
+            dict(name='Protected field', role='entry', value=fixture, states={'protected': True}),
+        ])
+        table = element_table()
+        table['elements'][0]['name'] = label
+        self.adapter.perceive.side_effect = None
+        self.adapter.perceive.return_value = program.vcore._BoundVision(dict(
+            summary=label, changed_regions=[], elements=[
+                dict(bbox=table['elements'][0]['bbox'], role='button', name=label, confidence=0.9)
+            ]), self.ref['sha256'])
+        request = dict(identity='vision', surface_id='surface-vision', timeout_ms=10000)
+        with patch.object(mw_run, '_load_backend', return_value=program), \
+             patch.object(program.ProgramBackend, 'ax', return_value=ax), \
+             patch.object(program, 'build_observation', wraps=build_observation), \
+             patch.object(program, 'project_element_table', return_value=table):
+            for mode, field in (('vision', 'table'), ('cdp-atspi', 'ax_snapshot')):
+                with self.subTest(mode=mode):
+                    result = self.managed_projections(dict(request, mode=mode))
+                    self.assertEqual(result['rc'], 0)
+                    observation = result['observation'][field]
+                    self.assertNotIn(fixture, json.dumps(observation))
+                    self.assertTrue(observation['elements'][0]['name'].startswith('Status'))
+                    if mode == 'cdp-atspi':
+                        self.assertEqual(observation['elements'][1]['name'], 'Ordinary label')
+                        self.assertNotIn('authorization', observation['elements'][0]['nested'])
+                    receipt = json.loads(Path(result['receipt']).read_bytes())
+                    self.assertNotIn(fixture, json.dumps(receipt))
+                    self.assertEqual(receipt[field], observation)
+                    report = json.loads(Path(result['report']).read_bytes())
+                    self.assertNotIn(fixture, json.dumps(report))
+                    self.assertEqual(report['observation'], result['observation'])
+                    if mode == 'vision':
+                        self.assertEqual(receipt['frame']['sha256'], self.ref['sha256'])
+                        self.assertEqual(receipt['observation']['frame_ref'], receipt['frame'])
 
     def test_pool_production_normal_pixel_and_ocr_routes_hold_grant(self):
         def moves(backend, _planner, _goal, _steps, timeout, **_):

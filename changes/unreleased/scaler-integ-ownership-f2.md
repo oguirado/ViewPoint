@@ -1,0 +1,4 @@
+- Keep the installed Python runtime leased while a service imports and uses it, including Python command mode, and permit unrelated Python processes to continue during an install.
+- Refuse mutation when a command-mode process could still use an older installation that has no lease.
+- Preserve both named and resolved recovery paths. Automatically select a fresh destination after an occupied override or fallback.
+- Return the missing ARM64 Docker image pin and a runnable retry in local registration refusals.

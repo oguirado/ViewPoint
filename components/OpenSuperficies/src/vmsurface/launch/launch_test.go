@@ -11,7 +11,7 @@ func TestArgsGolden(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []string{"-machine", "virt-8.2,accel=kvm,gic-version=host", "-cpu", "host,pmu=off", "-smp", "4", "-m", "6144", "-nodefaults", "-no-user-config", "-display", "none", "-monitor", "none", "-sandbox", "on,obsolete=deny,elevateprivileges=deny,spawn=deny,resourcecontrol=deny", "-kernel", "/usr/local/share/srf-vm/Image", "-append", "console=ttyAMA0 root=PARTUUID=c0ffee00-5a1e-4d0e-9e00-0e5f0a70c001 ro init=/init", "-drive", "file=/profile/disk.ext4,if=none,format=raw,id=profile", "-device", "virtio-blk-device,drive=profile", "-drive", "file=/usr/local/share/srf-vm/root.raw,if=none,format=raw,readonly=on,id=root", "-device", "virtio-blk-device,drive=root", "-device", "virtio-serial-device"}
+	want := []string{"-machine", "virt-8.2,accel=kvm,gic-version=host", "-cpu", "host,pmu=off", "-smp", "4", "-m", "6144", "-nodefaults", "-no-user-config", "-display", "none", "-monitor", "none", "-nic", "none", "-sandbox", "on,obsolete=deny,elevateprivileges=deny,spawn=deny,resourcecontrol=deny", "-kernel", "/usr/local/share/srf-vm/Image", "-append", "console=ttyAMA0 root=PARTUUID=c0ffee00-5a1e-4d0e-9e00-0e5f0a70c001 ro init=/init", "-drive", "file=/profile/disk.ext4,if=none,format=raw,id=profile", "-device", "virtio-blk-device,drive=profile", "-drive", "file=/usr/local/share/srf-vm/root.raw,if=none,format=raw,snapshot=on,id=root", "-device", "virtio-blk-device,drive=root", "-device", "virtio-serial-device"}
 	for _, p := range []string{"control", "agent", "view"} {
 		want = append(want, "-chardev", "socket,id="+p+",path=/run/newton-tenant/"+p+".sock,server=on,wait=off", "-device", "virtserialport,chardev="+p+",name=opensuperficies."+p)
 	}
