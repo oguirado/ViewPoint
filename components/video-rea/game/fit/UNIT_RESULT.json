@@ -1,0 +1,29 @@
+{
+  "unit": "V2_PROJECTED_RULER_BINDING",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env TMPDIR=\"$PWD/components/video-rea/game/fit\" PYTHONPATH=components/video-rea bash -c 'python3 -B -m unittest discover -s components/video-rea/game/fit/tests -q && python3 -B -m unittest game.qualify.test_replay_coverage -q'",
+  "files": [
+    "components/video-rea/game/fit/UNIT_RESULT.json",
+    "components/video-rea/game/fit/fixture_calibration/ruler.json",
+    "components/video-rea/game/fit/fixture_calibration/selection.json",
+    "components/video-rea/game/fit/fixture_physics.py",
+    "components/video-rea/game/fit/tests/test_fixture_physics.py"
+  ],
+  "oracles": {
+    "scoped_tests": "PASS [MEASURED]. 41 fit tests and 14 public replay regression tests passed. All 6 new tests detected their respective in-memory mutations.",
+    "metric_readback": "PASS [MEASURED]. The selected synthetic ruler spans 0.20–0.24 m over 20–25 px. The reopened rea.game.physics/v1 and rea.game.physics_fit/v1 closure carries bounds [0.008, 0.012] m/px and a midpoint of 0.010 m/px at v1-gui-001/public, geometry epoch 0, frame 0, PTS 0 ms.",
+    "pixel_only": "PASS [MEASURED]. A fit without a ruler leaves pixel_to_world null and unresolved. The public schedule 804d30018a39ca449539aacc8fe4c974591b88e2567e0105eb29389ffba22d23 retains world_scale.status=AUSENTE and world_scale.value=null in its replay readback."
+  },
+  "negatives": {
+    "replacement_ruler": "REFUSED [MEASURED]. A replacement that passes ruler_bounds with its own recomputed digest failed the frozen selection. Rewriting the selection to contain that digest also failed its fixed pin.",
+    "different_epoch": "REFUSED [MEASURED]. A self-consistent ruler from geometry epoch 1 of the same V1 recording failed the selection for epoch 0.",
+    "identical_pixels": "REFUSED [MEASURED]. Frame 1 has the same decoded pixels, encoded frame digest and geometry epoch as frame 0, but a distinct presentation occurrence.",
+    "live_path": "LIVE_EXECUTION_PARKED [MEASURED]. Live gate AUSENTE. Refusal precedes calibration and V1 reads."
+  },
+  "notes": [
+    "Implemented at detached base 25a5f95fc [MEASURED] in /tmp/rfn-V2_PROJECTED_RULER_BINDING under the RF-V row of OVERNIGHT_STRATEGY_REA.md, REA joint strategy v2r1.",
+    "game.fit.fixture_physics.project_fixture_fit uses a fixed SHA-256 for the public selection (795f2239afb32098988d74a0c9661381fc4394601c32f4e2f88ae6fa8784c747 [MEASURED]). The selection names recording e6df5903acb07df421d3d2b38e931473cbc3fa80c514ac8742975d2baef3c98d, V1 frame record 76e1a6dae19548de2fce64fb2ab26c920b49be70a2df058091864d8461685841 and strict ruler digest 47d649cb4b713a262e5135d96056fe54c5ef91cde1db6afea1f8832ffd2ad3e7 [MEASURED]. The midpoint represents the interval in the existing scalar field.",
+    "Read accepted V1 evidence through components/video-rea/game/scene/fixture_candidate/receipt.json (023e986dc87a341e3641d714510a8ab3a0cc7e231207d0780da95766836a4d71 [MEASURED], INCOMPLETE/3) and its pinned predictions.json (da23030cb92881ed2893442601629a5b0d8225f7ad4440f9945a7eb277cfe8fd [MEASURED]). G1A and G1B are fixture_candidate in that report. The separate V1 scale_control remains ACCEPTED at ad2bd8f8cd0f6431fe23a8a3bd024fa37f0bfc8b19c808c2fbd5127df7d5d17f [CITED].",
+    "Architecture sources were /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+    "Fixture evidence is scoped to RF-V/V2 preparation for RF-VOUT. ORACLE-F release, G2/G3A/G3B, FL2 qualification, G4, D37 W5-VISION selection and independent Gemini review are AUSENTE for this unit."
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "unit": "EXPOSE_OBSERVER_RUNNER",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- bash components/video-rea/video_rea/expose/tests/run_scoped.sh",
+  "files": [
+    "components/video-rea/video_rea/expose/UNIT_RESULT.json",
+    "components/video-rea/video_rea/expose/tests/run_scoped.sh",
+    "components/video-rea/video_rea/expose/tests/test_observer_assignment_coverage.py"
+  ],
+  "oracles": {
+    "scoped_exposure_suite": "PASS [MEASURED]. All 31 discovered exposure tests passed with zero skips.",
+    "plain_discovery": "PASS [MEASURED]. Both real receipt tests passed. The exposure suite ran 31 tests with five skips for cases that require the PID namespace.",
+    "retention_discovery_exposure": "PASS [MEASURED]. The retention runner's isolated child discovered the component and was restricted to video_rea.expose.tests.* for the reproduction. It accounted for all 31 assigned exposure tests, with 26 passes and five PID-namespace skips. Both real receipt tests passed.",
+    "retention_discovery_component": {
+      "cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- python3 -IB components/video-rea/slot_host/retention_fixture/run.py --workspace /home/OPERATOR/.local/state/rea-retention --discover .",
+      "observer_test": "PASS [MEASURED] for video_rea.expose.tests.test_observer_assignment_coverage.ObserverAssignmentCoverageTests.test_real_cli_and_mcp_receipt_covers_preassigned_roles.",
+      "runner_status": "FAIL [MEASURED] with TEST_ID_MISMATCH. The runner started 985 of 1033 assignments. The 48 missing IDs included game.qualify.test_replay_coverage.ReplayCoverageTests cases. Unittest recorded zero failures and zero errors."
+    },
+    "assignment_and_recovery": "PASS [MEASURED]. The real CLI and MCP fixture receipts matched all 16 preassigned process identities and their expected exits, exercised list, describe and reopen, and kept operator_touches and operator_owned_steps at zero. The prompt control counted one touch.",
+    "baseline_receipt": {
+      "path": "components/video-rea/video_rea/expose/R34_FIXTURE_RECEIPT.json",
+      "sha256": "0ee13072e4bf5cefbc168a30a67b45e14f5ec5013c532aa404a9d969b2a76c90 [MEASURED]",
+      "origin": "fixture",
+      "live_status": "LIVE_EXECUTION_PARKED"
+    }
+  },
+  "negatives": {
+    "baseline_without_home": "PASS [MEASURED]. The new HOME-free receipt test failed with ModuleNotFoundError for referencing when replayed against the baseline wrapper. The same test passed with host Python user-base forwarding.",
+    "receipt_integrity": "PASS [MEASURED]. The scoped suite rejected forged continuation argv, invalid process assignments, missing probe or cleanup evidence, inconsistent blocked flags and success JSON masking a wrong exit.",
+    "live_path": "PASS [MEASURED]. The observer refused the live selector before child launch with LIVE_EXECUTION_PARKED. The offline CLI and MCP probes for live-shaped requests returned HOLD with executed=false."
+  },
+  "notes": [
+    "Worktree /tmp/rfn-EXPOSE_OBSERVER_RUNNER is detached at 700a17eb7 [MEASURED]. The retention runner clears HOME. After UID mapping, Python used the namespace root's user site and could not import the host user's referencing dependency. run_scoped.sh resolves the host Python user base before UID mapping and forwards it to the fixture processes via PYTHONUSERBASE.",
+    "Historical failure evidence is /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/branch-check/discover_u2.txt.",
+    "The EXPOSE_OBSERVER_RUNNER row is AUSENTE in OVERNIGHT_STRATEGY_REA.md. BRIEF.md and EXPOSE_CHECK in /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-1126/ADDENDUM_R34.md govern the fixture fix. RF-R/R3 records the wider exposure surface.",
+    "The architecture inputs are /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+    "Production Q2 admission, applicable MAIN enrolment, Tools T03/T05/T06, LocalOpenPolicy, rea.live_activation/v2, production exchange schemas and pins, exact-operation retention deployment, fresh ConformanceReceipt, independent retained readback and separate live host qualification are AUSENTE. G-FIDELITY and W5-PASS are AUSENTE for this fixture."
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "unit": "INDEXED_BANK_STATUS_K2",
+  "tests_cmd": "systemd-run --user --scope --expand-environment=no -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- unshare --user --map-root-user --net -- bash -euo pipefail -c 'scratch=$(mktemp -d \"$PWD/components/video-rea/game/qualify/.fixture-suite-XXXXXX\"); cleanup() { rm -rf -- \"$scratch\"; }; trap cleanup EXIT; git ls-files -z -- components/video-rea components/vp-direct/schemas/vp.artifact_ref_v1.schema.json | tar -cf - --null -T - | tar -xf - -C \"$scratch\"; cd \"$scratch/components/video-rea\"; export PYTHONPATH=.:game/scene/tests PYTHONDONTWRITEBYTECODE=1 TMPDIR=\"$PWD/game/qualify\"; \"$@\"' bash python3 -B -m run_public_evidence_tests game.qualify.test_critical_oracle_readback game.qualify.test_indexed_occurrence_readback game.qualify.test_modality_controls game.qualify.test_public_bank_coverage game.qualify.test_replay_coverage game.qualify.test_rule_readback game.qualify.test_stochastic_binding game.fit.tests.test_v2.MeasurementTests game.fit.tests.test_v2.DistributionTests test_atlas_fixture test_fixture_v1 test_public_evidence",
+  "files": [
+    "components/video-rea/game/qualify/__main__.py",
+    "components/video-rea/game/qualify/indexed_occurrence_readback.py",
+    "components/video-rea/game/qualify/modality.py",
+    "components/video-rea/game/qualify/test_critical_oracle_readback.py",
+    "components/video-rea/game/qualify/test_indexed_occurrence_readback.py",
+    "components/video-rea/game/qualify/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "bank_failure": "Sequential qualification and both seeks under identical pins reported rea.game.modality_result/v1 status FAIL and fixture CLI exit code 3 [MEASURED]. The bank contained both a mismatch and an abstention.",
+    "selected_readback": "v1-cross-001/a/vision-only retained mismatch and its first divergence on presentation.pts_ticks at tick 3 [MEASURED]. v1-cross-001/b/vision-only retained match with no first divergence. Both preserved their per-side offsets in indexed_readback.",
+    "all_match": "Sequential qualification and indexed seek reported PASS on the all-match bank [MEASURED].",
+    "abstain_only": "Sequential qualification and indexed seeks reported INCOMPLETE when the bank contained an abstention and no mismatches. The selected cases retained their abstain and match verdicts [MEASURED].",
+    "verification": "The BRIEF.md command passed 29 tests and the receipt command passed 137 tests, both with zero skips [MEASURED]. The three strengthened regressions failed on the baseline production code [MEASURED]."
+  },
+  "negatives": {
+    "other_assignment": "Seeking v1-cross-001/b/vision-only exposed the mismatch in v1-cross-001/a/vision-only. The baseline had reported PASS on that seek [MEASURED].",
+    "resealed_index": "Changing and repinning a verdict outside the selected assignment yielded FAIL and no indexed_readback [MEASURED].",
+    "live_and_heldout": "Live and held-out requests returned INCOMPLETE before opening inputs. Live reported LIVE_EXECUTION_PARKED. G15, heldout_scoring and medicion_gain were AUSENTE [MEASURED]."
+  },
+  "notes": [
+    "D4-INDEXED-STATUS-CHANGES-WITH-SEEK. Sequential qualification and indexed readback share FAIL, INCOMPLETE, PASS precedence. Indexed qualification reduces every rebuilt case after verifying the supplied index against the pinned assignment and journals.",
+    "The critical-oracle integration test now checks bank FAIL and the selected v1-ambig-001/a/joined abstain verdict separately.",
+    "The dedicated INDEXED_BANK_STATUS_K2 row in OVERNIGHT_STRATEGY_REA.md is AUSENTE. BRIEF.md supplied the unit acceptance criteria within RF-V fixture scope.",
+    "Architecture references were /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+    "Verification used RF_V_PUBLIC_EVIDENCE=/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence. The receipt command stages the inherited suite inside game/qualify so fixture writes stay within the assigned surface.",
+    "Worktree /tmp/rfn-INDEXED_BANK_STATUS_K2 at 3a30c487a [MEASURED]. Receipt /tmp/rfn-INDEXED_BANK_STATUS_K2/components/video-rea/game/qualify/UNIT_RESULT.json."
+  ]
+}

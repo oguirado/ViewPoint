@@ -1,0 +1,59 @@
+{
+  "unit": "REFUSAL_TARGET_AND_CAUSE_K2",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 python3 -IB components/video-rea/slot_host/retention_fixture/run.py --workspace /home/OPERATOR/.local/state/rea-retention slot_host.projections.tests.test_projected_refusal_readback slot_host.projections.tests.test_projections",
+  "files": [
+    "components/video-rea/slot_host/projections/mcp_lane.py",
+    "components/video-rea/slot_host/projections/project.py",
+    "components/video-rea/slot_host/projections/tests/test_projected_refusal_readback.py",
+    "components/video-rea/slot_host/projections/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "exact_readback": {
+      "status": "PASS [MEASURED]",
+      "test": "test_typed_refusal_and_registered_readback_roundtrip",
+      "evidence": "After host.behaviour.record returned LIVE_EXECUTION_PARKED, preparing the published host.slot.inspect action selected the failed slot's local-2 installation with local-1 configured as the default. Executing the read-only action returned selected_installation_ref=local-2."
+    },
+    "failure_cause": {
+      "status": "PASS [MEASURED]",
+      "evidence": "The genuine local_open_retention_ready diagnostic round-tripped through MCP, JSON and control reply validation. The retention probe refused effect dispatch, and retry_condition.automatic_retry remained false."
+    },
+    "protected_fixture_run": {
+      "status": "PASS [MEASURED]",
+      "scope": "run-r588fae176a634302a376da878fd6c9eb.scope",
+      "invocation_id": "ae8204b473314bcab789934b35063498",
+      "passed": "17/17 [MEASURED]",
+      "skipped": "0 [MEASURED]"
+    }
+  },
+  "negatives": {
+    "D3-READBACK-WRONG-INSTALLATION": {
+      "status": "PASS [MEASURED]",
+      "test": "test_rejects_readback_omitting_the_failed_installation",
+      "evidence": "Omission would select local-1 through ordinary inspection normalization. The refusal validator rejected that action with SCHEMA_INVALID before inspection."
+    },
+    "D3-REFUSAL-PREDICATE-SELF-VALIDATES": {
+      "status": "PASS [MEASURED]",
+      "test": "test_rejects_coherently_substituted_failure_predicate",
+      "evidence": "Changing both failed_predicate and retry_condition.predicate to installation_ready returned SCHEMA_INVALID."
+    },
+    "uninspectable_target": {
+      "status": "PASS [MEASURED]",
+      "test": "test_parked_readback_reports_an_uninspectable_target",
+      "evidence": "An omitted slot, unknown installation or unenrolled slot returned LIVE_EXECUTION_PARKED and reported readback unavailability without publishing a next_action."
+    },
+    "baseline": {
+      "status": "FAIL [MEASURED]",
+      "scope": "run-rae4c4d95801e4ce79c98b383305aba8d.scope",
+      "invocation_id": "0b3ac083af9146d3b3a9d34b978b57e3",
+      "evidence": "The exact-target oracle and all new negative cases failed at 398abae47 with only the test changes applied."
+    }
+  },
+  "notes": [
+    "Worktree /tmp/rfn-REFUSAL_TARGET_AND_CAUSE_K2 at 398abae47 [MEASURED].",
+    "Fixture mandate: /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/u/REFUSAL_TARGET_AND_CAUSE_K2/BRIEF.md and RF-Q in /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/u/REFUSAL_TARGET_AND_CAUSE_K2/OVERNIGHT_STRATEGY_REA.md.",
+    "Architecture: /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md, amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+    "The test uses the host.behaviour.record payload schema from components/video-rea/slot_host/runtime/tools.py. project.py permits an explicitly verified installation for passive discovery when a different installation is configured as the default.",
+    "A host payload must identify both the slot and the installation to publish a readback action.",
+    "Live admission remains LIVE_EXECUTION_PARKED. Production MAIN enrolment, Tools T03/T05/T06, LocalOpenPolicy, rea.live_activation/v2, production v2 exchange schemas and pins, exact-operation retention deployment, fresh ConformanceReceipt, independent retained readback, separate host qualification and an independent candidate review are AUSENTE."
+  ]
+}

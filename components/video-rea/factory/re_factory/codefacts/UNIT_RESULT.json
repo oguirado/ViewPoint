@@ -1,0 +1,153 @@
+{
+  "unit": "Q1_CODEFACTS_READBACK",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 python3 -IB components/video-rea/slot_host/retention_fixture/run.py --workspace /home/OPERATOR/.local/state/rea-retention factory.re_factory.codefacts.test_q1_handoff factory.re_factory.codefacts.test_lineage",
+  "files": [
+    "components/video-rea/contracts/ext/Q1_EXCHANGE_CANONICAL_CODEFACTS_PINS.json",
+    "components/video-rea/contracts/ext/Q1_EXCHANGE_PORTABLE_PINS.json",
+    "components/video-rea/contracts/ext/Q1_EXCHANGE_PUBLISHED_PORTABLE_PINS.json",
+    "components/video-rea/contracts/ext/successor.py",
+    "components/video-rea/factory/re_factory/codefacts/UNIT_RESULT.json",
+    "components/video-rea/factory/re_factory/codefacts/test_lineage.py",
+    "components/video-rea/factory/re_factory/codefacts/test_q1_handoff.py",
+    "components/video-rea/factory/re_factory/codefacts/validate.py",
+    "components/video-rea/slot_host/adapters/craft-anything/tests/test_equal_content.py",
+    "components/video-rea/slot_host/projections/Q1_PORTABLE_OFFLINE_CONFORMANCE.json",
+    "components/video-rea/slot_host/projections/q1_fixtures.py",
+    "components/video-rea/slot_host/projections/tests/test_q1_exchange.py",
+    "components/video-rea/slot_host/runtime/exchange_fixture.py"
+  ],
+  "oracles": {
+    "Q1-WORKSPACE": {
+      "status": "PASS [MEASURED]",
+      "runner": "components/video-rea/slot_host/retention_fixture/run.py",
+      "workspace": "/home/OPERATOR/.local/state/rea-retention",
+      "regression": "Command 24 [CITED] reached both model and emit assertions through the protected runner.",
+      "result": "24/24 tests passed in 61.182 s with 0 skipped [MEASURED].",
+      "scope_unit": "run-r92c90f246cb64ccfaea977c175c2f949.scope",
+      "invocation_id": "5471dd0c628341d888bb569025d2ece6"
+    },
+    "Q1_PORTABLE_DEFAULT.B2": "PASS [MEASURED]. The handoff compares explicitly to successor.PORTABLE_FIXTURE_GENERATION and verifies matching schema digests before validating both operation faces.",
+    "B3U-Q1-CODEFACTS": {
+      "status": "PASS [MEASURED]",
+      "shared_admission": "Both validate_fixture paths reopen the pinned export and admit the same canonical facts under shared job and IR digests.",
+      "record_schema": "re.codefacts/v1",
+      "fixture_producer": "components/video-rea/factory/re_factory/codefacts/validate.py",
+      "fixture_builder": "components/video-rea/slot_host/projections/q1_fixtures.py",
+      "export_receipt": "components/video-rea/slot_host/adapters/craft-anything/equal-content.receipt.json",
+      "export_receipt_sha256": "9a3f40c6bc27d6a4c9f62229d0a57527ae04dbd309a38a53c6791db59a22d64f [MEASURED]",
+      "admission_sha256": "5d49295cc2e737bb26533f97d53604d36fa4d2facb34f77b374cbdc2ea52a444 [MEASURED]",
+      "lineage_sha256": "39150ffbdf32c3c949c9b03af0f722ddf3a61d80e556c9d7d67bd564c279368a [CITED]",
+      "artifact_sha256": "fc3a07a9abffb8e1b915058f90aa916028051f8582a0abf33d7bb8c955fe9436 [MEASURED]",
+      "codefacts_sha256": "88d719c4c8c51185618ead5cca7bd0bf95113b9f6d5d2978a23b15ec3f0e3815 [MEASURED]",
+      "coverage": "43 of 50 bytes examined [MEASURED]",
+      "residuals": "undecoded_range at offset 35 length 3 and offset 46 length 4 [MEASURED]",
+      "b3u_disposition": "OK/0 [MEASURED], origin=fixture, profile=offline_fixture, promotion=false [CITED]",
+      "selectors": [
+        [
+          "urn:rea.slot_request:v2#slot=binary_model&operation=model",
+          "urn:rea.slot_result:v2#slot=binary_model&operation=model"
+        ],
+        [
+          "urn:rea.slot_request:v2#slot=binary_model&operation=emit",
+          "urn:rea.slot_result:v2#slot=binary_model&operation=emit"
+        ]
+      ],
+      "faces": [
+        "binary_model/model output",
+        "binary_model/emit input"
+      ],
+      "profile": "S",
+      "test": "factory.re_factory.codefacts.test_q1_handoff.Q1CodefactsHandoffTests.test_same_admitted_bytes_pass_model_output_and_emit_input",
+      "coverage_test": "factory.re_factory.codefacts.test_lineage.FixtureLineageTests.test_equal_content_preserves_sibling_extents_and_each_occurrence"
+    },
+    "B2U-PRODUCER-REVISION": {
+      "status": "PASS [MEASURED]",
+      "disposition": "OK/0 [MEASURED], origin=fixture, profile=offline_fixture, promotion=false.",
+      "equal_content": {
+        "producer_revision": "c2f24a9cfd966e436ccdf6a5e8a78639b3ff0afa [MEASURED]",
+        "source_sha256": "fc3a07a9abffb8e1b915058f90aa916028051f8582a0abf33d7bb8c955fe9436 [MEASURED]",
+        "witness_sha256": "7f4cd35875984f8c1e35a072f86e62bb654162773aca73985f6349699358d738 [MEASURED]",
+        "receipt_path": "components/video-rea/slot_host/adapters/craft-anything/equal-content.receipt.json",
+        "receipt_sha256": "9a3f40c6bc27d6a4c9f62229d0a57527ae04dbd309a38a53c6791db59a22d64f [MEASURED]",
+        "admission_sha256": "5d49295cc2e737bb26533f97d53604d36fa4d2facb34f77b374cbdc2ea52a444 [MEASURED]",
+        "lineage_sha256": "39150ffbdf32c3c949c9b03af0f722ddf3a61d80e556c9d7d67bd564c279368a [MEASURED]",
+        "former_admission_sha256": "d0e35a367b8bdd220d3ba96425bde546ac1c98de6d8daa8c5252df59396cd199 [CITED]",
+        "former_lineage_sha256": "b6cefd453212c006f989c1d8ead340a182b73d022fb780015b7ab17ef4272b19 [CITED]",
+        "witness_path": "components/video-rea/slot_host/adapters/craft-anything/equal-content.fixture.json"
+      },
+      "retained_format": {
+        "producer_revision": "b9a5b3d092cd82426a26dac95dc7e284e62394cb [MEASURED]",
+        "witness_sha256": "a8d85f13b6f7fbfd9a2da81c60fd9b7118de92cc6b704e06728413a5cc91e31e [MEASURED]",
+        "receipt_path": "components/video-rea/slot_host/adapters/craft-anything/retained-format.receipt.json",
+        "receipt_sha256": "c270d89569ba55d8242e36382056959ac7b5a87150ca1bcc685a05c169f3941c [MEASURED]",
+        "admission_sha256": "8e576746cb3c810164f2772bcd2f5c1bc3bad5d07cc03d42b343d9fc634b1f8a [MEASURED]",
+        "lineage_sha256": "29ea21146ff11f045e0ab1f2fe9b1bff0c0ce0bbfdf6b7baeb4629049401aa5d [MEASURED]",
+        "source_sha256": "78ecce8ea55aa51616851f09ea893a17b654e62def6f05e3ec87031c52bad9be [CITED]",
+        "witness_path": "components/video-rea/slot_host/adapters/craft-anything/retained-format.fixture.json"
+      },
+      "regressions": [
+        "factory.re_factory.codefacts.test_lineage.FixtureLineageTests.test_declared_producer_reopens_each_pinned_witness_from_its_revision PASS [MEASURED]",
+        "factory.re_factory.codefacts.test_lineage.FixtureLineageTests.test_equal_content_refuses_historical_producer_even_after_rehashing PASS [MEASURED]"
+      ]
+    },
+    "exchange": {
+      "selector": "CANONICAL_CODEFACTS_FIXTURE_GENERATION",
+      "generation": "82c107dabcb6b2fbebd73fef83ce54864cfe5b8731f5aeedad8ea7dd74f56a91 [MEASURED]",
+      "selection": "active offline fixture default",
+      "active_default": "CANONICAL_CODEFACTS_FIXTURE_GENERATION",
+      "active_default_symbol": "FIXTURE_GENERATION",
+      "provider_schema": "urn:rea.provider:v2 4ceacd992a50df6142d31ab14375cfc97cb2fb6dd516b75415aa56303bbc6066 [MEASURED]",
+      "request_schema": "urn:rea.slot_request:v2 1cb1c8b9a104a5774643f54feeebf05c66ac0e936caacdd7d1ec287bf29e1718 [MEASURED]",
+      "result_schema": "urn:rea.slot_result:v2 db437cdf37dba7ee8533a2e1c96738268ac83ae5564454525ab76c39a6bf928d [MEASURED]",
+      "pins": {
+        "components/video-rea/contracts/ext/Q1_EXCHANGE_PINS.json": "03fe9862f4a32603d26c41646fd3ad4d9970dca21917b81f19fff80f3f287359 [MEASURED]",
+        "components/video-rea/contracts/ext/Q1_EXCHANGE_PUBLISHED_PORTABLE_PINS.json": "9364980e6af23d9eb998374a22d7904438291081217deddbd7112091153f8070 [MEASURED]",
+        "components/video-rea/contracts/ext/Q1_EXCHANGE_PORTABLE_PINS.json": "152d165f87e6dbcb4890235dc852fdb1056870824862e7d1d27019f3331e8a7d [MEASURED]",
+        "components/video-rea/slot_host/projections/Q1_OFFLINE_CONFORMANCE.json": "cb2836dce20249033eae4ad1cc3df2952397499e1ef2ff504fe3c3144209e9f8 [MEASURED]",
+        "components/video-rea/slot_host/projections/Q1_PORTABLE_OFFLINE_CONFORMANCE.json": "f0a038049e5bee450f7b1cd75fb4d0f6ac73a49d3b9d635ff9c3226cd2cad7cb [MEASURED]",
+        "components/video-rea/slot_host/adapters/rea/Q1_STRICT_PORTABLE_OFFLINE_CONFORMANCE.json": "57b08f16eb74f500ef3e995a9357d2f9c061423d41d852e25a61551c08368c41 [MEASURED]",
+        "components/video-rea/contracts/ext/Q1_EXCHANGE_CANONICAL_CODEFACTS_PINS.json": "82c107dabcb6b2fbebd73fef83ce54864cfe5b8731f5aeedad8ea7dd74f56a91 [MEASURED]",
+        "components/video-rea/slot_host/projections/Q1_CANONICAL_CODEFACTS_OFFLINE_CONFORMANCE.json": "76d9b0845de94713cf3911626687940321c08c5b9bd9914148081b6a4d0e74ae [MEASURED]"
+      },
+      "canonical_generation_offline_conformance_receipt": "components/video-rea/slot_host/projections/Q1_CANONICAL_CODEFACTS_OFFLINE_CONFORMANCE.json",
+      "portable_generation": "152d165f87e6dbcb4890235dc852fdb1056870824862e7d1d27019f3331e8a7d [MEASURED]"
+    },
+    "legacy_parity": {
+      "GEN": "6deabcc80b13c15c792858fb62c36a103bbf84d40691e32bc755785f12cd4d35 [CITED]",
+      "projection_digest": "263dbe661372177dfbaf123e00c6b1403bc74da8649f4b4d4c5fe4436c53804d [CITED]",
+      "components/video-rea/slot_host/adapters/rea/projections.json": "4693ec068016c28a130d2bcac420c95c54859a0ebf686338a46eeffb3f721b30 [MEASURED]",
+      "components/video-rea/slot_host/adapters/rea/offline-receipts.json": "a8a41a4ef671ce981109e2da903e103cfc2295db66728b012268569a20cfe70f [MEASURED]"
+    },
+    "live": {
+      "installation_status": "not_installed",
+      "live_status": "LIVE_EXECUTION_PARKED",
+      "production_generation": "AUSENTE",
+      "live_admission_receipt": "AUSENTE",
+      "promotion": false,
+      "gates": "AUSENTE"
+    }
+  },
+  "negatives": {
+    "Q1-WITNESS-READ": {
+      "status": "PASS [MEASURED]",
+      "witness": "components/video-rea/slot_host/adapters/craft-anything/equal-content.fixture.json",
+      "test": "factory.re_factory.codefacts.test_q1_handoff.Q1CodefactsHandoffTests.test_missing_witness_refused_on_both_faces",
+      "diagnostic": "FIXTURE_WITNESS_READ_FAILED",
+      "result": "Both public validation paths raise FixtureRejected with the original FileNotFoundError as __cause__ when the witness is missing at initial read or on reopen.",
+      "baseline": "Before the runtime fix, the same regression observed escaping FileNotFoundError on initial reads and a path-dependent diagnostic on reopen [MEASURED]."
+    },
+    "B3U-Q1-CODEFACTS": "Rehashed job substitution returns UNSEALED_JOB. Rehashed predecessor substitution and absent predecessor pins return FIXTURE_PARENT_MISMATCH. Rehashed changes to artifact_sha256, decoding_context, producer revision, functions, coverage or residuals return codefacts_mismatch on both faces [MEASURED].",
+    "B2U-PRODUCER-REVISION": "test_equal_content_refuses_historical_producer_even_after_rehashing refuses the superseded producer revision [MEASURED].",
+    "body": "A substituted equal-content export returns FIXTURE_EXPORT_PIN. Noncanonical bytes return FIXTURE_RECORD_MISMATCH. A synthetic envelope presented under the canonical generation returns codefacts_fields [MEASURED].",
+    "legacy": "HISTORICAL_FIXTURE_GENERATION, PUBLISHED_PORTABLE_FIXTURE_GENERATION and PORTABLE_FIXTURE_GENERATION admit their existing synthetic envelopes and refuse the canonical body with FIXTURE_PARENT_MISMATCH. A rehashed parent on re.lift.emit/v1 or re.claim/v1 keeps FIXTURE_PARENT_MISMATCH [MEASURED].",
+    "live": "A verified private job on either face returns LIVE_EXECUTION_PARKED before fact readback or provider launch [MEASURED]."
+  },
+  "notes": [
+    "The worktree /tmp/rfn-Q1_CODEFACTS_READBACK is detached at c078bdcff [MEASURED]. This unit changes components/video-rea/slot_host/runtime/exchange_fixture.py, components/video-rea/factory/re_factory/codefacts/test_q1_handoff.py and components/video-rea/factory/re_factory/codefacts/UNIT_RESULT.json.",
+    "The cumulative files array includes the FIXR_SLOT manifest from 25cd94fe0 [CITED], as required by FIXR_SLOT-fix3, and the Q1_CANONICAL_CODEFACTS additions from 992aa3cfc [CITED].",
+    "The protected runner invocation in BRIEF.md supersedes the direct unittest invocation for command 24 [CITED] in replan-1126/branch-check/SUITE.txt.",
+    "The unit-specific row is AUSENTE in OVERNIGHT_STRATEGY_REA.md. BRIEF.md supplies the unit scope under RF-Q, RF-B and the strategy's binary admission contract. The architecture is /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+    "Production exchange pins, Q2 live admission, MAIN enrolment and C6 gb.decision/v1, Atalaya U19 REA-CAPSULE C4/C5 and applicable U9 CKPT-RESTORE, qualified Q8, RF-B private C7, Tools T03/T05/T06, LocalOpenPolicy / rea.live_activation/v2, Toro U0/U1a/U6–U8/U10/U15, signed live baseline, fresh ConformanceReceipt and independent exact-operation retained readback are AUSENTE for this fixture.",
+    "An independent review receipt for this change is AUSENTE in the run evidence."
+  ]
+}

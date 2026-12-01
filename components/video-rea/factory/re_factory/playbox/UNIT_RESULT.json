@@ -1,0 +1,100 @@
+{
+  "unit": "A1_C5_FRAGMENTED_STREAM_PARITY",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u PYTHONPATH -u PYTHONHOME -u PYTHONPYCACHEPREFIX PYTHONNOUSERSITE=1 bash -c 'cd components/video-rea && exec python3 -B -S -m unittest -q factory.re_factory.playbox.test_fragmented_stream factory.re_factory.playbox.test_playbox factory.re_factory.actuation.test_actuation factory.re_factory.actuation.test_retained_receipt'",
+  "files": [
+    "components/video-rea/factory/re_factory/playbox/README.md",
+    "components/video-rea/factory/re_factory/playbox/UNIT_RESULT.json",
+    "components/video-rea/factory/re_factory/playbox/__init__.py",
+    "components/video-rea/factory/re_factory/playbox/replay.py",
+    "components/video-rea/factory/re_factory/playbox/test_fragmented_stream.py"
+  ],
+  "oracles": {
+    "suite": "64 tests passed in the requested systemd user scope, including 15 new tests [MEASURED].",
+    "receipt_parity": {
+      "targets": [
+        "web_app",
+        "desktop_program",
+        "small_game"
+      ],
+      "reference": [
+        "replay_fixture",
+        "replay_fixture_for_branch"
+      ],
+      "entry_point": "replay_fixture_chunks(case, chunks, expected_checkpoint_id=selected_id)",
+      "schema": "re.playbox_fixture_receipt/v1",
+      "status": "OK",
+      "origin": "fixture",
+      "promotion": false,
+      "result": "All 15 target and partition combinations reproduced the complete contiguous receipt at exact limits, including post-state, checkpoint, generation, frame gaps and queue denominators [MEASURED].",
+      "partitions": [
+        "single chunk",
+        "packet boundaries",
+        "split length, metadata and payload with adjacent packets coalesced",
+        "empty chunks",
+        "single-byte chunks"
+      ],
+      "queue": "Eligible and reopened messages both counted 5 protocol packets for each partition, and offered and reopened bytes both equaled the encoded stream length [MEASURED]."
+    },
+    "ckpt": {
+      "revision": "5730aa005 [CITED]",
+      "fixtures": [
+        "components/video-rea/factory/re_factory/capsule/fixtures/valid/checkpoint_journal.json",
+        "components/video-rea/factory/re_factory/capsule/fixtures/valid/checkpoint_vm.json",
+        "components/video-rea/factory/re_factory/capsule/fixtures/valid/checkpoint_microvm.json",
+        "components/video-rea/factory/re_factory/capsule/fixtures/valid/restore.json"
+      ],
+      "schemas": [
+        "re.checkpoint/v1",
+        "re.checkpoint_restore/v1"
+      ]
+    },
+    "mcap": {
+      "revision": "495a5bb21 [CITED]",
+      "receipt": "components/video-rea/factory/re_factory/measure_pilot/sealed/receipt.json",
+      "schema": "re.measure-pilot-seal/v1",
+      "sha256": "392955c09fb6ee077c024cbc64385a7709d44011996cff2b493c7e6ceaaa5776",
+      "provenance": "[MEASURED]",
+      "status": "OK",
+      "origin": "fixture",
+      "promotion": false,
+      "run_status": "queued",
+      "contract_refs": {
+        "M-CAP-60FPS": "58314bf90845c4b2115752400486250ad516f2bc3ddae5f94f384d26398222d9",
+        "M-CAP-STOP": "fc5d7db7102f50e3cd38ace5f44aec23dd7ad5c925ba23178ac323c6ef856110",
+        "M-CAP-RJOURNAL": "e47ec47f76c97d46b12db9fc24d1456eb5b17d95afd102db83148ae00c181f61"
+      }
+    }
+  },
+  "negatives": {
+    "incomplete": "Truncated final payload, metadata and length refused with torn_guest_packet. Empty input and complete packets without stop refused with missing_guest_stop. An iterator failure after stop propagated without a receipt [MEASURED].",
+    "surplus": "Bytes after stop refused with surplus_guest_data in the same chunk and in a later chunk [MEASURED].",
+    "limits": "Cumulative stream and queue overflow refused even when each chunk fit. Oversized chunks were refused before buffering or reading another chunk. Packet bytes and protocol message limits also refused overflow. All limit refusals returned BUDGET_EXCEEDED/6 [MEASURED].",
+    "checkpoint": "Missing or malformed selection refused before input access with ERROR/2. A fully relinked sibling passed under its own checkpoint and refused the original selection with restore_branch_mismatch, STALE/4 [MEASURED].",
+    "packet_and_case": "Stale restore, missing frame, second actor, swapped frames and non-bytes chunks were refused [MEASURED].",
+    "controls": "All 15 new tests failed against the pinned code with the entry point absent. Six in-memory bypasses were caught, covering buffering before the byte check, input access before case validation, data after stop, missing stop, checkpoint binding and counting chunks as packets [MEASURED].",
+    "live_capture": {
+      "result": "Chunk replay refused live origin with schema_mismatch at $/origin before accessing the iterable. capture_live raised LiveCaptureRefused with live_capture_parked, INCOMPLETE/3 [MEASURED].",
+      "gate_status": "AUSENTE — no inventar",
+      "gates": [
+        "Atalaya Unit 19 REA-CAPSULE (C4/C5)",
+        "applicable Atalaya Unit 9 CKPT-RESTORE",
+        "vp.capsule_profile/v1",
+        "FC_BOOT_CONTRACT",
+        "gb.decision/v1",
+        "Tools grant_ref and MAIN checks",
+        "admitted image",
+        "qualified Q8 channel",
+        "RF-V",
+        "RF-Q"
+      ],
+      "firecracker_n1_product": "HOLD"
+    }
+  },
+  "notes": [
+    "Worktree /tmp/rfn-A1_C5_FRAGMENTED_STREAM_PARITY is detached at 9608f81b7 [MEASURED].",
+    "Unit criteria are in /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/u/A1_C5_FRAGMENTED_STREAM_PARITY/BRIEF.md. The exact unit identifier is AUSENTE in /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/u/A1_C5_FRAGMENTED_STREAM_PARITY/OVERNIGHT_STRATEGY_REA.md, which supplies the RF-A row.",
+    "Architecture sources are /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+    "The chunk entry point snapshots the validated case, checks the caller-selected checkpoint before iteration and buffers the bounded fixture stream to exhaustion before invoking the accepted decoder. The A1_RESTORE_BRANCH_BINDING tests passed with the same contiguous entry points and receipt contract.",
+    "D0–D3 classification, live coverage, physical retirement, live timing and an A/A floor are AUSENTE — no inventar."
+  ]
+}

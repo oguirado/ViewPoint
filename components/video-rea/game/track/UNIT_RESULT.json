@@ -1,0 +1,34 @@
+{
+  "unit": "V1_ATLAS_WITNESS_COVERAGE",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env PYTHONPATH=components/video-rea RF_V_PUBLIC_EVIDENCE=/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence TMPDIR=\"$PWD/components/video-rea/game/scene\" python3 -B -m unittest discover -s components/video-rea/game/scene/tests",
+  "files": [
+    "components/video-rea/game/scene/fixture_atlas.py",
+    "components/video-rea/game/scene/fixture_v1.py",
+    "components/video-rea/game/scene/tests/test_atlas_fixture.py",
+    "components/video-rea/game/track/atlas_fixture/observations.json",
+    "components/video-rea/game/track/atlas_fixture/reference.json",
+    "components/video-rea/game/track/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "public_atlas": "PASS [MEASURED]. v1-atlas-001 runs through game.scene.fixture_v1 with origin=offline_fixture. The varied arm publishes a WITNESSED rea.game.sprite_atlas/v1 and a content-addressed PNG. Independent readback verifies the typed record closure, raw RGBA crop hashes, rendered source composites and mip extrusion.",
+    "occurrence_binding": "PASS [MEASURED]. Idle occurrences reuse one crop and pivot across dwell intervals [0, 49) and [113, 161). Step has its own crop and pivot for [49, 113). The time base is 1/1000 s. The uncertain pose at [161, 240) retains its source occurrences with no atlas region.",
+    "legacy_evidence": "PASS [MEASURED]. WIDE, synth_game and synth_gui retain the accepted predictions and Q-REA-4/6/7 strata. The frozen components/video-rea/game/scene/fixture_candidate/predictions.json SHA-256 is da23030cb92881ed2893442601629a5b0d8225f7ad4440f9945a7eb277cfe8fd and receipt.json SHA-256 is 023e986dc87a341e3641d714510a8ab3a0cc7e231207d0780da95766836a4d71.",
+    "varied_readback": "PASS [MEASURED]. Receipt SHA-256 ba0dbc1ab0c1ad1b6697dd539b8d5310c4b1f81a201a58f166a7307b559b2f4e, predictions SHA-256 7ee5755a2226ab4274c342b029ef7a7e8ee50e58020554479d19b5501fcd2538, PNG SHA-256 dc4585efc61c989a30ca76d499cc0784aea4d21e4045dfa118e1e50d73c97752."
+  },
+  "negatives": {
+    "swapped_occurrence_witnesses": "REFUSED [MEASURED]. Freshly sealed swaps in both the atlas witness list and pose-local samples fail source readback.",
+    "resealed_wrong_pose_crop": "REFUSED [MEASURED]. Swapped crop coordinates and digests pass generic raster validation and fail the authored pose binding.",
+    "wrong_pivot_or_dwell": "REFUSED [MEASURED]. A shifted pivot, reordered dwell lengths and a shifted endpoint PTS each fail readback.",
+    "missing_exported_raster": "REFUSED [MEASURED]. Readback requires the exported PNG.",
+    "withdrawn_background_diversity": "PASS [MEASURED]. The uniform arm gives atlas status AUSENTE, keeps the source occurrences, publishes no PNG and refuses a resealed alpha claim.",
+    "unavailable_gates": "REFUSED [MEASURED]. Live returns LIVE_EXECUTION_PARKED before input reads. Forged promotion or gate passes are refused. ORACLE-F, calibrated floors, held-out scoring, G2, G3A, G3B, FL2, G4 and W5-VISION are AUSENTE.",
+    "inherited_controls": "REFUSED [MEASURED]. The scene suite exercises crossing swaps, shared seeds, fabricated scale and early held-out truth."
+  },
+  "notes": [
+    "90 passed, including 9 new tests, and 6 existing development-oracle tests skipped in the required systemd scope [MEASURED]. The pinned checkout lacks the atlas result required to set up the new tests [MEASURED].",
+    "Fresh runs carry the sprite witness in predictions.json under atlas_fixture. The run entry point defaults to varied backgrounds and exposes --atlas-backgrounds uniform for the withdrawal control.",
+    "The fixture receipt remains INCOMPLETE/3 [MEASURED] with origin=fixture and promotion=false. G1A and G1B are fixture_candidate. Independent qualification and RF-VOUT release evidence are AUSENTE.",
+    "Read-only inputs reopened under /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence. The replan/rf-v-fixture-prep/RECEIPT.json SHA-256 is 9aa09e80287c3066f6106ca09f125716dfdb15b3af966b41660f2934cd9e79b0 and its candidate is 6ff984030390f586086d920ae47e7445961aa95c63e4552789733412825fadd2. The seed/visual/SEAL.json SHA-256 is 84bd4968e9f1e4fca7290d75b538039220268c4b315675155586769f3e5daf4d [MEASURED].",
+    "Implemented the RF-V row of OVERNIGHT_STRATEGY_REA.md using BRIEF.md and the accepted RE_FACTORY_ARCHITECTURE_v5.md with ARCH_V5_PATCH.md. The worktree /tmp/rfn-V1_ATLAS_WITNESS_COVERAGE is detached at d2ec9c6ec [MEASURED]."
+  ]
+}

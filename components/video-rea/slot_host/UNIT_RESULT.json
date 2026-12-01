@@ -1,0 +1,34 @@
+{
+  "unit": "FACESTAMP",
+  "tests_cmd": "systemd-run --user --scope --expand-environment=no -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -p AllowedCPUs=0-15 -p CPUQuota=400% -p TasksMax=512 -- timeout 600s bash -c 'cd components/video-rea && export TMPDIR=\"$PWD/slot_host\" PYTHONDONTWRITEBYTECODE=1 && python3 -B -m unittest discover -s slot_host/adapters/rea/tests && python3 -B -m unittest discover -s slot_host/projections/tests && python3 -B -m unittest slot_host.adapters.rust-anything.tests.test_adapter_gate slot_host.adapters.craft-anything.tests.test_adapter_gate'",
+  "files": [
+    "components/video-rea/slot_host/UNIT_RESULT.json",
+    "components/video-rea/slot_host/adapters/rea/adapter_gate.py",
+    "components/video-rea/slot_host/adapters/rea/tests/test_outer_verify_stamps.py",
+    "components/video-rea/slot_host/adapters/rea/tests/test_projection_face_stamps.py",
+    "components/video-rea/slot_host/adapters/rea/tests/test_q1opt.py",
+    "components/video-rea/slot_host/adapters/rea/tests/test_qstampbuf.py",
+    "components/video-rea/slot_host/adapters/rust-anything/fixture_observers.py",
+    "components/video-rea/slot_host/measure/bench_q1_outer_verify.py"
+  ],
+  "oracles": {
+    "nested_projection_stamps": "PASS [MEASURED]. Each CLI mode emitted 18 outer pairs and 12 nested projection pairs in 60 toro.external.stage/v1 rows. The router, MCP, CLI and JSON faces each appeared in admit-and-project:nominal and both transport-parity-and-retry polarities. All timestamps were strictly ordered integer CLOCK_MONOTONIC ns within each case join.",
+    "existing_records": "PASS [MEASURED]. outer_verify_begin and outer_verify_end retained the pinned normalized digest 2dd77480ef7d7aee556e50e891af66509620813e9ed993677dae151e9c54b48e. Both CLI modes matched pinned stdout byte for byte. components/video-rea/slot_host/adapters/rea/offline-receipts.json SHA-256 a8a41a4ef671ce981109e2da903e103cfc2295db66728b012268569a20cfe70f. components/video-rea/slot_host/adapters/rea/projections.json SHA-256 4693ec068016c28a130d2bcac420c95c54859a0ebf686338a46eeffb3f721b30.",
+    "buffered_publication": "PASS [MEASURED]. The QSTAMPBUF writer published the complete batch once in each CLI mode, preserved the existing prefix and retained its interrupted-publication behavior.",
+    "scoped_suites": "PASS [MEASURED]. 113 tests passed and 2 existing MAIN owner-pending tests were skipped. Scope run-rabb35e05ffc24ffab1c4d9f1373827f7.scope."
+  },
+  "negatives": {
+    "opt_out": "PASS [MEASURED]. With REA_Q1_STAGE_PATH unset, both CLI modes returned identical stdout and stderr and created no stage file.",
+    "unknown_face": "PASS [MEASURED]. The grammar-valid but unknown face grpc was refused before invocation.",
+    "outside_outer_pair": "PASS [MEASURED]. A projection pair beginning before or ending after its outer pair was rejected. The pre-existing export was byte-identical.",
+    "transport_exception": "PASS [MEASURED]. A planted projector exception closed the active face and outer pair with status error.",
+    "baseline_regression": "PASS [MEASURED]. All 5 new tests were red before the producer change and green afterward."
+  },
+  "notes": [
+    "Worktree /tmp/rfn-FACESTAMP at 4b1d2d8509c320af02cbf8beb135a54f4e2be5a1 [MEASURED]. The stage names are projection_<face>_begin and projection_<face>_end and follow MEDICION_SCHEMA_STAGES.md v1.1 [CITED] at /home/OPERATOR/Música/ORQUESTADOR_WAVEMIND_PROYECTOS/shared/viewpoint/MEDICION_SCHEMA_STAGES.md.",
+    "Each pair brackets the first actual projection call for that face in a case and polarity. The retry fixture repeats calls, and the guard uses one transport-call sample per face per case.",
+    "The Medicion Q1OPT paired disposition is INSUFFICIENT and native capture is OPEN with collector_binding_absent [CITED]. Its fixture value_id is q1opt:sha256:f62662bed39eb3d75d4dbd6940096d1a581e9b6f3bce5d051abd2038767be592 [CITED]. Per-face paired p95 results are AUSENTE — no inventar. /home/OPERATOR/Música/ORQUESTADOR_WAVEMIND_PROYECTOS/campaigns/vp-medicion-0/w41r/out/q1opt/REPORT.md",
+    "The applicable plan is M-SEAM-Q1, agent_loop, Q-REA-1 in OVERNIGHT_STRATEGY_REA.md §4.2 [CITED] at /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/w62-fable-night/OVERNIGHT_STRATEGY_REA.md. Architecture source is /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/arch/RE_FACTORY_ARCHITECTURE_v4.md.",
+    "BRANCH_GREEN made the existing Series controls discoverable in isolation. The complete projection command exceeded the former 300 s watchdog [MEASURED]. The watchdog is 600 s [TARGET] with all test selections and cgroup limits retained."
+  ]
+}

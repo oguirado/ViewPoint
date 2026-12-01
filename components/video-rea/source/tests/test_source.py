@@ -6,6 +6,7 @@ from importlib import import_module
 import json
 import os
 from pathlib import Path
+import subprocess
 from types import SimpleNamespace
 import sys
 import tempfile
@@ -21,6 +22,7 @@ from source.records import CONTRACTS, Contracts
 INGEST = import_module("source.ingest")
 FFMPEG = "/usr/bin/ffmpeg"
 FFPROBE = "/usr/bin/ffprobe"
+FIXTURE_NAMESPACE_REQUIRED = "recorded-media fixture requires source/tests/run_scoped.sh"
 
 ENGINE = Path(__file__).resolve().parents[3] / "vision-engine"
 sys.path.insert(0, str(ENGINE))
@@ -32,9 +34,23 @@ def load(directory, name):
     return json.loads((directory / name).read_bytes())
 
 
+def fixture_namespace_configured():
+    return "AF_PROC_BACKEND" in os.environ or "AF_PROC_PIDNS_PROC" in os.environ
+
+
+def require_fixture_namespace():
+    if not fixture_namespace_configured():
+        raise unittest.SkipTest(FIXTURE_NAMESPACE_REQUIRED)
+    require_namespace()
+
+
 class SourceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        if not fixture_namespace_configured():
+            # A setUpClass skip happens before unittest starts any assigned cases.
+            return
+        require_namespace()
         cls.temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.temp.cleanup)
         cls.root = Path(cls.temp.name)
@@ -48,6 +64,10 @@ class SourceTests(unittest.TestCase):
                    "-fps_mode", "passthrough", "-c:v", "ffv1", str(cls.movie)])
         cls.out = cls.root / "admitted"
         ingest(cls.movie, cls.out, sample_ms=200)
+
+    def setUp(self):
+        if not fixture_namespace_configured():
+            self.skipTest(FIXTURE_NAMESPACE_REQUIRED)
 
     def test_independent_vfr_join_and_sampling(self):
         m = validate_manifest(load(self.out, "frames.manifest.json"))
@@ -340,6 +360,15 @@ class SourceTests(unittest.TestCase):
         target = self.root / "snapshot-target"
         fifo = self.root / "source-fifo"
         os.mkfifo(fifo)
+        output = self.root / "fifo-import"
+        staged_before = set(self.root.glob(".rea-*"))
+        with patch("source.proc.subprocess.Popen") as spawn:
+            with self.assertRaisesRegex(ValueError, "nonempty regular file"):
+                ingest(fifo, output)
+        spawn.assert_not_called()
+        self.assertFalse(output.exists())
+        self.assertEqual(set(self.root.glob(".rea-*")), staged_before)
+
         plausible_size = SimpleNamespace(st_mode=fifo.stat().st_mode, st_size=1)
         with patch.object(media.os, "fstat", return_value=plausible_size):
             with self.assertRaisesRegex(ValueError, "regular file"):
@@ -414,6 +443,11 @@ def block(epoch, text):
 
 
 class SeamTests(unittest.TestCase):
+    def assert_child_retired(self, pid):
+        with self.assertRaises(ChildProcessError):
+            os.waitpid(pid, os.WNOHANG)
+        self.assertFalse(Path(f"/proc/{pid}").exists(), f"child {pid} is still in procfs")
+
     def test_release_and_expired_epoch(self):
         released = []
         q = FrameQueue(mode="on")
@@ -433,32 +467,61 @@ class SeamTests(unittest.TestCase):
         self.assertEqual(released.count("d"), 1)
 
     def test_namespace_timeout_and_output_limits(self):
-        with patch.dict("os.environ", {"AF_PROC_BACKEND": ""}):
-            with self.assertRaisesRegex(ChildError, "namespace"):
-                run_child(["true"])
-        with self.assertRaisesRegex(ChildError, "^CHILD_TIMEOUT:"):
-            run_child(["sleep", "10"], timeout=0.1)
-        with self.assertRaisesRegex(ChildError, "^CHILD_TIMEOUT:"):
-            run_child([sys.executable, "-B", "-c", "import os,time;os.close(1);os.close(2);time.sleep(5)"],
-                      timeout=0.5)
-        with self.assertRaisesRegex(ChildError, "^CHILD_OUTPUT_LIMIT:.*stdout"):
-            run_child(["printf", "12345"], max_stdout=4)
-        with self.assertRaisesRegex(ChildError, "^CHILD_OUTPUT_LIMIT:.*stderr"):
-            run_child([sys.executable, "-B", "-c", "import os;os.write(2, b'12345')"], max_stderr=4)
+        require_fixture_namespace()
+        popen = subprocess.Popen
+        children = []
+
+        def watch(*args, **kwargs):
+            child = popen(*args, **kwargs)
+            children.append(child)
+            return child
+
+        cases = (
+            ("import time;time.sleep(10)", {"timeout": 0.1}, "^CHILD_TIMEOUT:"),
+            ("import os,time;os.close(1);os.close(2);time.sleep(5)",
+             {"timeout": 0.5}, "^CHILD_TIMEOUT:"),
+            ("import os,time;os.write(1, b'12345');time.sleep(5)",
+             {"max_stdout": 4}, "^CHILD_OUTPUT_LIMIT:.*stdout"),
+            ("import os,time;os.write(2, b'12345');time.sleep(5)",
+             {"max_stderr": 4}, "^CHILD_OUTPUT_LIMIT:.*stderr"),
+        )
+        for script, limits, error in cases:
+            with self.subTest(limits=limits), patch("source.proc.subprocess.Popen", side_effect=watch):
+                try:
+                    with self.assertRaisesRegex(ChildError, error):
+                        run_child([sys.executable, "-B", "-c", script], **limits)
+                    self.assertEqual(len(children), 1)
+                    self.assert_child_retired(children[0].pid)
+                finally:
+                    for child in children:
+                        if child.poll() is None:
+                            child.kill()
+                            child.wait()
+                    children.clear()
 
     def test_namespace_requires_fd9_pid_chain_and_different_inode(self):
-        with patch.dict(os.environ, {"AF_PROC_PIDNS_PROC": "/proc"}):
-            with self.assertRaisesRegex(ChildError, "namespace"):
-                require_namespace()
-        pid = os.getpid()
-        for outer in ((pid,), (pid + 1, pid + 2)):
-            with self.subTest(outer=outer), patch("source.proc._namespace_pids",
-                                                  side_effect=[(pid,), outer]):
+        namespace = {"AF_PROC_BACKEND": "pidns", "AF_PROC_PIDNS_PROC": "/proc/1/fd/9"}
+        for evidence in ({}, {**namespace, "AF_PROC_PIDNS_PROC": "/proc"}):
+            with self.subTest(evidence=evidence), patch.dict(os.environ, evidence, clear=True), \
+                    patch("source.proc.subprocess.Popen") as spawn:
                 with self.assertRaisesRegex(ChildError, "namespace"):
-                    require_namespace()
-        with patch("source.proc.os.stat", return_value=SimpleNamespace(st_ino=42)):
-            with self.assertRaisesRegex(ChildError, "namespace"):
-                require_namespace()
+                    run_child(["true"])
+                spawn.assert_not_called()
+
+        pid = os.getpid()
+        with patch.dict(os.environ, namespace), patch("source.proc.subprocess.Popen") as spawn:
+            for outer in ((pid,), (pid + 1, pid + 2)):
+                with self.subTest(outer=outer), patch("source.proc._namespace_pids",
+                                                      side_effect=[(pid,), outer]) as pids:
+                    with self.assertRaisesRegex(ChildError, "namespace"):
+                        run_child(["true"])
+                    self.assertEqual(pids.call_count, 2)
+            with patch("source.proc._namespace_pids", side_effect=[(pid,), (pid + 1, pid)]), \
+                    patch("source.proc.os.stat", return_value=SimpleNamespace(st_ino=42)) as stat:
+                with self.assertRaisesRegex(ChildError, "namespace"):
+                    run_child(["true"])
+                self.assertEqual(stat.call_count, 2)
+            spawn.assert_not_called()
 
     def test_toro_mode_provider_and_open_failure(self):
         backend = object()
@@ -523,6 +586,7 @@ class SeamTests(unittest.TestCase):
             read()
 
     def test_only_owned_child_reaped(self):
+        require_fixture_namespace()
         # A real, harmless child reports its PID and group before it times out.
         reported = bytearray()
         parent_group = os.getpgrp()
@@ -533,16 +597,22 @@ class SeamTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             marker = Path(directory) / "survived"
             script += ";open(__import__('sys').argv[1], 'x').close()"
-            with patch("source.proc.os.killpg", side_effect=AssertionError("group signal attempted")):
-                with self.assertRaisesRegex(ChildError, "timeout"):
-                    run_child([sys.executable, "-B", "-c", script, str(marker)],
-                              timeout=0.5, on_stdout=reported.extend)
-            self.assertFalse(marker.exists())
-        pid, group = map(int, reported.split())
-        self.assertEqual(pid, group)
-        self.assertNotEqual(group, parent_group)
-        with self.assertRaises(ChildProcessError):
-            os.waitpid(pid, os.WNOHANG)
+            sibling_script = "import sys;sys.stdout.buffer.write(sys.stdin.buffer.read())"
+            with subprocess.Popen([sys.executable, "-B", "-c", sibling_script],
+                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE) as sibling:
+                with patch("source.proc.os.killpg", side_effect=AssertionError("group signal attempted")):
+                    with self.assertRaisesRegex(ChildError, "timeout"):
+                        run_child([sys.executable, "-B", "-c", script, str(marker)],
+                                  timeout=0.5, on_stdout=reported.extend)
+                pid, group = map(int, reported.split())
+                self.assertEqual(pid, group)
+                self.assertNotEqual(group, parent_group)
+                self.assert_child_retired(pid)
+                self.assertIsNone(sibling.poll())
+                self.assertEqual(sibling.communicate(b"alive", timeout=5)[0], b"alive")
+                self.assertEqual(sibling.returncode, 0)
+                self.assert_child_retired(sibling.pid)
+                self.assertFalse(marker.exists())
         self.assertEqual(os.getpgrp(), parent_group)
 
     def test_foreign_block_and_bad_extent_release(self):

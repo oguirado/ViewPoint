@@ -1,0 +1,25 @@
+{
+  "unit": "SOURCE_DISCOVERY_ORDER_K1",
+  "tests_cmd": "systemd-run --user --scope --expand-environment=no -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- bash components/video-rea/source/tests/run_scoped.sh && systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- env RF_V_PUBLIC_EVIDENCE=/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence python3 -IB components/video-rea/slot_host/retention_fixture/run.py --workspace /home/OPERATOR/.local/state/rea-retention --discover .",
+  "files": [
+    "components/video-rea/source/tests/test_run_scoped.py",
+    "components/video-rea/source/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "scoped_source": "PASS [MEASURED]. All 46 tests passed without skips under the PID namespace wrapper.",
+    "unconfigured_namespace": "PASS [MEASURED]. In source.tests.test_run_scoped.ScopedRunnerTests.test_retention_discovery_accounts_for_unconfigured_media_cases, namespace={} produced assigned_ids and started_ids identical to [*media_ids, independent.id()]. Each of the 23 media cases retained its ID and the skip reason recorded-media fixture requires source/tests/run_scoped.sh. The independent case passed.",
+    "root_discovery": "PASS [MEASURED]. All 1,047 assigned cases started in order. There were 994 passes, 53 skips, 0 failures, 0 errors, 0 missing IDs and 0 unexpected IDs. The source regression passed and all 23 recorded-media skips retained their IDs and reason."
+  },
+  "negatives": {
+    "baseline_regression": "FAIL [MEASURED] before the patch. Counter input triggered TEST_ID_MISMATCH for namespace={} even with the same case IDs and empty missing_ids and unexpected_ids.",
+    "invalid_namespace": "PASS [MEASURED]. Both {\"AF_PROC_PIDNS_PROC\": \"/proc\"} and {\"AF_PROC_BACKEND\": \"pidns\", \"AF_PROC_PIDNS_PROC\": \"/proc\"} returned FAIL with UNITTEST_FAILED. Only the independent case started. There were no skips, spawn calls or ingest calls.",
+    "reversed_order": "PASS [MEASURED]. _execute_suite rejected a reversed assignment with TEST_ID_MISMATCH and empty missing_ids and unexpected_ids.",
+    "live_route": "HOLD [MEASURED]. The --live refusal returned LIVE_EXECUTION_PARKED with exit 3. Production MAIN enrolment, Tools T03/T05/T06, LocalOpenPolicy, rea.live_activation/v2, production v2 exchange schemas and pins, exact-operation retention deployment, fresh ConformanceReceipt, independent retained readback and separate host qualification are AUSENTE."
+  },
+  "notes": [
+    "The dedicated SOURCE_DISCOVERY_ORDER_K1 row is AUSENTE in OVERNIGHT_STRATEGY_REA.md. BRIEF.md supplies the acceptance criteria.",
+    "The accepted references are /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+    "Root discovery ran in Bubblewrap with an isolated network namespace and a read-only /sys/fs/cgroup mount. The writable copy of components/video-rea and the disposable workspace mounted at /home/OPERATOR/.local/state/rea-retention were backed by the assigned /tmp/rfn-SOURCE_DISCOVERY_ORDER_K1/components/video-rea/source directory.",
+    "newton-py created a temporary log outside the assigned source directory during the first scoped run. I removed it and kept subsequent verification logs under that source directory."
+  ]
+}

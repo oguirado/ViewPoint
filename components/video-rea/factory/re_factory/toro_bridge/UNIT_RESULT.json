@@ -1,0 +1,63 @@
+{
+  "unit": "TORO_CONTINUATION_ASSIGNMENT",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env -u PYTHONHOME -u PYTHONPYCACHEPREFIX -u PYTHONSAFEPATH PYTHONPATH=components/video-rea python3 -B -m unittest -v factory.re_factory.toro_bridge.test_refusal_continuation factory.re_factory.toro_bridge.test_toro_bridge </dev/null",
+  "files": [
+    "components/video-rea/factory/re_factory/toro_bridge/test_refusal_continuation.py",
+    "components/video-rea/factory/re_factory/toro_bridge/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "suite": "OK/0. All 22 tests passed [MEASURED], including the 10 bridge regression tests [MEASURED]. Scope run-r3aaad20a30f84dfa831c98a0c9cba550.scope, invocation a6b7e3f7f00a4a54b4c74324839ad680.",
+    "settled_refusal_and_continuation": {
+      "result": "Preassigned original and read_disposition roles shared the same episode. Separate child processes recorded start and retry, probe_ready, exit, and cleanup with reaped=true. The retained continuation stdout reopened byte-for-byte [MEASURED].",
+      "operator_touches": 0,
+      "operator_owned_steps": 0,
+      "evidence": "[MEASURED]"
+    },
+    "live_disposition": {
+      "native_reasons": ["LIVE_EXECUTION_PARKED", "DISABLED"],
+      "action": "read_disposition",
+      "path": "components/video-rea/factory/re_factory/toro_bridge/DISPOSITION.json",
+      "sha256": "de0ea69cf2d0dca2ed2b2e0fdbd5c08eb2228035b31780cf01f8fc0714d664a7 [MEASURED]",
+      "question_id": "Q-TORO-3",
+      "origin": "fixture",
+      "status": "OPEN",
+      "reason": "telemetry_binding_absent",
+      "promotion": false,
+      "owner_gate": "D-TORO-STANDBY-NO-CONNECTION"
+    },
+    "fixture_terminal": {
+      "native_reason": "DISABLED",
+      "action": "replay_fixture",
+      "path": "components/video-rea/factory/re_factory/toro_bridge/FALLBACK_LEASE_RECORD.json",
+      "sha256": "15d037e588d384d236b441862c4e0b65358b8fda8493947f74736b7b93fe12af [MEASURED]",
+      "result": "Both arms delivered occurrences 11 and 13 with equal pixel digests. Release callbacks arrived in order 12, 11, 14, 13 and both leases drained [MEASURED]."
+    }
+  },
+  "negatives": {
+    "baseline": "The original scoped suite exited with rc 1 and 9 errors, counting failing subtests [MEASURED]. Each of the 4 added tests failed when rerun with ContinuationHarness from HEAD [MEASURED]. Scope run-r75522dcfa0bc4d28a74627037164b0f7.scope, invocation 4cd5e8221848479fbdcbb230f8e8ec98.",
+    "swapped_observations": "Original and retry observations were rejected when exchanged. A retry from a different request was rejected and left aggregate counts null [MEASURED].",
+    "missing_reap": "A process reported as still present and a record missing cleanup were each rejected and left aggregate counts null [MEASURED].",
+    "unexpected_provider_start": "The audit probe blocked the synthetic subprocess.Popen attempt. The valid refusal payload and successful exit still failed terminal verification [MEASURED].",
+    "fabricated_success": "A real child emitted byte-identical disposition stdout and exited 7 [MEASURED]. Verification rejected the exit. Overwriting exit_code with the expected value made the observation incomplete [MEASURED].",
+    "missing_observer": {
+      "operator_touches": null,
+      "operator_owned_steps": null,
+      "evidence": "[MEASURED]"
+    },
+    "blocking_prompt": {
+      "operator_touches": 1,
+      "operator_owned_steps": 0,
+      "evidence": "[MEASURED]"
+    },
+    "unusable_continuation": "Empty argv and a substituted cwd were rejected before continuation launch [MEASURED].",
+    "live_to_fixture_substitution": "A replay_fixture command was rejected for a live refusal assigned to read_disposition [MEASURED].",
+    "lost_repeat": "Independent readback rejected the fixture terminal with occurrence 13 omitted from both arms [MEASURED]."
+  },
+  "notes": [
+    "Worktree /tmp/rfn-TORO_CONTINUATION_ASSIGNMENT was verified at detached HEAD 5ead3eed6 [MEASURED]. The files list and tests_cmd are relative to the worktree root.",
+    "BRIEF.md supplies the command 16 [CITED] repair under RF-M/M2 of OVERNIGHT_STRATEGY_REA.md (REA joint-engine strategy v2r1). A separate TORO_CONTINUATION_ASSIGNMENT row is AUSENTE — no inventar.",
+    "Architecture sources are /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and its amendment /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+    "ContinuationHarness uses Assignment, ObservationIdentity, verify_terminal and operator_counts from components/video-rea/video_rea/expose/tests/observer.py. The prescribed command runs in a systemd user scope. The harness collects process events locally and keeps probe and stdout files within the Toro test scratch directory.",
+    "PR6 is FAIL at 8ddf13b7c0bae74ca2f4ad05b801c0b65b4cfcfb [CITED]. D-TORO-STANDBY-NO-CONNECTION gates physical roles and Q-TORO-1/6. A/A floor, physical readiness, signed live baseline, production live admission, INTEGRATE decision and the independent Gemini wave review receipt are AUSENTE — no inventar."
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "unit": "MCAP2",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -p AllowedCPUs=0-4,10-14 -p CPUQuota=400% -p TasksMax=512 -p RuntimeMaxSec=300 -- env -u DISPLAY REA_RETENTION_SRC=/home/OPERATOR/Documentos/construct-rescate/build/rea/out/retention-src-85d6cf9e PYTHONPATH=\"components/video-rea:/home/OPERATOR/Música/ORQUESTADOR_WAVEMIND_PROYECTOS/campaigns/vp-medicion-0/engine-repo\" python3 -B -S -m unittest -v factory.re_factory.measure_pilot2.test_measure_pilot2",
+  "files": [
+    "components/video-rea/factory/re_factory/measure_pilot2/UNIT_RESULT.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/__init__.py",
+    "components/video-rea/factory/re_factory/measure_pilot2/__main__.py",
+    "components/video-rea/factory/re_factory/measure_pilot2/cells.py",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/M-A-OBS.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/M-A-OBS.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/M-A-OBS.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/M-K-CANON.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/M-K-CANON.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/M-K-CANON.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/M-Q-AGENT-LOOP.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/M-Q-AGENT-LOOP.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/M-Q-AGENT-LOOP.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/M-Q-DATA-MOVEMENT.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/M-Q-DATA-MOVEMENT.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/M-Q-DATA-MOVEMENT.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/M-SEAM-Q1.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/M-SEAM-Q1.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/M-SEAM-Q1.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/M-SEAM-Q1OPT.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/M-SEAM-Q1OPT.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/M-SEAM-Q1OPT.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/M-SEED-LOAD.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/M-SEED-LOAD.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/M-SEED-LOAD.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/M-V-Q4.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/M-V-Q4.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/M-V-Q4.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/M-V-Q6.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/M-V-Q6.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/M-V-Q6.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/M-V-Q7.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/M-V-Q7.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/M-V-Q7.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/Q-TORO-1.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/Q-TORO-1.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/Q-TORO-1.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/Q-TORO-3.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/Q-TORO-3.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/Q-TORO-3.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/Q-TORO-6.assignments.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/Q-TORO-6.contract.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/Q-TORO-6.preregistration.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/sealed/receipt.json",
+    "components/video-rea/factory/re_factory/measure_pilot2/test_measure_pilot2.py"
+  ],
+  "oracles": {
+    "constructor_valid_pilot": {
+      "status": "PASS",
+      "provenance": "[MEASURED]",
+      "schema": "re.measure-contract/v1",
+      "cells": {
+        "M-A-OBS": "observation",
+        "M-K-CANON": "other",
+        "M-Q-AGENT-LOOP": "agent_loop",
+        "M-Q-DATA-MOVEMENT": "data_movement",
+        "M-SEAM-Q1": "agent_loop",
+        "M-SEAM-Q1OPT": "agent_loop",
+        "M-SEED-LOAD": "other",
+        "M-V-Q4": "other",
+        "M-V-Q6": "other",
+        "M-V-Q7": "observation",
+        "Q-TORO-1": "other",
+        "Q-TORO-3": "other",
+        "Q-TORO-6": "other"
+      },
+      "mode": "pilot",
+      "origin": "fixture",
+      "promotion": false,
+      "run_status": "queued",
+      "core_class": "A725",
+      "allowed_cpus": "0-4,10-14"
+    },
+    "seal": {
+      "status": "OK",
+      "provenance": "[MEASURED]",
+      "schema": "re.measure-pilot-seal/v1",
+      "path": "components/video-rea/factory/re_factory/measure_pilot2/sealed/receipt.json",
+      "sha256": "18334cdb89f02757637d2fe42d9e513a5ed9b352218a775b7e8a82cf135470a8",
+      "verified_member_hashes": 39,
+      "profiles": {
+        "re.measure-contract/v1": "S",
+        "viewpoint.trials.preregistration.v1": "M",
+        "viewpoint.trials.assignments.v1": "M"
+      },
+      "publication_scope": "run-r11c44e7d765d4c46bde0dd1304539bf1.scope",
+      "publication_invocation_id": "0fe0e0353f2c418aaa17ab79fd73320e",
+      "previous_sha256": "45a6383e972da4d949ebf8c2e9c752ef3910cbf486097b87ee59278b5bdcf263"
+    },
+    "q1opt_confirmation": {
+      "status": "PASS",
+      "cell": "M-SEAM-Q1OPT",
+      "run_status": "queued",
+      "baseline": "Q1STAMP 51d51bb397f2f0c82d9b27e31edd82322d7e78bd",
+      "candidate": "Q1OPT 661c41ef1828edcbe623d95728af890913c15c86",
+      "endpoints": [
+        "verified_outer_p95_ns",
+        "per_face_p95_ns"
+      ],
+      "faces": [
+        "cli",
+        "json",
+        "mcp",
+        "router"
+      ],
+      "face_guard": "+3% upper confidence bound [TARGET]",
+      "aa_floor": "Matched pooled and per-face A/A required. New numeric floor AUSENTE — no inventar.",
+      "prior_fixture_status": "INSUFFICIENT",
+      "native_status": "OPEN",
+      "native_reason": "collector_binding_absent",
+      "prior_fixture_value_id": "q1opt:sha256:f62662bed39eb3d75d4dbd6940096d1a581e9b6f3bce5d051abd2038767be592",
+      "sources": [
+        "/home/OPERATOR/Música/ORQUESTADOR_WAVEMIND_PROYECTOS/campaigns/vp-medicion-0/w41r/out/q1opt/REPORT.md",
+        "/home/OPERATOR/Música/ORQUESTADOR_WAVEMIND_PROYECTOS/campaigns/vp-medicion-0/w41r/out/q1opt/DISPOSITION.json"
+      ],
+      "report_sha256": "f27c75262a1e2d04ee3a84259dd98cc9e238e30250285c990a0a5f09f14c453d",
+      "disposition_sha256": "0f4c7ae2c953467a32d227ff2c37c7a983243a9a43f3e22978c491316ed33e02"
+    },
+    "scoped_suite": {
+      "status": "PASS",
+      "tests_passed": 13,
+      "provenance": "[MEASURED]",
+      "scope": "run-r9e1ee0afa26e4953acfd67fe932253c4.scope",
+      "invocation_id": "20b86127657f419e9f27249e80cbc628"
+    },
+    "input_file_pins": {
+      "status": "PASS",
+      "provenance": "[MEASURED]",
+      "fields": [
+        "workload.fixture_file_sha256",
+        "workload.external_input_sha256",
+        "build.fixture_source_file_sha256",
+        "prior_evidence.sha256",
+        "prior_evidence.report_sha256",
+        "prior_evidence.x1_disposition_sha256"
+      ],
+      "external_file_sha256": {
+        "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/context/RF-K/REFERENCE_EXPECTED.json": "502bdd854125a2bcbcdfdc7602c004a8d957d1eca4e9d190f7bb144bc1af4d62",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/context/RF-K/VECTORS.json": "9d72d099bc24a7299e0a686adbac2c80d1162aa98d3346a39306d3f1287cc43f",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/measure/canon/DISPOSITION.json": "bf74cbaf8e389f8179e6b15affc4e529efd29e2df06076ec63ee6843528ea2a3",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/measure/seam/DISPOSITION.json": "aeec8c97728f29189e5337929c2f8d9d35ddc1eb814e5f12d2bebb5985fc8c42",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/measure/seam2/DISPOSITION.json": "5ddbf189e23bc3c026f5fe3deb52b47600557a97b27f2194cfb5839fc9431ce8",
+        "/home/OPERATOR/Documentos/publish/viewpoint-asset-factory/components/asset-factory/asset_factory/core.py": "460ae3890316cf7e6124f0f6aafe845be413dbfe764bdf4b0259c4da8b09cb69",
+        "/home/OPERATOR/Música/ORQUESTADOR_WAVEMIND_PROYECTOS/campaigns/vp-medicion-0/engine-repo/docs/DECISION_QUESTIONS.json": "b2dc91587932f077a52cc0cf0e525e7fd3e54b1886f9fbaa6c6c36abc58e6dba",
+        "/home/OPERATOR/Música/ORQUESTADOR_WAVEMIND_PROYECTOS/campaigns/vp-medicion-0/w41r/out/q1opt/DISPOSITION.json": "0f4c7ae2c953467a32d227ff2c37c7a983243a9a43f3e22978c491316ed33e02",
+        "/home/OPERATOR/Música/ORQUESTADOR_WAVEMIND_PROYECTOS/campaigns/vp-medicion-0/w41r/out/q1opt/REPORT.md": "f27c75262a1e2d04ee3a84259dd98cc9e238e30250285c990a0a5f09f14c453d"
+      }
+    }
+  },
+  "negatives": {
+    "promotion_true": "REFUSED (promotion_forbidden)",
+    "missing_aa_floor_or_stratum": "REFUSED (missing_aa_floor_stratum)",
+    "duplicate_previously_sealed_cell": {
+      "status": "REFUSED",
+      "reason": "duplicate_mcap_cell",
+      "cells": [
+        "M-CAP-60FPS",
+        "M-CAP-STOP",
+        "M-CAP-RJOURNAL",
+        "M-K-VALID"
+      ],
+      "receipt": "components/video-rea/factory/re_factory/measure_pilot/sealed/receipt.json",
+      "sha256": "392955c09fb6ee077c024cbc64385a7709d44011996cff2b493c7e6ceaaa5776"
+    },
+    "capture_above_boundary_without_proof": "REFUSED (boundary_capture_required)",
+    "missing_offered_face_with_declared_floor": "REFUSED (missing_aa_floor_stratum)",
+    "malformed_or_mismatched_input_pin": {
+      "status": "REFUSED",
+      "truncated_or_uppercase": "invalid_file_pin",
+      "well_formed_wrong_digest": "file_pin_mismatch",
+      "refused_mutations": 18,
+      "provenance": "[MEASURED]",
+      "pre_fix_scope": "run-r2341c711376a4622ae9214139581019a.scope",
+      "pre_fix_invocation_id": "c57d9bf1bd524b269e23bc2d7d089612",
+      "pre_fix_status": "Both new regression tests failed [MEASURED]."
+    }
+  },
+  "notes": [
+    "Fix round governed by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/u/MCAP2-r1/{BRIEF.md,REVIEW_TO_FIX.json,OVERNIGHT_STRATEGY_REA.md §§4.1–4.2} and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/arch/RE_FACTORY_ARCHITECTURE_v4.md §§2.4, 9.1–9.4, 10.3 and appendix [CITED].",
+    "Fix worktree /tmp/rfn-MCAP2-r1 at 20eee0146ff71e2d16d2056abeb0de93e3aa2dcd [MEASURED]. Used K2 at /tmp/rfn-MCAP2-r1/components/video-rea/factory/re_factory/measure_contract and Medicion Design at /home/OPERATOR/Música/ORQUESTADOR_WAVEMIND_PROYECTOS/campaigns/vp-medicion-0/engine-repo revision 1692fd598624245ca0c239b67c4e23ba7cee5f26 [MEASURED].",
+    "Expanded M-V-* by Q-REA-4, Q-REA-6 and Q-REA-7. Expanded M-Q-* by agent_loop and data_movement. Q-REA-3 is the constructor question for M-A-OBS, with Q-REA-7 retained in its cell binding. Wildcard IDs and planned fixture strata are local design choices [TARGET].",
+    "M-SEED-LOAD awaits the proposed loader. RF-V and M-A-OBS use fixture design bindings. RF-Q remains queued behind actual install, T03/T05/T06 and MAIN enrolment. Toro Q-TORO-3, Q-TORO-1 and Q-TORO-6 seal offline standby refusal and fallback fixtures under the architecture's other path. D-TORO-STANDBY-NO-CONNECTION remains in force.",
+    "Earlier M-K-CANON and M-SEAM-Q1 fixture references are pinned to /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/measure/canon/DISPOSITION.json, /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/measure/seam/DISPOSITION.json and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/measure/seam2/DISPOSITION.json. Native dispositions remain OPEN with collector_binding_absent.",
+    "MCAP2 produced registration and assignment seals only. The new eligible A/A intervals and native captures are AUSENTE — no inventar.",
+    "MCAP2-B1 corrected the Q1OPT report pin. Kernel publication reproduced the 39 member seals byte for byte and the receipt was replaced atomically [MEASURED]. MCAP2-B2 checks SHA-256 syntax and file bytes before K2 registration. It limits file reads to the paths declared for each cell."
+  ]
+}

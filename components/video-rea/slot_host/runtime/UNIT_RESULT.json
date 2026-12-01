@@ -1,0 +1,42 @@
+{
+  "unit": "Q1_PAGE_LIMIT_K1",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 -- python3 -IB components/video-rea/slot_host/retention_fixture/run.py --workspace /home/OPERATOR/.local/state/rea-retention slot_host.projections.tests.test_q1_exchange",
+  "files": [
+    "components/video-rea/slot_host/runtime/exchange_fixture.py",
+    "components/video-rea/slot_host/projections/tests/test_q1_exchange.py",
+    "components/video-rea/slot_host/runtime/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "suite": "PASS. 35 tests passed [MEASURED] with 0 skips [MEASURED].",
+    "decode": {
+      "status": "PASS",
+      "limits": "JSON 1 and 1.0 [MEASURED]",
+      "authority": "Both validations reopened the same authority without mutation.",
+      "request_sha256": "e6a29b253cb2b1f1a9c0210d3d46bd183663bb8c64aff8cbffc3524d1def6970",
+      "proof_bytes": "Identical canonical bytes",
+      "execution_profile": "offline_fixture",
+      "live_status": "LIVE_EXECUTION_PARKED"
+    },
+    "preserved_sha256": {
+      "components/video-rea/slot_host/projections/Q1_OFFLINE_CONFORMANCE.json": "cb2836dce20249033eae4ad1cc3df2952397499e1ef2ff504fe3c3144209e9f8",
+      "components/video-rea/slot_host/projections/Q1_PORTABLE_OFFLINE_CONFORMANCE.json": "f0a038049e5bee450f7b1cd75fb4d0f6ac73a49d3b9d635ff9c3226cd2cad7cb",
+      "components/video-rea/slot_host/projections/Q1_CANONICAL_CODEFACTS_OFFLINE_CONFORMANCE.json": "76d9b0845de94713cf3911626687940321c08c5b9bd9914148081b6a4d0e74ae",
+      "components/video-rea/slot_host/adapters/rea/offline-receipts.json": "a8a41a4ef671ce981109e2da903e103cfc2295db66728b012268569a20cfe70f",
+      "components/video-rea/slot_host/adapters/rea/projections.json": "4693ec068016c28a130d2bcac420c95c54859a0ebf686338a46eeffb3f721b30"
+    }
+  },
+  "negatives": {
+    "fractional_limit": "JSON 1.5 [MEASURED] failed the pinned urn:rea.slot_request:v2 schema before conversion.",
+    "missing_page": "FIXTURE_PAGE_MISMATCH",
+    "reordered_pages": "FIXTURE_PAGE_MISMATCH",
+    "offline_fixture_spawn": "profile_not_admitted",
+    "joint_live_spawn": "availability_parked (LIVE_EXECUTION_PARKED)",
+    "live_admission_receipt": "AUSENTE"
+  },
+  "notes": [
+    "Worktree /tmp/rfn-Q1_PAGE_LIMIT_K1 at 08db8ad72 [MEASURED].",
+    "Q1-PAGE-LIMIT uses int conversion local to _pages after validate_fixture checks the pinned schemas.",
+    "The regression reproduced the range TypeError before the runtime change.",
+    "The Q1_PAGE_LIMIT_K1 row is AUSENTE in OVERNIGHT_STRATEGY_REA.md. BRIEF.md supplies the unit criteria within RF-Q."
+  ]
+}

@@ -1,0 +1,726 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:rea.slot_request:v2",
+  "title": "REA slot request v2 candidate",
+  "type": "object",
+  "required": [
+    "schema",
+    "kind",
+    "slot",
+    "request_id",
+    "provider_id",
+    "provider_revision",
+    "execution_profile",
+    "implementation_sha256",
+    "binding",
+    "measurement",
+    "inputs",
+    "params",
+    "context",
+    "capability_cell",
+    "handles",
+    "evidence_page"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "rea.slot_request/v2"
+    },
+    "kind": {
+      "const": "request"
+    },
+    "slot": {
+      "$ref": "urn:rea.provider:v2#/$defs/role"
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provider_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provider_revision": {
+      "$ref": "urn:rea.provider:v2#/$defs/revision"
+    },
+    "execution_profile": {
+      "$ref": "urn:rea.provider:v2#/$defs/profile"
+    },
+    "implementation_sha256": {
+      "$ref": "urn:rea.provider:v2#/$defs/sha256"
+    },
+    "binding": {
+      "$ref": "urn:rea.provider:v2#/$defs/binding"
+    },
+    "measurement": {
+      "$ref": "urn:rea.provider:v2#/$defs/measurement"
+    },
+    "inputs": {
+      "$ref": "urn:rea.slot_request:v1#/properties/inputs"
+    },
+    "params": {
+      "$ref": "urn:rea.slot_request:v1#/properties/params"
+    },
+    "context": {
+      "$ref": "urn:rea.slot_request:v1#/properties/context"
+    },
+    "capability_cell": {
+      "$ref": "urn:rea.provider:v2#/$defs/capabilityCell"
+    },
+    "handles": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:rea.provider:v2#/$defs/handle"
+      },
+      "uniqueItems": true
+    },
+    "evidence_page": {
+      "type": "object",
+      "required": [
+        "limit",
+        "continuation"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "continuation": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "receipt_ref",
+                "offset"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "receipt_ref": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "offset": {
+                  "allOf": [
+                    {
+                      "$ref": "urn:rea.provider:v2#/$defs/ordinal"
+                    },
+                    {
+                      "minimum": 1
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "ingest"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "properties": {
+          "inputs": {
+            "$ref": "urn:rea.slot_request:v1#/allOf/0/then/properties/inputs"
+          },
+          "params": {
+            "additionalProperties": false,
+            "properties": {
+              "seed": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "sample"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "properties": {
+          "inputs": {
+            "$ref": "urn:rea.slot_request:v1#/allOf/1/then/properties/inputs"
+          },
+          "params": {
+            "additionalProperties": false,
+            "properties": {
+              "budget_frames": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "seed": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "strategy": {
+                "enum": [
+                  "fixed",
+                  "hybrid"
+                ]
+              }
+            },
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "segment"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "properties": {
+          "inputs": {
+            "$ref": "urn:rea.slot_request:v1#/allOf/2/then/properties/inputs"
+          },
+          "params": {
+            "additionalProperties": false,
+            "properties": {
+              "seed": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "scene"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "properties": {
+          "inputs": {
+            "$ref": "urn:rea.slot_request:v1#/allOf/3/then/properties/inputs"
+          },
+          "params": {
+            "additionalProperties": false,
+            "properties": {
+              "seed": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "track"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "properties": {
+          "inputs": {
+            "$ref": "urn:rea.slot_request:v1#/allOf/4/then/properties/inputs"
+          },
+          "params": {
+            "additionalProperties": false,
+            "properties": {
+              "seed": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "atlas"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "properties": {
+          "inputs": {
+            "$ref": "urn:rea.slot_request:v1#/allOf/5/then/properties/inputs"
+          },
+          "params": {
+            "additionalProperties": false,
+            "properties": {
+              "seed": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "fit"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "properties": {
+          "inputs": {
+            "$ref": "urn:rea.slot_request:v1#/allOf/6/then/properties/inputs"
+          },
+          "params": {
+            "additionalProperties": false,
+            "properties": {
+              "seed": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "rules"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "properties": {
+          "inputs": {
+            "$ref": "urn:rea.slot_request:v1#/allOf/7/then/properties/inputs"
+          },
+          "params": {
+            "additionalProperties": false,
+            "properties": {
+              "seed": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "replay"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "properties": {
+          "inputs": {
+            "$ref": "urn:rea.slot_request:v1#/allOf/8/then/properties/inputs"
+          },
+          "params": {
+            "additionalProperties": false,
+            "properties": {
+              "mode": {
+                "enum": [
+                  "exact",
+                  "distribution"
+                ]
+              },
+              "sample_count": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "seed": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "binary_ingest"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "properties": {
+          "inputs": {
+            "$ref": "urn:rea.slot_request:v1#/allOf/9/then/properties/inputs"
+          },
+          "params": {
+            "additionalProperties": false,
+            "properties": {
+              "seed": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "binary_lift"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "properties": {
+          "inputs": {
+            "$ref": "urn:rea.slot_request:v1#/allOf/10/then/properties/inputs"
+          },
+          "params": {
+            "additionalProperties": false,
+            "properties": {
+              "seed": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "binary_model"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "properties": {
+          "inputs": {
+            "$ref": "urn:rea.slot_request:v1#/allOf/11/then/properties/inputs"
+          },
+          "params": {
+            "additionalProperties": false,
+            "properties": {
+              "seed": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "game_model"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "properties": {
+          "inputs": {
+            "$ref": "urn:rea.slot_request:v1#/allOf/12/then/properties/inputs"
+          },
+          "params": {
+            "additionalProperties": false,
+            "properties": {
+              "seed": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "model"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "properties": {
+          "inputs": {
+            "$ref": "urn:rea.slot_request:v1#/allOf/13/then/properties/inputs"
+          },
+          "params": {
+            "additionalProperties": false,
+            "properties": {
+              "seed": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "spec"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "properties": {
+          "inputs": {
+            "$ref": "urn:rea.slot_request:v1#/allOf/14/then/properties/inputs"
+          },
+          "params": {
+            "additionalProperties": false,
+            "properties": {
+              "seed": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "plan"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "properties": {
+          "inputs": {
+            "$ref": "urn:rea.slot_request:v1#/allOf/15/then/properties/inputs"
+          },
+          "params": {
+            "additionalProperties": false,
+            "properties": {
+              "seed": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "scaffold"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "properties": {
+          "inputs": {
+            "$ref": "urn:rea.slot_request:v1#/allOf/16/then/properties/inputs"
+          },
+          "params": {
+            "additionalProperties": false,
+            "properties": {
+              "seed": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "export"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "properties": {
+          "inputs": {
+            "$ref": "urn:rea.slot_request:v1#/allOf/17/then/properties/inputs"
+          },
+          "params": {
+            "additionalProperties": false,
+            "properties": {
+              "seed": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "verify"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "properties": {
+          "inputs": {
+            "$ref": "urn:rea.slot_request:v1#/allOf/18/then/properties/inputs"
+          },
+          "params": {
+            "additionalProperties": false,
+            "properties": {
+              "seed": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "slot": {
+            "const": "report"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "then": {
+        "properties": {
+          "inputs": {
+            "$ref": "urn:rea.slot_request:v1#/allOf/19/then/properties/inputs"
+          },
+          "params": {
+            "additionalProperties": false,
+            "properties": {
+              "seed": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          }
+        }
+      }
+    }
+  ]
+}

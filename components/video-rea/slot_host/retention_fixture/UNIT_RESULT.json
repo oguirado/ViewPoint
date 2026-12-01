@@ -1,0 +1,154 @@
+{
+  "unit": "D3_ORDERED_ASSIGNMENTS",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env PYTHONPATH=components/video-rea python3 -B components/video-rea/slot_host/retention_fixture/run.py --workspace /home/OPERATOR/.local/state/rea-retention --self-test",
+  "files": [
+    "components/video-rea/slot_host/retention_fixture/run.py",
+    "components/video-rea/slot_host/retention_fixture/test_run.py",
+    "components/video-rea/slot_host/retention_fixture/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "scoped_self_test": {
+      "status": "PASS [MEASURED]",
+      "exit": "0 [MEASURED]",
+      "passed": "24 [MEASURED]",
+      "skipped": "0 [MEASURED]",
+      "scope": "run-r090fe9690238451ea2c4bad6fca70f2a.scope",
+      "invocation_id": "69623954337745498dff10158bdf289d"
+    },
+    "RETENTION-ORDERED-IDS": {
+      "scope": "run-rae3479f651804f7f8502ec3c3b309e9c.scope",
+      "invocation_id": "99fa5196092c4da2a917bbe7267fe8e6",
+      "interleaved_discovery": {
+        "status": "PASS",
+        "reason": "OK",
+        "exit": "0 [MEASURED]",
+        "native_unittest_assignment_match": true,
+        "discover": "slot_host/compare",
+        "assigned": "3 [MEASURED]",
+        "tests_run": "3 [MEASURED]",
+        "passed": "3 [MEASURED]",
+        "assigned_ids": [
+          "slot_host.compare.test_ordered_ids.Cases.test_a",
+          "slot_host.compare.test_ordered_ids.Cases.test_b",
+          "slot_host.compare.test_ordered_ids.Cases.test_a"
+        ],
+        "started_ids": [
+          "slot_host.compare.test_ordered_ids.Cases.test_a",
+          "slot_host.compare.test_ordered_ids.Cases.test_b",
+          "slot_host.compare.test_ordered_ids.Cases.test_a"
+        ],
+        "missing_ids": [],
+        "unexpected_ids": []
+      },
+      "repeated_module": {
+        "status": "PASS",
+        "reason": "OK",
+        "exit": "0 [MEASURED]",
+        "native_unittest_assignment_match": true,
+        "modules": [
+          "slot_host.compare.test_ordered_ids",
+          "slot_host.compare.test_ordered_ids"
+        ],
+        "assigned": "6 [MEASURED]",
+        "tests_run": "6 [MEASURED]",
+        "passed": "6 [MEASURED]",
+        "assigned_ids": [
+          "slot_host.compare.test_ordered_ids.Cases.test_a",
+          "slot_host.compare.test_ordered_ids.Cases.test_b",
+          "slot_host.compare.test_ordered_ids.Cases.test_a",
+          "slot_host.compare.test_ordered_ids.Cases.test_a",
+          "slot_host.compare.test_ordered_ids.Cases.test_b",
+          "slot_host.compare.test_ordered_ids.Cases.test_a"
+        ],
+        "started_ids": [
+          "slot_host.compare.test_ordered_ids.Cases.test_a",
+          "slot_host.compare.test_ordered_ids.Cases.test_b",
+          "slot_host.compare.test_ordered_ids.Cases.test_a",
+          "slot_host.compare.test_ordered_ids.Cases.test_a",
+          "slot_host.compare.test_ordered_ids.Cases.test_b",
+          "slot_host.compare.test_ordered_ids.Cases.test_a"
+        ],
+        "missing_ids": [],
+        "unexpected_ids": []
+      }
+    }
+  },
+  "negatives": {
+    "reordered_starts": {
+      "status": "FAIL",
+      "reason": "TEST_ID_MISMATCH",
+      "exit": "1 [MEASURED]",
+      "native_unittest_assignment_match": true,
+      "discover": "slot_host/compare",
+      "assigned": "3 [MEASURED]",
+      "tests_run": "3 [MEASURED]",
+      "passed": "3 [MEASURED]",
+      "assigned_ids": [
+        "slot_host.compare.test_ordered_ids.Cases.test_a",
+        "slot_host.compare.test_ordered_ids.Cases.test_b",
+        "slot_host.compare.test_ordered_ids.Cases.test_a"
+      ],
+      "started_ids": [
+        "slot_host.compare.test_ordered_ids.Cases.test_a",
+        "slot_host.compare.test_ordered_ids.Cases.test_a",
+        "slot_host.compare.test_ordered_ids.Cases.test_b"
+      ],
+      "missing_ids": [],
+      "unexpected_ids": []
+    },
+    "omitted_final_start": {
+      "status": "FAIL",
+      "reason": "TEST_ID_MISMATCH",
+      "exit": "1 [MEASURED]",
+      "native_unittest_assignment_match": true,
+      "discover": "slot_host/compare",
+      "assigned": "3 [MEASURED]",
+      "tests_run": "2 [MEASURED]",
+      "passed": "2 [MEASURED]",
+      "assigned_ids": [
+        "slot_host.compare.test_ordered_ids.Cases.test_a",
+        "slot_host.compare.test_ordered_ids.Cases.test_b",
+        "slot_host.compare.test_ordered_ids.Cases.test_a"
+      ],
+      "started_ids": [
+        "slot_host.compare.test_ordered_ids.Cases.test_a",
+        "slot_host.compare.test_ordered_ids.Cases.test_b"
+      ],
+      "missing_ids": [
+        "slot_host.compare.test_ordered_ids.Cases.test_a"
+      ],
+      "unexpected_ids": []
+    },
+    "baseline": {
+      "status": "FAIL [MEASURED]",
+      "exit": "1 [MEASURED]",
+      "test_failures": "2 [MEASURED]",
+      "test_errors": "2 [MEASURED]",
+      "scope": "run-rd4b072754f264a1d9f8361f04bdd55a9.scope",
+      "invocation_id": "80903d7f51474e1b8994d0435f9825e4",
+      "finding": "The baseline admitted the reordered execution, grouped the assigned repeats in the omission control, and emitted no started_ids for either positive control."
+    },
+    "live_route": {
+      "exit": "3 [MEASURED]",
+      "status": "HOLD",
+      "reason": "LIVE_EXECUTION_PARKED",
+      "missing": {
+        "production MAIN enrolment": "AUSENTE",
+        "Tools T03/T05/T06": "AUSENTE",
+        "LocalOpenPolicy": "AUSENTE",
+        "rea.live_activation/v2": "AUSENTE",
+        "production v2 exchange schemas and pins": "AUSENTE",
+        "exact-operation retention deployment": "AUSENTE",
+        "fresh ConformanceReceipt": "AUSENTE",
+        "independent retained readback": "AUSENTE",
+        "separate host qualification": "AUSENTE"
+      }
+    }
+  },
+  "notes": [
+    "Implemented after D3_MANIFEST_REVISION in /tmp/rfn-D3_ORDERED_ASSIGNMENTS at detached HEAD 5107ebaf221778cf667c6c6e0e53490ee9ff8fce [MEASURED].",
+    "D3_ORDERED_ASSIGNMENTS and RETENTION-ORDERED-IDS are AUSENTE in OVERNIGHT_STRATEGY_REA.md. The explicit BRIEF.md defines the unit, with live admission governed by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md as amended by /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+    "_assigned_ids records native traversal after the import-root check. _FixtureResult.startTest records every start. _execute_suite checks sequence equality and testsRun, then reports count differences from separate Counters. The scoped self-test covers skip reasons, origin checks and failure accounting.",
+    "The test command ran with networking disabled and /home/OPERATOR/.local/state/rea-retention backed by a disposable directory inside the assigned surface."
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "unit": "D4_INDEX_AND_ORACLE_VERDICTS",
+  "tests_cmd": "systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 env PYTHONPATH=components/video-rea:components/video-rea/game/scene/tests RF_V_PUBLIC_EVIDENCE=/home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence python3 -B -m run_public_evidence_tests game.qualify.test_critical_oracle_readback game.qualify.test_indexed_occurrence_readback",
+  "files": [
+    "components/video-rea/game/qualify/__main__.py",
+    "components/video-rea/game/qualify/critical_oracle_readback.py",
+    "components/video-rea/game/qualify/indexed_occurrence_readback.py",
+    "components/video-rea/game/qualify/test_critical_oracle_readback.py",
+    "components/video-rea/game/qualify/test_indexed_occurrence_readback.py",
+    "components/video-rea/game/UNIT_RESULT.json"
+  ],
+  "oracles": {
+    "D4-MISSING-OCCURRENCES-EARN-CRITICAL-CREDIT": "PASS [MEASURED]. _oracle_row uses independently reopened evidence from components/video-rea/game/qualify/modality.py::_compare. The witnessed PTS difference at v1-cross-001/a/joined earned mismatch credit. Both journals recorded tick 3 with PTS values 60 and 61 [MEASURED].",
+    "D4-MODALITY-RESULT-STATUS": "PASS [MEASURED]. The same vision-only fixture produced sequential FAIL and indexed FAIL under rea.game.modality_result/v1. In between, --build-modality-index returned PASS under rea.game.modality_index_build/v1 with index and index_sha256. The nested rea.game.modality_occurrence_index/v1 canonical bytes and digest matched the pinned baseline for the tested fixture.",
+    "witnessed_refusal": "PASS [MEASURED]. rea.game.critical_oracle_score/v1 retained refusal credit for v1-ambig-001/a when original was completed, reconstruction was refused and the indexed verdict was abstain.",
+    "verification": "PASS [MEASURED]. The requested systemd-scoped suite ran 29 tests with zero skips. The adjacent test_modality_controls and test_public_bank_coverage suites ran 29 tests with zero skips in the same scope."
+  },
+  "negatives": {
+    "identical_complete_journals": "PASS [MEASURED]. v1-cross-001/a/joined observed match, earned zero mismatch credit and made the joined score FAIL as a critical false equivalence.",
+    "empty_occurrences": "PASS [MEASURED]. With one or both completed occurrence arrays empty at v1-cross-001/a/joined, the indexed verdict remained mismatch and the oracle observation stayed AUSENTE. The joined score was INCOMPLETE at 6/7, with critical credit 1/2 and one unresolved critical row [MEASURED].",
+    "shared_deviations": "PASS [MEASURED]. Shared PTS, Wender action and same-build effect deviations earned zero mismatch credit. A Wender action or effect difference witnessed across journals earned credit at the assigned occurrence.",
+    "index_build_refusals_and_errors": "PASS [MEASURED]. Live and held-out build requests returned INCOMPLETE under rea.game.modality_index_build/v1. A wrong source digest returned FAIL under the same schema. These responses omitted index and index_sha256. The live reason was LIVE_EXECUTION_PARKED: live gate AUSENTE."
+  },
+  "notes": [
+    "Worktree /tmp/rfn-D4_INDEX_AND_ORACLE_VERDICTS was detached at 00337de56 [MEASURED]. Receipt /tmp/rfn-D4_INDEX_AND_ORACLE_VERDICTS/components/video-rea/game/UNIT_RESULT.json.",
+    "Acceptance criteria came from /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/u/D4_INDEX_AND_ORACLE_VERDICTS/BRIEF.md and the RF-V row of /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/strategy-evidence/night-1125/u/D4_INDEX_AND_ORACLE_VERDICTS/OVERNIGHT_STRATEGY_REA.md. A standalone D4_INDEX_AND_ORACLE_VERDICTS row is AUSENTE.",
+    "Architecture sources were /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/arch/RE_FACTORY_ARCHITECTURE_v5.md and /home/OPERATOR/Documentos/construct-rescate/build/rea/out/refactory-1124/replan-joint/fix1/ARCH_V5_PATCH.md.",
+    "components/video-rea/game/qualify/critical_oracle_inventory.json SHA-256 is 8bc7e284be9f8b878e547b03d52ac4332ca3a35df3889976b54fe91c046ea3fe [MEASURED].",
+    "Fixture evidence carries origin=fixture and promotion=false. Live gate evidence, G15, heldout_scoring, medicion_gain and independent candidate review are AUSENTE."
+  ]
+}

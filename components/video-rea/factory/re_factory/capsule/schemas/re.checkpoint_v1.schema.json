@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "re.checkpoint/v1",
+  "$comment": "Profile S. checkpoint_id hashes the record minus checkpoint_id. digest_method describes state_digest. The independent state digest algorithm and a headless frame hash are AUSENTE.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "checkpoint_id",
+    "backend",
+    "playbox_id",
+    "tick",
+    "state_digest",
+    "frame_sha256",
+    "journal_offset",
+    "parent",
+    "session",
+    "digest_method",
+    "journal_sha256"
+  ],
+  "properties": {
+    "schema": {
+      "const": "re.checkpoint/v1"
+    },
+    "checkpoint_id": {
+      "$ref": "#/$defs/sha256"
+    },
+    "backend": {
+      "enum": [
+        "journal",
+        "microvm",
+        "vm"
+      ]
+    },
+    "playbox_id": {
+      "$ref": "#/$defs/text"
+    },
+    "tick": {
+      "$ref": "#/$defs/count"
+    },
+    "state_digest": {
+      "$ref": "#/$defs/sha256"
+    },
+    "frame_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "journal_offset": {
+      "$ref": "#/$defs/count"
+    },
+    "parent": {
+      "$ref": "#/$defs/sha256_or_null"
+    },
+    "session": {
+      "$ref": "#/$defs/fence"
+    },
+    "digest_method": {
+      "$ref": "#/$defs/text"
+    },
+    "journal_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "backend_ref": {
+      "$ref": "#/$defs/text_or_null"
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "backend": {
+          "const": "journal"
+        },
+        "backend_ref": {
+          "type": "null"
+        }
+      },
+      "required": []
+    },
+    {
+      "properties": {
+        "backend": {
+          "enum": [
+            "microvm",
+            "vm"
+          ]
+        },
+        "backend_ref": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "backend_ref"
+      ]
+    }
+  ],
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "sha256_or_null": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "fence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capsule_session",
+        "generation",
+        "epoch"
+      ],
+      "properties": {
+        "capsule_session": {
+          "$ref": "#/$defs/text"
+        },
+        "generation": {
+          "$ref": "#/$defs/count"
+        },
+        "epoch": {
+          "$ref": "#/$defs/count"
+        }
+      }
+    },
+    "text_or_null": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    }
+  }
+}

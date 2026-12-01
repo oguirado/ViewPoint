@@ -1,0 +1,15 @@
+{
+  "schema": "rea.game.critical_oracle_inventory/v1",
+  "origin": "fixture",
+  "promotion": false,
+  "public_bank_sha256": "adcb90e1e9b62cea8cf3a8163fa05e8826e614d8c4e0adf2d9e0e517161c0d02",
+  "oracles": [
+    {"fixture": {"family": "WIDE", "case_id": "S2-wide-observations", "arm": "public"}, "critical": false, "expected": "match"},
+    {"fixture": {"family": "synth_game", "case_id": "v1-ambig-001", "arm": "a"}, "critical": true, "expected": "refusal"},
+    {"fixture": {"family": "synth_game", "case_id": "v1-ambig-001", "arm": "b"}, "critical": false, "expected": "match"},
+    {"fixture": {"family": "synth_game", "case_id": "v1-cam-001", "arm": "a"}, "critical": false, "expected": "match"},
+    {"fixture": {"family": "synth_game", "case_id": "v1-cam-001", "arm": "b"}, "critical": false, "expected": "match"},
+    {"fixture": {"family": "synth_game", "case_id": "v1-cross-001", "arm": "a"}, "critical": true, "expected": "mismatch"},
+    {"fixture": {"family": "synth_game", "case_id": "v1-cross-001", "arm": "b"}, "critical": false, "expected": "match"}
+  ]
+}

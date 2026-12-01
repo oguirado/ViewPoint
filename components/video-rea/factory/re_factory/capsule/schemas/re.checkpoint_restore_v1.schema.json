@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "re.checkpoint_restore/v1",
+  "$comment": "REA restore evidence body. state_digest_observed is the independent post-restore readback. The validator compares it with the bound checkpoint.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "checkpoint_id",
+    "backend",
+    "session",
+    "generation_before",
+    "generation_after",
+    "resimulated_ticks",
+    "state_digest_observed",
+    "match"
+  ],
+  "properties": {
+    "schema": {
+      "const": "re.checkpoint_restore/v1"
+    },
+    "checkpoint_id": {
+      "$ref": "#/$defs/sha256"
+    },
+    "backend": {
+      "enum": [
+        "journal",
+        "microvm",
+        "vm"
+      ]
+    },
+    "session": {
+      "$ref": "#/$defs/fence"
+    },
+    "generation_before": {
+      "$ref": "#/$defs/count"
+    },
+    "generation_after": {
+      "$ref": "#/$defs/count"
+    },
+    "resimulated_ticks": {
+      "$ref": "#/$defs/count"
+    },
+    "state_digest_observed": {
+      "$ref": "#/$defs/sha256"
+    },
+    "match": {
+      "type": "boolean"
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "fence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capsule_session",
+        "generation",
+        "epoch"
+      ],
+      "properties": {
+        "capsule_session": {
+          "$ref": "#/$defs/text"
+        },
+        "generation": {
+          "$ref": "#/$defs/count"
+        },
+        "epoch": {
+          "$ref": "#/$defs/count"
+        }
+      }
+    }
+  }
+}

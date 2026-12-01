@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "re.capsule_session/v1",
+  "$comment": "REA binding. Core supplies the authoritative current caller binding for fencing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "capsule_session",
+    "generation",
+    "epoch",
+    "playbox_id",
+    "role",
+    "surface",
+    "grant_ref",
+    "profile_digest",
+    "decision_ref",
+    "boot_id",
+    "hostile_decision_id"
+  ],
+  "properties": {
+    "schema": {
+      "const": "re.capsule_session/v1"
+    },
+    "capsule_session": {
+      "$ref": "#/$defs/text"
+    },
+    "generation": {
+      "$ref": "#/$defs/count"
+    },
+    "epoch": {
+      "$ref": "#/$defs/count"
+    },
+    "playbox_id": {
+      "$ref": "#/$defs/text"
+    },
+    "role": {
+      "enum": [
+        "actor",
+        "reader"
+      ]
+    },
+    "surface": {
+      "$ref": "#/$defs/text"
+    },
+    "grant_ref": {
+      "$ref": "#/$defs/grant"
+    },
+    "profile_digest": {
+      "$ref": "#/$defs/sha256"
+    },
+    "decision_ref": {
+      "$ref": "#/$defs/text"
+    },
+    "boot_id": {
+      "$ref": "#/$defs/text"
+    },
+    "hostile_decision_id": {
+      "$ref": "#/$defs/text_or_null"
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "grant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sha256"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/text"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "text_or_null": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    }
+  }
+}
