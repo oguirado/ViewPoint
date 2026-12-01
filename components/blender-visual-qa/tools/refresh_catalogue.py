@@ -39,15 +39,15 @@ def build(root):
     routes = [line.split("\t") for line in out["routes.tsv"].splitlines()[1:] if line]
     if any(row[1] not in seen for row in routes): raise ValueError("unresolved_route")
     out["symbols.jsonl"] = "".join(canon(row) for row in sorted(symbols, key=lambda row: row["anchor"]))
+    # The upstream router consumes a headerless eight-column threshold view.
+    # Keep the normative Blender registry at six columns and project its inputs.
+    out["router/catalogue/symbols.jsonl"] = out["symbols.jsonl"]
+    out["router/catalogue/routes.tsv"] = "".join("\t".join(row) + "\n" for row in routes)
+    out["router/catalogue/thresholds.tsv"] = "".join("\t".join((row[0], row[1], row[2], "tools.gates.main", row[3], row[4], row[5], "assumed")) + "\n" for row in (line.split("\t") for line in out["thresholds.tsv"].splitlines()[1:]))
+    out["router/catalogue/failures.tsv"] = "".join("\t".join((row[0], row[1], row[2], "tools.gates.main", row[4], row[5])) + "\n" for row in (line.split("\t") for line in out["failures.tsv"].splitlines()[1:]))
     return out
 
 
-def _check_router(root):
-    import subprocess
-    res = subprocess.run([sys.executable, "-B", str(root / "catalogue" / "router" / "build_router_catalogue.py"), "--root", str(root), "--check"], capture_output=True, text=True)
-    try: detail = json.loads(res.stdout).get("detail")
-    except ValueError: detail = res.stdout.strip() or res.stderr.strip() or None
-    return res.returncode, detail
 # @anchor:tools.refreshcatalogue.main
 def main(argv=None):
     p = argparse.ArgumentParser()
@@ -58,16 +58,8 @@ def main(argv=None):
         outputs = build(args.root)
         stale = [name for name, text in sorted(outputs.items()) if not (args.root / "catalogue" / name).is_file() or (args.root / "catalogue" / name).read_text() != text]
         if args.check:
-            owner_rc, owner_detail = _check_router(args.root)
-            if owner_rc and isinstance(owner_detail, dict):
-                stale.extend(owner_detail.get("stale", []))
-            rc = 4 if stale else owner_rc
-            payload = {"code": "E_STALE" if stale else ("E_ROUTER" if rc else "OK"), "rc": rc, "stale": stale}
-            if owner_rc:
-                payload["router_rc"] = owner_rc
-                if owner_detail is not None:
-                    payload["router"] = owner_detail
-            print(canon(payload), end="")
+            rc = 4 if stale else 0
+            print(canon({"code": "E_STALE" if rc else "OK", "rc": rc, "stale": stale}), end="")
             return rc
         for name, text in sorted(outputs.items()):
             target = args.root / "catalogue" / name

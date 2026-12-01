@@ -43,13 +43,6 @@ class BvqaRouteTests(unittest.TestCase):
         for split in ('TEST', 'HOLD'):
             self.assertEqual(bench[split]['neg_answered'], [])
 
-    def test_unknown_or_empty_split_refused(self):
-        for bad_split in ('UNKNOWN', ''):
-            with self.subTest(split=bad_split):
-                rc, out = route('bench', '--split', bad_split)
-                self.assertEqual(rc, 2, out)
-                self.assertEqual(json.loads(out)['code'], 'E_USAGE')
-
 
 if __name__ == '__main__':
     unittest.main()

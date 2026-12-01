@@ -5,46 +5,49 @@
     "isa": "aarch64",
     "vmm": "qemu",
     "kernel": {
-      "path": "/usr/local/share/srf-vm/Image",
+      "path": "fixture/image",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "initrd": {
+      "path": "fixture/image",
       "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
     "root": {
-      "path": "/usr/local/share/srf-vm/root.raw",
+      "path": "fixture/image",
       "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
     "cpu": 1,
-    "ram_bytes": 536870912,
+    "ram_bytes": 1024,
     "devices": [
-      "virtio-blk",
       "virtio-serial"
     ],
     "capture": "virtio-serial",
     "input": "guest-agent",
     "snapshot": "unsupported",
-    "acceleration": "kvm",
-    "initrd": null
+    "acceleration": "kvm"
   },
   "resolved": {
     "isa": "aarch64",
     "vmm": "qemu",
     "kernel": {
-      "path": "/usr/local/share/srf-vm/Image",
+      "path": "fixture/unpinned"
+    },
+    "initrd": {
+      "path": "fixture/image",
       "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
     "root": {
-      "path": "/usr/local/share/srf-vm/root.raw",
+      "path": "fixture/image",
       "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
     "cpu": 1,
-    "ram_bytes": 536870912,
+    "ram_bytes": 1024,
     "devices": [
-      "virtio-blk",
       "virtio-serial"
     ],
     "capture": "virtio-serial",
     "input": "guest-agent",
     "snapshot": "unsupported",
-    "acceleration": "kvm",
-    "initrd": null
+    "acceleration": "kvm"
   }
 }
