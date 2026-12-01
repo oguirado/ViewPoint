@@ -164,7 +164,7 @@ while True:
         assert home==xdg and not (home/'sentinel').exists()
         kernels=xdg/'cycles'/'kernels'
         if x.get('kernel_cache_declared'):
-            assert kernels.is_dir() and not kernels.is_symlink()
+            assert kernels.is_symlink()
             assert '--debug-cycles' in sys.argv
         else:
             assert not kernels.is_symlink()
@@ -177,6 +177,7 @@ while True:
         else:
             print('Compiling CUDA kernel ...',flush=True)
             cubin.write_bytes(b'fixture-cubin')
+        if mode=='gpu_probe':result['gpu_render_ok']=True
     with open(res+'.tmp','w') as out:json.dump(result,out)
     os.replace(res+'.tmp',res)
     if not x.get('session'):break
@@ -201,9 +202,9 @@ class ChildIntegration(CacheFixture):
                         try:
                             with patch.object(driver, "BLENDER", exe):
                                 adapter.scene_state()
-                                # Cache custody is measured using the synthetic capture protocol.
+                                self.assertTrue(adapter.gpu_probe("CUDA"))
+                                # Capture consumes the same declared cache path and emits evidence too.
                                 adapter.capture("capture")
-                                adapter.capture("capture-repeat")
                             if declared:
                                 uses = adapter.kernel_cache_receipt["uses"]
                                 self.assertEqual(uses[0]["outcome"], "miss" if run == 1 else "hit")
