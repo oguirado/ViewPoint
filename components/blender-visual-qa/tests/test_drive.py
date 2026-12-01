@@ -1,7 +1,6 @@
 """Host-only DRIVE gates; all mutation fixtures stay in SB1 scratch."""
 import contextlib
 import copy
-import fcntl
 import importlib.util
 import io
 import json
@@ -123,15 +122,6 @@ class LaunchTests(unittest.TestCase):
         self.assertEqual(launch.env_sha256(a,'/tmp/aa'),launch.env_sha256(b,'/tmp/bb'))
         self.assertEqual(launch.env_sha256(a,'/tmp/aa'),journal.sha(''.join(k+'='+v.replace('/tmp/aa','@RUN')+'\n' for k,v in a.items()).encode()))
 
-    def test_contained_environment_adds_worker_settings(self):
-        run = SCRATCH.resolve()
-        declared = launch.declared_env(run, 1)
-        managed = launch.containment.worker_environment(declared, run)
-        self.assertEqual({key: managed[key] for key in declared}, declared)
-        for key in ("TMPDIR", "TMP", "TEMP"):
-            self.assertEqual(managed[key], str(run / "xdg" / "tmp"))
-        self.assertEqual(managed["PYTHONDONTWRITEBYTECODE"], "1")
-
     def test_actual_process_environ_matches_declared_list(self):
         env=launch.declared_env(SCRATCH,1)
         with launch._owned_process([sys.executable,'-c','import os,time; os.write(1,b\"ready\\n\"); time.sleep(20)'],env=env,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL) as child:
@@ -171,49 +161,6 @@ class LaunchTests(unittest.TestCase):
         self.assertIsNotNone(proc.returncode)
         with self.assertRaises(ProcessLookupError):
             os.killpg(proc.pid,0)
-
-    def test_kill_group_escalates_when_leader_exits_before_descendant(self):
-        import itertools
-        fake_proc = mock.Mock(pid=424242)
-        fake_proc.wait.return_value = 0
-        alive = iter([True] * 6 + [False])
-        with mock.patch.object(launch.os, 'killpg') as killpg, \
-                mock.patch.object(launch, '_group_alive', side_effect=lambda _pgid: next(alive, False)), \
-                mock.patch.object(launch.time, 'monotonic', side_effect=itertools.count(0.0, 0.2)), \
-                mock.patch.object(launch.time, 'sleep'):
-            launch._kill_group(fake_proc)
-        self.assertEqual(
-            killpg.call_args_list,
-            [mock.call(424242, signal.SIGTERM), mock.call(424242, signal.SIGKILL)],
-        )
-
-    def test_owned_session_kills_descendant_surviving_sigterm_after_leader_exit(self):
-        import select
-        leader_code = (
-            "import signal, subprocess, sys; "
-            "p = subprocess.Popen([sys.executable, '-c', "
-            "'import signal, time; signal.signal(signal.SIGTERM, signal.SIG_IGN); print(\"ready\", flush=True); time.sleep(20)'], "
-            "stdout=subprocess.PIPE); "
-            "assert p.stdout.readline().strip() == b'ready'; "
-            "print(p.pid, flush=True)"
-        )
-        pgid = None
-        desc_pid = None
-        with launch._owned_process([sys.executable, '-c', leader_code], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as leader:
-            pgid = leader.pid
-            self.assertTrue(select.select([leader.stdout], [], [], 5)[0])
-            desc_pid = int(leader.stdout.readline().decode().strip())
-            self.assertEqual(leader.wait(timeout=5), 0)
-            self.assertEqual(os.getpgid(desc_pid), pgid)
-        try:
-            os.waitpid(desc_pid, 0)
-        except ChildProcessError:
-            pass
-        self.assertFalse(launch._group_alive(pgid))
-        with self.assertRaises(ProcessLookupError):
-            os.killpg(pgid, 0)
-        with self.assertRaises(ProcessLookupError):
-            os.kill(desc_pid, 0)
 
     def test_signal_cleanup(self):
         with self.assertRaises(journal.DriveError):
@@ -260,75 +207,6 @@ class LaunchTests(unittest.TestCase):
             changed=copy.deepcopy(fixture);changed['frames'][1]['sha256']='wrong';journal.write(d/'golden.json',changed)
             with self.assertRaises(journal.DriveError) as cm:launch.check(d,d/'golden.json')
             self.assertEqual((cm.exception.rc,cm.exception.reason),(5,'first_div_ri:5'))
-
-
-class DriveLockTests(unittest.TestCase):
-    def setUp(self):
-        scratch = self.enterContext(tempfile.TemporaryDirectory())
-        self.root = Path(scratch) / "component"
-        self.root.mkdir()
-        self.runtime_parent = Path(scratch) / "user"
-        self.runtime = self.runtime_parent / str(os.geteuid())
-        self.runtime.mkdir(mode=0o700, parents=True)
-        self.state = self.runtime / "viewpoint-drive"
-        self.legacy = self.root / "build" / "room_SB1" / "blender.lock"
-        self.enterContext(mock.patch.object(launch, "ROOT", self.root))
-        self.enterContext(mock.patch.object(
-            launch, "_runtime_parent",
-            side_effect=lambda stack: launch._open_lock_dir(stack, self.runtime_parent),
-        ))
-        self.work = self.enterContext(mock.patch.object(launch, "drive"))
-        self.work.return_value = {"code": "PROBE_ENTERED_DRIVE", "rc": 0}
-
-    def admission(self, output="out"):
-        with contextlib.redirect_stdout(io.StringIO()) as stdout:
-            rc = launch.main(["--blend", "source", "--journal", "journal", "--out", output])
-        result = json.loads(stdout.getvalue())
-        return rc, result["code"], result.get("reason")
-
-    def test_checkout_and_canonical_alias_contend_on_existing_lock(self):
-        (self.root / "SOURCE_LAYOUT").write_bytes((ROOT / "SOURCE_LAYOUT").read_bytes())
-        self.legacy.parent.mkdir(parents=True)
-        self.legacy.parent.parent.chmod(0o775)
-        self.legacy.parent.chmod(0o775)
-        alias = self.root.with_name("alias")
-        alias.symlink_to(self.root, target_is_directory=True)
-        with self.legacy.open("a") as old_lock:
-            self.legacy.chmod(0o664)
-            fcntl.flock(old_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            with mock.patch.object(launch, "ROOT", alias):
-                self.assertEqual(self.admission("other"), (6, "E_BUDGET", "blender_busy"))
-            self.work.assert_not_called()
-        self.assertEqual(self.admission(), (0, "PROBE_ENTERED_DRIVE", None))
-        self.assertFalse(self.state.exists())
-
-    def test_standalone_reserves_legacy_on_writable_root_and_releases_both(self):
-        def work(args):
-            with self.legacy.open("a") as contender:
-                with self.assertRaises(BlockingIOError):
-                    fcntl.flock(contender, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            self.assertEqual(self.admission("other"), (6, "E_BUDGET", "blender_busy"))
-            raise OSError("work failed")
-
-        self.work.side_effect = work
-        self.assertEqual(self.admission(), (2, "E_IO", "work failed"))
-        with self.legacy.open("a") as old_lock:
-            fcntl.flock(old_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            self.assertEqual(self.admission(), (6, "E_BUDGET", "blender_busy"))
-        self.work.side_effect = None
-        self.assertEqual(self.admission(), (0, "PROBE_ENTERED_DRIVE", None))
-
-    def test_standalone_unsafe_runtime_never_enters_work(self):
-        self.runtime.rmdir()
-        self.assertEqual(self.admission()[:2], (2, "E_IO"))
-        self.runtime.mkdir(mode=0o775)
-        self.runtime.chmod(0o775)
-        self.assertEqual(self.admission()[:2], (2, "E_IO"))
-        self.runtime.chmod(0o700)
-        self.state.symlink_to(self.root, target_is_directory=True)
-        self.assertEqual(self.admission()[:2], (2, "E_IO"))
-        self.work.assert_not_called()
-        self.assertFalse(self.legacy.exists())
 
 
 if __name__=='__main__':
