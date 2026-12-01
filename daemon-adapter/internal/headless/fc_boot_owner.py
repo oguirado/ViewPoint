@@ -2,7 +2,8 @@
 
 import argparse
 import base64
-from contextlib import contextmanager
+from collections import Counter
+from contextlib import ExitStack, contextmanager
 from datetime import datetime, timezone
 import fcntl
 import os
@@ -23,11 +24,12 @@ from cryptography.hazmat.primitives.serialization import load_pem_private_key, l
 from jsonschema import ValidationError
 
 from fc_boot import (BINDING, BOOT_ID, Boot, Contract, GRANT_BINDING, Refusal, RuntimeFailure, UnsupportedProfile, WITNESS_BINDING,
-                     canonical, decode, digest, hash_bytes, make_witness, reject, selected,
+                     canonical, claim_matches, decode, digest, hash_bytes, make_witness, reject, selected,
                      signing_bytes, sync_directory, verify_release, verify_signature, write_record)
 
 OWNER = "local-user"
 OWNER_SLICE = "newton-ia.slice"
+R7_ARMS = ("n1", "a1", "a2")
 TOOLS_SOCKET = "TOOLS_SOCKET"
 MAX_FRAME = 256 * 1024
 EXCHANGE_TIMEOUT = 5
@@ -36,6 +38,8 @@ OPERATIONS = {"grant", "claim", "release", "paired-open", "paired-draw", "paired
 RECONCILE_CODES = {"REPLAY_SUPERSEDED", "TRANSACTION_ID_CONFLICT"}
 RETRY_CODES = {"OUTCOME_UNKNOWN", "SERVER_BUSY"}
 EARLY_BUSY = {"outcome": "refused", "code": "SERVER_BUSY"}
+OWNER_ERRORS = (OSError, ValueError, KeyError, ValidationError, InvalidSignature, RuntimeFailure,
+                subprocess.SubprocessError)
 
 
 class OutcomeUnknown(Exception):
@@ -56,6 +60,12 @@ class ReconciliationRequired(Exception):
     def __init__(self, reply):
         self.reply = reply
         super().__init__(reply["code"])
+
+
+class LiveRunHeld(Refusal):
+    def __init__(self, reason, next_command):
+        super().__init__("HOLD")
+        self.action = {"reason": reason, "retry_after": None, "next_command": next_command}
 
 
 @contextmanager
@@ -122,9 +132,7 @@ class SocketTools:
                 return
         elif op == "claim":
             expiry = reply.get("expires_mono_ns")
-            if (outcome in ("claimed", "already_claimed") and isinstance(expiry, str)
-                    and re.fullmatch("[0-9]+", expiry)
-                    and reply == {"outcome": outcome, **body, "expires_mono_ns": expiry}):
+            if isinstance(expiry, str) and re.fullmatch("[0-9]+", expiry) and claim_matches(reply, body, expiry):
                 return
         elif outcome in ("closing", "closed", "open"):
             if op == "paired-open" and reply == {"outcome": outcome, "reservation": body}:
@@ -548,7 +556,7 @@ def recover_release(config, root, contract, client, witness, receipt):
     return settle_release(client, contract, attempt, grant, witness, receipt, tools_key, main_key)
 
 
-def run_config(config, *, replay_pending=False, live_lines=None, native=False):
+def run_config(config, *, replay_pending=False, live_lines=None, native=False, live_label=None):
     if config["mode"] != TOOLS_SOCKET:
         raise ValueError("owner configuration must select TOOLS_SOCKET")
     root = Path(config["journal_root"])
@@ -581,13 +589,21 @@ def run_config(config, *, replay_pending=False, live_lines=None, native=False):
             pair = config["pair"]
             contract.validate_pair(pair["reservation"])
             jobs = [config["single"], *pair["jobs"]]
-            if len(jobs) != 3 or len({job["admission"]["request_id"] for job in jobs}) != 3:
+            if (len(jobs) != len(R7_ARMS)
+                    or len({job["admission"]["request_id"] for job in jobs}) != len(R7_ARMS)
+                    or len({job["stage_identity"]["run_id"] for job in jobs}) != len(R7_ARMS)):
                 reject("INVALID_REQUEST")
             for job in jobs:
                 authorize_job(contract, job, policy)
-            with live_markers(live_lines, jobs) as marker:
+            with live_markers(live_lines, jobs, live_label=live_label) as marker:
                 result = run_jobs(config, root, contract, client, policy=policy)
-                marker["status"] = "completed" if native_complete(result) else "failed"
+                if native_complete(result):
+                    attempts = [result["single"], *result["pair"]["attempts"]]
+                    release_refs = {
+                        arm: {"attempt_id": receipt["attempt_id"], "id": receipt["receipt_id"], "sha256": digest(receipt)}
+                        for arm, (_, _, receipt) in zip(R7_ARMS, attempts)
+                    }
+                    marker.update(status="completed", release_refs=release_refs)
                 return result
         return run_jobs(config, root, contract, client)
 
@@ -604,40 +620,116 @@ def authorize_job(contract, job, policy):
 def native_complete(result):
     pair = result.get("pair", {})
     attempts = [result["single"], *pair.get("attempts", [])]
-    return (len(attempts) == 3 and pair.get("pair_state") == "closed"
-            and all(attempt[1] == 385 and attempt[2] is not None for attempt in attempts))
+    if len(attempts) != len(R7_ARMS) or pair.get("pair_state") != "closed":
+        return False
+    for response, value, receipt in attempts:
+        if (value != 385 or receipt is None or receipt["release_basis"] != "reaped"
+                or response.get("outcome") != "known" or response.get("state") != "reaped"
+                or response.get("operation_state") != "completed"
+                or response.get("binding") != selected(receipt, BINDING)):
+            return False
+    return len({receipt["attempt_id"] for _, _, receipt in attempts}) == len(R7_ARMS)
+
+
+def check_live_quiescence(log):
+    active = Counter()
+    try:
+        log.seek(0)
+        for line in log:
+            if not line.endswith(b"\n"):
+                raise ValueError("Incomplete live record")
+            if not line.strip():
+                continue
+            record = decode(line)
+            if not isinstance(record, dict):
+                raise ValueError("Invalid live record")
+            event = record.get("event")
+            if event not in ("START", "LIVE_START", "END", "LIVE_END"):
+                continue
+            front = record.get("front")
+            run = record.get("run_id") or record.get("run") or record.get("what")
+            if not all(isinstance(value, str) and value for value in (front, run)):
+                raise ValueError("Missing live run identity")
+            key = front, run
+            if event in ("START", "LIVE_START"):
+                active[key] += 1
+            elif active[key]:
+                active[key] -= 1
+    except (OSError, ValueError) as error:
+        raise LiveRunHeld("The live ledger cannot establish an idle run window", "diagnose_readonly") from error
+    if any(active.values()):
+        raise LiveRunHeld("The live ledger contains an open run", "verify_readback")
 
 
 @contextmanager
-def live_markers(path, jobs):
-    if path is None:
-        raise ValueError("The R7 live output path is required")
-    path = Path(path)
-    if not path.is_absolute() or path.resolve(strict=True) != path:
-        raise ValueError("The R7 live output path must be canonical")
-    run = secrets.token_hex(16)
+def live_markers(path, jobs, *, live_label=None):
     # The owner writes shared evidence outside the sandbox. The VMM does not
     # inherit the log or any other evidence descriptor.
-    with os.fdopen(os.open(path, os.O_WRONLY | os.O_APPEND | os.O_NOFOLLOW), "ab", buffering=0) as log:
-        info = os.fstat(log.fileno())
-        if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_nlink != 1:
-            raise PermissionError("Unsafe R7 live output")
+    with ExitStack() as stack:
+        try:
+            if path is None:
+                raise ValueError("The R7 live output path is required")
+            path = Path(path)
+            if not path.is_absolute() or path.resolve(strict=True) != path:
+                raise ValueError("The R7 live output path must be canonical")
+            flags = os.O_RDWR | os.O_APPEND | os.O_NOFOLLOW | os.O_NONBLOCK
+            log = stack.enter_context(os.fdopen(os.open(path, flags), "a+b", buffering=0))
+            info = os.fstat(log.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_nlink != 1:
+                raise PermissionError("Unsafe R7 live output")
+        except (OSError, ValueError, RuntimeError) as error:
+            raise LiveRunHeld("The live ledger could not be opened safely", "diagnose_readonly") from error
+        try:
+            fcntl.flock(log, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as error:
+            raise LiveRunHeld("Another live run owns the ledger lock", "verify_readback") from error
+        except OSError as error:
+            raise LiveRunHeld("The live ledger lock could not be verified", "diagnose_readonly") from error
+        check_live_quiescence(log)
+        run = secrets.token_hex(16)
+        fd = log.fileno()
 
-        def emit(event, **fields):
+        def append(event, what="FC-BOOT-L", **fields):
             record = {"event": event, "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                      "front": "MAIN", "what": "FC-BOOT-L", "run": run, **fields}
+                      "front": "MAIN", "what": what, **fields}
             row = canonical(record) + b"\n"
             if log.write(row) != len(row):
                 raise OSError("Short R7 live record")
-            os.fsync(log.fileno())
 
         marker = {"status": "failed"}
-        emit("LIVE_START", attempts=dict(zip(("n1", "a1", "a2"),
-                                             (job["stage_identity"]["run_id"] for job in jobs))))
+        rc = 1
+        campaign_started = False
         try:
-            yield marker
+            # A complete append is already visible if its sync fails. Pair it
+            # with a terminal under the lock before returning the I/O error.
+            if live_label is not None:
+                append("START", live_label)
+                campaign_started = True
+                os.fsync(fd)
+            append("LIVE_START", run=run,
+                   attempts=dict(zip(R7_ARMS, (job["stage_identity"]["run_id"] for job in jobs))))
+            try:
+                os.fsync(fd)
+                yield marker
+            finally:
+                append("LIVE_END", run=run, **marker)
+                os.fsync(fd)
+            rc = int(marker["status"] != "completed")
+        except OutcomeUnknown:
+            rc = 4
+            raise
+        except Refusal:
+            raise
+        except OWNER_ERRORS:
+            rc = 3
+            raise
+        except KeyboardInterrupt:
+            rc = 130
+            raise
         finally:
-            emit("LIVE_END", **marker)
+            if campaign_started:
+                append("END", live_label, rc=rc)
+                os.fsync(fd)
 
 
 def run_jobs(config, root, contract, client, *, policy=None):
@@ -675,11 +767,14 @@ def main(argv=None, *, offline_fixture=False):
     if native:
         parser.add_argument("--socket", required=True, help="Absolute same-user Tools service socket")
         parser.add_argument("--live-lines", help="Existing operator-owned LIVE_LINES.jsonl")
+        parser.add_argument("--live-label", help="Wrap the native run in a named MAIN START/END pair")
         parser.add_argument("--tier", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     try:
         if native and args.tier is not None:
             raise UnsupportedProfile("Caller tier overrides are forbidden")
+        if native and args.live_label is not None and (args.replay_pending or not args.live_label.strip()):
+            raise LiveRunHeld("A nonempty live label requires a new native run", "diagnose_readonly")
         if not native and not args.replay_pending and not offline_fixture:
             raise UnsupportedProfile("Firecracker launch requires the native fcbootl command")
         if not args.inside_owner:
@@ -689,6 +784,8 @@ def main(argv=None, *, offline_fixture=False):
                 command.extend(["--socket", args.socket])
                 if args.live_lines is not None:
                     command.extend(["--live-lines", args.live_lines])
+                if args.live_label is not None:
+                    command.extend(["--live-label", args.live_label])
             if args.replay_pending:
                 command.append("--replay-pending")
             return launch_owner(command)
@@ -696,7 +793,8 @@ def main(argv=None, *, offline_fixture=False):
         if native:
             if config.get("socket_path") != args.socket:
                 raise ValueError("The Tools socket must match the private owner configuration")
-            result = run_config(config, replay_pending=args.replay_pending, live_lines=args.live_lines, native=True)
+            result = run_config(config, replay_pending=args.replay_pending, live_lines=args.live_lines,
+                                native=True, live_label=args.live_label)
         else:
             result = run_config(config, replay_pending=args.replay_pending)
         print(canonical(result).decode())
@@ -717,8 +815,7 @@ def main(argv=None, *, offline_fixture=False):
         print(canonical({"outcome": "refused", "code": str(error),
                          **getattr(error, "action", {})}).decode())
         return 1
-    except (OSError, ValueError, KeyError, ValidationError, InvalidSignature, RuntimeFailure,
-            subprocess.SubprocessError) as error:
+    except OWNER_ERRORS as error:
         print(str(error), file=sys.stderr)
         return 3
 

@@ -639,6 +639,9 @@ class SocketIntegration(unittest.TestCase):
         put(lines, b"")
 
         def prepare(job, grant, _):
+            outer_start, native_start = (decode(row) for row in lines.read_bytes().splitlines())
+            self.assertEqual((outer_start["event"], outer_start["what"], native_start["event"]),
+                             ("START", "SCALER-B3-LIVE", "LIVE_START"))
             runtime, observe = self.adapter(job, grant)
             runtime.verify_dispatch = lambda: None
             return runtime, observe
@@ -648,18 +651,27 @@ class SocketIntegration(unittest.TestCase):
         with patch("fc_boot_tier1.Tier1Policy.authorize"), patch(
                 "fc_boot_tier1.Tier1Policy.prepare", side_effect=prepare), redirect_stdout(StringIO()) as output:
             rc = main(["fcbootl", "--inside-owner", "--config", str(config_path),
-                       "--socket", str(self.endpoint), "--live-lines", str(lines)])
+                       "--socket", str(self.endpoint), "--live-lines", str(lines),
+                       "--live-label", "SCALER-B3-LIVE"])
         self.assertEqual(rc, 0)
         result = decode(output.getvalue().encode())
         self.assertEqual(result["pair"]["pair_state"], "closed")
         for _, sumsq, receipt in (result["single"], *result["pair"]["attempts"]):
             self.assertEqual(sumsq, 385)
             self.assert_settled(receipt)
-        start, end = (decode(row) for row in lines.read_bytes().splitlines())
+        outer_start, start, end, outer_end = (decode(row) for row in lines.read_bytes().splitlines())
+        self.assertEqual(outer_start, {"event": "START", "front": "MAIN", "what": "SCALER-B3-LIVE",
+                                       "at": outer_start["at"]})
+        self.assertEqual(outer_end, {**outer_start, "event": "END", "rc": rc, "at": outer_end["at"]})
         self.assertEqual((start["event"], end["event"]), ("LIVE_START", "LIVE_END"))
         self.assertEqual(start["run"], end["run"])
-        self.assertEqual(set(start["attempts"]), {"n1", "a1", "a2"})
+        self.assertEqual(start["attempts"], {arm: job["stage_identity"]["run_id"] for arm, job in
+                                           zip(("n1", "a1", "a2"), [config["single"], *pair["jobs"]])})
         self.assertEqual(end["status"], "completed")
+        self.assertEqual(end["release_refs"], {
+            arm: {"attempt_id": receipt["attempt_id"], "id": receipt["receipt_id"], "sha256": digest(receipt)}
+            for arm, (_, _, receipt) in zip(("n1", "a1", "a2"), [result["single"], *result["pair"]["attempts"]])
+        })
 
     def test_native_unproved_teardown_retains_claim_and_exits_four(self):
         for paired in (False, True):
@@ -702,8 +714,12 @@ class SocketIntegration(unittest.TestCase):
                 with patch("fc_boot_tier1.Tier1Policy.authorize"), patch(
                         "fc_boot_tier1.Tier1Policy.prepare", side_effect=prepare), redirect_stdout(StringIO()), \
                         redirect_stderr(StringIO()) as error:
-                    rc = main(argv)
+                    rc = main([*argv, "--live-label", "SCALER-B3-LIVE"])
                 self.assertEqual(rc, 4, error.getvalue())
+                outer_start, start, end, outer_end = (decode(row) for row in lines.read_bytes().splitlines())
+                self.assertEqual((outer_start["event"], start["event"], end["event"], outer_end["event"]),
+                                 ("START", "LIVE_START", "LIVE_END", "END"))
+                self.assertEqual((end["status"], outer_end["rc"]), ("failed", rc))
                 pending = self.client._load()
                 tx = pending["transaction_id"]
                 attempt = self.journal / failed["grant"]["attempt_id"]

@@ -287,6 +287,7 @@ class NativeTier1:
         self.spawn_attempted = self.boot_requested = self.fenced = False
         self.bootstrap_released = False
         self.api_seen = self.vsock_requested = self.vsock_seen = False
+        self._guest_stack = self._guest_channel = self._guest_identity = None
         self.nonce = secrets.token_hex(32)
         self.uid, self.gid = os.getuid(), os.getgid()
 
@@ -498,18 +499,26 @@ class NativeTier1:
                 "limits": self.policy.value["leaf_caps"], "uid": self.uid, "gid": self.gid,
                 "groups": sorted(self.groups)}
 
-    @contextmanager
-    def peer(self, path, deadline):
+    def _socket_identity(self, path):
         sock_info = path.lstat()
         require(identity(self.workspace) == self.workspace_id and stat.S_ISSOCK(sock_info.st_mode)
                 and sock_info.st_uid == self.uid and not sock_info.st_mode & 0o077, "Unsafe private socket")
+        return sock_info.st_dev, sock_info.st_ino
+
+    def _verify_peer(self, channel):
+        creds = channel.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i"))
+        require(struct.unpack("3i", creds) == (self.runtime["pid"], self.uid, self.gid)
+                and self.harness.pid_identity(self.runtime["pid"]) == int(self.runtime["start_ticks"]),
+                "Socket peer does not match the retained VMM identity")
+
+    @contextmanager
+    def peer(self, path, deadline):
+        expected = self._socket_identity(path)
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as channel:
             channel.settimeout(self.harness.remaining(deadline))
             channel.connect(str(path))
-            creds = channel.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i"))
-            require(struct.unpack("3i", creds) == (self.runtime["pid"], self.uid, self.gid)
-                    and self.harness.pid_identity(self.runtime["pid"]) == int(self.runtime["start_ticks"]),
-                    "Socket peer does not match the retained VMM identity")
+            require(self._socket_identity(path) == expected, "Private socket changed during connect")
+            self._verify_peer(channel)
             yield channel
 
     def configure(self, endpoint, body, deadline):
@@ -528,14 +537,41 @@ class NativeTier1:
                     response.split(b"\r\n", 1)[0]) is not None, "The Firecracker API refused configuration")
 
     @contextmanager
-    def guest(self, deadline):
+    def _open_guest(self, deadline, expected=None):
+        socket_identity = self._socket_identity(self.vsock)
+        require(expected is None or socket_identity == expected, "Guest socket identity changed")
         with self.peer(self.vsock, deadline) as channel:
+            require(self._socket_identity(self.vsock) == socket_identity, "Guest socket changed during connect")
             ack = self.harness.exchange(channel, f"CONNECT {self.harness.PORT}", deadline)
             require(re.fullmatch(r"OK [1-9][0-9]{0,9}", ack) and int(ack[3:]) <= 0xffffffff,
                     "The vsock connection was not acknowledged")
             hello = f"HELLO {self.nonce}"
             require(self.harness.exchange(channel, hello, deadline) == hello, "Guest identity proof failed")
+            yield channel, socket_identity
+
+    def _close_guest(self):
+        if self._guest_stack is not None:
+            stack = self._guest_stack
+            self._guest_stack = self._guest_channel = None
+            stack.close()
+
+    @contextmanager
+    def guest(self, deadline, *, cleanup=False):
+        if self._guest_channel is None:
+            require(cleanup, "No authenticated guest channel is ready for work")
+            with self._open_guest(deadline, self._guest_identity) as (channel, _):
+                yield channel
+            return
+
+        try:
+            channel = self._guest_channel
+            require(BOOT_ID.read_text().strip() == self.grant["boot_id"]
+                    and self._socket_identity(self.vsock) == self._guest_identity, "Guest socket identity changed")
+            self._verify_peer(channel)
             yield channel
+        except (OSError, RuntimeError, ValueError):
+            self._close_guest()
+            raise
 
     def launch(self, profile, stage):
         try:
@@ -566,18 +602,26 @@ class NativeTier1:
         self.boot_requested = True
         self.configure("/actions", {"action_type": "InstanceStart"}, deadline)
         while True:
-            try:
-                with self.guest(min(deadline, time.monotonic() + 0.5)) as channel:
+            with ExitStack() as candidate:
+                try:
+                    channel, socket_identity = candidate.enter_context(
+                        self._open_guest(min(deadline, time.monotonic() + 0.5)))
                     self.vsock_seen = True
                     pong = self.harness.exchange(channel, f"PING {self.nonce}", deadline)
                     require(pong == f"PONG {self.nonce}", "Guest readiness mismatch")
                     uname = self.harness.exchange(channel, f"UNAME {self.nonce}", deadline)
                     require(re.fullmatch(rf"UNAME {self.nonce} Linux [!-~]+ aarch64", uname) is not None,
                             "Guest architecture identity differs")
-                    break
-            except (ConnectionError, FileNotFoundError, TimeoutError, RuntimeError):
-                time.sleep(min(0.02, self.harness.remaining(deadline)))
-        write_record(self.journal / "isolation.json", self.check_vmm())
+                    require(self._socket_identity(self.vsock) == socket_identity, "Guest socket changed during readiness")
+                except (ConnectionError, FileNotFoundError, TimeoutError, RuntimeError):
+                    candidate.close()
+                    time.sleep(min(0.02, self.harness.remaining(deadline)))
+                    continue
+                self._guest_identity = socket_identity
+                write_record(self.journal / "isolation.json", self.check_vmm())
+                self._guest_stack = candidate.pop_all()
+                self._guest_channel = channel
+                return
 
     def verify_dispatch(self):
         try:
@@ -589,14 +633,15 @@ class NativeTier1:
 
     def sumsq(self, n):
         deadline = time.monotonic() + JOB
+        require(not self.fenced, "The attempt is fenced")
         with self.guest(deadline) as channel:
             require(time.monotonic_ns() < int(self.grant["expires_mono_ns"]),
                     "Grant expired before SUMSQ dispatch")
             result = self.harness.exchange(channel, f"SUMSQ {self.nonce} {n}", deadline)
-        match = re.fullmatch(rf"SUMSQ {self.nonce} {n} ([0-9]+)", result)
-        if match is None:
-            raise RuntimeFailure("Guest SUMSQ proof failed")
-        return int(match[1])
+            match = re.fullmatch(rf"SUMSQ {self.nonce} {n} ([0-9]+)", result)
+            if match is None:
+                raise RuntimeFailure("Guest SUMSQ proof failed")
+            return int(match[1])
 
     def _freeze(self, frozen, deadline):
         self.members()
@@ -671,7 +716,7 @@ class NativeTier1:
         forced = False
         if self.process.poll() is None and self.boot_requested and self.runtime is not None:
             try:
-                with self.guest(deadline) as channel:
+                with self.guest(deadline, cleanup=True) as channel:
                     reply = self.harness.exchange(channel, f"STOP {self.nonce}", deadline)
                     require(reply == f"STOPPING {self.nonce}", "Guest stop proof failed")
                 self.process.wait(timeout=self.harness.remaining(deadline))
@@ -736,7 +781,10 @@ class NativeTier1:
             self.pidfds.clear()
 
     def _retire(self):
-        members = self._stop() if self.spawn_attempted else []
+        try:
+            members = self._stop() if self.spawn_attempted else []
+        finally:
+            self._close_guest()
         sockets = []
         sockets_proved = True
         if self.workspace_id is not None:

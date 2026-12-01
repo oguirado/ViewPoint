@@ -1,0 +1,16 @@
+{
+        "$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://gb.invalid/v1/types",
+        "$defs":{
+          "id":{"$anchor":"id","type":"string","minLength":1,"maxLength":128,"pattern":"^[A-Za-z0-9_-]+$"},
+          "sha":{"$anchor":"sha","type":"string","minLength":64,"maxLength":64,"pattern":"^[0-9a-f]+$"},
+          "nat":{"$anchor":"nat","type":"integer","minimum":0},
+          "pos":{"$anchor":"pos","type":"integer","minimum":1},
+          "time":{"$anchor":"time","type":"string","format":"date-time"},
+          "ids":{"$anchor":"ids","type":"array","items":{"$ref":"#id"},"uniqueItems":true},
+          "fence":{"$anchor":"fence","oneOf":[
+            {"type":"object","properties":{"authority_epoch":{"$ref":"#nat"}},"required":["authority_epoch"],"additionalProperties":false},
+            {"type":"object","properties":{"generation":{"$ref":"#pos"},"holder_fence":{"$ref":"#id"}},"required":["generation","holder_fence"],"additionalProperties":false}
+          ]}
+        },
+        "$ref":"#id","examples":["r"]
+      }

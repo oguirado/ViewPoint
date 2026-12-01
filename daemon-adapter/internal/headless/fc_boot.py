@@ -84,6 +84,14 @@ def selected(value, fields):
     return {key: value[key] for key in fields}
 
 
+def claim_matches(reply, call, expires_mono_ns):
+    if not isinstance(reply, dict) or reply.get("outcome") not in ("claimed", "already_claimed"):
+        return False
+    return canonical(reply) == canonical({
+        **call, "outcome": reply["outcome"], "expires_mono_ns": expires_mono_ns,
+    })
+
+
 def sync_directory(path):
     fd = os.open(path, os.O_DIRECTORY)
     try:
@@ -319,8 +327,7 @@ class Boot:
         reply = self.tools.claim(call)
         if "code" in reply:
             reject(reply["code"])
-        positive = {**call, "expires_mono_ns": grant["expires_mono_ns"]}
-        if reply not in ({"outcome": "claimed", **positive}, {"outcome": "already_claimed", **positive}):
+        if not claim_matches(reply, call, grant["expires_mono_ns"]):
             reject("GRANT_UNAVAILABLE")
         self.write("claim.json", reply)
         self.claim_call = call
