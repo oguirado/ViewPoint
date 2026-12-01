@@ -427,7 +427,7 @@ def render_capabilities(bpy):
                 "view_transforms": transforms, "looks": looks}
 
 
-def gpu_probe(bpy, device_type, *, width=8, height=8, samples=1, output=None):
+def gpu_probe(bpy, device_type, *, width=8, height=8, samples=1):
     scene = bpy.context.scene
     with preserve_settings(bpy):
         prefs = bpy.context.preferences.addons["cycles"].preferences
@@ -446,16 +446,8 @@ def gpu_probe(bpy, device_type, *, width=8, height=8, samples=1, output=None):
             scene.cycles.use_denoising = False
             scene.render.resolution_x, scene.render.resolution_y = width, height
             scene.render.resolution_percentage = 100
-            if output is not None:
-                scene.render.filepath = output
-                scene.render.image_settings.file_format = "PNG"
-                scene.render.image_settings.color_depth = "8"
-                scene.render.image_settings.color_mode = "RGB"
-                if bpy.ops.render.render(write_still=True) != {"FINISHED"}:
-                    raise RuntimeError("gpu_render_did_not_finish")
-            else:
-                bpy.ops.render.render()
-            return [device.name for device in selected] if output is not None else True
+            bpy.ops.render.render()
+            return True
         finally:
             for device, use in devices:
                 device.use = use
@@ -654,10 +646,8 @@ def execute(bpy, request):
     elif mode == "render_caps":
         result["render_capabilities"] = render_capabilities(bpy)
     elif mode == "gpu_probe":
-        result["gpu_devices"] = gpu_probe(bpy, request["device_type"], width=request.get("probe_width", 8),
-                                          height=request.get("probe_height", 8), samples=request.get("probe_samples", 1),
-                                          output=os.path.abspath("gpu-probe.png"))
-        result["gpu_render_ok"] = bool(result["gpu_devices"])
+        result["gpu_render_ok"] = gpu_probe(bpy, request["device_type"], width=request.get("probe_width", 8),
+                                            height=request.get("probe_height", 8), samples=request.get("probe_samples", 1))
     elif mode != "capture":
         result["state"] = scene_state(bpy)
     if mode == "capture":
