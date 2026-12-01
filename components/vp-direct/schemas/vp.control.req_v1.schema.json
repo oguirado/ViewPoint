@@ -47,7 +47,6 @@
         "vp_navigate",
         "vp_perception_call",
         "vp_read_page",
-        "vp_rea_call",
         "vp_record_compile",
         "vp_record_start",
         "vp_record_stop",
@@ -1610,61 +1609,6 @@
             "required": [
               "route_id",
               "arguments"
-            ],
-            "additionalProperties": false
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "op": {
-            "const": "vp_rea_call"
-          }
-        },
-        "required": [
-          "op"
-        ]
-      },
-      "then": {
-        "properties": {
-          "args": {
-            "type": "object",
-            "properties": {
-              "op": {
-                "enum": [
-                  "rea.ingest",
-                  "rea.sample",
-                  "rea.segment",
-                  "rea.model",
-                  "rea.spec",
-                  "rea.plan",
-                  "rea.scaffold",
-                  "rea.verify",
-                  "rea.report",
-                  "rea.live.tap",
-                  "rea.game.model",
-                  "rea.game.physics",
-                  "rea.game.replay"
-                ]
-              },
-              "goal_id": {},
-              "inputs": {},
-              "permit_ref": {},
-              "seed": {},
-              "output_dir": {},
-              "strategy": {},
-              "budget_frames": {},
-              "held_out_split": {},
-              "mode": {},
-              "sample_count": {},
-              "surface": {},
-              "duration_ms": {},
-              "privacy_fence_ref": {}
-            },
-            "required": [
-              "op"
             ],
             "additionalProperties": false
           }

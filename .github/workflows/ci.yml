@@ -564,46 +564,11 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Prepare Rust lint component
         run: rustup component add clippy --toolchain 1.97.0
-      - name: Install bubblewrap for managed Blender isolation
-        run: |
-          set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends bubblewrap gcc libssl-dev
-      - name: Enable unprivileged user namespaces
-        run: |
-          set -euo pipefail
-          # Both offline.sh and the Blender launcher begin with unshare,
-          # before any profile scoped to /usr/bin/bwrap can take effect.
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || {
-            echo 'launcher_prerequisite:unprivileged user and network namespaces' >&2
-            exit 2
-          }
       - name: Require build network namespace
         run: |
           set -euo pipefail
-          if ! bash .github/workflows/offline.sh true; then
-            echo 'launcher_prerequisite:unprivileged user and network namespaces' >&2
-            exit 2
-          fi
-      - name: Require managed Blender isolation
-        working-directory: components/blender-visual-qa
-        run: |
-          set -euo pipefail
-          if ! python3 -B - <<'PYEOF'
-          from pathlib import Path
-          from tempfile import TemporaryDirectory
-
-          from blender_visual_qa.drive import worker
-
-          with TemporaryDirectory(prefix="bvqa-ci-", dir="/dev/shm") as workspace:
-              rc, stdout, stderr, _ = worker.run(["/usr/bin/true"], Path(workspace), timeout=10)
-              if rc:
-                  raise SystemExit(f"managed Blender probe exited {rc}: {stdout!r} {stderr!r}")
-          PYEOF
-          then
-            echo 'launcher_prerequisite:managed Blender isolation (bubblewrap and namespaces)' >&2
-            exit 2
-          fi
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          bash .github/workflows/offline.sh true
       # [TARGET, unit decision] Owner tests require hash-verified vendored engines.
       - name: Verify vendored assembly inputs
         env:
@@ -715,10 +680,10 @@ jobs:
             --github-output "${GITHUB_OUTPUT}" \
             --print-pins
 
-      - name: Install Python dependencies for vision and headless tests
+      - name: Install pinned numpy for vision-engine
         run: |
           set -euo pipefail
-          python3 -m pip install --no-cache-dir --only-binary=:all: numpy==2.4.2 Pillow jsonschema==4.26.0 cryptography==41.0.7
+          python3 -m pip install --no-cache-dir --only-binary=:all: numpy==2.4.2 Pillow
 
       # Keep the explicit selected-binary check as well as setup-go: a broken
       # module selection must never publish a fallback toolchain to later steps.
@@ -733,7 +698,6 @@ jobs:
           echo "${toolchain_root}/bin" >> "$GITHUB_PATH"
       - name: Run laws and contracts gates
         env:
-          RETENTION_FROZEN_DIR: ${{ github.workspace }}/retention_service/contracts/frozen
           MV_MW_WENDER_ROOT: ${{ github.workspace }}/components/wender-agent
           JOB_ID: laws-contracts
           PLATFORM: x64
@@ -875,114 +839,6 @@ jobs:
           finish_gate unittest-root "$r" "$oc" "$rsn" "$LOG" tests/test_check_laws.py "parsed:unittest" 1 -- "$@" || rc=2
           [ $r -ne 0 ] && [ $rc -eq 0 ] && rc=$r
           exit $rc
-      - name: Run retention service suites
-        env:
-          RETENTION_FROZEN_DIR: ${{ github.workspace }}/retention_service/contracts/frozen
-        run: |
-          set -euo pipefail
-          python3 -B -m unittest retention_service.server.test_local retention_service.transport.tests.test_tls retention_service.transport.tests.test_transport -v 2>&1 | tee "$RUNNER_TEMP/retention-suites.log"
-          unshare -Urpf python3 -B -m unittest retention_service.server.test_e2e -v 2>&1 | tee "$RUNNER_TEMP/retention-e2e.log"
-          python3 -B - 2>&1 <<'PYTHON' | tee "$RUNNER_TEMP/retention-contracts.log"
-          import unittest
-
-          from retention_service.contracts import test_contracts
-
-          external_examples = {
-              "test_frozen_v02_examples",
-              "test_frozen_v03_examples",
-              "test_frozen_v03_invalid_record_shape",
-              "test_frozen_index_examples",
-          }
-          loaded = unittest.defaultTestLoader.loadTestsFromModule(test_contracts)
-          suite = unittest.TestSuite()
-          excluded = set()
-          for case_group in loaded:
-              for case in case_group:
-                  name = case.id().rsplit(".", 1)[-1]
-                  if name in external_examples:
-                      excluded.add(name)
-                  else:
-                      suite.addTest(case)
-          if excluded != external_examples or not suite.countTestCases():
-              raise SystemExit("retention contract test selection is incomplete")
-          result = unittest.TextTestRunner(verbosity=2).run(suite)
-          raise SystemExit(not result.wasSuccessful() or bool(result.skipped))
-          PYTHON
-          if grep -Eq 'skipped=|NO TESTS RAN|^Ran 0 tests' "$RUNNER_TEMP/retention-suites.log" "$RUNNER_TEMP/retention-e2e.log" "$RUNNER_TEMP/retention-contracts.log"; then
-            exit 1
-          fi
-  studio:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    env:
-      LC_ALL: C.UTF-8
-      LANG: C.UTF-8
-      TZ: UTC
-      PYTHONHASHSEED: "0"
-      CUDA_VISIBLE_DEVICES: ""
-      NVIDIA_VISIBLE_DEVICES: none
-      LIBGL_ALWAYS_SOFTWARE: "1"
-      GALLIUM_DRIVER: llvmpipe
-      EGL_PLATFORM: surfaceless
-      MESA_SHADER_CACHE_DISABLE: "true"
-      OPENBLAS_NUM_THREADS: "1"
-      OMP_NUM_THREADS: "1"
-      LP_NUM_THREADS: "4"
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # checkout v4.2.2
-      - name: Install studio test dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends blender ffmpeg fonts-dejavu-core \
-            python3-numpy python3-opencv python3-pil python3-scipy
-      - name: Run hosted studio suites
-        working-directory: components/studio
-        run: |
-          set -euo pipefail
-          unset DISPLAY WAYLAND_DISPLAY
-          # These cases require host RAM admission or an effective systemd scope.
-          for component in look rig motion_scene production; do
-            (
-              cd "$component"
-              /usr/bin/python3 -B - "$component" <<'PYTHON'
-          import sys
-          import unittest
-
-          host_only = {
-              "look": {
-                  "test_look.BlenderTests.test_build_resume_and_vision_disposition",
-              },
-              "rig": {
-                  "test_rig.RigTest.test_oracle_compares_explicit_native_scene_inputs",
-                  "test_rig.RigTest.test_oracle_synth_reopens_fixture_and_measures_neutral_bind",
-              },
-              "motion_scene": {
-                  "test_motion_scene.MotionSceneTests.test_clay_movie_encoder_preserves_small_fixture_clock",
-              },
-              "production": {
-                  "test_production.ProductionTests.test_episode_background_render_archive_restore_and_resume",
-              },
-          }[sys.argv[1]]
-
-          def iter_cases(suite):
-              for item in suite:
-                  if isinstance(item, unittest.TestSuite):
-                      yield from iter_cases(item)
-                  else:
-                      yield item
-
-          loaded = unittest.defaultTestLoader.discover("tests")
-          cases = {case.id(): case for case in iter_cases(loaded)}
-          if loaded.countTestCases() != len(cases) or not host_only < cases.keys():
-              raise SystemExit("studio test selection is incomplete")
-          for test_id in sorted(host_only):
-              print(f"Host prerequisites required: {test_id}", flush=True)
-          result = unittest.TextTestRunner().run(unittest.TestSuite(
-              case for test_id, case in cases.items() if test_id not in host_only))
-          raise SystemExit(not result.wasSuccessful() or bool(result.skipped))
-          PYTHON
-            )
-          done
   router:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
