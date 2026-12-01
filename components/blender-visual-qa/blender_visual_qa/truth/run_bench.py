@@ -4,7 +4,7 @@
   python3 -m blender_visual_qa.truth.run_bench --out <dir> [--benches B1,B2,...] [--frames 8] [--res 320x180] [--spp 4]
 
 STORAGE LAW v1: every frame (PNG/EXR/truth .npy/.blend/vision tiles) lives in a vadapt.ramws RAM workspace
-(<RAMWS_ROOT>/bvqa/<campaign>/<run_id>/); per chunk render -> decode -> release EXR, per unit (bench x seed x spp)
+(/dev/shm/vqa-ramws/bvqa/<campaign>/<run_id>/); per chunk render -> decode -> release EXR, per unit (bench x seed x spp)
 analyse -> rows + capture_sha256 -> copy L6 evidence to --out -> release. --ram-quota-mb (default 2048, max 8192),
 --keep-frames MB (opt-in, <= 256 MB, build/kept_frames/). GATE units are rendered after T0 is frozen from FIT.
 
@@ -14,7 +14,6 @@ written), 5 calibration refused (E_GATE truth_targets; report written, no profil
 """
 import argparse
 import contextvars
-from contextlib import contextmanager
 import hashlib
 import re
 from concurrent.futures import ThreadPoolExecutor
@@ -41,8 +40,6 @@ from vadapt.blender import from_render_dir  # noqa: E402
 from vadapt import ramws  # noqa: E402  STORAGE LAW v1 RAM workspace (pinned wheel ve-sealed-1-law1)
 
 from bpy_side.canon import cycles_seed
-from blender_visual_qa.drive import containment, worker
-from blender_visual_qa.drive.launch import declared_env
 
 from . import calibrate, diag_moved, labels, score  # noqa: E402
 
@@ -265,63 +262,44 @@ def blender_cmd(*args, threads=MAX_THREADS):
     return ["taskset", "-c", os.environ.get("BVQA_CPU_CAP") or _JOB_CPU.get()] + cmd
 
 
-@contextmanager
-def _bench_process(cmd, **settings):
-    with _ACTIVE_LOCK:
-        if _STOP.is_set():
-            raise BenchError("E_INTERRUPTED", "run stopped")
-        process = subprocess.Popen(cmd, start_new_session=True, **settings)
-        _ACTIVE.add(process)
-        if _STOP.is_set():
-            process.kill()
-    try:
-        yield process
-    finally:
-        if process.poll() is None:
-            process.kill()
-        process.wait()
-        with _ACTIVE_LOCK:
-            _ACTIVE.discard(process)
-
-
-def _wait_for_host_stage(cmd, stream, timeout):
-    with _bench_process(cmd, stdout=stream, stderr=subprocess.STDOUT) as process:
-        try:
-            return process.wait(timeout=timeout)
-        except subprocess.TimeoutExpired as exc:
-            raise BenchError("E_TIMEOUT", "worker exceeded %d s" % timeout) from exc
-
-
 def run_blender(cmd, scratch, log, timeout=RENDER_TIMEOUT):
-    """Run a protected Blender stage or the explicitly selected trusted decoder."""
-    with open(log, "ab") as stream:
-        stream.write(("$ " + " ".join(cmd) + "\n").encode())
-        stream.flush()
+    """Run one Blender in its own process group; killed on timeout. -> returncode (raises BenchError on timeout)."""
+    xdg = Path(scratch) / "xdg"
+    (xdg / "empty").mkdir(parents=True, exist_ok=True)
+    env = dict(os.environ, XDG_CONFIG_HOME=str(xdg), XDG_DATA_HOME=str(xdg), XDG_CACHE_HOME=str(xdg), HOME=str(xdg),
+               BLENDER_USER_SCRIPTS=str(xdg / "empty"), PYTHONNOUSERSITE="1", OMP_NUM_THREADS=str(MAX_THREADS),
+               TZ="UTC", LC_ALL="C")
+    with open(log, "ab") as fh:
+        fh.write(("$ " + " ".join(cmd) + "\n").encode())
+        with _ACTIVE_LOCK:
+            if _STOP.is_set():
+                raise BenchError("E_INTERRUPTED", "run stopped")
+            p = subprocess.Popen(cmd, stdout=fh, stderr=subprocess.STDOUT, env=env, start_new_session=True)
+            _ACTIVE.add(p.pid)
+            if _STOP.is_set():
+                os.killpg(p.pid, signal.SIGKILL)
         try:
-            if cmd[3:7] == [sys.executable, "-B", "-m", "blender_visual_qa.truth.decode_worker"]:
-                return _wait_for_host_stage(cmd, stream, timeout)
-            separator = cmd.index("--") if "--" in cmd else len(cmd)
-            inputs = [arg for arg in cmd[4:separator] if arg.endswith(".blend") and Path(arg).is_file()]
-            if "--scene-json" in cmd[separator:]:
-                inputs.append(cmd[cmd.index("--scene-json", separator) + 1])
-            rc, stdout, stderr, evidence = worker.run(cmd, scratch, timeout, inputs=inputs,
-                runtime=(BPY,), executable=BLENDER, owner=_bench_process, env=declared_env(scratch, MAX_THREADS))
-            stream.write(stdout)
-            stream.write(stderr)
-            stream.write(b"\nCONTAINMENT " + json.dumps(evidence, sort_keys=True).encode() + b"\n")
-            return rc
-        except containment.ContainmentError as exc:
-            raise BenchError("E_BLENDER", "containment:" + str(exc)) from exc
-        except subprocess.TimeoutExpired as exc:
-            raise BenchError("E_TIMEOUT", "blender exceeded %d s" % timeout) from exc
+            return p.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid, signal.SIGKILL)
+            p.wait()
+            raise BenchError("E_TIMEOUT", "blender exceeded %d s" % timeout)
+        finally:
+            if p.poll() is None:
+                os.killpg(p.pid, signal.SIGKILL)
+                p.wait()
+            with _ACTIVE_LOCK:
+                _ACTIVE.discard(p.pid)
 
 
 def _stop_children(_signum, _frame):
     _STOP.set()
     # Do not take a lock from a signal handler: a signal may interrupt its owner.
-    for process in tuple(_ACTIVE):
-        if process.poll() is None:
-            process.kill()
+    for pid in tuple(_ACTIVE):
+        try:
+            os.killpg(pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
 
 
 def _need(rc, step, log):
