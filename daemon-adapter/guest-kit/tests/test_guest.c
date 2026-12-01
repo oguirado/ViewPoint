@@ -109,6 +109,22 @@ int main(void)
     close_pair(&c, 0);
     assert(used == 1);
 
+#ifdef FC_BOOT_BATCH
+    snprintf(frame, sizeof frame, "SUMSQ %s 11\n", wrong);
+    reject(&used, 1, frame);
+    assert(used == 1);
+    connect_pair(&c, &used);
+    command(&c, "HELLO", "HELLO", "");
+    snprintf(frame, sizeof frame, "SUMSQ %s 11\n", nonce);
+    snprintf(expected, sizeof expected, "SUMSQ %s 11 506", nonce);
+    exchange(&c, frame, expected);
+    snprintf(frame, sizeof frame, "SUMSQ %s 12\n", nonce);
+    snprintf(expected, sizeof expected, "SUMSQ %s 12 650", nonce);
+    exchange(&c, frame, expected);
+    close_pair(&c, 0);
+    assert(used == 3);
+#endif
+
     snprintf(frame, sizeof frame, "SUMSQ %s 0\n", nonce);
     reject(&used, 1, frame);
     int zero = 0;

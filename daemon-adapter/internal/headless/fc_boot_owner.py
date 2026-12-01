@@ -2,13 +2,14 @@
 
 import argparse
 import base64
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from datetime import datetime, timezone
 import fcntl
 import os
 from pathlib import Path
 import re
 import secrets
+import shlex
 import socket
 import stat
 import struct
@@ -22,9 +23,12 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey,
 from cryptography.hazmat.primitives.serialization import load_pem_private_key, load_pem_public_key
 from jsonschema import ValidationError
 
-from fc_boot import (BINDING, BOOT_ID, Boot, Contract, GRANT_BINDING, Refusal, RuntimeFailure, UnsupportedProfile, WITNESS_BINDING,
+from fc_boot import (BATCH_IMAGE_NAME, BATCH_INPUTS, BINDING, BOOT_ID, Boot, Contract, GRANT_BINDING,
+                     Refusal, RuntimeFailure, UnsupportedProfile, WITNESS_BINDING,
                      canonical, decode, digest, hash_bytes, make_witness, reject, selected,
                      signing_bytes, sync_directory, verify_release, verify_signature, write_record)
+
+import fc_boot_medicion as medicion
 
 OWNER = "local-user"
 OWNER_SLICE = "newton-ia.slice"
@@ -70,11 +74,14 @@ def owned(root):
         yield
 
 
-def launch_owner(command):
+def launch_owner(command, *, describe=False):
     unit = f"mv-fcbootl-{secrets.token_hex(8)}.scope"
+    # Bound an offline describe scope independently of its waiting process.
+    deadline = ["-p", "RuntimeMaxSec=25s"] if describe else []
     # Tools owns workload RAM admission. The owner scope only limits the process.
     return subprocess.call(["systemd-run", "--user", "--scope", f"--unit={unit}",
                             f"--slice={OWNER_SLICE}", "-p", "MemoryHigh=6G", "-p", "MemoryMax=8G",
+                            "-p", "AllowedCPUs=0-15", *deadline,
                             "--", "taskset", "-c", "0-15", "env", "-u", "DISPLAY",
                             "-u", "WAYLAND_DISPLAY", *command])
 
@@ -95,6 +102,8 @@ class SocketTools:
         self.contract = contract
         self.tier1 = tier1
         self.pending = root / "pending-tools.json"
+        self.reservation = root / "reservation-active.json"
+        self.measurement = None
 
     def _validate_reply(self, reply, request):
         op, body, tx = (request[field] for field in ("op", "body", "transaction_id"))
@@ -140,9 +149,11 @@ class SocketTools:
                 deadline = time.monotonic() + EXCHANGE_TIMEOUT
                 channel.settimeout(EXCHANGE_TIMEOUT)
                 channel.connect(str(self.path))
-                _, uid, _ = struct.unpack("iII", channel.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
+                pid, uid, _ = struct.unpack("iII", channel.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
                 if uid != os.getuid():
                     raise PermissionError("TOOLS_PEER_MISMATCH")
+                if self.measurement is not None:
+                    self.measurement.attach(pid)
                 self._set_remaining_timeout(channel, deadline)
                 may_have_sent = True
                 try:
@@ -216,6 +227,10 @@ class SocketTools:
                     pass
                 else:
                     code = reply.get("code")
+                    if self.measurement is not None and (code not in RETRY_CODES or attempt + 1 == MAX_ATTEMPTS):
+                        self.measurement.tools_record(f"transactions/{tx}.json", {
+                            "transaction_id": tx, "operation": request["op"],
+                            "outcome": reply.get("outcome"), "reply_code": code})
                     if code not in RETRY_CODES:
                         if code in RECONCILE_CODES:
                             raise ReconciliationRequired(reply)
@@ -252,9 +267,13 @@ class SocketTools:
             raise OutcomeUnknown(request["transaction_id"])
         return self._send(request, replay=True)
 
-    def replay_pending(self, *, recover_claim=None, recover_release=None):
+    def replay_pending(self, *, recover_claim=None, recover_release=None, before_release=None):
         request = self._load()
         op = request["op"]
+        if op == "release" and before_release is not None:
+            receipt = before_release(request["body"])
+            if receipt is not None:
+                return recover_release(request["body"], receipt)
         reply = self._send(request, replay=True, keep_release=op == "release")
         if op == "claim":
             if reply["outcome"] != "claimed":
@@ -290,6 +309,19 @@ class SocketTools:
         if reply not in ({"outcome": "closing", **body}, {"outcome": "closed", **body}):
             reject("INVALID_TOOLS_REPLY")
         return reply["outcome"]
+
+    def close_reservation(self, *, replay=False):
+        reservation_id = read_record(self.reservation)["reservation_id"]
+        try:
+            state = self.paired_close(reservation_id)
+        except Refusal as error:
+            if not replay or str(error) != "UNKNOWN_RESERVATION":
+                raise
+            state = "closed"
+        if state == "closed":
+            self.reservation.unlink()
+            sync_directory(self.reservation.parent)
+        return state
 
 
 class SocketGrant:
@@ -333,7 +365,30 @@ class SocketGrant:
         return self.client.release_claim(self.claim_call, witness)
 
 
-def run_attempt(client, contract, trust, job, root, adapter, reservation_id=None, *, policy=None):
+def run_attempt(client, contract, trust, job, root, adapter, reservation_id=None, *, policy=None,
+                measurement=None):
+    if measurement is None:
+        return boot_attempt(client, contract, trust, job, root, adapter, reservation_id, policy=policy)
+    ownership = nullcontext() if measurement.exclusive else medicion.lock(measurement.directory, "attempt.lock")
+    with ownership:
+        try:
+            measurement.start()
+            client.measurement = measurement
+            result = boot_attempt(client, contract, trust, job, root, adapter, reservation_id,
+                                  policy=policy, measurement=measurement)
+        except Exception as error:
+            if not measurement.terminal.exists():
+                measurement.finish(medicion.error_outcome(error), medicion.error_reason(error))
+            raise
+        finally:
+            client.measurement = None
+        outcome, reason = measurement.result
+        measurement.finish(outcome, reason)
+        return result
+
+
+def boot_attempt(client, contract, trust, job, root, adapter, reservation_id=None, *, policy=None,
+                 measurement=None):
     if policy is not None:
         authorize_job(contract, job, policy)
     admission = contract.validate("admission_request", job["admission"])
@@ -351,22 +406,31 @@ def run_attempt(client, contract, trust, job, root, adapter, reservation_id=None
                 {"tools": trust["tools_key"], "main": trust["main_key"]}, trust["sign_witness"],
                 authority=TOOLS_SOCKET, psi_mode=trust["psi_policy"]["mode"], accepted_ttl_ns=trust["ttl_ns"],
                  prepare_runtime=lambda: adapter(job, authority.grant), after_release=client._finish,
-                 authorize_profile=policy.authorize if policy is not None else None)
+                 authorize_profile=policy.authorize if policy is not None else None, measurement=measurement)
     boot.write("admission.json", admission)
     boot.write("request.json", request)
+    if measurement is not None:
+        measurement.grant(authority.grant)
+        measurement.tools_record("profile.json", {"profile": profile, "profile_sha256": admission["profile_sha256"]})
     try:
         result = boot.run(canonical(request))
     except OSError as error:
         if policy is not None and os.path.lexists(client.pending):
             raise OutcomeUnknown(client._load()["transaction_id"]) from error
         raise
+    if measurement is not None:
+        failure = boot.failure
+        if failure is None:
+            measurement.result = ("ok", "VERIFIED_AND_DEBIT_SIGNED")
+        else:
+            measurement.result = (medicion.error_outcome(failure), medicion.error_reason(failure))
     if policy is not None and result[2] is None:
         recovery = read_record(journal / "recovery-required.json")
-        raise OutcomeUnknown(client._load()["transaction_id"], recovery)
+        raise OutcomeUnknown(client._load()["transaction_id"], recovery) from boot.failure
     return result
 
 
-def run_pair(client, contract, trust, descriptor, jobs, root, adapter, *, policy=None):
+def run_pair(client, contract, trust, descriptor, jobs, root, adapter, *, policy=None, attempt=None):
     contract.validate_pair(descriptor)
     if ((descriptor["host_id"], descriptor["boot_id"]) != (trust["host_id"], BOOT_ID.read_text().strip())
             or descriptor["design"] != "A/A" or len(jobs) != 2
@@ -376,22 +440,35 @@ def run_pair(client, contract, trust, descriptor, jobs, root, adapter, *, policy
                    or selected(job["stage_identity"], ("arm", "cell_id", "block_id"))
                    != {"arm": "A", **selected(descriptor, ("cell_id", "block_id"))} for job in jobs)):
         reject("INVALID_REQUEST")
-    reservation_id = descriptor["reservation_id"]
-    client.paired_open(descriptor)
+    dispatch = run_attempt if attempt is None else attempt
+    return run_reserved(client, descriptor, jobs, lambda job, reservation_id:
+                        dispatch(client, contract, trust, job, root, adapter, reservation_id, policy=policy),
+                        require_result=policy is not None)
+
+
+def run_reserved(client, descriptor, jobs, dispatch, *, require_result):
+    write_record(client.reservation, {"reservation_id": descriptor["reservation_id"]})
+    try:
+        client.paired_open(descriptor)
+    except Refusal:
+        if not os.path.lexists(client.pending):
+            client.reservation.unlink()
+            sync_directory(client.reservation.parent)
+        raise
     try:
         results = []
         for job in jobs:
-            result = run_attempt(client, contract, trust, job, root, adapter, reservation_id, policy=policy)
+            result = dispatch(job, descriptor["reservation_id"])
             results.append(result)
-            if result[2] is None or policy is not None and result[1] is None:
+            if result[2] is None or require_result and result[1] is None:
                 break
     except BaseException:
         if not os.path.lexists(client.pending):
-            client.paired_close(reservation_id)
+            client.close_reservation()
         raise
-    if policy is not None and os.path.lexists(client.pending):
+    if os.path.lexists(client.pending):
         raise OutcomeUnknown(client._load()["transaction_id"])
-    return {"attempts": results, "pair_state": client.paired_close(reservation_id)}
+    return {"attempts": results, "pair_state": client.close_reservation()}
 
 
 def private_read(path, limit=MAX_FRAME, *, public=False):
@@ -456,7 +533,7 @@ def record_once(path, record):
         sync_directory(path.parent)
 
 
-def recovery_request(config, root, contract, binding, tools_key):
+def recovery_request(config, root, contract, binding, tools_key, *, current_boot=True):
     attempt_id = binding["attempt_id"]
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}", attempt_id):
         raise ValueError("invalid recovery attempt ID")
@@ -468,11 +545,37 @@ def recovery_request(config, root, contract, binding, tools_key):
     grant = contract.validate("admission_grant", request["grant"])
     verify_signature(grant, *tools_key)
     if (selected(grant, ("host_id", "boot_id", *BINDING)) != selected(binding, ("host_id", "boot_id", *BINDING))
-            or grant["host_id"] != config["host_id"] or grant["boot_id"] != BOOT_ID.read_text().strip()
+            or grant["host_id"] != config["host_id"]
+            or (current_boot and grant["boot_id"] != BOOT_ID.read_text().strip())
             or grant["principal_id"] != OWNER or grant["profile_sha256"] != digest(request["profile"])
             or grant["backend"] != "firecracker" or request["op"] != "create"):
         reject("GRANT_MISMATCH")
     return attempt, request, grant
+
+
+def prepare_recovery_terminal(contract, attempt, grant, witness, main_key):
+    contract.validate("reap_witness", witness)
+    verify_signature(witness, *main_key)
+    if selected(witness, WITNESS_BINDING) != selected(grant, WITNESS_BINDING):
+        reject("WITNESS_INVALID")
+    checkpoint = attempt / "settlement.json"
+    terminal = attempt / "terminal.json"
+    if checkpoint.exists():
+        saved = read_record(checkpoint)
+        if saved["witness"] != witness or saved["terminal"].get("authority") != TOOLS_SOCKET:
+            reject("WITNESS_INVALID")
+        record_once(terminal, saved["terminal"])
+    elif not terminal.exists():
+        if witness["proof"]["kind"] != "never_started":
+            # The preceding writer could persist the witness and release
+            # transaction before publishing its guest outcome.
+            if read_record(attempt / "witness.json") != witness:
+                reject("WITNESS_INVALID")
+            status = {"code": "OUTCOME_UNKNOWN", "reason": "ORIGINAL_NATIVE_RESULT_UNAVAILABLE"}
+        else:
+            status = {"code": "COORDINATOR_INTERRUPTED"}
+        record_once(terminal, {"authority": TOOLS_SOCKET, **status})
+    record_once(attempt / "witness.json", witness)
 
 
 def settle_release(client, contract, attempt, grant, witness, reply, tools_key, main_key):
@@ -499,56 +602,157 @@ def recover_claim(config, root, contract, client, pending, reply, *, policy=None
     try:
         witness = read_record(attempt / "witness.json")
     except FileNotFoundError:
-        # The lock and the exclusive attempt journal fence any new launch. With
-        # launch intent present, only an already published witness can settle.
-        if os.path.lexists(attempt / "launch-intent.json"):
-            try:
-                recovery = read_record(attempt / "recovery-required.json")
-            except FileNotFoundError:
-                recovery = None
-            raise OutcomeUnknown(pending["transaction_id"], recovery)
-        admission = contract.validate("admission_request", read_record(attempt / "admission.json"))
-        pair = config.get("pair")
-        jobs = [config["single"], *(pair["jobs"] if pair else ())]
-        job = next((job for job in jobs if job["create_request_id"] == request["request_id"]
-                    and job["admission"] == admission), None)
-        if job is None or admission["request_id"] != grant["admission_request_id"]:
-            reject("GRANT_MISMATCH")
-        recovery = attempt / "claim-recovery.json"
-        try:
-            intent = read_record(recovery)
-        except FileNotFoundError:
-            intent = {"claim": claim, "observed_mono_ns": str(time.monotonic_ns())}
-            write_record(recovery, intent)
-        if intent["claim"] != claim:
-            reject("GRANT_MISMATCH")
-        observed = intent["observed_mono_ns"]
-        # prepare resolves the runtime and observer without spawning a runtime.
-        # Replays call the observer with the same claim, proof and timestamp.
-        _, observe = (policy.prepare(job, grant, root) if policy is not None
-                      else load_adapter(config)(job, grant))
-        if not callable(observe):
-            raise RuntimeFailure("custody observer required")
-        proof = {"kind": "never_started", "launch_fenced": True, "spawn_count": 0,
-                 "runtime_inventory_absent": True, "sockets_absent": True}
-        evidence_ref = observe(claim, proof, observed)
-        witness = make_witness(contract, grant, proof, evidence_ref, observed, sign, main_key)
-        write_record(attempt / "witness.json", witness)
-    contract.validate("reap_witness", witness)
-    verify_signature(witness, *main_key)
-    if selected(witness, WITNESS_BINDING) != selected(grant, WITNESS_BINDING):
-        reject("WITNESS_INVALID")
+        checkpoint = attempt / "settlement.json"
+        if checkpoint.exists():
+            witness = read_record(checkpoint)["witness"]
+        elif (attempt / "outcome.json").exists() and any((attempt / name).exists() for name in (
+                "retirement.json", "native-retirement.json", "native-exits.json", "native-stop.json")):
+            witness = recover_retired(config, root, contract, attempt, request, grant, claim, sign, main_key, policy,
+                                      pending["transaction_id"])
+        else:
+            witness = recover_unstarted(config, root, contract, pending, attempt, request, grant, sign,
+                                        main_key, policy)
+    prepare_recovery_terminal(contract, attempt, grant, witness, main_key)
     receipt = client.release_claim(claim, witness)
     return settle_release(client, contract, attempt, grant, witness, receipt, tools_key, main_key)
+
+
+def recovery_job(config, contract, attempt, request, grant):
+    admission = contract.validate("admission_request", read_record(attempt / "admission.json"))
+    pair = config.get("pair")
+    jobs = [config["single"], *(pair["jobs"] if pair else ())]
+    job = next((job for job in jobs if job["create_request_id"] == request["request_id"]
+                and job["admission"] == admission), None)
+    fields = ("host_id", "boot_id", "principal_id", "backend", "profile_sha256")
+    if (job is None or admission["request_id"] != grant["admission_request_id"]
+            or selected(admission, fields) != selected(grant, fields)):
+        reject("GRANT_MISMATCH")
+    return job
+
+
+def recover_retired(config, root, contract, attempt, request, grant, claim, sign, main_key, policy, transaction_id):
+    binding = selected(grant, WITNESS_BINDING)
+    outcome = read_record(attempt / "outcome.json")
+    if (read_record(attempt / "launch-intent.json") != binding or outcome["binding"] != binding
+            or outcome["terminal"].get("authority") != TOOLS_SOCKET):
+        reject("WITNESS_INVALID")
+    job = recovery_job(config, contract, attempt, request, grant)
+    runtime, observe = (policy.prepare(job, grant, root) if policy is not None
+                        else load_adapter(config)(job, grant))
+    if not callable(observe):
+        raise RuntimeFailure("custody observer required")
+    retirement = attempt / "retirement.json"
+    try:
+        retired = read_record(retirement)
+    except FileNotFoundError:
+        if policy is None:
+            raise RuntimeFailure("native retirement proof required")
+        fence = read_record(attempt / "native-fence.json")
+        if fence != {"invocation_id": runtime.name, "launch_fenced": True}:
+            reject("WITNESS_INVALID")
+        native = attempt / "native-retirement.json"
+        try:
+            saved = read_record(native)
+        except FileNotFoundError:
+            exits_path = attempt / "native-exits.json"
+            try:
+                exits = read_record(exits_path)
+            except FileNotFoundError:
+                try:
+                    exits = runtime.exits_from_stop(read_record(attempt / "native-stop.json"))
+                except (OSError, RuntimeError, ValueError, KeyError, TypeError) as error:
+                    raise OutcomeUnknown(transaction_id) from error
+                record_once(exits_path, exits)
+            # Tools requires a typed exit for both the runtime and supervisor.
+            # Retain the observations and original claim for reconciliation.
+            if any(member["exit"]["kind"] == "unobserved" for member in exits["members"]):
+                raise OutcomeUnknown(transaction_id)
+            saved = runtime.retirement_from_exits(exits)
+            record_once(native, saved)
+        runtime.resume_retirement(saved)
+        retired = {"binding": binding, "proof": saved["proof"], "observed_mono_ns": str(time.monotonic_ns())}
+        record_once(retirement, retired)
+    if retired["binding"] != binding:
+        reject("WITNESS_INVALID")
+    proof, observed = retired["proof"], retired["observed_mono_ns"]
+    evidence = observe(claim, proof, observed)
+    witness = make_witness(contract, grant, proof, evidence, observed, sign, main_key)
+    record_once(attempt / "settlement.json", {"terminal": outcome["terminal"], "witness": witness})
+    return witness
+
+
+def recover_unstarted(config, root, contract, pending, attempt, request, grant, sign, main_key, policy):
+    # Launch intent without observed custody keeps the original claim fenced.
+    if os.path.lexists(attempt / "launch-intent.json"):
+        try:
+            recovery = read_record(attempt / "recovery-required.json")
+        except FileNotFoundError:
+            recovery = None
+        raise OutcomeUnknown(pending["transaction_id"], recovery)
+    job = recovery_job(config, contract, attempt, request, grant)
+    recovery = attempt / "claim-recovery.json"
+    try:
+        intent = read_record(recovery)
+    except FileNotFoundError:
+        intent = {"claim": pending["body"], "observed_mono_ns": str(time.monotonic_ns())}
+        write_record(recovery, intent)
+    if intent["claim"] != pending["body"]:
+        reject("GRANT_MISMATCH")
+    observed = intent["observed_mono_ns"]
+    # prepare resolves the runtime and observer without spawning a runtime.
+    # Replays call the observer with the same claim, proof and timestamp.
+    _, observe = (policy.prepare(job, grant, root) if policy is not None
+                  else load_adapter(config)(job, grant))
+    if not callable(observe):
+        raise RuntimeFailure("custody observer required")
+    proof = {"kind": "never_started", "launch_fenced": True, "spawn_count": 0,
+             "runtime_inventory_absent": True, "sockets_absent": True}
+    evidence_ref = observe(pending["body"], proof, observed)
+    return make_witness(contract, grant, proof, evidence_ref, observed, sign, main_key)
 
 
 def recover_release(config, root, contract, client, witness, receipt):
     tools_key, main_key, _ = load_signers(config)
     attempt, _, grant = recovery_request(config, root, contract, witness, tools_key)
+    prepare_recovery_terminal(contract, attempt, grant, witness, main_key)
     return settle_release(client, contract, attempt, grant, witness, receipt, tools_key, main_key)
 
 
-def run_config(config, *, replay_pending=False, live_lines=None, native=False):
+def saved_release(config, root, contract, witness):
+    tools_key, main_key, _ = load_signers(config)
+    attempt, _, grant = recovery_request(config, root, contract, witness, tools_key)
+    prepare_recovery_terminal(contract, attempt, grant, witness, main_key)
+    path = attempt / "release.json"
+    return read_record(path) if path.exists() else None
+
+
+def completed_release(config, root, contract):
+    releases = sorted(root.glob("*/release.json"))
+    if not releases:
+        return None
+    tools_key, main_key, _ = load_signers(config)
+    receipts = []
+    for path in releases:
+        receipt = read_record(path)
+        attempt, request, grant = recovery_request(config, root, contract, receipt, tools_key, current_boot=False)
+        if path.parent != attempt or read_record(attempt / "terminal.json").get("authority") != TOOLS_SOCKET:
+            reject("WITNESS_INVALID")
+        recovery_job(config, contract, attempt, request, grant)
+        witness = contract.validate("reap_witness", read_record(attempt / "witness.json"))
+        verify_signature(witness, *main_key)
+        if selected(witness, WITNESS_BINDING) != selected(grant, WITNESS_BINDING):
+            reject("WITNESS_INVALID")
+        receipts.append(verify_release(contract, receipt, grant, witness, tools_key))
+    return max(receipts, key=lambda receipt: (int(receipt["released_mono_ns"]), receipt["attempt_id"]))
+
+
+def require_reservation_replay():
+    raise ReconciliationRequired({"outcome": "held", "code": "TOOLS_TRANSACTION_PENDING",
+                                  "reason": "The original Tools reservation still needs reconciliation.",
+                                  "retry_after": 1})
+
+
+def run_config(config, *, replay_pending=False, live_lines=None, native=False, measurements=None, single=False):
     if config["mode"] != TOOLS_SOCKET:
         raise ValueError("owner configuration must select TOOLS_SOCKET")
     root = Path(config["journal_root"])
@@ -572,22 +776,62 @@ def run_config(config, *, replay_pending=False, live_lines=None, native=False):
     client = SocketTools(root, contract, config.get("socket_path"), tier1=policy is not None)
     with owned(root):
         if replay_pending:
-            return client.replay_pending(
-                recover_claim=lambda pending, reply: recover_claim(config, root, contract, client, pending, reply, policy=policy),
-                recover_release=lambda witness, receipt: recover_release(config, root, contract, client, witness, receipt))
+            result = None
+            reservation_state = None
+            if os.path.lexists(client.pending):
+                result = client.replay_pending(
+                    recover_claim=lambda pending, reply: recover_claim(config, root, contract, client, pending, reply,
+                                                                       policy=policy),
+                    recover_release=lambda witness, receipt: recover_release(config, root, contract, client, witness,
+                                                                             receipt),
+                    before_release=lambda witness: saved_release(config, root, contract, witness))
+            if os.path.lexists(client.reservation):
+                reservation_state = client.close_reservation(replay=True)
+                if reservation_state != "closed":
+                    require_reservation_replay()
+            if result is not None:
+                return result
+            receipt = completed_release(config, root, contract)
+            if receipt is not None:
+                return receipt
+            if reservation_state is not None:
+                return {"pair_state": reservation_state}
+            reject("NO_RECOVERABLE_SETTLEMENT")
         if os.path.lexists(client.pending):
             raise OutcomeUnknown(client._load()["transaction_id"])
+        if os.path.lexists(client.reservation):
+            require_reservation_replay()
         if policy is not None:
             pair = config["pair"]
             contract.validate_pair(pair["reservation"])
-            jobs = [config["single"], *pair["jobs"]]
-            if len(jobs) != 3 or len({job["admission"]["request_id"] for job in jobs}) != 3:
+            jobs = [config["single"]] if single else [config["single"], *pair["jobs"]]
+            if any(len({field(job) for job in jobs}) != len(jobs) for field in
+                   (lambda job: job["admission"]["request_id"], lambda job: job["create_request_id"],
+                    lambda job: job["stage_identity"]["run_id"])):
                 reject("INVALID_REQUEST")
             for job in jobs:
                 authorize_job(contract, job, policy)
-            with live_markers(live_lines, jobs) as marker:
-                result = run_jobs(config, root, contract, client, policy=policy)
-                marker["status"] = "completed" if native_complete(result) else "failed"
+            admission = jobs[0]["admission"]
+            batch_profile = (admission["profile_sha256"]
+                             if admission["profile"]["image"]["name"] == BATCH_IMAGE_NAME else None)
+            with live_markers(live_lines, jobs, batch_profile=batch_profile) as marker:
+                if measurements is None:
+                    result = run_jobs(config, root, contract, client, policy=policy)
+                else:
+                    result = run_jobs(config, root, contract, client, policy=policy,
+                                      measurements=measurements, single=single)
+                refusals = isolation_refusals(result, root)
+                if refusals:
+                    result["refusals"] = refusals
+                complete = native_complete(result, jobs, single=single)
+                if complete and (measurements is None or medicion.all_ok(measurements)):
+                    if batch_profile is not None:
+                        attempts = boot_attempts(result)
+                        marker["release_receipt_ids"] = {receipt["attempt_id"]: receipt["receipt_id"]
+                                                         for _, _, receipt in attempts}
+                        marker["measurements"] = {receipt["attempt_id"]: measurement
+                                                  for _, measurement, receipt in attempts}
+                    marker["status"] = "completed"
                 return result
         return run_jobs(config, root, contract, client)
 
@@ -601,15 +845,62 @@ def authorize_job(contract, job, policy):
     policy.authorize(admission["profile_sha256"], profile)
 
 
-def native_complete(result):
+def boot_attempts(result):
+    return [result["single"], *result.get("pair", {}).get("attempts", ())]
+
+
+def isolation_refusals(result, root):
+    # Keep recovery data adjacent to the frozen vp.boot_response/v1 records.
+    actions = {}
+    for response, _, receipt in boot_attempts(result):
+        if response.get("code") == "ISOLATION_UNVERIFIED":
+            terminal = root / receipt["attempt_id"] / "terminal.json"
+            actions[response["request_id"]] = {
+                "reason": read_record(terminal)["reason"],
+                "retry_after": None,
+                "next_command": shlex.join(["cat", "--", str(terminal)]),
+            }
+    return actions
+
+
+def native_complete(result, jobs, *, single=False):
+    from fc_boot_tier1 import CELL_IMAGE
+
     pair = result.get("pair", {})
-    attempts = [result["single"], *pair.get("attempts", [])]
-    return (len(attempts) == 3 and pair.get("pair_state") == "closed"
-            and all(attempt[1] == 385 and attempt[2] is not None for attempt in attempts))
+    attempts = boot_attempts(result)
+    if (len(jobs) != (1 if single else 3) or len(attempts) != len(jobs)
+            or (not single and pair.get("pair_state") != "closed")):
+        return False
+
+    first_admission = jobs[0]["admission"]
+    if first_admission["profile"]["image"]["name"] == BATCH_IMAGE_NAME and any(
+            job["admission"]["profile_sha256"] != first_admission["profile_sha256"] for job in jobs[1:]):
+        return False
+
+    batch = {"commands": [{"n": n, "sum": sum(i * i for i in range(1, n + 1))} for n in BATCH_INPUTS],
+             "authenticated_boots": 1, "verified_commands": len(BATCH_INPUTS),
+             "verified_commands_per_boot": len(BATCH_INPUTS)}
+    workloads = {CELL_IMAGE["name"]: 385, BATCH_IMAGE_NAME: batch}
+    attempt_ids, receipt_ids = set(), set()
+    for job, (response, value, receipt) in zip(jobs, attempts, strict=True):
+        admission = job["admission"]
+        expected = workloads.get(admission["profile"]["image"]["name"])
+        if (expected is None or value != expected or receipt is None
+                or response.get("request_id") != job["create_request_id"]
+                or response.get("outcome") != "known" or response.get("state") != "reaped"
+                or response.get("operation_state") != "completed"
+                or response.get("binding") != selected(receipt, BINDING)
+                or selected(receipt, ("host_id", "boot_id", "backend", "profile_sha256"))
+                != selected(admission, ("host_id", "boot_id", "backend", "profile_sha256"))
+                or receipt["release_basis"] != "reaped" or receipt["disposition"] != "released"):
+            return False
+        attempt_ids.add(receipt["attempt_id"])
+        receipt_ids.add(receipt["receipt_id"])
+    return len(attempt_ids) == len(receipt_ids) == len(jobs)
 
 
 @contextmanager
-def live_markers(path, jobs):
+def live_markers(path, jobs, *, batch_profile=None):
     if path is None:
         raise ValueError("The R7 live output path is required")
     path = Path(path)
@@ -625,14 +916,16 @@ def live_markers(path, jobs):
 
         def emit(event, **fields):
             record = {"event": event, "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                      "front": "MAIN", "what": "FC-BOOT-L", "run": run, **fields}
+                      "front": "MAIN", "what": "FC-BOOT-L", "run": run, "resource": "fc", **fields}
+            if batch_profile is not None:
+                record.update(what="SCALER-B9", resource="fc", profile_sha256=batch_profile)
             row = canonical(record) + b"\n"
             if log.write(row) != len(row):
                 raise OSError("Short R7 live record")
             os.fsync(log.fileno())
 
         marker = {"status": "failed"}
-        emit("LIVE_START", attempts=dict(zip(("n1", "a1", "a2"),
+        emit("LIVE_START", attempts=dict(zip(("n1", "a1", "a2")[:len(jobs)],
                                              (job["stage_identity"]["run_id"] for job in jobs))))
         try:
             yield marker
@@ -640,7 +933,11 @@ def live_markers(path, jobs):
             emit("LIVE_END", **marker)
 
 
-def run_jobs(config, root, contract, client, *, policy=None):
+def single_reservation(pair):
+    return {**pair, "reservation_id": pair["reservation_id"] + "-single", "draw_budget": 1}
+
+
+def run_jobs(config, root, contract, client, *, policy=None, measurements=None, single=False):
     tools_key, main_key, sign = load_signers(config)
     psi_policy = decode(private_read(config["psi_policy_path"]))
     if digest(psi_policy) != config["psi_policy_sha256"] or psi_policy["mode"] not in {"shadow", "enforce"}:
@@ -651,17 +948,40 @@ def run_jobs(config, root, contract, client, *, policy=None):
     trust = {"host_id": config["host_id"], "ttl_ns": tuple(ttl_ns), "psi_policy": psi_policy,
              "tools_key": tools_key, "main_key": main_key, "sign_witness": sign}
     prepare = load_adapter(config) if policy is None else lambda job, grant: policy.prepare(job, grant, root)
-    result = {"single": run_attempt(client, contract, trust, config["single"], root, prepare, policy=policy)}
+    def attempt(client, contract, trust, job, root, adapter, reservation_id=None, *, policy=None):
+        if measurements is None:
+            return run_attempt(client, contract, trust, job, root, adapter, reservation_id, policy=policy)
+        return run_attempt(client, contract, trust, job, root, adapter, reservation_id, policy=policy,
+                           measurement=measurements[job["stage_identity"]["run_id"]])
+
+    if single or (policy is not None and "qualification_id" in config):
+        descriptor = single_reservation(config["pair"]["reservation"])
+        contract.validate_pair(descriptor)
+        job = config["single"]
+        reserved = run_reserved(client, descriptor, [job], lambda job, reservation_id:
+                                attempt(client, contract, trust, job, root, prepare, reservation_id, policy=policy),
+                                require_result=True)
+        if reserved["pair_state"] != "closed":
+            require_reservation_replay()
+        result = {"single": reserved["attempts"][0]}
+    else:
+        result = {"single": attempt(client, contract, trust, config["single"], root, prepare, policy=policy)}
+    if single:
+        return result
     if policy is not None and os.path.lexists(client.pending):
         raise OutcomeUnknown(client._load()["transaction_id"])
-    if (config["pair"] is not None and result["single"][2] is not None
+    if (not single and config["pair"] is not None and result["single"][2] is not None
             and (policy is None or result["single"][1] is not None)):
         descriptor, jobs = config["pair"]["reservation"], config["pair"]["jobs"]
-        result["pair"] = run_pair(client, contract, trust, descriptor, jobs, root, prepare, policy=policy)
+        if measurements is None:
+            result["pair"] = run_pair(client, contract, trust, descriptor, jobs, root, prepare, policy=policy)
+        else:
+            result["pair"] = run_pair(client, contract, trust, descriptor, jobs, root, prepare, policy=policy,
+                                      attempt=attempt)
     return result
 
 
-def main(argv=None, *, offline_fixture=False):
+def main(argv=None, *, offline_fixture=False, report_failure=None, measurement=None, measurement_recovery=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     native = bool(argv and argv[0] == "fcbootl")
     if native:
@@ -696,30 +1016,57 @@ def main(argv=None, *, offline_fixture=False):
         if native:
             if config.get("socket_path") != args.socket:
                 raise ValueError("The Tools socket must match the private owner configuration")
-            result = run_config(config, replay_pending=args.replay_pending, live_lines=args.live_lines, native=True)
+            if measurement is None or args.replay_pending:
+                result = run_config(config, replay_pending=args.replay_pending, live_lines=args.live_lines, native=True)
+            else:
+                with medicion.measure_run(config, measurement, recovery=measurement_recovery) as (records, single):
+                    result = run_config(config, live_lines=args.live_lines, native=True,
+                                        measurements=records, single=single)
         else:
             result = run_config(config, replay_pending=args.replay_pending)
         print(canonical(result).decode())
         if args.replay_pending:
             return 0
         if native:
-            return int(not native_complete(result))
-        attempts = [result["single"], *result.get("pair", {}).get("attempts", [])]
-        return int(any("code" in attempt[0] for attempt in attempts)
+            single = isinstance(measurement, Path)
+            jobs = [config["single"]] if single else [config["single"], *config["pair"]["jobs"]]
+            complete = native_complete(result, jobs, single=single)
+            if measurement is not None:
+                complete = complete and medicion.all_ok(records)
+            if not complete and report_failure is not None:
+                error = RuntimeFailure("Firecracker qualification did not complete")
+                error.reason = str(error)
+                report_failure(error)
+            return int(not complete)
+        return int(any("code" in attempt[0] for attempt in boot_attempts(result))
                    or ("pair" in result and result["pair"]["pair_state"] != "closed"))
     except OutcomeUnknown as error:
-        print(canonical(error.reply).decode(), file=sys.stderr)
+        if report_failure is None:
+            print(canonical(error.reply).decode(), file=sys.stderr)
+        else:
+            report_failure(error)
         return 4
-    except ReconciliationRequired as error:
-        print(canonical(error.reply).decode())
-        return 1
-    except Refusal as error:
-        print(canonical({"outcome": "refused", "code": str(error),
-                         **getattr(error, "action", {})}).decode())
+    except (ReconciliationRequired, Refusal) as error:
+        if report_failure is not None:
+            report_failure(error)
+            return 1
+        if isinstance(error, ReconciliationRequired):
+            reply = error.reply
+            reason = f"Tools requires reconciliation of the recorded transaction ({reply['code']})"
+        else:
+            reply = {"outcome": "refused", "code": str(error), **getattr(error, "action", {})}
+            reason = f"The boot owner refused the request ({reply['code']})"
+        if native:
+            diagnostic = shlex.join([sys.executable, "-B", str(Path(__file__).resolve()), "fcbootl", "--help"])
+            reply = {"reason": reason, "retry_after": None, "next_command": diagnostic, **reply}
+        print(canonical(reply).decode())
         return 1
     except (OSError, ValueError, KeyError, ValidationError, InvalidSignature, RuntimeFailure,
             subprocess.SubprocessError) as error:
-        print(str(error), file=sys.stderr)
+        if report_failure is None:
+            print(str(error), file=sys.stderr)
+        else:
+            report_failure(error)
         return 3
 
 

@@ -1,0 +1,1 @@
+- Pin the Tier 1 Firecracker batch profile to provenance for its batch guest init.

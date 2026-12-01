@@ -1,0 +1,4 @@
+- MAIN records Firecracker attempt identity, lifecycle, resources, and terminal outcomes for Medicion and supports balanced ABBA comparisons between pinned builds.
+- Export the Medicion observer's C03 stream during Firecracker attempts, require complete receipt evidence for success, propagate paired runner failures, and hold later assignments on a deadline or pending settlement.
+- Preserve authenticated guest results through signed-release replay, recover torn Medicion stage appends, and provision private owner journals and current Tools reservations for qualification runs.
+- Recover Firecracker retirement before settlement, reconcile old releases with unknown guest outcomes, and return verified debits after cleanup.

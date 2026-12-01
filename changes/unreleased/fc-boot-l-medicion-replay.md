@@ -1,0 +1,12 @@
+- Persist observed Firecracker exits before collecting retirement inventory so replay can settle the original authenticated result after owner interruption.
+- Bind Medicion runner descriptions to the configured Tools socket peer and active service invocation before assigning paired attempts.
+- Preserve the sandbox supervisor's exit report across owner interruption and refuse paired runs that reuse an attempt, VM incarnation or debit.
+- Resume a journaled forced stop from either side of signal delivery and require the supervisor waiter’s own observed exit for replay.
+- Capture the per-attempt Tools stage timeline, custody inventories and independently verified guest output before teardown.
+- Keep ambiguous forced-stop runtime exits and the original claim for reconciliation. Recheck phase process identities and retain the signed Tools debit with each attempt.
+- Validate a matched live R7 run against the running Tools revision, the guest oracle, resource markers and fresh signed debits.
+- Recover an interrupted Firecracker stop from the runtime's kernel exit status while the supervisor is frozen.
+- Refuse malformed Tools revision pins and keep only verified fields from the bounded live marker scan in acceptance receipts.
+- Refuse live acceptance when multiple starts claim the same selected run.
+- Thaw the workload after a forced-stop replay fails before signal delivery and retain the pending claim for retry.
+- Wait for a prior owner's pending kernel exit status before thawing after a forced-stop replay error.

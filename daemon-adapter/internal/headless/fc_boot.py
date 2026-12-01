@@ -20,6 +20,8 @@ BINDING = ("slot_id", "lease_id", "epoch", "attempt_id")
 WITNESS_BINDING = ("host_id", "boot_id", *BINDING, "profile_sha256", "backend")
 GRANT_BINDING = ("host_id", "boot_id", "principal_id", *BINDING, "admission_request_id")
 BOOT_ID = Path("/proc/sys/kernel/random/boot_id")
+BATCH_IMAGE_NAME = "guest-command-arm64-batch-v1"
+BATCH_INPUTS = (10, 11, 12)
 
 
 class Refusal(ValueError):
@@ -196,11 +198,12 @@ class Contract:
 
 
 class Boot:
-    """One create and SUMSQ effect with an exclusive, durable attempt journal."""
+    """One create and its profile-bound SUMSQ workload with an exclusive journal."""
 
     def __init__(self, contract, tools, runtime, root, observer, verify_keys,
                  sign_witness, *, authority, psi_mode, accepted_ttl_ns,
-                 prepare_runtime=None, after_release=None, authorize_profile=None, now=time.monotonic_ns):
+                 prepare_runtime=None, after_release=None, authorize_profile=None, now=time.monotonic_ns,
+                 measurement=None):
         self.contract = contract
         self.tools = tools
         self.runtime = runtime
@@ -215,6 +218,8 @@ class Boot:
         self.after_release = after_release
         self.authorize_profile = authorize_profile
         self.observe_custody = None
+        self.measurement = measurement
+        self.failure = None
         self.now = now
         self.sequence = 0
         self.used = False
@@ -250,6 +255,13 @@ class Boot:
                  "source": source, "stage": name, **fields}
         self.contract.validate("stage_event", event)
         self.write("stages.jsonl", event, append=True)
+        if self.measurement is not None:
+            edge = {"create_request": ("create",), "ready": ("ready",), "work_start": ("work_start",),
+                    "work_end": ("work_end", "verify"), "stop": ("stop",), "reap": ("retire",)}.get(name, ())
+            for stage in edge:
+                self.measurement.stage(stage)
+            if name in {"grant_claimed", "vmm_exec", "api_ready"}:
+                self.measurement.tools_stage(name)
 
     def verify(self, raw):
         try:
@@ -335,22 +347,33 @@ class Boot:
         evidence = self.write("terminal.json", {"authority": self.authority, **status})
         self.stage("terminal", "observer", outcome=outcome, evidence_ref=evidence)
 
-    def retire(self, grant):
+    def retire(self, grant, outcome, status):
         if self.runtime is None or (self.prepare_runtime is not None and not callable(self.observe_custody)):
             raise RuntimeFailure("custody observer unavailable")
+        terminal = {"authority": self.authority, **status}
+        binding = selected(grant, WITNESS_BINDING)
         try:
-            self.stage("stop")
+            self.write("outcome.json", {"binding": binding, "terminal": terminal})
+            if outcome == "succeeded":
+                self.stage("work_end")
         finally:
-            proof, observations = self.runtime.retire()
+            try:
+                self.stage("stop")
+            finally:
+                proof, observations = self.runtime.retire()
         if (proof["kind"] not in {"never_started", "reaped"} or observations["scope_gone"] is not True
                 or observations["surviving_pids"] != []):
             raise RuntimeFailure("teardown unproved")
-        evidence_ref = self.write("teardown.json", {"authority": self.authority, **observations})
         observed = str(self.now())
+        self.write("retirement.json", {"binding": binding, "proof": proof, "observed_mono_ns": observed})
+        evidence_ref = self.write("teardown.json", {"authority": self.authority, **observations})
         if self.observe_custody is not None:
             evidence_ref = self.observe_custody(self.claim_call, proof, observed)
         witness = make_witness(self.contract, grant, proof, evidence_ref, observed,
                                self.sign_witness, self.verify_keys["main"])
+        # Publish the validated custody witness before replacing the pending claim.
+        self.write("settlement.json", {"terminal": terminal, "witness": witness})
+        terminal_ref = self.write("terminal.json", terminal)
         self.write("witness.json", witness)
         self.stage("reap")
         try:
@@ -360,9 +383,12 @@ class Boot:
             raise
         receipt = verify_release(self.contract, reply, grant, witness, self.verify_keys["tools"])
         self.write("release.json", receipt)
+        self.stage("release", "tools")
+        if self.measurement is not None:
+            self.measurement.debit(receipt)
+        self.stage("terminal", "observer", outcome=outcome, evidence_ref=terminal_ref)
         if self.after_release is not None:
             self.after_release()
-        self.stage("release", "tools")
         return receipt
 
     def run(self, raw):
@@ -378,13 +404,17 @@ class Boot:
             self.terminal("refused", {"code": str(error)})
             raise
 
-        result = None
+        batch = self.authorize_profile is not None and request["profile"]["image"]["name"] == BATCH_IMAGE_NAME
+        verified = []
+        ready = False
         dispatched = False
         failure = None
         try:
             self.write("launch-intent.json", selected(grant, WITNESS_BINDING))
             if self.prepare_runtime is not None:
                 self.runtime, self.observe_custody = self.prepare_runtime()
+                if self.measurement is not None:
+                    self.runtime.measurement = self.measurement
                 if not callable(self.observe_custody):
                     raise RuntimeFailure("custody observer required")
             self.runtime.before_boot()
@@ -392,22 +422,46 @@ class Boot:
             self.stage("create_request")
             self.runtime.launch(request["profile"], self.stage)
             self.stage("ready", "observer")
-            self.require_fresh(grant)
-            if self.authorize_profile is not None:
-                self.runtime.verify_dispatch()
+            ready = True
+            for n in BATCH_INPUTS if batch else (10,):
                 self.require_fresh(grant)
-            self.stage("work_start")
-            dispatched = True
-            result = self.runtime.sumsq(10)
-            if type(result) is not int or result != sum(n * n for n in range(1, 11)):
-                raise RuntimeFailure("SUMSQ oracle disagrees")
-            self.require_fresh(grant)
-            self.stage("work_end")
+                if self.authorize_profile is not None:
+                    self.runtime.verify_dispatch()
+                    self.require_fresh(grant)
+                if not dispatched:
+                    self.stage("work_start")
+                    dispatched = True
+                result = self.runtime.sumsq(n)
+                expected = sum(i * i for i in range(1, n + 1))
+                if type(result) is not int or result != expected:
+                    raise RuntimeFailure("SUMSQ oracle disagrees")
+                self.require_fresh(grant)
+                if self.measurement is not None:
+                    self.measurement.tools_record(f"guest-output-{n}.json", {"operation": "SUMSQ", "input": n,
+                                                  "guest_result": result, "host_expected": expected})
+                    if not verified:
+                        self.measurement.tools_stage("first_work_verified")
+                verified.append({"n": n, "sum": result})
         except (Refusal, RuntimeFailure, OSError) as error:
-            failure = error
+            failure = self.failure = error
 
+        details = {}
+        if batch:
+            measurement = {"commands": verified, "authenticated_boots": int(ready),
+                           "verified_commands": len(verified),
+                           "verified_commands_per_boot": len(verified) if ready else None}
+            details["measurement"] = measurement
+        if failure is None:
+            outcome = "succeeded"
+            result = details["measurement"] if batch else verified[0]["sum"]
+            terminal = {"result": result}
+        else:
+            outcome = "outcome_unknown" if dispatched else "failed"
+            terminal = {"code": str(failure), **details}
+            if isinstance(failure, IsolationUnverified) and not dispatched:
+                terminal["reason"] = failure.reason
         try:
-            receipt = self.retire(grant)
+            receipt = self.retire(grant, outcome, terminal)
         except (RuntimeFailure, OSError, ValueError, ValidationError, InvalidSignature):
             status = {"code": "TEARDOWN_UNVERIFIED", "recovery_required": True}
             if isinstance(failure, Refusal):
@@ -417,18 +471,18 @@ class Boot:
             evidence = self.write("recovery-required.json", {
                 "authority": self.authority, **selected(grant, WITNESS_BINDING), **status,
             })
-            self.terminal("outcome_unknown", {**status, "recovery_ref": evidence})
+            if not any((self.root / name).exists()
+                       for name in ("settlement.json", "retirement.json", "native-retirement.json", "native-exits.json")):
+                if failure is None:
+                    details["result"] = terminal["result"]
+                self.terminal("outcome_unknown", {**status, **details, "recovery_ref": evidence})
             return self.response(request, outcome="unknown", code="OUTCOME_UNKNOWN",
                                  binding=selected(grant, BINDING)), None, None
         if failure is not None:
-            outcome = "outcome_unknown" if dispatched else "failed"
             if isinstance(failure, IsolationUnverified) and not dispatched:
-                self.terminal(outcome, {"code": str(failure), "reason": failure.reason})
                 return self.response(request, outcome="refused", code=str(failure)), None, receipt
-            self.terminal(outcome, {"code": str(failure)})
             return self.response(request, outcome="unknown", code="OUTCOME_UNKNOWN",
                                  binding=selected(grant, BINDING)), None, receipt
-        self.terminal("succeeded", {"result": result})
         return self.response(request, outcome="known", binding=selected(grant, BINDING),
                              state="reaped", operation_state="completed"), result, receipt
 

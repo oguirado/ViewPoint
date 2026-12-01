@@ -19,8 +19,9 @@ import subprocess
 import sys
 import time
 
-from fc_boot import (BOOT_ID, IsolationUnverified, RuntimeFailure, UnsupportedProfile, canonical,
-                     decode, digest, hash_bytes, sync_directory, write_record)
+from fc_boot import (BATCH_IMAGE_NAME, BOOT_ID, WITNESS_BINDING, IsolationUnverified, RuntimeFailure,
+                     UnsupportedProfile, canonical, decode, digest, hash_bytes, selected, sync_directory,
+                     write_record)
 
 
 CELL_IMAGE = {
@@ -31,6 +32,14 @@ CELL_IMAGE = {
     "image_sha256": "2c9605ec9ce7aa5be24ea1e3c97f329115db2a2bfa0c800764272983f1838980",
     "config_sha256": "c36113e9927ced5328dccbd35242f7623e7829b4f88fd1acce7a1b70c2c3b4b0",
 }
+# Build guest/init.c with the guest kit's static AArch64 flags and -DFC_BOOT_BATCH.
+BATCH_IMAGE = {
+    **CELL_IMAGE,
+    "name": BATCH_IMAGE_NAME,
+    "guest_init_sha256": "bc3508b415b46a9e32d93cc1e4ea4669fb72f5cf384adc56bd4b2f52bea1a923",
+    "image_sha256": "9733a947f337f0d1ad68d90e5598a18db04506678e3b37f0f7e64f56f7960aa1",
+}
+BATCH_PROFILE_SHA256 = "858d3dae5576a01e178140c6aa37a74a582565c09b51afeeb3e1051f854289e0"
 LIMIT_FILES = ("memory.high", "memory.max", "memory.swap.max", "cpu.max", "pids.max", "cpuset.cpus")
 CGROUP = Path("/sys/fs/cgroup")
 PROC = Path("/proc")
@@ -39,6 +48,7 @@ APPS = {"firecracker": "/assets/firecracker", "Image": "/assets/Image", "initrd"
 NEVER_STARTED = {"kind": "never_started", "launch_fenced": True, "spawn_count": 0,
                  "runtime_inventory_absent": True, "sockets_absent": True}
 STARTUP, JOB, STOP = 15, 5, 10
+STATUS_FRAME_LIMIT = 4096
 
 
 def require(condition, message):
@@ -88,8 +98,11 @@ class Tier1Policy:
                 resources["pids_max"], resources["swap_max_bytes"], resources["disk_bytes"]) != (
                 "headless", "firecracker", "vm", {"mode": "none"}, 256, 1, 512 << 20, 64, 0, 0):
             raise UnsupportedProfile("The profile does not match the fixed R7 cell")
-        if profile["image"] != CELL_IMAGE or entry.get("image") != CELL_IMAGE:
-            raise UnsupportedProfile("The approved R7 artifact digests differ from the profile")
+        image = profile["image"]
+        if image not in (CELL_IMAGE, BATCH_IMAGE) or entry.get("image") != image:
+            raise UnsupportedProfile("The approved Tier 1 artifact digests differ from the profile")
+        if image == BATCH_IMAGE and profile_sha256 != BATCH_PROFILE_SHA256:
+            raise UnsupportedProfile("The approved batch profile must pin batch credential provenance")
         if profile["guardian_policy_sha256"] != self.value["guardian"]["sha256"]:
             raise UnsupportedProfile("The profile does not pin the provisioned guardian")
         return entry
@@ -99,12 +112,13 @@ class Tier1Policy:
         if self.held is None:
             try:
                 pins = entry["artifacts"]
-                engine = read_pin(pins["firecracker"], CELL_IMAGE["runtime_sha256"])
-                kernel = read_pin(pins["kernel"], CELL_IMAGE["kernel_sha256"])
-                init = read_pin(pins["init"], CELL_IMAGE["guest_init_sha256"])
+                image = entry["image"]
+                engine = read_pin(pins["firecracker"], image["runtime_sha256"])
+                kernel = read_pin(pins["kernel"], image["kernel_sha256"])
+                init = read_pin(pins["init"], image["guest_init_sha256"])
                 initrd = self.harness.initramfs(init)
-                require(hash_bytes(initrd) == CELL_IMAGE["image_sha256"], "Derived boot image digest differs")
-                read_pin(pins["config"], CELL_IMAGE["config_sha256"], 1 << 20)
+                require(hash_bytes(initrd) == image["image_sha256"], "Derived boot image digest differs")
+                read_pin(pins["config"], image["config_sha256"], 1 << 20)
                 guardian = self.value["guardian"]
                 policy = decode(read_pin(guardian["path"], guardian["file_sha256"], 1 << 20))
                 # The registered R7 profile pins the raw file. Earlier profiles
@@ -252,7 +266,30 @@ def sandbox_args(workspace, assets, info, uid, gid, program=APPS["firecracker"])
     return [*args, "--remount-ro", "/", "--", program]
 
 
-# MAIN records the direct child before this bootstrap can move or exec.
+# The waiter stays in the owner scope and independently reaps the supervisor.
+# Only the waiter inherits the wait-proof FD. The bootstrap gate still belongs
+# to the owner, so owner death before release prevents the sandbox from starting.
+WAIT_SUPERVISOR = '''
+import json, os, subprocess, sys
+wait, notify, *fds = map(int, sys.argv[1].split(","))
+child = subprocess.Popen(sys.argv[2:], pass_fds=fds, start_new_session=True)
+for fd in fds:
+    os.close(fd)
+try:
+    os.write(notify, str(child.pid).encode())
+except BrokenPipeError:
+    pass
+finally:
+    os.close(notify)
+with os.fdopen(wait, "w") as proof:
+    json.dump({"pid": child.pid, "returncode": child.wait()}, proof)
+    proof.write("\\n")
+    proof.flush()
+    os.fsync(proof.fileno())
+'''
+
+
+# MAIN records the sandbox child before this bootstrap can move or exec.
 ATTACH = '''
 import os, sys
 cgroup, executable, start = map(int, sys.argv[1:4])
@@ -281,9 +318,14 @@ class NativeTier1:
         self.scope, self.workspace = self.root / self.name, self.runtime_root / self.name
         self.api, self.vsock = (self.workspace / name for name in ("api.sock", "vsock.sock"))
         self.scope_id = self.workspace_id = self.process = self.status_stream = None
+        self.status_path = journal / "native-sandbox-status.jsonl"
+        self.wait_path = journal / "native-supervisor-wait.json"
+        self.status_id = self.wait_id = None
+        self.cgroup_root_id = self.runtime_root_id = None
         self.status_buffer = bytearray()
         self.supervisor = self.runtime = None
         self.pidfds = {}
+        self.measurement = None
         self.spawn_attempted = self.boot_requested = self.fenced = False
         self.bootstrap_released = False
         self.api_seen = self.vsock_requested = self.vsock_seen = False
@@ -343,6 +385,9 @@ class NativeTier1:
                 and caps["memory.swap.max"] == "0", "The leaf caps differ from the matched cell")
         set_caps(self.scope, caps)
         verify_ancestor_caps(self.scope, caps)
+        if self.measurement is not None:
+            self.measurement.workload_scope(self)
+            self.measurement.usage(self.scope)
         require(self.members() == set(), "New leaf contains processes")
         self.workspace.mkdir(mode=0o700)
         self.workspace_id = directory(self.workspace, private=True)
@@ -370,6 +415,8 @@ class NativeTier1:
             os.close(fd)
             raise
         self.pidfds[pid] = fd
+        if self.measurement is not None:
+            self.measurement.process(pid, role, starttime=ticks)
         return {"pid": pid, "role": role, "start_ticks": str(ticks)}
 
     def read_status(self, deadline):
@@ -381,16 +428,15 @@ class NativeTier1:
                 line = bytes(self.status_buffer[:end])
                 del self.status_buffer[:end]
                 break
-            capacity = 4096 - len(self.status_buffer)
+            capacity = STATUS_FRAME_LIMIT - len(self.status_buffer)
             require(capacity > 0, "Sandbox status exceeds the frame limit")
-            readable, _, _ = select.select([self.status_stream], [], [], remaining)
-            require(bool(readable), "Sandbox status timed out")
-            try:
-                chunk = os.read(self.status_stream.fileno(), capacity)
-            except BlockingIOError:
-                continue
-            require(bool(chunk), "Sandbox status is missing")
-            self.status_buffer.extend(chunk)
+            exited = self.process.poll() is not None
+            chunk = self.status_stream.read(capacity)
+            if chunk:
+                self.status_buffer.extend(chunk)
+            else:
+                require(not exited, "Sandbox status is missing")
+                time.sleep(min(0.02, remaining))
         record = decode(line)
         require(isinstance(record, dict), "Sandbox status is not an object")
         return record
@@ -406,32 +452,53 @@ class NativeTier1:
             sandbox_info = os.fstat(executable)
             self.sandbox_id = sandbox_info.st_dev, sandbox_info.st_ino
             files = {name: stack.enter_context(sealed(name, data)) for name, data in held.items()}
-            reader, writer = os.pipe2(os.O_CLOEXEC)
+            # Only the pinned supervisor writes the status FD. Keep its
+            # report outside the guest workspace so it survives owner death.
+            writer = os.open(self.status_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC, 0o600)
             stack.callback(os.close, writer)
-            self.status_stream = os.fdopen(reader, "rb", buffering=0)
-            os.set_blocking(reader, False)
+            info = os.fstat(writer)
+            self.status_id = info.st_dev, info.st_ino
+            self.status_stream = self.status_path.open("rb", buffering=0)
+            wait_fd = os.open(self.wait_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC, 0o600)
+            stack.callback(os.close, wait_fd)
+            wait_info = os.fstat(wait_fd)
+            self.wait_id = wait_info.st_dev, wait_info.st_ino
+            sync_directory(self.journal)
             attach = os.open(self.scope / "cgroup.procs", os.O_WRONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
             stack.callback(os.close, attach)
             start_read, start_write = os.pipe2(os.O_CLOEXEC)
             stack.callback(os.close, start_read)
             stack.callback(os.close, start_write)
-            console = stack.enter_context((self.workspace / "console").open("xb"))
-            stdin = stack.enter_context(open(os.devnull, "rb"))
-            self.console_id = os.fstat(console.fileno()).st_dev, os.fstat(console.fileno()).st_ino
-            command = [sys.executable, "-I", "-B", "-c", ATTACH, str(attach), str(executable), str(start_read),
-                       *sandbox_args(self.workspace, files, writer, self.uid, self.gid),
-                       "--api-sock", "/workspace/api.sock"]
-            self.spawn_attempted = True
-            self.process = subprocess.Popen(command, stdin=stdin, stdout=console, stderr=console,
-                                            close_fds=True, pass_fds=(attach, executable, start_read, writer, *files.values()),
-                                            cwd=self.workspace, env={"LANG": "C"})
-            self.supervisor = self.track(self.process.pid, "supervisor", in_leaf=False)
+            notify_read, notify_write = os.pipe2(os.O_CLOEXEC)
+            stack.callback(os.close, notify_read)
+            with os.fdopen(notify_write, "wb") as notify:
+                console = stack.enter_context((self.workspace / "console").open("xb"))
+                stdin = stack.enter_context(open(os.devnull, "rb"))
+                self.console_id = os.fstat(console.fileno()).st_dev, os.fstat(console.fileno()).st_ino
+                command = [sys.executable, "-I", "-B", "-c", ATTACH, str(attach), str(executable), str(start_read),
+                           *sandbox_args(self.workspace, files, writer, self.uid, self.gid),
+                           "--api-sock", "/workspace/api.sock"]
+                launch_fds = (attach, executable, start_read, writer, *files.values())
+                wait_fds = (wait_fd, notify.fileno(), *launch_fds)
+                self.spawn_attempted = True
+                self.process = subprocess.Popen(
+                    [sys.executable, "-I", "-B", "-c", WAIT_SUPERVISOR, ",".join(map(str, wait_fds)), *command],
+                    stdin=stdin, stdout=console, stderr=console, pass_fds=wait_fds,
+                    cwd=self.workspace, env={"LANG": "C"})
+            if self.measurement is not None:
+                self.measurement.process(self.process.pid, "supervisor_waiter")
+            require(select.select([notify_read], [], [], self.harness.remaining(deadline))[0],
+                    "The supervisor waiter's PID report timed out")
+            supervisor_pid = int(os.read(notify_read, 32))
+            require(1 < supervisor_pid <= 0x7fffffff and supervisor_pid != self.process.pid,
+                    "The supervisor waiter's PID report differs")
+            self.supervisor = self.track(supervisor_pid, "supervisor", in_leaf=False)
             write_record(self.journal / "native-spawn.json", self.supervisor)
             self.bootstrap_released = True
             os.write(start_write, b"1")
         info = self.read_status(deadline)
         require(type(info.get("child-pid")) is int and 1 < info["child-pid"] <= 0x7fffffff
-                and info["child-pid"] != self.process.pid,
+                and info["child-pid"] != self.supervisor["pid"],
                 "Sandbox did not report a distinct supervised VMM")
         self.runtime = self.track(info["child-pid"], "runtime")
         self.mount_ns = info["mnt-namespace"]
@@ -440,7 +507,7 @@ class NativeTier1:
     def check_vmm(self, *, before_instance=False):
         pid = self.runtime["pid"]
         base = PROC / str(pid)
-        require(self.process.poll() is None and self.members() == {pid, self.process.pid}
+        require(self.process.poll() is None and self.members() == {pid, self.supervisor["pid"]}
                 and self.harness.pid_identity(pid) == int(self.runtime["start_ticks"]),
                 "Incomplete live custody roster")
         read_caps(self.scope, self.policy.value["leaf_caps"])
@@ -552,6 +619,8 @@ class NativeTier1:
         self.harness.wait_socket(self.api, self.process, deadline)
         self.api_seen = True
         self.check_vmm(before_instance=True)
+        if self.measurement is not None:
+            self.measurement.tools_stage("sandbox_mounts_verified")
         stage("api_ready")
         for endpoint, body in (
             ("/machine-config", {"mem_size_mib": 256, "vcpu_count": 1}),
@@ -565,6 +634,9 @@ class NativeTier1:
         require(time.monotonic_ns() < int(self.grant["expires_mono_ns"]), "Grant expired before InstanceStart")
         self.boot_requested = True
         self.configure("/actions", {"action_type": "InstanceStart"}, deadline)
+        if self.measurement is not None:
+            self.measurement.observed["vm_incarnation"] = self.name
+            self.measurement.save()
         while True:
             try:
                 with self.guest(min(deadline, time.monotonic() + 0.5)) as channel:
@@ -578,6 +650,13 @@ class NativeTier1:
             except (ConnectionError, FileNotFoundError, TimeoutError, RuntimeError):
                 time.sleep(min(0.02, self.harness.remaining(deadline)))
         write_record(self.journal / "isolation.json", self.check_vmm())
+        if self.measurement is not None:
+            self.measurement.usage(self.scope)
+            self.measurement.tools_inventory("decision", leaf=self.scope, holder=self.measurement_holder())
+
+    def measurement_holder(self):
+        return {"invocation_id": self.name, "cgroup_id": list(map(str, self.scope_id)),
+                "runtime_dir": str(self.workspace), "members": [self.supervisor, self.runtime]}
 
     def verify_dispatch(self):
         try:
@@ -589,10 +668,13 @@ class NativeTier1:
 
     def sumsq(self, n):
         deadline = time.monotonic() + JOB
-        with self.guest(deadline) as channel:
-            require(time.monotonic_ns() < int(self.grant["expires_mono_ns"]),
-                    "Grant expired before SUMSQ dispatch")
-            result = self.harness.exchange(channel, f"SUMSQ {self.nonce} {n}", deadline)
+        try:
+            with self.guest(deadline) as channel:
+                expires = int(self.grant["expires_mono_ns"])
+                require(time.monotonic_ns() < expires, "Grant expired before SUMSQ dispatch")
+                result = self.harness.exchange(channel, f"SUMSQ {self.nonce} {n}", min(deadline, expires / 1e9))
+        except RuntimeError as error:
+            raise RuntimeFailure("Guest SUMSQ exchange failed") from error
         match = re.fullmatch(rf"SUMSQ {self.nonce} {n} ([0-9]+)", result)
         if match is None:
             raise RuntimeFailure("Guest SUMSQ proof failed")
@@ -608,7 +690,7 @@ class NativeTier1:
     def _stop(self):
         if not self.bootstrap_released:
             self._drain()
-            return []
+            return self.checkpoint_exits([])
         try:
             return self._stop_observed()
         except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired):
@@ -622,8 +704,8 @@ class NativeTier1:
         with ExitStack() as stack:
             leaf = None
             try:
-                if self.process is not None and self.process.poll() is None:
-                    self.process.kill()
+                if self.supervisor is not None and self.process.poll() is None:
+                    self._signal_member(self.supervisor["pid"], self.pidfds[self.supervisor["pid"]])
             finally:
                 try:
                     if self.scope_id is not None:
@@ -666,9 +748,22 @@ class NativeTier1:
         finally:
             os.close(fd)
 
+    @staticmethod
+    def _signal_member(pid, fd):
+        require(type(pid) is int and pid > 1 and pid not in {os.getpid(), os.getpgrp()},
+                "Unsafe signal target")
+        try:
+            require(os.getpgid(pid) != os.getpgrp(), "Signal target shares the caller's group")
+            signal.pidfd_send_signal(fd, signal.SIGKILL)
+        except ProcessLookupError:
+            return False
+        return True
+
     def _stop_observed(self):
         deadline = time.monotonic() + STOP
         forced = False
+        if self.runtime is not None:
+            self.checkpoint_stop()
         if self.process.poll() is None and self.boot_requested and self.runtime is not None:
             try:
                 with self.guest(deadline) as channel:
@@ -678,45 +773,217 @@ class NativeTier1:
             except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired):
                 deadline = time.monotonic() + STOP
         if self.process.poll() is None:
-            self._freeze(True, deadline)
+            if self.runtime is None:
+                candidates = self.members() - {self.supervisor["pid"]}
+                require(len(candidates) == 1, "The roster has no unique runtime")
+                pid = candidates.pop()
+                verify_vmm_executable(PROC / str(pid))
+                self.runtime = self.track(pid, "runtime")
+            roster = (self.supervisor, self.runtime)
+            self.checkpoint_stop(forced=True)
             try:
-                members = self.members()
-                if self.runtime is None:
-                    candidates = members - {self.supervisor["pid"]}
-                    require(len(candidates) == 1, "Frozen roster has no unique runtime")
-                    pid = candidates.pop()
-                    verify_vmm_executable(PROC / str(pid))
-                    self.runtime = self.track(pid, "runtime")
-                roster = (self.supervisor, self.runtime)
+                self._freeze(True, deadline)
+                members = self.stop_members(roster)
                 require(members == {member["pid"] for member in roster}, "Frozen roster differs")
-                require(all(self.harness.pid_identity(member["pid"]) == int(member["start_ticks"])
-                            for member in roster), "Frozen PID identity differs")
-                signal.pidfd_send_signal(self.pidfds[self.runtime["pid"]], signal.SIGKILL)
-                forced = True
+                forced = self._signal_member(self.runtime["pid"], self.pidfds[self.runtime["pid"]])
+                if forced:
+                    self.checkpoint_stop(forced=True, signal_delivered=True)
             finally:
                 self._freeze(False, deadline)
             self.process.wait(timeout=self.harness.remaining(deadline))
         require(self.runtime is not None, "The runtime exit could not be attributed")
-        # The pinned supervisor propagates 128 + signal, paired with a signal
-        # sent to the frozen runtime pidfd. No startup report is needed here.
         exit_code = (128 + signal.SIGKILL if forced
                      else self.read_status(time.monotonic() + STOP).get("exit-code"))
-        require(type(exit_code) is int and exit_code == self.process.returncode and self.members() == set()
+        supervisor_code = self.supervisor_exit(self.supervisor, list(map(str, self.wait_id)))
+        require(type(exit_code) is int and self.process.returncode == 0 and exit_code == supervisor_code
+                and self.members() == set()
                 and (exit_code == 128 + signal.SIGKILL if forced else 0 <= exit_code < 128),
                 "Sandbox exit is unproved")
+        return self.checkpoint_exits(self.exited_members((self.runtime, self.supervisor), exit_code, forced))
+
+    def member_absence(self, member):
+        try:
+            require(self.harness.pid_identity(member["pid"]) != int(member["start_ticks"]), "Member survived")
+            return "start_ticks_changed"
+        except FileNotFoundError:
+            require(not (PROC / str(member["pid"])).exists(), "Member absence is unproved")
+            return "pid_absent"
+
+    def exited_members(self, roster, exit_code, sigkill_proved):
         members = []
-        for member in (self.runtime, self.supervisor):
-            proc = PROC / str(member["pid"])
-            try:
-                require(self.harness.pid_identity(member["pid"]) != int(member["start_ticks"]), "Member survived")
-                absence = "start_ticks_changed"
-            except FileNotFoundError:
-                require(not proc.exists(), "Member absence is unproved")
-                absence = "pid_absent"
-            observed_exit = {"kind": "signal", "signal": signal.SIGKILL} if forced and member is self.runtime else {
-                "kind": "exit", "code": exit_code}
-            members.append({**member, "exit": observed_exit, "absence": absence})
+        for member in roster:
+            observed_exit = {"kind": "exit", "code": exit_code}
+            if member["role"] == "runtime" and exit_code == 128 + signal.SIGKILL:
+                observed_exit = ({"kind": "signal", "signal": signal.SIGKILL} if sigkill_proved
+                                 else {"kind": "unobserved"})
+            members.append({**member, "exit": observed_exit, "absence": self.member_absence(member)})
         return members
+
+    def checkpoint_stop(self, *, forced=False, signal_delivered=False):
+        record = self.exit_inventory([self.runtime, self.supervisor])
+        record.update(status_id=list(map(str, self.status_id)), wait_id=list(map(str, self.wait_id)),
+                      forced=forced, signal_delivered=signal_delivered)
+        write_record(self.journal / "native-stop.json", record, replace=forced)
+
+    def read_stop_evidence(self, path, expected, limit, *, deadline=None):
+        flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+        with os.fdopen(os.open(path, flags), "rb") as stream:
+            info = os.fstat(stream.fileno())
+            require(stat.S_ISREG(info.st_mode) and info.st_uid == self.uid
+                    and stat.S_IMODE(info.st_mode) == 0o600 and info.st_nlink == 1
+                    and [str(info.st_dev), str(info.st_ino)] == expected, "The exit evidence changed identity")
+            data = stream.read(limit + 1)
+            while deadline is not None and len(data) <= limit and not data.endswith(b"\n"):
+                time.sleep(min(0.02, self.harness.remaining(deadline)))
+                stream.seek(0)
+                data = stream.read(limit + 1)
+        require(len(data) <= limit and data.endswith(b"\n"), "The exit evidence is incomplete")
+        return data
+
+    def supervisor_exit(self, supervisor, wait_id, *, deadline=None):
+        evidence = self.read_stop_evidence(self.wait_path, wait_id, STATUS_FRAME_LIMIT, deadline=deadline)
+        record = decode(evidence)
+        require(type(record["pid"]) is int and record["pid"] == supervisor["pid"]
+                and type(record["returncode"]) is int,
+                "The supervisor wait identity differs")
+        return record["returncode"]
+
+    def stop_members(self, roster):
+        members = self.members()
+        require(members <= {member["pid"] for member in roster}
+                and all(self.harness.pid_identity(member["pid"]) == int(member["start_ticks"])
+                        for member in roster if member["pid"] in members), "The stop roster differs")
+        return members
+
+    def frozen_runtime_wait_status(self, runtime, deadline, *, allow_live=False):
+        # A frozen supervisor cannot reap its child. SIGKILL can still take
+        # effect in the frozen leaf, leaving the kernel wait status readable.
+        if "frozen 1" not in (self.scope / "cgroup.events").read_text().splitlines():
+            return None
+        while True:
+            try:
+                fields = (PROC / str(runtime["pid"]) / "stat").read_text().rsplit(")", 1)[1].split()
+            except FileNotFoundError:
+                return None
+            if int(fields[19]) != int(runtime["start_ticks"]):
+                return None
+            if fields[0] == "Z":
+                # proc(5) field 52 preserves the wait status, unlike the
+                # supervisor's shell-compatible numeric exit code.
+                return int(fields[49])
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                require(allow_live, "The frozen runtime exit is still pending")
+                return None
+            time.sleep(min(0.02, remaining))
+
+    def checkpoint_frozen_runtime_exit(self, record, runtime, deadline, *, allow_live=False):
+        wait_status = self.frozen_runtime_wait_status(runtime, deadline, allow_live=allow_live)
+        if wait_status != signal.SIGKILL:
+            return False
+        write_record(self.journal / "native-stop.json", {**record, "runtime_wait_status": wait_status}, replace=True)
+        return True
+
+    def resume_forced_stop(self, record):
+        roster = record["members"]
+        runtime, supervisor = roster
+        delivered = record.get("signal_delivered", False)
+        proved = delivered or record.get("runtime_wait_status") == signal.SIGKILL
+        deadline = time.monotonic() + STOP
+        members = self.stop_members(roster)
+        if members == {member["pid"] for member in roster}:
+            # Obtain the pidfd before checking the roster again, so PID reuse
+            # between the check and the signal cannot redirect delivery.
+            pid = runtime["pid"]
+            delivered_now = False
+            try:
+                self._freeze(True, deadline)
+                try:
+                    fd = os.pidfd_open(pid) if pid in self.stop_members(roster) else None
+                except ProcessLookupError:
+                    fd = None
+                if fd is not None:
+                    try:
+                        delivered_now = pid in self.stop_members(roster) and self._signal_member(pid, fd)
+                        if delivered_now and not proved:
+                            write_record(self.journal / "native-stop.json", {**record, "signal_delivered": True},
+                                         replace=True)
+                            proved = True
+                    finally:
+                        os.close(fd)
+            except (OSError, RuntimeError, ValueError):
+                if proved or not delivered_now:
+                    if not proved:
+                        # A previous owner's signal can still be taking effect.
+                        # Keep the supervisor frozen through the observation window.
+                        self.checkpoint_frozen_runtime_exit(record, runtime, time.monotonic() + STOP, allow_live=True)
+                    self._freeze(False, time.monotonic() + STOP)
+                raise
+        else:
+            require(runtime["pid"] not in members, "The supervisor is missing from the forcing roster")
+        if not proved and supervisor["pid"] in members:
+            proved = self.checkpoint_frozen_runtime_exit(record, runtime, deadline)
+        # Persist the independent status before unfreezing the process that
+        # can consume it. A second owner death can then replay the checkpoint.
+        self._freeze(False, deadline)
+        while self.stop_members(roster):
+            time.sleep(min(0.02, self.harness.remaining(deadline)))
+        return proved
+
+    def exits_from_stop(self, record):
+        self.verify_retirement_binding(record)
+        roster = record["members"]
+        runtime, supervisor = roster
+        require((runtime["role"], supervisor["role"]) == ("runtime", "supervisor")
+                and runtime["pid"] != supervisor["pid"]
+                and all(type(member["pid"]) is int and 1 < member["pid"] <= 0x7fffffff
+                        and int(member["start_ticks"]) > 0 for member in roster), "The stop roster differs")
+        self.scope_id = tuple(map(int, record["scope_id"]))
+        self.cgroup_root_id = tuple(map(int, record["cgroup_root_id"]))
+        forced = record["forced"]
+        wait_id = record["wait_id"]
+        delivered = record.get("signal_delivered", False)
+        wait_status = record.get("runtime_wait_status")
+        require(type(forced) is bool and type(delivered) is bool and (forced or not delivered)
+                and (wait_status is None or forced and type(wait_status) is int and wait_status == signal.SIGKILL),
+                "The stop intent is invalid")
+        sigkill_proved = self.resume_forced_stop(record) if forced else False
+        require(self.members() == set(), "The leaf is populated")
+        wait_deadline = time.monotonic() + STOP if forced else None
+        supervisor_code = self.supervisor_exit(supervisor, wait_id, deadline=wait_deadline)
+        startup, *final = self.read_stop_evidence(
+            self.status_path, record["status_id"], 2 * STATUS_FRAME_LIMIT).split(b"\n")[:-1]
+        require(len(startup) < STATUS_FRAME_LIMIT and len(final) <= 1
+                and all(len(row) < STATUS_FRAME_LIMIT for row in final), "Sandbox status exceeds the frame limit")
+        require(decode(startup)["child-pid"] == runtime["pid"], "Sandbox child identity differs")
+        if final:
+            exit_code = decode(final[0])["exit-code"]
+        else:
+            # Bubblewrap can omit the final status frame after SIGKILL.
+            # The supervisor wait must still corroborate the typed proof.
+            require(sigkill_proved, "The sandbox exit report is missing")
+            exit_code = 128 + signal.SIGKILL
+        sigkill_code = 128 + signal.SIGKILL
+        require(type(exit_code) is int and exit_code == supervisor_code
+                and (exit_code == sigkill_code if sigkill_proved
+                     else 0 <= exit_code < 128 or forced and exit_code == sigkill_code), "Sandbox exit is unproved")
+        exits = {key: value for key, value in record.items()
+                 if key not in ("status_id", "wait_id", "forced", "signal_delivered", "runtime_wait_status")}
+        exits["members"] = self.exited_members(roster, exit_code, sigkill_proved)
+        return exits
+
+    def exit_inventory(self, members):
+        record = {"binding": selected(self.grant, WITNESS_BINDING), "invocation_id": self.name, "members": members,
+                  "socket_observations": [[self.api_seen, self.bootstrap_released],
+                                          [self.vsock_seen, self.vsock_requested]]}
+        for name in ("scope_id", "cgroup_root_id", "workspace_id", "runtime_root_id"):
+            record[name] = list(map(str, getattr(self, name) or ())) or None
+        return record
+
+    def checkpoint_exits(self, members):
+        record = self.exit_inventory(members)
+        write_record(self.journal / "native-exits.json", record)
+        return record
 
     def retire(self):
         self.fenced = True
@@ -736,41 +1003,96 @@ class NativeTier1:
             self.pidfds.clear()
 
     def _retire(self):
-        members = self._stop() if self.spawn_attempted else []
+        exits = None
+        try:
+            exits = self._stop() if self.spawn_attempted else self.checkpoint_exits([])
+        finally:
+            if (self.measurement is not None and self.scope_id is not None
+                    and self.scope.exists() and identity(self.scope) == self.scope_id):
+                self.measurement.usage(self.scope, final=exits is not None, persist=False)
+                holder = self.measurement_holder()
+                holder["exit_members"] = exits["members"] if exits is not None else None
+                self.measurement.tools_inventory("teardown", leaf=self.scope, holder=holder)
+        record, sockets_proved = self.retirement_inventory(exits if exits is not None else self.exit_inventory(None))
+        if exits is not None and sockets_proved:
+            write_record(self.journal / "native-retirement.json", record)
+        self.resume_retirement(record)
+        require(exits is not None and sockets_proved, "The retired runtime inventory is unproved")
+        return record["proof"], {"scope_gone": True, "surviving_pids": []}
+
+    def retirement_inventory(self, exits):
+        self.verify_retirement_binding(exits)
         sockets = []
         sockets_proved = True
-        if self.workspace_id is not None:
-            require(identity(self.workspace) == self.workspace_id
-                    and identity(self.runtime_root) == self.runtime_root_id, "The RAM workspace changed")
-            require({item.name for item in self.workspace.iterdir()} <= {"api.sock", "vsock.sock", "console"},
-                    "Unexpected runtime inventory")
-            for path, seen, creation_possible in (
-                    (self.api, self.api_seen, self.bootstrap_released),
-                    (self.vsock, self.vsock_seen, self.vsock_requested)):
-                if os.path.lexists(path):
+        if exits["workspace_id"] is not None:
+            self.verify_workspace(tuple(map(int, exits["workspace_id"])), tuple(map(int, exits["runtime_root_id"])))
+            for path, (seen, creation_possible) in zip((self.api, self.vsock), exits["socket_observations"], strict=True):
+                present = os.path.lexists(path)
+                if present:
                     require(stat.S_ISSOCK(path.lstat().st_mode), "Runtime socket changed type")
-                    path.unlink()
-                    sockets.append({"path": str(path), "state": "removed"})
-                elif seen:
+                if present or seen:
                     sockets.append({"path": str(path), "state": "removed"})
                 elif not creation_possible:
                     sockets.append({"path": str(path), "state": "never_created"})
                 else:
                     sockets_proved = False
+        proof = NEVER_STARTED.copy()
+        members = exits["members"]
+        if members:
+            device, inode = exits["scope_id"]
+            scope = {"path": str(self.scope), "device": device, "inode": inode,
+                     "invocation_id": self.name, "membership_complete": True, "gone": True}
+            proof = {"kind": "reaped", "launch_fenced": True, "scope": scope, "members": members,
+                     "sockets": sockets, "runtime_dir_gone": True, "backstop": "none"}
+        # The proof is usable only after the recorded removals are checked.
+        return {"binding": exits["binding"], "invocation_id": self.name, "scope_id": exits["scope_id"],
+                "scope_root_id": exits["cgroup_root_id"], "workspace_id": exits["workspace_id"],
+                "runtime_root_id": exits["runtime_root_id"], "sockets": sockets, "proof": proof}, sockets_proved
+
+    def retirement_from_exits(self, exits):
+        self.verify_retirement_binding(exits)
+        require(exits["members"] is not None, "Runtime exits are unproved")
+        if exits["scope_id"] is not None:
+            self.scope_id = tuple(map(int, exits["scope_id"]))
+            self.cgroup_root_id = tuple(map(int, exits["cgroup_root_id"]))
+            require(self.members() == set(), "The leaf is populated")
+        record, sockets_proved = self.retirement_inventory(exits)
+        require(sockets_proved, "The retired runtime inventory is unproved")
+        return record
+
+    def verify_workspace(self, workspace_id, runtime_root_id):
+        require(identity(self.workspace) == workspace_id and identity(self.runtime_root) == runtime_root_id,
+                "The RAM workspace changed")
+        require({item.name for item in self.workspace.iterdir()} <= {"api.sock", "vsock.sock", "console"},
+                "Unexpected runtime inventory")
+
+    def verify_retirement_binding(self, record):
+        require(record["binding"] == selected(self.grant, WITNESS_BINDING)
+                and record["invocation_id"] == self.name
+                and BOOT_ID.read_text().strip() == self.grant["boot_id"], "Retirement binding differs")
+
+    def resume_retirement(self, record):
+        self.verify_retirement_binding(record)
+        scope_present = os.path.lexists(self.scope)
+        if scope_present:
+            self.scope_id = tuple(map(int, record["scope_id"] or ()))
+            self.cgroup_root_id = tuple(map(int, record["scope_root_id"] or ()))
+            require(self.members() == set(), "The leaf is populated")
+        if os.path.lexists(self.workspace):
+            self.verify_workspace(tuple(map(int, record["workspace_id"] or ())),
+                                  tuple(map(int, record["runtime_root_id"] or ())))
+            removed = {item["path"] for item in record["sockets"] if item["state"] == "removed"}
+            for path in (self.api, self.vsock):
+                if os.path.lexists(path):
+                    require(str(path) in removed and stat.S_ISSOCK(path.lstat().st_mode),
+                            "Runtime socket inventory changed")
+                    path.unlink()
             (self.workspace / "console").unlink(missing_ok=True)
             self.workspace.rmdir()
-        if self.scope_id is not None:
+        if scope_present:
             require(self.members() == set(), "The leaf is populated")
             self.scope.rmdir()
         require(not os.path.lexists(self.scope) and not os.path.lexists(self.workspace), "Runtime paths survived")
-        require(members is not None and sockets_proved, "The retired runtime inventory is unproved")
-        observations = {"scope_gone": True, "surviving_pids": []}
-        if not members:
-            return NEVER_STARTED.copy(), observations
-        scope = {"path": str(self.scope), "device": str(self.scope_id[0]), "inode": str(self.scope_id[1]),
-                 "invocation_id": self.name, "membership_complete": True, "gone": True}
-        return {"kind": "reaped", "launch_fenced": True, "scope": scope, "members": members,
-                "sockets": sockets, "runtime_dir_gone": True, "backstop": "none"}, observations
 
     def observe(self, claim, proof, observed):
         require(BOOT_ID.read_text().strip() == self.grant["boot_id"], "The observation crossed a host boot")
