@@ -1,0 +1,1 @@
+- Add reusable video reconstruction checks for episode provenance, observed actions, replay timing, and pixel fidelity.
