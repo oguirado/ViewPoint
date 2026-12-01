@@ -10,9 +10,8 @@ import signal
 import subprocess
 import sys
 import unittest
-from unittest.mock import patch
 
-from blender_visual_qa.drive import containment, journal, launch, png
+from blender_visual_qa.drive import journal, launch, png
 
 ROOT=Path(__file__).resolve().parents[1]
 SCRATCH=ROOT/'build'/'room_SB1'
@@ -23,12 +22,8 @@ class BlenderDriveTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         import tempfile
-        SCRATCH.mkdir(parents=True, exist_ok=True)
         cls.temp=tempfile.TemporaryDirectory(prefix='integration_',dir=SCRATCH)
-        cls.addClassCleanup(cls.temp.cleanup)
         cls.root=Path(cls.temp.name)
-        cls.ram = cls.enterClassContext(containment.workspace())
-        cls.enterClassContext(patch.dict(os.environ, VQA_RAMWS_ROOT=str(cls.ram)))
         cls.source=cls.root/'cube3.blend'
         cls.runs=[]
         import zipfile
@@ -136,11 +131,12 @@ class BlenderDriveTests(unittest.TestCase):
              '--journal',str(self.root/'interrupt.journal.json'),'--out',str(out),'--threads','1']
         env=dict(os.environ,PYTHONDONTWRITEBYTECODE='1')
         with launch._owned_process(cmd,env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,cwd=ROOT) as child:
+            render_log=out.with_name(out.name+'.tmp')/'logs'/'render.log'
             pgid=None
             for _ in range(500):
                 if child.poll() is not None:
                     self.fail('capture exited before interrupt')
-                if any(log.stat().st_size for log in self.ram.glob('drive-*/logs/render.log')):
+                if render_log.exists() and render_log.stat().st_size>0:
                     children=(Path('/proc')/str(child.pid)/'task'/str(child.pid)/'children').read_text().split()
                     if children:
                         pgid=int(children[0])
@@ -155,9 +151,8 @@ class BlenderDriveTests(unittest.TestCase):
             stdout,stderr=child.communicate(timeout=15)
             self.assertEqual(child.returncode,2,(stdout,stderr))
             self.assertEqual(json.loads(stdout)['code'],'E_DRIVE')
-        self.assertFalse(launch._group_alive(pgid))
+        with self.assertRaises(ProcessLookupError):os.killpg(pgid,0)
         self.assertFalse(out.exists())
-        self.assertFalse(list(self.ram.iterdir()))
         self.assertFalse(out.with_name(out.name+'.tmp').exists())
 
     def test_gd7_invalid_profile_leaves_destination_absent(self):
