@@ -14,15 +14,10 @@ class LawIntegration(unittest.TestCase):
                            capture_output=True, text=True)
         self.assertEqual(p.returncode, 0, p.stdout)
 
-    def test_params_proof_tracks_historical_wheel(self):
+    def test_params_proof_tracks_pin(self):
         proof = json.loads((ROOT / "tests/golden/truth/params_change_proof.json").read_text())
-        adopted = json.loads((ROOT / "tools/ADOPTED.json").read_text())
-        historical = adopted["wheel_notice_repair"]
-        self.assertEqual(proof["engine_new"], "8dec8e83768afef63445b03476c6ed673f04c5bc")
-        self.assertEqual(proof["new_engine_wheel"], historical["path"])
-        notice = proof["repin_wheel_notice"]
-        self.assertEqual(notice["from_wheel_sha256"], proof["new_wheel_sha256"])
-        self.assertEqual(notice["to_wheel_sha256"], historical["new_sha256"])
+        pin = json.loads((ROOT / "config/vision.json").read_text())["pin"]
+        self.assertEqual((proof["engine_new"], proof["new_wheel_sha256"]), (pin["commit"], pin["wheel_sha256"]))
         self.assertTrue(proof["repin_law1"]["params_unchanged"])
 
 

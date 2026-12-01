@@ -27,12 +27,12 @@ Caveat: lane D's diag Blender overlapped part of this probe (declared on bus D2)
 - The W10b shape `taskset -c 0-19 ... --jobs 4` is NOT usable: `CPU_PLANS["w10"]` pins jobs to 5-9 (RT bench) and 10-14 (os-cu-0). `blender_cmd` and the decode worker call
   `taskset -c` themselves, which can widen the outer mask. So every run MUST export `BVQA_CPU_CAP=15-19` (all jobs share 15-19) and use `--cpu-plan w9 --jobs 1`.
 - `tools/gates.py` smoke defaults to `BVQA_CPU_CAP=5-9` (gates.py:352). Run the gates with `BVQA_CPU_CAP=15-19` exported.
-- One Blender at a time on the host, never left running. Admission (W10a): load1 < 20, MemAvailable >= 16 GiB, at most 2 concurrent review rooms alongside.
+- One Blender at a time on the host, never left running. Admission (W10a): load1 < 20, MemAvailable >= 16 GiB, at most 2 Claude rooms alongside.
 
 ## 2. RAM-only run root (STORAGE LAW L2/L3)
 Per-unit planned peak (`admit_unit`) = 60 x (1,094,400 + 65,536) + 8 x 4,600,000 = 106.4 MB at 320x180. Measured: 74.7 MB.
 Quota per run = 60 f x res x jobs: jobs 1 -> about 107 MB (512 MB with margin); jobs 2 -> 213 MB; jobs 3 -> 320 MB. All are <= 2 GiB/run (the default `--ram-quota-mb 2048` stays).
-Host: at most 2 concurrent runs x 2 GiB = 4 GiB, below 16 GiB in `<RAMWS_ROOT>/**`; `/dev/shm` free >= 8 GiB [M 58 GiB free].
+Host: at most 2 concurrent runs x 2 GiB = 4 GiB, below 16 GiB in `/dev/shm/vqa-ramws/**`; `/dev/shm` free >= 8 GiB [M 58 GiB free].
 `--out` holds evidence only (L6, <= 64 MB/run; probe 7.7 MB/seed -> 40 seeds about 300 MB/tier: **over the 64 MB cap**, so split runs per seed block, see §4).
 
 ## 3. Wall model (5 cores 15-19; per seed = 13 benches x 60 f)
