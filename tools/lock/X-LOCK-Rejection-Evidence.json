@@ -1,0 +1,145 @@
+{
+  "contract_sha256": "535d39c35151ee1b1a207a2dd19d2d7b8156c3e6e905deb8c78a9740c48f73cd",
+  "exit": "X-LOCK",
+  "nominal_admission": {
+    "case": "admitted-fixture",
+    "observed": "ACCEPTED",
+    "scope": "synthetic admission validation"
+  },
+  "parent_and_candidate": "5944deea3300ab535dc91f5db5bc914ff21e25b2",
+  "proof_sha256": "acac8e6a1c47cca45399170e1aba6789fca92934d8cb86acb20e7873073b4060",
+  "provenance": "MEASURED",
+  "replay": "x_lock.py controls",
+  "results": [
+    {
+      "case": "byte-mutated-protocol",
+      "detail": {
+        "actual": "28bb9d81996192b6e96330a5ed40d737775304f23f182b4b83bd1006131f088a",
+        "expected": "e15588738b66de320c02d9c1e28653fa00c362a29f529e6d25e8eb08125750ac",
+        "input": "components/vp-direct/contracts/vp-toro-1/v1/protocol.json"
+      },
+      "expected": "PIN_MISMATCH",
+      "observed": "PIN_MISMATCH"
+    },
+    {
+      "case": "partial-digest",
+      "detail": "components/vp-direct/contracts/vp-toro-1/v1/protocol.json",
+      "expected": "PARTIAL_PIN",
+      "observed": "PARTIAL_PIN"
+    },
+    {
+      "case": "missing-pin-row",
+      "detail": null,
+      "expected": "INCOMPLETE_OR_STALE_INVENTORY",
+      "observed": "INCOMPLETE_OR_STALE_INVENTORY"
+    },
+    {
+      "case": "stale-pin-row",
+      "detail": null,
+      "expected": "INCOMPLETE_OR_STALE_INVENTORY",
+      "observed": "INCOMPLETE_OR_STALE_INVENTORY"
+    },
+    {
+      "case": "aliased-concurrent-worktree",
+      "detail": {
+        "paths": [
+          "vp-main-1-wt/AM",
+          "vp-main-1-wt/AM"
+        ],
+        "waves": [
+          "AM",
+          "AO"
+        ]
+      },
+      "expected": "OVERLAPPING_ROOTS",
+      "observed": "OVERLAPPING_ROOTS"
+    },
+    {
+      "case": "synthetic-command-only-proof",
+      "detail": null,
+      "expected": "SOURCE_PROOF_REQUIRED",
+      "observed": "SOURCE_PROOF_REQUIRED"
+    },
+    {
+      "case": "cpu-unavailable",
+      "detail": null,
+      "expected": "MEASUREMENT_CPUS_UNAVAILABLE",
+      "observed": "MEASUREMENT_CPUS_UNAVAILABLE"
+    },
+    {
+      "case": "shared-partition-as-lease",
+      "detail": null,
+      "expected": "HOLD_NO_MATCHING_EXCLUSIVE_LEASE",
+      "observed": "HOLD_NO_MATCHING_EXCLUSIVE_LEASE"
+    },
+    {
+      "case": "exclusive-mask-without-lease",
+      "detail": null,
+      "expected": "HOLD_NO_VERIFIED_LEASE_RECEIPT",
+      "observed": "HOLD_NO_VERIFIED_LEASE_RECEIPT"
+    },
+    {
+      "case": "changed-observation-comparator",
+      "detail": "`OBS-ID` / private X",
+      "expected": "PREREGISTRATION_DRIFT",
+      "observed": "PREREGISTRATION_DRIFT"
+    },
+    {
+      "case": "typed-rewind-in-legacy-version",
+      "detail": null,
+      "expected": "REWIND_LEGACY_ARGS_DRIFT",
+      "observed": "REWIND_LEGACY_ARGS_DRIFT"
+    },
+    {
+      "case": "rewind-advertised-by-mcp",
+      "detail": null,
+      "expected": "REWIND_MANIFEST_DRIFT",
+      "observed": "REWIND_MANIFEST_DRIFT"
+    },
+    {
+      "case": "ssh-queue-acceptance-as-delivery",
+      "detail": "partial_write_and_ack",
+      "expected": "SSH_STDIO_CONTRACT_DRIFT",
+      "observed": "SSH_STDIO_CONTRACT_DRIFT"
+    },
+    {
+      "case": "stale-review",
+      "detail": "fixture-review",
+      "expected": "REVIEW_WRONG_CANDIDATE",
+      "observed": "REVIEW_WRONG_CANDIDATE"
+    },
+    {
+      "case": "writer-lineage-as-reviewer",
+      "detail": "fixture-review",
+      "expected": "REVIEW_NOT_SUBSTANTIVE_PASS",
+      "observed": "REVIEW_NOT_SUBSTANTIVE_PASS"
+    },
+    {
+      "case": "pass-with-fixes",
+      "detail": "fixture-review",
+      "expected": "REVIEW_NOT_SUBSTANTIVE_PASS",
+      "observed": "REVIEW_NOT_SUBSTANTIVE_PASS"
+    },
+    {
+      "case": "unrecorded-native-release",
+      "detail": null,
+      "expected": "NAMED_NATIVE_RELEASE_AUSENTE",
+      "observed": "NAMED_NATIVE_RELEASE_AUSENTE"
+    },
+    {
+      "case": "non-object-admission",
+      "detail": "admission",
+      "expected": "INPUT_AUSENTE_OR_INVALID",
+      "observed": "INPUT_AUSENTE_OR_INVALID"
+    },
+    {
+      "case": "non-object-review",
+      "detail": "review",
+      "expected": "INPUT_AUSENTE_OR_INVALID",
+      "observed": "INPUT_AUSENTE_OR_INVALID"
+    }
+  ],
+  "scope": "offline source-backed rejection controls",
+  "wave": "LOCK",
+  "wrapper_sha256": "a7264124dc8bbd660553eb968a0cdc9bff06bd283d12485db2f6689065b6e113"
+}

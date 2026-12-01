@@ -22,12 +22,6 @@ UNCERTAIN = frozenset({"INPUT_UNCERTAIN", "UNCERTAIN_OUTCOME", "OUTCOME_UNCERTAI
 _ATSPI_IDENTITY_CODES = frozenset({"ATSPI_AMBIGUOUS_NODE", "ATSPI_AMBIGUOUS_PID", "ATSPI_RETIRED_OBJECT",
                                    "ATSPI_STALE_OBSERVATION", "ATSPI_TREE_INCOMPLETE", "ATSPI_TREE_TRUNCATED"})
 NO_FALLBACK = UNCERTAIN | _ATSPI_IDENTITY_CODES | {"identity_mismatch", "NO_LEASE", "OWNER", "STALE_FRAME"}
-_PERCEPTION_BACKENDS = {
-    "none": frozenset(),
-    "cdp-atspi": SEMANTIC_BACKENDS,
-    "vision": SEMANTIC_BACKENDS | {"vision"},
-}
-
 KNOWN_CODES = frozenset(json.loads((SCHEMA_DIR / "error_codes.json").read_bytes())) | UNCERTAIN | {
     "BAD_INTENT", "DUPLICATE_EVENT", "OBSERVED", "bad_shape",
     "ATSPI_ACTION_UNQUALIFIED", "ATSPI_ACTION_UNSUPPORTED", "ATSPI_ACTION_REFUSED", "ATSPI_INVALID_REQUEST",
@@ -43,7 +37,6 @@ class TargetContext:
     surface_kind: str
     app: str | None = None
     private_backends: frozenset[str] = frozenset()
-    perception_level: str = "vision"
 
 
 @dataclass(frozen=True)
@@ -133,13 +126,11 @@ class ChannelCore:
 
         selector = request.get("target", {})
         if ("window_id" in selector and selector["window_id"] != session["window"]["xid"]
-                or "cdp_target_id" in selector and selector["cdp_target_id"] != session.get("cdp_target_id")
-                or selector.get("surface_kind") not in {None, "vm", target.surface_kind}):
+                or "cdp_target_id" in selector and selector["cdp_target_id"] != session.get("cdp_target_id")):
             raise ChannelRefused("identity_mismatch")
         if target.surface_kind == "vm":
             frame = selector.get("based_on_frame")
             if request["op"] == "act" and frame is not None:
-                # The resolver reads a published observation without acquiring a frame.
                 observation = self._current_observation(request, target)
                 if frame["sha256"] != observation.frame_sha256:
                     raise ChannelRefused("STALE_FRAME")
@@ -193,10 +184,7 @@ class ChannelCore:
         return risk
 
     def _prepare(self, request, target, observation, backend):
-        if (backend not in _PERCEPTION_BACKENDS.get(target.perception_level, ())
-                or (request["require_vision_witness"] and target.perception_level != "vision")
-                or backend not in self._backends
-                or not self._capabilities.allows(backend, target, request, observation)):
+        if backend not in self._backends or not self._capabilities.allows(backend, target, request, observation):
             raise ChannelRefused("DISPLAY_UNSUPPORTED")
         if (backend == "vision" and request["op"] == "act"
                 and not re.fullmatch(r"[a-f0-9]{64}", observation.frame_sha256 or "")):

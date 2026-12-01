@@ -1,0 +1,1 @@
+- Return a structured hold for malformed LOCK admissions and review receipts, and verify nominal admission with a synthetic release and independent review fixtures.

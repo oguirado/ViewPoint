@@ -9,13 +9,12 @@ from unittest.mock import patch
 from providers.trellis2.build import build
 
 
-@unittest.skipUnless('AF_F1U1_REPOS' in os.environ, 'AF_F1U1_REPOS is not set')
 class SparseBackendTests(unittest.TestCase):
     def test_exported_sparse_backend_honours_explicit_sdpa_without_flash_attn(self):
         lock=build.read_json(build.HERE/'build-inputs.json')
         with tempfile.TemporaryDirectory() as tmp:
             stage=Path(tmp)
-            build.export_sources(lock,Path(os.environ['AF_F1U1_REPOS']),stage)
+            build.export_sources(lock,Path('/home/OPERATOR/Documentos/The-Construct_v1/docker/trellis2/repos'),stage)
             path=stage/'sources/trellis2/trellis2/modules/sparse/config.py'
             for backend in ('sdpa','naive'):
                 with self.subTest(backend=backend),patch.dict(os.environ,{'SPARSE_ATTN_BACKEND':backend}),contextlib.redirect_stdout(io.StringIO()):
@@ -31,7 +30,7 @@ class SparseBackendTests(unittest.TestCase):
         lock=build.read_json(build.HERE/'build-inputs.json')
         with tempfile.TemporaryDirectory() as tmp:
             stage=Path(tmp)
-            build.export_sources(lock,Path(os.environ['AF_F1U1_REPOS']),stage)
+            build.export_sources(lock,Path('/home/OPERATOR/Documentos/The-Construct_v1/docker/trellis2/repos'),stage)
             path=stage/'sources/trellis2/trellis2/modules/sparse/attention/full_attn.py'
             tree=ast.parse(path.read_bytes())
             selected=[node for node in tree.body if isinstance(node,ast.FunctionDef) and node.name in
