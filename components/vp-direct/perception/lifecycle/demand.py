@@ -263,3 +263,4 @@ class RecoverableDemandCoordinator(DemandCoordinator):
 
     def release(self):
         return self._change(super().release)
+

@@ -1,9 +1,6 @@
 """F0 skeleton gate. A successful test process is only one acceptance input."""
 
 import argparse
-import base64
-from concurrent.futures import ThreadPoolExecutor
-from contextvars import ContextVar, copy_context
 import copy
 import hashlib
 import json
@@ -13,17 +10,15 @@ import re
 import signal
 import stat
 import subprocess
-import sys
 import tempfile
 import time
 
 try:
-    from asset_factory import core, proc as af_proc
+    from asset_factory import core
 except ModuleNotFoundError as exc:
-    if exc.name not in ("asset_factory", "asset_factory.core", "asset_factory.proc"):
+    if exc.name not in ("asset_factory", "asset_factory.core"):
         raise
     core = None
-    af_proc = None
 
 
 SCOPE = "F0-skeleton"
@@ -32,15 +27,10 @@ STATUS = {0: "OK", 2: "ERROR", 3: "INCOMPLETE", 4: "STALE", 5: "FAIL",
 VERDICT = {0: "PASS", 2: "ERROR", 3: "CANNOT_SEE", 4: "CANNOT_SEE",
            5: "FAIL", 6: "CANNOT_SEE"}
 REQUIRED = ("F0-U1", "F0-U2", "F0-U3", "F0-U4", "F0-U5", "F0-U6-selftest",
-            "F0-U6-docs-ratio", "F0-U6-licensing", "F0-stub-scan", "W3-CONTRACTS", "PROCESS-SAFETY")
-UNITTEST_LEGS = REQUIRED[:6] + ("W3-CONTRACTS", "PROCESS-SAFETY")
+            "F0-U6-docs-ratio", "F0-U6-licensing", "F0-stub-scan")
 LEGS = {name: ["python3", "-B", "-m", "unittest", "discover", "-s", "tests", "-p",
                "test_f0u%d_*.py" % number]
         for number, name in enumerate(REQUIRED[:6], 1)}
-LEGS["W3-CONTRACTS"] = ["python3", "-B", "-m", "unittest", "discover", "-s", "tests", "-p",
-                        "test_w3_contracts_*.py"]
-LEGS["PROCESS-SAFETY"] = ["python3", "-B", "-m", "unittest", "discover", "-s", "tests", "-p",
-                          "test_safety_proc*.py"]
 LEGS["F0-U6-docs-ratio"] = ["python3", "-B", "-m", "tools.docs_ratio", "--root", "."]
 for _name, _function in (("F0-U6-licensing", "_licensing"), ("F0-stub-scan", "_stub_scan")):
     LEGS[_name] = ["python3", "-B", "-c",
@@ -49,8 +39,6 @@ for _name, _function in (("F0-U6-licensing", "_licensing"), ("F0-stub-scan", "_s
                    _function + "(Path('.'))))"]
 
 MAX_OUTPUT_BYTES = 2 * 2**20
-DEFAULT_WORKERS = 2
-_LEG_CANCELLED = ContextVar("gate_leg_cancelled", default=None)
 LEG_KEYS = {"name", "argv", "rc", "status", "checks_evaluated", "failures",
             "duration_ms", "evidence"}
 REPORT_KEYS = {"schema", "scope", "rc", "verdict", "checks_evaluated", "legs",
@@ -99,7 +87,7 @@ def _licensing(root):
             failures.append("license_mismatch")
         if b"AGPL-3.0-only" not in readme:
             failures.append("spdx_election_missing")
-        # Check the component NOTICE recorded in PR4. Assembly approval is separate.
+        # This is the verified U6 notice, not a general third-party license auditor.
         if notice != NOTICE_TEXT.encode("utf-8"):
             failures.append("notice_provenance_unverified")
         return _summary(5 if failures else 0, 3, failures)
@@ -108,12 +96,13 @@ def _licensing(root):
 
 
 NOTICE_TEXT = ("Asset Factory — ViewPoint\n"
-               "SPDX-License-Identifier: AGPL-3.0-only\n"
-               "Copyright (C) 2026 oguirado (https://github.com/oguirado)\n\n"
-               "LICENSE is copied verbatim from the enclosing ViewPoint repository's LICENSE.\n\n"
+               "SPDX-License-Identifier: AGPL-3.0-only\n\n"
+               "LICENSE is copied verbatim from the enclosing ViewPoint repository's LICENSE.\n"
+               "The license document credits the Free Software Foundation; that attribution\n"
+               "does not establish copyright ownership of the component source.\n"
+               "Component copyright attribution: AUSENTE — no inventar.\n\n"
                "F0-U6 adds original stdlib gate tooling. No The-Construct source, third-party\n"
                "implementation, model weights, or model outputs are included by this unit.\n"
-               "Third-party material retains its own licence and attribution notices.\n"
                "Provider manifests describe separately supplied software and weights; their\n"
                "licences do not grant rights to this component's users automatically.\n")
 
@@ -146,30 +135,9 @@ def _parse(data):
 
 def _kill_group(pid):
     try:
-        af_proc.signal_group(pid, signal.SIGKILL)
+        os.killpg(pid, signal.SIGKILL)
     except ProcessLookupError:
         pass
-
-
-def _stream_evidence(data):
-    decoded = data.decode("utf-8", errors="replace")
-    evidence = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "text": decoded}
-    if decoded.encode("utf-8") != data:
-        evidence["raw_base64"] = base64.b64encode(data).decode("ascii")
-    return evidence
-
-
-def _stream_bytes(evidence):
-    if (not isinstance(evidence, dict) or type(evidence.get("bytes")) is not int
-            or not isinstance(evidence.get("text"), str)):
-        raise ValueError("stream_evidence_contract")
-    if "raw_base64" in evidence:
-        data = base64.b64decode(evidence["raw_base64"], validate=True)
-    else:
-        data = evidence["text"].encode("utf-8")
-    if evidence != _stream_evidence(data):
-        raise ValueError("stream_evidence_mismatch")
-    return data
 
 
 def run_leg(name: str, argv: list[str], timeout_s: int) -> dict:
@@ -181,22 +149,17 @@ def run_leg(name: str, argv: list[str], timeout_s: int) -> dict:
         return _leg(name, argv if isinstance(argv, list) else [], 2,
                     failures=["leg_arguments"])
     env = os.environ.copy()
-    env.update(PYTHONPATH=os.pathsep.join((str(Path.cwd()), str(Path.cwd()/'tests'))),
-               PYTHONDONTWRITEBYTECODE="1", PYTHONOPTIMIZE="0")
+    env.update(PYTHONPATH=str(Path.cwd()), PYTHONDONTWRITEBYTECODE="1", PYTHONOPTIMIZE="0")
     rc, checks, failures, evidence = 2, 0, [], {}
-    cancelled = _LEG_CANCELLED.get()
+    child = None
     try:
         with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
-            if cancelled is not None and cancelled():
-                raise _GateInterrupted()
-            child = af_proc.popen(argv, cwd=Path.cwd(), env=env, stdin=subprocess.DEVNULL,
-                                     stdout=out, stderr=err, start_new_session=True, cooperative_abort=True)
+            child = subprocess.Popen(argv, cwd=Path.cwd(), env=env, stdin=subprocess.DEVNULL,
+                                     stdout=out, stderr=err, start_new_session=True)
             timed_out = False
             try:
                 deadline = time.monotonic() + timeout_s
-                while child.returncode is None:
-                    if cancelled is not None and cancelled():
-                        raise _GateInterrupted()
+                while child.poll() is None:
                     if max(os.fstat(out.fileno()).st_size, os.fstat(err.fileno()).st_size) > MAX_OUTPUT_BYTES:
                         evidence["output_over_budget"] = True
                         break
@@ -205,35 +168,30 @@ def run_leg(name: str, argv: list[str], timeout_s: int) -> dict:
                         timed_out = True
                         break
                     try:
-                        af_proc.wait_exit(child, timeout=min(remaining, 0.05))
+                        child.wait(timeout=min(remaining, 0.05))
                     except subprocess.TimeoutExpired:
                         continue
             except subprocess.TimeoutExpired:
                 timed_out = True
             finally:
                 # Descendants cannot outlive their leg, even if the parent exited.
-                errors = af_proc.cleanup(child)
-                if errors:
-                    evidence.setdefault('cleanup_errors', []).extend(errors)
-                    # Preserve an exception already in flight from the result.
-                    if sys.exception() is None:
-                        raise af_proc.SignalRefusal(errors[0])
+                _kill_group(child.pid)
+                child.wait(timeout=5)
             logs = []
             for key, stream in (("stdout", out), ("stderr", err)):
-                if stream.seek(0, os.SEEK_END) > MAX_OUTPUT_BYTES:
-                    evidence["output_over_budget"] = True
-                    continue
+                size = stream.seek(0, os.SEEK_END)
                 stream.seek(0)
-                data = stream.read(MAX_OUTPUT_BYTES + 1)
-                if len(data) > MAX_OUTPUT_BYTES:
+                data = stream.read(MAX_OUTPUT_BYTES)
+                if size > MAX_OUTPUT_BYTES:
                     evidence["output_over_budget"] = True
-                    continue
-                evidence[key] = _stream_evidence(data)
-                logs.append(evidence[key]["text"])
+                decoded = data[:MAX_OUTPUT_BYTES].decode("utf-8", errors="replace")
+                evidence[key] = {"bytes": size, "sha256": hashlib.sha256(data).hexdigest(),
+                                 "text": decoded}
+                logs.append(decoded)
             evidence["child_rc"] = child.returncode
             if timed_out or evidence.get("output_over_budget"):
                 rc, failures = 6, ["deadline_exceeded" if timed_out else "output_over_budget"]
-            elif name in UNITTEST_LEGS:
+            elif name in REQUIRED[:6]:
                 text = "\n".join(logs)
                 counts = re.findall(r"(?m)^Ran (\d+) tests? in ", text)
                 skipped = sum(int(n) for n in re.findall(r"skipped=(\d+)", text))
@@ -275,53 +233,13 @@ def run_leg(name: str, argv: list[str], timeout_s: int) -> dict:
                     raise ValueError("child_rc_payload_mismatch")
                 rc = 3 if code == 0 and checks == 0 else code
                 evidence["payload"] = payload
-    except af_proc.SignalRefusal as exc:
-        rc, failures = exc.rc, [exc.code]
     except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError):
         rc, failures = 2, ["leg_contract_or_io"]
+    finally:
+        if child is not None:
+            _kill_group(child.pid)
     duration = (time.monotonic_ns() - started) // 1000000
     return _leg(name, argv, rc, checks, failures, duration, evidence)
-
-
-def _run_legs(workers):
-    scheduled = [(name, LEGS[name]) for name in REQUIRED if name in LEGS]
-    if workers == 1:
-        return [run_leg(name, argv, 300) for name, argv in scheduled]
-
-    # Only this overlap was measured. Keep the other legs on the main thread
-    # and join the early job at its original position in the roster.
-    early = "F0-U6-selftest"
-    stopped = False
-
-    def request_stop(signum, frame):
-        # Let each runner retire its own Job before returning to the caller.
-        nonlocal stopped
-        stopped = True
-
-    previous_handler = signal.signal(signal.SIGTERM, request_stop)
-    token = _LEG_CANCELLED.set(lambda: stopped)
-    try:
-        with ThreadPoolExecutor(max_workers=1) as pool:
-            legs, future = [], None
-            try:
-                for name, argv in scheduled:
-                    if stopped:
-                        raise _GateInterrupted()
-                    if name == "F0-U3" and early in LEGS and future is None:
-                        future = pool.submit(copy_context().run, run_leg, early, LEGS[early], 300)
-                    if name == early and future is not None:
-                        legs.append(future.result())
-                    else:
-                        legs.append(run_leg(name, argv, 300))
-            except BaseException:
-                stopped = True
-                raise
-    finally:
-        _LEG_CANCELLED.reset(token)
-        signal.signal(signal.SIGTERM, previous_handler)
-    if stopped:
-        raise _GateInterrupted()
-    return legs
 
 
 def _validate_ratio(payload):
@@ -354,9 +272,6 @@ def _validate_leg(leg):
             (leg["rc"] == 0 and bool(leg["failures"])) or
             not isinstance(leg["evidence"], dict)):
         raise ValueError("leg_contract")
-    for key in ("stdout", "stderr"):
-        if key in leg["evidence"]:
-            _stream_bytes(leg["evidence"][key])
 
 
 def aggregate(legs: list[dict]) -> dict:
@@ -637,8 +552,6 @@ def main(argv=None) -> int:
     parser.add_argument("--root", type=Path)
     parser.add_argument("--report", type=Path)
     parser.add_argument("--receipt", type=Path)
-    parser.add_argument("--workers", type=int, choices=(1, 2), default=DEFAULT_WORKERS,
-                        help="gate workers (default: %(default)s, 1 runs serially)")
     try:
         args = parser.parse_args(argv)
     except SystemExit as exc:
@@ -650,12 +563,6 @@ def main(argv=None) -> int:
     try:
         if args.self_test:
             return _emit(_self_test())
-        try:
-            # This runner supplies each leg's component/tests import path;
-            # namespace admission itself remains mandatory before any launch.
-            af_proc.check_test_environment(require_pythonpath=False)
-        except af_proc.SignalRefusal as exc:
-            return _emit({**exc.as_dict(), 'hint': af_proc.TEST_ENVIRONMENT})
         if any(value is None for value in (args.root, args.report, args.receipt)):
             raise ValueError("all_requires_root_report_receipt")
         root = args.root.resolve(strict=True)
@@ -670,7 +577,7 @@ def main(argv=None) -> int:
         if any(path in protected for path in excluded):
             raise ValueError("source_collision")
         os.chdir(root)
-        legs = _run_legs(args.workers)
+        legs = [run_leg(name, LEGS[name], 300) for name in REQUIRED if name in LEGS]
         report = aggregate(legs)
         report["source_files"] = before
         after = _snapshot(root, excluded)

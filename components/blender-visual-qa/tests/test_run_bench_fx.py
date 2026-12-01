@@ -64,7 +64,6 @@ class ProfileFlowTests(unittest.TestCase):  # JW9-3
         spps = []
         with patch.object(rb, "render_clean", side_effect=lambda b, run, w, h, n, spp, k: spps.append(spp) or Path("c%d" % k)), \
                 patch.object(rb, "vision_analyze", return_value=(vrun, 0)), \
-                patch.object(rb, "validate_clean_pair", return_value=None), \
                 patch.object(rb.change, "residual", return_value=np.full(g.N, 9999, np.int64)):
             with self.assertRaises(rb.BenchError) as ctx:
                 rb.clean_resid("r", "B3", rb.vparams.effective(None), W, H, 2)
@@ -245,7 +244,6 @@ class ArgonTests(unittest.TestCase):  # v12ar ADV_W9
         temporal = np.array([[0] * g.N, [50] * g.N], np.int64)
         with patch.object(rb, "render_clean", side_effect=lambda b, run, w, h, n, spp, k: Path("c%d" % k)), \
                 patch.object(rb, "vision_analyze", return_value=(vrun, 0)), \
-                patch.object(rb, "validate_clean_pair", return_value=None), \
                 patch.object(rb.change, "residual", return_value=np.zeros(g.N, np.int64)), \
                 patch.object(rb, "raw_resid", return_value=temporal):
             res, spp = rb.clean_resid("r", "B3", rb.vparams.effective(None), W, H, 2)
