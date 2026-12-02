@@ -1,0 +1,83 @@
+{
+  "label": "render-3",
+  "command": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "--quiet",
+    "-p",
+    "MemoryHigh=6G",
+    "-p",
+    "MemoryMax=8G",
+    "-p",
+    "MemorySwapMax=0",
+    "nice",
+    "-n",
+    "15",
+    "taskset",
+    "-c",
+    "0-15",
+    "blender",
+    "-b",
+    "--disable-autoexec",
+    "-t",
+    "16",
+    "--python-exit-code",
+    "9",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u9/take.blend",
+    "--python",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u9/render.py"
+  ],
+  "mem_available_bytes": 48264134656,
+  "projected_headroom_bytes": -9194291200,
+  "reservations": [
+    {
+      "unit": "metaviewer-arm64-8af940e3c4893d662f97874c.scope",
+      "current_bytes": 577503232,
+      "reserved_bytes": 8012431360
+    },
+    {
+      "unit": "run-r0a2395f67699439b8e838b15fb49a896.scope",
+      "current_bytes": 441925632,
+      "reserved_bytes": 8148008960
+    },
+    {
+      "unit": "run-r26138521db754e5ea3eef438461d34e0.scope",
+      "current_bytes": 518844416,
+      "reserved_bytes": 8071090176
+    },
+    {
+      "unit": "run-r31f0889cd9ed435987f40ce13642c744.scope",
+      "current_bytes": 360644608,
+      "reserved_bytes": 8229289984
+    },
+    {
+      "unit": "run-r7e03a131f0e34c4c9de98b591be545bc.scope",
+      "current_bytes": 404127744,
+      "reserved_bytes": 8185806848
+    },
+    {
+      "unit": "run-rd205ae49bf7f4491893e4e5737a95419.scope",
+      "current_bytes": 368070656,
+      "reserved_bytes": 8221863936
+    }
+  ],
+  "environment": {
+    "LC_ALL": "C.UTF-8",
+    "LANG": "C.UTF-8",
+    "TZ": "UTC",
+    "DISPLAY": "",
+    "CUDA_VISIBLE_DEVICES": "",
+    "GALLIUM_DRIVER": "llvmpipe",
+    "__EGL_VENDOR_LIBRARY_FILENAMES": "/usr/share/glvnd/egl_vendor.d/50_mesa.json",
+    "EGL_PLATFORM": "surfaceless"
+  },
+  "rc": 2,
+  "refusal": {
+    "reason": "RAM admission",
+    "retry_when": "projected headroom >= 20 GiB",
+    "next_command": [
+      "./run.sh"
+    ]
+  }
+}

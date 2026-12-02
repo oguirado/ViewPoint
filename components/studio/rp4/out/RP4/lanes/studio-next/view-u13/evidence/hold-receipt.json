@@ -1,0 +1,111 @@
+{
+  "schema": "rp4.sn-view-u13.timing-hold/v1",
+  "unit": "SN-VIEW-U13",
+  "status": "HOLD_INSUFFICIENT_CLOSING_HOLD",
+  "rc": 1,
+  "candidate_pass": false,
+  "ending_phase": "closing-hold-preflight",
+  "comparison": "X/Y 16",
+  "comparison_status": "AUSENTE",
+  "factory_chain": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/tools/unit_chain2.sh",
+  "factory_chain_candidate_status": "AUSENTE",
+  "incumbent": "SN-VIEW-U11",
+  "incumbent_factory_receipt_sha256": "f2de1f4dac9096ffbff791c752fba3dbf149fb704f7b771738c18f14e77dec08",
+  "incumbent_wonder_review_sha256": "8f216b4311f4accdc4e0db991911f552e31282f6632211d06d52d0d7d83d4ca1",
+  "incumbent_wonder_worker_receipt_sha256": "3c897ff95d3865c032faa873ed6edefce708a447d056d205921e8f6cc175f351",
+  "incumbent_scene_sha256": "06a8a3d7a9d64e13d6921d0cb960540beb8322d56dda87abcb392133ae8c8434",
+  "incumbent_take_sha256": "f96dcf604f005fe08f10fa89862937cd9df88da88144d5802ffcac93899b8858",
+  "incumbent_predicate_replay_sha256": "79d7c0c0682c38f72da62d2743b1a8349cb53d38c75e2fad51524c44b0628d73",
+  "u12_hold_receipt_sha256": "f8de4b61b9c3215376fef97169a6f55f7af08c2235028e6c88ff821f6eceac43",
+  "play_probe_sha256": "384a710dded521405709f1f05514d2b425b0331518682826e6f76bdfeb6b34d6",
+  "incumbent_contact_sheet_sha256": "44b43f900c878dd052476e0ece12d22139301f3b85832d809729d6c43aaa031f",
+  "measurements": {
+    "status": "HOLD_INSUFFICIENT_CLOSING_HOLD",
+    "closing_hold": [
+      278,
+      288
+    ],
+    "frames_in_closing_hold": 11,
+    "closing_hold_seconds_at_playback": 0.4583333333333333,
+    "available_motion_intervals": 10,
+    "minimum_intervals_at_reference_rate": 12,
+    "contact_reference_frame": 203,
+    "contact_reference_distance_m": 0.22004206787920166,
+    "peak_pad_step_ends_at_frame": 230,
+    "peak_pad_step_m": 0.07732226815636574,
+    "peak_pad_speed_m_s": 1.8557344357527779,
+    "pad_distance_to_play_at_hold_start_m": 0.865615179680987,
+    "pad_displacement_lower_bound_m": 0.6455731118017853,
+    "minimum_approach_intervals": 9,
+    "minimum_pad_crop_entry_intervals": 6,
+    "minimum_post_arrival_intervals": 3,
+    "cap_center_px": [
+      1316.3708890097441,
+      951.438905331808
+    ],
+    "play_projected_footprint_px": [
+      1283.6288258922766,
+      721.9699355065366,
+      1465.597381904858,
+      1194.5496688084593
+    ],
+    "play_visible_grid_hits_per_frame": [
+      1807,
+      1807
+    ],
+    "play_visible_hold_frames": 11,
+    "distal_top_y_range_px": [
+      1542.1124564177323,
+      1560.5778751620535
+    ],
+    "pad_y_range_px": [
+      1729.7875553964207,
+      1748.6452611512073
+    ],
+    "pad_plane_distance_at_hold_start_m": 0.4541204012930393,
+    "right_arm_contact_frames_for_speed_calibration": [
+      203,
+      239
+    ]
+  },
+  "candidate_artifacts_absent": [
+    "take.blend",
+    "take.mp4",
+    "REVIEW_blind.mp4",
+    "KEY_operator.json",
+    "evidence/factory-receipt.json"
+  ],
+  "candidate_negative_controls": {
+    "hidden_reach": "AUSENTE",
+    "second_press": "AUSENTE"
+  },
+  "gates": {
+    "positive": {
+      "command": [
+        "./check.sh",
+        "positive"
+      ],
+      "rc": 0,
+      "file": "evidence/check-positive.json",
+      "sha256": "c1efc6d090b59d2a876b6058a260be2d725912a476c3c1312ef0c69763fe3c0e"
+    },
+    "negative": {
+      "command": [
+        "./check.sh",
+        "negative"
+      ],
+      "rc": 1,
+      "file": "evidence/check-negative.json",
+      "sha256": "306d9383ffad543ef73f62c7373d4c9322cc6f03ae68fcfe78a511b9020988b3"
+    },
+    "invalid": {
+      "command": [
+        "./check.sh",
+        "invalid"
+      ],
+      "rc": 2,
+      "file": "evidence/check-invalid.json",
+      "sha256": "3e3401764f6290ac62dae51afd16bceb66b6536e29fe00bf4865078ad2c8b63f"
+    }
+  }
+}

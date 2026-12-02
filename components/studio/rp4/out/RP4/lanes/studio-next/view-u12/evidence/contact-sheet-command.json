@@ -1,0 +1,42 @@
+{
+  "command": [
+    "ffmpeg",
+    "-hide_banner",
+    "-nostdin",
+    "-v",
+    "error",
+    "-threads",
+    "2",
+    "-i",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u11/take.mp4",
+    "-map",
+    "0:v:0",
+    "-an",
+    "-filter_threads",
+    "2",
+    "-vf",
+    "select=eq(n\\,217)+eq(n\\,218)+eq(n\\,221)+eq(n\\,238)+eq(n\\,239)+eq(n\\,287),scale=640:360:flags=lanczos",
+    "-fps_mode",
+    "vfr",
+    "-threads:v",
+    "1",
+    "-f",
+    "rawvideo",
+    "-pix_fmt",
+    "rgb24",
+    "pipe:1"
+  ],
+  "rc": 0,
+  "frames": [
+    218,
+    219,
+    222,
+    239,
+    240,
+    288
+  ],
+  "source_sha256": "f96dcf604f005fe08f10fa89862937cd9df88da88144d5802ffcac93899b8858",
+  "visibility_sha256": "1c22c3341aa0f6c5fa657f4949f779d6add42ef7116cb5db9ded778171ae3e4b",
+  "diagnostic_sha256": "353eb7fbd8f19a23eff98be4c638b708cdaf13433a921e7265939d1ae09a6341",
+  "image_sha256": "cb55b6186a8915818a1e50d5363257f2adfbf032f21119fd8f4c8c0f702e7dd8"
+}

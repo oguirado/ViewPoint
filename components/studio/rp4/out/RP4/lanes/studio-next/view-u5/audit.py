@@ -1,0 +1,45 @@
+"""Compile sources and flag undefined global references before Blender starts."""
+import builtins
+import json
+from pathlib import Path
+import py_compile
+import symtable
+import sys
+
+ROOT = Path(__file__).resolve().parent
+SPECIAL = {"__file__", "__name__", "__package__", "__loader__", "__spec__", "__builtins__", "__cached__"}
+
+def undefined(path):
+    table = symtable.symtable(path.read_text(), str(path), "exec")
+    defined = {s.get_name() for s in table.get_symbols()
+               if s.is_assigned() or s.is_imported() or s.is_namespace()}
+    allowed = defined | set(dir(builtins)) | SPECIAL
+    errors = []
+
+    def scan(scope):
+        errors.extend([scope.get_lineno(), s.get_name()] for s in scope.get_symbols()
+                      if s.is_referenced() and s.is_global() and s.get_name() not in allowed)
+        for child in scope.get_children():
+            scan(child)
+
+    scan(table)
+    return errors
+
+def main():
+    cache = ROOT / ".runtime" / "bytecode"
+    cache.mkdir(parents=True, exist_ok=True)
+    (ROOT / "evidence").mkdir(exist_ok=True)
+    files = sorted(ROOT.glob("*.py"))
+    results = {}
+    for path in files:
+        py_compile.compile(str(path), str(cache / (path.stem + ".pyc")), doraise=True)
+        results[path.name] = undefined(path)
+    control = cache / "undefined_control.py"
+    control.write_text("def f():\n    return MISSING_GLOBAL\n")
+    detected = undefined(control) == [[1, "MISSING_GLOBAL"]]
+    result = {"py_compile_rc": 0, "undefined_globals": results, "undefined_name_control": detected}
+    (ROOT / "evidence" / "static.json").write_text(json.dumps(result, indent=2) + "\n")
+    return 0 if detected and not any(results.values()) else 2
+
+if __name__ == "__main__":
+    sys.exit(main())

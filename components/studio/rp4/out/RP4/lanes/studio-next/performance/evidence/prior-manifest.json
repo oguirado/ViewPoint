@@ -1,0 +1,2612 @@
+{
+  "absence": [
+    "A standalone SN-C-PERF row in RP4_UNITS.jsonl",
+    "Wave C blind verdict",
+    "Qualified Wave B winner replay"
+  ],
+  "blind_acceptance": "AUSENTE",
+  "checks": [
+    {
+      "mode": "positive",
+      "rc": 0,
+      "receipt": "evidence/check_positive.json"
+    },
+    {
+      "mode": "negative",
+      "rc": 1,
+      "receipt": "evidence/check_negative.json"
+    },
+    {
+      "mode": "invalid",
+      "rc": 2,
+      "receipt": "evidence/check_invalid.json"
+    }
+  ],
+  "commands": [
+    {
+      "admission": "evidence/admission_build.json",
+      "argv": [
+        "/usr/bin/python3",
+        "-IB",
+        "scope.py",
+        "build"
+      ],
+      "rc": 0,
+      "scope": "evidence/scope_build.json"
+    },
+    {
+      "argv": [
+        "/usr/bin/bwrap",
+        "--ro-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--unshare-net",
+        "--bind",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "--chdir",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "--",
+        "/usr/bin/eglinfo",
+        "-B",
+        "-p",
+        "surfaceless"
+      ],
+      "log": "evidence/egl_build.log",
+      "rc": 0
+    },
+    {
+      "argv": [
+        "/usr/bin/bwrap",
+        "--ro-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--unshare-net",
+        "--bind",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "--chdir",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "--",
+        "/usr/bin/blender",
+        "-b",
+        "--factory-startup",
+        "--disable-autoexec",
+        "-noaudio",
+        "-t",
+        "4",
+        "--python-exit-code",
+        "2",
+        "--python",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/animate.py",
+        "--",
+        "blocking"
+      ],
+      "log": "evidence/build_blocking.log",
+      "rc": 0
+    },
+    {
+      "argv": [
+        "/usr/bin/bwrap",
+        "--ro-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--unshare-net",
+        "--bind",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "--chdir",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "--",
+        "/usr/bin/blender",
+        "-b",
+        "--factory-startup",
+        "--disable-autoexec",
+        "-noaudio",
+        "-t",
+        "4",
+        "--python-exit-code",
+        "2",
+        "--python",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/animate.py",
+        "--",
+        "final"
+      ],
+      "log": "evidence/build_final.log",
+      "rc": 0
+    },
+    {
+      "argv": [
+        "/usr/bin/bwrap",
+        "--ro-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--unshare-net",
+        "--bind",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "--chdir",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "--",
+        "/usr/bin/blender",
+        "-b",
+        "--factory-startup",
+        "--disable-autoexec",
+        "-noaudio",
+        "-t",
+        "4",
+        "--python-exit-code",
+        "2",
+        "--python",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/animate.py",
+        "--",
+        "miss"
+      ],
+      "log": "evidence/build_miss.log",
+      "rc": 0
+    },
+    {
+      "admission": "evidence/admission_oracle.json",
+      "argv": [
+        "/usr/bin/python3",
+        "-IB",
+        "scope.py",
+        "oracle"
+      ],
+      "rc": 0,
+      "scope": "evidence/scope_oracle.json"
+    },
+    {
+      "argv": [
+        "/usr/bin/bwrap",
+        "--ro-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--unshare-net",
+        "--bind",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "--chdir",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "--",
+        "/usr/bin/eglinfo",
+        "-B",
+        "-p",
+        "surfaceless"
+      ],
+      "log": "evidence/egl_oracle.log",
+      "rc": 0
+    },
+    {
+      "argv": [
+        "/usr/bin/bwrap",
+        "--ro-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--unshare-net",
+        "--bind",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "--chdir",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "--",
+        "/usr/bin/blender",
+        "-b",
+        "--factory-startup",
+        "--disable-autoexec",
+        "-noaudio",
+        "-t",
+        "4",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/blocking.blend",
+        "--python-exit-code",
+        "2",
+        "--python",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/oracle.py",
+        "--",
+        "blocking"
+      ],
+      "log": "evidence/oracle_blocking.log",
+      "rc": 0
+    },
+    {
+      "argv": [
+        "/usr/bin/bwrap",
+        "--ro-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--unshare-net",
+        "--bind",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "--chdir",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "--",
+        "/usr/bin/blender",
+        "-b",
+        "--factory-startup",
+        "--disable-autoexec",
+        "-noaudio",
+        "-t",
+        "4",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/take.blend",
+        "--python-exit-code",
+        "2",
+        "--python",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/oracle.py",
+        "--",
+        "final"
+      ],
+      "log": "evidence/oracle_final.log",
+      "rc": 0
+    },
+    {
+      "argv": [
+        "/usr/bin/bwrap",
+        "--ro-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--unshare-net",
+        "--bind",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "--chdir",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "--",
+        "/usr/bin/blender",
+        "-b",
+        "--factory-startup",
+        "--disable-autoexec",
+        "-noaudio",
+        "-t",
+        "4",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/miss.blend",
+        "--python-exit-code",
+        "2",
+        "--python",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/oracle.py",
+        "--",
+        "miss"
+      ],
+      "log": "evidence/oracle_miss.log",
+      "rc": 0
+    },
+    {
+      "argv": [
+        "/usr/bin/bwrap",
+        "--ro-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--unshare-net",
+        "--bind",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "--chdir",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "--",
+        "/usr/bin/blender",
+        "-b",
+        "--factory-startup",
+        "--disable-autoexec",
+        "-noaudio",
+        "-t",
+        "4",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/take.blend",
+        "--python-exit-code",
+        "2",
+        "--python",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/oracle.py",
+        "--",
+        "tipped"
+      ],
+      "log": "evidence/oracle_tipped.log",
+      "rc": 0
+    },
+    {
+      "argv": [
+        "/usr/bin/bwrap",
+        "--ro-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--unshare-net",
+        "--bind",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "--chdir",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "--",
+        "/usr/bin/blender",
+        "-b",
+        "--factory-startup",
+        "--disable-autoexec",
+        "-noaudio",
+        "-t",
+        "4",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/miss.blend",
+        "--python-exit-code",
+        "2",
+        "--python",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/oracle.py",
+        "--",
+        "false_crt"
+      ],
+      "log": "evidence/oracle_false_crt.log",
+      "rc": 0
+    },
+    {
+      "admission": "evidence/admission_render.json",
+      "argv": [
+        "/usr/bin/python3",
+        "-IB",
+        "scope.py",
+        "render"
+      ],
+      "rc": 0,
+      "scope": "evidence/scope_render.json"
+    },
+    {
+      "argv": [
+        "/usr/bin/bwrap",
+        "--ro-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--unshare-net",
+        "--bind",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "--chdir",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "--",
+        "/usr/bin/eglinfo",
+        "-B",
+        "-p",
+        "surfaceless"
+      ],
+      "log": "evidence/egl_render.log",
+      "rc": 0
+    },
+    {
+      "argv": [
+        "/usr/bin/bwrap",
+        "--ro-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--unshare-net",
+        "--bind",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "--chdir",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "--",
+        "/usr/bin/blender",
+        "-b",
+        "--factory-startup",
+        "--disable-autoexec",
+        "-noaudio",
+        "-t",
+        "4",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/take.blend",
+        "--python-exit-code",
+        "2",
+        "--python",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/render.py",
+        "--",
+        "final"
+      ],
+      "log": "evidence/render_final.log",
+      "rc": 0
+    },
+    {
+      "argv": [
+        "/usr/bin/bwrap",
+        "--ro-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--unshare-net",
+        "--bind",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "--chdir",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "--",
+        "/usr/bin/blender",
+        "-b",
+        "--factory-startup",
+        "--disable-autoexec",
+        "-noaudio",
+        "-t",
+        "4",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/miss.blend",
+        "--python-exit-code",
+        "2",
+        "--python",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/render.py",
+        "--",
+        "miss"
+      ],
+      "log": "evidence/render_miss.log",
+      "rc": 0
+    },
+    {
+      "argv": [
+        "./check.sh",
+        "encode"
+      ],
+      "rc": 0,
+      "receipt": "evidence/encode_gate.json"
+    },
+    {
+      "argv": [
+        "./check.sh",
+        "package"
+      ],
+      "rc": 0,
+      "receipt": "evidence/package_gate.json"
+    },
+    {
+      "argv": [
+        "/usr/bin/ffmpeg",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-nostdin",
+        "-y",
+        "-framerate",
+        "24",
+        "-start_number",
+        "1",
+        "-i",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/.runtime/frames_final/%03d.png",
+        "-frames:v",
+        "288",
+        "-map_metadata",
+        "-1",
+        "-an",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "medium",
+        "-crf",
+        "16",
+        "-pix_fmt",
+        "yuv420p",
+        "-threads",
+        "4",
+        "-video_track_timescale",
+        "24000",
+        "-movflags",
+        "+faststart",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/take.pending.mp4"
+      ],
+      "rc": 0,
+      "receipt": "evidence/encode.json"
+    },
+    {
+      "argv": [
+        "/usr/bin/ffmpeg",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-nostdin",
+        "-y",
+        "-framerate",
+        "24",
+        "-start_number",
+        "175",
+        "-i",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/.runtime/frames_miss/%03d.png",
+        "-frames:v",
+        "48",
+        "-map_metadata",
+        "-1",
+        "-an",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "medium",
+        "-crf",
+        "16",
+        "-pix_fmt",
+        "yuv420p",
+        "-threads",
+        "4",
+        "-video_track_timescale",
+        "24000",
+        "-movflags",
+        "+faststart",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/miss-control.pending.mp4"
+      ],
+      "rc": 0,
+      "receipt": "evidence/encode.json"
+    },
+    {
+      "argv": [
+        "/usr/bin/ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-count_frames",
+        "-show_streams",
+        "-show_frames",
+        "-show_entries",
+        "stream=codec_name,width,height,avg_frame_rate,time_base,start_pts,duration_ts,nb_read_frames:frame=best_effort_timestamp",
+        "-of",
+        "json",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/take.mp4"
+      ],
+      "rc": 0,
+      "receipt": "evidence/measure.json"
+    },
+    {
+      "argv": [
+        "/usr/bin/ffmpeg",
+        "-v",
+        "error",
+        "-xerror",
+        "-nostdin",
+        "-threads",
+        "4",
+        "-i",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/take.mp4",
+        "-map",
+        "0:v:0",
+        "-f",
+        "null",
+        "-"
+      ],
+      "rc": 0,
+      "receipt": "evidence/measure.json"
+    },
+    {
+      "argv": [
+        "/usr/bin/ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-count_frames",
+        "-show_streams",
+        "-show_frames",
+        "-show_entries",
+        "stream=codec_name,width,height,avg_frame_rate,time_base,start_pts,duration_ts,nb_read_frames:frame=best_effort_timestamp",
+        "-of",
+        "json",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/miss-control.mp4"
+      ],
+      "rc": 0,
+      "receipt": "evidence/measure.json"
+    },
+    {
+      "argv": [
+        "/usr/bin/ffmpeg",
+        "-v",
+        "error",
+        "-xerror",
+        "-nostdin",
+        "-threads",
+        "4",
+        "-i",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/miss-control.mp4",
+        "-map",
+        "0:v:0",
+        "-f",
+        "null",
+        "-"
+      ],
+      "rc": 0,
+      "receipt": "evidence/measure.json"
+    },
+    {
+      "argv": [
+        "/usr/bin/ffmpeg",
+        "-v",
+        "error",
+        "-xerror",
+        "-nostdin",
+        "-threads",
+        "4",
+        "-i",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/take.mp4",
+        "-an",
+        "-vf",
+        "crop=24:20:426:140",
+        "-pix_fmt",
+        "gray",
+        "-threads",
+        "1",
+        "-f",
+        "rawvideo",
+        "pipe:1"
+      ],
+      "rc": 0,
+      "receipt": "evidence/measure.json"
+    },
+    {
+      "argv": [
+        "/usr/bin/ffmpeg",
+        "-v",
+        "error",
+        "-xerror",
+        "-nostdin",
+        "-threads",
+        "4",
+        "-i",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/miss-control.mp4",
+        "-an",
+        "-vf",
+        "crop=24:20:426:140",
+        "-pix_fmt",
+        "gray",
+        "-threads",
+        "1",
+        "-f",
+        "rawvideo",
+        "pipe:1"
+      ],
+      "rc": 0,
+      "receipt": "evidence/measure.json"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-IB",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/review-protocol/rp_review.py",
+        "declared",
+        "--movie-sha",
+        "374b9655d3d354afc671e2bfe37d7bd0c8a5010a9fc137082ead96f004505837",
+        "--contacts",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/review/contacts.json",
+        "--out",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/review/declared.json"
+      ],
+      "rc": 0,
+      "receipt": "review/receipt.json"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-IB",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/review-protocol/rp_review.py",
+        "pack-id",
+        "--sha256",
+        "374b9655d3d354afc671e2bfe37d7bd0c8a5010a9fc137082ead96f004505837"
+      ],
+      "rc": 0,
+      "receipt": "review/receipt.json"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-IB",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/review-protocol/rp_review.py",
+        "build",
+        "--movie",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/take.mp4",
+        "--sha256",
+        "374b9655d3d354afc671e2bfe37d7bd0c8a5010a9fc137082ead96f004505837",
+        "--declared",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/review/declared.json",
+        "--pack",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/review/packs/59bd512853a701fc"
+      ],
+      "rc": 0,
+      "receipt": "review/receipt.json"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-IB",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/review-protocol/rp_review.py",
+        "verify",
+        "--pack",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/review/packs/59bd512853a701fc",
+        "--movie",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/take.mp4",
+        "--sha256",
+        "374b9655d3d354afc671e2bfe37d7bd0c8a5010a9fc137082ead96f004505837"
+      ],
+      "rc": 0,
+      "receipt": "review/receipt.json"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-IB",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/review-protocol/rp_review.py",
+        "replay",
+        "--pack",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/review/packs/59bd512853a701fc"
+      ],
+      "rc": 0,
+      "receipt": "review/receipt.json"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-IB",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/review-protocol/rp_review.py",
+        "plan",
+        "--pack",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/review/packs/59bd512853a701fc"
+      ],
+      "rc": 0,
+      "receipt": "review/receipt.json"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-IB",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/review-protocol/rp_review.py",
+        "register",
+        "--root",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/review",
+        "--pack",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/review/packs/59bd512853a701fc"
+      ],
+      "rc": 0,
+      "receipt": "review/receipt.json"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-IB",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/review-protocol/rp_review.py",
+        "brief",
+        "--root",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/review",
+        "--pack",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/review/packs/59bd512853a701fc",
+        "--text",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/intended_action.txt",
+        "--source",
+        "SN-C-PERF"
+      ],
+      "rc": 0,
+      "receipt": "review/receipt.json"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-IB",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/review-protocol/rp_review.py",
+        "technical",
+        "--root",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/review",
+        "--pack",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/review/packs/59bd512853a701fc",
+        "--receipt",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/technical.json"
+      ],
+      "rc": 0,
+      "receipt": "review/receipt.json"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-IB",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/review-protocol/rp_review.py",
+        "blind-ctx",
+        "--root",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/review",
+        "--pack",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/review/packs/59bd512853a701fc",
+        "--slot",
+        "viewer-1",
+        "--segment",
+        "0"
+      ],
+      "rc": 0,
+      "receipt": "review/receipt.json"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-IB",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/review-protocol/rp_review.py",
+        "blind-ctx",
+        "--root",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/review",
+        "--pack",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/review/packs/59bd512853a701fc",
+        "--slot",
+        "viewer-1",
+        "--segment",
+        "1"
+      ],
+      "rc": 0,
+      "receipt": "review/receipt.json"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-IB",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/review-protocol/rp_review.py",
+        "blind-ctx",
+        "--root",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/review",
+        "--pack",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/review/packs/59bd512853a701fc",
+        "--slot",
+        "viewer-1",
+        "--segment",
+        "2"
+      ],
+      "rc": 0,
+      "receipt": "review/receipt.json"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-IB",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/review-protocol/rp_review.py",
+        "blind-ctx",
+        "--root",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/review",
+        "--pack",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/review/packs/59bd512853a701fc",
+        "--slot",
+        "viewer-2",
+        "--segment",
+        "0"
+      ],
+      "rc": 0,
+      "receipt": "review/receipt.json"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-IB",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/review-protocol/rp_review.py",
+        "blind-ctx",
+        "--root",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/review",
+        "--pack",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/review/packs/59bd512853a701fc",
+        "--slot",
+        "viewer-2",
+        "--segment",
+        "1"
+      ],
+      "rc": 0,
+      "receipt": "review/receipt.json"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-IB",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/review-protocol/rp_review.py",
+        "blind-ctx",
+        "--root",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/review",
+        "--pack",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/review/packs/59bd512853a701fc",
+        "--slot",
+        "viewer-2",
+        "--segment",
+        "2"
+      ],
+      "rc": 0,
+      "receipt": "review/receipt.json"
+    },
+    {
+      "argv": [
+        "./check.sh",
+        "positive"
+      ],
+      "rc": 0,
+      "receipt": "evidence/check_positive.json"
+    },
+    {
+      "argv": [
+        "./check.sh",
+        "negative"
+      ],
+      "rc": 1,
+      "receipt": "evidence/check_negative.json"
+    },
+    {
+      "argv": [
+        "./check.sh",
+        "invalid"
+      ],
+      "rc": 2,
+      "receipt": "evidence/check_invalid.json"
+    },
+    {
+      "argv": [
+        "env",
+        "NEWTON_PROFUNDIDAD=1",
+        "./run-panel.sh"
+      ],
+      "rc": 5,
+      "receipt": "evidence/panel-depth-guard.json"
+    }
+  ],
+  "environment": {
+    "LANG": "C.UTF-8",
+    "LC_ALL": "C.UTF-8",
+    "TZ": "UTC"
+  },
+  "inputs": [
+    {
+      "bytes": 3445,
+      "kind": "shared pack, SOURCE 1",
+      "path": "ctx.md",
+      "sha256": "ec69bd9b2cacd792bd2c2a42b25474f9539debc6d7c762e44ad1f4dabc27100e"
+    },
+    {
+      "bytes": 1610,
+      "kind": "shared pack, SOURCE 2",
+      "path": "wave/oneshot-inputs/task.md",
+      "sha256": "e3ed1ec5ee40863cbc9aa0436f668c2154b568662a3576b0cf09b579118efacf"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/NIGHT-CTX-1127/STRATEGY_1127B.md",
+      "sha256": "ac51c99e1bc1cb01e494d21256857f40250fac14d84575696342e21a68025553"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/RP4_PLAN.md",
+      "sha256": "d58841f31102789e863b225a7d6c5ac8cf141e5bff61f648868b00e2abd4eb9a"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/RP4_UNITS.jsonl",
+      "sha256": "ca53d0b7afd82318e10a6c8a38a5d08892b236b37497a23a1290687988716724"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/CONTEXT_RP4.md",
+      "sha256": "dfae562d924abefedf1f0d9f86c0c756eadf9849d6958dcd92cff205f7abe8b9"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/E2E-SET/SET.json",
+      "sha256": "a4883a08440882e244b157c3af915dcb992b8775995b5f6fbcc087f096ef353e"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/E2E-SET/RESULT.md",
+      "sha256": "cb46bac88815834692c493e16e84c72b9a0649d9ed8a979b8b9b3bc888635ceb"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/incumbent/RESULT.md",
+      "sha256": "104259777158562e93ac43404a9c820258b0bc4878c2a4fec23bf91790e1f2fb"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/incumbent/frozen/takes/run-mck55gvf/look_lod/selected.glb",
+      "sha256": "2b7bbd9175d0c99bf59ce1c7ea666eb2c08f05d7a6dec2fda0519d3ede18917c"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/review-protocol/USAGE.md",
+      "sha256": "64bb54ac7a1b0c4f3554ce143afbf52ee5100856ea9a67ae23c5282d3a8b4f36"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/review-protocol/rp_review.py",
+      "sha256": "7a309e67d157647dae9c58f15408c7594b705a5fe63e0ad10e8f7710c11b9299"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/review-protocol/rpr_common.py",
+      "sha256": "49a1d79bbee16e1a721888f0109886213578cfbd94b5bc49d4dd68440351bf98"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/review-protocol/rpr_runner.py",
+      "sha256": "0b32a65c3b1c30f154b25452fb71b81953b6f1c4a72bf6ef2de9c4f17f456409"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/review-protocol/rpr_panel.py",
+      "sha256": "c8c15dc0231a2d92b6ffb454de9453dbd51bda0c608a105b30ff01581ba64447"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/review-protocol/protocol/PROTOCOL.json",
+      "sha256": "b847ffa8050df12e4a5a22e62e628e3a0ab0cba242d4ab6e7990e70962e70294"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/review-protocol/protocol/BLIND_SOURCE.md",
+      "sha256": "839436f033b1ce6a20e6e0ee116c8601f7ec47554485ad28425efc361e03826b"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/review-protocol/protocol/DISCLOSED_TERMS.json",
+      "sha256": "e8d8e772201c9d4574dc9d0e1686a458cd25cab63d72c5f5bad894c14c366614"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/review-protocol/protocol/RUBRIC.md",
+      "sha256": "a8c2f47ff11c2b64690f76430607a23bf454cdbbf5129e8b0b561cf5697675c5"
+    }
+  ],
+  "measurement_tag": "[MEASURED]",
+  "movie_sha256": "374b9655d3d354afc671e2bfe37d7bd0c8a5010a9fc137082ead96f004505837",
+  "outputs": [
+    {
+      "bytes": 1074,
+      "path": "PANEL_HANDOFF.md",
+      "sha256": "a9a32f5d065c61bd2c75ef76e95a01a49875dcc98e18efea7e4ddfd34a60e7c3"
+    },
+    {
+      "bytes": 2234,
+      "path": "RESULT.md",
+      "sha256": "d6a01a570c3723f36edcb5d6a046db17d1fb8512a79f5d89af32b588512335c0"
+    },
+    {
+      "bytes": 21628,
+      "path": "animate.py",
+      "sha256": "c47d380c9e4d01047a30d27ae1574856fa31b6b977b869a78c4d83e339407c91"
+    },
+    {
+      "bytes": 246084,
+      "path": "blocking.blend",
+      "sha256": "6d50c2c5ca390cd2450b2c6cded3d1ec63d8b04cf1a21b10b814295678e686a9"
+    },
+    {
+      "bytes": 251,
+      "path": "check.sh",
+      "sha256": "a204d010a519d5626d38f96edf8ab549dea7c107b29c970645179c23d564f8a8"
+    },
+    {
+      "bytes": 920,
+      "path": "contact_plan.json",
+      "sha256": "c2859d5511070678d2340a128827ce53e9832499d7a4fa1b178cf11aef77921c"
+    },
+    {
+      "bytes": 13641,
+      "path": "delivery.py",
+      "sha256": "e3b8298d5c7a7988fb5239ae461cab61047a77ef610438c603770530dc098c35"
+    },
+    {
+      "bytes": 1887,
+      "path": "evidence/admission_build.json",
+      "sha256": "5fa21e91fdbe6b022da619dfbcb4781d7b2f0e8173e22da77486367109704b72"
+    },
+    {
+      "bytes": 1853,
+      "path": "evidence/admission_oracle.json",
+      "sha256": "631e5d32cd205fd30c6b42ca01268ffb6ada5fc709795b6b11cabbb7afb002fe"
+    },
+    {
+      "bytes": 1889,
+      "path": "evidence/admission_render.json",
+      "sha256": "ffdda5712521da6dd5da25e761fbb93edc16b6f91a06dfc28f9f00d218dbaedb"
+    },
+    {
+      "bytes": 7276,
+      "path": "evidence/attempt_build_initial.log",
+      "sha256": "a3fa68d05d270487639ff3f6a763916cea2e287e1b1113046853da7ec1fd1c5e"
+    },
+    {
+      "bytes": 1490,
+      "path": "evidence/attempt_build_initial_admission.json",
+      "sha256": "69af0f39546606b6487ae7897c4fa8d06d33c8f75a1ac1fc0e6b33515785e5e5"
+    },
+    {
+      "bytes": 2731,
+      "path": "evidence/attempt_build_initial_scope.json",
+      "sha256": "4cab9d8fbf2a75a9245c05b2d7557b2dfed3e88e380910edd8dfb9166c351ece"
+    },
+    {
+      "bytes": 1484,
+      "path": "evidence/attempt_build_second_admission.json",
+      "sha256": "c62940c365b3917ce2f5610d0624442ce2063a29d3bad410c2472eebdbb734e8"
+    },
+    {
+      "bytes": 729,
+      "path": "evidence/attempt_build_second_miss.log",
+      "sha256": "08c48038f30ad687b521ae47c8eaf25d52c48a39bbe43007148624cbaff1002d"
+    },
+    {
+      "bytes": 4739,
+      "path": "evidence/attempt_build_second_scope.json",
+      "sha256": "9304e10f8f6b308f10d55abc5b50039153ec1ddf12b68e2a2e8df24e40201897"
+    },
+    {
+      "bytes": 932,
+      "path": "evidence/attempt_oracle_initial.log",
+      "sha256": "678efbfa1f6cb4331a001c0cb777f6f2faacb751a5a475e374ace45263a02488"
+    },
+    {
+      "bytes": 1469,
+      "path": "evidence/attempt_oracle_initial_admission.json",
+      "sha256": "973c670fe148c05a983f4a35656d507bdde60f755e9a652f2e36ee8117d56c86"
+    },
+    {
+      "bytes": 3978,
+      "path": "evidence/attempt_oracle_initial_scope.json",
+      "sha256": "24b676e75d076a91e16d086496567efb962615e12c3478a43b4614e196cc99f6"
+    },
+    {
+      "bytes": 1200,
+      "path": "evidence/attempt_oracle_second.log",
+      "sha256": "90f16c228addb9d4f84275a7af827e204e2b6c8c2d5b3a750f3ae1664abcd599"
+    },
+    {
+      "bytes": 1733,
+      "path": "evidence/attempt_oracle_second_admission.json",
+      "sha256": "235cc3ab869ea6882ef07b4cade10b9a40cf3caee8293b657bf2d89b70cbff16"
+    },
+    {
+      "bytes": 3978,
+      "path": "evidence/attempt_oracle_second_scope.json",
+      "sha256": "9b9a3e8e289a21b4b0af4b51bde6768031d831b0522bdfb2475e35aec8f72b9a"
+    },
+    {
+      "bytes": 529554,
+      "path": "evidence/attempt_render_initial.log",
+      "sha256": "168cf2321bba43fa625b624a6af05eb6a29ab1175e7efdfb67d2bc2bf32f6081"
+    },
+    {
+      "bytes": 1486,
+      "path": "evidence/attempt_render_initial_admission.json",
+      "sha256": "7ef56458ce4dd4d92a2e1f536020972818f952cfc9e0e7e216c4da84ed965282"
+    },
+    {
+      "bytes": 2840,
+      "path": "evidence/attempt_render_initial_scope.json",
+      "sha256": "da1dc1cc4d99f8298920dd698aff1fba27f14298867f1432863e9d1edd7b72cd"
+    },
+    {
+      "bytes": 193,
+      "path": "evidence/build_blocking.log",
+      "sha256": "850d732b8fad0794d23786bdb6af2c0403aa78c4c7f22cf40a21edcaab822233"
+    },
+    {
+      "bytes": 183,
+      "path": "evidence/build_final.log",
+      "sha256": "4334b20bafb16771d26cbe25e8e864d6bcab71a08082228b4871433d37941b98"
+    },
+    {
+      "bytes": 182,
+      "path": "evidence/build_miss.log",
+      "sha256": "4b3954cfc0629beba095d7daccc5bb87616f96f31e65eff86a4ddabfc2720d6d"
+    },
+    {
+      "bytes": 182,
+      "path": "evidence/check_invalid.json",
+      "sha256": "e1cb727cdc519009b61967e8b26a12ddc33bc007fa6e9f13c1661452fd648e80"
+    },
+    {
+      "bytes": 2,
+      "path": "evidence/check_invalid.rc",
+      "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3"
+    },
+    {
+      "bytes": 1091,
+      "path": "evidence/check_negative.json",
+      "sha256": "d7c7a478060ed40ca48ec6e8819862119f6fbcd4d3314e1e63802a6235cb3af9"
+    },
+    {
+      "bytes": 2,
+      "path": "evidence/check_negative.rc",
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "bytes": 3540,
+      "path": "evidence/check_positive.json",
+      "sha256": "8cbc402c508b3d88253331d9ad13d47ab03a85505e0abfa9a7b239cf769a4422"
+    },
+    {
+      "bytes": 2,
+      "path": "evidence/check_positive.rc",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "bytes": 857,
+      "path": "evidence/egl_build.log",
+      "sha256": "6289f6d7fbb69c3a6654c4e3241564c93c90cbf350d86b606d9607989af82e9c"
+    },
+    {
+      "bytes": 857,
+      "path": "evidence/egl_oracle.log",
+      "sha256": "6289f6d7fbb69c3a6654c4e3241564c93c90cbf350d86b606d9607989af82e9c"
+    },
+    {
+      "bytes": 857,
+      "path": "evidence/egl_render.log",
+      "sha256": "6289f6d7fbb69c3a6654c4e3241564c93c90cbf350d86b606d9607989af82e9c"
+    },
+    {
+      "bytes": 1946,
+      "path": "evidence/encode.json",
+      "sha256": "3ab256631fb384fdab9117f05946a8f1ae2f661961122e8d36cd55f404835c6b"
+    },
+    {
+      "bytes": 1362,
+      "path": "evidence/encode_gate.json",
+      "sha256": "854d054a17f6c87c69ed3743b89d153118a42624fea50af835f74f221a09ccc0"
+    },
+    {
+      "bytes": 2,
+      "path": "evidence/encode_gate.rc",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "bytes": 2858,
+      "path": "evidence/measure.json",
+      "sha256": "aa081c5305272d6db2e739fad6342732f4a587f49a817bf9495e8adfec67cea3"
+    },
+    {
+      "bytes": 318,
+      "path": "evidence/oracle_blocking.log",
+      "sha256": "89d0ae16fad49605c886aa2d2792ea2bdc197cee5171669c77dd6ea2fd40a5ed"
+    },
+    {
+      "bytes": 907,
+      "path": "evidence/oracle_false_crt.log",
+      "sha256": "fd7bc7dd36c52312e095643af1be2727c50966e260da830aed289eb757cede1d"
+    },
+    {
+      "bytes": 938,
+      "path": "evidence/oracle_final.log",
+      "sha256": "4174d2dea25fbaf45d41454a7ab20447c23f22e15e2d0bc1f6b007ee5dcdc12b"
+    },
+    {
+      "bytes": 895,
+      "path": "evidence/oracle_miss.log",
+      "sha256": "0de0aae2f2d22425fad590b75b07139b2924f97fdf55a349de155afa7eeb61e1"
+    },
+    {
+      "bytes": 942,
+      "path": "evidence/oracle_tipped.log",
+      "sha256": "ab962025ce1da0c5c9d419a9a5b0ad3b05df87993b991272e40477ab4e1b1fc6"
+    },
+    {
+      "bytes": 246,
+      "path": "evidence/package_gate.json",
+      "sha256": "55a9f219a499cbf4b76380d0aa32c72bbc2183eb7d62e09bc66ffbe4227cca37"
+    },
+    {
+      "bytes": 2,
+      "path": "evidence/package_gate.rc",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "bytes": 119,
+      "path": "evidence/panel-depth-guard.json",
+      "sha256": "7c351959ce50a31c7306d86a364163c0afe613c14d7ed4b67b2867fa66a05369"
+    },
+    {
+      "bytes": 2,
+      "path": "evidence/panel-depth-guard.rc",
+      "sha256": "f0b5c2c2211c8d67ed15e75e656c7862d086e9245420892a7de62cd9ec582a06"
+    },
+    {
+      "bytes": 1855732,
+      "path": "evidence/render_final.log",
+      "sha256": "f963fce84290477d04fc1f944db54f538bfca4b609bf8586e42cb70ac242d0ca"
+    },
+    {
+      "bytes": 311105,
+      "path": "evidence/render_miss.log",
+      "sha256": "7886f99f25c6456bd2458998b7a758b1f4eff22ffe6c86d2b42d79b26da8e07d"
+    },
+    {
+      "bytes": 469,
+      "path": "evidence/scene_blocking.json",
+      "sha256": "fb3bb4d0515254032c4e68a54ba1f4ba72c7e1637cbebecbbb7cd1d5fbd67c3a"
+    },
+    {
+      "bytes": 97,
+      "path": "evidence/scene_false_crt.json",
+      "sha256": "6925d91c026b003eedc3f02cccc4fae02affc4c97de8470a4e35e96ce89df205"
+    },
+    {
+      "bytes": 14680,
+      "path": "evidence/scene_final.json",
+      "sha256": "6a5b3eb6712d5cd6515cfafc4004700c45d723029b4892c575459efbab8783bb"
+    },
+    {
+      "bytes": 14432,
+      "path": "evidence/scene_miss.json",
+      "sha256": "37d0d8d7585356dd172174ac7e549424d6770ca8fb474f606d51cc04e1ee1248"
+    },
+    {
+      "bytes": 87,
+      "path": "evidence/scene_tipped.json",
+      "sha256": "6008c22728383f93fdc8073514aef2e62a232b0235c66cb441997aad51ac60b3"
+    },
+    {
+      "bytes": 4782,
+      "path": "evidence/scope_build.json",
+      "sha256": "324408865d0da069a438f1ad9a3bb0b1f8045a24acc5b4dd5c967a9e09075871"
+    },
+    {
+      "bytes": 7384,
+      "path": "evidence/scope_oracle.json",
+      "sha256": "34ef8187318deda9e7d71f9b3eb969ac0685ed6509b97763df65ec79c8767ba3"
+    },
+    {
+      "bytes": 3997,
+      "path": "evidence/scope_render.json",
+      "sha256": "93a9011cb679e6abc654813d6bad4b539a5c0dd493f806c41e34699e78edcaf8"
+    },
+    {
+      "bytes": 396,
+      "path": "intended_action.txt",
+      "sha256": "ddcef37e5f100d58fd3355f512b7fedd66d6b9258e902ed82655348e811c44d3"
+    },
+    {
+      "bytes": 4973,
+      "path": "manifest.py",
+      "sha256": "762b5cb795fee2510916b3e36c35b9617a6d540b35369b5b89c58ceaca32813e"
+    },
+    {
+      "bytes": 69704,
+      "path": "miss-control.mp4",
+      "sha256": "b8a2bdd25250e2ff79209a11feddccf173ece16d38781b9c0a222fcede53ddf1"
+    },
+    {
+      "bytes": 523248,
+      "path": "miss.blend",
+      "sha256": "476e3f6a3d9094d34b7d183314927288ce3a3153bdcb74f8a7e41cba6c71c9ff"
+    },
+    {
+      "bytes": 13709,
+      "path": "oracle.py",
+      "sha256": "f0ba28bb9a092d9e78d6f5764f868387fe9e5b26312858967e9dc7f4ec395a75"
+    },
+    {
+      "bytes": 2260,
+      "path": "proxy_dimensions.json",
+      "sha256": "5c791dc004bb3b3901b641d10dede7bbcfa6d778d99e3211117a47ddfb38164a"
+    },
+    {
+      "bytes": 1836,
+      "path": "render.py",
+      "sha256": "304a9d577697e4f5fe9e477031c1bdbbbe0c9f30acb826dbd0c1d48f33c09d62"
+    },
+    {
+      "bytes": 1258,
+      "path": "review/contacts.json",
+      "sha256": "b945095e610841d226cf09e0e2e07768fce49b3ef5f06e1ddf14442503ca3ffb"
+    },
+    {
+      "bytes": 1287,
+      "path": "review/declared.json",
+      "sha256": "b0805c444c2f78a25fd4601a4d29037f5d226d08364e3eea8a51774bfecbc520"
+    },
+    {
+      "bytes": 45116,
+      "path": "review/packs/59bd512853a701fc/catalog.json",
+      "sha256": "c6e5ba0ce54749f469cae44f8dc736008f07aefd028012555eda0f8d45b41ad4"
+    },
+    {
+      "bytes": 1287,
+      "path": "review/packs/59bd512853a701fc/declared.json",
+      "sha256": "b0805c444c2f78a25fd4601a4d29037f5d226d08364e3eea8a51774bfecbc520"
+    },
+    {
+      "bytes": 72101,
+      "path": "review/packs/59bd512853a701fc/frame_index.json",
+      "sha256": "8f48ac0e031aa092a6ce71299c598e6e51e900ca55a8cd538a09b2295468c2df"
+    },
+    {
+      "bytes": 121511,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000000.png",
+      "sha256": "3eceb479ad3ac13c12e16c01f9f1867a9f548dcf90b212c134c8e5d7e8409f16"
+    },
+    {
+      "bytes": 121237,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000001.png",
+      "sha256": "5b678c81c55c87e3e3a9e85dab30a5e4847bd08be7c90ba6ec9e567c182ffe74"
+    },
+    {
+      "bytes": 122028,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000002.png",
+      "sha256": "cc65a66f8a6d05b0cc0238bc95d74925fe5e48c587bed59485a7bfd2c546c878"
+    },
+    {
+      "bytes": 122178,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000003.png",
+      "sha256": "90318e3e96c74e00eb550ec474268a047951685d716a4557bf3d9dd18c6f7eab"
+    },
+    {
+      "bytes": 123128,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000004.png",
+      "sha256": "482a5d517b09948b0f11c5ff91da438b182a2a65387f397aeb004f885d0f6a8c"
+    },
+    {
+      "bytes": 122844,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000005.png",
+      "sha256": "50840c968cb958300078c4f0491f7cfa424e599441039fc75d2a08cc405bf3ff"
+    },
+    {
+      "bytes": 123281,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000006.png",
+      "sha256": "2c0d2144b485ccfe5bc72e353e4a7263c63a9a5f60a30b1c4ef9e100f879f49a"
+    },
+    {
+      "bytes": 123360,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000007.png",
+      "sha256": "092a5bd0dd15272bb529c097fec3d32c754c1d5ec4305816c3350194151e15cf"
+    },
+    {
+      "bytes": 124391,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000008.png",
+      "sha256": "07f0f31db544cdafd8e580d3bb5f58902a3133f603e6af84e6a964b10838ee8f"
+    },
+    {
+      "bytes": 125047,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000012.png",
+      "sha256": "6465bad32235432fb41821b41dbf760f2a8a755475b29364b85e0fd01df5e587"
+    },
+    {
+      "bytes": 125546,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000018.png",
+      "sha256": "9302968cae7aee5b6010bae663e4d792154e6149e81ea249803723431520d460"
+    },
+    {
+      "bytes": 125233,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000019.png",
+      "sha256": "171b6f29badcaac49cb41e104905a908cd0fa2cc19fed207ff3b460556566979"
+    },
+    {
+      "bytes": 126275,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000020.png",
+      "sha256": "19c2c8979bbef7adfdf0671059fa4bceb67620eec0b585f1c675cce0ea22c798"
+    },
+    {
+      "bytes": 125694,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000021.png",
+      "sha256": "92967a59a9a27c1d01b7f2d128c502528d85c2b7fbcfdc6378eef3ae2b327ba3"
+    },
+    {
+      "bytes": 126125,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000022.png",
+      "sha256": "b16367814281454cb8663823d112c5439e2dfc3313548f547ae5abcdff5f0b86"
+    },
+    {
+      "bytes": 125810,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000023.png",
+      "sha256": "8c55eb4d0fba8cefe53b284fcdfa02e99fa38a095fa81cad476e1efa2d401990"
+    },
+    {
+      "bytes": 126442,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000024.png",
+      "sha256": "96ac79d8088075d836dc85b24b1db6e0d10d0c554678b441d03af6247bed0db3"
+    },
+    {
+      "bytes": 125461,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000025.png",
+      "sha256": "5884ccadfedeb9afee4523ffe0eca47b98061291e804c7e363db410457eba50c"
+    },
+    {
+      "bytes": 125716,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000026.png",
+      "sha256": "e94e77da5a945d1cf3cd3cdc2d0b0ee72e19d362af2f19e9a4942605ed6fcbe3"
+    },
+    {
+      "bytes": 125518,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000027.png",
+      "sha256": "b2fc9413884b4d0e75b4f78d027a723e7a98dba44ae645fc71ba99f70b4f6b50"
+    },
+    {
+      "bytes": 125943,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000028.png",
+      "sha256": "84a62aed439878d6b1c6ac4082b26076a68b0c41e899488018a35d7e3a2c50c6"
+    },
+    {
+      "bytes": 125385,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000029.png",
+      "sha256": "f08c69ed22b98906bc0a525b63a00a11c242c44c3e83cc2fe80fb602859bed96"
+    },
+    {
+      "bytes": 125546,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000030.png",
+      "sha256": "19a325867bd103420cbc3abfb38fd4dd4adfd80e0db522013d54144d7c9803bb"
+    },
+    {
+      "bytes": 124681,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000036.png",
+      "sha256": "65f9e2d1e263d12f25abb5b46937a603957094105b6b75544a5e7ff13e591af2"
+    },
+    {
+      "bytes": 125143,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000039.png",
+      "sha256": "7e3556ce29678710ce3dd9837f3d51e8047cde9e432fed820349813ca0e2a0bf"
+    },
+    {
+      "bytes": 125649,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000040.png",
+      "sha256": "b88e8aaf5d1eb5ead61268159e9a06282e0dc101f8a77d407a3bfba15c8c70d8"
+    },
+    {
+      "bytes": 124944,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000041.png",
+      "sha256": "b4840de05227ea0ffca155d49b25985752f622aac974a57e9b2c96a4cd4eb86a"
+    },
+    {
+      "bytes": 125591,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000042.png",
+      "sha256": "e96ce36cfe1b57cea5afd24df6491b755b3d96e9264779cae862b1f6eabad0a7"
+    },
+    {
+      "bytes": 125271,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000043.png",
+      "sha256": "abcba8d7cf25fbdff25157e775f7d1036268a6f4a5c309e66f18cb516a8b3ecc"
+    },
+    {
+      "bytes": 125719,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000044.png",
+      "sha256": "ec0580f017cc2bd8ce111649ad72d13415f08c1d85f80bbea8ffe2960fff0349"
+    },
+    {
+      "bytes": 125494,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000045.png",
+      "sha256": "feff4023813445ff7db1e31aac0cb113947591addae6bf3d6714c6cb94e82b7d"
+    },
+    {
+      "bytes": 125784,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000046.png",
+      "sha256": "0fad69757fed2cd34358f50cb08f7f8141429dcb31860c24bb8b653f0eff78f8"
+    },
+    {
+      "bytes": 124711,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000047.png",
+      "sha256": "1d415b768cd54bd7457587bab704dfc0527bd31c85e4ac8c5d7d519490d9f826"
+    },
+    {
+      "bytes": 125162,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000048.png",
+      "sha256": "84fa23b01d3c3fdef2b023d617a79d772e9c8399d1982a49d4ae4cb25553d601"
+    },
+    {
+      "bytes": 125048,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000049.png",
+      "sha256": "b31f7f3bc2998238bfda08efe2bdaea9cb7f288e67640bfe2ec4eedd87d12506"
+    },
+    {
+      "bytes": 126318,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000054.png",
+      "sha256": "7608cbc9a4d89237132620ca8706f00ab0adce1199c7806eb91027bd81da10a7"
+    },
+    {
+      "bytes": 126440,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000059.png",
+      "sha256": "8e01613daf015f5335ed9592d3de99f93be1f438483fd1666c32af19e8fdb950"
+    },
+    {
+      "bytes": 126981,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000060.png",
+      "sha256": "ed6e06200861f339b8a97af616a0d04c8ec890ecb6745f0b66da8878b312ad6b"
+    },
+    {
+      "bytes": 126480,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000061.png",
+      "sha256": "64a6b9a6ecf7c5b20098f6ae4ed6f82a37665ac2dd2e9bffaed2398573159331"
+    },
+    {
+      "bytes": 126101,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000062.png",
+      "sha256": "7b616ce91c2a3f9aac53a07ea3488daf78dc900d3da911892c7b7becd5507d4b"
+    },
+    {
+      "bytes": 125817,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000063.png",
+      "sha256": "20f29c3b748aa0ff136464bba72bbeddeac93f6c9f71984d3d8eab583d08fbd8"
+    },
+    {
+      "bytes": 126246,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000064.png",
+      "sha256": "2b45b7b1745194106ff5f351d0b7ef0ead60be38a2816e91ad27e1910b701533"
+    },
+    {
+      "bytes": 125637,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000065.png",
+      "sha256": "0cbbf6f9f45dbe3e55d0b07897b1ba06b398d7940cee94729448258e6aab4748"
+    },
+    {
+      "bytes": 125878,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000066.png",
+      "sha256": "7657d3cec5dc6ede0b4e623552502ebb51c3714a87efa63209c8f9e852363a0f"
+    },
+    {
+      "bytes": 125737,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000067.png",
+      "sha256": "18a8e9069d8a5a9368a0838512be5d0a07104d2ee4994ebee823d847d0a5a44f"
+    },
+    {
+      "bytes": 126157,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000068.png",
+      "sha256": "103dec30acf4b36ed1aea8bafd4dac90526ec3af6b05e3764638ac77d27e7d70"
+    },
+    {
+      "bytes": 125794,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000069.png",
+      "sha256": "8869637e048f78bdf5f3ccb9299432738e1e440d329e01006d5d3ddd08e9f892"
+    },
+    {
+      "bytes": 125845,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000072.png",
+      "sha256": "b3921960a879567878577cfef5822ed8195b6624f75f077cd22fa1ccf9d6a25d"
+    },
+    {
+      "bytes": 125392,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000078.png",
+      "sha256": "367079ff65c6ef18e641fd912dd1b3a81a723f63192d76f33d5e2c08303b6b5b"
+    },
+    {
+      "bytes": 125567,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000079.png",
+      "sha256": "1270ae4eca5138cfe1872ed90c07f20efa72a9acf465f1cf6bd12957104a3bc6"
+    },
+    {
+      "bytes": 126234,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000080.png",
+      "sha256": "7714b2b1c152b3c6eb4982f6d15153bd526fb048bda868ad8a86dc086dd50b01"
+    },
+    {
+      "bytes": 125477,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000081.png",
+      "sha256": "a77346c88482084fff83ce107e21abd90ae92c1371c9844f8cd54d217b340de7"
+    },
+    {
+      "bytes": 125288,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000082.png",
+      "sha256": "af26a271c9cb824da20b87088f3a7c5b64585b7e63e64b0ff5db9ea9b1eab750"
+    },
+    {
+      "bytes": 125240,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000083.png",
+      "sha256": "33e4454d63b38f06ebde8a21503509dcc58783b0ded917cbb1af73781c71e28a"
+    },
+    {
+      "bytes": 125664,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000084.png",
+      "sha256": "1204682d46c5215a7246cf0c04da5b309c77bf24e1ae90cbff0f417f96ab5e15"
+    },
+    {
+      "bytes": 125606,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000085.png",
+      "sha256": "7b63f2a0aca0d52e8aeecdf677bb41c0829e79c9668d8216fa3362ecd4041d88"
+    },
+    {
+      "bytes": 125503,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000086.png",
+      "sha256": "f9f1de80959c0e9c145bf24e1bbb9eaf77bc94b4558873fb55641eb466fa88fe"
+    },
+    {
+      "bytes": 125001,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000087.png",
+      "sha256": "e5d5919443acfb885b4ea7186330bf02bb8e0ea932f7e32e7bc030fb436c8046"
+    },
+    {
+      "bytes": 125465,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000088.png",
+      "sha256": "1fbd1400a8fa51c97ab579df6de123aeef6b795c4e6afc1bd5d7b53535c773ea"
+    },
+    {
+      "bytes": 125311,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000089.png",
+      "sha256": "723b0869ff96cd55795b1fe0138d233dcfc160943ddb00873303c65a92fc4022"
+    },
+    {
+      "bytes": 126269,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000090.png",
+      "sha256": "74377f03e3dc232705aa3bc2d108e249bbeed3a5268ae6533136f4d57efd8a4f"
+    },
+    {
+      "bytes": 125984,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000096.png",
+      "sha256": "384300541d181742648fa4e611f9a62b3b895aebae0f12c7a3ac98e90c53b8d3"
+    },
+    {
+      "bytes": 125846,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000099.png",
+      "sha256": "c7062e1917e0d9c4ad29e80f2aa5b5e4a19b49164a287c24e129d95c12fe2b58"
+    },
+    {
+      "bytes": 126424,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000100.png",
+      "sha256": "1782868ee8a59f478892a0b5962c3f07b964987e979e04e7e6b7368e603eba3d"
+    },
+    {
+      "bytes": 126223,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000101.png",
+      "sha256": "842160365c6bb45ceb92900dc70e2f6a3a06fb5fcf6cced6bcd2bdbbbf23b0be"
+    },
+    {
+      "bytes": 127003,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000102.png",
+      "sha256": "5de801968eb841be8cc1ee252d5fea4c75a6423b4f6efc487408d3c5ae54731e"
+    },
+    {
+      "bytes": 126176,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000103.png",
+      "sha256": "1dcc0f8084af2ba34a5012e9cf0af28a51571c50e32c7e367627c35cf95ba548"
+    },
+    {
+      "bytes": 125764,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000104.png",
+      "sha256": "00277ce2a87f3656904432a9599e39c1c0dbd5d4d8a2916b37b6814e43cdc572"
+    },
+    {
+      "bytes": 125434,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000105.png",
+      "sha256": "6762895053340c4ae4a95b68dcccff8dac6f31dacb55ce6dff705a3cb4998e55"
+    },
+    {
+      "bytes": 126513,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000106.png",
+      "sha256": "734215c2a66570f22c8d8d3c82450fd48cfb9d710b295354719be07d9a54c0c4"
+    },
+    {
+      "bytes": 125237,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000107.png",
+      "sha256": "dd4fde70bd00ea74e30b1d1f8c0b2f88e18f8385e0bfba861cf09a0489a2cc96"
+    },
+    {
+      "bytes": 125455,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000108.png",
+      "sha256": "2b5294f7ff0cdf1a8c2d539a6e40e45738cb5f15e6762b7d6ce00f792d6d936b"
+    },
+    {
+      "bytes": 125374,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000109.png",
+      "sha256": "a821e771227fdb64b8f24db89b1bfe65541f39787093f4155f743dda0c9b9c65"
+    },
+    {
+      "bytes": 125599,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000114.png",
+      "sha256": "b577578a3ab305c7c4ac908f319faf76c9bb9c0df1db623e07c94f65154437bd"
+    },
+    {
+      "bytes": 124923,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000119.png",
+      "sha256": "3a15e26d32733c2fb076c8fa6ce268581cef559a267f403a403f82ae723bbcf4"
+    },
+    {
+      "bytes": 125449,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000120.png",
+      "sha256": "b9c0b34c76b33614afbff1ba1c1d24a6526a837931f94ca8f9aaa0d83057345e"
+    },
+    {
+      "bytes": 125570,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000121.png",
+      "sha256": "4e988f1b31560a5935c7004ae47668775e8c0d1bb9258f27c8ff5e64ab4607e5"
+    },
+    {
+      "bytes": 126316,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000122.png",
+      "sha256": "30579fee135a269c846d34ce6fb4cf6bc115cdd0ce936bc30b2b75ea3e40af94"
+    },
+    {
+      "bytes": 125209,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000123.png",
+      "sha256": "8b1ea5c203a1ee9f9ab2a7b14fc727ad106ae0eca92f334b1414f0cae8ead48e"
+    },
+    {
+      "bytes": 125206,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000124.png",
+      "sha256": "0484c118d03fab8b55ecdfa3eeccdee1d776839f2955e154eeeb8c9b16ebe9d2"
+    },
+    {
+      "bytes": 125309,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000125.png",
+      "sha256": "dbf1ee051c1446ba991b2dc6b9910ec2d9e1b7ee7c66459f704f59dc71c64d3e"
+    },
+    {
+      "bytes": 126586,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000126.png",
+      "sha256": "4aa68a7b8436d29f0d17cd1a958ee7ff51024433019625ef372044a0c766e4f2"
+    },
+    {
+      "bytes": 125438,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000127.png",
+      "sha256": "1281ff04751e8774929188e49276a07271b94706ea396a1b2311d6bc3e63223a"
+    },
+    {
+      "bytes": 125905,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000128.png",
+      "sha256": "2a619399f9844b6684e55598c21f8dc2f03592bda223c668a3a5b80154b1f1ab"
+    },
+    {
+      "bytes": 125716,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000129.png",
+      "sha256": "ab865f9572dee61eecd7719bf0a8e2f8294fae9857722c915934a37bb32e3c69"
+    },
+    {
+      "bytes": 126672,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000132.png",
+      "sha256": "dd5ff80a151f6d56e90d0e9b192f34af4ab99cbe40734eb910da78dea5eed6e9"
+    },
+    {
+      "bytes": 127224,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000138.png",
+      "sha256": "0801d56fa38d897ad9135d4143244afc5e8802dddddf4f1383e853594c520544"
+    },
+    {
+      "bytes": 126601,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000139.png",
+      "sha256": "eb0b8fcc2d4b05b792dd7efaa107794aa054fade4a276684dd5ed4082dccaf9e"
+    },
+    {
+      "bytes": 126846,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000140.png",
+      "sha256": "4e19c98f7f576c4ca4dde25683058c5eb4f7ab45fedc54fdbebc3786de5224da"
+    },
+    {
+      "bytes": 126304,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000141.png",
+      "sha256": "dcccfc6ac05109f23772b2b7f78992b2797328cae3687632b38440a7c97b2ff9"
+    },
+    {
+      "bytes": 127880,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000142.png",
+      "sha256": "a4258ae0f81d8abcee6730e3612bf7ae3a6485258a10b6429fc6df2805c9d257"
+    },
+    {
+      "bytes": 126410,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000143.png",
+      "sha256": "5b2ec67cdf609dab4749869c97312851bc9f49aa6aeb88ceeda5c79489fa0e37"
+    },
+    {
+      "bytes": 126544,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000144.png",
+      "sha256": "f4e2ed11d4a090775f914ae3749186b61d9a3ef5885cd66dce17441c38e21a56"
+    },
+    {
+      "bytes": 126333,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000145.png",
+      "sha256": "243e38ef691a7876402c9a116fcb726e60ba71479307e9e622c5ca4816dccb0c"
+    },
+    {
+      "bytes": 127050,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000146.png",
+      "sha256": "72e4231107fca64899aa5725c5dd3e4e09ef0ac2987fb3991b08204f0158b5b9"
+    },
+    {
+      "bytes": 126237,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000147.png",
+      "sha256": "4939577ddcebcfc7ce22de359a6275702cad9c093991f4beebc5c08c9773cd43"
+    },
+    {
+      "bytes": 126626,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000148.png",
+      "sha256": "a9de9126ed36c1aef4ff396d97f7bc1e83f54b6fbecc1526f7ebc018990d14d6"
+    },
+    {
+      "bytes": 126114,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000149.png",
+      "sha256": "7db9c60ed6e2028e50e5627acade15e3ed62a647d1ab769b72ea889dfeb87b1b"
+    },
+    {
+      "bytes": 127109,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000150.png",
+      "sha256": "cc835f908a51a8de068d0f47492a6a06961cb70fd77e7e81bd550d4c082f1065"
+    },
+    {
+      "bytes": 126432,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000151.png",
+      "sha256": "62912206efab28446a7eeb8725860d83c9cc9d3224aa7d7ac4d4f438a1f7b36c"
+    },
+    {
+      "bytes": 126838,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000152.png",
+      "sha256": "7a8c3df7c559caaab5c33fd7a61f11656e84e12dd7af2e511daf919718f242d6"
+    },
+    {
+      "bytes": 126462,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000153.png",
+      "sha256": "6d227de6f7cd5ae6ee536997613bfc457a94fdaf8f3c417ba7ea55ed7f966af5"
+    },
+    {
+      "bytes": 127501,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000154.png",
+      "sha256": "c91d8eb21645c99d3e4ed3e2838a7f90633de99ce22f47016fc5b86b6f0cdfad"
+    },
+    {
+      "bytes": 127226,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000156.png",
+      "sha256": "990fe76cca65a40d8a5331b2e75d2adb67be3aa66624d5f26423f3a315e9f995"
+    },
+    {
+      "bytes": 127221,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000162.png",
+      "sha256": "1a61526f68fb842f750b3d5e8267091ee361f5d19124e122280d87b562cecf0e"
+    },
+    {
+      "bytes": 127191,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000168.png",
+      "sha256": "7cca342199c455fe765720cf1662b98841b00410a0ac73cf0b6b3ed8cf926858"
+    },
+    {
+      "bytes": 128003,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000174.png",
+      "sha256": "d2e1f3b9935b8f8b0522f030f9624450e859b5bce9907d51ed743993931475df"
+    },
+    {
+      "bytes": 127136,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000180.png",
+      "sha256": "5f537972cdb85d2fb36ed9621156321bfa1f98096886e960e3d2ff2d74884702"
+    },
+    {
+      "bytes": 128130,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000186.png",
+      "sha256": "593856ccb7f05ee95e050e52fe47184e553812760dd2263ef09e2211a5798ed1"
+    },
+    {
+      "bytes": 128373,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000188.png",
+      "sha256": "b4d237d25c9ed495a24edc51c60171ead8e3fd895d3db9ace604fa3b9d518552"
+    },
+    {
+      "bytes": 127671,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000189.png",
+      "sha256": "8de1b886b0fa893ecfd7a956d9be0bfec36672847b70b30f8dede1ab2b6b8bee"
+    },
+    {
+      "bytes": 128171,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000190.png",
+      "sha256": "c1beb2b47317aef079d59f907038f592ce8092cf01da676771185239b65be019"
+    },
+    {
+      "bytes": 126885,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000191.png",
+      "sha256": "2e693656067a8c52ca473c6df77c519f2832f7110301c4e09912842fd7a443fc"
+    },
+    {
+      "bytes": 127119,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000192.png",
+      "sha256": "64eb568ca19c71c9c01bf8547ee6f6347331bef65e49ec7c99f7b49688b9c1a0"
+    },
+    {
+      "bytes": 127161,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000193.png",
+      "sha256": "78ddef3ab3593668e3047d09d24d9370b9651dc966695958c6730d8d1c18760c"
+    },
+    {
+      "bytes": 128214,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000194.png",
+      "sha256": "0ea1d52640152d274fdb198aaa1af9bd5bc5463b972de662acf89f520b2bc33f"
+    },
+    {
+      "bytes": 127712,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000195.png",
+      "sha256": "f7fba9bf1a12284c362b0f32a4d4ec3d9b2a218afaacf0006fdb5d433a5f4644"
+    },
+    {
+      "bytes": 127403,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000196.png",
+      "sha256": "f9cfbcc78fffb6dd6b0ea096d8ca4e264de8d5d5a8781e4cce13c3fced33316f"
+    },
+    {
+      "bytes": 127190,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000197.png",
+      "sha256": "6572b976ff71de2e286ac5a58e6ef8f0b6bb754c220d25d6f5f67e20f08e2315"
+    },
+    {
+      "bytes": 127891,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000198.png",
+      "sha256": "317b01749c588d72715572af3b963f50c0c5626a4cac72aa8066b8267eb6b5aa"
+    },
+    {
+      "bytes": 126862,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000199.png",
+      "sha256": "a95ae4a6c2ed830b1fa216095d47ff2174c516f9cbd31893e0b66cc10fbc1fd8"
+    },
+    {
+      "bytes": 126814,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000200.png",
+      "sha256": "ee1ab10f7b3616cc67c5d01a9c25d1f7c87862abc5d91cba08df9956f71e711a"
+    },
+    {
+      "bytes": 126875,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000201.png",
+      "sha256": "980bebe26b1ec3eb16484252666fd2a36e6056f7c9649ad238b0c7d605c2329a"
+    },
+    {
+      "bytes": 127486,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000202.png",
+      "sha256": "4b5c7000d6c2a96bcd9fba82175a1be70a389db7384c6797e721247b1a242dcc"
+    },
+    {
+      "bytes": 126536,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000203.png",
+      "sha256": "c2afc2dde8c1eb758c91e1fa3ba638903f5e10bcc80e7df59c1ed6d2e06a55f0"
+    },
+    {
+      "bytes": 127371,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000204.png",
+      "sha256": "cbd7bf566f6b2d73190f3574ceef132ba8df1d45903a4c01fb37990ae81d1c96"
+    },
+    {
+      "bytes": 126751,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000205.png",
+      "sha256": "e872fdd90cf16803869185215c90ae75999798d428b1a78e7e82074699ee26a6"
+    },
+    {
+      "bytes": 127818,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000206.png",
+      "sha256": "5dd9aae06121946f2a12e990eded59d17be2d53b589029c34ec79149aecbd447"
+    },
+    {
+      "bytes": 127050,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000207.png",
+      "sha256": "3ff7418525bc32e2d4c6d758773c3e442b975f93b0f35510767373468a980cfc"
+    },
+    {
+      "bytes": 127090,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000208.png",
+      "sha256": "e396e2db58cd648cdb0138d10fd805792207bb6e5b9c5bf7053776f165ddb365"
+    },
+    {
+      "bytes": 126830,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000209.png",
+      "sha256": "82eb056e8d47b1824b86f375bd4b7d2ddee2b60debac6d8cdd720107501d941a"
+    },
+    {
+      "bytes": 128223,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000210.png",
+      "sha256": "256118dceacb6639df8675acdf533ad389b54c9a6f7586743b5d5c55363d16dd"
+    },
+    {
+      "bytes": 127238,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000211.png",
+      "sha256": "96f5d09f61160f479f0a03b0ed24f6f116d392b296d98575ea416a2094cf0ba6"
+    },
+    {
+      "bytes": 127680,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000212.png",
+      "sha256": "15d2c24f6bb27d9af590ce641f734179813a2b213aff658f8eeda32e508c0c92"
+    },
+    {
+      "bytes": 127605,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000213.png",
+      "sha256": "0778857d583e0eff299f83c15ca38b66b87cfa40531cf1eb3a43cbf92cd7d93f"
+    },
+    {
+      "bytes": 128788,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000214.png",
+      "sha256": "2c4e45d67a15600310588189e700a5c7195db7be06ab53553aaa1d10cc09b227"
+    },
+    {
+      "bytes": 127638,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000215.png",
+      "sha256": "5d22a0ffbf0720379e2379b91535caa62df13fb06d0b2a80676c3ecfb8948299"
+    },
+    {
+      "bytes": 127413,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000216.png",
+      "sha256": "45d44e05292e47f30eaf154434379ebe297bddcad4e874f3dd23f7ab507c67c5"
+    },
+    {
+      "bytes": 127208,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000217.png",
+      "sha256": "084da077a149b96c0d2623114511f273feda37e276cb3627b808a4d123f11ba1"
+    },
+    {
+      "bytes": 127734,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000218.png",
+      "sha256": "7fe42cec747a88d3d5f312e7d2ace440bd0080e5cc552eb8b6a542cc89585939"
+    },
+    {
+      "bytes": 126937,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000219.png",
+      "sha256": "b4e019a6c40150ec90e4515b1e2bf8bbbb8053d78bce2dd82b09512281bdeb78"
+    },
+    {
+      "bytes": 127039,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000220.png",
+      "sha256": "ce8f2b7ff129d2a570639e149481e60bc254fc4126e39cde0d2e484d2b411c80"
+    },
+    {
+      "bytes": 126948,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000221.png",
+      "sha256": "d79e5a8df9db80117ff88338373831f3440dee67b943c0fbb25d1303590bb81e"
+    },
+    {
+      "bytes": 127573,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000222.png",
+      "sha256": "e81ab1be1f17c3f0fc67af7b7b8d77406d565c9d7e805319f0b0feccce7ad92e"
+    },
+    {
+      "bytes": 127241,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000223.png",
+      "sha256": "2ff3ab2d7f428596dc5dbb5779ef4f546e2c934f76a6d998f0ea9b1f267dab4e"
+    },
+    {
+      "bytes": 127281,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000224.png",
+      "sha256": "e3fc99bff6c7c1f2bbdc4bc91f22ca837813cccb64d23a7f6c1101ed33c3424f"
+    },
+    {
+      "bytes": 127079,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000225.png",
+      "sha256": "cda627cb1a9deec24c8b774cbadec57323908f3465e29f3d9ccaf2edbd9d7cea"
+    },
+    {
+      "bytes": 128133,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000226.png",
+      "sha256": "364a1e086dc61cac8fb51fae286a5ab3ef352744c7f9e82098ee0d20a71affad"
+    },
+    {
+      "bytes": 126760,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000227.png",
+      "sha256": "473af468267e47f400ed4f94d6f86021d37d283d7971b2ec01f760e79bd7168c"
+    },
+    {
+      "bytes": 126539,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000228.png",
+      "sha256": "aa6411b112bfa2d4ba675efe062a504e343bf7f41085cee8cf6e173a7a708685"
+    },
+    {
+      "bytes": 127005,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000229.png",
+      "sha256": "ed0591c6dab3f0ccbb4955f8223a48d570b009500e083284feabffcaa58002a9"
+    },
+    {
+      "bytes": 127571,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000230.png",
+      "sha256": "aa29c629ce37f68e806fb3b137e521844ead0beebc9d7064e60225494c452105"
+    },
+    {
+      "bytes": 127136,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000231.png",
+      "sha256": "337b8270fa468eb5edfe5264607d28d71660aab46236b3ae7b9686642c2cf18f"
+    },
+    {
+      "bytes": 127338,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000232.png",
+      "sha256": "1f227dc3cf611dfaa0636aa512716bc475eb9f55ef3cafb86dc40039b102645f"
+    },
+    {
+      "bytes": 126978,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000233.png",
+      "sha256": "580d41ae1decc08f212d23a06a47ede9b8334f9cbea47bc48731989f9af86b57"
+    },
+    {
+      "bytes": 128026,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000234.png",
+      "sha256": "5f90de1b0344307d9366f477ffdd9bedce3cc96a3dc5e742113c6673982172a0"
+    },
+    {
+      "bytes": 127092,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000235.png",
+      "sha256": "53da647292afbc6af1f3c4d8e2ad49fe416cabb7d9abc238fcd32886b09d1b42"
+    },
+    {
+      "bytes": 127611,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000236.png",
+      "sha256": "de94fc0638e9d8d0296fcfa89402a0a62dc256fa2ca333a64662bea1f306e19c"
+    },
+    {
+      "bytes": 127746,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000237.png",
+      "sha256": "9ec655e522d2d8ecbe38220e3d17845edccf02ca089f7d3636090885878b3890"
+    },
+    {
+      "bytes": 127996,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000238.png",
+      "sha256": "15f3c50574b9821a84e5644d160b9911e4a3f5ab76ed7d79f038c5a24435e203"
+    },
+    {
+      "bytes": 127303,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000239.png",
+      "sha256": "05ef9e9aa759fc6e18a0020a00252839ef881c4ab308e11cee760fed2f197031"
+    },
+    {
+      "bytes": 127410,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000240.png",
+      "sha256": "756c54a9739100f02f0543012fdcc6849d85c51b42ddf0b90483b83d87e5c032"
+    },
+    {
+      "bytes": 127678,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000241.png",
+      "sha256": "f27e3c3827d181a664e0884cc85a231a3d14e00b5b99e3e1d37cf81a72c634b3"
+    },
+    {
+      "bytes": 127981,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000242.png",
+      "sha256": "35f3a83056433a8f1b3639175b2684e63dff9fd26b97d988287f701465e7b8d3"
+    },
+    {
+      "bytes": 127966,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000243.png",
+      "sha256": "c2824f041a4b10e29157ca8fa9270a4c0f41a7148745071daefcab339e33ba55"
+    },
+    {
+      "bytes": 127998,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000244.png",
+      "sha256": "48dde3ac219735b028948c382c503ce03a620330e871b60c7e48f6e529eb8d3c"
+    },
+    {
+      "bytes": 128035,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000245.png",
+      "sha256": "b20c35ebc22c39c018afd15c4da21bba2699aa093a3b82fa98b0636695ca005b"
+    },
+    {
+      "bytes": 128175,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000246.png",
+      "sha256": "7d66fb4f8efb63e559e828940df4cff8f7be4a602d7d531904c4d5f4211114a3"
+    },
+    {
+      "bytes": 128107,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000247.png",
+      "sha256": "1b5e9a02c09af719c691dfba25388301daa2c434d207112d0e465c21364dd25b"
+    },
+    {
+      "bytes": 128094,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000248.png",
+      "sha256": "e85d5d50959b0ad85849267ec4bfda7b098e189054520d17af849cb50417d3c4"
+    },
+    {
+      "bytes": 128152,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000249.png",
+      "sha256": "2332ad3d3a598fa90a09e4a308f9cd3a0020594148cfcca5315168b6dd0b20be"
+    },
+    {
+      "bytes": 127428,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000250.png",
+      "sha256": "90b42d671475cf0def1a86dfc1fa3d32748ebd9458dd6868b228071da0197876"
+    },
+    {
+      "bytes": 127591,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000251.png",
+      "sha256": "7d8b5ee38406c4f2eca3ab27809c6096ea64fffd35513d1293249312c1f1d2ef"
+    },
+    {
+      "bytes": 127633,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000252.png",
+      "sha256": "0de69f76742d09ade53a4605a66ee7696cb2b0b9af6af90f9b3d9e9be9c9fd6e"
+    },
+    {
+      "bytes": 128250,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000258.png",
+      "sha256": "d042eff417b182cc987d3aeb0568a9f8454dbee527ae58f74af30732a5b5fc2b"
+    },
+    {
+      "bytes": 128518,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000264.png",
+      "sha256": "09d3d1c05c8023ae33685f325020175805bfd14580a3b598074147110baa4f00"
+    },
+    {
+      "bytes": 128582,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000270.png",
+      "sha256": "a897720d0597ee7c025279a5661255535278386604cfb003b574433e80804803"
+    },
+    {
+      "bytes": 128582,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000276.png",
+      "sha256": "a897720d0597ee7c025279a5661255535278386604cfb003b574433e80804803"
+    },
+    {
+      "bytes": 128582,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000282.png",
+      "sha256": "a897720d0597ee7c025279a5661255535278386604cfb003b574433e80804803"
+    },
+    {
+      "bytes": 128582,
+      "path": "review/packs/59bd512853a701fc/frames/frame-000287.png",
+      "sha256": "a897720d0597ee7c025279a5661255535278386604cfb003b574433e80804803"
+    },
+    {
+      "bytes": 76272,
+      "path": "review/packs/59bd512853a701fc/manifest.json",
+      "sha256": "bd6cc4a93ceb6d10f3df618a4df75da954dbdd10d5cbc218322abbdb1a3e0c59"
+    },
+    {
+      "bytes": 299523,
+      "path": "review/packs/59bd512853a701fc/movie.mp4",
+      "sha256": "374b9655d3d354afc671e2bfe37d7bd0c8a5010a9fc137082ead96f004505837"
+    },
+    {
+      "bytes": 724,
+      "path": "review/panel/59bd512853a701fc/blind/segment-00/viewer-1/ctx.json",
+      "sha256": "7c6992030bba7e5a79b989d025a4878d99eb37db12c59af2a6da94d2213f7a3a"
+    },
+    {
+      "bytes": 7614,
+      "path": "review/panel/59bd512853a701fc/blind/segment-00/viewer-1/ctx.md",
+      "sha256": "e28435fb958ad7ce8920461ad701c1a094ffcc155d168665c7f220c053460c1d"
+    },
+    {
+      "bytes": 164,
+      "path": "review/panel/59bd512853a701fc/blind/segment-00/viewer-1/task.md",
+      "sha256": "fdbf02ea63764b7101683790623b35ede166605762e035458a2112cafa4d2237"
+    },
+    {
+      "bytes": 722,
+      "path": "review/panel/59bd512853a701fc/blind/segment-00/viewer-2/ctx.json",
+      "sha256": "e09019935dbad6183e74aced00c263aafe5cecc56f6154b8d9ed9d630b199a2c"
+    },
+    {
+      "bytes": 7614,
+      "path": "review/panel/59bd512853a701fc/blind/segment-00/viewer-2/ctx.md",
+      "sha256": "56933d86d03e187f6927445e12526c34ce222c839e9b38797b3c00ba190ea1b5"
+    },
+    {
+      "bytes": 164,
+      "path": "review/panel/59bd512853a701fc/blind/segment-00/viewer-2/task.md",
+      "sha256": "fdbf02ea63764b7101683790623b35ede166605762e035458a2112cafa4d2237"
+    },
+    {
+      "bytes": 724,
+      "path": "review/panel/59bd512853a701fc/blind/segment-01/viewer-1/ctx.json",
+      "sha256": "d64ff6ff606413fda3103cb76663826a80a4b2f3e79ad08f85ce3f03f4523221"
+    },
+    {
+      "bytes": 7684,
+      "path": "review/panel/59bd512853a701fc/blind/segment-01/viewer-1/ctx.md",
+      "sha256": "da26d184d5045be302fd9516e6287691ecdc951dab5d8ed458cbd090ab6ab798"
+    },
+    {
+      "bytes": 164,
+      "path": "review/panel/59bd512853a701fc/blind/segment-01/viewer-1/task.md",
+      "sha256": "fdbf02ea63764b7101683790623b35ede166605762e035458a2112cafa4d2237"
+    },
+    {
+      "bytes": 722,
+      "path": "review/panel/59bd512853a701fc/blind/segment-01/viewer-2/ctx.json",
+      "sha256": "efe3533d18915ed6bf6bdad27428f7ab9b1bdfa8c57688fbbc566f8c45c594dc"
+    },
+    {
+      "bytes": 7684,
+      "path": "review/panel/59bd512853a701fc/blind/segment-01/viewer-2/ctx.md",
+      "sha256": "347bce6143bd68133b90a86ee9a7149b20b8f46bdb1123d59339201a4e3a7202"
+    },
+    {
+      "bytes": 164,
+      "path": "review/panel/59bd512853a701fc/blind/segment-01/viewer-2/task.md",
+      "sha256": "fdbf02ea63764b7101683790623b35ede166605762e035458a2112cafa4d2237"
+    },
+    {
+      "bytes": 724,
+      "path": "review/panel/59bd512853a701fc/blind/segment-02/viewer-1/ctx.json",
+      "sha256": "a415f958d700667a83afe54c2b46dd7e133a04e787ef76370ac0af42280d548e"
+    },
+    {
+      "bytes": 7709,
+      "path": "review/panel/59bd512853a701fc/blind/segment-02/viewer-1/ctx.md",
+      "sha256": "5b914fd4ab292aa7e32fd988758ebbcae19a637a779beeeea9c20f07441b64ed"
+    },
+    {
+      "bytes": 164,
+      "path": "review/panel/59bd512853a701fc/blind/segment-02/viewer-1/task.md",
+      "sha256": "fdbf02ea63764b7101683790623b35ede166605762e035458a2112cafa4d2237"
+    },
+    {
+      "bytes": 722,
+      "path": "review/panel/59bd512853a701fc/blind/segment-02/viewer-2/ctx.json",
+      "sha256": "777bab9edf27d12d32943ee435bec07c892b9e2b8e88a649ee701db415b3d83f"
+    },
+    {
+      "bytes": 7709,
+      "path": "review/panel/59bd512853a701fc/blind/segment-02/viewer-2/ctx.md",
+      "sha256": "bf43a2c8fa709f939b50e18dbbf7f894e88964b9951acf7c63ad76fd678805ea"
+    },
+    {
+      "bytes": 164,
+      "path": "review/panel/59bd512853a701fc/blind/segment-02/viewer-2/task.md",
+      "sha256": "fdbf02ea63764b7101683790623b35ede166605762e035458a2112cafa4d2237"
+    },
+    {
+      "bytes": 604,
+      "path": "review/panel/59bd512853a701fc/brief.json",
+      "sha256": "4a519318366d5ddf9a05f95de888343390ec1a81d762d3ac76a64cbaee3f8548"
+    },
+    {
+      "bytes": 314,
+      "path": "review/panel/59bd512853a701fc/technical.json",
+      "sha256": "b9aa95acf29898b701a3d1c86009a088f52dfad8e8a9b39f2b86f7d72aa610b5"
+    },
+    {
+      "bytes": 601,
+      "path": "review/panel/59bd512853a701fc/viewers.json",
+      "sha256": "8110b4145a3df03722215eb3aa82f6313a79924fa1abf2d1d1e6c30957b2cf19"
+    },
+    {
+      "bytes": 16098,
+      "path": "review/receipt.json",
+      "sha256": "0cf0daf762994d8625b13dc4a878730473b9ba54558f2a22c26dc1c1be6b2039"
+    },
+    {
+      "bytes": 1317,
+      "path": "run-panel.sh",
+      "sha256": "baf6843bafa3aa403b41a94584a8b9c9b3f2453804aaf0718d5f5268c83f8416"
+    },
+    {
+      "bytes": 7338,
+      "path": "scope.py",
+      "sha256": "59f5fe91d90761810cf97a86042366cacae2a99d5f075692dcbb2418fdb55509"
+    },
+    {
+      "bytes": 529759,
+      "path": "take.blend",
+      "sha256": "7fcb7ae98e2c0d3e87bed4492a7f65593fd48c4c823d3172a7052d9d3726de94"
+    },
+    {
+      "bytes": 299523,
+      "path": "take.mp4",
+      "sha256": "374b9655d3d354afc671e2bfe37d7bd0c8a5010a9fc137082ead96f004505837"
+    },
+    {
+      "bytes": 3060,
+      "path": "technical.json",
+      "sha256": "5dbafc4279f75ba069b68347b50a63ec3db651b4b37fabc3da1113e6a756f01e"
+    }
+  ],
+  "pack_id": "59bd512853a701fc",
+  "pack_manifest_sha256": "bd6cc4a93ceb6d10f3df618a4df75da954dbdd10d5cbc218322abbdb1a3e0c59",
+  "prior_attempts": [
+    {
+      "argv": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "--quiet",
+        "--collect",
+        "--unit=rp4-sn-c-perf",
+        "--expand-environment=no",
+        "-p",
+        "MemoryHigh=6G",
+        "-p",
+        "MemoryMax=8G",
+        "-p",
+        "MemorySwapMax=0",
+        "--",
+        "taskset",
+        "-c",
+        "0-15",
+        "nice",
+        "-n",
+        "15",
+        "/usr/bin/python3",
+        "-IB",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/scope.py",
+        "inside",
+        "build"
+      ],
+      "rc": 2,
+      "receipt": "evidence/attempt_build_initial_admission.json"
+    },
+    {
+      "argv": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "--quiet",
+        "--collect",
+        "--unit=rp4-sn-c-perf",
+        "--expand-environment=no",
+        "-p",
+        "MemoryHigh=6G",
+        "-p",
+        "MemoryMax=8G",
+        "-p",
+        "MemorySwapMax=0",
+        "--",
+        "taskset",
+        "-c",
+        "0-15",
+        "nice",
+        "-n",
+        "15",
+        "/usr/bin/python3",
+        "-IB",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/scope.py",
+        "inside",
+        "build"
+      ],
+      "rc": 2,
+      "receipt": "evidence/attempt_build_second_admission.json"
+    },
+    {
+      "argv": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "--quiet",
+        "--collect",
+        "--unit=rp4-sn-c-perf-oracle",
+        "--expand-environment=no",
+        "-p",
+        "MemoryHigh=6G",
+        "-p",
+        "MemoryMax=8G",
+        "-p",
+        "MemorySwapMax=0",
+        "--",
+        "taskset",
+        "-c",
+        "0-15",
+        "nice",
+        "-n",
+        "15",
+        "/usr/bin/python3",
+        "-IB",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/scope.py",
+        "inside",
+        "oracle"
+      ],
+      "rc": 2,
+      "receipt": "evidence/attempt_oracle_initial_admission.json"
+    },
+    {
+      "argv": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "--quiet",
+        "--collect",
+        "--unit=rp4-sn-c-perf-oracle",
+        "--expand-environment=no",
+        "-p",
+        "MemoryHigh=6G",
+        "-p",
+        "MemoryMax=8G",
+        "-p",
+        "MemorySwapMax=0",
+        "--",
+        "taskset",
+        "-c",
+        "0-15",
+        "nice",
+        "-n",
+        "15",
+        "/usr/bin/python3",
+        "-IB",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/scope.py",
+        "inside",
+        "oracle"
+      ],
+      "rc": 2,
+      "receipt": "evidence/attempt_oracle_second_admission.json"
+    },
+    {
+      "argv": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "--quiet",
+        "--collect",
+        "--unit=rp4-sn-c-perf",
+        "--expand-environment=no",
+        "-p",
+        "MemoryHigh=6G",
+        "-p",
+        "MemoryMax=8G",
+        "-p",
+        "MemorySwapMax=0",
+        "--",
+        "taskset",
+        "-c",
+        "0-15",
+        "nice",
+        "-n",
+        "15",
+        "/usr/bin/python3",
+        "-IB",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/scope.py",
+        "inside",
+        "render"
+      ],
+      "rc": 2,
+      "receipt": "evidence/attempt_render_initial_admission.json"
+    }
+  ],
+  "status": "READY_FOR_DEPTH_0",
+  "strategy": "STRATEGY_1127B",
+  "technical_status": "PASS",
+  "unit": "SN-C-PERF",
+  "wave": "C",
+  "write_surface": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance"
+}

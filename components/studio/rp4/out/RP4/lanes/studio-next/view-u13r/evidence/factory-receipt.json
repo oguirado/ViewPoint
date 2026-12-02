@@ -1,0 +1,73 @@
+{
+  "schema": "rp4.sn-view-u13r.factory/v1",
+  "unit": "SN-VIEW-U13R",
+  "status": "PASS_TECHNICAL",
+  "rc": 0,
+  "last_attempted_phase": "media",
+  "phase_rc": 0,
+  "gates": {
+    "positive": {
+      "command": [
+        "./check.sh",
+        "positive"
+      ],
+      "rc": 0,
+      "path": "evidence/check-positive.json",
+      "sha256": "41ded7c30a80d44d33c818a324a0b7344ba3e2c8606009e7be27e98480054dee"
+    },
+    "negative": {
+      "command": [
+        "./check.sh",
+        "negative"
+      ],
+      "rc": 1,
+      "path": "evidence/check-negative.json",
+      "sha256": "a018fe43070d80599d19a88ff8ea0925c9163a4862b2f622b900a2609d0ba462"
+    },
+    "invalid": {
+      "command": [
+        "./check.sh",
+        "invalid"
+      ],
+      "rc": 2,
+      "path": "evidence/check-invalid.json",
+      "sha256": "f00586ffcd14823a25c481906e85ed8e9f7481c7473e7e4af4a280a517590eec"
+    }
+  },
+  "comparison": "X/Y 16",
+  "incumbent": {
+    "name": "SN-VIEW-U12R",
+    "status": "PASS_TECHNICAL",
+    "muse_wonder": "ACCEPT",
+    "muse_wonder_receipt": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/w_astra3_rev_studio_next/view_u12r/wwave/receipts/lane_001.json",
+    "review_release": "HOLD_REA_UNAVAILABLE",
+    "operator_preference": "AUSENTE — no inventar"
+  },
+  "incumbent_receipt_sha256": "5f8ed64099e9069e3f38d0b0086e56ee857ea22db17fd9dd375bc878386090ac",
+  "input_pins_sha256": "57bbe0543b191822001bab7928933afc76c70c7b50d74243529a1b7c5751a86f",
+  "review_release": {
+    "mode": "visible_difference",
+    "expected_visible_beat": "GemDroid reaches toward PLAY, visibly stops short, withdraws, and settles without pressing.",
+    "media_path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u13r/REVIEW_blind.mp4",
+    "exact_blind_sha256": "e253cfcea282cc626f36442814d45a6cf55f640295daec5b2d83e9a41e5e6755",
+    "key_withheld": true,
+    "valid_receipt": "AUSENTE — no inventar",
+    "rea_executable": "AUSENTE — no inventar",
+    "status": "HOLD_REA_UNAVAILABLE",
+    "operator_preference": "AUSENTE — no inventar"
+  },
+  "preflight_sha256": "01e0c0b2d8b0458471b416c888b407f0a4f8bf9b56e2b519f43bb7108f97319f",
+  "controls_sha256": "6e2f1c073aa949ab018a3a91375b7d4f7c3597d965b19f3f884d446480de1b10",
+  "inherited_replay_sha256": "8bc5b7dbc6ceaffc97ca65744ef16c0e65677c3bbfebbdafcea46def18e5cc0f",
+  "media_evidence_sha256": "c0bd535577682574cf9641c377ec3eaf452e75c097e8182ebb65808c7bcdf5f1",
+  "render_equivalence_sha256": "8752fdadeae6afee6141f37b7d0977c4f420d739dfa9dda69bc6561f18630b85",
+  "settle_reuse_sha256": "e48fb142918906ce1796609270e90c2ccf0d9293e4a2fb5039d0ffe01171631c",
+  "candidate_artifacts": {
+    "take.blend": "95a6a5118e07d66e92cc029740bc9cb59c12d307d47d3df7efbbfe6d7a826c23",
+    "take.mp4": "cc4ba23073cdc2bfe0dd38c36648070ac961340bcda066598ee7daf6c8499805",
+    "contact-sheet.png": "b6ee35f78487ce7124b90f07353400b5ae68814c6961fd74f8353dee2c39366b",
+    "REVIEW_blind.mp4": "e253cfcea282cc626f36442814d45a6cf55f640295daec5b2d83e9a41e5e6755",
+    "KEY_operator.json": "d5c20fcc847411140ee95f00b516900d3c2ec628fdea7903bc3bb2f41e7f2889",
+    "PORT.md": "071335eaf4e338d12ef58e850f039cc9b7729c858c547eb3f326c0118bf3500c"
+  }
+}

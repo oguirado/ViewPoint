@@ -1,0 +1,54 @@
+{
+  "label": "inspect",
+  "command": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "--quiet",
+    "-p",
+    "MemoryHigh=6G",
+    "-p",
+    "MemoryMax=8G",
+    "-p",
+    "MemorySwapMax=0",
+    "nice",
+    "-n",
+    "15",
+    "taskset",
+    "-c",
+    "0-15",
+    "blender",
+    "-b",
+    "--disable-autoexec",
+    "-t",
+    "16",
+    "--python-exit-code",
+    "9",
+    "--python",
+    ".runtime/probe.py"
+  ],
+  "mem_available_bytes": 54952714240,
+  "projected_headroom_bytes": 32553672704,
+  "reservations": [
+    {
+      "unit": "metaviewer-arm64-8af940e3c4893d662f97874c.scope",
+      "current_bytes": 605147136,
+      "reserved_bytes": 7984787456
+    },
+    {
+      "unit": "run-rd89ab61ea8a74ce8975d85a7d92b3bff.scope",
+      "current_bytes": 2765615104,
+      "reserved_bytes": 5824319488
+    }
+  ],
+  "environment": {
+    "LC_ALL": "C.UTF-8",
+    "LANG": "C.UTF-8",
+    "TZ": "UTC",
+    "DISPLAY": "",
+    "CUDA_VISIBLE_DEVICES": "",
+    "GALLIUM_DRIVER": "llvmpipe"
+  },
+  "rc": 0,
+  "wall_seconds": 2.028
+}

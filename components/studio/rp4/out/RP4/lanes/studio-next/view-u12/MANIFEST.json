@@ -1,0 +1,354 @@
+{
+  "schema": "rp4.sn-view-u12.manifest/v1",
+  "unit": "SN-VIEW-U12",
+  "status": "HOLD_INSUFFICIENT_SCREEN_AREA",
+  "files": {
+    "PORT.md": "371ec903ef67388dd2b74d39b379bfd94f79f22e7f93278bd0afa5eb631a0a4d",
+    "RESULT.md": "f2b18218041b798585ed34d78df29579db8d5c6aac2c19c602cfd66dacb31c01",
+    "audit.py": "00e86228e095faaca4adb464a890d365367a7afb1784bdd9f0aa81a24765d6a9",
+    "check.sh": "fa1f66b0fb14ceef55da627a427711560d17e1f818fe4024138cbe0e44ffc554",
+    "diagnostic.py": "353eb7fbd8f19a23eff98be4c638b708cdaf13433a921e7265939d1ae09a6341",
+    "evidence/check-invalid.json": "71b89f3b84776b6dbf382c0890d16178b1012e81fa8112cd3bad8a1966161df7",
+    "evidence/check-negative.json": "0fbdc59efa2b1e9b151981c7a3858816b5d6d387acabe76b049824dad511310e",
+    "evidence/check-positive.json": "70d138175b343e6cbeb319b4aea6dd99f80662f6ddba03a218b06d1bd62cbc45",
+    "evidence/contact-sheet-command.json": "be8314244ad629bc93e456577656462d59a8f1904ea8fd862519802a9120fdc8",
+    "evidence/contact-sheet.png": "cb55b6186a8915818a1e50d5363257f2adfbf032f21119fd8f4c8c0f702e7dd8",
+    "evidence/diagnostic-1-scope.json": "58bb4b78b1217c00feab37be51505defb384e5589f4e865575605a930be1e67e",
+    "evidence/diagnostic-1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "evidence/hold-receipt.json": "f8de4b61b9c3215376fef97169a6f55f7af08c2235028e6c88ff821f6eceac43",
+    "evidence/static.json": "4d6a384d31888f4698f24eec0a3390f8908e266d91a78e5758f733dd902e782d",
+    "evidence/visibility-1-scope.json": "a14a06e4a6fe63cf543cc00c2245f3fdd453f627467ca77ef5272be295f33ac7",
+    "evidence/visibility-1.log": "db81871dfda886f849f6ce9f045d40644a1b19e99c78d789871eb9bd82a4fb3a",
+    "evidence/visibility-2-scope.json": "4882be8396cc0f591edd0b97091ff96b6288a0e0e22147fee533ec98be522f63",
+    "evidence/visibility-2.log": "db81871dfda886f849f6ce9f045d40644a1b19e99c78d789871eb9bd82a4fb3a",
+    "evidence/visibility-3-scope.json": "6604963dbffc811dca3f692d63a91a9e54af60d824b3cb253875df9cd544ab1e",
+    "evidence/visibility-3.log": "db81871dfda886f849f6ce9f045d40644a1b19e99c78d789871eb9bd82a4fb3a",
+    "evidence/visibility.json": "1c22c3341aa0f6c5fa657f4949f779d6add42ef7116cb5db9ded778171ae3e4b",
+    "gate.py": "fde010a53f982500781e7f32d774b1d5b07e687ba298dd8a87267f4c13f8f04f",
+    "probe.py": "5fcf146063a28e38eb6a292faf1a7f9c7c68daa310e6f8a5b51bb29862b2dedc",
+    "publish.py": "74be0a6a52292af2316b2d0b0e679f1c308848494b38df53db6a0c5c0da52abf",
+    "run.sh": "1fa73d58c87b0953ea862e6e1b9a2318f6cb67b79b12c4196da5fe3d46ef1ef3",
+    "scope.py": "910d9e3ee15e3f898cfc684c2a00ff87f6e9e44e6b55d8bdb1c7955991e72b0e"
+  },
+  "input_pins": {
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/CONTEXT_RP4.md": "dfae562d924abefedf1f0d9f86c0c756eadf9849d6958dcd92cff205f7abe8b9",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/RP4_PLAN.md": "d58841f31102789e863b225a7d6c5ac8cf141e5bff61f648868b00e2abd4eb9a",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/RP4_UNITS.jsonl": "ca53d0b7afd82318e10a6c8a38a5d08892b236b37497a23a1290687988716724",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/REV-studio-next/view-u11/review.json": "8f216b4311f4accdc4e0db991911f552e31282f6632211d06d52d0d7d83d4ca1",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/sound/CUES.json": "2c66c617be99053f00fa70f7992e0f5a46a55dbfb321f02aedf8f0ea3180f2c6",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u10/evidence/factory-receipt.json": "27e6686252ede7b4788954a57d43c27bffd4302363239f9f559e006755db660e",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u11/evidence/factory-receipt.json": "f2de1f4dac9096ffbff791c752fba3dbf149fb704f7b771738c18f14e77dec08",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u11/evidence/pose-gate.json": "d9523f7971229499a82994a6ef8408efd53e56c60234c5f83b19cc6c6aaed201",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u11/take.blend": "06a8a3d7a9d64e13d6921d0cb960540beb8322d56dda87abcb392133ae8c8434",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u11/take.mp4": "f96dcf604f005fe08f10fa89862937cd9df88da88144d5802ffcac93899b8858",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/VIEW.md": "abe13ea270b71bcd03efb98835a05e981970f121798cf7b60bb6fb93b771a2cc",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/view.py": "5d3bd9664eafd35f28aef802c3d3fb85623fb49aa809b263fe4908e529000a40",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u4/CUTS.json": "fb1450f45cc61c2de91ee6fe7389294e6423ba14b3c8e6dbf4d2c3d7ceab8aa5",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u4/cut_rules.py": "7e244a1837710ce87ea7e2489519c13ff97d6298609183fcba0e6b3d931fb399",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u8b/contract.py": "2d6ff7313788f87055156b1357d43475fc7e97258fab6983a8bc2f479f99fb03",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u8b/evidence/factory-receipt.json": "68f0cba25c1e6d9c347e45e91da7e01ca07266771e29d94f3a11402b2be3e8cd",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u8b/scene.py": "0f669d1aba8c74c6b04133c798a932cdf924bdb3a0d1f1d9f89f91c00ec68055",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/tools/unit_chain2.sh": "8c8020834a820a75ff5a4863e1bd07db20a03f0d85943cbd7110782c61d6fc21",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/w_astra3_rev_studio_next/view_u11/wwave/receipts/lane_001.json": "3c897ff95d3865c032faa873ed6edefce708a447d056d205921e8f6cc175f351",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/w_strat_next_1202/ASTRA_NEXT_STRATEGY.md": "2f49e2f2cb414d661ec6218601de2f4698fd8acdba78a880bcf9bdb457089341",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/w_unit_sn_view_u12/ctx.md": "311bb2653b7d98db7bc5b3546591a7d63c46919374e7a6737e9146fdac0f6a88",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/w_unit_sn_view_u12/wave/oneshot-inputs/task.md": "ca6698687d9af78ae5e2a7205debc056001749d2d4dfc1cd49f42a1cf6065df5"
+  },
+  "commands": [
+    {
+      "command": [
+        "python3",
+        "-B",
+        "audit.py"
+      ],
+      "rc": 0
+    },
+    {
+      "label": "diagnostic-1",
+      "command": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "--quiet",
+        "-p",
+        "MemoryHigh=6G",
+        "-p",
+        "MemoryMax=8G",
+        "-p",
+        "MemorySwapMax=0",
+        "nice",
+        "-n",
+        "15",
+        "taskset",
+        "-c",
+        "0-15",
+        "python3",
+        "-B",
+        "diagnostic.py"
+      ],
+      "mem_available_bytes": 50697154560,
+      "projected_headroom_bytes": 34099867648,
+      "reservations": [
+        {
+          "unit": "metaviewer-arm64-8af940e3c4893d662f97874c.scope",
+          "current_bytes": 582582272,
+          "reserved_bytes": 8007352320
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "LANG": "C.UTF-8",
+        "TZ": "UTC",
+        "DISPLAY": "",
+        "CUDA_VISIBLE_DEVICES": "",
+        "GALLIUM_DRIVER": "llvmpipe",
+        "__EGL_VENDOR_LIBRARY_FILENAMES": "/usr/share/glvnd/egl_vendor.d/50_mesa.json",
+        "EGL_PLATFORM": "surfaceless"
+      },
+      "rc": 0,
+      "wall_seconds": 3.206
+    },
+    {
+      "label": "visibility-1",
+      "command": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "--quiet",
+        "-p",
+        "MemoryHigh=6G",
+        "-p",
+        "MemoryMax=8G",
+        "-p",
+        "MemorySwapMax=0",
+        "nice",
+        "-n",
+        "15",
+        "taskset",
+        "-c",
+        "0-15",
+        "blender",
+        "-b",
+        "--disable-autoexec",
+        "-t",
+        "16",
+        "--python-exit-code",
+        "9",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u11/take.blend",
+        "--python",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u12/probe.py"
+      ],
+      "mem_available_bytes": 51344191488,
+      "projected_headroom_bytes": 34747187200,
+      "reservations": [
+        {
+          "unit": "metaviewer-arm64-8af940e3c4893d662f97874c.scope",
+          "current_bytes": 582864896,
+          "reserved_bytes": 8007069696
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "LANG": "C.UTF-8",
+        "TZ": "UTC",
+        "DISPLAY": "",
+        "CUDA_VISIBLE_DEVICES": "",
+        "GALLIUM_DRIVER": "llvmpipe",
+        "__EGL_VENDOR_LIBRARY_FILENAMES": "/usr/share/glvnd/egl_vendor.d/50_mesa.json",
+        "EGL_PLATFORM": "surfaceless"
+      },
+      "rc": 0,
+      "wall_seconds": 12.104
+    },
+    {
+      "label": "visibility-2",
+      "command": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "--quiet",
+        "-p",
+        "MemoryHigh=6G",
+        "-p",
+        "MemoryMax=8G",
+        "-p",
+        "MemorySwapMax=0",
+        "nice",
+        "-n",
+        "15",
+        "taskset",
+        "-c",
+        "0-15",
+        "blender",
+        "-b",
+        "--disable-autoexec",
+        "-t",
+        "16",
+        "--python-exit-code",
+        "9",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u11/take.blend",
+        "--python",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u12/probe.py"
+      ],
+      "mem_available_bytes": 51241316352,
+      "projected_headroom_bytes": 34643910656,
+      "reservations": [
+        {
+          "unit": "metaviewer-arm64-8af940e3c4893d662f97874c.scope",
+          "current_bytes": 582463488,
+          "reserved_bytes": 8007471104
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "LANG": "C.UTF-8",
+        "TZ": "UTC",
+        "DISPLAY": "",
+        "CUDA_VISIBLE_DEVICES": "",
+        "GALLIUM_DRIVER": "llvmpipe",
+        "__EGL_VENDOR_LIBRARY_FILENAMES": "/usr/share/glvnd/egl_vendor.d/50_mesa.json",
+        "EGL_PLATFORM": "surfaceless"
+      },
+      "rc": 0,
+      "wall_seconds": 13.807
+    },
+    {
+      "label": "visibility-3",
+      "command": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "--quiet",
+        "-p",
+        "MemoryHigh=6G",
+        "-p",
+        "MemoryMax=8G",
+        "-p",
+        "MemorySwapMax=0",
+        "nice",
+        "-n",
+        "15",
+        "taskset",
+        "-c",
+        "0-15",
+        "blender",
+        "-b",
+        "--disable-autoexec",
+        "-t",
+        "16",
+        "--python-exit-code",
+        "9",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u11/take.blend",
+        "--python",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u12/probe.py"
+      ],
+      "mem_available_bytes": 50812653568,
+      "projected_headroom_bytes": 34215497728,
+      "reservations": [
+        {
+          "unit": "metaviewer-arm64-8af940e3c4893d662f97874c.scope",
+          "current_bytes": 582713344,
+          "reserved_bytes": 8007221248
+        }
+      ],
+      "environment": {
+        "LC_ALL": "C.UTF-8",
+        "LANG": "C.UTF-8",
+        "TZ": "UTC",
+        "DISPLAY": "",
+        "CUDA_VISIBLE_DEVICES": "",
+        "GALLIUM_DRIVER": "llvmpipe",
+        "__EGL_VENDOR_LIBRARY_FILENAMES": "/usr/share/glvnd/egl_vendor.d/50_mesa.json",
+        "EGL_PLATFORM": "surfaceless"
+      },
+      "rc": 0,
+      "wall_seconds": 12.739
+    },
+    {
+      "command": [
+        "ffmpeg",
+        "-hide_banner",
+        "-nostdin",
+        "-v",
+        "error",
+        "-threads",
+        "2",
+        "-i",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u11/take.mp4",
+        "-map",
+        "0:v:0",
+        "-an",
+        "-filter_threads",
+        "2",
+        "-vf",
+        "select=eq(n\\,217)+eq(n\\,218)+eq(n\\,221)+eq(n\\,238)+eq(n\\,239)+eq(n\\,287),scale=640:360:flags=lanczos",
+        "-fps_mode",
+        "vfr",
+        "-threads:v",
+        "1",
+        "-f",
+        "rawvideo",
+        "-pix_fmt",
+        "rgb24",
+        "pipe:1"
+      ],
+      "rc": 0,
+      "frames": [
+        218,
+        219,
+        222,
+        239,
+        240,
+        288
+      ],
+      "source_sha256": "f96dcf604f005fe08f10fa89862937cd9df88da88144d5802ffcac93899b8858",
+      "visibility_sha256": "1c22c3341aa0f6c5fa657f4949f779d6add42ef7116cb5db9ded778171ae3e4b",
+      "diagnostic_sha256": "353eb7fbd8f19a23eff98be4c638b708cdaf13433a921e7265939d1ae09a6341",
+      "image_sha256": "cb55b6186a8915818a1e50d5363257f2adfbf032f21119fd8f4c8c0f702e7dd8"
+    },
+    {
+      "command": [
+        "./check.sh",
+        "positive"
+      ],
+      "rc": 0,
+      "file": "evidence/check-positive.json",
+      "sha256": "70d138175b343e6cbeb319b4aea6dd99f80662f6ddba03a218b06d1bd62cbc45"
+    },
+    {
+      "command": [
+        "./check.sh",
+        "negative"
+      ],
+      "rc": 1,
+      "file": "evidence/check-negative.json",
+      "sha256": "0fbdc59efa2b1e9b151981c7a3858816b5d6d387acabe76b049824dad511310e"
+    },
+    {
+      "command": [
+        "./check.sh",
+        "invalid"
+      ],
+      "rc": 2,
+      "file": "evidence/check-invalid.json",
+      "sha256": "71b89f3b84776b6dbf382c0890d16178b1012e81fa8112cd3bad8a1966161df7"
+    },
+    {
+      "command": [
+        "./run.sh"
+      ],
+      "rc": 1,
+      "ending_phase": "visibility"
+    }
+  ],
+  "candidate_artifacts_absent": [
+    "take.blend",
+    "take.mp4",
+    "contact-sheet.png",
+    "REVIEW_blind.mp4",
+    "KEY_operator.json",
+    "evidence/factory-receipt.json"
+  ],
+  "scope_attempts": 4,
+  "scope_refusals": 0
+}

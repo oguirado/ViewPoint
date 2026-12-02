@@ -1,0 +1,103 @@
+{
+  "label": "build-3",
+  "command": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "--quiet",
+    "-p",
+    "MemoryHigh=6G",
+    "-p",
+    "MemoryMax=8G",
+    "-p",
+    "MemorySwapMax=0",
+    "nice",
+    "-n",
+    "15",
+    "taskset",
+    "-c",
+    "0-15",
+    "blender",
+    "-b",
+    "--disable-autoexec",
+    "-t",
+    "16",
+    "--python-exit-code",
+    "9",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u5/take.blend",
+    "--python",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u6/stride.py"
+  ],
+  "mem_available_bytes": 36933378048,
+  "projected_headroom_bytes": -43557474304,
+  "reservations": [
+    {
+      "unit": "metaviewer-arm64-8af940e3c4893d662f97874c.scope",
+      "current_bytes": 573894656,
+      "reserved_bytes": 8016039936
+    },
+    {
+      "unit": "run-r1e5868868016497abc8c0edb715aa1e9.scope",
+      "current_bytes": 339730432,
+      "reserved_bytes": 8250204160
+    },
+    {
+      "unit": "run-r22d55e7d2db749079724f05e5e544f4e.scope",
+      "current_bytes": 443187200,
+      "reserved_bytes": 8146747392
+    },
+    {
+      "unit": "run-r542a5ba39de848c38355754321d8e633.scope",
+      "current_bytes": 269606912,
+      "reserved_bytes": 8320327680
+    },
+    {
+      "unit": "run-r64c23ce022de409b863c20cb9fda0650.scope",
+      "current_bytes": 1282777088,
+      "reserved_bytes": 7307157504
+    },
+    {
+      "unit": "run-r9564de799c6943a8b6b74e914d91dedb.scope",
+      "current_bytes": 547069952,
+      "reserved_bytes": 8042864640
+    },
+    {
+      "unit": "run-r996a2907bfb84c4ebe21249738fcbaf1.scope",
+      "current_bytes": 1122693120,
+      "reserved_bytes": 7467241472
+    },
+    {
+      "unit": "run-re259ffd96430409eba02cd0c67100331.scope",
+      "current_bytes": 321417216,
+      "reserved_bytes": 8268517376
+    },
+    {
+      "unit": "run-re5d76cb5dfe94bde80b51dbf85fba45c.scope",
+      "current_bytes": 508116992,
+      "reserved_bytes": 8081817600
+    }
+  ],
+  "environment": {
+    "LC_ALL": "C.UTF-8",
+    "LANG": "C.UTF-8",
+    "TZ": "UTC",
+    "DISPLAY": "",
+    "CUDA_VISIBLE_DEVICES": "",
+    "GALLIUM_DRIVER": "llvmpipe",
+    "__EGL_VENDOR_LIBRARY_FILENAMES": "/usr/share/glvnd/egl_vendor.d/50_mesa.json",
+    "EGL_PLATFORM": "surfaceless"
+  },
+  "rc": 2,
+  "refusal": {
+    "reason": "RAM admission",
+    "retry_when": "projected headroom >= 20 GiB",
+    "next_command": [
+      "python3",
+      "scope.py",
+      "build-3",
+      "../view-u5/take.blend",
+      "--python",
+      "stride.py"
+    ]
+  }
+}

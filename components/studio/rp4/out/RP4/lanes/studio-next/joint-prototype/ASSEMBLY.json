@@ -1,0 +1,607 @@
+{
+  "asset": "GemDroid template",
+  "baseline": "run-mck55gvf",
+  "collection": "GemDroid template | mechanical assemblies",
+  "fit": "Explicit assisted hard-surface construction. Baked UVs preserved on head, torso and gloves. New armor and mounting covers use nearest-triangle barycentric projection from the corresponding rigid shell.",
+  "handedness": "R=bone_7 side, L=bone_11 side",
+  "hip_pocket": {
+    "contact": "closed machined clearance plane fitted over the archived left thigh sweep",
+    "input_pose_samples": 1149,
+    "limiting_part": "L.upper leg | pressure shell",
+    "padding_mm": 2.0,
+    "plane_normal_torso_local": [
+      -0.2182178795337677,
+      0.8728715181350708,
+      -0.4364357590675354
+    ],
+    "plane_offset_m": -0.19851439851522446,
+    "torso_after_volume_m3": 0.4331340984315024,
+    "torso_before_volume_m3": 0.449912401304712,
+    "torso_volume_preserved_fraction": 0.9627076230293858,
+    "worst_pose": 172.0
+  },
+  "incumbent_objects": [
+    "GemDroid Studio",
+    "Right shoulder socket journal",
+    "Right shoulder sleeve trunnion",
+    "Right shoulder outer sleeve",
+    "Right shoulder inner spindle",
+    "Right forearm wrist socket",
+    "Right hand wrist hub",
+    "Right wrist outer sleeve",
+    "Right wrist inner spindle",
+    "Right forearm end plate",
+    "Right hand end plate"
+  ],
+  "joints": [
+    {
+      "ball": "R.shoulder | ball",
+      "ball_radius_m": 0.055,
+      "bone_child": 7,
+      "bone_parent": 6,
+      "boss": "R.shoulder | rear bearing boss",
+      "max_fitted_swing_deg": 35.61267573289721,
+      "mouth_axis_local": [
+        -0.31796467304229736,
+        0.9440401196479797,
+        -0.0876736119389534
+      ],
+      "mouth_half_angle_deg": 55.0,
+      "name": "R.shoulder",
+      "parent_center_local": [
+        0.018702220171689987,
+        0.32908564805984497,
+        0.026925908401608467
+      ],
+      "race_clearance_m": 0.00056,
+      "rear_boss_fit": {
+        "end_from_pivot_m": 0.079,
+        "end_radius_m": 0.030250000000000003,
+        "start_from_pivot_m": 0.056999999999999995,
+        "start_radius_m": 0.01375
+      },
+      "sides": 36,
+      "socket": "R.shoulder | socket",
+      "socket_thickness_m": 0.006,
+      "stem": "R.shoulder | keyed stem",
+      "stem_axis_local": [
+        -0.48982182145118713,
+        0.8519906997680664,
+        0.1848958283662796
+      ],
+      "stem_ratio": 0.2,
+      "swing_hard_stop_deg": 43.46304096718451,
+      "twist": "free axial rotation of the spherical seat"
+    },
+    {
+      "ball": "R.elbow | ball",
+      "ball_radius_m": 0.05,
+      "bone_child": 8,
+      "bone_parent": 7,
+      "boss": "R.elbow | rear bearing boss",
+      "max_fitted_swing_deg": 15.366152178233305,
+      "mouth_axis_local": [
+        0.5107701420783997,
+        0.7928308248519897,
+        -0.3324652910232544
+      ],
+      "mouth_half_angle_deg": 34.0,
+      "name": "R.elbow",
+      "parent_center_local": [
+        0.01190219633281231,
+        0.23421308398246765,
+        -0.009500600397586823
+      ],
+      "race_clearance_m": 0.00055,
+      "rear_boss_fit": {
+        "end_from_pivot_m": 0.074,
+        "end_radius_m": 0.027500000000000004,
+        "start_from_pivot_m": 0.052000000000000005,
+        "start_radius_m": 0.0125
+      },
+      "sides": 32,
+      "socket": "R.elbow | socket",
+      "socket_mount_ball_clearance_cut_m": 0.052500000000000005,
+      "socket_thickness_m": 0.006,
+      "stem": "R.elbow | keyed stem",
+      "stem_axis_local": [
+        -0.006281154230237007,
+        0.9967162609100342,
+        0.0807291641831398
+      ],
+      "stem_ratio": 0.2,
+      "swing_hard_stop_deg": 22.46304096718451,
+      "twist": "free axial rotation of the spherical seat"
+    },
+    {
+      "ball": "R.wrist | ball",
+      "ball_mount_fit": {
+        "carrier": "R.hand | original baked glove",
+        "endpoint_child_local_m": [
+          0.030562160536646843,
+          0.06516017764806747,
+          -0.028567111119627953
+        ],
+        "purpose": "Route the fixed mount outside the swept socket mouth to preserve stem-first contact.",
+        "start_child_local_m": [
+          0.02348395064473152,
+          0.05006905272603035,
+          -0.02195095457136631
+        ]
+      },
+      "ball_radius_m": 0.044,
+      "bone_child": 9,
+      "bone_parent": 8,
+      "boss": "R.wrist | rear bearing boss",
+      "max_fitted_swing_deg": 23.772374617321155,
+      "mouth_axis_local": [
+        0.5107701420783997,
+        0.7928308248519897,
+        -0.3324652910232544
+      ],
+      "mouth_half_angle_deg": 43.0,
+      "name": "R.wrist",
+      "parent_center_local": [
+        0.019069576635956764,
+        0.29650431871414185,
+        -0.0028873139526695013
+      ],
+      "race_clearance_m": 0.00055,
+      "rear_boss_fit": {
+        "end_from_pivot_m": 0.06799999999999999,
+        "end_radius_m": 0.0242,
+        "start_from_pivot_m": 0.046,
+        "start_radius_m": 0.011
+      },
+      "sides": 32,
+      "socket": "R.wrist | socket",
+      "socket_thickness_m": 0.006,
+      "stem": "R.wrist | keyed stem",
+      "stem_axis_local": [
+        0.3946882486343384,
+        0.8414966464042664,
+        -0.3689236044883728
+      ],
+      "stem_ratio": 0.2,
+      "swing_hard_stop_deg": 31.46304096718451,
+      "twist": "free axial rotation of the spherical seat"
+    },
+    {
+      "ball": "L.shoulder | ball",
+      "ball_radius_m": 0.055,
+      "bone_child": 11,
+      "bone_parent": 10,
+      "boss": "L.shoulder | rear bearing boss",
+      "max_fitted_swing_deg": 11.520840274516656,
+      "mouth_axis_local": [
+        0.03277640789747238,
+        0.8775854110717773,
+        -0.4782986044883728
+      ],
+      "mouth_half_angle_deg": 31.0,
+      "name": "L.shoulder",
+      "parent_center_local": [
+        -0.01798051968216896,
+        0.32923537492752075,
+        0.026379158720374107
+      ],
+      "race_clearance_m": 0.00056,
+      "rear_boss_fit": {
+        "end_from_pivot_m": 0.079,
+        "end_radius_m": 0.030250000000000003,
+        "start_from_pivot_m": 0.056999999999999995,
+        "start_radius_m": 0.01375
+      },
+      "sides": 36,
+      "socket": "L.shoulder | socket",
+      "socket_thickness_m": 0.006,
+      "stem": "L.shoulder | keyed stem",
+      "stem_axis_local": [
+        0.491277813911438,
+        0.8410205245018005,
+        0.2265625
+      ],
+      "stem_ratio": 0.2,
+      "swing_hard_stop_deg": 19.46304096718451,
+      "twist": "free axial rotation of the spherical seat"
+    },
+    {
+      "ball": "L.elbow | ball",
+      "ball_radius_m": 0.05,
+      "bone_child": 12,
+      "bone_parent": 11,
+      "boss": "L.elbow | rear bearing boss",
+      "max_fitted_swing_deg": 1.844101121492749,
+      "mouth_axis_local": [
+        -0.39778411388397217,
+        0.874142050743103,
+        -0.2786458432674408
+      ],
+      "mouth_half_angle_deg": 21.0,
+      "name": "L.elbow",
+      "parent_center_local": [
+        -0.010711857117712498,
+        0.23348337411880493,
+        -0.011619765311479568
+      ],
+      "race_clearance_m": 0.00055,
+      "rear_boss_fit": {
+        "end_from_pivot_m": 0.074,
+        "end_radius_m": 0.027500000000000004,
+        "start_from_pivot_m": 0.052000000000000005,
+        "start_radius_m": 0.0125
+      },
+      "sides": 32,
+      "socket": "L.elbow | socket",
+      "socket_thickness_m": 0.006,
+      "stem": "L.elbow | keyed stem",
+      "stem_axis_local": [
+        0.025199666619300842,
+        0.9969557523727417,
+        -0.0737847238779068
+      ],
+      "stem_ratio": 0.2,
+      "swing_hard_stop_deg": 9.463040967184511,
+      "twist": "free axial rotation of the spherical seat"
+    },
+    {
+      "ball": "L.wrist | ball",
+      "ball_mount_fit": {
+        "carrier": "L.hand | original baked glove",
+        "endpoint_child_local_m": [
+          -0.01649385690689087,
+          0.06318361312150955,
+          0.002311875345185399
+        ],
+        "purpose": "Route the fixed mount outside the swept socket mouth to preserve stem-first contact.",
+        "start_child_local_m": [
+          -0.0034123375080525875,
+          0.05939558148384094,
+          -0.0008780381758697331
+        ]
+      },
+      "ball_radius_m": 0.044,
+      "bone_child": 13,
+      "bone_parent": 12,
+      "boss": "L.wrist | rear bearing boss",
+      "max_fitted_swing_deg": 0.08919437101530794,
+      "mouth_axis_local": [
+        -0.05735020712018013,
+        0.9982450604438782,
+        -0.0147569440305233
+      ],
+      "mouth_half_angle_deg": 19.0,
+      "name": "L.wrist",
+      "parent_center_local": [
+        -0.019129641354084015,
+        0.29557928442955017,
+        -0.00596241420134902
+      ],
+      "race_clearance_m": 0.00055,
+      "rear_boss_fit": {
+        "end_from_pivot_m": 0.06799999999999999,
+        "end_radius_m": 0.0242,
+        "start_from_pivot_m": 0.046,
+        "start_radius_m": 0.011
+      },
+      "sides": 32,
+      "socket": "L.wrist | socket",
+      "socket_thickness_m": 0.006,
+      "stem": "L.wrist | keyed stem",
+      "stem_axis_local": [
+        -0.05735020712018013,
+        0.9982450604438782,
+        -0.0147569440305233
+      ],
+      "stem_ratio": 0.2,
+      "swing_hard_stop_deg": 7.4630409671845115,
+      "twist": "free axial rotation of the spherical seat"
+    },
+    {
+      "ball": "R.hip | ball",
+      "ball_radius_m": 0.02,
+      "bone_child": 14,
+      "bone_parent": 0,
+      "boss": "R.hip | rear bearing boss",
+      "max_fitted_swing_deg": 44.011749391465436,
+      "mouth_axis_local": [
+        -0.7513534426689148,
+        -0.14739161729812622,
+        -0.6432291865348816
+      ],
+      "mouth_half_angle_deg": 63.0,
+      "name": "R.hip",
+      "parent_center_local": [
+        -0.18768955767154694,
+        0.05564320087432861,
+        -0.0032677112612873316
+      ],
+      "race_clearance_m": 0.00048,
+      "rear_boss_fit": {
+        "end_from_pivot_m": 0.0412,
+        "end_radius_m": 0.011000000000000001,
+        "start_from_pivot_m": 0.021480000000000003,
+        "start_radius_m": 0.005
+      },
+      "sides": 22,
+      "socket": "R.hip | socket",
+      "socket_mount_fit": {
+        "carrier": "GemDroid | original baked torso",
+        "endpoint_adjustment_socket_parent_local_m": [
+          0.0,
+          -0.054999999701976776,
+          0.0
+        ],
+        "endpoint_before_adjustment_socket_parent_local_m": [
+          -0.07744816690683365,
+          0.022960595786571503,
+          -0.001348387449979782
+        ]
+      },
+      "socket_thickness_m": 0.0032,
+      "stem": "R.hip | keyed stem",
+      "stem_axis_local": [
+        -0.7755419611930847,
+        0.6263343691825867,
+        -0.0789930522441864
+      ],
+      "stem_ratio": 0.2,
+      "swing_hard_stop_deg": 51.46304096718451,
+      "twist": "free axial rotation of the spherical seat"
+    },
+    {
+      "ball": "R.knee | ball",
+      "ball_radius_m": 0.018,
+      "bone_child": 15,
+      "bone_parent": 14,
+      "boss": "R.knee | rear bearing boss",
+      "max_fitted_swing_deg": 47.391749371894235,
+      "mouth_axis_local": [
+        -0.7227602601051331,
+        0.12507015466690063,
+        0.6796875
+      ],
+      "mouth_half_angle_deg": 66.0,
+      "name": "R.knee",
+      "parent_center_local": [
+        -0.024065837264060974,
+        0.05006672814488411,
+        -0.004889719653874636
+      ],
+      "race_clearance_m": 0.00048,
+      "rear_boss_fit": {
+        "end_from_pivot_m": 0.03888,
+        "end_radius_m": 0.0099,
+        "start_from_pivot_m": 0.01948,
+        "start_radius_m": 0.0045
+      },
+      "sides": 22,
+      "socket": "R.knee | socket",
+      "socket_mount_ball_clearance_cut_m": 0.0195,
+      "socket_thickness_m": 0.0028799999999999997,
+      "stem": "R.knee | keyed stem",
+      "stem_axis_local": [
+        -0.5510818362236023,
+        0.8188526034355164,
+        -0.1605902761220932
+      ],
+      "stem_ratio": 0.2,
+      "swing_hard_stop_deg": 54.46304096718451,
+      "twist": "free axial rotation of the spherical seat"
+    },
+    {
+      "ball": "R.ankle | ball",
+      "ball_mount_fit": {
+        "carrier": "R.boot | armored upper",
+        "endpoint_child_local_m": [
+          0.0,
+          -0.029999999329447746,
+          -0.07199999690055847
+        ],
+        "purpose": "Route the fixed mount outside the swept socket mouth to preserve stem-first contact.",
+        "start_child_local_m": [
+          0.012002691626548767,
+          -0.01718861795961857,
+          -0.057816408574581146
+        ]
+      },
+      "ball_radius_m": 0.046,
+      "bone_child": 16,
+      "bone_parent": 15,
+      "boss": "R.ankle | rear bearing boss",
+      "max_fitted_swing_deg": 29.245965027755943,
+      "mouth_axis_local": [
+        -0.09082816541194916,
+        0.9951286315917969,
+        -0.0383308045566082
+      ],
+      "mouth_half_angle_deg": 48.00000000000001,
+      "name": "R.ankle",
+      "parent_center_local": [
+        -0.02274526096880436,
+        0.2492007613182068,
+        -0.009598827920854092
+      ],
+      "race_clearance_m": 0.00055,
+      "rear_boss_fit": {
+        "end_from_pivot_m": 0.066,
+        "end_radius_m": 0.0092,
+        "start_from_pivot_m": 0.048,
+        "start_radius_m": 0.00736
+      },
+      "sides": 32,
+      "socket": "R.ankle | socket",
+      "socket_mount_stop_fit": {
+        "near_radius_m": 0.0134504,
+        "relieved_part": "R.boot | armored upper"
+      },
+      "socket_thickness_m": 0.006,
+      "stem": "R.ankle | keyed stem",
+      "stem_axis_local": [
+        0.1951657086610794,
+        -0.2794897258281708,
+        -0.9401041865348816
+      ],
+      "stem_ratio": 0.2,
+      "swing_hard_stop_deg": 36.46304096718452,
+      "twist": "free axial rotation of the spherical seat"
+    },
+    {
+      "ball": "L.hip | ball",
+      "ball_radius_m": 0.02,
+      "bone_child": 18,
+      "bone_parent": 0,
+      "boss": "L.hip | rear bearing boss",
+      "max_fitted_swing_deg": 53.146913314976175,
+      "mouth_axis_local": [
+        0.6798949837684631,
+        0.04747897386550903,
+        -0.7317708134651184
+      ],
+      "mouth_half_angle_deg": 72.0,
+      "name": "L.hip",
+      "parent_center_local": [
+        0.18351022899150848,
+        0.0517859049141407,
+        -0.006779511924833059
+      ],
+      "race_clearance_m": 0.00048,
+      "rear_boss_fit": {
+        "end_from_pivot_m": 0.0412,
+        "end_radius_m": 0.011000000000000001,
+        "start_from_pivot_m": 0.021480000000000003,
+        "start_radius_m": 0.005
+      },
+      "sides": 22,
+      "socket": "L.hip | socket",
+      "socket_thickness_m": 0.0032,
+      "stem": "L.hip | keyed stem",
+      "stem_axis_local": [
+        0.7474019527435303,
+        0.619333028793335,
+        0.2404513955116272
+      ],
+      "stem_ratio": 0.2,
+      "swing_hard_stop_deg": 60.46304096718451,
+      "twist": "free axial rotation of the spherical seat"
+    },
+    {
+      "ball": "L.knee | ball",
+      "ball_radius_m": 0.018,
+      "bone_child": 19,
+      "bone_parent": 18,
+      "boss": "L.knee | rear bearing boss",
+      "max_fitted_swing_deg": 50.36244024484356,
+      "mouth_axis_local": [
+        0.842738151550293,
+        -0.21003296971321106,
+        0.4956597089767456
+      ],
+      "mouth_half_angle_deg": 69.0,
+      "name": "L.knee",
+      "parent_center_local": [
+        0.021932944655418396,
+        0.05007241666316986,
+        0.00032979503157548606
+      ],
+      "race_clearance_m": 0.00048,
+      "rear_boss_fit": {
+        "end_from_pivot_m": 0.03888,
+        "end_radius_m": 0.0099,
+        "start_from_pivot_m": 0.01948,
+        "start_radius_m": 0.0045
+      },
+      "sides": 22,
+      "socket": "L.knee | socket",
+      "socket_mount_ball_clearance_cut_m": 0.0195,
+      "socket_thickness_m": 0.0028799999999999997,
+      "stem": "L.knee | keyed stem",
+      "stem_axis_local": [
+        0.6182121634483337,
+        0.7731710076332092,
+        -0.1414930522441864
+      ],
+      "stem_ratio": 0.2,
+      "swing_hard_stop_deg": 57.46304096718451,
+      "twist": "free axial rotation of the spherical seat"
+    },
+    {
+      "ball": "L.ankle | ball",
+      "ball_mount_fit": {
+        "carrier": "L.boot | armored upper",
+        "endpoint_child_local_m": [
+          0.029999999329447746,
+          0.009999999776482582,
+          -0.07000000029802322
+        ],
+        "purpose": "Route the fixed mount outside the swept socket mouth to preserve stem-first contact.",
+        "start_child_local_m": [
+          0.0,
+          0.0,
+          -0.061500001698732376
+        ]
+      },
+      "ball_radius_m": 0.046,
+      "bone_child": 20,
+      "bone_parent": 19,
+      "boss": "L.ankle | rear bearing boss",
+      "max_fitted_swing_deg": 30.357800078773863,
+      "mouth_axis_local": [
+        -0.15548542141914368,
+        0.9661779403686523,
+        -0.2057291716337204
+      ],
+      "mouth_half_angle_deg": 49.0,
+      "name": "L.ankle",
+      "parent_center_local": [
+        0.021498441696166992,
+        0.24953924119472504,
+        -0.0006473826942965388
+      ],
+      "race_clearance_m": 0.00055,
+      "rear_boss_fit": {
+        "end_from_pivot_m": 0.06999999999999999,
+        "end_radius_m": 0.025300000000000003,
+        "start_from_pivot_m": 0.048,
+        "start_radius_m": 0.0115
+      },
+      "sides": 32,
+      "socket": "L.ankle | socket",
+      "socket_thickness_m": 0.006,
+      "stem": "L.ankle | keyed stem",
+      "stem_axis_local": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "stem_ratio": 0.2,
+      "swing_hard_stop_deg": 37.46304096718451,
+      "twist": "free axial rotation of the spherical seat"
+    }
+  ],
+  "material": "GemDroid Studio PBR",
+  "packed_atlas": [
+    "base-color",
+    "metallic-roughness",
+    "normal"
+  ],
+  "schema": "sn-b-joint.assembly.v1",
+  "sole_suspension": {
+    "L": {
+      "bone": 20,
+      "plate": "L.boot | sole suspension",
+      "rotation_max_deg": 0.17693865179075874,
+      "translation_max_mm": 2.2190328709262546
+    },
+    "R": {
+      "bone": 16,
+      "plate": "R.boot | sole suspension",
+      "rotation_max_deg": 0.14803749339042993,
+      "translation_max_mm": 1.8102182649804666
+    }
+  },
+  "soles": {
+    "L": "L.boot | load-bearing sole",
+    "R": "R.boot | load-bearing sole"
+  }
+}

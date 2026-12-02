@@ -1,0 +1,59 @@
+{
+  "schema": "rp4.sn-view-u6.factory/v1",
+  "unit": "SN-VIEW-U6",
+  "command": [
+    "./run.sh"
+  ],
+  "status": "PASS_TECHNICAL",
+  "phase_rc": 0,
+  "rc": 0,
+  "latest_scope": {
+    "path": "evidence/package-2-scope.json",
+    "sha256": "666f96e2c7cb5002ce598497c11d85fe1a68a03e004653eb8941180d7f248be3",
+    "rc": 0,
+    "mem_available_bytes": 38358548480,
+    "projected_headroom_bytes": 21756846080
+  },
+  "gates": {
+    "positive": {
+      "rc": 0,
+      "sha256": "c06b643e1e093bd9a844900cd980b7fad2e7d2c320d5ae563e31f921c96df6c1"
+    },
+    "negative": {
+      "rc": 1,
+      "sha256": "83203dad27d6628b5929038c292bd804014aca5e14169303f020454a47a47192"
+    },
+    "invalid": {
+      "rc": 2,
+      "sha256": "091289b6109db5c0a3510d7305d9b7c734147e79df98846f0de8b43dc2466f2e"
+    }
+  },
+  "stages": {
+    "build": {
+      "path": "evidence/build-seal.json",
+      "sha256": "d00ef1fbf61eee86f78bfac25d3727de76ba27e8de848d5fa51c00be4df79d75"
+    },
+    "scene-check": {
+      "path": "evidence/scene-check-seal.json",
+      "sha256": "899eee4ce24f7793b5e06cc2aca2fc9ebc6c6d01fdc27bc590fc91d77896af39"
+    },
+    "render": {
+      "path": "evidence/render-seal.json",
+      "sha256": "74ebc4b9c2fd6e74fbc2ea77075f25b6c198ccbc1e9e76e7314d5a874a8df23c"
+    },
+    "package": {
+      "path": "evidence/package-seal.json",
+      "sha256": "4ac53e1b195acfbf52c7a1df1b2519afc351d4455995f14157433f54c3dd01a9"
+    }
+  },
+  "candidate_artifacts": {
+    "take.blend": "d11576cfdf1898577ee9602bdb9555bc1e425276bf97ade63ca1493b780f9738",
+    "take.mp4": "50854e6725becd1367d03c762c0f8a4f9afb3869ccffb7fbfa75538e147f8e88",
+    "contact-sheet.png": "8f093a10856c45560b5d66781badf6789711b9cf9a62d0f6acab555b664abccd",
+    "BONEMAP.json": "2a9b568a0d0adf7d7bbb09cc6b5a1db89262c4d0a577ce73f798f186469b651c",
+    "REVIEW_blind.mp4": "2fc48d4380b4496279ec713803be651f4798754d6a6f9d10f76e1e8ac97dcbac",
+    "KEY_operator.json": "484ddb8b8577d77284f5fe8f69cf6195ade1c78079620f8329d6a36dbd29f793"
+  },
+  "utc_recorded": "2026-12-01T14:38:19.573978+00:00",
+  "source_take_sha256": "0e54d4972cb636b987f6450966bb79882fe657d99ccaa96e822f3b32b8eec13a"
+}
