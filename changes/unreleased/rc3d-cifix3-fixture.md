@@ -1,0 +1,1 @@
+- Make the G02 cleanup refusal fixture independent of an installed OCR executable and verify that it exercises authority dispatch.

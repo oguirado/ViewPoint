@@ -1291,17 +1291,24 @@ for helper in ("_fs_magic", "_core_connect_role", "_core_send_envelope", "_open_
             with patch.object(bootstrap, "stack_root", return_value=stack), \
                     patch.object(bootstrap, "capacity", return_value=0), \
                     patch.object(bootstrap, "prepare", return_value=3 * bootstrap.GIB), \
-                    patch.object(bootstrap, "transient", side_effect=settle), \
-                    patch.object(bootstrap.shutil, "rmtree", side_effect=OSError(5)), \
+                    patch.dict(os.environ, {"G02_OCR": sys.executable}), \
+                    patch.object(bootstrap, "transient", side_effect=settle) as transient, \
+                    patch.object(bootstrap.shutil, "rmtree", side_effect=OSError(5)) as cleanup, \
                     contextlib.redirect_stdout(output):
                 with self.assertRaises(bootstrap.Refusal) as failure:
                     bootstrap.launch(["cli"])
+            transient.assert_called_once()
+            unit, _, receipt, runtime, action, parts = transient.call_args.args
+            self.assertEqual((action, parts), ("authority", [unit, "cli"]))
+            cleanup.assert_called_once_with(runtime)
+            self.assertTrue(runtime.is_dir())
             self.assertEqual(failure.exception.code, "G02_AUTHORITY_UNSETTLED")
+            self.assertEqual(failure.exception.facts["service_rc"], 0)
             self.assertIs(failure.exception.facts["settled"], False)
             self.assertTrue(failure.exception.facts["runtime"].startswith("/run/user/"))
-            receipt = next((stack / "receipts").iterdir())
+            self.assertEqual(failure.exception.facts["runtime"], str(runtime))
             retained = json.loads((receipt / "cleanup-incomplete.json").read_text(encoding="utf-8"))
-            self.assertEqual(retained["runtime"], failure.exception.facts["runtime"])
+            self.assertEqual(retained["runtime"], str(runtime))
 
     def test_launch_retains_the_runtime_after_a_refused_evidence_export(self):
         bootstrap = self.load_bootstrap()
