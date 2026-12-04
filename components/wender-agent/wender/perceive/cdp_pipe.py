@@ -227,7 +227,8 @@ class CdpPipe:
         raise TypeError("writer_fence must provide writing(), context management or a predicate")
 
     def _write_command(self, message):
-        os.write(self._w, frame(message))
+        data = frame(message)
+        return os.write(self._w, data) == len(data)
 
     def _expire_tombstones_locked(self):
         self._state_locked()
@@ -562,43 +563,121 @@ class CdpPipe:
     def send(self, method, params=None, session_id=None, timeout=None):
         if not is_readonly_cdp_method(method):
             assert_actuation_allowed("CdpPipe.send:%s" % (method,))
-        eff_timeout = self.timeout if timeout is None else timeout
-        deadline_ns = self._deadline_ns(eff_timeout)
-        mid = None
-        # The scheduler/fence lock precedes the connection write lock. No
-        # registry or metadata lock is held during transport I/O.
-        with self._writer_guard():
-            with self._lock:
+        deadline_ns = self._deadline_ns(self.timeout if timeout is None else timeout)
+        with self._writer_guard(), self._lock:
+            mid = self._issue(method, params, session_id, deadline_ns)
+        result = self._await_result(mid, method, session_id, deadline_ns)
+        if method == "Target.attachToTarget" and isinstance(result, dict):
+            sid = result.get("sessionId")
+            target_id = (params or {}).get("targetId")
+            if isinstance(sid, str) and sid:
                 with self._cv:
                     self._state_locked()
-                    if self._closed:
-                        raise CdpError("CDP connection is closed")
-                    if session_id in self._lane_errors:
-                        raise CdpError("session lane fenced: %s" % self._lane_errors[session_id])
-                    pending = self._pending_set()
-                    if len(pending) >= EVENT_BUFFER:
-                        raise CdpError("active command capacity exhausted")
-                    self._next_id += 1
-                    mid = self._next_id
-                    self._replies.pop(mid, None)
-                    pending.add(mid)
-                    self._request_info[mid] = (
-                        self._connection_incarnation, session_id,
-                        self._session_incarnations.get(session_id, 0), deadline_ns,
-                    )
-                msg = {"id": mid, "method": method, "params": params or {}}
-                if session_id:
-                    msg["sessionId"] = session_id
+                    self._session_incarnations[sid] = self._session_incarnations.get(sid, 0) + 1
+                    self._lane_errors.pop(sid, None)
+                    self._events_by_session.pop(sid, None)
+                    if isinstance(target_id, str) and target_id:
+                        self._target_sessions.setdefault(target_id, set()).add(sid)
+        if method == "Target.detachFromTarget" and isinstance(params, dict):
+            sid = params.get("sessionId")
+            if isinstance(sid, str) and sid:
+                with self._cv:
+                    self._retire_session_locked(sid)
+                    for sessions in self._target_sessions.values():
+                        sessions.discard(sid)
+        return result
+
+    # @anchor:wa.perceive.cdp_pipe.CdpPipe.send_guarded
+    def send_guarded(self, method, params, *, session_id, recheck, at_write):
+        """Run physical probes after queue admission and guard the actual write."""
+        assert_actuation_allowed("CdpPipe.send_guarded")
+        if not callable(recheck) or not callable(at_write):
+            raise CdpError("sender recheck and write guard required")
+        deadline_ns = self._deadline_ns(self.timeout)
+        with self._writer_guard(), self._lock:
+            self._probe_under_writer(session_id, deadline_ns, recheck)
+            if self._now_ns() >= deadline_ns:
+                raise CdpError("deadline expired before input write")
+            mid = self._issue(method, params, session_id, deadline_ns, at_write)
+        return self._await_result(mid, method, session_id, deadline_ns)
+
+    def _probe_under_writer(self, receiver, deadline_ns, recheck):
+        # The reader thread only takes _cv. Re-entering send() here would
+        # reacquire the caller's writer fence and deadlock a non-reentrant fence.
+        owner = threading.get_ident()
+        active = True
+
+        def read(method, params, *, session_id):
+            if not active or threading.get_ident() != owner or session_id != receiver:
+                raise CdpError("probe outside its sender boundary")
+            if method not in ("DOM.getBoxModel", "DOM.resolveNode") and not (
+                    method == "Runtime.callFunctionOn" and params.get("throwOnSideEffect") is True):
+                raise CdpError("mutating sender probe refused")
+            mid = self._issue(method, params, session_id, deadline_ns, lambda write: write())
+            return self._await_result(mid, method, session_id, deadline_ns)
+
+        try:
+            recheck(read)
+        finally:
+            active = False
+
+    def _issue(self, method, params, session_id, deadline_ns, at_write=None):
+        with self._cv:
+            self._state_locked()
+            if self._closed:
+                raise CdpError("CDP connection is closed")
+            if session_id in self._lane_errors:
+                raise CdpError("session lane fenced: %s" % self._lane_errors[session_id])
+            pending = self._pending_set()
+            if len(pending) >= EVENT_BUFFER:
+                raise CdpError("active command capacity exhausted")
+            self._next_id += 1
+            mid = self._next_id
+            self._replies.pop(mid, None)
+            pending.add(mid)
+            self._request_info[mid] = (
+                self._connection_incarnation, session_id,
+                self._session_incarnations.get(session_id, 0), deadline_ns,
+            )
+        msg = {"id": mid, "method": method, "params": params or {}}
+        if session_id:
+            msg["sessionId"] = session_id
+        try:
+            if at_write is None:
+                self._write_command(msg)
+            else:
+                wrote = False
+                active = True
+                owner = threading.get_ident()
+
+                def write():
+                    nonlocal wrote
+                    if not active or wrote or threading.get_ident() != owner:
+                        raise CdpError("expired or spent protocol write")
+                    wrote = True
+                    if self._write_command(msg) is False:
+                        # Another frame cannot safely follow an unterminated command.
+                        with self._cv:
+                            self._closed = True
+                            self._cv.notify_all()
+                        raise CdpError("partial CDP command")
                 try:
-                    self._write_command(msg)
-                except Exception as exc:
-                    with self._cv:
-                        pending.discard(mid)
-                        self._request_info.pop(mid, None)
-                        self._replies.pop(mid, None)
-                        self._tombstone_locked(mid)
-                        self._cv.notify_all()
-                    raise CdpError("CDP write failed: %s" % exc) from exc
+                    at_write(write)
+                finally:
+                    active = False
+                if not wrote:
+                    raise CdpError("protocol write not admitted")
+        except Exception as exc:
+            with self._cv:
+                pending.discard(mid)
+                self._request_info.pop(mid, None)
+                self._replies.pop(mid, None)
+                self._tombstone_locked(mid)
+                self._cv.notify_all()
+            raise CdpError("CDP write failed: %s" % exc) from exc
+        return mid
+
+    def _await_result(self, mid, method, session_id, deadline_ns):
         completed = False
         with self._cv:
             try:
@@ -621,26 +700,7 @@ class CdpPipe:
                     self._tombstone_locked(mid)
         if "error" in reply:
             raise CdpError("%s: %s" % (method, (reply["error"] or {}).get("message")))
-        result = reply.get("result", {})
-        if method == "Target.attachToTarget" and isinstance(result, dict):
-            sid = result.get("sessionId")
-            target_id = (params or {}).get("targetId")
-            if isinstance(sid, str) and sid:
-                with self._cv:
-                    self._state_locked()
-                    self._session_incarnations[sid] = self._session_incarnations.get(sid, 0) + 1
-                    self._lane_errors.pop(sid, None)
-                    self._events_by_session.pop(sid, None)
-                    if isinstance(target_id, str) and target_id:
-                        self._target_sessions.setdefault(target_id, set()).add(sid)
-        if method == "Target.detachFromTarget" and isinstance(params, dict):
-            sid = params.get("sessionId")
-            if isinstance(sid, str) and sid:
-                with self._cv:
-                    self._retire_session_locked(sid)
-                    for sessions in self._target_sessions.values():
-                        sessions.discard(sid)
-        return result
+        return reply.get("result", {})
 
     # @anchor:wa.perceive.cdp_pipe.CdpPipe.wait_event
     def wait_event(self, method, session_id=None, timeout=None):
@@ -722,3 +782,14 @@ class CdpPipe:
         if res.get("exceptionDetails"):
             raise CdpError("evaluate raised: %s" % res["exceptionDetails"].get("text"))
         return res.get("result", {}).get("value")
+
+    # @anchor:wa.perceive.cdp_pipe.CdpPipe.dispatch_target
+    def dispatch_target(self, session_id):
+        """Bind an attached session to its browser-issued target for custody."""
+        with self._cv:
+            self._state_locked()
+            targets = [target for target, sessions in self._target_sessions.items()
+                       if session_id in sessions]
+            if session_id in self._lane_errors or len(targets) != 1:
+                raise CdpError("unique live dispatch target unavailable")
+            return targets[0]

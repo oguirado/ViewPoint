@@ -1,0 +1,1 @@
+- Seal the B5 guest-builder and GTK recipes with signed Debian Bookworm package pins and document the offline builds, approval restoration, and graphical VM comparison.

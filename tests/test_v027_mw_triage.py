@@ -31,8 +31,8 @@ class TriageTests(unittest.TestCase):
     def fixture(self, filename, classname, method):
         module = load('v027_' + classname, filename)
         fixture = getattr(module, classname)(method)
-        fixture.setUp()
         self.addCleanup(fixture.doCleanups)
+        fixture.setUp()
         return fixture
 
     def test_mb01_stopped_receipt_then_active_replacement(self):

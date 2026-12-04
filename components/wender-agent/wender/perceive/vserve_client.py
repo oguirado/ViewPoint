@@ -1,28 +1,94 @@
 # @module {"id":"wa.perceive.vserve_client","layer":2,"owner":"PERCEIVE","deps":["wa.perceive.vision_adapter"],"book":"HB-WA-s1-perceive"}
 """Independent, bounded JSON-lines client for vision-engine's persistent server.
 
-[TARGET, unit decision] One lifetime restart for a disconnected transport; never
-retry a timeout, protocol refusal, or malformed reply. Access is serialized.
+[TARGET, unit decision] One lifetime restart for transport loss or unavailability
+reported by the server. Timeouts, other refusals, and malformed replies are
+terminal. Access is serialized.
 """
 from contextlib import ExitStack
 import json
 import math
+import mmap
 import os
 from pathlib import Path
+import secrets
 import selectors
 import shutil
+import struct
 import subprocess
 import tempfile
 import threading
 import time
+import zlib
 
 from .vision_adapter import Frame
 
 
+# vadapt/rtring.py's VQARING1 v2 layout, with a generation in its reserved word.
+_RING_HEADER = struct.Struct("<8sIIIIQQQQ")
+_RING_SLOT = struct.Struct("<QI")
+_RING_WORD = struct.Struct("<Q")
+_RING_DATA_OFFSET = 4096
+
+
+class _RingPublisher:
+    def __init__(self):
+        self._directory = tempfile.TemporaryDirectory(prefix="wender-vserve-ring-", dir="/dev/shm")
+        self.path = str(Path(self._directory.name) / "frames.rgb24")
+        self.lease = secrets.token_hex(16)
+        self._mapping = None
+        self._geometry = None
+        self._generation = 0
+
+    def _resize(self, frame):
+        if self._mapping is not None:
+            self._mapping.close()
+            self._mapping = None
+            os.unlink(self.path)
+        size = _RING_DATA_OFFSET + 2 * len(frame.data)
+        fd = os.open(self.path, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC, 0o600)
+        try:
+            os.posix_fallocate(fd, 0, size)
+            self._mapping = mmap.mmap(fd, size)
+        finally:
+            os.close(fd)
+        self._generation += 1
+        self._geometry = (frame.width, frame.height)
+        self._index = 0
+        _RING_HEADER.pack_into(self._mapping, 0, b"VQARING1", 2, 2, frame.width, frame.height,
+                               len(frame.data), _RING_DATA_OFFSET, 0, self._generation)
+
+    def publish(self, frame):
+        if self._geometry != (frame.width, frame.height):
+            self._resize(frame)
+        index = self._index
+        slot = index % 2
+        meta = 64 + 64 * slot
+        offset = _RING_DATA_OFFSET + len(frame.data) * slot
+        seq = 2 * (index // 2 + 1)
+        _RING_WORD.pack_into(self._mapping, meta, seq - 1)
+        self._mapping[offset:offset + len(frame.data)] = frame.data
+        _RING_SLOT.pack_into(self._mapping, meta + 8, index, zlib.crc32(frame.data))
+        _RING_WORD.pack_into(self._mapping, meta, seq)
+        _RING_WORD.pack_into(self._mapping, 40, index + 1)
+        self._index += 1
+        return {"path": self.path, "index": index, "lease": self.lease, "generation": self._generation}
+
+    def close(self):
+        try:
+            if self._mapping is not None:
+                self._mapping.close()
+        finally:
+            self._directory.cleanup()
+
+
 class VServeError(RuntimeError):
-    def __init__(self, message, *, unavailable=False):
+    def __init__(self, message, *, unavailable=False, code=None, detail=None,
+                 transport_unavailable=False):
         super().__init__(message)
         self.unavailable = unavailable
+        self.code, self.detail = code, detail
+        self.transport_unavailable = transport_unavailable
 
 
 # @anchor:wa.perceive.vserve_client.VServeTimeoutError
@@ -35,7 +101,7 @@ class VServeClient:
     REPLY_CAP = 8 * 1024 * 1024
     FRAME_CAP = 33554432
 
-    def __init__(self, root, *, python="python3", timeout=2.0, max_restarts=1):
+    def __init__(self, root, *, python="python3", timeout=2.0, max_restarts=1, raw_ring=False):
         self.root = Path(root).resolve()
         server = self.root / "vadapt" / "vserve.py"
         if not server.is_file() or server.is_symlink():
@@ -52,6 +118,10 @@ class VServeClient:
             raise ValueError("timeout must be positive and finite")
         if type(max_restarts) is not int or not 0 <= max_restarts <= 4:
             raise ValueError("max_restarts must be in 0..4")
+        if type(raw_ring) is not bool:
+            raise ValueError("raw_ring must be a boolean")
+        self.raw_ring = raw_ring
+        self._ring = None
         self.timeout, self.max_restarts = timeout, max_restarts
         self.restarts = 0
         self._proc = None
@@ -75,29 +145,38 @@ class VServeClient:
         env = {key: os.environ[key] for key in ("PATH", "HOME", "LANG") if key in os.environ}
         env.update(PYTHONPATH=str(self.root), PYTHONNOUSERSITE="1", PYTHONSAFEPATH="1",
                    PYTHONDONTWRITEBYTECODE="1")
+        for key in ("VE_P2_LOSS_PATH", "VE_DIFF_STAGE_PATH", "VE_STALE_CROP_CLEANUP"):
+            val = os.environ.get(key)
+            if val is not None:
+                env[key] = val
         return env
 
     def _stop(self):
         with self._proc_lock:
             child = self._proc
         self._rx.clear()
-        if child is not None:
-            for stream in (child.stdin, child.stdout, child.stderr):
-                if stream is not None:
-                    stream.close()
-            try:
-                if child.poll() is None:
-                    child.terminate()
-                child.wait(timeout=0.5)
-            except subprocess.TimeoutExpired:
-                child.kill()
+        ring, self._ring = self._ring, None
+        try:
+            if child is not None:
+                for stream in (child.stdin, child.stdout, child.stderr):
+                    if stream is not None:
+                        stream.close()
                 try:
-                    child.wait(timeout=0.2)
+                    if child.poll() is None:
+                        child.terminate()
+                    child.wait(timeout=0.5)
                 except subprocess.TimeoutExpired:
-                    self._closed.set()
-                    raise
-            with self._proc_lock:
-                self._proc = None
+                    child.kill()
+                    try:
+                        child.wait(timeout=0.2)
+                    except subprocess.TimeoutExpired:
+                        self._closed.set()
+                        raise
+                with self._proc_lock:
+                    self._proc = None
+        finally:
+            if ring is not None:
+                ring.close()
 
     @staticmethod
     def _unlink(path):
@@ -153,7 +232,8 @@ class VServeClient:
                             block = os.read(key.fileobj.fileno(), 65536)
                             if not block:
                                 if key.data == "read":
-                                    raise VServeError("vserve EOF", unavailable=True)
+                                    raise VServeError("vserve EOF", unavailable=True,
+                                                      transport_unavailable=self.raw_ring)
                                 selector.unregister(key.fileobj)
                             elif key.data == "read":
                                 self._rx.extend(block)
@@ -165,6 +245,11 @@ class VServeClient:
                                     raise VServeError("vserve stderr exceeds cap")
                     except BlockingIOError:
                         continue
+                    except BrokenPipeError as exc:
+                        if not self.raw_ring:
+                            raise
+                        raise VServeError("vserve could not execute", unavailable=True,
+                                          transport_unavailable=True) from exc
         try:
             reply = json.loads(raw)
             if (not isinstance(reply, dict) or set(reply) != {
@@ -184,7 +269,7 @@ class VServeClient:
                 if reply["rc"] == 0 or reply["code"] == "OK" or reply["result"] is not None:
                     raise ValueError("error fields")
                 raise VServeError("vserve %s (rc=%s): %s" % (reply["code"], reply["rc"], str(reply["detail"])[:1000]),
-                                  unavailable=reply["rc"] == 5)
+                                  unavailable=reply["rc"] == 5, code=reply["code"], detail=reply["detail"])
             return reply["result"]
         except (ValueError, TypeError, KeyError) as exc:
             raise VServeError("invalid vserve reply: %s" % exc) from exc
@@ -194,9 +279,19 @@ class VServeClient:
         with self._proc_lock:
             if self._closed.is_set():
                 raise VServeError("vserve client is closed")
-            child = self._proc = subprocess.Popen(
-                [self.python, "-m", "vadapt.vserve"], cwd=self.root, env=env,
-                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0)
+            if self.raw_ring:
+                self._ring = _RingPublisher()
+                env.update(VQA_VSERVE_RING_DIR=os.path.dirname(self._ring.path),
+                           VQA_VSERVE_RING_LEASE=self._ring.lease)
+            try:
+                child = self._proc = subprocess.Popen(
+                    [self.python, "-m", "vadapt.vserve"], cwd=self.root, env=env,
+                    stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0)
+            except OSError as exc:
+                if not self.raw_ring:
+                    raise
+                raise VServeError("vserve could not execute", unavailable=True,
+                                  transport_unavailable=True) from exc
         for stream in (child.stdin, child.stdout, child.stderr):
             os.set_blocking(stream.fileno(), False)
         hello = self._roundtrip("hello", {}, deadline)
@@ -206,6 +301,8 @@ class VServeClient:
                 or hello.get("raw_shm") is not True or hello.get("frame_raw") is not True
                 or type(hello.get("ring")) is not bool):
             raise VServeError("vserve hello lacks raw capabilities")
+        if self.raw_ring and (hello["ring"] is not True or "leased_ring" not in caps):
+            raise VServeError("vserve hello lacks leased ring support")
         for name, maximum in (("max_control_line_bytes", self.CONTROL_CAP),
                               ("max_frame_bytes", self.FRAME_CAP), ("max_sessions", 16)):
             value = hello.get(name)
@@ -221,12 +318,22 @@ class VServeClient:
         try:
             if self._closed.is_set():
                 raise VServeError("vserve client is closed")
+            if self.raw_ring:
+                if not isinstance(frame, Frame) or (prev is not None and not isinstance(prev, Frame)):
+                    raise ValueError("raw_ring requires RGB24 Frame inputs")
+                for value in (frame, prev):
+                    if value is not None:
+                        Frame.__post_init__(value)
+                        if value.width > 8192 or value.height > 8192 or len(value.data) > self.FRAME_CAP:
+                            raise ValueError("frame exceeds vserve cap")
+                if prev is not None and (prev.width, prev.height) != (frame.width, frame.height):
+                    raise ValueError("Frame dimensions do not match")
             while True:
                 try:
                     with ExitStack() as stack:
                         fields = {"masks": masks, "ocr_marks": ocr_marks}
                         for value, key, raw_key in ((frame, "frame", "frame_raw"), (prev, "prev", "prev_raw")):
-                            if value is None:
+                            if value is None or self.raw_ring:
                                 continue
                             if isinstance(value, Frame):
                                 Frame.__post_init__(value)
@@ -250,6 +357,10 @@ class VServeClient:
                         for value in (frame, prev):
                             if isinstance(value, Frame) and len(value.data) > self.frame_cap:
                                 raise VServeError("frame exceeds negotiated vserve cap")
+                        if self._ring is not None:
+                            if prev is not None:
+                                fields["prev_ring"] = self._ring.publish(prev)
+                            fields["ring"] = self._ring.publish(frame)
                         return self._roundtrip("describe", fields, deadline)
                 except (VServeError, OSError) as exc:
                     self._stop()

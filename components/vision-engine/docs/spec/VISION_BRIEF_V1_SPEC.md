@@ -3,7 +3,7 @@
 ## 1. Purpose, status, and source boundary
 
 `vqa.vision-brief/v1` is a bounded, deterministic summary of engine report
-metadata for a window of game frames. A multimodal model such as Gemini can
+metadata for a window of game frames. A multimodal model can
 consume this brief while a separate reasoner drives Blender or Godot. The brief
 contains report values and pixel crop coordinates; producing or checking it
 does not require access to pixels.

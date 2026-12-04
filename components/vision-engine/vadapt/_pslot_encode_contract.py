@@ -11,6 +11,8 @@ refusal gates and keeps raw-frame digests distinct from encoded-payload digests.
 from __future__ import annotations
 import hashlib
 import importlib
+import json
+from importlib.resources import files
 import struct
 import threading
 import time
@@ -43,10 +45,12 @@ ROLE_DEFAULT_PERCEIVER: str = "default_perceiver"
 ROLE_ALTERNATIVE_PERCEIVER: str = "alternative_perceiver"
 ROLE_OUT_OF_LOOP_JUDGE: str = "out_of_loop_judge"
 
-MODEL_META_MUSE_SPARK: str = "Meta Muse Spark 1.3"
-MODEL_GEMINI_FLASH: str = "Gemini 3.8 Flash"
-MODEL_GEMINI_ARGON: str = "Gemini 4 Argon"
-MODEL_DEEPSEEK_FLASH: str = "DeepSeek V4.1 Flash"
+# Legacy role labels are retained for existing receipts and callers.
+_LEGACY_MODELS = json.loads(files(__package__).joinpath("pslot_legacy_models.json").read_text(encoding="utf-8"))
+MODEL_META_MUSE_SPARK: str = _LEGACY_MODELS[ROLE_DEFAULT_PERCEIVER]
+MODEL_GEMINI_FLASH: str = _LEGACY_MODELS[ROLE_ALTERNATIVE_PERCEIVER]
+MODEL_GEMINI_ARGON: str = _LEGACY_MODELS[ROLE_OUT_OF_LOOP_JUDGE]
+MODEL_DEEPSEEK_FLASH: str = _LEGACY_MODELS["not_configured"]
 
 ROLE_MODEL_BINDINGS: Mapping[str, str] = {
     ROLE_DEFAULT_PERCEIVER: MODEL_META_MUSE_SPARK,
@@ -162,19 +166,21 @@ def configure_capability_matrix(
     overrides: Mapping[str, OperatorModelConfig],
     base_matrix: Optional[Mapping[str, ModelCapabilityEntry]] = None,
 ) -> Dict[str, ModelCapabilityEntry]:
-    """Apply explicit operator configuration to the capability matrix without enabling DeepSeek V4.1 Flash."""
-    matrix: Dict[str, ModelCapabilityEntry] = dict(base_matrix or DEFAULT_CAPABILITY_MATRIX)
+    """Apply settings to enabled entries in the supplied capability matrix."""
+    matrix: Dict[str, ModelCapabilityEntry] = dict(
+        DEFAULT_CAPABILITY_MATRIX if base_matrix is None else base_matrix
+    )
     for model_name, cfg in overrides.items():
-        if model_name == MODEL_DEEPSEEK_FLASH:
-            raise DispatchGateRefusalError(
-                "E_MODEL_NOT_CONFIGURED",
-                "DeepSeek V4.1 Flash must remain not configured in the capability matrix",
-                details={"model_name": model_name},
-            )
         if model_name not in matrix:
             raise DispatchGateRefusalError(
                 "E_MODEL_NOT_CONFIGURED",
                 f"Unknown model {model_name!r} is not in the capability matrix",
+                details={"model_name": model_name},
+            )
+        if model_name == MODEL_DEEPSEEK_FLASH or not matrix[model_name].configured:
+            raise DispatchGateRefusalError(
+                "E_MODEL_NOT_CONFIGURED",
+                f"Model {model_name!r} is disabled in the capability matrix",
                 details={"model_name": model_name},
             )
         if not isinstance(cfg, OperatorModelConfig):

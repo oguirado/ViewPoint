@@ -1,0 +1,10 @@
+- Verify private desk custody through the delegated cgroup and its Tools custodian, with exact descriptor and mapping inode observations.
+- Observe the whole delegated unit, so a member that migrates into the neighbouring custodian leaf cannot keep a hidden descriptor or mapping.
+- Retain custody when process coverage inside the private launch domain is incomplete.
+- Serialize private admission through a shared claim, replace a reconciled claim atomically, and bind the Tools cutover to the claimed authority's RAM ledger.
+- Retain the runtime, evidence and claim when a served authority cannot prove settlement or complete the bounded evidence export.
+- Allow bounded time for transient service collection. Verify current service state even when systemd retains the last invocation identity after stop.
+- Rate-limit systemd invocation checks inside the RAM transaction lock.
+- Record private G02 startup, lane and settlement failures in the user journal and retain redacted failure receipts.
+- Expose the qualified frame and document helpers through the private desk provider.
+- Preserve the original guardian recovery refusal after verifying same-run settlement.

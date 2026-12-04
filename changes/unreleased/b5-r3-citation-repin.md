@@ -1,0 +1,5 @@
+- Point `vp_capsule_call.add` and `vp_capsule_call.stop` at the frozen branch driver (sha256 `b7ef5658…`, `open_desk` 1040 to 1641, `stop_desk` 2012 to 2157), keep both on `core_route` / `qemu-desk`, and regenerate the CLI and MCP registration manifests, `index-rebuild.json` and the registry pins in `mvctl.py`, `vp_mcp.py` and the catalog fuzz controls from the new catalog digest.
+- Bind the real operation citations to the driver bytes with a router control that resolves every supported operation against the source root and refuses stale bytes and coordinates per operation.
+- Add a read-only R3 install preflight that refuses to align the Tools service record, the B5 owner record, the desk profile and the ARM64 registry on a stale image, a stale relay or a placeholder pin, and records the measured rebuilt-image pins, the install order and the live G02 / T20 sequence.
+- Seal the route indexes for the R3 citation re-pin fragment.
+- Refresh the route and catalogue router indexes once the R3 citation, preflight and documentation files are tracked sources (3977 files, 100% coverage).

@@ -3,6 +3,14 @@ package ipc
 // Additional examples are pinned separately so the unchanged legacy corpus
 // retains its original count and identity hashes. Every extension byte is bound.
 var additiveFixturePins = map[string]string{
+	"action_proposal.valid.focus.json":                                           "baa1fc1d2837ba93824a420c316cad137b7ed097bf5d05ad500deb25e08cfcc9",
+	"action_receipt.valid.native-focus.json":                                     "4bfced41fcde51a6d06d2482e5b91f87ab296669963d34594d7573abe779207e",
+	"envelope.valid.focus-proposal.json":                                         "51414c6e73c589980d04e33b58baf1ce10d22850c650682b2984c33814319310",
+	"envelope.valid.guest-focus-dispatch.json":                                   "683a1db4554237b34817dcd1bea3c7e63609638b3d5295bc28bcc7047acd6ccb",
+	"envelope.valid.native-receipt-focus.json":                                   "6d16f2ffeefbffd4bd5e3de8c641edc74f25a347d556e0366e55a9e84afdf5d6",
+	"mv_tool_call.valid.focus-proposal.json":                                     "037a69e22be8cfef0f1bcc6efc4d62971c3e3768adb0bc0fd6d1c395ce0a04bb",
+	"surface_request.invalid.focus_extra.json":                                   "fb9e4d6269968c97369e72d4c3ef5ce720cbce360c8a39eb5ec590ffb41d037b",
+	"surface_request.valid.focus.json":                                           "19f695bf529b51f219cb8f6c64ac2d6744904246aa549907c65167e77ccd5c97",
 	"capsule_capabilities.invalid.extra-property.json":                           "270b651989be1378c6680a9f20078c1801317acecf4aac324f31b9a3b1e03252",
 	"capsule_capabilities.valid.json":                                            "ceaacc14530e09ec887bad84926a31e8959fb84b51bd2b423c6f7a0727222f64",
 	"capsule_capabilities.valid.ready.json":                                      "b4413a25a1cd9683b3c0c15b94df66630045b2e21b00695a01760f64c8aec5da",

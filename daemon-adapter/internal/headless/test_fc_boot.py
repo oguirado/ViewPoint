@@ -338,6 +338,60 @@ class BootTest(unittest.TestCase):
                 self.assertEqual(response["outcome"], "known" if cut == "during_retirement" else "unknown")
                 print(f"{cut}: fixture scope gone, zero surviving PIDs, {proof} release verified", flush=True)
 
+    def test_guardian_policy_strict_jcs_failures_emit_r34_mismatch(self):
+        from fc_boot import GuardianPolicyMismatch, parse_guardian_policy
+
+        recovery_argv = ["vp-desk", "--config", "/var/run/viewpoint/owner.json", "--run-id", "0" * 32, "--open"]
+        deep = (b'{"k":' * 1500) + b"1" + (b"}" * 1500)
+        for label, bad_raw in (
+            ("int_domain", b'{"memory_high":9007199254740993}'),
+            ("float_domain", b'{"memory_high":1e400}'),
+            ("duplicate_key", b'{"memory_high":1,"memory_high":2}'),
+            ("malformed_json", b'{"memory_high":'),
+            ("recursion", deep),
+        ):
+            with self.subTest(case=label):
+                with self.assertRaises(GuardianPolicyMismatch) as ctx:
+                    parse_guardian_policy(bad_raw, recovery=recovery_argv)
+                rep = ctx.exception.reply
+                self.assertEqual(rep["code"], "DESK_GUARDIAN_POLICY_MISMATCH")
+                self.assertIsNone(rep["retry_after"])
+                self.assertEqual(rep["retry_on"], "owner_or_tools_evidence_changed")
+                self.assertEqual(rep["next_command"], {"argv": recovery_argv, "scope": "after_required_evidence"})
+
+                boot, tools, runtime = self.setup_attempt()
+                boot.guardian_policy_raw = bad_raw
+                boot.guardian_recovery_argv = recovery_argv
+                with self.assertRaises(GuardianPolicyMismatch) as boot_ctx:
+                    boot.run(canonical(tools.create()))
+                self.assertEqual(boot_ctx.exception.reply["code"], "DESK_GUARDIAN_POLICY_MISMATCH")
+                self.assertEqual(boot_ctx.exception.reply["next_command"]["argv"], recovery_argv)
+                self.assertEqual(tools.claim_calls, 0)
+                self.assertIsNone(runtime.vmm)
+
+
+class GuardianPolicyParseTest(unittest.TestCase):
+    def test_guardian_policy_strict_jcs_failures_emit_r34_mismatch_offline(self):
+        from fc_boot import GuardianPolicyMismatch, parse_guardian_policy
+
+        recovery_argv = ["vp-desk", "--config", "/var/run/viewpoint/owner.json", "--run-id", "0" * 32, "--open"]
+        deep = (b'{"k":' * 1500) + b"1" + (b"}" * 1500)
+        for label, bad_raw in (
+            ("int_domain", b'{"memory_high":9007199254740993}'),
+            ("float_domain", b'{"memory_high":1e400}'),
+            ("duplicate_key", b'{"memory_high":1,"memory_high":2}'),
+            ("malformed_json", b'{"memory_high":'),
+            ("recursion", deep),
+        ):
+            with self.subTest(case=label):
+                with self.assertRaises(GuardianPolicyMismatch) as ctx:
+                    parse_guardian_policy(bad_raw, recovery=recovery_argv)
+                rep = ctx.exception.reply
+                self.assertEqual(rep["code"], "DESK_GUARDIAN_POLICY_MISMATCH")
+                self.assertIsNone(rep["retry_after"])
+                self.assertEqual(rep["retry_on"], "owner_or_tools_evidence_changed")
+                self.assertEqual(rep["next_command"], {"argv": recovery_argv, "scope": "after_required_evidence"})
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,3 @@
+- Keep an uncertain or retryable desk startup outcome with the original run. `--open` no longer reaps or releases a desk while a Tools transaction is open or the refusal is `OUTCOME_UNKNOWN`, busy or retryable; the emitted command reconciles the original transaction. Only a proven startup failure is settled inside `--open`, and a refused settlement keeps the same-run stop command and adds `settlement_code`.
+- Require staged live inventory to name its launch intent transaction and receipt digest before stop registers it, and keep compatibility with Tools clients that do not accept the optional registration keywords.
+- Read the kernel boot id through a bounded, UUID-checked helper.

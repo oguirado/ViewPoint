@@ -1,0 +1,3 @@
+- Require original ledger proof before reopening an interrupted desk admission and preserve the reservation when a replay returns HOLD.
+- Recover a torn scheduling delimiter before appending and persist stop requests made before grant dispatch.
+- Add a scoped desk-owner watch command that reconciles pending attempts at startup and rechecks their evidence.

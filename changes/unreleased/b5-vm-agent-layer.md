@@ -1,0 +1,1 @@
+- Prepare the sealed B5 guest-agent layer for an operator-approved offline image build and closure verification.

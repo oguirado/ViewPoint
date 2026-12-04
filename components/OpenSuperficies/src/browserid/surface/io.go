@@ -181,7 +181,12 @@ func (e executor) Key(ctx context.Context, _ string, k string) error {
 func (e executor) Type(ctx context.Context, _ string, text string) error {
 	if e.paste {
 		a := []string{"docker", "exec", "-i", "-u", "10001:10001", "-e", "DISPLAY=" + Display, "-e", "NO_AT_BRIDGE=1", e.c, "timeout", "--signal=TERM", "--kill-after=1s", "12s", "python3", "-I", "-c", pastePython}
-		if _, err := e.t.R.Run(ctx, a, []byte(text)); err != nil {
+		wctx, cancel, argv, ae := e.t.translateDirectVMExec(ctx, e.c, a)
+		if ae != nil {
+			return ae
+		}
+		defer cancel()
+		if _, err := e.t.R.Run(wctx, argv, []byte(text)); err != nil {
 			return fail(6, "paste failed")
 		}
 		return nil
@@ -189,7 +194,12 @@ func (e executor) Type(ctx context.Context, _ string, text string) error {
 	// The text goes through stdin (xdotool type --file -), never argv: it stays out of ps and
 	// /proc/<pid>/cmdline on the host and in the capsule.
 	a := []string{"docker", "exec", "-i", "-u", "10001:10001", "-e", "DISPLAY=" + Display, e.c, "timeout", "--signal=TERM", "--kill-after=1s", "30s", "xdotool", "type", "--clearmodifiers", "--delay", "0", "--file", "-"}
-	if _, err := e.t.R.Run(ctx, a, []byte(text)); err != nil {
+	wctx, cancel, argv, ae := e.t.translateDirectVMExec(ctx, e.c, a)
+	if ae != nil {
+		return ae
+	}
+	defer cancel()
+	if _, err := e.t.R.Run(wctx, argv, []byte(text)); err != nil {
 		return fail(6, "capsule command failed")
 	}
 	return nil

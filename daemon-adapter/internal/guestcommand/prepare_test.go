@@ -58,6 +58,9 @@ func TestPrepareRuntimeFitsNativePathBudget(t *testing.T) {
 				t.Fatalf("unexpected runtime name: %s", launch.RuntimeRoot)
 			}
 			longest := filepath.Join(filepath.Dir(launch.RuntimeRoot), "r-4294967295")
+			if len(longest) > 70 {
+				t.Fatalf("native runtime path exceeds unchanged 70-byte gate: %d %s", len(longest), longest)
+			}
 			if longest != launch.RuntimeRoot {
 				if err := os.Mkdir(longest, 0700); err != nil {
 					t.Fatal(err)

@@ -1,8 +1,14 @@
 package programsurface
 
 import (
+	"encoding/json"
+	"opensuperficies.local/srf/src/vmsurface/resolvedplan"
+	"os"
+	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
+	"syscall"
 	"testing"
 )
 
@@ -96,22 +102,145 @@ func TestParseReady(t *testing.T) {
 	}
 }
 
+func sampleFilePin(path, sha string) resolvedplan.FilePin {
+	return resolvedplan.FilePin{Path: path, SHA256: sha, Device: "1", Inode: "99", SizeBytes: 4096}
+}
+
+func writeTestVMPlan(t *testing.T, gid string, procsContent string, mutate func(*resolvedplan.Plan)) (string, resolvedplan.Plan) {
+	t.Helper()
+	base := t.TempDir()
+	scopeDir := filepath.Join(base, "attempt.scope")
+	if err := os.MkdirAll(scopeDir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(scopeDir, "cgroup.procs"), []byte(procsContent), 0600); err != nil {
+		t.Fatal(err)
+	}
+	var st syscall.Stat_t
+	if err := syscall.Stat(scopeDir, &st); err != nil {
+		t.Fatal(err)
+	}
+	h := strings.Repeat("a", 64)
+	ldrPath := filepath.Join(base, "qemu/lib/ld-linux-aarch64.so.1")
+	binPath := filepath.Join(base, "qemu/bin/qemu-system-aarch64")
+	entryPath := filepath.Join(base, "bin/srf-vm-entry")
+	plan := resolvedplan.Plan{
+		Schema:         resolvedplan.Schema,
+		ProgramID:      "notepad-vm",
+		Arch:           "aarch64",
+		SourceImageID:  "sha256:" + h,
+		BootID:         "11111111-2222-3333-4444-555555555555",
+		AttemptID:      "att-test-1",
+		Incarnation:    "1",
+		KVMGID:         gid,
+		GuestCPUs:      4,
+		GuestMemMiB:    6144,
+		ProfileDiskMiB: 1024,
+		Scope: resolvedplan.Scope{
+			Path:         scopeDir,
+			Device:       strconv.FormatUint(uint64(st.Dev), 10),
+			Inode:        strconv.FormatUint(st.Ino, 10),
+			InvocationID: "inv-test-1",
+		},
+		GuestDir:     filepath.Join(base, "guest"),
+		GuestDigests: resolvedplan.GuestDigests{Image: h, RootRaw: h, Manifest: h},
+		GuestFiles: resolvedplan.GuestFilePins{
+			Image:    sampleFilePin(filepath.Join(base, "guest/Image"), h),
+			RootRaw:  sampleFilePin(filepath.Join(base, "guest/root.raw"), h),
+			Manifest: sampleFilePin(filepath.Join(base, "guest/MANIFEST.sha256"), h),
+		},
+		QEMU: resolvedplan.QEMURuntime{
+			LoaderPath:      ldrPath,
+			LoaderSHA256:    h,
+			LoaderDevice:    "1",
+			LoaderInode:     "10",
+			LoaderSizeBytes: 4096,
+			LibraryPath:     filepath.Join(base, "qemu/lib"),
+			BinaryPath:      binPath,
+			BinarySHA256:    h,
+			BinaryDevice:    "1",
+			BinaryInode:     "11",
+			BinarySizeBytes: 8192,
+			DataDir:         filepath.Join(base, "qemu/share/qemu"),
+		},
+		EntryBinary: sampleFilePin(entryPath, h),
+		WritableDisk: resolvedplan.WritableDisk{
+			Path:         filepath.Join(base, "private.qcow2"),
+			Format:       "qcow2",
+			SizeBytes:    1024 * 1024 * 1024,
+			Device:       "1",
+			Inode:        "99",
+			HeaderSHA256: h,
+		},
+		RuntimeDir:  filepath.Join(base, "vmrt"),
+		ViewSocket:  filepath.Join(base, "xpra.sock"),
+		ReadyLog:    filepath.Join(base, "vmrt/ready.log"),
+		HoldersPath: filepath.Join(base, "vmrt/vm-holders.json"),
+		ExitPath:    filepath.Join(base, "vmrt/vm-exit.json"),
+		SpawnGate: resolvedplan.SpawnGate{
+			LockPath:            filepath.Join(base, "spawn-gate.lock"),
+			OutcomePath:         filepath.Join(base, "spawn-gate-outcome.json"),
+			StopFences:          []string{filepath.Join(base, "stop.fence")},
+			GrantExpiresMonoNS:  "999999999999999999",
+			IntentExpiresMonoNS: "999999999999999999",
+			IntentJournalPath:   filepath.Join(base, "launch-intent.json"),
+			IntentTransactionID: "tx-intent-1",
+			IntentReceiptSHA256: h,
+			LaunchToken:         "ltok-1",
+			GateHMACKey:         h,
+		},
+		InputGate: resolvedplan.InputGate{
+			LockPath:     filepath.Join(base, "input-gate.lock"),
+			EvidencePath: filepath.Join(base, "guest-input-gate.json"),
+		},
+		ExpectedEntryArgv: []string{},
+		ExpectedQEMUArgv:  []string{},
+		AllowedScopePIDs:  []int{os.Getpid()},
+	}
+	if mutate != nil {
+		mutate(&plan)
+	}
+	planPath := filepath.Join(base, "direct-vm-plan.json")
+	raw, err := json.Marshal(plan)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(planPath, raw, 0600); err != nil {
+		t.Fatal(err)
+	}
+	return planPath, plan
+}
+
 func TestVMRunArgsGolden(t *testing.T) {
 	t.Setenv("SRF_KVM_GID", "109")
+	planPath, plan := writeTestVMPlan(t, "109", strconv.Itoa(os.Getpid())+"\n", nil)
+	t.Setenv("SRF_VM_RESOLVED_PLAN", planPath)
 	p := vmProgram()
-	want := []string{"docker", "run", "-d", "--name", "srf-vm-test", "--user", "10001:10001", "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--network", "none",
-		"--cpuset-cpus", "10-14", "--memory", "8192m", "--memory-swap", "8192m", "--pids-limit", "256", "--shm-size", "64m",
-		"--tmpfs", "/tmp:rw,nosuid,nodev,mode=1777,size=64m",
-		"--tmpfs", "/run/user/10001:rw,nosuid,nodev,mode=0700,uid=10001,gid=10001,size=16m",
-		"--tmpfs", "/run/newton-tenant:rw,nosuid,nodev,mode=0700,uid=10001,gid=10001,size=16m",
-		"--tmpfs", "/home/worker:rw,nosuid,nodev,mode=0700,uid=10001,gid=10001,size=16m",
-		"--device", "/dev/kvm", "--group-add", "109",
-		"--mount", "type=bind,src=/p,dst=/profile", "--mount", "type=bind,src=/v,dst=/srfview",
-		"--env", "SRF_PROGRAM=notepad-vm", "--env", "SRF_WINDOWS=1", "--env", `SRF_TILES=[{"id":"w1","x":0,"y":0,"w":1280,"h":900}]`,
-		"--env", "SRF_GUEST_CPUS=4", "--env", "SRF_GUEST_MEM_MIB=6144", "--env", "SRF_PROFILE_DISK_MIB=1024", "--env", "NO_AT_BRIDGE=0", p.Image}
+	want := []string{
+		plan.EntryBinary.Path,
+		"--native-vm-capsule", "srf-vm-test",
+		"--resolved-plan", planPath,
+		"--scope", plan.Scope.Path,
+		"--writable-disk", plan.WritableDisk.Path,
+		"--profile-dir", "/p",
+		"--view-dir", "/v",
+		"--kvm-gid", "109",
+		"--env", "SRF_PROGRAM=notepad-vm",
+		"--env", "SRF_WINDOWS=1",
+		"--env", `SRF_TILES=[{"id":"w1","x":0,"y":0,"w":1280,"h":900}]`,
+		"--env", "SRF_GUEST_CPUS=4",
+		"--env", "SRF_GUEST_MEM_MIB=6144",
+		"--env", "SRF_PROFILE_DISK_MIB=1024",
+		"--env", "NO_AT_BRIDGE=0",
+	}
 	got := RunArgs("srf-vm-test", "/p", "/v", p, []Tile{{"w1", 0, 0, 1280, 900}}, "ignored")
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %q; want %q", got, want)
+	}
+	for _, arg := range got {
+		if arg == "docker" {
+			t.Fatalf("unexpected docker birth arg in %q", got)
+		}
 	}
 	for _, id := range []string{"", "srf-pg-test", "srf-vm-", "srf-vm-A", "srf-vm--a", "srf-vm-a\n", "srf-vm-" + strings.Repeat("a", 41)} {
 		if RunArgs(id, "/p", "/v", p, nil, "") != nil {
@@ -128,6 +257,44 @@ func TestVMRunArgsGolden(t *testing.T) {
 		if RunArgs("srf-vm-test", "/p", "/v", p, nil, "") != nil {
 			t.Errorf("accepted gid %q", gid)
 		}
+	}
+}
+
+func TestVMRunArgsRejectsUnaccountedHelperAndMissingPlan(t *testing.T) {
+	p := vmProgram()
+	t.Setenv("SRF_KVM_GID", "109")
+	t.Setenv("SRF_VM_RESOLVED_PLAN", "")
+	if got := RunArgs("srf-vm-test", "/p", "/v", p, nil, ""); got != nil {
+		t.Fatalf("accepted missing resolved plan: %q", got)
+	}
+	// Inject an unaccounted helper PID into cgroup.procs; RunArgs must reject.
+	unaccountedPID := os.Getpid() + 100000
+	if unaccountedPID == os.Getppid() {
+		unaccountedPID++
+	}
+	procs := strconv.Itoa(os.Getpid()) + "\n" + strconv.Itoa(unaccountedPID) + "\n"
+	planPath, _ := writeTestVMPlan(t, "109", procs, nil)
+	t.Setenv("SRF_VM_RESOLVED_PLAN", planPath)
+	if got := RunArgs("srf-vm-test", "/p", "/v", p, nil, ""); got != nil {
+		t.Fatalf("accepted unaccounted helper PID %d: %q", unaccountedPID, got)
+	}
+	// Scope inode tamper must also reject.
+	badInodePath, _ := writeTestVMPlan(t, "109", strconv.Itoa(os.Getpid())+"\n", func(pl *resolvedplan.Plan) {
+		pl.Scope.Inode = "99999999999"
+	})
+	t.Setenv("SRF_VM_RESOLVED_PLAN", badInodePath)
+	if got := RunArgs("srf-vm-test", "/p", "/v", p, nil, ""); got != nil {
+		t.Fatalf("accepted mismatched scope inode: %q", got)
+	}
+	// Sealed ExpectedEntryArgv mismatch must also fail closed.
+	sealedMismatchPath, _ := writeTestVMPlan(t, "109", strconv.Itoa(os.Getpid())+"\n", func(pl *resolvedplan.Plan) {
+		pl.CapsuleName = "srf-vm-test"
+		pl.ExpectedEntryArgv = []string{pl.EntryBinary.Path, "--native-vm-capsule", "srf-vm-other"}
+		pl.ExpectedQEMUArgv = []string{pl.QEMU.LoaderPath, "--inhibit-cache", "--library-path", pl.QEMU.LibraryPath, "--argv0", "qemu-system-aarch64", pl.QEMU.BinaryPath}
+	})
+	t.Setenv("SRF_VM_RESOLVED_PLAN", sealedMismatchPath)
+	if got := RunArgs("srf-vm-test", "/p", "/v", p, nil, ""); got != nil {
+		t.Fatalf("accepted mismatched ExpectedEntryArgv: %q", got)
 	}
 }
 
@@ -160,13 +327,15 @@ func TestVMRunArgsKVMGIDBounds(t *testing.T) {
 	}
 	for _, gid := range []string{"1", "109", "4294967294"} {
 		t.Run("accept_"+gid, func(t *testing.T) {
+			planPath, _ := writeTestVMPlan(t, gid, strconv.Itoa(os.Getpid())+"\n", nil)
+			t.Setenv("SRF_VM_RESOLVED_PLAN", planPath)
 			t.Setenv("SRF_KVM_GID", gid)
 			got := RunArgs("srf-vm-test", "/p", "/v", p, nil, "")
 			if got == nil {
 				t.Fatalf("refused valid KVM GID %q", gid)
 			}
 			for i, arg := range got {
-				if arg == "--group-add" && got[i+1] != gid {
+				if arg == "--kvm-gid" && got[i+1] != gid {
 					t.Fatalf("GID changed: %q", got[i+1])
 				}
 			}
@@ -176,6 +345,8 @@ func TestVMRunArgsKVMGIDBounds(t *testing.T) {
 
 func TestRunArgsMountPathValidation(t *testing.T) {
 	t.Setenv("SRF_KVM_GID", "109")
+	planPath, _ := writeTestVMPlan(t, "109", strconv.Itoa(os.Getpid())+"\n", nil)
+	t.Setenv("SRF_VM_RESOLVED_PLAN", planPath)
 	container, _ := Lookup("notepad")
 	for _, p := range []Program{container, vmProgram()} {
 		t.Run(p.ID, func(t *testing.T) {
@@ -202,10 +373,20 @@ func TestRunArgsMountPathValidation(t *testing.T) {
 				for _, field := range []string{"profile", "view"} {
 					t.Run("accept_"+field+"_"+path, func(t *testing.T) {
 						profile, view, dst := path, "/views/test", "/profile"
+						vmFlag := "--profile-dir"
 						if field == "view" {
 							profile, view, dst = "/profiles/test", path, "/srfview"
+							vmFlag = "--view-dir"
 						}
 						args := RunArgs(name, profile, view, p, nil, "")
+						if p.Runtime == RuntimeVM {
+							for i, arg := range args {
+								if arg == vmFlag && i+1 < len(args) && args[i+1] == path {
+									return
+								}
+							}
+							t.Fatalf("VM path not preserved as one argv element: %q in %q", path, args)
+						}
 						want := "type=bind,src=" + path + ",dst=" + dst
 						for i, arg := range args {
 							if arg == "--mount" && i+1 < len(args) && args[i+1] == want {

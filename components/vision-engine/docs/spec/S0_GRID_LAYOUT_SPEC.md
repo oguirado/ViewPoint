@@ -293,7 +293,8 @@ Validation rules:
 | `VERDICTS` | `("PASS", "FAIL", "CANNOT_SEE")` | `visioncore/layout.py:68` |
 | `UNIT_LAYERS` | `("FG", "BG")` | `visioncore/layout.py:69` |
 | `UNIT_PINS` | `("FAIL", "CATALOGUED", "GOLDEN", None)` | `visioncore/layout.py:70` |
-| `JUDGE_MODELS` | `("gemini-3.8-flash", "gemini-4-argon")` | `visioncore/layout.py:71` |
+
+Judge output carries an opaque caller-supplied `model_id` of up to 256 Unicode code points, with at least one non-whitespace character. Accepted identifiers retain their exact spelling. See `visioncore/schemas/vqa.judge-output.v2.schema.json`.
 
 ## 8. Binary Layouts and Functions (`visioncore/layout.py:94`)
 

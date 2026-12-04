@@ -1,0 +1,1 @@
+- Validate the executable, original run, mode, and options of B5 recovery commands in the adapter, CLI and MCP. Reject replay and replacement options on stop, and verify that the emitted stop command settles the original run.

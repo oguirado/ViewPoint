@@ -1,0 +1,1 @@
+- Verify existing B5 grants against the owner, signed reservation, and current Tools InvocationID. Persist the immutable admission header before claim or launch, and keep the reservation charged if the header differs.

@@ -1,0 +1,1 @@
+- Allow Core to relay guest focus to the daemon so public B5 desk calls receive the native focus receipt.

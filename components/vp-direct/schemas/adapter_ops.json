@@ -3,7 +3,7 @@
     "source": "STRATEGY_FABLE3 §§1.4, 2.2",
     "ops": {
       "add": {
-        "supported": false,
+        "supported": true,
         "operator_only": false,
         "risk_class": "preparar",
         "args_schema": "vp_capsule_call.add.args/v1",
@@ -11,14 +11,19 @@
         "args_schema_sha256": "ab9e65b16fe20f6015a2c374d022e126292c6315f633e5c0537c1bfa9fb8c3ad",
         "reply_schema_sha256": "f9dba11db9a3aba5cad24818c9a0eafd6fbc81d1663b56243115f0b404d2f987",
         "binding": {
-          "kind": "none",
-          "name": "",
-          "source": null
+          "kind": "core_route",
+          "name": "qemu-desk",
+          "source": {
+            "path": "daemon-adapter/tools/b5_desk_driver.py",
+            "line_start": 1048,
+            "line_end": 1656,
+            "sha256": "06cd357899a2584d6035ef43c9eebfe5329142d6ba47ded643259c6ae8da0e51"
+          }
         },
         "contract_source": "ui/src/catalog/catalogModel.js:98; STRATEGY_FABLE3 §2.2"
       },
       "stop": {
-        "supported": false,
+        "supported": true,
         "operator_only": false,
         "risk_class": "preparar",
         "args_schema": "vp_capsule_call.stop.args/v1",
@@ -26,9 +31,14 @@
         "args_schema_sha256": "7dcc26ce55d058feb30c3bf1db432c7d55411ba2f43c410e8d970cd55abeeb27",
         "reply_schema_sha256": "663f7a870c0c414ebe40a1023bbae86791c2f6ad50b6b2b01739a4d989a929c1",
         "binding": {
-          "kind": "none",
-          "name": "",
-          "source": null
+          "kind": "core_route",
+          "name": "qemu-desk",
+          "source": {
+            "path": "daemon-adapter/tools/b5_desk_driver.py",
+            "line_start": 2027,
+            "line_end": 2172,
+            "sha256": "06cd357899a2584d6035ef43c9eebfe5329142d6ba47ded643259c6ae8da0e51"
+          }
         },
         "contract_source": "ui/src/catalog/catalogModel.js:98; STRATEGY_FABLE3 §2.2"
       },
@@ -219,6 +229,26 @@
           "source": null
         },
         "contract_source": "STRATEGY_FABLE3 §2.2; core/src/serve/mod.rs:1423"
+      },
+      "guest_frame": {
+        "supported": true,
+        "operator_only": false,
+        "risk_class": "observar",
+        "args_schema": "vp_capture_call.guest_frame.args/v1",
+        "reply_schema": "vp_capture_call.guest_frame.result/v1",
+        "args_schema_sha256": "77b0ff53f4c97eb52887e8180d32a15ff9e3c8ee19007c13ea5f44959e4fd004",
+        "reply_schema_sha256": "664950d9335e07366dd40dc5afc3c32a56a2064fd23de8407d37cb690910e735",
+        "binding": {
+          "kind": "core_route",
+          "name": "qemu-desk",
+          "source": {
+            "path": "daemon-adapter/tools/b5_desk_public.py",
+            "line_start": 196,
+            "line_end": 251,
+            "sha256": "a6f276380350e67c36e8d0c6ff79f14e3741e29941d12ad7cee4fb8a4bcb5065"
+          }
+        },
+        "contract_source": "docs/b5/G02_LIVE_SCRIPT.md §3"
       }
     }
   },
@@ -1343,6 +1373,46 @@
           "source": null
         },
         "contract_source": "STRATEGY_FABLE3 §1.4 and §3.5 G1–G8"
+      },
+      "input": {
+        "supported": true,
+        "operator_only": false,
+        "risk_class": "enviar",
+        "args_schema": "vp_guest_call.input.args/v1",
+        "reply_schema": "vp_guest_call.input.result/v1",
+        "args_schema_sha256": "b9a8e93e61e6810af4f34459ae2a15b1fb0a73018b1338f51178833333e2ebeb",
+        "reply_schema_sha256": "5892c8b379ef88b9113a7efc29ac3f5ada9f64edc34ebc37d927e6f839a877f7",
+        "binding": {
+          "kind": "core_route",
+          "name": "qemu-desk",
+          "source": {
+            "path": "daemon-adapter/tools/b5_desk_public.py",
+            "line_start": 325,
+            "line_end": 374,
+            "sha256": "a6f276380350e67c36e8d0c6ff79f14e3741e29941d12ad7cee4fb8a4bcb5065"
+          }
+        },
+        "contract_source": "docs/b5/G02_LIVE_SCRIPT.md §3"
+      },
+      "focus": {
+        "supported": true,
+        "operator_only": false,
+        "risk_class": "preparar",
+        "args_schema": "vp_guest_call.focus.args/v1",
+        "reply_schema": "vp_guest_call.focus.result/v1",
+        "args_schema_sha256": "12446583a8e8710ad536339b5689402fd162c6f8393d9b0e53eaee94c41c4a70",
+        "reply_schema_sha256": "1cf2384083df7a7672810e6821d9bab6482ff32ed4abcfa69ae5d33139cd7a56",
+        "binding": {
+          "kind": "core_route",
+          "name": "qemu-desk",
+          "source": {
+            "path": "daemon-adapter/tools/b5_desk_public.py",
+            "line_start": 325,
+            "line_end": 374,
+            "sha256": "a6f276380350e67c36e8d0c6ff79f14e3741e29941d12ad7cee4fb8a4bcb5065"
+          }
+        },
+        "contract_source": "docs/b5/G02_LIVE_SCRIPT.md §3"
       }
     }
   },

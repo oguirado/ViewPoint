@@ -1,6 +1,7 @@
 #!/bin/sh
 # OPERATOR-RUN ONLY: offline guest assembly; no pulls, apt or kernel builds.
 set -eu
+umask 022
 trap 'rc=$?; case "$rc" in 0|2|3|4|5|6|7) exit "$rc";; *) exit 3;; esac' 0
 if [ "$#" -ne 0 ]; then
     printf '%s\n' 'AUSENTE — guest builder accepts no arguments' >&2
@@ -31,7 +32,9 @@ if command -v go >/dev/null 2>&1; then guest_go=$(command -v go); else guest_go=
 printf '%s\n' 'OFFLINE: export pinned local program image, install static init/agent, assemble read-only ext4 root.'
 taskset -c 10-14 "$guest_go" test ./src/vmsurface/helpers
 taskset -c 10-14 "$guest_go" build -trimpath -buildvcs=false -o "$work/srf-guest-init" ./cmd/srf-guest-init
-taskset -c 10-14 "$guest_go" build -trimpath -buildvcs=false -o "$work/srf-guest-agent" ./cmd/srf-guest-agent
+taskset -c 10-14 "$guest_go" build -trimpath -buildvcs=false -ldflags=-buildid= \
+    -o "$work/srf-guest-agent" ./cmd/srf-guest-agent
+(cd "$work" && sha256sum --strict -c "$repo/docker/vm/guest/AGENT.sha256")
 taskset -c 10-14 "$guest_go" build -trimpath -buildvcs=false -ldflags='-s -w -buildid=' \
     -o "$work/srf-fbread" ./cmd/srf-fbread
 cid=''
@@ -81,7 +84,7 @@ def digest(path):
             h.update(block)
     return h.hexdigest()
 sources = ['docker/program/entrypoint.sh', 'docker/identity/xpra-layer.sh',
-           'docker/vm/guest/assemble.sh', 'docker/vm/guest/root_disk.sh',
+           'docker/vm/guest/AGENT.sha256', 'docker/vm/guest/assemble.sh', 'docker/vm/guest/root_disk.sh',
            'scripts/vm/build_guest_rootfs.sh', 'scripts/vm/stage_guest_program.py',
            'go.mod', 'go.sum']
 # Include the guest binaries' local Go sources, including the generated allow-list.

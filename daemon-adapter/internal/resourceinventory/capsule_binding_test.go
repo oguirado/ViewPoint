@@ -42,11 +42,13 @@ func TestInventoryVMMismatchedTupleStaysUncertain(t *testing.T) {
 			if err := os.WriteFile(statePath, []byte(state), 0600); err != nil {
 				t.Fatal(err)
 			}
+			view := filepath.Join(c.Root, "native-state", "view", reserved, "s")
+			makeTestRelay(t, view)
 			observer := &fakeObserver{
 				snapshot: NativeSnapshot{
 					CID: strings.Repeat("c", 64), Name: "/" + reserved, Image: c.Images["vm"],
 					PID: 123, Running: true, Memory: 8 << 30, Swap: 8 << 30,
-					Mounts: []Mount{{payload, "/profile"}},
+					Mounts: []Mount{{payload, "/profile"}, {view, "/srfview"}},
 				},
 				pid: &NativePID{123, 456},
 			}

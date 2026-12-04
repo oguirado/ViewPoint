@@ -3,6 +3,7 @@
 import ast
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -13,6 +14,9 @@ import zlib
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+
+import guest_builder
 
 REPO = Path(__file__).resolve().parents[2]
 SCRATCH = REPO / 'build/room_GUEST_BOOT'
@@ -114,10 +118,17 @@ class GuestRecipe(unittest.TestCase):
                 archive.addfile(stale_helper)
             stage = root / 'stage'
             script = prepare.replace('/stage', str(stage)).replace('/input', str(inputs))
-            missing = subprocess.run(['sh', '-c', script], capture_output=True, timeout=5)
+            shell = ['fakeroot', 'sh'] if os.getuid() != 0 else ['sh']
+            missing = subprocess.run([*shell, '-c', script], capture_output=True, timeout=5)
             self.assertEqual(missing.returncode, 3, missing.stderr)
             helper.write_bytes(b'fixture framebuffer helper')
-            subprocess.run(['sh', '-c', script], check=True, timeout=5)
+            # Observe modes and ownership in the same fakeroot process as install.
+            verify = '''
+test "$(stat -c '%a:%u:%g' "$1/profile")" = 700:0:0
+test "$(stat -c '%a' "$1/usr/local/libexec/srf-fbread")" = 555
+'''
+            subprocess.run([*shell, '-c', script + verify, 'check-staging', str(stage)],
+                           check=True, timeout=5)
             mountpoint = stage / 'profile'
             self.assertTrue(mountpoint.is_dir())
             self.assertFalse(mountpoint.is_symlink())
@@ -125,8 +136,58 @@ class GuestRecipe(unittest.TestCase):
             self.assertEqual(list(mountpoint.iterdir()), [])
             installed = stage / 'usr/local/libexec/srf-fbread'
             self.assertFalse(installed.is_symlink())
-            self.assertEqual(installed.stat().st_mode & 0o777, 0o555)
             self.assertEqual(installed.read_bytes(), helper.read_bytes())
+
+    def test_snapshot_indexes_coexist_and_arm64_legacy_fallback(self):
+        with tempfile.TemporaryDirectory(dir=SCRATCH) as tmp:
+            cache = Path(tmp)
+            suite = 'bookworm'
+            suite_dir = cache / suite
+            suite_dir.mkdir()
+            indexes = {'arm64': b'arm64 index', 'amd64': b'amd64 index'}
+            release = b'Codename: bookworm\nSHA256:\n' + b''.join(
+                f' {hashlib.sha256(data).hexdigest()} {len(data)} main/binary-{arch}/Packages.xz\n'.encode()
+                for arch, data in indexes.items()
+            )
+            sha = {}
+            for name, data in (('InRelease', b'inline'), ('Release', release), ('Release.gpg', b'detached')):
+                path = suite_dir / name
+                path.write_bytes(data)
+                sha[name] = digest(path)
+            keyring = cache / guest_builder.KEYRING
+            keyring.write_bytes(b'keyring')
+            pin = {'sha256': sha, 'signers': []}
+            snapshot = {'keyring_sha256': digest(keyring), 'archives': {suite: pin}}
+            paths = {}
+            for arch, data in indexes.items():
+                paths[arch] = suite_dir / 'main' / f'binary-{arch}' / 'Packages.xz'
+                paths[arch].parent.mkdir(parents=True)
+                paths[arch].write_bytes(data)
+
+            with patch.object(guest_builder, 'verify_release', return_value=release):
+                for arch, data in indexes.items():
+                    sha['Packages.xz'] = hashlib.sha256(data).hexdigest()
+                    self.assertEqual(guest_builder.snapshot_indexes(cache, snapshot, arch, {suite}),
+                                     {suite: data})
+                legacy = suite_dir / 'Packages.xz'
+                paths['arm64'].rename(legacy)
+                sha['Packages.xz'] = digest(legacy)
+                self.assertEqual(guest_builder.snapshot_indexes(cache, snapshot, 'arm64', {suite}),
+                                 {suite: indexes['arm64']})
+                paths['arm64'].write_bytes(b'invalid preferred index')
+                with self.assertRaisesRegex(ValueError, 'SHA-256 mismatch'):
+                    guest_builder.snapshot_indexes(cache, snapshot, 'arm64', {suite})
+                paths['amd64'].unlink()
+                sha['Packages.xz'] = hashlib.sha256(indexes['amd64']).hexdigest()
+                with self.assertRaisesRegex(ValueError, 'missing regular input'):
+                    guest_builder.snapshot_indexes(cache, snapshot, 'amd64', {suite})
+
+    def test_duplicate_package_names_across_suites_are_refused(self):
+        row = dict(suite='bookworm', name='example', version='1', arch='arm64',
+                   path='pool/example.deb')
+        duplicate = dict(row, suite='bookworm-updates', version='2')
+        with self.assertRaisesRegex(ValueError, 'duplicate package pin: example'):
+            guest_builder.verify_package_rows({}, [row, duplicate], 'arm64')
 
     def test_root_gpt_same_assembly_function(self):
         with tempfile.TemporaryDirectory(dir=SCRATCH) as tmp:

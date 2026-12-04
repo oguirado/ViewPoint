@@ -38,12 +38,12 @@ fn proposal_for(n: u64, surface_id: &str) -> AdmissionRequest {
     AdmissionRequest::decode(&raw.to_string(), &agent(), "role-test", 1, 0).unwrap()
 }
 #[test]
-fn human_role_proposal_is_policy_before_frame_or_reservation() {
+fn human_role_proposal_refuses_before_frame_or_reservation() {
     let mut s = human();
     let budget = s.remaining_budget;
     assert_eq!(
         s.apply(&Input::Propose(proposal(1))).unwrap().reason,
-        Some(Refusal::Policy)
+        Some(Refusal::SurfaceNotAgentControlled)
     );
     assert!(s.pending.is_empty());
     assert!(s.leases.is_empty());
@@ -65,7 +65,7 @@ fn human_role_cannot_be_released_and_survives_snapshot() {
     }
     assert_eq!(
         s.apply(&Input::Propose(proposal(2))).unwrap().reason,
-        Some(Refusal::Policy)
+        Some(Refusal::SurfaceNotAgentControlled)
     );
 }
 
@@ -120,6 +120,6 @@ fn switched_agent_lifetime_requires_its_own_fresh_verified_capture() {
         s.apply(&Input::Propose(proposal_for(3, "human")))
             .unwrap()
             .reason,
-        Some(Refusal::Policy)
+        Some(Refusal::SurfaceNotAgentControlled)
     );
 }

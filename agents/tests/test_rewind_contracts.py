@@ -1,3 +1,4 @@
+from copy import deepcopy
 import hashlib
 import importlib.util
 import json
@@ -16,14 +17,58 @@ PUBLISHED_SCHEMA_SHA256 = {'action_proposal.schema.json': '65ac7b8303183cf2dc07c
 def projected_digest(value):
  return hashlib.sha256(json.dumps(value,sort_keys=True,separators=(',',':'),ensure_ascii=True).encode()).hexdigest()
 
+FOCUS_PROPOSAL = {
+ "type": "object", "properties": {"type": {"const": "focus"}}, "required": ["type"],
+ "additionalProperties": False, "maxProperties": 256,
+}
+FOCUS_ADDITIONS = {
+ "action_proposal.schema.json": (("properties", "action", "oneOf"), FOCUS_PROPOSAL),
+ "action_receipt.schema.json": (("properties", "native_evidence", "properties", "kind", "enum"), "focus"),
+ "surface_request.schema.json": (
+  ("oneOf", 5, "properties", "params", "properties", "action", "oneOf"), FOCUS_PROPOSAL,
+ ),
+}
+
+def without_focus(name, value):
+ if name not in FOCUS_ADDITIONS:
+  return value
+ baseline = deepcopy(value)
+ location, addition = FOCUS_ADDITIONS[name]
+ variants = baseline
+ for field in location:
+  try:
+   variants = variants[field]
+  except (KeyError, IndexError, TypeError) as error:
+   raise AssertionError(f"Missing focus extension in {name}") from error
+ if not isinstance(variants, list) or variants.count(addition) != 1:
+  raise AssertionError(f"Invalid focus extension in {name}")
+ variants.remove(addition)
+ return baseline
+
 def assert_projected_baseline(case, files):
- for name, expected in PROJECTED_BASELINE_SHA256.items():case.assertEqual(projected_digest(files[name]), expected, name)
+ for name, expected in PROJECTED_BASELINE_SHA256.items():
+  case.assertEqual(projected_digest(without_focus(name, files[name])), expected, name)
 
 class RewindContractTests(unittest.TestCase):
  def test_integrated_projected_entries_preserve_c271_except_pinned_fec_envelope(self):
   assert_projected_baseline(self,FILES)
   for name,expected in PUBLISHED_SCHEMA_SHA256.items():
-   self.assertEqual(hashlib.sha256((ROOT/'contracts/v0.2'/name).read_bytes()).hexdigest(),expected,name)
+   raw = (ROOT/'contracts/v0.2'/name).read_bytes()
+   if name in FOCUS_ADDITIONS:
+    document = json.loads(raw)
+    self.assertEqual((json.dumps(document, indent=2) + "\n").encode(), raw)
+    raw = (json.dumps(without_focus(name, document), indent=2) + "\n").encode()
+   self.assertEqual(hashlib.sha256(raw).hexdigest(), expected, name)
+
+ def test_focus_action_and_receipt_extension_remain_closed(self):
+  root = ROOT / "contracts/examples/v0.2"
+  proposal = json.loads((root / "action_proposal.valid.json").read_bytes())
+  proposal["action"] = {"type": "focus"}
+  schema = FILES["action_proposal.schema.json"]
+  envelope._check(proposal, schema, 0)
+  proposal["action"]["keys"] = ["Return"]
+  with self.assertRaises(envelope._Mismatch):
+   envelope._check(proposal, schema, 0)
 
  def test_pinned_projection_rejects_a_semantic_mutation(self):
   changed=dict(FILES)

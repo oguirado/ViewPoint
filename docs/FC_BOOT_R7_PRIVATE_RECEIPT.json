@@ -1,0 +1,1506 @@
+{
+  "asset_sha256": {
+    "config_sha256": "c36113e9927ced5328dccbd35242f7623e7829b4f88fd1acce7a1b70c2c3b4b0",
+    "guest_init_sha256": "e72da722f5c4fe12b8c620d3482016dc04e869a72dff56cce4d04b378fe1f1e6",
+    "image_sha256": "2c9605ec9ce7aa5be24ea1e3c97f329115db2a2bfa0c800764272983f1838980",
+    "kernel_sha256": "398889caadb3cb768911db845638edb7e46223ad36f76f8e05790a520588577d",
+    "name": "guest-command-arm64-v1",
+    "runtime_sha256": "6f9e08df0a0072e3e7086c51ff434c034d705845e349175a01beb3f9cc025ce3"
+  },
+  "attempts": {
+    "a1": {
+      "custody": {
+        "claim": {
+          "attempt_id": "r7-fixture-e229b2719c221401-a1",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "boot_owner": "local-user",
+          "create_request_sha256": "88d8d088b76185a321d6dce2a632e2620c85c239903136a451a02e47b6386271",
+          "epoch": 1,
+          "host_id": "fc-r7-private-r7-fixture-e229b2719c221401",
+          "lease_id": "r7-fixture-e229b2719c221401-a1-lease",
+          "slot_id": "r7-fixture-e229b2719c221401-a1-slot"
+        },
+        "observed_mono_ns": "2776803136807082",
+        "proof": {
+          "backstop": "none",
+          "kind": "reaped",
+          "launch_fenced": true,
+          "members": [
+            {
+              "absence": "pid_absent",
+              "exit": {
+                "code": 0,
+                "kind": "exit"
+              },
+              "pid": 2148654,
+              "role": "runtime",
+              "start_ticks": "277680294"
+            },
+            {
+              "absence": "pid_absent",
+              "exit": {
+                "code": 0,
+                "kind": "exit"
+              },
+              "pid": 2148651,
+              "role": "supervisor",
+              "start_ticks": "277680291"
+            }
+          ],
+          "runtime_dir_gone": true,
+          "scope": {
+            "device": "35",
+            "gone": true,
+            "inode": "212908531",
+            "invocation_id": "fc-aa8ad45376a0eaa9c28b2e1a5c84f312",
+            "membership_complete": true,
+            "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/mv-fcbootl-fixture-bd6f51da15a56b26.scope/runtime/fc-aa8ad45376a0eaa9c28b2e1a5c84f312"
+          },
+          "sockets": [
+            {
+              "path": "/dev/shm/f2-r7-poruma2i/runtime/fc-aa8ad45376a0eaa9c28b2e1a5c84f312/api.sock",
+              "state": "removed"
+            },
+            {
+              "path": "/dev/shm/f2-r7-poruma2i/runtime/fc-aa8ad45376a0eaa9c28b2e1a5c84f312/vsock.sock",
+              "state": "removed"
+            }
+          ]
+        },
+        "runtime_dir": "/dev/shm/f2-r7-poruma2i/runtime/fc-aa8ad45376a0eaa9c28b2e1a5c84f312",
+        "schema": "vp.fc_custody/v1",
+        "scope_path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/mv-fcbootl-fixture-bd6f51da15a56b26.scope/runtime/fc-aa8ad45376a0eaa9c28b2e1a5c84f312"
+      },
+      "grant": {
+        "admission_request_id": "r7-fixture-e229b2719c221401-a1",
+        "attempt_id": "r7-fixture-e229b2719c221401-a1",
+        "backend": "firecracker",
+        "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+        "epoch": 1,
+        "expires_mono_ns": "2777102774243777",
+        "host_id": "fc-r7-private-r7-fixture-e229b2719c221401",
+        "issued_mono_ns": "2776802774243777",
+        "lease_id": "r7-fixture-e229b2719c221401-a1-lease",
+        "principal_id": "local-user",
+        "priority_class": "operator_interactive",
+        "profile_sha256": "5acc992f67f384ce577db059ff498841efd88bd3a6dfc5d09ac4e5853c46362b",
+        "psi": {
+          "decision": "pass",
+          "metrics": {
+            "cpu_some_avg10_bps": 182,
+            "io_full_avg10_bps": 497,
+            "memory_full_avg10_bps": 84
+          },
+          "mode": "enforce",
+          "policy_sha256": "5c791b28ed6851819b2f8d13d805df8af3c818238b7d7b0e47481c40403aed10",
+          "sampled_mono_ns": "2776802774168961"
+        },
+        "ram_reservation_bytes": 800268288,
+        "receipt_ref": {
+          "id": "same_user:r7-fixture-e229b2719c221401-a1-admit",
+          "sha256": "be6d6f38f117f0597668edbd6130c1d83fca0f18987e897a714494727e0f46f7"
+        },
+        "schema": "vp.admission_grant/v1",
+        "signer": {
+          "alg": "Ed25519",
+          "iss": "private-r7-fixture",
+          "kid": "a07de94b8e31f8f0f4f3d1a93eeafafc4adf77063531bfdb79d2b407de572bb9",
+          "sig": "0Kg44W8YORXL2YU9YoaEvKGcXUL_im6pNc_4H_Xh8AYenIxtejob6V9Orktf-jbxCkmtRXO-MyYI6wzBsb-PAQ"
+        },
+        "slot_id": "r7-fixture-e229b2719c221401-a1-slot"
+      },
+      "isolation": {
+        "gid": 1000,
+        "groups": [],
+        "host_filter_baseline": 0,
+        "instance_started": true,
+        "limits": {
+          "cpu.max": "100000 100000",
+          "cpuset.cpus": "0-15",
+          "memory.high": "402653184",
+          "memory.max": "536870912",
+          "memory.swap.max": "0",
+          "pids.max": "64"
+        },
+        "members": [
+          {
+            "pid": 2148651,
+            "role": "supervisor",
+            "start_ticks": "277680291"
+          },
+          {
+            "pid": 2148654,
+            "role": "runtime",
+            "start_ticks": "277680294"
+          }
+        ],
+        "mount_namespace": "4026534529",
+        "nonce_bound_hello": true,
+        "nonce_bound_pong": true,
+        "sandbox_filter_baseline": 0,
+        "scope": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/mv-fcbootl-fixture-bd6f51da15a56b26.scope/runtime/fc-aa8ad45376a0eaa9c28b2e1a5c84f312",
+        "scope_identity": [
+          "35",
+          "212908531"
+        ],
+        "seccomp_filters": {
+          "2148654": 1,
+          "2148656": 1,
+          "2148662": 1
+        },
+        "uid": 1000,
+        "uname_machine": "aarch64"
+      },
+      "kvm": {
+        "api_version": 12,
+        "attempt_id": "r7-fixture-e229b2719c221401-a1",
+        "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+        "gid": 1000,
+        "groups": [],
+        "lease_id": "r7-fixture-e229b2719c221401-a1-lease",
+        "operation": "KVM_CREATE_VM",
+        "owner_scope": "user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/mv-fcbootl-8fd85e6c829f0be0.scope",
+        "uid": 1000
+      },
+      "release": {
+        "attempt_id": "r7-fixture-e229b2719c221401-a1",
+        "backend": "firecracker",
+        "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+        "disposition": "released",
+        "epoch": 1,
+        "host_id": "fc-r7-private-r7-fixture-e229b2719c221401",
+        "lease_id": "r7-fixture-e229b2719c221401-a1-lease",
+        "prior_admission_receipt_ref": {
+          "id": "same_user:r7-fixture-e229b2719c221401-a1-admit",
+          "sha256": "be6d6f38f117f0597668edbd6130c1d83fca0f18987e897a714494727e0f46f7"
+        },
+        "profile_sha256": "5acc992f67f384ce577db059ff498841efd88bd3a6dfc5d09ac4e5853c46362b",
+        "proof_ref": {
+          "id": "witness-r7-fixture-e229b2719c221401-a1",
+          "sha256": "7bea99a3479841601426b8ca731a72e65a254b41fcbe8969f5226613d077cfa2"
+        },
+        "ram_released_bytes": 800268288,
+        "receipt_id": "same_user:r7-fixture-e229b2719c221401-a1-release",
+        "release_basis": "reaped",
+        "released_mono_ns": "2776803177639285",
+        "schema": "vp.slot_release_receipt/v1",
+        "signer": {
+          "alg": "Ed25519",
+          "iss": "private-r7-fixture",
+          "kid": "a07de94b8e31f8f0f4f3d1a93eeafafc4adf77063531bfdb79d2b407de572bb9",
+          "sig": "Uqy69x5fMIv9LIpiSNF_xN-3CZJOkZ_vm9VK75FmdLe6MVajSoVeSDyRo8-9taiUTdpMiycVfBnpPYuYYGYoDg"
+        },
+        "slot_id": "r7-fixture-e229b2719c221401-a1-slot"
+      },
+      "response": {
+        "binding": {
+          "attempt_id": "r7-fixture-e229b2719c221401-a1",
+          "epoch": 1,
+          "lease_id": "r7-fixture-e229b2719c221401-a1-lease",
+          "slot_id": "r7-fixture-e229b2719c221401-a1-slot"
+        },
+        "op": "create",
+        "operation_state": "completed",
+        "outcome": "known",
+        "request_id": "create-r7-fixture-e229b2719c221401-a1",
+        "schema": "vp.boot_response/v1",
+        "state": "reaped"
+      },
+      "stages": [
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-a1",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776802803925135",
+          "run_id": "r7-fixture-e229b2719c221401-a1",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 1,
+          "source": "observer",
+          "stage": "pre_attach"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-a1",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776802812272949",
+          "run_id": "r7-fixture-e229b2719c221401-a1",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 2,
+          "source": "main",
+          "stage": "grant_verified"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-a1",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776802854789589",
+          "run_id": "r7-fixture-e229b2719c221401-a1",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 3,
+          "source": "main",
+          "stage": "grant_claimed"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-a1",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776802896794083",
+          "run_id": "r7-fixture-e229b2719c221401-a1",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 4,
+          "source": "main",
+          "stage": "create_request"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-a1",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776802959327287",
+          "run_id": "r7-fixture-e229b2719c221401-a1",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 5,
+          "source": "main",
+          "stage": "vmm_exec"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-a1",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776802988572788",
+          "run_id": "r7-fixture-e229b2719c221401-a1",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 6,
+          "source": "main",
+          "stage": "api_ready"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-a1",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776803083345453",
+          "run_id": "r7-fixture-e229b2719c221401-a1",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 7,
+          "source": "observer",
+          "stage": "ready"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-a1",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776803093333447",
+          "run_id": "r7-fixture-e229b2719c221401-a1",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 8,
+          "source": "main",
+          "stage": "work_start"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-a1",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776803100820731",
+          "run_id": "r7-fixture-e229b2719c221401-a1",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 9,
+          "source": "main",
+          "stage": "work_end"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-a1",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776803108084766",
+          "run_id": "r7-fixture-e229b2719c221401-a1",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 10,
+          "source": "main",
+          "stage": "stop"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-a1",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776803154112919",
+          "run_id": "r7-fixture-e229b2719c221401-a1",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 11,
+          "source": "main",
+          "stage": "reap"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-a1",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776803196834839",
+          "run_id": "r7-fixture-e229b2719c221401-a1",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 12,
+          "source": "tools",
+          "stage": "release"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-a1",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "evidence_ref": {
+            "id": "terminal.json",
+            "sha256": "b9c46dbce91d70c69afaffe89ea9919f8c9976fca779ec81a26d201ab78ca825"
+          },
+          "monotonic_ns": "2776803206848898",
+          "outcome": "succeeded",
+          "run_id": "r7-fixture-e229b2719c221401-a1",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 13,
+          "source": "observer",
+          "stage": "terminal"
+        }
+      ],
+      "sumsq": 385,
+      "teardown": {
+        "authority": "TOOLS_SOCKET",
+        "scope_gone": true,
+        "scope_populated": 0,
+        "stop_acknowledged": true,
+        "surviving_pids": []
+      },
+      "witness": {
+        "attempt_id": "r7-fixture-e229b2719c221401-a1",
+        "backend": "firecracker",
+        "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+        "epoch": 1,
+        "evidence_ref": {
+          "id": "fc-aa8ad45376a0eaa9c28b2e1a5c84f312",
+          "sha256": "3c1aa41de70201843695278697b97bb5703bbc3966de67df7e13cf1f6f19a905"
+        },
+        "host_id": "fc-r7-private-r7-fixture-e229b2719c221401",
+        "lease_id": "r7-fixture-e229b2719c221401-a1-lease",
+        "observed_mono_ns": "2776803136807082",
+        "profile_sha256": "5acc992f67f384ce577db059ff498841efd88bd3a6dfc5d09ac4e5853c46362b",
+        "proof": {
+          "backstop": "none",
+          "kind": "reaped",
+          "launch_fenced": true,
+          "members": [
+            {
+              "absence": "pid_absent",
+              "exit": {
+                "code": 0,
+                "kind": "exit"
+              },
+              "pid": 2148654,
+              "role": "runtime",
+              "start_ticks": "277680294"
+            },
+            {
+              "absence": "pid_absent",
+              "exit": {
+                "code": 0,
+                "kind": "exit"
+              },
+              "pid": 2148651,
+              "role": "supervisor",
+              "start_ticks": "277680291"
+            }
+          ],
+          "runtime_dir_gone": true,
+          "scope": {
+            "device": "35",
+            "gone": true,
+            "inode": "212908531",
+            "invocation_id": "fc-aa8ad45376a0eaa9c28b2e1a5c84f312",
+            "membership_complete": true,
+            "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/mv-fcbootl-fixture-bd6f51da15a56b26.scope/runtime/fc-aa8ad45376a0eaa9c28b2e1a5c84f312"
+          },
+          "sockets": [
+            {
+              "path": "/dev/shm/f2-r7-poruma2i/runtime/fc-aa8ad45376a0eaa9c28b2e1a5c84f312/api.sock",
+              "state": "removed"
+            },
+            {
+              "path": "/dev/shm/f2-r7-poruma2i/runtime/fc-aa8ad45376a0eaa9c28b2e1a5c84f312/vsock.sock",
+              "state": "removed"
+            }
+          ]
+        },
+        "schema": "vp.reap_witness/v1",
+        "signer": {
+          "alg": "Ed25519",
+          "iss": "local-user",
+          "kid": "f56ec2deca914f54f83f3f0d1dbaf8e9884cbc66606b32a66aa10de72ec17de0",
+          "sig": "Wpf0tJWEKAtFtsKSgsjaAoqfyZUAFQHe27qYF8kDe5lOo05LhUDMgD0AkSP2O3gwPreFMeFiaI5JwxPBpICFAA"
+        },
+        "slot_id": "r7-fixture-e229b2719c221401-a1-slot",
+        "witness_id": "witness-r7-fixture-e229b2719c221401-a1"
+      }
+    },
+    "a2": {
+      "custody": {
+        "claim": {
+          "attempt_id": "r7-fixture-e229b2719c221401-a2",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "boot_owner": "local-user",
+          "create_request_sha256": "21148ab40a6cb0c9b8406a44e233b99f75322706b982bb32181592de235e3a0a",
+          "epoch": 1,
+          "host_id": "fc-r7-private-r7-fixture-e229b2719c221401",
+          "lease_id": "r7-fixture-e229b2719c221401-a2-lease",
+          "slot_id": "r7-fixture-e229b2719c221401-a2-slot"
+        },
+        "observed_mono_ns": "2776803578732403",
+        "proof": {
+          "backstop": "none",
+          "kind": "reaped",
+          "launch_fenced": true,
+          "members": [
+            {
+              "absence": "pid_absent",
+              "exit": {
+                "code": 0,
+                "kind": "exit"
+              },
+              "pid": 2148716,
+              "role": "runtime",
+              "start_ticks": "277680339"
+            },
+            {
+              "absence": "pid_absent",
+              "exit": {
+                "code": 0,
+                "kind": "exit"
+              },
+              "pid": 2148715,
+              "role": "supervisor",
+              "start_ticks": "277680336"
+            }
+          ],
+          "runtime_dir_gone": true,
+          "scope": {
+            "device": "35",
+            "gone": true,
+            "inode": "212908589",
+            "invocation_id": "fc-4d7118589a3950db81c8187ab837c785",
+            "membership_complete": true,
+            "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/mv-fcbootl-fixture-bd6f51da15a56b26.scope/runtime/fc-4d7118589a3950db81c8187ab837c785"
+          },
+          "sockets": [
+            {
+              "path": "/dev/shm/f2-r7-poruma2i/runtime/fc-4d7118589a3950db81c8187ab837c785/api.sock",
+              "state": "removed"
+            },
+            {
+              "path": "/dev/shm/f2-r7-poruma2i/runtime/fc-4d7118589a3950db81c8187ab837c785/vsock.sock",
+              "state": "removed"
+            }
+          ]
+        },
+        "runtime_dir": "/dev/shm/f2-r7-poruma2i/runtime/fc-4d7118589a3950db81c8187ab837c785",
+        "schema": "vp.fc_custody/v1",
+        "scope_path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/mv-fcbootl-fixture-bd6f51da15a56b26.scope/runtime/fc-4d7118589a3950db81c8187ab837c785"
+      },
+      "grant": {
+        "admission_request_id": "r7-fixture-e229b2719c221401-a2",
+        "attempt_id": "r7-fixture-e229b2719c221401-a2",
+        "backend": "firecracker",
+        "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+        "epoch": 1,
+        "expires_mono_ns": "2777103228719083",
+        "host_id": "fc-r7-private-r7-fixture-e229b2719c221401",
+        "issued_mono_ns": "2776803228719083",
+        "lease_id": "r7-fixture-e229b2719c221401-a2-lease",
+        "principal_id": "local-user",
+        "priority_class": "operator_interactive",
+        "profile_sha256": "5acc992f67f384ce577db059ff498841efd88bd3a6dfc5d09ac4e5853c46362b",
+        "psi": {
+          "decision": "pass",
+          "metrics": {
+            "cpu_some_avg10_bps": 182,
+            "io_full_avg10_bps": 497,
+            "memory_full_avg10_bps": 84
+          },
+          "mode": "enforce",
+          "policy_sha256": "5c791b28ed6851819b2f8d13d805df8af3c818238b7d7b0e47481c40403aed10",
+          "sampled_mono_ns": "2776803228576923"
+        },
+        "ram_reservation_bytes": 800268288,
+        "receipt_ref": {
+          "id": "same_user:r7-fixture-e229b2719c221401-a2-admit",
+          "sha256": "4798a2501e4e5f2c0fbb5d6e5258ae19f89bc73f1b74602690511ad421c1ed7a"
+        },
+        "schema": "vp.admission_grant/v1",
+        "signer": {
+          "alg": "Ed25519",
+          "iss": "private-r7-fixture",
+          "kid": "a07de94b8e31f8f0f4f3d1a93eeafafc4adf77063531bfdb79d2b407de572bb9",
+          "sig": "0Ptj3WwyqpsNtYtbai-bqypL17jSgHUrCeziYeSPkKreoo6RT8DvK1tdWCelb21KSfXqt4baw9md3xzD3s6bBg"
+        },
+        "slot_id": "r7-fixture-e229b2719c221401-a2-slot"
+      },
+      "isolation": {
+        "gid": 1000,
+        "groups": [],
+        "host_filter_baseline": 0,
+        "instance_started": true,
+        "limits": {
+          "cpu.max": "100000 100000",
+          "cpuset.cpus": "0-15",
+          "memory.high": "402653184",
+          "memory.max": "536870912",
+          "memory.swap.max": "0",
+          "pids.max": "64"
+        },
+        "members": [
+          {
+            "pid": 2148715,
+            "role": "supervisor",
+            "start_ticks": "277680336"
+          },
+          {
+            "pid": 2148716,
+            "role": "runtime",
+            "start_ticks": "277680339"
+          }
+        ],
+        "mount_namespace": "4026534529",
+        "nonce_bound_hello": true,
+        "nonce_bound_pong": true,
+        "sandbox_filter_baseline": 0,
+        "scope": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/mv-fcbootl-fixture-bd6f51da15a56b26.scope/runtime/fc-4d7118589a3950db81c8187ab837c785",
+        "scope_identity": [
+          "35",
+          "212908589"
+        ],
+        "seccomp_filters": {
+          "2148716": 1,
+          "2148717": 1,
+          "2148718": 1
+        },
+        "uid": 1000,
+        "uname_machine": "aarch64"
+      },
+      "kvm": {
+        "api_version": 12,
+        "attempt_id": "r7-fixture-e229b2719c221401-a2",
+        "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+        "gid": 1000,
+        "groups": [],
+        "lease_id": "r7-fixture-e229b2719c221401-a2-lease",
+        "operation": "KVM_CREATE_VM",
+        "owner_scope": "user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/mv-fcbootl-8fd85e6c829f0be0.scope",
+        "uid": 1000
+      },
+      "release": {
+        "attempt_id": "r7-fixture-e229b2719c221401-a2",
+        "backend": "firecracker",
+        "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+        "disposition": "released",
+        "epoch": 1,
+        "host_id": "fc-r7-private-r7-fixture-e229b2719c221401",
+        "lease_id": "r7-fixture-e229b2719c221401-a2-lease",
+        "prior_admission_receipt_ref": {
+          "id": "same_user:r7-fixture-e229b2719c221401-a2-admit",
+          "sha256": "4798a2501e4e5f2c0fbb5d6e5258ae19f89bc73f1b74602690511ad421c1ed7a"
+        },
+        "profile_sha256": "5acc992f67f384ce577db059ff498841efd88bd3a6dfc5d09ac4e5853c46362b",
+        "proof_ref": {
+          "id": "witness-r7-fixture-e229b2719c221401-a2",
+          "sha256": "5e9030aedc5baa7b73893f824584a44c5b303bb6396a7347e2125ef9c541188d"
+        },
+        "ram_released_bytes": 800268288,
+        "receipt_id": "same_user:r7-fixture-e229b2719c221401-a2-release",
+        "release_basis": "reaped",
+        "released_mono_ns": "2776803628124324",
+        "schema": "vp.slot_release_receipt/v1",
+        "signer": {
+          "alg": "Ed25519",
+          "iss": "private-r7-fixture",
+          "kid": "a07de94b8e31f8f0f4f3d1a93eeafafc4adf77063531bfdb79d2b407de572bb9",
+          "sig": "KmzY16gJkSphs7UvuMxMDOgezfVa0LMuTSL_GbfrGIJnc-6miM0lY52xkVszggblxkuVEYUvUO5nvFUhpUIKAQ"
+        },
+        "slot_id": "r7-fixture-e229b2719c221401-a2-slot"
+      },
+      "response": {
+        "binding": {
+          "attempt_id": "r7-fixture-e229b2719c221401-a2",
+          "epoch": 1,
+          "lease_id": "r7-fixture-e229b2719c221401-a2-lease",
+          "slot_id": "r7-fixture-e229b2719c221401-a2-slot"
+        },
+        "op": "create",
+        "operation_state": "completed",
+        "outcome": "known",
+        "request_id": "create-r7-fixture-e229b2719c221401-a2",
+        "schema": "vp.boot_response/v1",
+        "state": "reaped"
+      },
+      "stages": [
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-a2",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776803264240648",
+          "run_id": "r7-fixture-e229b2719c221401-a2",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 1,
+          "source": "observer",
+          "stage": "pre_attach"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-a2",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776803272438878",
+          "run_id": "r7-fixture-e229b2719c221401-a2",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 2,
+          "source": "main",
+          "stage": "grant_verified"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-a2",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776803308922734",
+          "run_id": "r7-fixture-e229b2719c221401-a2",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 3,
+          "source": "main",
+          "stage": "grant_claimed"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-a2",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776803349551305",
+          "run_id": "r7-fixture-e229b2719c221401-a2",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 4,
+          "source": "main",
+          "stage": "create_request"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-a2",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776803403356310",
+          "run_id": "r7-fixture-e229b2719c221401-a2",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 5,
+          "source": "main",
+          "stage": "vmm_exec"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-a2",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776803433406197",
+          "run_id": "r7-fixture-e229b2719c221401-a2",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 6,
+          "source": "main",
+          "stage": "api_ready"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-a2",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776803530275811",
+          "run_id": "r7-fixture-e229b2719c221401-a2",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 7,
+          "source": "observer",
+          "stage": "ready"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-a2",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776803536884245",
+          "run_id": "r7-fixture-e229b2719c221401-a2",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 8,
+          "source": "main",
+          "stage": "work_start"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-a2",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776803542216691",
+          "run_id": "r7-fixture-e229b2719c221401-a2",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 9,
+          "source": "main",
+          "stage": "work_end"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-a2",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776803548641940",
+          "run_id": "r7-fixture-e229b2719c221401-a2",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 10,
+          "source": "main",
+          "stage": "stop"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-a2",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776803596670930",
+          "run_id": "r7-fixture-e229b2719c221401-a2",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 11,
+          "source": "main",
+          "stage": "reap"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-a2",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776803650980801",
+          "run_id": "r7-fixture-e229b2719c221401-a2",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 12,
+          "source": "tools",
+          "stage": "release"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-a2",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "evidence_ref": {
+            "id": "terminal.json",
+            "sha256": "b9c46dbce91d70c69afaffe89ea9919f8c9976fca779ec81a26d201ab78ca825"
+          },
+          "monotonic_ns": "2776803664015939",
+          "outcome": "succeeded",
+          "run_id": "r7-fixture-e229b2719c221401-a2",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 13,
+          "source": "observer",
+          "stage": "terminal"
+        }
+      ],
+      "sumsq": 385,
+      "teardown": {
+        "authority": "TOOLS_SOCKET",
+        "scope_gone": true,
+        "scope_populated": 0,
+        "stop_acknowledged": true,
+        "surviving_pids": []
+      },
+      "witness": {
+        "attempt_id": "r7-fixture-e229b2719c221401-a2",
+        "backend": "firecracker",
+        "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+        "epoch": 1,
+        "evidence_ref": {
+          "id": "fc-4d7118589a3950db81c8187ab837c785",
+          "sha256": "8ac836fe7205dfc3ead0c061157fa91d62e4e1c0ecef1d05c14631d176a1507a"
+        },
+        "host_id": "fc-r7-private-r7-fixture-e229b2719c221401",
+        "lease_id": "r7-fixture-e229b2719c221401-a2-lease",
+        "observed_mono_ns": "2776803578732403",
+        "profile_sha256": "5acc992f67f384ce577db059ff498841efd88bd3a6dfc5d09ac4e5853c46362b",
+        "proof": {
+          "backstop": "none",
+          "kind": "reaped",
+          "launch_fenced": true,
+          "members": [
+            {
+              "absence": "pid_absent",
+              "exit": {
+                "code": 0,
+                "kind": "exit"
+              },
+              "pid": 2148716,
+              "role": "runtime",
+              "start_ticks": "277680339"
+            },
+            {
+              "absence": "pid_absent",
+              "exit": {
+                "code": 0,
+                "kind": "exit"
+              },
+              "pid": 2148715,
+              "role": "supervisor",
+              "start_ticks": "277680336"
+            }
+          ],
+          "runtime_dir_gone": true,
+          "scope": {
+            "device": "35",
+            "gone": true,
+            "inode": "212908589",
+            "invocation_id": "fc-4d7118589a3950db81c8187ab837c785",
+            "membership_complete": true,
+            "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/mv-fcbootl-fixture-bd6f51da15a56b26.scope/runtime/fc-4d7118589a3950db81c8187ab837c785"
+          },
+          "sockets": [
+            {
+              "path": "/dev/shm/f2-r7-poruma2i/runtime/fc-4d7118589a3950db81c8187ab837c785/api.sock",
+              "state": "removed"
+            },
+            {
+              "path": "/dev/shm/f2-r7-poruma2i/runtime/fc-4d7118589a3950db81c8187ab837c785/vsock.sock",
+              "state": "removed"
+            }
+          ]
+        },
+        "schema": "vp.reap_witness/v1",
+        "signer": {
+          "alg": "Ed25519",
+          "iss": "local-user",
+          "kid": "f56ec2deca914f54f83f3f0d1dbaf8e9884cbc66606b32a66aa10de72ec17de0",
+          "sig": "DjD39IMBfSRahbGOxPlc3iqAYWifoP_wf4wrYGdwv_PFbO63EpRxEEf223t3JRA-Bo1Lewmj3Ij5q_vLrjNJDg"
+        },
+        "slot_id": "r7-fixture-e229b2719c221401-a2-slot",
+        "witness_id": "witness-r7-fixture-e229b2719c221401-a2"
+      }
+    },
+    "n1": {
+      "custody": {
+        "claim": {
+          "attempt_id": "r7-fixture-e229b2719c221401-n1",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "boot_owner": "local-user",
+          "create_request_sha256": "dfd3c013362e980293ee6a58214afcc39979d9231f9ba612b2e79d5746db5b7c",
+          "epoch": 1,
+          "host_id": "fc-r7-private-r7-fixture-e229b2719c221401",
+          "lease_id": "r7-fixture-e229b2719c221401-n1-lease",
+          "slot_id": "r7-fixture-e229b2719c221401-n1-slot"
+        },
+        "observed_mono_ns": "2776802656788940",
+        "proof": {
+          "backstop": "none",
+          "kind": "reaped",
+          "launch_fenced": true,
+          "members": [
+            {
+              "absence": "pid_absent",
+              "exit": {
+                "code": 0,
+                "kind": "exit"
+              },
+              "pid": 2148591,
+              "role": "runtime",
+              "start_ticks": "277680248"
+            },
+            {
+              "absence": "pid_absent",
+              "exit": {
+                "code": 0,
+                "kind": "exit"
+              },
+              "pid": 2148590,
+              "role": "supervisor",
+              "start_ticks": "277680245"
+            }
+          ],
+          "runtime_dir_gone": true,
+          "scope": {
+            "device": "35",
+            "gone": true,
+            "inode": "212908473",
+            "invocation_id": "fc-058e97ee9d562a33501974494c465a50",
+            "membership_complete": true,
+            "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/mv-fcbootl-fixture-bd6f51da15a56b26.scope/runtime/fc-058e97ee9d562a33501974494c465a50"
+          },
+          "sockets": [
+            {
+              "path": "/dev/shm/f2-r7-poruma2i/runtime/fc-058e97ee9d562a33501974494c465a50/api.sock",
+              "state": "removed"
+            },
+            {
+              "path": "/dev/shm/f2-r7-poruma2i/runtime/fc-058e97ee9d562a33501974494c465a50/vsock.sock",
+              "state": "removed"
+            }
+          ]
+        },
+        "runtime_dir": "/dev/shm/f2-r7-poruma2i/runtime/fc-058e97ee9d562a33501974494c465a50",
+        "schema": "vp.fc_custody/v1",
+        "scope_path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/mv-fcbootl-fixture-bd6f51da15a56b26.scope/runtime/fc-058e97ee9d562a33501974494c465a50"
+      },
+      "grant": {
+        "admission_request_id": "r7-fixture-e229b2719c221401-n1",
+        "attempt_id": "r7-fixture-e229b2719c221401-n1",
+        "backend": "firecracker",
+        "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+        "epoch": 1,
+        "expires_mono_ns": "2777102320429672",
+        "host_id": "fc-r7-private-r7-fixture-e229b2719c221401",
+        "issued_mono_ns": "2776802320429672",
+        "lease_id": "r7-fixture-e229b2719c221401-n1-lease",
+        "principal_id": "local-user",
+        "priority_class": "operator_interactive",
+        "profile_sha256": "5acc992f67f384ce577db059ff498841efd88bd3a6dfc5d09ac4e5853c46362b",
+        "psi": {
+          "decision": "pass",
+          "metrics": {
+            "cpu_some_avg10_bps": 182,
+            "io_full_avg10_bps": 497,
+            "memory_full_avg10_bps": 84
+          },
+          "mode": "enforce",
+          "policy_sha256": "5c791b28ed6851819b2f8d13d805df8af3c818238b7d7b0e47481c40403aed10",
+          "sampled_mono_ns": "2776802320330536"
+        },
+        "ram_reservation_bytes": 800268288,
+        "receipt_ref": {
+          "id": "same_user:r7-fixture-e229b2719c221401-n1-admit",
+          "sha256": "cf4ce21116227a65767c912f2e7d4688f9350e361d6e5f91016c7b7476e5fa9b"
+        },
+        "schema": "vp.admission_grant/v1",
+        "signer": {
+          "alg": "Ed25519",
+          "iss": "private-r7-fixture",
+          "kid": "a07de94b8e31f8f0f4f3d1a93eeafafc4adf77063531bfdb79d2b407de572bb9",
+          "sig": "E13ZPn_66RCk1sjj3soHQm_CsPEFDzBG34dJUTkxKEXrNEdpkRdLEy59j-mwe5MEheAFHGdchM6qG6qmASCCDA"
+        },
+        "slot_id": "r7-fixture-e229b2719c221401-n1-slot"
+      },
+      "isolation": {
+        "gid": 1000,
+        "groups": [],
+        "host_filter_baseline": 0,
+        "instance_started": true,
+        "limits": {
+          "cpu.max": "100000 100000",
+          "cpuset.cpus": "0-15",
+          "memory.high": "402653184",
+          "memory.max": "536870912",
+          "memory.swap.max": "0",
+          "pids.max": "64"
+        },
+        "members": [
+          {
+            "pid": 2148590,
+            "role": "supervisor",
+            "start_ticks": "277680245"
+          },
+          {
+            "pid": 2148591,
+            "role": "runtime",
+            "start_ticks": "277680248"
+          }
+        ],
+        "mount_namespace": "4026534529",
+        "nonce_bound_hello": true,
+        "nonce_bound_pong": true,
+        "sandbox_filter_baseline": 0,
+        "scope": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/mv-fcbootl-fixture-bd6f51da15a56b26.scope/runtime/fc-058e97ee9d562a33501974494c465a50",
+        "scope_identity": [
+          "35",
+          "212908473"
+        ],
+        "seccomp_filters": {
+          "2148591": 1,
+          "2148593": 1,
+          "2148594": 1
+        },
+        "uid": 1000,
+        "uname_machine": "aarch64"
+      },
+      "kvm": {
+        "api_version": 12,
+        "attempt_id": "r7-fixture-e229b2719c221401-n1",
+        "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+        "gid": 1000,
+        "groups": [],
+        "lease_id": "r7-fixture-e229b2719c221401-n1-lease",
+        "operation": "KVM_CREATE_VM",
+        "owner_scope": "user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/mv-fcbootl-8fd85e6c829f0be0.scope",
+        "uid": 1000
+      },
+      "release": {
+        "attempt_id": "r7-fixture-e229b2719c221401-n1",
+        "backend": "firecracker",
+        "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+        "disposition": "released",
+        "epoch": 1,
+        "host_id": "fc-r7-private-r7-fixture-e229b2719c221401",
+        "lease_id": "r7-fixture-e229b2719c221401-n1-lease",
+        "prior_admission_receipt_ref": {
+          "id": "same_user:r7-fixture-e229b2719c221401-n1-admit",
+          "sha256": "cf4ce21116227a65767c912f2e7d4688f9350e361d6e5f91016c7b7476e5fa9b"
+        },
+        "profile_sha256": "5acc992f67f384ce577db059ff498841efd88bd3a6dfc5d09ac4e5853c46362b",
+        "proof_ref": {
+          "id": "witness-r7-fixture-e229b2719c221401-n1",
+          "sha256": "672803b2c524c40f735e8a2643b786fb6e57570872619e78540fde40926b60e3"
+        },
+        "ram_released_bytes": 800268288,
+        "receipt_id": "same_user:r7-fixture-e229b2719c221401-n1-release",
+        "release_basis": "reaped",
+        "released_mono_ns": "2776802694912128",
+        "schema": "vp.slot_release_receipt/v1",
+        "signer": {
+          "alg": "Ed25519",
+          "iss": "private-r7-fixture",
+          "kid": "a07de94b8e31f8f0f4f3d1a93eeafafc4adf77063531bfdb79d2b407de572bb9",
+          "sig": "uCxNowciU0gyBhVBPUX3Ay0BOcYojJSfDcbLLn0UVv9dDXCZXDWwYjJz_BWuOSpqNkxAAfG7EMRpvGbtf3UZDQ"
+        },
+        "slot_id": "r7-fixture-e229b2719c221401-n1-slot"
+      },
+      "response": {
+        "binding": {
+          "attempt_id": "r7-fixture-e229b2719c221401-n1",
+          "epoch": 1,
+          "lease_id": "r7-fixture-e229b2719c221401-n1-lease",
+          "slot_id": "r7-fixture-e229b2719c221401-n1-slot"
+        },
+        "op": "create",
+        "operation_state": "completed",
+        "outcome": "known",
+        "request_id": "create-r7-fixture-e229b2719c221401-n1",
+        "schema": "vp.boot_response/v1",
+        "state": "reaped"
+      },
+      "stages": [
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-n1",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776802351510794",
+          "run_id": "r7-fixture-e229b2719c221401-n1",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 1,
+          "source": "observer",
+          "stage": "pre_attach"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-n1",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776802355678981",
+          "run_id": "r7-fixture-e229b2719c221401-n1",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 2,
+          "source": "main",
+          "stage": "grant_verified"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-n1",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776802391442547",
+          "run_id": "r7-fixture-e229b2719c221401-n1",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 3,
+          "source": "main",
+          "stage": "grant_claimed"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-n1",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776802438646255",
+          "run_id": "r7-fixture-e229b2719c221401-n1",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 4,
+          "source": "main",
+          "stage": "create_request"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-n1",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776802488919475",
+          "run_id": "r7-fixture-e229b2719c221401-n1",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 5,
+          "source": "main",
+          "stage": "vmm_exec"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-n1",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776802517722991",
+          "run_id": "r7-fixture-e229b2719c221401-n1",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 6,
+          "source": "main",
+          "stage": "api_ready"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-n1",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776802614690862",
+          "run_id": "r7-fixture-e229b2719c221401-n1",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 7,
+          "source": "observer",
+          "stage": "ready"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-n1",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776802623767334",
+          "run_id": "r7-fixture-e229b2719c221401-n1",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 8,
+          "source": "main",
+          "stage": "work_start"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-n1",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776802628094289",
+          "run_id": "r7-fixture-e229b2719c221401-n1",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 9,
+          "source": "main",
+          "stage": "work_end"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-n1",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776802631905355",
+          "run_id": "r7-fixture-e229b2719c221401-n1",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 10,
+          "source": "main",
+          "stage": "stop"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-n1",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776802670248992",
+          "run_id": "r7-fixture-e229b2719c221401-n1",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 11,
+          "source": "main",
+          "stage": "reap"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-n1",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "monotonic_ns": "2776802710733098",
+          "run_id": "r7-fixture-e229b2719c221401-n1",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 12,
+          "source": "tools",
+          "stage": "release"
+        },
+        {
+          "arm": "A",
+          "attempt_id": "r7-fixture-e229b2719c221401-n1",
+          "block_id": "r7-fixture-e229b2719c221401-aa",
+          "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+          "cell_id": "fcbootl-lean-arm64-fixture",
+          "clock": "CLOCK_MONOTONIC",
+          "evidence_ref": {
+            "id": "terminal.json",
+            "sha256": "b9c46dbce91d70c69afaffe89ea9919f8c9976fca779ec81a26d201ab78ca825"
+          },
+          "monotonic_ns": "2776802723394635",
+          "outcome": "succeeded",
+          "run_id": "r7-fixture-e229b2719c221401-n1",
+          "schema": "vp.boot_stage/v1",
+          "sequence": 13,
+          "source": "observer",
+          "stage": "terminal"
+        }
+      ],
+      "sumsq": 385,
+      "teardown": {
+        "authority": "TOOLS_SOCKET",
+        "scope_gone": true,
+        "scope_populated": 0,
+        "stop_acknowledged": true,
+        "surviving_pids": []
+      },
+      "witness": {
+        "attempt_id": "r7-fixture-e229b2719c221401-n1",
+        "backend": "firecracker",
+        "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+        "epoch": 1,
+        "evidence_ref": {
+          "id": "fc-058e97ee9d562a33501974494c465a50",
+          "sha256": "41cbb21fe6b48dacc9de8e00a5e4158ce65c6b8383be574d089adeaa8b25bdd3"
+        },
+        "host_id": "fc-r7-private-r7-fixture-e229b2719c221401",
+        "lease_id": "r7-fixture-e229b2719c221401-n1-lease",
+        "observed_mono_ns": "2776802656788940",
+        "profile_sha256": "5acc992f67f384ce577db059ff498841efd88bd3a6dfc5d09ac4e5853c46362b",
+        "proof": {
+          "backstop": "none",
+          "kind": "reaped",
+          "launch_fenced": true,
+          "members": [
+            {
+              "absence": "pid_absent",
+              "exit": {
+                "code": 0,
+                "kind": "exit"
+              },
+              "pid": 2148591,
+              "role": "runtime",
+              "start_ticks": "277680248"
+            },
+            {
+              "absence": "pid_absent",
+              "exit": {
+                "code": 0,
+                "kind": "exit"
+              },
+              "pid": 2148590,
+              "role": "supervisor",
+              "start_ticks": "277680245"
+            }
+          ],
+          "runtime_dir_gone": true,
+          "scope": {
+            "device": "35",
+            "gone": true,
+            "inode": "212908473",
+            "invocation_id": "fc-058e97ee9d562a33501974494c465a50",
+            "membership_complete": true,
+            "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/mv-fcbootl-fixture-bd6f51da15a56b26.scope/runtime/fc-058e97ee9d562a33501974494c465a50"
+          },
+          "sockets": [
+            {
+              "path": "/dev/shm/f2-r7-poruma2i/runtime/fc-058e97ee9d562a33501974494c465a50/api.sock",
+              "state": "removed"
+            },
+            {
+              "path": "/dev/shm/f2-r7-poruma2i/runtime/fc-058e97ee9d562a33501974494c465a50/vsock.sock",
+              "state": "removed"
+            }
+          ]
+        },
+        "schema": "vp.reap_witness/v1",
+        "signer": {
+          "alg": "Ed25519",
+          "iss": "local-user",
+          "kid": "f56ec2deca914f54f83f3f0d1dbaf8e9884cbc66606b32a66aa10de72ec17de0",
+          "sig": "8DJWea6yw4FavwQLcCawJf3WmPqGXlINfqd9BI8PdyjGhqb79deq1YdPAEHxqmpuSoFz53ZgRZk5RSB3u1RDBw"
+        },
+        "slot_id": "r7-fixture-e229b2719c221401-n1-slot",
+        "witness_id": "witness-r7-fixture-e229b2719c221401-n1"
+      }
+    }
+  },
+  "bwrap_sha256": "cd6b143283b464baf078ab09ca19dadc5bcc2423b833c4f9dd7e83f9ba1b640b",
+  "end": {
+    "at": "2026-12-03T15:33:48+00:00",
+    "event": "LIVE_END",
+    "front": "MAIN",
+    "run": "4bf9a333147d2a0379a9d67311b202b9",
+    "status": "completed",
+    "what": "FC-BOOT-L"
+  },
+  "evidence_scope": "private-r7-fixture",
+  "guardian_sha256": "ea4d4a70de5ceba26b72cc0b6bc100d756df4c74d31233234288c27934af7af7",
+  "owner_invocation_id": "06c23ff4dd7d47b0b86b9debb37acc53",
+  "pair": {
+    "block_id": "r7-fixture-e229b2719c221401-aa",
+    "boot_id": "63818dba-e7b3-4782-92e1-ac77d82d248a",
+    "cell_id": "fcbootl-lean-arm64-fixture",
+    "closes_mono_ns": "2777101941171763",
+    "design": "A/A",
+    "draw_budget": 2,
+    "full_cap_bytes": 800268288,
+    "host_id": "fc-r7-private-r7-fixture-e229b2719c221401",
+    "max_concurrent": 1,
+    "opens_mono_ns": "2776801941171763",
+    "profile_sha256": "5acc992f67f384ce577db059ff498841efd88bd3a6dfc5d09ac4e5853c46362b",
+    "reservation_id": "r7-fixture-e229b2719c221401-pair",
+    "schema": "vp.paired_reservation/v1"
+  },
+  "pair_state": "closed",
+  "profile_sha256": "5acc992f67f384ce577db059ff498841efd88bd3a6dfc5d09ac4e5853c46362b",
+  "psi_policy_sha256": "5c791b28ed6851819b2f8d13d805df8af3c818238b7d7b0e47481c40403aed10",
+  "public_keys": {
+    "main": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA79UQaC/Ys42Z2NgqX72Yb8KkWRspuhDt1gBKsL3ZUBw=\n-----END PUBLIC KEY-----\n",
+    "tools": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAuvAH8F3/uKcuVWwuFvSs56RAhV37dOLnBrf3Thg8npw=\n-----END PUBLIC KEY-----\n"
+  },
+  "start": {
+    "at": "2026-12-03T15:33:46+00:00",
+    "attempts": {
+      "a1": "r7-fixture-e229b2719c221401-a1",
+      "a2": "r7-fixture-e229b2719c221401-a2",
+      "n1": "r7-fixture-e229b2719c221401-n1"
+    },
+    "event": "LIVE_START",
+    "front": "MAIN",
+    "run": "4bf9a333147d2a0379a9d67311b202b9",
+    "what": "FC-BOOT-L"
+  },
+  "verification": {
+    "acceptance_row": "On the qualified provider, repeat the R7 shape of one individual and two paired attempts. All three must return `SUMSQ=385`, prove `state=reaped`, match their own signed grants, leave zero surviving PIDs and close the pair. Observe `KVM_CREATE_VM`, `InstanceStart`, nonce-bound vsock `HELLO`, `PING`/`PONG`, `UNAME … aarch64`, `SUMSQ`, `STOP`, `LIVE_START`/`LIVE_END` and `scope_gone=true`.",
+    "tested_head": "4abe9296ba22102f46a0ab3f0863fc4eb2f6a1e8",
+    "parent_source": "312c75661e6eab2f7e619f98489407f825eb238f",
+    "parent_rc": 1,
+    "head_rc": 0,
+    "parent_reason": "Native owner rc 4: Fixture reap evidence is incomplete",
+    "controls": {
+      "wrong_scope": {
+        "rc": 1,
+        "reason": "Native owner rc 1: The boot owner scope is unqualified (The boot owner scope is unqualified)"
+      },
+      "supplementary_groups": {
+        "rc": 1,
+        "reason": "Native owner rc 1: Expected the KVM-only group set (Expected the KVM-only group set)"
+      },
+      "changed_guest_init": {
+        "rc": 1,
+        "reason": "The provisioned artifact bytes do not match their approved pins"
+      },
+      "changed_guardian": {
+        "rc": 1,
+        "reason": "The provisioned artifact bytes do not match their approved pins"
+      },
+      "interrupted_final_release": {
+        "attempt_id": "r7-fixture-0802f8e043658629-a2",
+        "control": "drop every reply to the committed final release",
+        "end": {
+          "at": "2026-12-03T15:35:08+00:00",
+          "event": "LIVE_END",
+          "front": "MAIN",
+          "run": "530bdbf74b6319199500409c5e1839cf",
+          "status": "failed",
+          "what": "FC-BOOT-L"
+        },
+        "expected_pair_state": "closed",
+        "original_invocation": "dd886addd4ec4a34afa46af87807cc6f",
+        "original_rc": 4,
+        "pair_id": "r7-fixture-0802f8e043658629-pair",
+        "pair_state": "open",
+        "release_count": 3,
+        "release_id": "same_user:r7-fixture-0802f8e043658629-a2-release",
+        "replay_invocation": "1390492a74194c159e41f4f20506260f",
+        "replay_rc": 0,
+        "run": "530bdbf74b6319199500409c5e1839cf",
+        "transaction_id": "1d451673c05f9ec6f930494bdf0e0bba"
+      }
+    },
+    "historical_acceptance": "waves/ACC/FC-BOOT-L-LIVE-TIER1_ACCEPTANCE.json",
+    "historical_acceptance_sha256": "fa82f454294f22c5ae10bbc6182d124290629888589a2d388a7d21e8568d440c",
+    "historical_main": "7056101f3ff922ace78be01e0ca743454ab40f5b",
+    "historical_tools": "c127d38fccfff63130ddce0da6241391f7e1633d"
+  }
+}

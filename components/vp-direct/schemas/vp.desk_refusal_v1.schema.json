@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vp.desk_refusal:v1",
+  "title": "vp.desk_refusal/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "reason", "retry_after", "next_command"],
+  "properties": {
+    "schema": {"const": "vp.desk_refusal/v1"},
+    "reason": {"enum": ["op_unbound", "desk_relay_changed", "desk_authority_unavailable"]},
+    "retry_after": {"type": "null"},
+    "next_command": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["argv", "scope"],
+      "properties": {
+        "argv": {
+          "type": "array",
+          "anyOf": [{"minItems": 6, "maxItems": 6}, {"minItems": 22}],
+          "prefixItems": [
+            {"const": "python3"},
+            {"const": "-m"},
+            {"const": "metaviewer_agents.mvctl"},
+            {"const": "list"},
+            {"const": "--limit"},
+            {"const": "25"},
+            {"const": "--config"}, {"$ref": "urn:vp.desk_refusal:v1#/$defs/absolutePath"},
+            {"const": "--socket"}, {"$ref": "urn:vp.desk_refusal:v1#/$defs/absolutePath"},
+            {"const": "--session-id"}, {"type": "string", "minLength": 1},
+            {"const": "--agent-instance"}, {"type": "string", "minLength": 1},
+            {"const": "--core-instance"}, {"type": "string", "minLength": 1},
+            {"const": "--timeout-ms"}, {"$ref": "urn:vp.desk_refusal:v1#/$defs/positiveDecimal"},
+            {"const": "--max-line-bytes"}, {"$ref": "urn:vp.desk_refusal:v1#/$defs/positiveDecimal"},
+            {"const": "--max-reply-bytes"}, {"$ref": "urn:vp.desk_refusal:v1#/$defs/positiveDecimal"}
+          ],
+          "items": false
+        },
+        "scope": {
+          "const": "current_lane",
+          "description": "Use the originating caller lane. The legacy six-item form relies on separately provisioned transport flags."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "absolutePath": {"type": "string", "pattern": "^/"},
+    "positiveDecimal": {"type": "string", "pattern": "^[1-9][0-9]{0,9}$"}
+  }
+}

@@ -1,0 +1,1 @@
+- Pin the Scaler B5 desk preflight to the Tools revision that carries desk custody support.

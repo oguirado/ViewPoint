@@ -5,8 +5,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"opensuperficies.local/srf/src/vmsurface/resolvedplan"
 	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"strconv"
 	"strings"
@@ -33,6 +35,44 @@ func runArgs(container, profile, viewDir string, p Program, tiles []Tile, proxy 
 		wire[i] = tile{t.ID, t.X, t.Y, t.W, t.H}
 	}
 	b, _ := json.Marshal(wire)
+	if p.Runtime == RuntimeVM {
+		planPath := os.Getenv("SRF_VM_RESOLVED_PLAN")
+		plan, err := resolvedplan.Load(planPath)
+		if err != nil {
+			return nil
+		}
+		if plan.ProgramID != p.ID || plan.KVMGID != gid || plan.GuestCPUs != p.GuestCPUs || plan.GuestMemMiB != p.GuestMemMiB || plan.ProfileDiskMiB != p.ProfileDiskMiB {
+			return nil
+		}
+		if err := resolvedplan.CheckAccountedScope(plan.Scope, plan.AllowedScopePIDs, os.Getpid(), os.Getppid()); err != nil {
+			return nil
+		}
+		noAtBridge := "1"
+		if p.A11y {
+			noAtBridge = "0"
+		}
+		constructed := []string{
+			plan.EntryBinary.Path,
+			"--native-vm-capsule", container,
+			"--resolved-plan", planPath,
+			"--scope", plan.Scope.Path,
+			"--writable-disk", plan.WritableDisk.Path,
+			"--profile-dir", profile,
+			"--view-dir", viewDir,
+			"--kvm-gid", gid,
+			"--env", "SRF_PROGRAM=" + p.ID,
+			"--env", "SRF_WINDOWS=" + strconv.Itoa(len(tiles)),
+			"--env", "SRF_TILES=" + string(b),
+			"--env", "SRF_GUEST_CPUS=" + strconv.Itoa(p.GuestCPUs),
+			"--env", "SRF_GUEST_MEM_MIB=" + strconv.Itoa(p.GuestMemMiB),
+			"--env", "SRF_PROFILE_DISK_MIB=" + strconv.Itoa(p.ProfileDiskMiB),
+			"--env", "NO_AT_BRIDGE=" + noAtBridge,
+		}
+		if len(plan.ExpectedEntryArgv) > 0 && !reflect.DeepEqual(constructed, plan.ExpectedEntryArgv) {
+			return nil
+		}
+		return constructed
+	}
 	network := "none"
 	if p.Network == NetProxy {
 		network = "srf-idnet"
@@ -45,23 +85,10 @@ func runArgs(container, profile, viewDir string, p Program, tiles []Tile, proxy 
 		"--tmpfs", "/run/newton-tenant:rw,nosuid,nodev,mode=0700,uid=10001,gid=10001,size=64m",
 		"--tmpfs", "/home/worker:rw,nosuid,nodev,mode=0700,uid=10001,gid=10001,size=64m",
 		"--mount", "type=bind,src=" + profile + ",dst=/profile", "--mount", "type=bind,src=" + viewDir + ",dst=/srfview"}
-	if p.Runtime == RuntimeVM {
-		args = []string{"docker", "run", "-d", "--name", container, "--user", "10001:10001", "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--network", "none",
-			"--cpuset-cpus", "10-14", "--memory", strconv.Itoa(p.MemoryMiB) + "m", "--memory-swap", strconv.Itoa(p.MemoryMiB) + "m", "--pids-limit", "256", "--shm-size", "64m",
-			"--tmpfs", "/tmp:rw,nosuid,nodev,mode=1777,size=64m",
-			"--tmpfs", "/run/user/10001:rw,nosuid,nodev,mode=0700,uid=10001,gid=10001,size=16m",
-			"--tmpfs", "/run/newton-tenant:rw,nosuid,nodev,mode=0700,uid=10001,gid=10001,size=16m",
-			"--tmpfs", "/home/worker:rw,nosuid,nodev,mode=0700,uid=10001,gid=10001,size=16m",
-			"--device", "/dev/kvm", "--group-add", gid,
-			"--mount", "type=bind,src=" + profile + ",dst=/profile", "--mount", "type=bind,src=" + viewDir + ",dst=/srfview"}
-	}
 	if p.Network == NetProxy {
 		args = append(args, "--env", "SRF_EGRESS_PROXY="+proxy)
 	}
 	args = append(args, "--env", "SRF_PROGRAM="+p.ID, "--env", "SRF_WINDOWS="+strconv.Itoa(len(tiles)), "--env", "SRF_TILES="+string(b))
-	if p.Runtime == RuntimeVM {
-		args = append(args, "--env", "SRF_GUEST_CPUS="+strconv.Itoa(p.GuestCPUs), "--env", "SRF_GUEST_MEM_MIB="+strconv.Itoa(p.GuestMemMiB), "--env", "SRF_PROFILE_DISK_MIB="+strconv.Itoa(p.ProfileDiskMiB))
-	}
 	if p.A11y {
 		args = append(args, "--env", "NO_AT_BRIDGE=0")
 	}

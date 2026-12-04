@@ -116,5 +116,31 @@ class CanonicalPinTests(unittest.TestCase):
                                 "action_verdict/v0.2", "action_receipt/v0.2"})
 
 
+    def test_focus_examples_validate_against_their_contract(self):
+        cases = {
+            "action_proposal.valid.focus.json": "action_proposal.schema.json",
+            "action_receipt.valid.native-focus.json": "action_receipt.schema.json",
+            "mv_tool_call.valid.focus-proposal.json": "mv_tool_call.schema.json",
+            "envelope.valid.focus-proposal.json": "envelope.schema.json",
+            "envelope.valid.native-receipt-focus.json": "envelope.schema.json",
+        }
+        for name, schema_name in cases.items():
+            with self.subTest(fixture=name):
+                path = ROOT / "contracts/examples/v0.2" / name
+                value = json.loads(path.read_text(encoding="utf-8"))
+                schema = self.validator.load(schema_name)
+                self.validator.validate(value, schema)
+                mutant = copy.deepcopy(value)
+                body = mutant.get("body", mutant)
+                if body["schema"] == "action_proposal/v0.2":
+                    body["action"]["type"] = "focusx"
+                elif body["schema"] == "action_receipt/v0.2":
+                    body["native_evidence"]["focus_verified"] = "yes"
+                else:
+                    body["args"]["proposal"]["action"]["type"] = "focusx"
+                with self.assertRaises(ValidationError):
+                    self.validator.validate(mutant, schema)
+
+
 if __name__ == "__main__":
     unittest.main()

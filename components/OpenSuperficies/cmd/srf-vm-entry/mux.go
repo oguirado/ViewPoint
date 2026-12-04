@@ -10,7 +10,10 @@ import (
 	"opensuperficies.local/srf/src/vmsurface/proto"
 	"sync"
 	"sync/atomic"
+	"syscall"
 	"time"
+
+	"golang.org/x/sys/unix"
 )
 
 const streamQueueBytes = 16 << 20
@@ -87,19 +90,31 @@ func (s *stream) enqueue(f proto.Frame) {
 	}
 }
 
+type guestInputDelivery struct {
+	reserve func() error
+	commit  func() error
+}
+
+type guestHandoffGateFunc func(ctx context.Context, o proto.Open, delivery guestInputDelivery) (func(delivered bool), error)
+
 type hub struct {
-	conn    net.Conn
-	writeMu sync.Mutex
-	mu      sync.Mutex
-	streams map[uint32]*stream
-	next    uint32
-	limit   int
-	done    chan struct{}
-	once    sync.Once
+	conn        net.Conn
+	writeMu     sync.Mutex
+	mu          sync.Mutex
+	streams     map[uint32]*stream
+	next        uint32
+	limit       int
+	done        chan struct{}
+	once        sync.Once
+	handoffGate guestHandoffGateFunc
 }
 
 func newHub(c net.Conn, limit int) *hub {
-	h := &hub{conn: c, streams: map[uint32]*stream{}, limit: limit, done: make(chan struct{})}
+	return newGatedHub(c, limit, nil)
+}
+
+func newGatedHub(c net.Conn, limit int, gate guestHandoffGateFunc) *hub {
+	h := &hub{conn: c, streams: map[uint32]*stream{}, limit: limit, done: make(chan struct{}), handoffGate: gate}
 	go h.read()
 	return h
 }
@@ -142,9 +157,7 @@ func (h *hub) openContext(ctx context.Context) (*stream, error) {
 	return nil, refused(7, "stream ids exhausted")
 }
 func (h *hub) remove(s *stream) { h.mu.Lock(); delete(h.streams, s.id); h.mu.Unlock(); s.close() }
-func (h *hub) send(f proto.Frame) error {
-	h.writeMu.Lock()
-	defer h.writeMu.Unlock()
+func (h *hub) sendLocked(f proto.Frame) error {
 	_ = h.conn.SetWriteDeadline(time.Now().Add(5 * time.Second))
 	select {
 	case <-h.done:
@@ -157,6 +170,93 @@ func (h *hub) send(f proto.Frame) error {
 	}
 	return e
 }
+func (h *hub) send(f proto.Frame) error {
+	h.writeMu.Lock()
+	defer h.writeMu.Unlock()
+	return h.sendLocked(f)
+}
+
+// stageInput reserves a whole command at the guest and prepares its commit
+// header before the slot fence is acquired. Only the one-byte decision remains
+// on the transport when the fence's owner decides whether to admit the input.
+func (h *hub) stageInput(ctx context.Context, s *stream, input proto.StagedInput) (guestInputDelivery, func()) {
+	var raw syscall.RawConn
+	var staged, prepared, committed bool
+	reserve := func() error {
+		conn, ok := h.conn.(syscall.Conn)
+		if !ok {
+			return refused(6, "guest commit transport unavailable")
+		}
+		var err error
+		raw, err = conn.SyscallConn()
+		if err != nil {
+			return err
+		}
+		payload, err := json.Marshal(input)
+		if err != nil || len(payload) > proto.MaxPayload {
+			return refused(5, "invalid staged input")
+		}
+		if err = h.send(proto.Frame{Type: proto.TInputStage, Stream: s.id, Payload: payload}); err != nil {
+			return err
+		}
+		staged = true
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-s.done:
+			return io.ErrClosedPipe
+		case ready := <-s.frames:
+			s.consumed(len(ready.Payload))
+			if ready.Type != proto.TInputReady || len(ready.Payload) != 0 {
+				staged = false
+				return refused(6, "guest did not reserve staged input")
+			}
+		}
+		h.writeMu.Lock()
+		if ctx.Err() != nil {
+			h.writeMu.Unlock()
+			return ctx.Err()
+		}
+		_ = h.conn.SetWriteDeadline(time.Now().Add(5 * time.Second))
+		if err = proto.WriteInputCommitHeader(h.conn, s.id); err != nil {
+			h.close()
+			h.writeMu.Unlock()
+			return err
+		}
+		prepared = true
+		return nil
+	}
+	commit := func() error {
+		var writeErr error
+		err := raw.Control(func(fd uintptr) {
+			var n int
+			n, writeErr = unix.SendmsgN(int(fd), []byte{1}, nil, nil, unix.MSG_DONTWAIT|unix.MSG_NOSIGNAL)
+			if writeErr == nil && n != 1 {
+				writeErr = io.ErrShortWrite
+			}
+		})
+		if err != nil {
+			return err
+		}
+		committed = writeErr == nil
+		return writeErr
+	}
+	release := func() {
+		if prepared {
+			defer h.writeMu.Unlock()
+			if !committed {
+				_ = h.conn.SetWriteDeadline(time.Now().Add(5 * time.Second))
+				if n, err := h.conn.Write([]byte{0}); err != nil || n != 1 {
+					h.close()
+				}
+			}
+		} else if staged {
+			_ = h.send(proto.Frame{Type: proto.TCancel, Stream: s.id})
+		}
+	}
+	return guestInputDelivery{reserve: reserve, commit: commit}, release
+}
+
 func (h *hub) read() {
 	defer h.close()
 	for {
@@ -201,47 +301,136 @@ func relayOne(ctx context.Context, c net.Conn, h *hub) {
 		writeExit(c, f.Stream, 2)
 		return
 	}
+	stdinLimit, err := proto.StdinLimit(o, helpers.Hashes())
+	if err != nil {
+		writeExit(c, f.Stream, 2)
+		return
+	}
 	if deadline > 0 {
 		var cancel context.CancelFunc
 		ctx, cancel = context.WithTimeout(ctx, time.Duration(deadline)*time.Millisecond)
 		defer cancel()
 	}
 	bound := newStdoutBound(o)
+	local := f.Stream
+	_, mutKind := isPrimaryMutatingGuestInput(o)
+	bufferedMutating := h.handoffGate != nil && mutKind != "" && stdinLimit >= 0
+
+	var bufferedStdin []byte
+	if bufferedMutating {
+		_ = c.SetReadDeadline(time.Now().Add(5 * time.Second))
+		var totalStdin int64
+		for {
+			inF, inErr := proto.ReadFrame(c)
+			if inErr != nil {
+				rc := 6
+				var p *proto.Error
+				if errors.As(inErr, &p) && p.Code == 5 {
+					rc = 5
+				}
+				writeExit(c, local, rc)
+				return
+			}
+			if inF.Stream != local || (inF.Type != proto.TStdin && inF.Type != proto.TStdinEOF && inF.Type != proto.TCancel) {
+				writeExit(c, local, 5)
+				return
+			}
+			if inF.Type == proto.TCancel {
+				writeExit(c, local, 6)
+				return
+			}
+			if inF.Type == proto.TStdin {
+				totalStdin += int64(len(inF.Payload))
+				if totalStdin > stdinLimit {
+					writeExit(c, local, 5)
+					return
+				}
+				bufferedStdin = append(bufferedStdin, inF.Payload...)
+			}
+			if inF.Type == proto.TStdinEOF {
+				if len(inF.Payload) != 0 {
+					writeExit(c, local, 5)
+					return
+				}
+				break
+			}
+		}
+	}
+
 	_ = c.SetReadDeadline(time.Time{})
 	s, e := h.openContext(ctx)
 	if e != nil {
-		_ = proto.WriteFrame(c, proto.Frame{Type: proto.TExit, Stream: f.Stream, Payload: []byte(`{"rc":7}`)})
+		_ = proto.WriteFrame(c, proto.Frame{Type: proto.TExit, Stream: local, Payload: []byte(`{"rc":7}`)})
 		return
 	}
 	defer h.remove(s)
-	defer h.send(proto.Frame{Type: proto.TCancel, Stream: s.id})
-	local := f.Stream
+	sentToGuest := false
+	defer func() {
+		if sentToGuest {
+			_ = h.send(proto.Frame{Type: proto.TCancel, Stream: s.id})
+		}
+	}()
 	f.Stream = s.id
-	if h.send(f) != nil {
-		return
+
+	var onGuestDone func(bool)
+	defer func() {
+		if onGuestDone != nil {
+			onGuestDone(false)
+			onGuestDone = nil
+		}
+	}()
+
+	if h.handoffGate != nil && mutKind != "" {
+		delivery, release := h.stageInput(ctx, s, proto.StagedInput{Open: o, Stdin: bufferedStdin})
+		doneFn, gateErr := h.handoffGate(ctx, o, delivery)
+		release()
+		if gateErr != nil {
+			writeExit(c, local, 6)
+			return
+		}
+		sentToGuest = true
+		onGuestDone = doneFn
+	} else {
+		if h.send(f) != nil {
+			return
+		}
+		sentToGuest = true
 	}
+
 	upstream := make(chan int, 1)
 	go func() {
 		rc := 6
 		defer func() { upstream <- rc }()
 		for {
-			f, e := proto.ReadFrame(c)
-			if e != nil {
+			uf, ue := proto.ReadFrame(c)
+			if ue != nil {
+				if bufferedMutating && errors.Is(ue, io.EOF) {
+					return
+				}
 				var p *proto.Error
-				if errors.As(e, &p) && p.Code == 5 {
+				if errors.As(ue, &p) && p.Code == 5 {
 					rc = 5
 				}
 				return
 			}
-			if f.Stream != local || (f.Type != proto.TStdin && f.Type != proto.TStdinEOF && f.Type != proto.TCancel) {
+			if bufferedMutating {
+				if uf.Stream != local || uf.Type != proto.TCancel {
+					rc = 5
+					return
+				}
+				uf.Stream = s.id
+				_ = h.send(uf)
+				return
+			}
+			if uf.Stream != local || (uf.Type != proto.TStdin && uf.Type != proto.TStdinEOF && uf.Type != proto.TCancel) {
 				rc = 5
 				return
 			}
-			f.Stream = s.id
-			if h.send(f) != nil {
+			uf.Stream = s.id
+			if h.send(uf) != nil {
 				return
 			}
-			if f.Type == proto.TCancel {
+			if uf.Type == proto.TCancel {
 				return
 			}
 		}
@@ -257,11 +446,17 @@ func relayOne(ctx context.Context, c net.Conn, h *hub) {
 				writeExit(c, local, 5)
 				return
 			}
+			var exitRC int
 			if f.Type == proto.TExit {
 				var x proto.Exit
 				if json.Unmarshal(f.Payload, &x) != nil || x.RC < 0 || x.RC > 255 || x.RC == 1 || (x.RC == 0 && !bound.complete()) {
 					writeExit(c, local, 5)
 					return
+				}
+				exitRC = x.RC
+				if onGuestDone != nil {
+					onGuestDone(exitRC == 0)
+					onGuestDone = nil
 				}
 			}
 			f.Stream = local
@@ -274,6 +469,11 @@ func relayOne(ctx context.Context, c net.Conn, h *hub) {
 				return
 			}
 		case rc := <-upstream:
+			if bufferedMutating && rc == 6 {
+				// Client closed read-side EOF after sending TStdinEOF; continue waiting for guest TExit unless cancelled.
+				upstream = nil
+				continue
+			}
 			writeExit(c, local, rc)
 			return
 		case <-s.done:

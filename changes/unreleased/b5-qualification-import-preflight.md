@@ -1,0 +1,1 @@
+- Check isolated custodian imports before the B5 real-QEMU suite and report the import stage in custodian refusals.

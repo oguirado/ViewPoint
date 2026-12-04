@@ -49,7 +49,8 @@ async function waitForCondition(predicate, description = 'condition', timeoutMs 
     await new Promise(resolve => setTimeout(resolve, 5));
   }
 }
-async function fixture(t, {badHello=false,refuseIntent=false,layoutRefusalCode=null,roleSwitchState=true}={}) {
+async function fixture(t, {badHello=false,refuseIntent=false,layoutRefusalCode=null,roleSwitchState=true,kind='browser'}={}) {
+  const fixtureSurface = {...surface,kind};
   const root=await mkdtemp(join(tmpdir(),'mv-host-'));
   const ram=await mkdtemp('/dev/shm/mv-host-');
   const config={session_id:'host-test',core:registration('core'),peers:[registration('ui')]};
@@ -63,7 +64,7 @@ async function fixture(t, {badHello=false,refuseIntent=false,layoutRefusalCode=n
     buffer+=data;let offset;while((offset=buffer.indexOf('\n'))>=0){const env=JSON.parse(buffer.slice(0,offset));buffer=buffer.slice(offset+1);requests.push(env);
       if(env.body.schema==='hello/v0.2')send({...config.core.hello,...(badHello?{component_commit:'b'.repeat(40)}:{})});
       else if(env.body.schema==='metaviewer.role_switch/v0.3') {
-        if(roleSwitchState) send({schema:'surface_event/v0.2',event:'state_changed',data:{surface:{...surface,control:env.body.role}}});
+        if(roleSwitchState) send({schema:'surface_event/v0.2',event:'state_changed',data:{surface:{...fixtureSurface,control:env.body.role}}});
         send({schema:'metaviewer.role_switch_result/v0.3',request_id:env.body.request_id,surface_id:env.body.surface_id,role:env.body.role,ok:true});
       }
       else if(env.body.schema==='surface_request/v0.2') { /* subscription has no reply */ }
@@ -73,7 +74,7 @@ async function fixture(t, {badHello=false,refuseIntent=false,layoutRefusalCode=n
           send({schema:'action_verdict/v0.2',proposal_id:env.body.request_id,decision:'refused',reason_code:'POLICY',core_seq:1});
           if(extended && layoutRefusalCode) send({schema:'surface_event/v0.2',event:'error',data:{surface_id:env.body.params.slot_id,code:layoutRefusalCode,detail:env.body.request_id}});
         } else if(extended) send(env.body);
-        else send({schema:'surface_event/v0.2',event:'state_changed',data:{surface:{...surface,control:env.body.op==='take_control'?'human':'agent',visibility:env.body.op==='fold'?'folded':'unfolded'}}});
+        else send({schema:'surface_event/v0.2',event:'state_changed',data:{surface:{...fixtureSurface,control:env.body.op==='take_control'?'human':'agent',visibility:env.body.op==='fold'?'folded':'unfolded'}}});
       }
       else if(env.body.schema==='capsule_state_request/v0.2') {const {credential_copy_confirmed,...body}=env.body;send({...body,schema:'capsule_state_event/v0.2',event:'accepted'});}
       else send({schema:'action_verdict/v0.2',proposal_id:env.body.proposal_id,decision:'refused',reason_code:'POLICY',core_seq:1});
@@ -100,6 +101,25 @@ test('role switch uses its additive envelope and requires authoritative control 
     const request=f.requests.find(item=>item.body.schema==='metaviewer.role_switch/v0.3');
     assert.equal(request.schema,'role_switch_envelope/v0.3');
     assert.deepEqual(Object.keys(request.body).sort(),['request_id','role','schema','surface_id']);
+  }
+});
+test('VM desk tile control uses the correlated role-switch wire',async t=>{
+  const f=await fixture(t,{kind:'vm'});
+  const bindings=await createMainBindings({env:f.env,createMessageChannel:f.createMessageChannel});
+  t.after(()=>bindings.core.dispose());
+  await bindings.core.start();
+  f.send({schema:'surface_event/v0.2',event:'created',data:{surface:{...surface,kind:'vm'}}});
+  await waitForCondition(()=>bindings.core.getHumanSurface('s1'),'VM desk tile');
+
+  for(const [op,role] of [['take_control','human'],['release_control','agent']]) {
+    const requestId=`desk-${op}`;
+    const intent={schema:'ui_intent/v0.2',request_id:requestId,op,params:{surface_id:'s1'}};
+    assert.equal(await bindings.core.request({op:'intent',json:JSON.stringify(intent)}),true);
+    const request=f.requests.at(-1);
+    assert.equal(request.schema,'role_switch_envelope/v0.3');
+    assert.equal(request.msg_id,requestId);
+    assert.deepEqual(request.body,{schema:'metaviewer.role_switch/v0.3',request_id:requestId,surface_id:'s1',role});
+    assert.equal(bindings.core.getHumanSurface('s1').control,role);
   }
 });
 test('default bootstrap connects, pins hello, delivers real bytes and routes intents/proposals',async t=>{

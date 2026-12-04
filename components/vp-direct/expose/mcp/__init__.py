@@ -6,6 +6,7 @@ import json
 from control.core.control import InvalidRequest, canonical_bytes
 
 from .._json import unique_object as _unique_object
+from ..desk_refusal import desk_refusal
 from .tools import registration_manifest
 
 
@@ -24,10 +25,17 @@ def _tool_result(reply, *, is_error):
 
 
 class MCPServer:
-    def __init__(self, dispatcher, identity, *, binding_context=None):
+    def __init__(self, dispatcher, identity, *, binding_context=None, transport_binding=None):
         self._dispatcher = dispatcher
         self._identity = identity
         self._binding_context = deepcopy(binding_context)
+        self._transport_binding = transport_binding
+        if transport_binding is not None:
+            context = self._binding_context or {}
+            if (transport_binding.identity != identity
+                    or context.get("session_id", transport_binding.session_id) != transport_binding.session_id):
+                raise ValueError("Recovery transport must belong to the MCP caller lane")
+            self._binding_context = {**context, "session_id": transport_binding.session_id}
         self._manifest = registration_manifest(dispatcher.registry)
         self._names = frozenset(tool["name"] for tool in self._manifest["tools"])
 
@@ -75,6 +83,11 @@ class MCPServer:
                 result = _tool_result({"code": exc.code}, is_error=True)
             else:
                 result = _tool_result(reply, is_error=not reply["ok"])
+                recovery = desk_refusal(
+                    self._dispatcher.registry, params["arguments"], reply, self._transport_binding,
+                )
+                if recovery is not None:
+                    result["_meta"] = {"viewpoint/desk_refusal": recovery}
         else:
             return _error(request_id, -32601, "Method not found")
         return {"jsonrpc": "2.0", "id": request_id, "result": result}

@@ -1,5 +1,7 @@
 # vision-engine
 
+The GUI-synthetic preregistration sealer in `eval/gui_synth/prereg.py` is a benchmark-only tool. Its historical seal ceremony uses campaign evidence. `hbtools_v2/` contains offline documentation evaluation tools.
+
 Shared, deterministic, integer-only vision engine for visual QA of rendered frames (games, Blender, GUI agents).
 Version 1.1.0 (wave W0: registries, gates, Tier-1 docs, catalogue).
 

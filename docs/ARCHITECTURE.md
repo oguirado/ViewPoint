@@ -120,6 +120,7 @@ Answers: which messages connect observation, admission and execution?
 | `frame_ref` | Captured bytes, geometry, digest and generation | `daemon-adapter/internal/frames/publisher.go`, `core/src/journal/mod.rs` |
 | `action_proposal`, `action_verdict`, `action_receipt` | Proposed action, admission, execution and verification outcome | `core/src/admission/mod.rs`, `core/src/serve/tools.rs` |
 | `ui_intent` | Layout and takeover requests | `core/src/serve/layout.rs`, `core/src/serve/mod.rs` |
+| `metaviewer.role_switch/v0.3` | VM tile Take control and Release control flow through the UI attachment and the durable delivery fence | `ui/electron/hostBindings.js`, `core/src/serve/role_switch.rs` |
 | `capsule_state_request` | Stored profile data operations | `daemon-adapter/internal/capsule/slots/store.go` |
 | Guest-command and Rewind messages | Guest execution and restore authority | `core/src/serve/guest_command.rs`, `core/src/serve/rewind.rs` |
 | `headless_request`, `headless_event` | Authenticated non-graphical lifecycle and retained reservation | `core/src/serve/headless.rs`, `core/src/headless.rs`, `daemon-adapter/internal/daemon/headless_environment.go` |
@@ -166,8 +167,8 @@ Three separate programs are imported under `components/`: `vision-engine`, `wend
 
 | Component | Kind and pin | Public seam |
 | --- | --- | --- |
-| `vision-engine` | `python_package`, `v0.2.2`, commit `e34786e2f61c7d75842eea371f5617beb47c3587` | `vcore` and `vadapt` command-line interface; in source mode the agent perception adapter passes RAM-only frames and reads closed JSON replies |
-| `wender-agent` | `python_package`, `v0.3.4`, commit `1db08d156e74eadc8448aeaa71ff661f665a8671` | Pipe-only planner process (`python -m wender.plan.cli`) in source mode, or the verified compiled executable's `plan` entry; JSON request and reply; the planner owns no admission |
+| `vision-engine` | `python_package`, `v0.2.4-rc1`, commit `abb944b7f2b792507a6d1c03add0fb07779b5e61` | `vcore` and `vadapt` command-line interface; in source mode the agent perception adapter passes RAM-only frames and reads closed JSON replies |
+| `wender-agent` | `python_package`, `v0.3.9-rc1`, commit `82d4540ad206a7c73185077d5cec7c5d27c96004` | Pipe-only planner process (`python -m wender.plan.cli`) in source mode, or the verified compiled executable's `plan` entry; JSON request and reply; the planner owns no admission |
 | `OpenSuperficies` | `go_binary`, `os-cu-w9-mv1`, commit `3cb86d752f38457b6730eefd235d4da4c4039721` | `srf-*` binaries selected by `MV_SRF_BIN_DIR`; the adapter invokes them through its bounded CLI runner |
 
 The imported trees are source snapshots for reading and gate fixtures; MetaViewer does not link them into the core or adapter. Source checkout selection uses `VQA_VE_ROOT` for `vision-engine` and `MV_WENDER_ROOT` for `wender-agent`; the adapter launches OpenSuperficies from `MV_SRF_BIN_DIR`. Lock enforcement is caller-specific: `VCorePerceptionAdapter` defaults to `verify_lock=False`, while the Wender verification entry explicitly resolves the lock and enables verification. Do not infer pin enforcement from root selection alone; inspect the constructing caller. No private implementation is imported into the pipe-only Wender bridge [CITED: `agents/metaviewer_agents/perception/vcore.py:268`, `agents/metaviewer_agents/verify.py:103`, `agents/metaviewer_agents/perception/deps_lock.py`, `daemon-adapter/internal/daemon/environment.go`].
