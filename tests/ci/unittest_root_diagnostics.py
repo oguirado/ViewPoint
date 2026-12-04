@@ -3,6 +3,7 @@
 import ast
 from collections import Counter
 from functools import lru_cache
+from itertools import islice
 import keyword
 import re
 import subprocess
@@ -14,12 +15,17 @@ MAX_LOG_BYTES = 16 * 1024 * 1024
 MAX_RECORDS = 64
 NAME = r'[A-Za-z_][A-Za-z0-9_]*'
 QUALIFIED = rf'{NAME}(?:\.{NAME})*'
-HEADER = re.compile(rf'(FAIL|ERROR): ({QUALIFIED}) \(({QUALIFIED})\)', re.ASCII)
-# unittest can insert one docstring line between the identity and the separator.
-SECTION = re.compile(rb'^={70}\n((?:FAIL|ERROR):[^\n]{0,512})\n(?:[^\n]{0,2048}\n)?-{70}\n', re.M)
+HEADER = re.compile(rf'(FAIL|ERROR): ({QUALIFIED}) \(({QUALIFIED})\)'.encode('ascii'))
+SUBTEST_PARAMS = rf'\({NAME}=[^\r\n]*\)'
+SUBTEST = re.compile(rf' (?:\(<subtest>\)|{SUBTEST_PARAMS}|\[[^\r\n]*\](?: {SUBTEST_PARAMS})?)'.encode('ascii'))
+# Count section openings even when the heading or optional docstring cannot be parsed.
+SECTION_START = re.compile(rb'^={70}\n', re.M)
+SECTION_HEADER = re.compile(rb'([^\n]{1,512})\n(?:[^\n]{0,2048}\n)?-{70}\n')
+UNEXPECTED_SUCCESS = re.compile(rb'UNEXPECTED SUCCESS: [^\n]{1,512}\n(?:[^\n]{0,2048}\n)?')
+SUMMARY_START = re.compile(rb'^-{70}\nRan(?:[ \t]|\n|\Z)', re.M)
 FOOTER = re.compile(
-    rb'^-{70}\nRan [0-9]{1,9} tests? in [0-9]{1,9}\.[0-9]{3}s\n\n'
-    rb'((?:FAILED|OK|NO TESTS RAN)(?: \([^\n]{1,128}\))?)\n', re.M,
+    rb'-{70}\nRan [0-9]{1,9} tests? in [0-9]{1,9}\.[0-9]{3}s\n\n'
+    rb'((?:FAILED|OK|NO TESTS RAN)(?: \([^\n]{1,128}\))?)\n',
 )
 COUNT = re.compile(rb'(failures|errors|skipped|expected failures|unexpected successes)=([1-9][0-9]{0,8})')
 IMPORT_PREFIX = 'unittest.loader._FailedTest.'
@@ -40,57 +46,70 @@ class PublicTests:
             if entry:
                 meta, path = entry.split(b'\t', 1)
                 mode, kind, oid = meta.split()
-                if mode in (b'100644', b'100755') and kind == b'blob' and path.endswith(b'.py'):
-                    self.blobs[path] = oid.decode('ascii')
+                if path.endswith(b'.py'):
+                    # Preserve non-regular entries as ambiguity checks, never as sources.
+                    regular = mode in (b'100644', b'100755') and kind == b'blob'
+                    self.blobs[path] = oid.decode('ascii') if regular else None
 
     def module_blob(self, module):
+        if not re.fullmatch(QUALIFIED, module):
+            return None
         parts = module.split('.')
         if any(keyword.iskeyword(part) for part in parts):
             return None
         path = b'tests'
         for part in parts[:-1]:
             path += b'/' + part.encode('ascii')
-            if path + b'/__init__.py' not in self.blobs:
+            initializer = path + b'/__init__.py'
+            # Imported tests can come through namespace directories. A shadowing
+            # module or non-regular initializer makes the path ambiguous.
+            if path + b'.py' in self.blobs or (initializer in self.blobs and not self.blobs[initializer]):
                 return None
         path += b'/' + parts[-1].encode('ascii')
-        package = self.blobs.get(path + b'/__init__.py')
-        source = self.blobs.get(path + b'.py') if parts[-1].startswith('test') else None
-        return (package or source) if not (package and source) else None
+        initializer, source = path + b'/__init__.py', path + b'.py'
+        if initializer in self.blobs:
+            return self.blobs[initializer] if source not in self.blobs else None
+        return self.blobs.get(source) if parts[-1].startswith('test') else None
 
     @lru_cache(maxsize=MAX_RECORDS)
-    def classes(self, oid):
+    def definitions(self, oid):
         try:
-            tree = ast.parse(git('cat-file', 'blob', oid))
+            return ast.parse(git('cat-file', 'blob', oid)).body
         except SyntaxError:
             return []
-        return [node for node in tree.body if isinstance(node, ast.ClassDef)]
 
     def has_method(self, qualified_class, method):
         module, _, name = qualified_class.rpartition('.')
         oid = self.module_blob(module)
         if not oid:
             return False
-        classes = [node for node in self.classes(oid) if node.name == name]
-        return len(classes) == 1 and any(
-            isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == method
-            for node in classes[0].body
-        )
+        classes = [node for node in self.definitions(oid) if isinstance(node, ast.ClassDef) and node.name == name]
+        return len(classes) == 1 and has_function(classes[0].body, method)
 
     def identity(self, header):
-        if len(header) > 256 or not header.isascii():
+        match = HEADER.match(header)
+        if not match or match.end() > 256:
             return None
-        match = HEADER.fullmatch(header.decode('ascii'))
-        if not match:
-            return None
-        kind, label, qualified = match.groups()
-        if kind == 'ERROR' and qualified == IMPORT_PREFIX + label:
-            return (kind, qualified) if self.module_blob(label) else None
-        if kind == 'ERROR' and label == 'setUpClass' and self.has_method(qualified, label):
-            return kind, f'setUpClass ({qualified})'
+        kind, label, qualified = (part.decode('ascii') for part in match.groups())
+        suffix = header[match.end():]
+        if kind == 'ERROR' and not suffix:
+            if qualified == IMPORT_PREFIX + label:
+                return (kind, qualified) if self.module_blob(label) else None
+            if label in ('setUpClass', 'tearDownClass') and self.has_method(qualified, label):
+                return kind, f'{label} ({qualified})'
+            if label in ('setUpModule', 'tearDownModule'):
+                oid = self.module_blob(qualified)
+                if oid and has_function(self.definitions(oid), label):
+                    return kind, f'{label} ({qualified})'
         cls, _, method = qualified.rpartition('.')
-        if method == label and label.startswith('test') and self.has_method(cls, method):
+        if (method == label and label.startswith('test') and
+                (not suffix or SUBTEST.fullmatch(suffix)) and self.has_method(cls, method)):
             return kind, qualified
         return None
+
+
+def has_function(nodes, name):
+    return any(isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == name for node in nodes)
 
 
 def summary_counts(status):
@@ -102,7 +121,7 @@ def summary_counts(status):
         if not match or match[1] in counts:
             return None
         counts[match[1]] = int(match[2])
-    return counts.get(b'failures', 0), counts.get(b'errors', 0)
+    return counts
 
 
 def report(path, status, revision):
@@ -113,26 +132,42 @@ def report(path, status, revision):
     if len(data) > MAX_LOG_BYTES:
         return [INCOMPLETE]
 
-    footers = FOOTER.finditer(data)
-    footer = next(footers, None)
-    if footer is None or next(footers, None) is not None:
+    summaries = SUMMARY_START.finditer(data)
+    summary = next(summaries, None)
+    if summary is None or next(summaries, None) is not None:
         return [INCOMPLETE]
+    footer = FOOTER.match(data, summary.start())
+    if footer is None:
+        return [INCOMPLETE]
+    openings = list(islice(SECTION_START.finditer(data), MAX_RECORDS + 1))
+    if len(openings) > MAX_RECORDS:
+        return [INCOMPLETE]
+
     expected = summary_counts(footer[1])
     source = PublicTests(revision)
     identities = []
-    complete = True
-    for index, match in enumerate(SECTION.finditer(data), 1):
-        if index > MAX_RECORDS:
-            return [INCOMPLETE]
-        identity = source.identity(match[1]) if match.start() < footer.start() else None
+    unexpected = unidentified = 0
+    ends = [opening.start() for opening in openings[1:]] + [footer.start()]
+    for opening, end in zip(openings, ends):
+        start, end = opening.end(), min(end, footer.start())
+        if start > end:
+            unidentified += 1
+            continue
+        if UNEXPECTED_SUCCESS.fullmatch(data, start, end):
+            unexpected += 1
+            continue
+        header = SECTION_HEADER.match(data, start, end)
+        identity = source.identity(header[1]) if header else None
         if identity:
             identities.append(identity)
         else:
-            complete = False
+            unidentified += 1
     counts = Counter(kind for kind, _ in identities)
     totals = (counts['FAIL'], counts['ERROR'])
     lines = [f'{kind}: {identity}' for kind, identity in identities]
-    if complete and identities and expected == totals:
+    if (identities and not unidentified and expected is not None and
+            (expected.get(b'failures', 0), expected.get(b'errors', 0)) == totals and
+            expected.get(b'unexpected successes', 0) == unexpected):
         return lines + [f'unittest-root failures={totals[0]} errors={totals[1]}']
     return lines + [INCOMPLETE]
 
