@@ -1,0 +1,5 @@
+- Document the CLI and MCP refusal channels, including verified r34 evidence, headless reply handling, and Core hello pin errors. Scope the XDG socket pin to `capsule`, `guest`, `capture` and `headless`.
+- Explain `OWNER_BUSY` recovery by operation and distinguish schema errors from adapter policy checks. State the effective guest action timeout, frame capture retention, request ID replay, and the `release.json` settlement fields.
+- Show how to wrap each operation in the CLI and MCP Notepad examples.
+- Require one desk call in flight per capsule, separate an in-flight claim from a lost one, state the exit codes that carry a record, and restore the request-file and configuration modes with the rule that refuses a cwd-resolved fallback command.
+- Refresh `route/docs.jsonl`, `catalogue/nodes.jsonl` and the router shards.

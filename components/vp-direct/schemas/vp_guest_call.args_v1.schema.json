@@ -14,7 +14,9 @@
         "viewer_attach",
         "viewer_detach",
         "snapshot_mark",
-        "status"
+        "status",
+        "input",
+        "focus"
       ]
     },
     "evidence": {},
@@ -23,7 +25,11 @@
     "surface_id": {},
     "witness": {},
     "workload_id": {},
-    "xid": {}
+    "xid": {},
+    "capsule_id": {},
+    "incarnation": {},
+    "text": {},
+    "keys": {}
   },
   "required": [
     "op"
@@ -163,6 +169,36 @@
       },
       "then": {
         "$ref": "urn:vp_guest_call.status.args:v1"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "op": {
+            "const": "input"
+          }
+        },
+        "required": [
+          "op"
+        ]
+      },
+      "then": {
+        "$ref": "urn:vp_guest_call.input.args:v1"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "op": {
+            "const": "focus"
+          }
+        },
+        "required": [
+          "op"
+        ]
+      },
+      "then": {
+        "$ref": "urn:vp_guest_call.focus.args:v1"
       }
     }
   ],
@@ -454,6 +490,149 @@
       "$id": "urn:vp_guest_call.status.result:v1",
       "title": "vp_guest_call.status.result/v1",
       "$ref": "urn:vp.guest:v1"
+    },
+    "input_args": {
+      "$id": "urn:vp_guest_call.input.args:v1",
+      "title": "vp_guest_call.input.args/v1",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "input"
+        },
+        "capsule_id": {
+          "type": "string",
+          "pattern": "^desk-[0-9a-f]{32}$"
+        },
+        "incarnation": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "pattern": "^[ -~]+$"
+        },
+        "keys": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_]{1,32}$"
+          }
+        }
+      },
+      "required": [
+        "op",
+        "capsule_id",
+        "incarnation"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "text"
+          ]
+        },
+        {
+          "required": [
+            "keys"
+          ]
+        }
+      ]
+    },
+    "input_result": {
+      "$id": "urn:vp_guest_call.input.result:v1",
+      "title": "vp_guest_call.input.result/v1",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "capsule_id": {
+          "type": "string",
+          "pattern": "^desk-[0-9a-f]{32}$"
+        },
+        "incarnation": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "proposal_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "surface_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "focus_verified": {
+          "const": true
+        }
+      },
+      "required": [
+        "capsule_id",
+        "incarnation",
+        "proposal_id",
+        "surface_id",
+        "focus_verified"
+      ]
+    },
+    "focus_args": {
+      "$id": "urn:vp_guest_call.focus.args:v1",
+      "title": "vp_guest_call.focus.args/v1",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "focus"
+        },
+        "capsule_id": {
+          "type": "string",
+          "pattern": "^desk-[0-9a-f]{32}$"
+        },
+        "incarnation": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        }
+      },
+      "required": [
+        "op",
+        "capsule_id",
+        "incarnation"
+      ]
+    },
+    "focus_result": {
+      "$id": "urn:vp_guest_call.focus.result:v1",
+      "title": "vp_guest_call.focus.result/v1",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "capsule_id": {
+          "type": "string",
+          "pattern": "^desk-[0-9a-f]{32}$"
+        },
+        "incarnation": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "proposal_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "surface_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "focus_verified": {
+          "const": true
+        }
+      },
+      "required": [
+        "capsule_id",
+        "incarnation",
+        "proposal_id",
+        "surface_id",
+        "focus_verified"
+      ]
     }
   },
   "$comment": "Named per-op args and result resources are embedded below. Only a verified binding in the registry admits dispatch."

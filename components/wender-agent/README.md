@@ -12,6 +12,18 @@ vision-engine (integer-only screen vision) for pixels.
 
 Status: v0 scaffold. See `AGENTS.md` for what is real and what is a stub.
 
+## Vision-engine environment variables
+
+Wender forwards these VE-owned options when set in its environment, both for the one-shot
+CLI and when starting a persistent vserve process.
+
+- `VE_P2_LOSS_PATH` enables P2 loss accounting and appends JSONL records to the given path.
+- `VE_DIFF_STAGE_PATH` enables VE diff-stage logging at the given path. With
+  `VE_P2_LOSS_PATH` also set, the sidecar includes cumulative diff-stage sink snapshots.
+- `VE_STALE_CROP_CLEANUP=0` disables VE's stale-crop cleanup. VE enables cleanup by default.
+
+## Tests
+
 ```
 PYTHONDONTWRITEBYTECODE=1 CHROME_BIN=/usr/bin/google-chrome python3 -m unittest discover -s tests -t .
 node --test 'js/tests/*.test.js'

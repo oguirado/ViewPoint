@@ -1,0 +1,2 @@
+- Make the G02 authority-refusal and systemd reconciliation test fixtures independent of the runner's installed OCR tools and calling cgroup.
+- Run native and Python cgroup retirement controls independently of the reaped-child check, which requires an accessible KVM character device inside its test namespace.

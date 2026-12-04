@@ -1,0 +1,1 @@
+- Wait for transient desk helpers to exit before checking exact live cgroup membership. Verify Notepad editor focus in a guest frame before typing the G02 marker.

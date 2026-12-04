@@ -314,6 +314,125 @@ fn role_switch_correlates_daemon_ack_before_exposing_same_surface_authority() {
     });
 }
 #[test]
+fn vm_role_switch_requires_the_ui_and_durable_delivery_fence_in_both_directions() {
+    support::run(async {
+        let (temp, server, task, mut daemon, mut agent, mut ui) = setup().await;
+        let mut vm = surface();
+        vm["kind"] = "vm".into();
+        daemon
+            .send(json!({"schema":"surface_event/v0.2","event":"created","data":{"surface":vm.clone()}}))
+            .await;
+        ui.receive().await;
+
+        let takeover = |request_id: String, role: &str| {
+            json!({"schema":"metaviewer.role_switch/v0.3","request_id":request_id,
+                "surface_id":"surface-demo","role":role})
+        };
+        let next_request = |ui: &Peer| format!("{}-{}", ui.nonce_prefix, ui.seq + 1);
+        ui.send(takeover(next_request(&ui), "human")).await;
+        let reply = serde_json::to_value(ui.receive().await.body).unwrap();
+        assert_eq!(reply["code"], "CAPSULE_MODE_UNAVAILABLE");
+        assert!(server.lock().unwrap().authority.state().surfaces["surface-demo"].agent_controlled);
+
+        let root = temp.0.join("state/sessions").join(config().session_id);
+        let path = temp.0.join("delivery.lock");
+        use std::os::unix::fs::OpenOptionsExt;
+        std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .mode(0o600)
+            .open(&path)
+            .unwrap();
+        let lock =
+            super::role_switch::open_desk_delivery_fence(&path, &root, support::uid()).unwrap();
+        server
+            .lock()
+            .unwrap()
+            .authority
+            .bind_delivery_fence(lock, root.clone());
+
+        ui.send(takeover(next_request(&ui), "agent")).await;
+        let reply = serde_json::to_value(ui.receive().await.body).unwrap();
+        assert_eq!(reply["code"], "CAPSULE_MODE_UNAVAILABLE");
+
+        agent.send(takeover(next_request(&agent), "human")).await;
+        agent.verdict("refused", Some("POLICY")).await;
+        assert!(server.lock().unwrap().authority.state().surfaces["surface-demo"].agent_controlled);
+
+        let id = next_request(&ui);
+        let request = takeover(id.clone(), "human");
+        ui.send(request.clone()).await;
+        assert_eq!(
+            serde_json::to_value(daemon.receive().await.body).unwrap(),
+            request
+        );
+        {
+            let server = server.lock().unwrap();
+            let state = server.authority.state();
+            assert_eq!(state.role_switches["surface-demo"].request_id, id);
+            assert!(!state.surfaces["surface-demo"].agent_controlled);
+        }
+        assert!(root.join("delivery-fence-bound").is_file());
+        assert!(!root.join("delivery-fence-pending").exists());
+        let events = std::fs::read_dir(root.join("events")).unwrap();
+        assert!(events.into_iter().any(|entry| {
+            let event: Value =
+                serde_json::from_slice(&std::fs::read(entry.unwrap().path()).unwrap()).unwrap();
+            let input = &event["input"];
+            input["event"] == "BeginRoleSwitch"
+                && input["request_id"] == id
+                && input["fenced"] == true
+        }));
+        vm["control"] = "human".into();
+        daemon.send(json!({"schema":"surface_event/v0.2","event":"state_changed","data":{"surface":vm.clone()}})).await;
+        let ack = json!({"schema":"metaviewer.role_switch_result/v0.3","request_id":id,"surface_id":"surface-demo","role":"human","ok":true});
+        daemon.send(ack.clone()).await;
+        assert_eq!(
+            serde_json::to_value(ui.receive().await.body).unwrap()["data"]["surface"],
+            vm
+        );
+        assert_eq!(serde_json::to_value(ui.receive().await.body).unwrap(), ack);
+
+        agent.send(takeover(next_request(&agent), "agent")).await;
+        agent.verdict("refused", Some("POLICY")).await;
+        assert!(server
+            .lock()
+            .unwrap()
+            .authority
+            .state()
+            .human_holds("surface-demo"));
+
+        let id = next_request(&ui);
+        let request = takeover(id.clone(), "agent");
+        ui.send(request.clone()).await;
+        assert_eq!(
+            serde_json::to_value(daemon.receive().await.body).unwrap(),
+            request
+        );
+        assert!(
+            !server.lock().unwrap().authority.state().surfaces["surface-demo"].agent_controlled
+        );
+        vm["control"] = "agent".into();
+        daemon.send(json!({"schema":"surface_event/v0.2","event":"state_changed","data":{"surface":vm.clone()}})).await;
+        let ack = json!({"schema":"metaviewer.role_switch_result/v0.3","request_id":id,"surface_id":"surface-demo","role":"agent","ok":true});
+        daemon.send(ack.clone()).await;
+        assert_eq!(
+            serde_json::to_value(ui.receive().await.body).unwrap()["data"]["surface"],
+            vm
+        );
+        assert_eq!(serde_json::to_value(ui.receive().await.body).unwrap(), ack);
+        {
+            let server = server.lock().unwrap();
+            let state = server.authority.state();
+            assert!(!state.human_holds("surface-demo"));
+            assert!(state.surfaces["surface-demo"].agent_controlled);
+            assert!(state.surfaces["surface-demo"].refresh_after.is_some());
+        }
+        close_server(server, task, daemon, agent, ui).await;
+    });
+}
+
+#[test]
 fn expired_publication_does_not_retire_daemon_or_admit_pixels() {
     support::run(async {
         let (_temp, server, task, mut daemon, _agent, mut ui) = setup().await;
@@ -590,6 +709,59 @@ fn layout_fold_unfold_publishes_and_recovers_without_daemon_dispatch() {
         );
     });
 }
+#[test]
+fn guest_focus_round_trips_through_core_and_daemon() {
+    support::run(async {
+        let (_temp, server, task, mut daemon, mut agent, mut ui) = setup().await;
+        created(&mut daemon, &mut ui).await;
+        let shared = SharedFrame::new();
+        let frame = shared.value(1);
+        daemon.send(frame.clone()).await;
+        assert_eq!(
+            serde_json::to_value(ui.receive().await.body).unwrap(),
+            frame
+        );
+        agent
+            .send(tool_call("observe", json!({"surface_id":"surface-demo"})))
+            .await;
+        let observed = tool_result(&mut agent, "observe", "ok").await;
+
+        let id = "proposal-focus";
+        let mut focus = proposal(id, &observed["observation"]["frame_ref"]);
+        focus["action"] = json!({"type":"focus"});
+        agent.send(focus).await;
+        let verdict = serde_json::to_value(agent.receive().await.body).unwrap();
+        assert_eq!(verdict["schema"], "action_verdict/v0.2");
+        assert_eq!(verdict["proposal_id"], id);
+        assert_eq!(verdict["decision"], "admitted");
+        assert_eq!(
+            serde_json::to_value(daemon.receive().await.body).unwrap(),
+            json!({"schema":"surface_request/v0.2","op":"input","params":{
+                "surface_id":"surface-demo","proposal_id":id,"origin":"agent","action":{"type":"focus"}
+            }})
+        );
+
+        let mut receipt: Value = serde_json::from_str(include_str!(
+            "../../../contracts/examples/v0.2/action_receipt.valid.native-focus.json"
+        ))
+        .unwrap();
+        receipt["after_frame"] = frame;
+        daemon.send(receipt.clone()).await;
+        let settled = serde_json::to_value(agent.receive().await.body).unwrap();
+        assert_eq!(settled["schema"], "action_receipt/v0.2");
+        assert_eq!(settled["proposal_id"], id);
+        assert_eq!(settled["native_evidence"], receipt["native_evidence"]);
+        assert!(!server
+            .lock()
+            .unwrap()
+            .authority
+            .state()
+            .pending
+            .contains_key(id));
+        close_server(server, task, daemon, agent, ui).await;
+    });
+}
+
 #[test]
 fn recovery_retains_only_live_views_and_recent_receipts() {
     support::run(async {

@@ -4,11 +4,15 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"net"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"syscall"
 	"testing"
+
+	"metaviewer/daemon-adapter/internal/cli"
 )
 
 func fixture(t *testing.T) (Config, syscall.Stat_t) {
@@ -231,7 +235,7 @@ func (f *fakeObserver) Inspect(context.Context, string) (NativeSnapshot, error) 
 func (f *fakeObserver) Absent(context.Context, string) (bool, error) { return f.absent, f.err }
 func (f *fakeObserver) PID(uint64) (*NativePID, error)               { return f.pid, f.err }
 func TestInventoryNativeClosureNeedsCIDPIDAndStateAbsence(t *testing.T) {
-	for _, mode := range []string{"closed", "cid-live", "pid-live", "pid-unknown", "state-present"} {
+	for _, mode := range []string{"closed", "cid-live", "pid-live", "pid-unknown", "state-present", "relay-present", "relay-alias"} {
 		t.Run(mode, func(t *testing.T) {
 			c, st := fixture(t)
 			p := mustOpen(t, c, "graphical")
@@ -255,11 +259,28 @@ func TestInventoryNativeClosureNeedsCIDPIDAndStateAbsence(t *testing.T) {
 			case "state-present":
 				os.MkdirAll(filepath.Dir(state), 0700)
 				os.WriteFile(state, []byte("{}"), 0600)
+			case "relay-present":
+				makeTestRelay(t, filepath.Join(c.Root, "native-state", "view", name, "s"))
+			case "relay-alias":
+				view := filepath.Join(c.Root, "native-state", "view")
+				if err := os.MkdirAll(view, 0700); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.Symlink(filepath.Join(view, "missing"), filepath.Join(view, name)); err != nil {
+					t.Fatal(err)
+				}
 			}
 			g := Graphical{producer: p, observer: f}
 			e := g.Closed(context.Background(), "one")
 			if (e == nil) != (mode == "closed") {
-				t.Fatal(e)
+				t.Fatalf("unexpected closure verdict: %v", e)
+			}
+			h, err := p.history()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if closed := h.Resources["graphical:one"]["closed"] != nil; closed != (mode == "closed") {
+				t.Fatalf("recorded closure = %t", closed)
 			}
 		})
 	}
@@ -271,8 +292,35 @@ type ownerInfo struct {
 }
 
 func (s ownerInfo) Sys() any { return &s.st }
+
+func makeTestRelay(t *testing.T, dir string) string {
+	t.Helper()
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	file, err := os.Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { file.Close() })
+	// Bind through the directory fd because test paths may exceed sun_path.
+	listener, err := net.Listen("unix", filepath.Join("/proc/self/fd", strconv.FormatUint(uint64(file.Fd()), 10), "xpra.sock"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { listener.Close() })
+	path := filepath.Join(dir, "xpra.sock")
+	if err := os.Chmod(path, 0600); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
 func TestInventoryNativeBindingUsesObservedImagePIDLeaseAndInode(t *testing.T) {
-	for _, mode := range []string{"valid", "reordered-mounts", "changed-mount", "wrong-image", "foreign-mount", "wrong-lease", "missing-pid", "pid-io", "state-alias", "payload-inode"} {
+	for _, mode := range []string{"valid", "reordered-mounts", "changed-mount", "wrong-image", "foreign-mount", "wrong-lease", "missing-pid", "pid-io", "state-alias", "payload-inode",
+		"missing-view-mount", "foreign-view-mount", "duplicate-view-mount", "missing-relay", "public-relay", "relay-alias", "public-view-parent",
+		"public-view-bind", "foreign-bind-owner", "foreign-bind-group", "foreign-relay-owner", "foreign-relay-group", "relay-replaced",
+		"extra-mount", "relay-replaced-after-bind"} {
 		t.Run(mode, func(t *testing.T) {
 			c, _ := fixture(t)
 			p := mustOpen(t, c, "graphical")
@@ -288,10 +336,38 @@ func TestInventoryNativeBindingUsesObservedImagePIDLeaseAndInode(t *testing.T) {
 			}
 			raw, _ := json.Marshal(state)
 			os.WriteFile(statePath, raw, 0600)
-			f := &fakeObserver{snapshot: NativeSnapshot{CID: strings.Repeat("c", 64), Name: "/" + name, Image: c.Images["vm"], PID: 123, Running: true, Memory: 8 << 30, Swap: 8 << 30, Mounts: []Mount{{payload, "/profile"}}}, pid: &NativePID{123, 456}}
+			view := filepath.Join(c.Root, "native-state", "view", name, "s")
+			relay := makeTestRelay(t, view)
+			f := &fakeObserver{snapshot: NativeSnapshot{CID: strings.Repeat("c", 64), Name: "/" + name, Image: c.Images["vm"], PID: 123, Running: true, Memory: 8 << 30, Swap: 8 << 30, Mounts: []Mount{{payload, "/profile"}, {view, "/srfview"}}}, pid: &NativePID{123, 456}}
 			calls := 0
-			g := Graphical{producer: p, observer: f, payloadStat: func(path string) (os.FileInfo, error) {
+			g := Graphical{producer: p, observer: f, relayStat: func(path string, st *syscall.Stat_t) error {
+				if err := syscall.Lstat(path, st); err != nil {
+					return err
+				}
+				if path == relay {
+					if mode == "foreign-relay-owner" {
+						st.Uid++
+					}
+					if mode == "foreign-relay-group" {
+						st.Gid++
+					}
+				} else if path == view {
+					if mode == "foreign-bind-owner" {
+						st.Uid++
+					}
+					if mode == "foreign-bind-group" {
+						st.Gid++
+					}
+				}
+				return nil
+			}, payloadStat: func(path string) (os.FileInfo, error) {
 				calls++
+				if mode == "relay-replaced" && calls == 2 {
+					if err := os.Rename(relay, relay+".previous"); err != nil {
+						t.Fatal(err)
+					}
+					makeTestRelay(t, view)
+				}
 				s, e := os.Stat(path)
 				if e != nil {
 					return nil, e
@@ -307,12 +383,9 @@ func TestInventoryNativeBindingUsesObservedImagePIDLeaseAndInode(t *testing.T) {
 			if e := g.Pending("one", profile, "vm", name); e != nil {
 				t.Fatal(e)
 			}
-			valid := mode == "valid" || mode == "reordered-mounts"
 			switch mode {
 			case "reordered-mounts", "changed-mount":
-				view := Mount{filepath.Join(c.Root, "views"), "/srfview"}
-				f.snapshot.Mounts = append(f.snapshot.Mounts, view)
-				f.secondMounts = []Mount{view, f.snapshot.Mounts[0]}
+				f.secondMounts = []Mount{f.snapshot.Mounts[1], f.snapshot.Mounts[0]}
 				if mode == "changed-mount" {
 					f.secondMounts[0].Source = "/foreign-view"
 				}
@@ -327,21 +400,70 @@ func TestInventoryNativeBindingUsesObservedImagePIDLeaseAndInode(t *testing.T) {
 			case "state-alias":
 				os.Rename(statePath, statePath+".real")
 				os.Symlink(statePath+".real", statePath)
+			case "missing-view-mount":
+				f.snapshot.Mounts = f.snapshot.Mounts[:1]
+			case "foreign-view-mount":
+				f.snapshot.Mounts[1].Source = "/foreign"
+			case "duplicate-view-mount":
+				f.snapshot.Mounts = append(f.snapshot.Mounts, f.snapshot.Mounts[1])
+			case "extra-mount":
+				f.snapshot.Mounts = append(f.snapshot.Mounts, Mount{payload, "/extra"})
+			case "missing-relay":
+				if err := os.Remove(relay); err != nil {
+					t.Fatal(err)
+				}
+			case "public-relay":
+				if err := os.Chmod(relay, 0666); err != nil {
+					t.Fatal(err)
+				}
+			case "relay-alias":
+				if err := os.Rename(relay, relay+".real"); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.Symlink(relay+".real", relay); err != nil {
+					t.Fatal(err)
+				}
+			case "public-view-parent":
+				if err := os.Chmod(filepath.Dir(view), 0755); err != nil {
+					t.Fatal(err)
+				}
+			case "public-view-bind":
+				if err := os.Chmod(view, 0777); err != nil {
+					t.Fatal(err)
+				}
 			}
 			e := g.Bound(context.Background(), "one", name, name)
-			if (e == nil) != valid {
-				t.Fatal(e)
+			relayRefused := errors.Is(e, cli.ErrDeskRelayChanged)
+			if mode == "relay-replaced" && !relayRefused {
+				t.Fatalf("relay replacement did not reach the comparison: %v", e)
+			}
+			ready := mode == "valid" || mode == "reordered-mounts" || mode == "relay-replaced-after-bind"
+			if (e == nil) != ready {
+				t.Fatalf("unexpected bind verdict: %v", e)
 			}
 			h, e := p.history()
 			if e != nil {
 				t.Fatal(e)
 			}
 			bound := h.Resources["graphical:one"]["bound"] != nil
-			if bound != valid {
+			if bound != (ready || relayRefused) {
 				t.Fatal("invalid actual binding")
 			}
-			if !valid && len(h.Resources) < 2 {
+			if !bound && len(h.Resources) < 2 {
 				t.Fatal("capture failure missing unknown")
+			}
+			if mode == "relay-replaced-after-bind" {
+				guard, ok := any(&g).(interface{ VerifyDeskRelay(string, string) error })
+				if !ok || guard.VerifyDeskRelay("one", name) != nil {
+					t.Fatal("bound relay lacks a working pre-dispatch verification")
+				}
+				if err := os.Rename(relay, relay+".previous"); err != nil {
+					t.Fatal(err)
+				}
+				makeTestRelay(t, view)
+				if err := guard.VerifyDeskRelay("one", name); !errors.Is(err, cli.ErrDeskRelayChanged) {
+					t.Fatalf("replacement was accepted: %v", err)
+				}
 			}
 		})
 	}

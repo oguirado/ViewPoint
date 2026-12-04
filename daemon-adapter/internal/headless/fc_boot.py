@@ -39,6 +39,20 @@ class IsolationUnverified(Refusal):
         self.reason = reason
 
 
+class GuardianPolicyMismatch(Refusal):
+    def __init__(self, reason, recovery=None):
+        super().__init__("DESK_GUARDIAN_POLICY_MISMATCH")
+        argv = list(recovery) if recovery is not None else ["fcbootl", "--help"]
+        self.reason = reason
+        self.reply = {
+            "code": "DESK_GUARDIAN_POLICY_MISMATCH",
+            "reason": reason,
+            "retry_after": None,
+            "retry_on": "owner_or_tools_evidence_changed",
+            "next_command": {"argv": argv, "scope": "after_required_evidence"},
+        }
+
+
 class RuntimeFailure(RuntimeError):
     """A backend failure that requires an owned teardown."""
 
@@ -78,6 +92,40 @@ def hash_bytes(raw):
 
 def digest(value):
     return hash_bytes(canonical(value))
+
+
+def parse_guardian_policy(raw, expected_sha256=None, *, recovery=None):
+    """Strictly decode and RFC 8785 JCS-canonicalize a guardian policy document."""
+    if not isinstance(raw, (bytes, bytearray)):
+        raise GuardianPolicyMismatch(
+            "Guardian policy bytes buffer is required for strict RFC 8785 JCS verification.",
+            recovery=recovery,
+        )
+    try:
+        policy = decode(bytes(raw))
+        jcs_bytes = canonical(policy)
+    except (ValueError, TypeError, RecursionError, rfc8785.CanonicalizationError) as error:
+        raise GuardianPolicyMismatch(
+            f"Guardian policy failed strict RFC 8785 JCS parse or canonicalization: {error}",
+            recovery=recovery,
+        ) from error
+    if type(policy) is not dict:
+        raise GuardianPolicyMismatch(
+            "Guardian policy must decode to a top-level JSON object.",
+            recovery=recovery,
+        )
+    policy_pin = hash_bytes(jcs_bytes)
+    if expected_sha256 is not None and policy_pin != expected_sha256:
+        raw_pin = hash_bytes(bytes(raw))
+        if raw_pin == expected_sha256 and raw_pin != policy_pin:
+            reason = (
+                f"Guardian policy digest mismatch: FC_BOOT_CONTRACT requires RFC 8785 JCS SHA-256 "
+                f"({policy_pin}) without trailing LF for guardian_policy_sha256, not raw-sha256 ({raw_pin})."
+            )
+        else:
+            reason = "The guardian policy JCS SHA-256 differs from the pinned expectation."
+        raise GuardianPolicyMismatch(reason, recovery=recovery)
+    return policy, policy_pin
 
 
 def selected(value, fields):
@@ -200,7 +248,8 @@ class Boot:
 
     def __init__(self, contract, tools, runtime, root, observer, verify_keys,
                  sign_witness, *, authority, psi_mode, accepted_ttl_ns,
-                 prepare_runtime=None, after_release=None, authorize_profile=None, now=time.monotonic_ns):
+                 prepare_runtime=None, after_release=None, authorize_profile=None,
+                 guardian_policy_raw=None, guardian_recovery_argv=None, now=time.monotonic_ns):
         self.contract = contract
         self.tools = tools
         self.runtime = runtime
@@ -214,6 +263,8 @@ class Boot:
         self.prepare_runtime = prepare_runtime
         self.after_release = after_release
         self.authorize_profile = authorize_profile
+        self.guardian_policy_raw = guardian_policy_raw
+        self.guardian_recovery_argv = guardian_recovery_argv
         self.observe_custody = None
         self.now = now
         self.sequence = 0
@@ -252,9 +303,15 @@ class Boot:
         self.write("stages.jsonl", event, append=True)
 
     def verify(self, raw):
+        if self.guardian_policy_raw is not None:
+            parse_guardian_policy(
+                self.guardian_policy_raw,
+                self.tools.guardian_sha256,
+                recovery=self.guardian_recovery_argv,
+            )
         try:
             request = decode(raw)
-        except ValueError as error:
+        except (ValueError, TypeError, RecursionError) as error:
             raise Refusal("INVALID_REQUEST") from error
         if type(request) is not dict or request.get("op") != "create":
             reject("INVALID_REQUEST")
@@ -263,7 +320,7 @@ class Boot:
         try:
             grant = self.contract.validate("admission_grant", request["grant"])
             self.verify_record(grant, "tools")
-        except (ValidationError, InvalidSignature, ValueError) as error:
+        except (ValidationError, InvalidSignature, ValueError, TypeError, RecursionError) as error:
             raise Refusal("GRANT_INVALID") from error
         if self.authorize_profile is not None and (
                 "tier" in request or isinstance(request.get("profile"), dict) and "tier" in request["profile"]):
@@ -273,7 +330,7 @@ class Boot:
             profile = request["profile"]
             profile_sha256 = digest(profile)
             canonical(request)
-        except (ValidationError, ValueError) as error:
+        except (ValidationError, ValueError, TypeError, RecursionError, rfc8785.CanonicalizationError) as error:
             raise Refusal("INVALID_REQUEST") from error
         resources = profile["resources"]
         if (profile["backend"], profile["class"], profile["required_isolation"],
@@ -375,7 +432,15 @@ class Boot:
             self.stage("grant_verified")
             self.claim(request, grant)
         except Refusal as error:
-            self.terminal("refused", {"code": str(error)})
+            term_status = {"code": str(error)}
+            if isinstance(error, GuardianPolicyMismatch):
+                term_status.update(
+                    reason=error.reason,
+                    retry_after=error.reply["retry_after"],
+                    retry_on=error.reply["retry_on"],
+                    next_command=error.reply["next_command"],
+                )
+            self.terminal("refused", term_status)
             raise
 
         result = None

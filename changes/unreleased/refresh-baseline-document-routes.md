@@ -1,0 +1,1 @@
+- Refresh the documentation route index against the assembled baseline.

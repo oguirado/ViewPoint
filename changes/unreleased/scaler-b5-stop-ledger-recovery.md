@@ -1,0 +1,2 @@
+- Recover a stopped desk whose claim intent was saved before dispatch. Close its scheduling bracket only after Tools signs retirement.
+- Reserve room for a closing record before writing a desk scheduling START. Refuse before admission when the ledger cannot fit both records.

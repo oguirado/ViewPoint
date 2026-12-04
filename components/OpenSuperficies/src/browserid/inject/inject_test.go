@@ -351,3 +351,22 @@ func TestBidInjectExecutorErrorMustFail(t *testing.T) {
 		t.Fatalf("executor detail leaked: %v", err)
 	}
 }
+
+func TestFocusActivatesAndVerifiesWithoutInjecting(t *testing.T) {
+	exec := newExecutor()
+	tiling := &fakeTiling{placements: map[string]inject.Placement{
+		"editor": {DisplayID: "d1", WindowID: "w1", Width: 80, Height: 60},
+	}}
+	sender := newInjector(t, exec, tiling, 1)
+	action, err := sender.Submit(context.Background(), inject.Request{SurfaceID: "editor", Kind: inject.KindFocus})
+	if err != nil || !action.FocusVerified || action.Kind != inject.KindFocus || action.Result != "ok" {
+		t.Fatalf("focus = %+v, %v", action, err)
+	}
+	if got := exec.eventsFor("d1"); !reflect.DeepEqual(got, []string{"activate:w1", "focus"}) {
+		t.Fatalf("focus sent unexpected input: %v", got)
+	}
+	exec.forceFocus = "another-window"
+	if _, err := sender.Submit(context.Background(), inject.Request{SurfaceID: "editor", Kind: inject.KindFocus}); !errors.Is(err, inject.ErrFocusMismatch) {
+		t.Fatalf("focus mismatch = %v", err)
+	}
+}

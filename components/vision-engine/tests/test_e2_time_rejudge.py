@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from visioncore import API_VERSION, canon, cli, pipeline
+from visioncore import API_VERSION, canon, cite, cli, pipeline
 from tests.test_e2_time_publication import SCRATCH, snapshot
 
 
@@ -53,6 +53,43 @@ class RejudgeTests(unittest.TestCase):
         self.assertEqual(first, direct)
         self.assertEqual(snapshot(self.root), before)
 
+    def test_legacy_and_caller_judge_ids_have_identical_verdict_bytes(self):
+        expected = invoke(self.args)
+        self.assertEqual(expected[0], 0)
+        fixture = canon.loads(self.judge.read_text())
+        for model_id in ("gemini-3.8-flash", "gemini-4-argon", "example.test/judge:v7", "  judge  ", "é" * 256):
+            with self.subTest(model_id=model_id):
+                payload = dict(fixture, model_id=model_id)
+                raw = canon.dumps(payload)
+                canon.write_atomic(self.judge, raw)
+                self.assertEqual(canon.dumps(canon.loads(raw)), raw)
+                self.assertEqual(invoke(self.args), expected)
+
+    def test_malformed_model_ids_refuse_before_verification_or_publication(self):
+        out = self.root / "verdict.json"
+        direct = ["verify-citations", str(self.vdir), "--pack", str(self.pk),
+                  "--judge-output", str(self.judge)]
+        fixture = canon.loads(self.judge.read_text())
+        named = dict(fixture, schema="vqa.judge-output/v2", pointers=[], digest_quote="")
+        malformed = [dict(named, model_id=value) for value in
+                     ("", " \t\n\u2003", 7, False, None, [], {}, "é" * 257)]
+        malformed.extend([named, dict(fixture, model_id="")])
+        for payload in malformed:
+            with self.subTest(model_id=payload.get("model_id"), schema=payload.get("schema")):
+                canon.write_atomic(self.judge, canon.dumps(payload))
+                before = snapshot(self.root)
+                with patch.object(cite, "_stale", side_effect=AssertionError("must not verify evidence")), \
+                        patch.object(canon, "write_atomic", side_effect=AssertionError("must not stage a verdict")):
+                    for args in (self.args + ["--out", str(out)], direct):
+                        rc, text = invoke(args)
+                        self.assertEqual((rc, text), (2, canon.dumps({
+                            "code": "E_SCHEMA", "rc": 2, "detail": {"path": "$.model_id"},
+                        })))
+                    for verdict in (cite.verify_citations(None, payload, self.pack),
+                                    cite.verify_dir(self.vdir, self.pk, self.judge)):
+                        self.assertEqual((verdict["code"], verdict["rc"], verdict["results"]), ("E_SCHEMA", 2, []))
+                self.assertEqual(snapshot(self.root), before)
+
     def test_rw3_5_determinism_across_hashseed_and_cwd(self):
         repo = Path(__file__).resolve().parents[1]
         outs = []
@@ -89,6 +126,24 @@ class RejudgeTests(unittest.TestCase):
              "pointers": ["f999:t0000"]}]}))
         before = snapshot(self.root)
         self.assertEqual(invoke(self.args + ["--out", str(self.root / "result.json")])[0], 3)
+        self.assertEqual(snapshot(self.root), before)
+
+    def test_caller_named_judge_runtime_refusal_leaves_outputs_untouched(self):
+        fixture = {
+            "schema": "vqa.judge-output/v2", "model_id": "example.test/judge:v7",
+            "pointers": [], "digest_quote": "",
+            "results": [{"check_id": "render.flicker", "status": "FAIL",
+                         "reason_class": "flicker", "pointers": ["f999:t0000"]}],
+        }
+        canon.write_atomic(self.judge, canon.dumps(fixture))
+        out = self.root / "named-judge-verdict.json"
+        before = snapshot(self.root)
+        with patch.object(pipeline, "analyze", side_effect=AssertionError("must not recapture")):
+            rc, text = invoke(self.args + ["--out", str(out)])
+        result = canon.loads(text)
+        self.assertEqual((rc, result["code"], result["rc"]), (3, "E_CITE", 3))
+        self.assertEqual(result["detail"]["counts"], {"accepted": 0, "rejected": 1})
+        self.assertFalse(out.exists())
         self.assertEqual(snapshot(self.root), before)
 
     def test_output_must_not_modify_stored_evidence(self):

@@ -1,0 +1,4 @@
+- Qualify the sealed guest-agent layer in the real-QEMU suite and verify ownership recovery and takeover at the public desk boundary.
+- Check G02 capture and refusal evidence in the private runner, with the UI sender recorded in the role-switch receipts.
+- Require bounded refusal fields and owner-private files in the private G02 runner, and cover the role-switch, guardian-recovery and readiness projections with fixtures.
+- Define the bounded attempt-directory diagnostic the real-QEMU harness already cites, so a native refusal reports its records instead of a NameError.

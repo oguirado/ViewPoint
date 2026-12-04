@@ -1,0 +1,20 @@
+{
+  "schema": "opensuperficies.vm-agent-layer-recipe/v1",
+  "image": "opensuperficies-vm-agent-layer-arm64:0.1.0",
+  "platform": "linux/arm64",
+  "approval_path": "/etc/opensuperficies/builder_approval.json",
+  "base_image": "sha256:164081061468f263b216c0a43b5babdf951f41699014d384dada82cd54c0ed37",
+  "base_tag": "opensuperficies-vm-arm64:0.1.0",
+  "files": {
+    "docker/vm-agent-layer/.dockerignore": "dc8078d240dffea6fb054b9a202d97fc980e54078e5e9280d817ceb36acd0da4",
+    "docker/vm-agent-layer/AGENT.sha256": "e1aae035afdaf0c1e34447e99920d3e2e3c3f881648e2925db8aee14d62de7cd",
+    "docker/vm-agent-layer/BASE.sha256": "92daef3de2d10f7a64359300af564d832d03514d540f94d126546185a48568b3",
+    "docker/vm-agent-layer/Dockerfile": "38ba3cc9406d608ff19c412807890a9b0ef1f93d3a683991824a403be9acea67",
+    "docker/vm-agent-layer/MANIFEST.sha256": "9a823d21c8a873612b99e4baf03df958ae66cd3702bc31a1b160df5ee888cee9",
+    "docker/vm-agent-layer/patch.sh": "079e437baa7701ef7e549fe80cc578e8ec740d52aec2b4ae3c89fd808bab2387",
+    "docker/vm-agent-layer/srf-guest-agent": "622d8d70ffa36dfee6826e17b142c6ac71aa73b2fca22cc1d0fa8fbb2acb18bc",
+    "docker/vm/guest/AGENT.sha256": "e1aae035afdaf0c1e34447e99920d3e2e3c3f881648e2925db8aee14d62de7cd",
+    "scripts/vm-agent-layer/print_build.py": "a0b2121dd13f3f4d1614f1263d57fc3351867f9f4a2f3dc16417b45752fcd4f3",
+    "scripts/vm/print_build.py": "40a248f79c62dd06d5afd1123139c9ae742ac7108953f680ddf440af43801b86"
+  }
+}

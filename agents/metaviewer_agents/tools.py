@@ -280,7 +280,12 @@ def _check_lane_submit(action: dict) -> None:
                    what="lane arg")
 
 
+def _check_focus(action: dict) -> None:
+    _check_exact(action, frozenset({"type"}), "focus action")
+
+
 _ACTION_CHECKS = {
+    "focus": _check_focus,
     "click": _check_click,
     "key": _check_key,
     "type": _check_type_text,

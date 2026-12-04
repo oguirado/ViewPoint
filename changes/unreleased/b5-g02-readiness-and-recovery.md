@@ -1,0 +1,1 @@
+- Bind G02 guardian recovery and cleanup to the same run and ledger, and capture the guest readiness refusal in the custodian before retirement.

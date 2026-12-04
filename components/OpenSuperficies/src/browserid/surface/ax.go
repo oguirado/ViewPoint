@@ -57,7 +57,7 @@ func (t Tool) AX(ctx context.Context, c, id, textContainer string) (json.RawMess
 	if e != nil {
 		return nil, e
 	}
-	if s.Kind == "program" {
+	if s.Kind == "program" || s.Kind == "vm" {
 		return nil, fail(4, "AUSENTE — program ax arrives in P2")
 	}
 	if !s.Ready {

@@ -1,0 +1,1 @@
+- Pin the staged-input guest agent in the B5 VM assembly, verify its provenance at recipe sealing, and document the operator's official rebuild and browser approval restoration.

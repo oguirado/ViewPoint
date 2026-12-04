@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"metaviewer/daemon-adapter/internal/ipc"
 	"strings"
@@ -17,6 +18,9 @@ type Fault struct {
 	Code   string
 	Detail string
 }
+
+// ErrDeskRelayChanged identifies a readiness refusal across inventory and cleanup.
+var ErrDeskRelayChanged = errors.New("resource inventory: VM Xpra relay changed")
 
 func (f *Fault) Error() string { return f.Code + ": " + f.Detail }
 func ParseLine(stdout []byte, maxBytes int, dst any) error {

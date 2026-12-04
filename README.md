@@ -108,9 +108,10 @@ cargo build --workspace -j 4
 sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
 cargo test --workspace -j 4 -- --test-threads=4
 
-# Test the agents package and the hackathon layer (both need numpy >= 2 and Pillow)
+# Install the Python test dependencies and test the agents and hackathon layers
 python3 -m venv --system-site-packages .venv && .venv/bin/pip install 'numpy>=2' pillow
 PY="$PWD/.venv/bin/python"
+"$PY" -m pip install --no-cache-dir --only-binary=:all: --require-hashes -r .github/workflows/headless-requirements.txt
 (cd agents && PYTHONDONTWRITEBYTECODE=1 "$PY" -m unittest discover -s tests)
 (cd hackathon && PYTHONDONTWRITEBYTECODE=1 "$PY" -m unittest swarm.broker.test_broker swarm.agents.test_agents swarm.viewer.test_viewer)
 ```
@@ -140,7 +141,7 @@ in this repository.
 
 Component pins are in [deps.lock](deps.lock); ownership boundaries in [OWNERSHIP.json](OWNERSHIP.json).
 
-This ViewPoint checkout carries the MetaViewer core at source version `0.3.4-rc.2` [CITED: `VERSION`] (AGPL-3.0). Build it with [INSTALL.md](INSTALL.md). The [upstream MetaViewer README](docs/METAVIEWER_CORE.md) documents its separate judge kit.
+This ViewPoint checkout carries the MetaViewer core at source version `0.3.4-rc.3` [CITED: `VERSION`] (AGPL-3.0). Build it with [INSTALL.md](INSTALL.md). The [upstream MetaViewer README](docs/METAVIEWER_CORE.md) documents its separate judge kit.
 
 ---
 

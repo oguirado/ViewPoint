@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DOC = Path('docs/ERRORS.md')
-SCAN_DIRS = ('core', 'daemon-adapter', 'ui', 'agents', 'tools', 'scripts/judge')
+SCAN_DIRS = ('core', 'daemon-adapter', 'ui', 'agents', 'tools', 'scripts/judge', 'docs/b5')
 SOURCE_SUFFIXES = ('.rs', '.go', '.py', '.js', '.mjs', '.ts', '.vue', '.sh')
 TEST_PATH = re.compile(
     r'(^|/)(tests?|testdata|fixtures|node_modules)/|_tests?\.(rs|py)$|_test\.go$|(^|/)tests?\.(rs|go|py|js)$'
@@ -33,7 +33,7 @@ ENV_LINE = re.compile(r'getenv|Getenv|LookupEnv|Setenv|environ|process\.env|env:
                       r'\.env\[|env\.get|ENV')
 ENV_PREFIX = re.compile(r'^(MV|XDG|SRF|CARGO|GLIBC|GCONV|PYTHON|NODE|ELECTRON|METAVIEWER|'
                         r'SCREAMING|DBUS|WAYLAND|LD|GTK|QT|SDL|HOME|PATH|DEFAULT)_|^EXIT_CODES$')
-CONTEXT = re.compile(r'code|reason|refus|error|\berr\b|fault|fail|detail|verdict|deny|reject',
+CONTEXT = re.compile(r'code|reason|refus|error|\berr\b|fault|fail|detail|verdict|deny|reject|fallback',
                      re.IGNORECASE)
 MAX_SITES = 6
 
@@ -299,7 +299,8 @@ FAMILIES = [
     {'id': 'mw-unregistered', 'title': 'mw_run and tool codes without a registered remedy', 'extract': extract_mw_unregistered},
     {'id': 'ui-host', 'title': 'Electron host and packaging codes', 'extract': literal_family(('ui/electron/', 'ui/tools/'))},
     {'id': 'ui-renderer', 'title': 'Renderer (wall UI) codes', 'extract': literal_family(('ui/src/',))},
-    {'id': 'tool-code', 'title': 'Tool and agent package codes', 'extract': literal_family(('tools/', 'agents/'))},
+    {'id': 'tool-code', 'title': 'Tool and agent package codes',
+     'extract': literal_family(('tools/', 'agents/', 'docs/b5/g02_private_runtime.py'))},
     {'id': 'judge', 'title': 'Judge launcher failures', 'extract': extract_judge},
 ]
 
@@ -455,6 +456,76 @@ reviewed('MW_WALL_DEADLINE', 'The overall runner deadline expired.',
     'The runner reports rc 6 unless INPUT_UNCERTAIN must be preserved [CITED: agents/metaviewer_agents/mw_run.py:18].',
     'Inspect report.json and capsule state; check responsiveness before planning further work.',
     'Reconcile previous effects and confirm the next bounded run settles within its allowed deadline.')
+reviewed('CAPACITY_BELOW_FLOOR', 'Tools refused the pre-grant reservation because host headroom is below its floor plus reservation.',
+    'The admission store measures MemAvailable and rejects the charge before any grant; daemon-adapter/tools/b5_desk_driver.py:1222 relays the Tools reply.',
+    'A refusal that names the run, its reason and a same-run stop command; no grant and no retained charge.',
+    'Free host memory or sweep owned stale shared-memory state, then retry the same run; never lower the floor.',
+    'The emitted stop closes the original START with a refused END and Tools reports zero reservations.')
+reviewed('PSI_PRESSURE_EXCEEDED', 'Tools refused the pre-grant reservation because host pressure did not pass its admission policy.',
+    'The desk headroom sample reported pressure above the enforced PSI ceiling before any reservation was persisted; daemon-adapter/tools/b5_desk_driver.py relays the correlated Tools reply.',
+    'A refusal that names the run, its reason and a same-run stop command; the START is already closed with a refused END and no charge is held.',
+    'Wait for host memory, CPU and I/O pressure to settle, then start a new run; the emitted stop only verifies the closed bracket.',
+    'The emitted stop returns the same refusal, the ledger holds one START and one refused END, and Tools reports zero reservations.')
+reviewed('G02_RECOVERY_EVIDENCE_INCONSISTENT', 'The recovery refused to adopt a stopped private authority because its evidence does not agree.',
+    'The receipt start, serving or unsettled outcome records disagree, the retained runtime or admission claim is missing or names another authority, or an open run is not bound to its lane ledger and the original invocation; docs/b5/g02_private_runtime.py.',
+    'A bounded refusal with a status command for the same receipt; no unit is started and no record is written.',
+    'Read the status of the receipt and the named record. Do not edit the ledger or the claim; restore the original evidence or escalate the receipt to the operator.',
+    'A recovery of consistent evidence restarts the same unit, settles each open run once and status reports recovered settlement with zero reservations.')
+reviewed('G02_EVIDENCE_OVERSIZED', 'The private evidence store cannot be exported within its bounds.',
+    'A flat evidence entry is not a regular file, or the store holds more than 128 entries or a record above 256 KiB; docs/b5/g02_private_runtime.py.',
+    'The receipt keeps a bounded refusal and no partially exported evidence directory.',
+    'Reduce the evidence set to the bounded flat records the private driver publishes; do not raise the limit to accept an oversized store.',
+    'A fresh cycle exports the whole bounded store into one directory or leaves none.')
+reviewed('G02_RECOVERY_UNBOUND', 'The recovery or status request does not identify one private cycle receipt.',
+    'The path is missing, leaves the private receipts root, is not named g02-XXXXXXXX, or the ledger does not bind exactly one owned open run; docs/b5/g02_private_runtime.py.',
+    'A bounded refusal with no interpreter coordinates and no second command.',
+    'Pass the receipt directory the private cycle printed, or the ledger that holds exactly one START for the owned desk run.',
+    'The status command reports the receipt disposition, or the settlement names the same run.')
+reviewed('G02_AUTHORITY_UNSETTLED', 'A private cycle could not prove that its ledger and Tools charges were settled.',
+    'The original Tools invocation has an open run, a retained reservation, unverified settlement evidence or incomplete runtime cleanup; docs/b5/g02_private_runtime.py.',
+    'The refusal retains the applicable runtime evidence, carries the underlying cause when available and offers the receipt status command, or the recovery command when the runtime is retained.',
+    'Read the disposition with the status command. When custody is retained, run the emitted --recover command, which adopts the stopped authority and settles its original runs. Preserve the retained evidence and claim until that settlement is proved.',
+    'The receipt proves bound settlement, an empty desk cgroup and runtime cleanup.')
+reviewed('G02_CUSTODY_VISIBILITY_UNPROVED', 'The private Tools authority cannot establish the host visibility needed to verify retirement.',
+    'Host PID visibility or the delegated descriptor and mapping observation is unproved; docs/b5/g02_private_runtime.py.',
+    'The private cycle records a preflight refusal before creating a grant or binding the Tools listener.',
+    'Read the custody visibility receipt and restore access to the named custody domain before retrying.',
+    'The observer matches the held inode and proves clearance after release.')
+reviewed('G02_ADMISSION_ACCOUNTING_UNPROVED', 'The private provider cannot reconcile the capacity it would reserve.',
+    'A provider outside the shared ledger could still issue or hold reservations, the endpoint aliases an incumbent socket, or a previous claim remains unresolved; docs/b5/g02_private_runtime.py.',
+    'The private cycle refuses before binding its listener and records the applicable unit or claim.',
+    'Read the holder receipt. A collected claimant that served requires a bound settlement, an empty desk cgroup record and verified runtime cleanup. A claimant that stopped before serving requires a recorded preflight refusal and verified runtime cleanup.',
+    'A displacement names its predecessor in admission-takeover.json, and a declined request leaves no new grant or charge.')
+reviewed('G02_PRIVATE_CYCLE_REFUSED', 'The private stack closed its lanes without a more specific refusal code.',
+    'A settled cycle failed while the lane recorded no typed refusal; docs/b5/g02_private_runtime.py.',
+    'The refusal carries the receipt, the service status and the settled flag without a lane code.',
+    'Read the stage-specific failure receipt and the private-stack log, then run the emitted status command or a fresh cycle.',
+    'A rerun either completes the lanes or records a typed lane refusal bound to the same receipt.')
+reviewed('G02_PREFLIGHT_UNVERIFIED', 'The private runtime could not verify its pre-admission evidence.',
+    'Preflight could not read or verify a required record or dependency; docs/b5/g02_private_runtime.py.',
+    'The run records a bounded refusal with the failing preflight stage and no desk admission or invocation credentials.',
+    'Read the stage-specific failure receipt and the unit journal. Restore the required evidence before retrying.',
+    'The status command reports no custody for the refused preflight and the qualified checks pass on a fresh cycle.')
+reviewed('CORE_LANE_CLOSED', 'The agent stream closed before the desk action reached a verified verdict and receipt.',
+    'Receipt collection saw EOF before it could settle the bound proposal; daemon-adapter/internal/headless/qemu_desk_launch.py.',
+    'The adapter refuses the request and preserves uncertain delivery unless the same attempt has an authenticated gate refusal.',
+    'Inspect the attempt and delivery evidence before issuing new input.',
+    'Verify the original outcome and a fresh observation before authorizing another delivery.')
+reviewed('CORE_OBSERVE_CLOSED', 'The agent stream closed before Core returned the requested observation.',
+    'Observation collection saw EOF before obtaining the current frame; daemon-adapter/internal/headless/qemu_desk_launch.py.',
+    'The adapter refuses before submitting an action proposal.',
+    'Restore the Core attachment and request a new observation.',
+    'The live Core returns a verified frame for the active surface.')
+reviewed('CORE_VERDICT_TIMEOUT', 'The desk action deadline expired without a verdict or retained evidence of admission.',
+    'Neither the agent stream nor the bounded proposal journal proved admission; daemon-adapter/internal/headless/qemu_desk_launch.py.',
+    'The adapter refuses while preserving uncertainty about the original proposal.',
+    'Check the attempt journal and the native delivery evidence before issuing a new action.',
+    'The original outcome is established before a fresh action is proposed.')
+reviewed('G02_RUNTIME_INTERRUPTED', 'A transient private unit was interrupted before its cycle completed.',
+    'The runner receives SIGTERM and raises its bounded interruption refusal; docs/b5/G02_RUN.sh.',
+    'One bounded refusal document on stderr with the current run and the same-run stop while retirement is unproved.',
+    'Inspect the private receipt, run the emitted command and confirm the desk run is retired before retrying.',
+    'The emitted settlement closes the run and the next cycle starts from a clean ledger.')
 
 # ARM setup is packaged in productionEntry by this public generator.
 for code, line, meaning, cause, fix in [

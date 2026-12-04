@@ -1,0 +1,897 @@
+{
+  "schema": "opensuperficies.guest-builder-recipe/v1",
+  "image": "srf-guest-builder:latest",
+  "platform": "linux/arm64",
+  "base": {
+    "reference": "debian:12-slim",
+    "image_id": "sha256:c59f6dfd26567827bcebbcfcf10ee0c255d63f93153b1f27256309d2c4db8de5",
+    "registry_digest": "debian@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e",
+    "dpkg_status_sha256": "ca0f74c2f7c659a146b714f843d6bd54c80389f4373f6c30ee39edbcdd611744"
+  },
+  "snapshot": {
+    "release": "bookworm",
+    "timestamp": "20261130T210532Z",
+    "keyring_sha256": "506b815cbb32d9b6066b4a2aa524071e071761e7e7f68c3ac74f3061ba852017",
+    "archives": {
+      "bookworm": {
+        "archive": "debian",
+        "timestamp": "20261130T210532Z",
+        "signers": [
+          [
+            "4CB50190207B4758A3F73A796ED0E7B82643E131",
+            "B8B80B5B623EAB6AD8775C45B7C5D7D6350947F8"
+          ],
+          [
+            "4D64FEC119C2029067D6E791F8D2585B8783D481",
+            "4D64FEC119C2029067D6E791F8D2585B8783D481"
+          ],
+          [
+            "B8E5F13176D2A7A75220028078DBA3BC47EF2265",
+            "04B54C3CDCA79751B16BC6B5225629DF75B188BD"
+          ]
+        ],
+        "sha256": {
+          "InRelease": "77737fa4b34f2693e982cc9ee35736816c35a7778fc2d326cc1bbf5b301fe1aa",
+          "Release": "abcf5882746e0f68171f41adbb4ac01b74b49d62d203379befb9265804311a4f",
+          "Release.gpg": "a8365eb9127ca7d85dee26a74318f28fe609d9d3a5af1008329a61b753492b80",
+          "Packages.xz": "2ddb1737692e8c45c53e8d57c0ce4cd21c78c5703b830c3226b1423566a06c00"
+        }
+      },
+      "bookworm-updates": {
+        "archive": "debian",
+        "timestamp": "20261130T210532Z",
+        "signers": [
+          [
+            "4CB50190207B4758A3F73A796ED0E7B82643E131",
+            "B8B80B5B623EAB6AD8775C45B7C5D7D6350947F8"
+          ],
+          [
+            "B8E5F13176D2A7A75220028078DBA3BC47EF2265",
+            "04B54C3CDCA79751B16BC6B5225629DF75B188BD"
+          ]
+        ],
+        "sha256": {
+          "InRelease": "657746feb3df88e8b8e9c26a9c47ee5b7ac933084588267593496458283cee70",
+          "Release": "211876aea0bf5819b63a757dc4fec21cd00bb7625e1d0c78b08f9880cb16b076",
+          "Release.gpg": "96992eff12260900c5fe873e3236a8930e76badc16b0e3db95e82639b52d422e",
+          "Packages.xz": "5dfd52317071685ad6e58c4ef0720128b7db68624079f83be02bdf55f07ac070"
+        }
+      },
+      "bookworm-security": {
+        "archive": "debian-security",
+        "timestamp": "20261130T205444Z",
+        "signers": [
+          [
+            "B0CAB9266E8C3929798B3EEEBDE6D2B9216EC7A8",
+            "05AB90340C0C5E797F44A8C8254CF3B5AEC0A8F0"
+          ],
+          [
+            "ED541312A33F1128F10B1C6C54404762BBB6E853",
+            "AC530D520F2F3269F5E98313A48449044AAD5C5D"
+          ]
+        ],
+        "sha256": {
+          "InRelease": "ab5cb23a3e5de1590b538106fffdf1e9f692b9d25e47a5b95e7797485b0b3016",
+          "Release": "24e2da101b6047670d2fb950dec0f5a8418388750eb861403653a20a34c8207b",
+          "Release.gpg": "fb13b7b679d042df65d2f6a752bf7e0a8a82249b29073b31d861c5c3bb238159",
+          "Packages.xz": "40a16ece449a5ea5c29d15a4a73bd54e5da6fb320bdfbfcc8c9a4eebafd12fa3"
+        }
+      }
+    }
+  },
+  "direct_dependencies": [
+    "build-essential",
+    "bc",
+    "bison",
+    "flex",
+    "libssl-dev",
+    "libelf-dev",
+    "libncurses-dev",
+    "kmod",
+    "cpio",
+    "e2fsprogs",
+    "curl",
+    "xz-utils",
+    "ca-certificates",
+    "jq",
+    "tar"
+  ],
+  "packages": [
+    {
+      "name": "bc",
+      "version": "1.07.1-3",
+      "arch": "arm64",
+      "path": "pool/main/b/bc/bc_1.07.1-3_arm64.deb",
+      "size": 106660,
+      "sha256": "05c76885eb988eb171087e7c41dd7d2e3da521ffd1fe88f955f8e69c81ff16fb",
+      "suite": "bookworm"
+    },
+    {
+      "name": "binutils",
+      "version": "2.40-2",
+      "arch": "arm64",
+      "path": "pool/main/b/binutils/binutils_2.40-2_arm64.deb",
+      "size": 64944,
+      "sha256": "546129bb85470fa3b5398d7429cd87c5353ab47f37e9d5e28abc57e6923a24fa",
+      "suite": "bookworm"
+    },
+    {
+      "name": "binutils-aarch64-linux-gnu",
+      "version": "2.40-2",
+      "arch": "arm64",
+      "path": "pool/main/b/binutils/binutils-aarch64-linux-gnu_2.40-2_arm64.deb",
+      "size": 2637164,
+      "sha256": "fa154fed9b3bb5e11c4c152c3faaa5b56dce9ea39fed68156c3d656c97b4a11e",
+      "suite": "bookworm"
+    },
+    {
+      "name": "binutils-common",
+      "version": "2.40-2",
+      "arch": "arm64",
+      "path": "pool/main/b/binutils/binutils-common_2.40-2_arm64.deb",
+      "size": 2486664,
+      "sha256": "2e340788164c94d876ab88c41f85ec0875a9f4324f83c93a44a14879925a11a0",
+      "suite": "bookworm"
+    },
+    {
+      "name": "bison",
+      "version": "2:3.8.2+dfsg-1+b1",
+      "arch": "arm64",
+      "path": "pool/main/b/bison/bison_3.8.2+dfsg-1+b1_arm64.deb",
+      "size": 1152428,
+      "sha256": "00301cacacd98f2bece7cfc1d2eaf133596bfba4c5fd89d6bf5f8c3d51d62755",
+      "suite": "bookworm"
+    },
+    {
+      "name": "build-essential",
+      "version": "12.9",
+      "arch": "arm64",
+      "path": "pool/main/b/build-essential/build-essential_12.9_arm64.deb",
+      "size": 7704,
+      "sha256": "cb14b62d98e911ae8cb32248f9f46de50cc09d46ec9dcb3b9bfda1ff2e0abf49",
+      "suite": "bookworm"
+    },
+    {
+      "name": "bzip2",
+      "version": "1.0.8-5+b1",
+      "arch": "arm64",
+      "path": "pool/main/b/bzip2/bzip2_1.0.8-5+b1_arm64.deb",
+      "size": 48868,
+      "sha256": "7624d678ce308bc301f2932fb5c60392de09c569b9be4f2ae2dfe9a59cd73868",
+      "suite": "bookworm"
+    },
+    {
+      "name": "ca-certificates",
+      "version": "20250419~deb12u2",
+      "arch": "all",
+      "path": "pool/updates/main/c/ca-certificates/ca-certificates_20250419~deb12u2_all.deb",
+      "size": 160948,
+      "sha256": "b9f76b5271a7ac373fd5e7e1b5b826a71ddd702b42a0d104955ecb1acfffc94b",
+      "suite": "bookworm-security"
+    },
+    {
+      "name": "cpio",
+      "version": "2.13+dfsg-7.1",
+      "arch": "arm64",
+      "path": "pool/main/c/cpio/cpio_2.13+dfsg-7.1_arm64.deb",
+      "size": 240140,
+      "sha256": "9af6bd9db2643d0422cdd77ec2df50e0ca11da78456321cbeaac445f998f96fd",
+      "suite": "bookworm"
+    },
+    {
+      "name": "cpp",
+      "version": "4:12.2.0-3",
+      "arch": "arm64",
+      "path": "pool/main/g/gcc-defaults/cpp_12.2.0-3_arm64.deb",
+      "size": 6832,
+      "sha256": "b4a7ff301927330e6120450fcfcbcf016cf58e485dc6f113b110e8a8280fbfca",
+      "suite": "bookworm"
+    },
+    {
+      "name": "cpp-12",
+      "version": "12.2.0-14+deb12u1",
+      "arch": "arm64",
+      "path": "pool/main/g/gcc-12/cpp-12_12.2.0-14+deb12u1_arm64.deb",
+      "size": 8228384,
+      "sha256": "f95ae5b0f967bf9de96c952e12b865b133756f3f07f904a64a1fec5fcf3d20e7",
+      "suite": "bookworm"
+    },
+    {
+      "name": "curl",
+      "version": "7.88.1-10+deb12u15",
+      "arch": "arm64",
+      "path": "pool/main/c/curl/curl_7.88.1-10+deb12u15_arm64.deb",
+      "size": 309524,
+      "sha256": "880d20cb636d2c36b2f57c58ab284b442a1680365b488d3e696c147c4d84ef25",
+      "suite": "bookworm"
+    },
+    {
+      "name": "dpkg-dev",
+      "version": "1.21.23",
+      "arch": "all",
+      "path": "pool/main/d/dpkg/dpkg-dev_1.21.23_all.deb",
+      "size": 1354256,
+      "sha256": "43547075395dbe9290e6a5f34e9ba93aa5dcf7dfc5698c3d30cc3c85e5f7e3de",
+      "suite": "bookworm"
+    },
+    {
+      "name": "flex",
+      "version": "2.6.4-8.2",
+      "arch": "arm64",
+      "path": "pool/main/f/flex/flex_2.6.4-8.2_arm64.deb",
+      "size": 411032,
+      "sha256": "e457c7052b77de6526b417387d676b63e1b51d4be36be255cf868b2a3c8f23ed",
+      "suite": "bookworm"
+    },
+    {
+      "name": "g++",
+      "version": "4:12.2.0-3",
+      "arch": "arm64",
+      "path": "pool/main/g/gcc-defaults/g++_12.2.0-3_arm64.deb",
+      "size": 1336,
+      "sha256": "12d5e878436f9fd76802f46aeb635a404b946facb49f151bc3960a3267dd07fc",
+      "suite": "bookworm"
+    },
+    {
+      "name": "g++-12",
+      "version": "12.2.0-14+deb12u1",
+      "arch": "arm64",
+      "path": "pool/main/g/gcc-12/g++-12_12.2.0-14+deb12u1_arm64.deb",
+      "size": 9071580,
+      "sha256": "cb6c11930cf7ad0e9baa5561b1f5fd033bed829e4acfc4472335bef99ca4cd71",
+      "suite": "bookworm"
+    },
+    {
+      "name": "gcc",
+      "version": "4:12.2.0-3",
+      "arch": "arm64",
+      "path": "pool/main/g/gcc-defaults/gcc_12.2.0-3_arm64.deb",
+      "size": 5244,
+      "sha256": "81e86d3d3cd6731201b88fe5d8881aa281d7ffbfd8cc1c269c7a116c7b405e8d",
+      "suite": "bookworm"
+    },
+    {
+      "name": "gcc-12",
+      "version": "12.2.0-14+deb12u1",
+      "arch": "arm64",
+      "path": "pool/main/g/gcc-12/gcc-12_12.2.0-14+deb12u1_arm64.deb",
+      "size": 16300644,
+      "sha256": "d4f6bc31cefeb188eddc7e0f738f51c12f863cd03502935c388a9f305f558996",
+      "suite": "bookworm"
+    },
+    {
+      "name": "jq",
+      "version": "1.6-2.1+deb12u3",
+      "arch": "arm64",
+      "path": "pool/updates/main/j/jq/jq_1.6-2.1+deb12u3_arm64.deb",
+      "size": 64000,
+      "sha256": "0698e059c74db77412d975563ad7ca2d1748a45df379d0a71b574596d8eca3e8",
+      "suite": "bookworm-security"
+    },
+    {
+      "name": "kmod",
+      "version": "30+20221128-1",
+      "arch": "arm64",
+      "path": "pool/main/k/kmod/kmod_30+20221128-1_arm64.deb",
+      "size": 89920,
+      "sha256": "641057647e90b035148a40a56da51f030838f7b614e6f7896d36a18a316ef2c4",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libasan8",
+      "version": "12.2.0-14+deb12u1",
+      "arch": "arm64",
+      "path": "pool/main/g/gcc-12/libasan8_12.2.0-14+deb12u1_arm64.deb",
+      "size": 2096136,
+      "sha256": "e458ed0f5a845d0f247de5985aa2478e78619e3bf054de7a2a02ec5e200e34f4",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libatomic1",
+      "version": "12.2.0-14+deb12u1",
+      "arch": "arm64",
+      "path": "pool/main/g/gcc-12/libatomic1_12.2.0-14+deb12u1_arm64.deb",
+      "size": 9568,
+      "sha256": "1693aa13ce2b30d061a519fc28b77b9bab8c8e45804ced5969d99821e1bc2159",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libbinutils",
+      "version": "2.40-2",
+      "arch": "arm64",
+      "path": "pool/main/b/binutils/libbinutils_2.40-2_arm64.deb",
+      "size": 645336,
+      "sha256": "1987db5a2ca550be3153dce8b23d6b2e038079c4de0b26b349e5b742e293ad23",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libbrotli1",
+      "version": "1.0.9-2+deb12u1",
+      "arch": "arm64",
+      "path": "pool/updates/main/b/brotli/libbrotli1_1.0.9-2+deb12u1_arm64.deb",
+      "size": 266740,
+      "sha256": "131e62b9708da9aea88be990d275cb5c7b119e40beccf174c23ac8dc7246bb0f",
+      "suite": "bookworm-security"
+    },
+    {
+      "name": "libc-dev-bin",
+      "version": "2.36-9+deb12u14",
+      "arch": "arm64",
+      "path": "pool/main/g/glibc/libc-dev-bin_2.36-9+deb12u14_arm64.deb",
+      "size": 47220,
+      "sha256": "8fc74833f9eb19e39e760bff5b9d7e85a06d6513edf3685bf2ea6f9c710867a6",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libc6-dev",
+      "version": "2.36-9+deb12u14",
+      "arch": "arm64",
+      "path": "pool/main/g/glibc/libc6-dev_2.36-9+deb12u14_arm64.deb",
+      "size": 1435692,
+      "sha256": "8bc395bf2ee9939f1a6ae395f974cffdcf541d98f99adfe89ce7e4bef36d159e",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libcc1-0",
+      "version": "12.2.0-14+deb12u1",
+      "arch": "arm64",
+      "path": "pool/main/g/gcc-12/libcc1-0_12.2.0-14+deb12u1_arm64.deb",
+      "size": 37700,
+      "sha256": "ed4d33378031fb5138486e3aa648d57003456f257265a54059042fe952026fd8",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libcrypt-dev",
+      "version": "1:4.4.33-2",
+      "arch": "arm64",
+      "path": "pool/main/libx/libxcrypt/libcrypt-dev_4.4.33-2_arm64.deb",
+      "size": 120532,
+      "sha256": "8f40a050f6d54b47b0972f77ea29932573e0e6b4521b833c9d825f46a9db8b75",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libctf-nobfd0",
+      "version": "2.40-2",
+      "arch": "arm64",
+      "path": "pool/main/b/binutils/libctf-nobfd0_2.40-2_arm64.deb",
+      "size": 143508,
+      "sha256": "27a232cba9b33bd8495e7ccc8ffbe24c729574a8073df0851decba037fb12a63",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libctf0",
+      "version": "2.40-2",
+      "arch": "arm64",
+      "path": "pool/main/b/binutils/libctf0_2.40-2_arm64.deb",
+      "size": 79188,
+      "sha256": "539036b9ecf8af5e803962ffcf0639332dcb3a027a7ab10b174f8f92272f5b21",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libcurl4",
+      "version": "7.88.1-10+deb12u15",
+      "arch": "arm64",
+      "path": "pool/main/c/curl/libcurl4_7.88.1-10+deb12u15_arm64.deb",
+      "size": 367496,
+      "sha256": "e54bdd269c960b643ded903c3dbde36fe5d4d5f5b6389b47a0344d4a711cf70a",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libdpkg-perl",
+      "version": "1.21.23",
+      "arch": "all",
+      "path": "pool/main/d/dpkg/libdpkg-perl_1.21.23_all.deb",
+      "size": 603796,
+      "sha256": "3f817fd9266ce2638c64b5df77da11f98f5df4f3301e1c04140be16790f72112",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libelf-dev",
+      "version": "0.188-2.1",
+      "arch": "arm64",
+      "path": "pool/main/e/elfutils/libelf-dev_0.188-2.1_arm64.deb",
+      "size": 73780,
+      "sha256": "fe16ede10e1b80a2f882f0e83c52695e77280c61eebe7106f016d4025e82399b",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libelf1",
+      "version": "0.188-2.1",
+      "arch": "arm64",
+      "path": "pool/main/e/elfutils/libelf1_0.188-2.1_arm64.deb",
+      "size": 172708,
+      "sha256": "32971952d8f5d563447bf275f24e26057500924da2d855c1edb53b0f0400bd11",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libgcc-12-dev",
+      "version": "12.2.0-14+deb12u1",
+      "arch": "arm64",
+      "path": "pool/main/g/gcc-12/libgcc-12-dev_12.2.0-14+deb12u1_arm64.deb",
+      "size": 955600,
+      "sha256": "c83d28b7c3397c25f15ae17783fce78716a3d7cd415940940cc2af8dc4db8d6d",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libgdbm-compat4",
+      "version": "1.23-3",
+      "arch": "arm64",
+      "path": "pool/main/g/gdbm/libgdbm-compat4_1.23-3_arm64.deb",
+      "size": 47996,
+      "sha256": "acc13a12acbf3b17dbacc77e3c22c6c273a552150cd50fdc9bd70cdb5169af73",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libgdbm6",
+      "version": "1.23-3",
+      "arch": "arm64",
+      "path": "pool/main/g/gdbm/libgdbm6_1.23-3_arm64.deb",
+      "size": 70948,
+      "sha256": "3c704feaf89c5f2709a76b84126ac8affe4ddff69dc0b91af0ca9910c7e75714",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libgomp1",
+      "version": "12.2.0-14+deb12u1",
+      "arch": "arm64",
+      "path": "pool/main/g/gcc-12/libgomp1_12.2.0-14+deb12u1_arm64.deb",
+      "size": 104092,
+      "sha256": "a48b70dd1a95585466b40bd94564bce56ebcb2566e49ccdb6441e996aaab2098",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libgprofng0",
+      "version": "2.40-2",
+      "arch": "arm64",
+      "path": "pool/main/b/binutils/libgprofng0_2.40-2_arm64.deb",
+      "size": 680048,
+      "sha256": "dd0d7fe758461a2a5560b272a7b71b26b571258554adfb5e9b72c4f18ddf6b24",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libgssapi-krb5-2",
+      "version": "1.20.1-2+deb12u5",
+      "arch": "arm64",
+      "path": "pool/main/k/krb5/libgssapi-krb5-2_1.20.1-2+deb12u5_arm64.deb",
+      "size": 124152,
+      "sha256": "a00678963f692a929312968f19b77a61a8fc0011690d7dc909a8a2c4810fc7b3",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libhwasan0",
+      "version": "12.2.0-14+deb12u1",
+      "arch": "arm64",
+      "path": "pool/main/g/gcc-12/libhwasan0_12.2.0-14+deb12u1_arm64.deb",
+      "size": 998584,
+      "sha256": "48085824a1a42c0a85bbe37381b49eeee3e43305827ac193e184d0d9a5306481",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libisl23",
+      "version": "0.25-1.1",
+      "arch": "arm64",
+      "path": "pool/main/i/isl/libisl23_0.25-1.1_arm64.deb",
+      "size": 609984,
+      "sha256": "e7232e299714254a9473d7eacdf6879eedf02b950c87da145f5d605800710c6c",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libitm1",
+      "version": "12.2.0-14+deb12u1",
+      "arch": "arm64",
+      "path": "pool/main/g/gcc-12/libitm1_12.2.0-14+deb12u1_arm64.deb",
+      "size": 23964,
+      "sha256": "bec6094592fe01ac103ef45d7f16ffa3ada2e98e26769bd1ed43283703bb08bd",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libjansson4",
+      "version": "2.14-2",
+      "arch": "arm64",
+      "path": "pool/main/j/jansson/libjansson4_2.14-2_arm64.deb",
+      "size": 40208,
+      "sha256": "49fda2bcfdf6b78098a5cdc9eaee23ef1f3b331559f02f1e32bc26f1fb6b4aec",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libjq1",
+      "version": "1.6-2.1+deb12u3",
+      "arch": "arm64",
+      "path": "pool/updates/main/j/jq/libjq1_1.6-2.1+deb12u3_arm64.deb",
+      "size": 122140,
+      "sha256": "b86110adfd6467a953fce92e5ecd79c60e7ca62af17585794c16c1291dcf5995",
+      "suite": "bookworm-security"
+    },
+    {
+      "name": "libk5crypto3",
+      "version": "1.20.1-2+deb12u5",
+      "arch": "arm64",
+      "path": "pool/main/k/krb5/libk5crypto3_1.20.1-2+deb12u5_arm64.deb",
+      "size": 79880,
+      "sha256": "8ae2c31cde0b3e6f80c573a495b0f90bf6d9efb4455d900728278bb54d9092e5",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libkeyutils1",
+      "version": "1.6.3-2",
+      "arch": "arm64",
+      "path": "pool/main/k/keyutils/libkeyutils1_1.6.3-2_arm64.deb",
+      "size": 8844,
+      "sha256": "aac46cb6faec4e737502b3c2290b7b02f8ba04e8accd5af7fd07934df0c867b1",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libkmod2",
+      "version": "30+20221128-1",
+      "arch": "arm64",
+      "path": "pool/main/k/kmod/libkmod2_30+20221128-1_arm64.deb",
+      "size": 54436,
+      "sha256": "a3d13b1a5d01fff740356d3a8dad6c13f34988180a5d68a9a2e095995054d828",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libkrb5-3",
+      "version": "1.20.1-2+deb12u5",
+      "arch": "arm64",
+      "path": "pool/main/k/krb5/libkrb5-3_1.20.1-2+deb12u5_arm64.deb",
+      "size": 315528,
+      "sha256": "c3c7227f5db903a7a8b8936d47d1d79643edcda36365c4c992e1a96bcc2d4c7e",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libkrb5support0",
+      "version": "1.20.1-2+deb12u5",
+      "arch": "arm64",
+      "path": "pool/main/k/krb5/libkrb5support0_1.20.1-2+deb12u5_arm64.deb",
+      "size": 32592,
+      "sha256": "3043fd4a54b945a1b503170749527f825dcfc7add2f8bf5abb4a329deeb48f4a",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libldap-2.5-0",
+      "version": "2.5.13+dfsg-5",
+      "arch": "arm64",
+      "path": "pool/main/o/openldap/libldap-2.5-0_2.5.13+dfsg-5_arm64.deb",
+      "size": 170832,
+      "sha256": "71e6ae4291a20db999c62cd0a4f30a92a799c46b99205d5e787d4acd7c343b91",
+      "suite": "bookworm"
+    },
+    {
+      "name": "liblsan0",
+      "version": "12.2.0-14+deb12u1",
+      "arch": "arm64",
+      "path": "pool/main/g/gcc-12/liblsan0_12.2.0-14+deb12u1_arm64.deb",
+      "size": 926140,
+      "sha256": "1422f9aafe1ef8adfe8568e34040409db374f06696990cd3a7a16de3f490dd58",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libmpc3",
+      "version": "1.3.1-1",
+      "arch": "arm64",
+      "path": "pool/main/m/mpclib3/libmpc3_1.3.1-1_arm64.deb",
+      "size": 49200,
+      "sha256": "19fd1712d02a9ee3eeff5b6678a8766a12f2858c3384258c7abc15edd891739f",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libmpfr6",
+      "version": "4.2.0-1",
+      "arch": "arm64",
+      "path": "pool/main/m/mpfr4/libmpfr6_4.2.0-1_arm64.deb",
+      "size": 600328,
+      "sha256": "d818fbfb555561bff56694cc628dc9939f393a07026aefd237e9c818b9f2cb77",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libncurses-dev",
+      "version": "6.4-4",
+      "arch": "arm64",
+      "path": "pool/main/n/ncurses/libncurses-dev_6.4-4_arm64.deb",
+      "size": 335684,
+      "sha256": "a33e3269e924132dd49b4424754ca63ae2b901a89bc8a3f541e962d67bee9d41",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libncurses6",
+      "version": "6.4-4",
+      "arch": "arm64",
+      "path": "pool/main/n/ncurses/libncurses6_6.4-4_arm64.deb",
+      "size": 93900,
+      "sha256": "bb5013fc7f24f3ed740d50449bfea3fb4ffce1e33787b6bc7f82ea3d377bc03c",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libncursesw6",
+      "version": "6.4-4",
+      "arch": "arm64",
+      "path": "pool/main/n/ncurses/libncursesw6_6.4-4_arm64.deb",
+      "size": 121688,
+      "sha256": "cf32cb6751718872c6def448b82211eec494f688e2f1a3e6c71bfdaf6b0722c5",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libnghttp2-14",
+      "version": "1.52.0-1+deb12u3",
+      "arch": "arm64",
+      "path": "pool/main/n/nghttp2/libnghttp2-14_1.52.0-1+deb12u3_arm64.deb",
+      "size": 68976,
+      "sha256": "7767833033739adb2e2e374f2c4b36134d9f36fcdfe8e2aab7029bf850146da9",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libnsl-dev",
+      "version": "1.3.0-2",
+      "arch": "arm64",
+      "path": "pool/main/libn/libnsl/libnsl-dev_1.3.0-2_arm64.deb",
+      "size": 66132,
+      "sha256": "baf8a2ef1e9faec26dd84e62d0e8b653f54d2211a7a89c1b67965aee8a3da790",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libnsl2",
+      "version": "1.3.0-2",
+      "arch": "arm64",
+      "path": "pool/main/libn/libnsl/libnsl2_1.3.0-2_arm64.deb",
+      "size": 36908,
+      "sha256": "8f9ba58b219779b43c4ccc78c79b0a23f721fc96323c202abb31e02f942104b3",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libonig5",
+      "version": "6.9.8-1",
+      "arch": "arm64",
+      "path": "pool/main/libo/libonig/libonig5_6.9.8-1_arm64.deb",
+      "size": 179104,
+      "sha256": "4693ac0f4fc8f2b8b4a7854463a8061a5b0fe7a7c2eb46b9cc21bc4c3adaf1ee",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libperl5.36",
+      "version": "5.36.0-7+deb12u4",
+      "arch": "arm64",
+      "path": "pool/updates/main/p/perl/libperl5.36_5.36.0-7+deb12u4_arm64.deb",
+      "size": 4001524,
+      "sha256": "35013c8ce9c319abd608d27719d71ff5d2090002e5a424708df26c11d18bffb3",
+      "suite": "bookworm-security"
+    },
+    {
+      "name": "libpsl5",
+      "version": "0.21.2-1",
+      "arch": "arm64",
+      "path": "pool/main/libp/libpsl/libpsl5_0.21.2-1_arm64.deb",
+      "size": 58600,
+      "sha256": "90a68e4a6d9eb95abee32595762dbf67974f13c158e4ce4a05c7c2b54440db73",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libreadline8",
+      "version": "8.2-1.3",
+      "arch": "arm64",
+      "path": "pool/main/r/readline/libreadline8_8.2-1.3_arm64.deb",
+      "size": 154776,
+      "sha256": "f3b162b7c1e05430607e792ebdbfc417cbd1f1d32cf83664133ae63d811a72d2",
+      "suite": "bookworm"
+    },
+    {
+      "name": "librtmp1",
+      "version": "2.4+20151223.gitfa8646d.1-2+b2",
+      "arch": "arm64",
+      "path": "pool/main/r/rtmpdump/librtmp1_2.4+20151223.gitfa8646d.1-2+b2_arm64.deb",
+      "size": 59364,
+      "sha256": "a3a1a6e4b02bcd3254e932b1972ed744082fd7dd5cc1545eec3dd3d539ce6c93",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libsasl2-2",
+      "version": "2.1.28+dfsg-10+deb12u1",
+      "arch": "arm64",
+      "path": "pool/updates/main/c/cyrus-sasl2/libsasl2-2_2.1.28+dfsg-10+deb12u1_arm64.deb",
+      "size": 58272,
+      "sha256": "b3686e0815d99e5ca6ce9234e486ca0ecd373d491e34457c3b9cba5c6dbba287",
+      "suite": "bookworm-security"
+    },
+    {
+      "name": "libsasl2-modules-db",
+      "version": "2.1.28+dfsg-10+deb12u1",
+      "arch": "arm64",
+      "path": "pool/updates/main/c/cyrus-sasl2/libsasl2-modules-db_2.1.28+dfsg-10+deb12u1_arm64.deb",
+      "size": 20992,
+      "sha256": "37d5834fa07d30275b75dc1ec2ccf43f9ce55d0885bb846db7cf04c98da30ae5",
+      "suite": "bookworm-security"
+    },
+    {
+      "name": "libssh2-1",
+      "version": "1.10.0-3+deb12u1",
+      "arch": "arm64",
+      "path": "pool/updates/main/libs/libssh2/libssh2-1_1.10.0-3+deb12u1_arm64.deb",
+      "size": 169420,
+      "sha256": "72db6dc64cb0dd4c8a6b0f1b998063338956a7b3eb8a27125beb27bee0d7cc46",
+      "suite": "bookworm-security"
+    },
+    {
+      "name": "libssl-dev",
+      "version": "3.0.22-1~deb12u2",
+      "arch": "arm64",
+      "path": "pool/updates/main/o/openssl/libssl-dev_3.0.22-1~deb12u2_arm64.deb",
+      "size": 2321828,
+      "sha256": "d141686eacc7e271630bf9032cd19cebe984b6864e59c02ac85554ff62941d00",
+      "suite": "bookworm-security"
+    },
+    {
+      "name": "libssl3",
+      "version": "3.0.22-1~deb12u2",
+      "arch": "arm64",
+      "path": "pool/updates/main/o/openssl/libssl3_3.0.22-1~deb12u2_arm64.deb",
+      "size": 1829128,
+      "sha256": "3d04ecd8d0f57fed50d205abaeedfcc84c1960073ea085719c00add44b0ccd7f",
+      "suite": "bookworm-security"
+    },
+    {
+      "name": "libstdc++-12-dev",
+      "version": "12.2.0-14+deb12u1",
+      "arch": "arm64",
+      "path": "pool/main/g/gcc-12/libstdc++-12-dev_12.2.0-14+deb12u1_arm64.deb",
+      "size": 2006588,
+      "sha256": "b74b18927037498c10c8c5dd7a0abe132b4d90188ca5d6e899a4f777c6d52a74",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libtirpc-common",
+      "version": "1.3.3+ds-1",
+      "arch": "all",
+      "path": "pool/main/libt/libtirpc/libtirpc-common_1.3.3+ds-1_all.deb",
+      "size": 14048,
+      "sha256": "3e3ef129b4bf61513144236e15e1b4ec57fa5ae3dc8a72137abdbefb7a63af85",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libtirpc-dev",
+      "version": "1.3.3+ds-1",
+      "arch": "arm64",
+      "path": "pool/main/libt/libtirpc/libtirpc-dev_1.3.3+ds-1_arm64.deb",
+      "size": 193960,
+      "sha256": "bec1ab917db9f30e08e209281ce5f073a2d4f7ac43aabb658780fccaa822341a",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libtirpc3",
+      "version": "1.3.3+ds-1",
+      "arch": "arm64",
+      "path": "pool/main/libt/libtirpc/libtirpc3_1.3.3+ds-1_arm64.deb",
+      "size": 80940,
+      "sha256": "deaf9ea54f74cab6690b4bc0b427f05cbe62cc073580d84f5f18a8d9e2ece401",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libtsan2",
+      "version": "12.2.0-14+deb12u1",
+      "arch": "arm64",
+      "path": "pool/main/g/gcc-12/libtsan2_12.2.0-14+deb12u1_arm64.deb",
+      "size": 2178092,
+      "sha256": "c805db45db024c7c38bdf5b2ab8fd126a6c5572893bd8a458c541a555dae3334",
+      "suite": "bookworm"
+    },
+    {
+      "name": "libubsan1",
+      "version": "12.2.0-14+deb12u1",
+      "arch": "arm64",
+      "path": "pool/main/g/gcc-12/libubsan1_12.2.0-14+deb12u1_arm64.deb",
+      "size": 861608,
+      "sha256": "3c658e6b8091f133bac398a4629383d74bef230215224cd2add6dab38ca4e4d8",
+      "suite": "bookworm"
+    },
+    {
+      "name": "linux-libc-dev",
+      "version": "6.1.192-3",
+      "arch": "arm64",
+      "path": "pool/updates/main/l/linux/linux-libc-dev_6.1.192-3_arm64.deb",
+      "size": 2433908,
+      "sha256": "c3ce0603f4bfce239f7e81bd528dd7180cda84aef98601455bcb52b5afe1f6d0",
+      "suite": "bookworm-security"
+    },
+    {
+      "name": "m4",
+      "version": "1.4.19-3",
+      "arch": "arm64",
+      "path": "pool/main/m/m4/m4_1.4.19-3_arm64.deb",
+      "size": 276280,
+      "sha256": "54238d48d2b7b90c9146d156cfa0d80254c4892730c5b57fce8dee0747127228",
+      "suite": "bookworm"
+    },
+    {
+      "name": "make",
+      "version": "4.3-4.1",
+      "arch": "arm64",
+      "path": "pool/main/m/make-dfsg/make_4.3-4.1_arm64.deb",
+      "size": 391184,
+      "sha256": "7ef5f5c0e3f909c811f941598107119af0a0554641b5cc590f584cea6a55d204",
+      "suite": "bookworm"
+    },
+    {
+      "name": "openssl",
+      "version": "3.0.22-1~deb12u2",
+      "arch": "arm64",
+      "path": "pool/updates/main/o/openssl/openssl_3.0.22-1~deb12u2_arm64.deb",
+      "size": 1409768,
+      "sha256": "416af916dd59f08e996ec887acf3d267039169ef40ee4d38b44829b5ec3e92a4",
+      "suite": "bookworm-security"
+    },
+    {
+      "name": "patch",
+      "version": "2.7.6-7+deb12u1",
+      "arch": "arm64",
+      "path": "pool/updates/main/p/patch/patch_2.7.6-7+deb12u1_arm64.deb",
+      "size": 115284,
+      "sha256": "df8d26d9b7a2e6819a78d885628abbe6cee856648103caad0e73d3e159bde5b6",
+      "suite": "bookworm-security"
+    },
+    {
+      "name": "perl",
+      "version": "5.36.0-7+deb12u4",
+      "arch": "arm64",
+      "path": "pool/updates/main/p/perl/perl_5.36.0-7+deb12u4_arm64.deb",
+      "size": 239392,
+      "sha256": "b20b172eff2f1edef5c29ebb9fec09ceec5b32ca62aeb9b3700e7c71a58b5071",
+      "suite": "bookworm-security"
+    },
+    {
+      "name": "perl-modules-5.36",
+      "version": "5.36.0-7+deb12u4",
+      "arch": "all",
+      "path": "pool/updates/main/p/perl/perl-modules-5.36_5.36.0-7+deb12u4_all.deb",
+      "size": 2817356,
+      "sha256": "3ed38ffa8320e9bf7597cefa01b6a6ace4a08ccc77cdfd15ef7d8b711dea7166",
+      "suite": "bookworm-security"
+    },
+    {
+      "name": "readline-common",
+      "version": "8.2-1.3",
+      "arch": "all",
+      "path": "pool/main/r/readline/readline-common_8.2-1.3_all.deb",
+      "size": 68988,
+      "sha256": "69317523fe56429aa361545416ad339d138c1500e5a604856a80dd9074b4e35c",
+      "suite": "bookworm"
+    },
+    {
+      "name": "rpcsvc-proto",
+      "version": "1.4.3-1",
+      "arch": "arm64",
+      "path": "pool/main/r/rpcsvc-proto/rpcsvc-proto_1.4.3-1_arm64.deb",
+      "size": 59716,
+      "sha256": "2915158484a5bcb7fe2124944e66f859e7fb030d8ec6a4478ce273d385708851",
+      "suite": "bookworm"
+    },
+    {
+      "name": "xz-utils",
+      "version": "5.4.1-1+deb12u2",
+      "arch": "arm64",
+      "path": "pool/updates/main/x/xz-utils/xz-utils_5.4.1-1+deb12u2_arm64.deb",
+      "size": 470856,
+      "sha256": "79b5b77de62315e3fa415aa80bd6fa68ea584e4f122d9dc4542172d85b067d68",
+      "suite": "bookworm-security"
+    },
+    {
+      "name": "zlib1g",
+      "version": "1:1.2.13.dfsg-1+deb12u1",
+      "arch": "arm64",
+      "path": "pool/updates/main/z/zlib/zlib1g_1.2.13.dfsg-1+deb12u1_arm64.deb",
+      "size": 82944,
+      "sha256": "61477d8059daf1765683a73099cc17941e1970acb520fd238646dedf99eb16f6",
+      "suite": "bookworm-security"
+    },
+    {
+      "name": "zlib1g-dev",
+      "version": "1:1.2.13.dfsg-1+deb12u1",
+      "arch": "arm64",
+      "path": "pool/updates/main/z/zlib/zlib1g-dev_1.2.13.dfsg-1+deb12u1_arm64.deb",
+      "size": 913136,
+      "sha256": "d86143f08aa173aecd262358e9710a071f95b78ba0dd84971c25ebff39f78e05",
+      "suite": "bookworm-security"
+    }
+  ],
+  "files": {
+    "docker/ng/guest/Dockerfile.builder": "26eb107766033000b29f5881f0fcf889e9b57b978b1252ffbafbf1c93555873c",
+    "scripts/vm/guest_builder.py": "738a5cda11310a9f005333e1c76709f9a67f025c0612a95c3974e4f872e849b1"
+  }
+}

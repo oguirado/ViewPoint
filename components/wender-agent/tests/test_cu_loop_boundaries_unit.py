@@ -60,6 +60,77 @@ class TestLoopBoundaries(unittest.TestCase):
         self.assertEqual(summary['verified_ok'], 0)
         self.assertFalse(json.loads(self.trace.getvalue())['verify']['ok'])
 
+    def _reverify_case(self, snapshots, *, frames=None, describe=None, **options):
+        fixture = self.fixture.capsule(["before", "before", "before", "after"],
+                                       colors=[(0, 0, 0), (1, 0, 0), (1, 0, 0), (2, 0, 0)])
+        items = [fixture.frame()]
+        for _ in range(3):
+            fixture.input({"kind": "key", "keysym": "Return"})
+            items.append(fixture.frame())
+        reads, forwards = [], []
+
+        class Capsule:
+            def frame(inner, *, state):
+                reads.append(self.clock())
+                index = snapshots[min(len(reads) - 1, len(snapshots) - 1)]
+                frame = {**items[index], "seq": len(reads) - 1,
+                         "capture_mono_ns": int(self.clock() * 1e9)}
+                return frames(frame) if frames else frame
+
+            def input(inner, action):
+                forwards.append(action)
+                return {"input_mono_ns": int(self.clock() * 1e9)}
+
+        summary = self.run_case(actions=[proposal()] * 2, cap=Capsule(), desc=describe,
+                                max_steps=2, after_timeout_ms=95, **options)
+        self.assertEqual(len(forwards), 1)
+        row, = map(json.loads, self.trace.getvalue().splitlines())
+        return summary, row, reads
+
+    def test_settle_reverify_checks_new_digests_against_original_baseline(self):
+        desc = Describer()
+        summary, row, reads = self._reverify_case([0, 1, 2, 3], describe=desc,
+                                                   settle_reverify=True,
+                                                   goal_check=lambda frame: frame["seq"] == 3)
+        self.assertEqual(reads, [0, 0, .030, .060])
+        self.assertEqual([(frame["seq"], prior and prior["seq"]) for frame, prior in desc.calls],
+                         [(0, None), (1, 0), (3, 0)])
+        self.assertEqual((summary["verified_ok"], summary["stop_reason"]), (1, "goal_reached"))
+        self.assertEqual(row["after"]["seq"], 3)
+
+    def test_settle_reverify_expires_after_unverified_change_without_retry(self):
+        summary, row, reads = self._reverify_case([0, 1, 2], settle_reverify=True,
+                                                   goal_check=lambda frame: frame["seq"] > 0)
+        self.assertEqual(reads, [0, 0, .030, .060, .090])
+        self.assertAlmostEqual(self.clock(), .095)
+        self.assertEqual((summary["verified_ok"], summary["stop_reason"]),
+                         (0, "reconciliation_required"))
+        self.assertFalse(summary["goal_verified"])
+        self.assertFalse(row["verify"]["ok"])
+        self.assertTrue(summary["terminal_attempt"]["input_effect_unknown"])
+
+    def test_settle_reverify_rejects_new_digest_in_stale_generation(self):
+        def stale(frame):
+            return {**frame, "generation": 1} if frame["seq"] == 2 else frame
+
+        summary, row, _ = self._reverify_case([0, 1, 3], frames=stale, settle_reverify=True)
+        self.assertEqual(summary["verified_ok"], 0)
+        self.assertEqual(row["verify"]["detail"], "STALE_BINDING")
+
+    def test_settle_reverify_rejects_verification_that_crosses_deadline(self):
+        clock = self.clock
+
+        class SlowDescribe(Describer):
+            def describe(self, frame, *, prev=None):
+                if frame["seq"] == 2:
+                    clock.sleep(.065)
+                return super().describe(frame, prev=prev)
+
+        summary, row, _ = self._reverify_case([0, 1, 3], describe=SlowDescribe(),
+                                              settle_reverify=True)
+        self.assertEqual(summary["verified_ok"], 0)
+        self.assertFalse(row["verify"]["ok"])
+
     def test_invalid_proposals_never_inject(self):
         for action in [proposal('type', text='hello'), proposal('key', keysym='Return;bad'),
                        proposal('key', keysym='a'*33), proposal('click', x=16, y=0),

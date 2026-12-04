@@ -7,7 +7,7 @@ tar -xf /input/rootfs.tar -C /stage
 mkdir -p /stage/sbin /stage/usr/local/bin /stage/run/srfview
 # Guest init mounts the writable ext4 disk here after booting the root read-only.
 [ ! -L /stage/profile ]
-install -d -m 0700 /stage/profile
+install -d -o 0 -g 0 -m 0700 /stage/profile
 # The guest needs the capture binary even when the base image lacks it.
 [ ! -L /stage/usr/local/libexec ]
 install -d -m 0755 /stage/usr/local/libexec

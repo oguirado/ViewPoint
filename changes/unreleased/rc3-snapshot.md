@@ -1,0 +1,3 @@
+- Assemble the v0.3.4-rc.3 pre-release with the B5 private desk, AI Computer Use in the VM, orphan settlement, Firecracker headless boot and guest graphics, LegacyVision updates, and the measurement engine.
+- Reconcile the accepted source with the public release base, verify the private profile against the snapshot, and regenerate the catalogue and route indexes.
+- Synchronize the release documentation, guest-focus contract checks, and VM relay test fixture with the RC3 snapshot.

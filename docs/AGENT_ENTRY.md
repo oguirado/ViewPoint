@@ -7,7 +7,9 @@ named by the button before acting. Only the person submits the completed prompt;
 the app pastes without Enter and never inserts a workflow prompt into a raw shell.
 The [operating model](AI_AT_THE_CONTROLS.md) explains why;
 [First run](MW_RUN_FIRST_RUN.md) explains results; the
-[playbook](COMPUTER_USE_PLAYBOOK.md) covers wall and player recipes.
+[playbook](COMPUTER_USE_PLAYBOOK.md) covers wall and player recipes. The
+[agent contract](AGENT_CONTRACT.md) is the stable CLI/MCP verb, refusal and event
+surface that a frontend or harness wires to.
 
 Answers: which protocol should an attached AI follow.
 

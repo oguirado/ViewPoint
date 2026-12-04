@@ -52,7 +52,7 @@ def validate_wender(text):
         assert all('if' not in s and not s.get('continue-on-error')
                    for s in (verify, pins, suite)), 'owner preparation must be unconditional and fail closed'
         assert verify['env']['JOB_ID'] == job
-        assert verify['env']['PLATFORM'] == ('x64' if job == 'laws-contracts' else '${{ matrix.platform }}')
+        assert verify['env']['PLATFORM'] == '${{ matrix.platform }}'
         failure_branch = (
             r'^if ! ' + re.escape(VERIFIER_COMMAND) + r'; then\n'
             r'  blocked ' + re.escape(gate)

@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import shutil
 import subprocess
@@ -69,9 +70,17 @@ class GitleaksConfigTests(unittest.TestCase):
             else:
                 self.assertEqual(list(rule["allowlist"]), ["paths"])
         generic, recipe = config["rules"][-2:]
-        path = r"^components/OpenSuperficies/docker/vm/recipe\.json$"
-        self.assertEqual(generic["allowlist"]["paths"], [path])
-        self.assertEqual(recipe["path"], path)
+        approved_sources = (
+            "components/OpenSuperficies/docker/vm/recipe.json",
+            "components/OpenSuperficies/docker/ng/guest/recipe.arm64.json",
+            "components/vision-engine/eval/identity_fixtures.py",
+            "components/vision-engine/tests/test_eval_identity_probe.py",
+        )
+        self.assertEqual(generic["allowlist"]["paths"], [recipe["path"]])
+        for source in approved_sources:
+            self.assertIsNotNone(re.fullmatch(recipe["path"], source))
+            self.assertIsNone(re.fullmatch(recipe["path"], source + ".bak"))
+            self.assertIsNone(re.fullmatch(recipe["path"], "src/" + source))
         self.assertEqual(recipe["allowlist"]["regexTarget"], "secret")
         self.assertEqual(generic["secretGroup"], 1)
         self.assertEqual(recipe["secretGroup"], 1)
@@ -84,8 +93,15 @@ class GitleaksConfigTests(unittest.TestCase):
                          "fddb65196e58390d29aabbbf9b327787b7ad5e312da39d44f85204f3c2d73876")
         self.assertEqual(hashlib.sha256(json.dumps(generic["allowlist"]["stopwords"]).encode()).hexdigest(),
                          "25630399d16bd8d01da65406bf5642399a376fbdd8d01b53a6ea700c2431c061")
-        hashes = self.recipe_hashes()
-        self.assertEqual(recipe["allowlist"]["regexes"], ["^(?:" + "|".join(hashes) + ")$"])
+        hashes = set(self.recipe_hashes())
+        guest_recipe = json.loads((ROOT / approved_sources[1]).read_text())
+        hashes.add(guest_recipe["snapshot"]["keyring_sha256"])
+        for source in approved_sources[2:]:
+            fixture = (ROOT / source).read_text()
+            hashes.update(re.findall(
+                r'"P-meta-(?:dupkey|extrakey|missingkey)": "([0-9a-f]{64})"', fixture))
+        self.assertEqual(recipe["allowlist"]["regexes"],
+                         ["^(?:" + "|".join(sorted(hashes)) + ")$"])
         workflow = (ROOT / ".github/workflows/secrets.yml").read_text()
         self.assertIn("gate.py gate --gitleaks", workflow)
         self.assertIn('--repo "$GITHUB_WORKSPACE" --candidate "$GITHUB_SHA"', workflow)
@@ -94,7 +110,6 @@ class GitleaksConfigTests(unittest.TestCase):
 
     def recipe_hashes(self):
         recipe = (ROOT / "components/OpenSuperficies/docker/vm/recipe.json").read_text()
-        import re
         return re.findall(r'"src/vmsurface/proto/api(?:_test)?\.go": "([0-9a-f]{64})"', recipe)
 
     def test_recipe_exempts_only_exact_digests_at_exact_path(self):

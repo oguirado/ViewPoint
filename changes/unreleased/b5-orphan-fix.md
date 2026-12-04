@@ -1,0 +1,3 @@
+- Restore the pinned guardian limits on the owned desk scope before a stop registers a staged live inventory with Tools. When the restoration is not proven, refuse before any teardown so the same-run stop can settle the original run once.
+- Keep a born desk whose sealed custodian is still alive during stop recovery. The same-run stop refuses with `DESK_STARTUP_IN_PROGRESS` and a retry, then adopts, registers and settles the ready inventory.
+- Return a saved stop terminal only when its signed release journal still verifies and matches it.
