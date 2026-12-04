@@ -14,7 +14,9 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 
@@ -22,6 +24,7 @@ import (
 	"opensuperficies.local/srf/src/browserid/store"
 	"opensuperficies.local/srf/src/browserid/tiling"
 	"opensuperficies.local/srf/src/programsurface"
+	"opensuperficies.local/srf/src/vmsurface/resolvedplan"
 )
 
 type fakeRunner struct {
@@ -1088,9 +1091,120 @@ func TestVMStartSpecNames(t *testing.T) {
 	}
 }
 
+func writeSurfaceTestVMPlan(t *testing.T, tool *Tool, gid string) {
+	t.Helper()
+	base := t.TempDir()
+	scopeDir := filepath.Join(base, "attempt.scope")
+	if err := os.MkdirAll(scopeDir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(scopeDir, "cgroup.procs"), []byte(strconv.Itoa(os.Getpid())+"\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	var st syscall.Stat_t
+	if err := syscall.Stat(scopeDir, &st); err != nil {
+		t.Fatal(err)
+	}
+	bootRaw, err := os.ReadFile("/proc/sys/kernel/random/boot_id")
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := strings.Repeat("c", 64)
+	surfPin := func(path string) resolvedplan.FilePin {
+		return resolvedplan.FilePin{Path: path, SHA256: h, Device: "1", Inode: "99", SizeBytes: 4096}
+	}
+	ldrPath := filepath.Join(base, "qemu/lib/ld-linux-aarch64.so.1")
+	binPath := filepath.Join(base, "qemu/bin/qemu-system-aarch64")
+	entryPath := filepath.Join(base, "bin/srf-vm-entry")
+	plan := resolvedplan.Plan{
+		Schema:         resolvedplan.Schema,
+		ProgramID:      "notepad-vm",
+		Arch:           "aarch64",
+		SourceImageID:  "sha256:" + h,
+		BootID:         strings.TrimSpace(string(bootRaw)),
+		AttemptID:      "att-surface-1",
+		Incarnation:    "1",
+		KVMGID:         gid,
+		GuestCPUs:      4,
+		GuestMemMiB:    6144,
+		ProfileDiskMiB: 1024,
+		Scope: resolvedplan.Scope{
+			Path:         scopeDir,
+			Device:       strconv.FormatUint(uint64(st.Dev), 10),
+			Inode:        strconv.FormatUint(st.Ino, 10),
+			InvocationID: "inv-surface-1",
+		},
+		GuestDir:     filepath.Join(base, "guest"),
+		GuestDigests: resolvedplan.GuestDigests{Image: h, RootRaw: h, Manifest: h},
+		GuestFiles: resolvedplan.GuestFilePins{
+			Image:    surfPin(filepath.Join(base, "guest/Image")),
+			RootRaw:  surfPin(filepath.Join(base, "guest/root.raw")),
+			Manifest: surfPin(filepath.Join(base, "guest/MANIFEST.sha256")),
+		},
+		QEMU: resolvedplan.QEMURuntime{
+			LoaderPath:      ldrPath,
+			LoaderSHA256:    h,
+			LoaderDevice:    "1",
+			LoaderInode:     "10",
+			LoaderSizeBytes: 4096,
+			LibraryPath:     filepath.Join(base, "qemu/lib"),
+			BinaryPath:      binPath,
+			BinarySHA256:    h,
+			BinaryDevice:    "1",
+			BinaryInode:     "11",
+			BinarySizeBytes: 8192,
+			DataDir:         filepath.Join(base, "qemu/share/qemu"),
+		},
+		EntryBinary: surfPin(entryPath),
+		WritableDisk: resolvedplan.WritableDisk{
+			Path:         filepath.Join(base, "private.qcow2"),
+			Format:       "qcow2",
+			SizeBytes:    1024 * 1024 * 1024,
+			Device:       "1",
+			Inode:        "99",
+			HeaderSHA256: h,
+		},
+		RuntimeDir:  filepath.Join(base, "vmrt"),
+		ViewSocket:  filepath.Join(tool.root(), "view/srf-vm-test/s/xpra.sock"),
+		ReadyLog:    filepath.Join(base, "vmrt/ready.log"),
+		HoldersPath: filepath.Join(base, "vmrt/vm-holders.json"),
+		ExitPath:    filepath.Join(base, "vmrt/vm-exit.json"),
+		SpawnGate: resolvedplan.SpawnGate{
+			LockPath:            filepath.Join(base, "spawn-gate.lock"),
+			OutcomePath:         filepath.Join(base, "spawn-gate-outcome.json"),
+			StopFences:          []string{filepath.Join(base, "stop.fence")},
+			GrantExpiresMonoNS:  "999999999999999999",
+			IntentExpiresMonoNS: "999999999999999999",
+			IntentJournalPath:   filepath.Join(base, "launch-intent.json"),
+			IntentTransactionID: "tx-surface-1",
+			IntentReceiptSHA256: h,
+			LaunchToken:         "ltok-surface-1",
+			GateHMACKey:         h,
+		},
+		InputGate: resolvedplan.InputGate{
+			LockPath:     filepath.Join(base, "input-gate.lock"),
+			EvidencePath: filepath.Join(base, "guest-input-gate.json"),
+		},
+		ExpectedEntryArgv: []string{},
+		ExpectedQEMUArgv:  []string{},
+		AllowedScopePIDs:  []int{os.Getpid()},
+	}
+	if err := privateDir(tool.root()); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := json.Marshal(plan)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(tool.root(), directVMPlanLeaf), raw, 0600); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func vmTool(t *testing.T) (*Tool, *fakeRunner, *fakeLaunch) {
 	t.Helper()
 	tool, r, l := programTool(t)
+	writeSurfaceTestVMPlan(t, tool, "109")
 	tool.vmHostRead = func(path string) ([]byte, error) {
 		switch path {
 		case "/etc/group":
@@ -1119,7 +1233,7 @@ func TestVMLifecycleWireAndProgramBehavior(t *testing.T) {
 	}
 	args := l.plans[0].Argv
 	joined := strings.Join(args, " ")
-	if !strings.Contains(joined, "--device /dev/kvm --group-add 109") || !strings.Contains(joined, "SRF_PROGRAM=notepad-vm") {
+	if strings.Contains(joined, "docker") || !strings.Contains(joined, "--native-vm-capsule srf-vm-test") || !strings.Contains(joined, "--kvm-gid 109") || !strings.Contains(joined, "SRF_PROGRAM=notepad-vm") {
 		t.Fatal("VM argv", joined)
 	}
 	if os.Getenv("SRF_KVM_GID") != "unchanged" {
@@ -1158,8 +1272,8 @@ func TestVMLifecycleWireAndProgramBehavior(t *testing.T) {
 	}
 	for _, a := range r.calls {
 		s := strings.Join(a, " ")
-		if strings.Contains(s, "inspect") || strings.Contains(s, "Singleton") {
-			t.Fatal("browser control used", s)
+		if a[0] == "docker" || strings.Contains(s, "inspect") || strings.Contains(s, "Singleton") {
+			t.Fatal("docker or browser control used on VM capsule:", s)
 		}
 	}
 }
@@ -1247,6 +1361,10 @@ func TestVMHostAdmission(t *testing.T) {
 	} {
 		t.Run(tc.group+"/"+tc.mem, func(t *testing.T) {
 			tool, r, l := vmTool(t)
+			if tc.code == 0 {
+				fields := strings.Split(tc.group, ":")
+				writeSurfaceTestVMPlan(t, tool, fields[2])
+			}
 			tool.vmHostRead = func(path string) ([]byte, error) {
 				if path == "/etc/group" {
 					return []byte(tc.group), nil

@@ -27,6 +27,19 @@ class TestCheckSchemaRecords(unittest.TestCase):
         self.assertIn("vqa.tile/v1", schemas)
         self.assertIn("vmem.unit/v1", schemas)
 
+    def test_judge_output_accepts_opaque_nonempty_identifiers(self):
+        schema = load_all_schemas()["vqa.judge-output/v2"]
+        record = dict(schema="vqa.judge-output/v2", pointers=[], digest_quote="")
+        for model_id in ("gemini-3.8-flash", "gemini-4-argon", "example.test/judge:v7", "  judge  ", "é" * 256):
+            with self.subTest(model_id=model_id):
+                self.assertEqual(validate_value(dict(record, model_id=model_id), schema), [])
+        for model_id in ("", " \t\n\u2003", 7, False, None, [], {}, "é" * 257):
+            with self.subTest(model_id=model_id):
+                findings = validate_value(dict(record, model_id=model_id), schema)
+                self.assertTrue(findings)
+                self.assertTrue(all(finding.startswith("$.model_id:") for finding in findings))
+        self.assertTrue(validate_value(record, schema))
+
     def test_schema_filename_mismatch_raises(self):
         """Loading schemas with $id mismatch raises RuntimeError."""
         with tempfile.TemporaryDirectory() as tmpdir:

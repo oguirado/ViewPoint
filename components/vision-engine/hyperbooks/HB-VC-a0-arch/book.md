@@ -771,7 +771,7 @@ Decisions (ADR): L0 is deliberately tiny so every stage can import it; the error
 | `visioncore/errors.py` | 52 | 2128 | `2acb9fc2adf85c4b` |
 | `visioncore/frame.py` | 113 | 5060 | `2199b9bf48c6e8ce` |
 | `visioncore/ids.py` | 166 | 6187 | `26886d0e4c82815f` |
-| `visioncore/layout.py` | 139 | 4714 | `dcd341cc32ef984a` |
+| `visioncore/layout.py` | 139 | 4661 | `101c32b3f9123636` |
 | `visioncore/parallel.py` | 175 | 7912 | `56e9e2b281d4aa20` |
 | `visioncore/params.py` | 86 | 5042 | `0d01d9528eb1e536` |
 | `visioncore/pipeline.py` | 271 | 12719 | `dc111f07338bfd90` |
@@ -883,7 +883,6 @@ Decisions (ADR): L0 is deliberately tiny so every stage can import it; the error
 | `visioncore/layout.py::DIM_MAX` | constant | 12-12 | `DIM_MAX` | - | hb-s5.layout |
 | `visioncore/layout.py::GLOBAL_MOTION_FMT` | constant | 108-108 | `GLOBAL_MOTION_FMT` | - | hb-s5.layout |
 | `visioncore/layout.py::GLOBAL_MOTION_SIZE` | constant | 109-109 | `GLOBAL_MOTION_SIZE` | - | hb-s5.layout |
-| `visioncore/layout.py::JUDGE_MODELS` | constant | 71-71 | `JUDGE_MODELS` | - | hb-s5.layout |
 | `visioncore/layout.py::TILE_FIELDS` | constant | 95-96 | `TILE_FIELDS` | - | hb-s5.layout |
 | `visioncore/layout.py::TILE_FLAGS` | constant | 66-66 | `TILE_FLAGS` | - | hb-s5.layout |
 | `visioncore/layout.py::TILE_FMT` | constant | 94-94 | `TILE_FMT` | - | hb-s2, hb-s5.layout, AU-A0-LAYOUT-REORDER |
@@ -1175,13 +1174,13 @@ Source files at extraction time (sha256 prefix, bytes):
 | `visioncore/errors.py` | `2acb9fc2adf85c4b` | 2128 |
 | `visioncore/frame.py` | `2199b9bf48c6e8ce` | 5060 |
 | `visioncore/ids.py` | `26886d0e4c82815f` | 6187 |
-| `visioncore/layout.py` | `dcd341cc32ef984a` | 4714 |
+| `visioncore/layout.py` | `101c32b3f9123636` | 4661 |
 | `visioncore/parallel.py` | `56e9e2b281d4aa20` | 7912 |
 | `visioncore/params.py` | `0d01d9528eb1e536` | 5042 |
 | `visioncore/pipeline.py` | `dc111f07338bfd90` | 12719 |
 | `visioncore/topology.py` | `268873a8d73d8847` | 3337 |
 
-Extractor `hb_extract2.py/2.0` (Python `ast`, rules 1-5 of the call resolver); runtime trace edges: 876; symbols: 298; graph nodes: 319. Tokeniser: router v2 `toks`; sizes are UTF-8 byte counts.
+Extractor `hb_extract2.py/2.0` (Python `ast`, rules 1-5 of the call resolver); runtime trace edges: 876; symbols: 297; graph nodes: 318. Tokeniser: router v2 `toks`; sizes are UTF-8 byte counts.
 <!-- HB:GEN END hb-s10 -->
 
 Authored receipts (outside this file): `receipts/R-a0-arch-unittest.json` (100 tests, rc 0). Reproduce: the command of hb-s3.

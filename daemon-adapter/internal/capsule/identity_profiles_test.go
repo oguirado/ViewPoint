@@ -5,8 +5,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -436,6 +440,112 @@ func TestProcessRunnerHostProgramUnavailableExit2ClearsQuarantine(t *testing.T) 
 	}
 	if m.quarantined["gedit"] || m.dynamicProfiles["gedit"] {
 		t.Fatalf("exit-2 pre-spawn refusal left profile quarantined or allocated: quarantined=%v dynamic=%v", m.quarantined, m.dynamicProfiles)
+	}
+}
+
+func TestVMStartRefusalStageCoversNativeStartLiterals(t *testing.T) {
+	root := filepath.Join("..", "..", "..", "components", "OpenSuperficies", "src", "browserid", "surface")
+	sources := map[string][]string{
+		"surface.go":   {"Start", "lock", "privateDir", "atomicJSON", "readPrivate", "exec"},
+		"vm_direct.go": {"profileForKind", "startDirectVMCapsule"},
+		"view.go":      {"createViewDir"},
+	}
+	files := token.NewFileSet()
+	for name, functions := range sources {
+		file, err := parser.ParseFile(files, filepath.Join(root, name), nil, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, function := range functions {
+			var body *ast.BlockStmt
+			for _, declaration := range file.Decls {
+				if fn, ok := declaration.(*ast.FuncDecl); ok && fn.Name.Name == function {
+					body = fn.Body
+					break
+				}
+			}
+			if body == nil {
+				t.Fatalf("missing native start source %s:%s", name, function)
+			}
+			ast.Inspect(body, func(node ast.Node) bool {
+				call, ok := node.(*ast.CallExpr)
+				if !ok || len(call.Args) != 2 {
+					return true
+				}
+				callee, named := call.Fun.(*ast.Ident)
+				code, integer := call.Args[0].(*ast.BasicLit)
+				if !named || callee.Name != "fail" || !integer || code.Value != "4" {
+					return true
+				}
+				message, literal := call.Args[1].(*ast.BasicLit)
+				if !literal || message.Kind != token.STRING {
+					// Start also forwards a guest readiness line. The runner test
+					// exercises its prefix and verifies that the line is discarded.
+					return true
+				}
+				detail, err := strconv.Unquote(message.Value)
+				if err != nil {
+					t.Fatal(err)
+				}
+				envelope := fmt.Sprintf("{\"error\":{\"code\":4,\"detail\":%q}}\n", detail)
+				if vmStartRefusalStage([]byte(envelope)) == "unclassified" {
+					t.Errorf("%s: unmapped native start refusal %q", files.Position(message.Pos()), detail)
+				}
+				return true
+			})
+		}
+	}
+}
+
+func TestVMStartRefusalStageKeepsQuarantineAndDiscardsRawOutput(t *testing.T) {
+	for _, tc := range []struct {
+		name, stdout, stage string
+	}{
+		{"readiness lookup", `{"error":{"code":4,"detail":"capsule readiness unavailable"},"result":{"launch_token":"test-secret"}}`, "readiness_unavailable"},
+		{"view socket", `{"error":{"code":4,"detail":"view socket directory already exists or unavailable"}}`, "view_socket"},
+		{"exec not found", `{"error":{"code":4,"detail":"docker not found on PATH"}}`, "native_exec_unavailable"},
+		{"guest refusal", `{"error":{"code":4,"detail":"REFUSED: guest /private/test-secret"}}`, "readiness_refused"},
+		{"unknown detail", `{"error":{"code":4,"detail":"/private/test-secret"}}`, "unclassified"},
+		{"wrong envelope code", `{"error":{"code":6,"detail":"capsule readiness unavailable"}}`, "unclassified"},
+		{"malformed stdout", `{"error":{"code":4,"detail":"capsule readiness unavailable"}} {}`, "unclassified"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			binDir, stateDir := t.TempDir(), t.TempDir()
+			if err := os.Chmod(stateDir, 0700); err != nil {
+				t.Fatal(err)
+			}
+			script := "#!/bin/sh\nprintf '%s\\n' '" + tc.stdout + "'\n" +
+				"echo '{\"error\":{\"detail\":\"/private/test-secret\"}}' >&2\nexit 4\n"
+			if err := os.WriteFile(filepath.Join(binDir, "srf-identity-surface"), []byte(script), 0700); err != nil {
+				t.Fatal(err)
+			}
+			r, err := NewProcessRunner(binDir, []string{"PATH=" + binDir, "MV_SRF_STATE_DIR=" + stateDir}, 4096, time.Second)
+			if err != nil {
+				t.Fatal(err)
+			}
+			m, err := NewManager(Config{
+				BinDir: binDir, Profiles: map[string]Profile{
+					"demo": {Kind: "vm", NativeKind: "vm", Program: "notepad-vm", Width: 1280, Height: 900, RAMRoot: "/dev/shm", Display: ":111"},
+				},
+				MaxSurfaces: 2, MaxOutputBytes: 4096, Timeout: time.Second, OriginNS: 100,
+			}, r, func() uint64 { return 200 })
+			if err != nil {
+				t.Fatal(err)
+			}
+			ctx := context.Background()
+			create := req("create", `{"kind":"vm","profile_id":"demo","geometry":{"w":1280,"h":900}}`)
+			_, err = m.Handle(ctx, create)
+			want := "identity_unavailable: " + detailIdentityUnavailable + " [vm_start_refusal=" + tc.stage + "]"
+			if err == nil || err.Error() != want || WireCode(err) != "IDENTITY_UNAVAILABLE" {
+				t.Fatalf("got %v, want %s", err, want)
+			}
+			if !m.AdmissionProfiles()["demo"] {
+				t.Fatal("VM exit 4 cleared quarantine")
+			}
+			if _, retryErr := m.Handle(ctx, create); WireCode(retryErr) != "SURFACE_CAPACITY_OR_QUARANTINE" {
+				t.Fatalf("same-profile retry escaped quarantine: %v", retryErr)
+			}
+		})
 	}
 }
 

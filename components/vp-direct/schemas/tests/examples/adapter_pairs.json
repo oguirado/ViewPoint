@@ -286,6 +286,40 @@
         "recording_id": "fixture",
         "__unknown__": true
       }
+    },
+    "guest_frame": {
+      "args": {
+        "op": "guest_frame",
+        "capsule_id": "desk-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "incarnation": "incarnation-1"
+      },
+      "invalid_args": {
+        "op": "guest_frame",
+        "capsule_id": "desk-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "incarnation": ""
+      },
+      "result": {
+        "capsule_id": "desk-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "incarnation": "incarnation-1",
+        "frame": {
+          "path": "/dev/shm/synthetic/frame.rgb",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "format": "rgb24",
+          "width": 1280,
+          "height": 900
+        }
+      },
+      "invalid_result": {
+        "capsule_id": "desk-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "incarnation": "",
+        "frame": {
+          "path": "/dev/shm/synthetic/frame.rgb",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "format": "rgb24",
+          "width": 1280,
+          "height": 900
+        }
+      }
     }
   },
   "vp_saved_data_call": {
@@ -2499,6 +2533,60 @@
           "snapshot": false
         },
         "__unknown__": true
+      }
+    },
+    "input": {
+      "args": {
+        "op": "input",
+        "capsule_id": "desk-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "incarnation": "incarnation-1",
+        "text": "Atalaya"
+      },
+      "invalid_args": {
+        "op": "input",
+        "capsule_id": "desk-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "incarnation": "",
+        "text": "Atalaya"
+      },
+      "result": {
+        "capsule_id": "desk-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "incarnation": "incarnation-1",
+        "proposal_id": "proposal-1",
+        "surface_id": "desk-surface",
+        "focus_verified": true
+      },
+      "invalid_result": {
+        "capsule_id": "desk-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "incarnation": "",
+        "proposal_id": "proposal-1",
+        "surface_id": "desk-surface",
+        "focus_verified": true
+      }
+    },
+    "focus": {
+      "args": {
+        "op": "focus",
+        "capsule_id": "desk-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "incarnation": "incarnation-1"
+      },
+      "invalid_args": {
+        "op": "focus",
+        "capsule_id": "desk-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "incarnation": ""
+      },
+      "result": {
+        "capsule_id": "desk-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "incarnation": "incarnation-1",
+        "proposal_id": "proposal-1",
+        "surface_id": "desk-surface",
+        "focus_verified": true
+      },
+      "invalid_result": {
+        "capsule_id": "desk-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "incarnation": "",
+        "proposal_id": "proposal-1",
+        "surface_id": "desk-surface",
+        "focus_verified": true
       }
     }
   },

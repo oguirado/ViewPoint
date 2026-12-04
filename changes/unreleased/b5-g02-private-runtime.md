@@ -1,0 +1,5 @@
+- Start the private G02 runtime on its accepted closure and report cycle refusals after retirement.
+- Promote runner refusals to one bounded document and keep a run's runtime until its ledger closes.
+- Keep the primary G02 refusal when the desk stop also refuses, and bind cleanup failures to it.
+- Record the private capacity replay's outcome before a lane may settle.
+- Offer the opened guardian run's stop when its negative control fails open.

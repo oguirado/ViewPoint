@@ -976,6 +976,20 @@ export async function createMainBindings({env = process.env, createMessageChanne
         qState.draining = false;
       }
     }
+    /** @param {string} surfaceId @param {string} role @param {string} [key] */
+    async function switchRole(surfaceId, role, key = randomUUID()) {
+      if (!id(surfaceId) || !['human','agent'].includes(role) || surfaces.get(surfaceId)?.state !== 'active' ||
+          !live || disposed || journalEnded || nonInputPendingCount() >= MAX_ITEMS || pending.has(key) ||
+          [...pending.values()].some(item=>item.body.schema==='metaviewer.role_switch/v0.3' && item.body.surface_id===surfaceId)) {
+        throw Object.assign(Error('CAPSULE_MODE_REFUSED'),{code:'CAPSULE_MODE_REFUSED'});
+      }
+      const body={schema:'metaviewer.role_switch/v0.3',request_id:key,surface_id:surfaceId,role};
+      return new Promise((resolve,reject)=>{
+        const timer=setTimeout(()=>{pending.delete(key);reject(Object.assign(Error('CAPSULE_MODE_TIMEOUT'),{code:'CAPSULE_MODE_TIMEOUT'}));},30000);
+        pending.set(key,{body,resolve,reject,timer});
+        try {send(body,key);} catch {shutdown();}
+      });
+    }
     return {core:{
       headless,
       guestCommand,
@@ -1031,19 +1045,8 @@ export async function createMainBindings({env = process.env, createMessageChanne
         });
       },
       /** Host-only explicit role transfer; no renderer-provided wire payload. */
-      async switchRole(/** @type {string} */ surfaceId, /** @type {string} */ role) {
-        if (!id(surfaceId) || !['human','agent'].includes(role) || surfaces.get(surfaceId)?.state !== 'active' ||
-            !live || disposed || journalEnded || nonInputPendingCount() >= MAX_ITEMS ||
-            [...pending.values()].some(item=>item.body.schema==='metaviewer.role_switch/v0.3' && item.body.surface_id===surfaceId)) {
-          throw Object.assign(Error('CAPSULE_MODE_REFUSED'),{code:'CAPSULE_MODE_REFUSED'});
-        }
-        const key=randomUUID();
-        const body={schema:'metaviewer.role_switch/v0.3',request_id:key,surface_id:surfaceId,role};
-        return new Promise((resolve,reject)=>{
-          const timer=setTimeout(()=>{pending.delete(key);reject(Object.assign(Error('CAPSULE_MODE_TIMEOUT'),{code:'CAPSULE_MODE_TIMEOUT'}));},30000);
-          pending.set(key,{body,resolve,reject,timer});
-          try {send(body,key);} catch {shutdown();}
-        });
+      switchRole(/** @type {string} */ surfaceId, /** @type {string} */ role) {
+        return switchRole(surfaceId,role);
       },
       /** @param {any} message */
       async request(message) {
@@ -1213,6 +1216,12 @@ export async function createMainBindings({env = process.env, createMessageChanne
         else validateProposalBody(body, fail);
         const key = message.op === 'intent' ? body.request_id : body.proposal_id;
         if (!id(key) || pending.has(key)) throw fail();
+        if (message.op === 'intent' && ['take_control','release_control'].includes(body.op) &&
+            surfaces.get(body.params.surface_id)?.kind === 'vm') {
+          await switchRole(body.params.surface_id,body.op === 'take_control' ? 'human' : 'agent',key);
+          lastIntentReplySeq = received;
+          return true;
+        }
         // [TARGET, unit decision] One intent CORE_TIMEOUT on a healthy active
         // session (socket writable, surfaces present, and intent-reply progress
         // since any prior timeout) rejects that intent with CORE_TIMEOUT while

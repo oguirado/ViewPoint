@@ -68,7 +68,7 @@ TRACK_FLAGS = ("FROZEN", "DRIFT", "CYCLE", "APPEAR", "VANISH", "CUT")
 VERDICTS = ("PASS", "FAIL", "CANNOT_SEE")
 UNIT_LAYERS = ("FG", "BG")
 UNIT_PINS = ("FAIL", "CATALOGUED", "GOLDEN", None)
-JUDGE_MODELS = ("gemini-3.8-flash", "gemini-4-argon")
+
 
 
 def cls_name(v):

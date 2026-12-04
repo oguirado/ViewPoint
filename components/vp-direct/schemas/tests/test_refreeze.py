@@ -224,13 +224,13 @@ class RefreezeTests(unittest.TestCase):
         def row(op):
             fields = ("supported", "operator_only", "risk_class", "args_schema_sha256", "reply_schema_sha256", "binding")
             return dict(op=op, **{k: POLICY[tool]["ops"][op][k] for k in fields})
-        cap = dict(fixture(name), tool=tool, json_op=tool, ops=["add", "role_switch"], supported=False,
+        cap = dict(fixture(name), tool=tool, json_op=tool, ops=["add", "role_switch"], supported=True,
                    operator_only=False, op_table=[row("add"), row("role_switch")])
         validate(name, cap)
-        for bad in (dict(cap, ops=["role_switch", "add"]), dict(cap, supported=True), dict(cap, operator_only=True)):
+        for bad in (dict(cap, ops=["role_switch", "add"]), dict(cap, supported=False), dict(cap, operator_only=True)):
             with self.assertRaises(ValidationError):
                 validate(name, bad)
-        cap["op_table"][0].update(supported=True)
+        cap["op_table"][0]["binding"] = {"kind": "none", "name": "", "source": None}
         with self.assertRaises(ValidationError):
             validate(name, dict(cap, supported=True))
         cap["op_table"][0]["binding"] = {"kind": "core_route", "name": "fixture", "source": cap["source"][0]}

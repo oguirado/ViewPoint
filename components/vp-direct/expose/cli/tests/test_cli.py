@@ -136,6 +136,40 @@ class CLITests(unittest.TestCase):
         self.assertEqual(mcp, reply)
         self.assertEqual(self.calls, [("preview" if dry_run else "execute", expected)] * 3)
 
+    def test_unprovisioned_desk_refusal_has_readonly_recovery_on_cli_and_mcp(self):
+        tool = "vp_capsule_call"
+        for fields in ({"op": "add", "kind": "vm", "mode": "agent"},
+                       {"op": "stop", "capsule_id": "fixture-desk"}):
+            with self.subTest(op=fields["op"]):
+                request = dict(self.request(False), op=tool, args=fields)
+                self.write(request)
+                rc, out, err = self.invoke(argv=self.argv(verb="capsule"),
+                                           dispatcher=self.dispatcher(fields["op"] + "-cli.sqlite"))
+                server = MCPServer(self.dispatcher(fields["op"] + "-mcp.sqlite"), self.identity,
+                                   binding_context={"session_id": self.binding.session_id})
+                call = {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                        "params": {"name": tool, "arguments": dict(
+                            fields, request_id=request["request_id"], dry_run=False, authority_epoch=4)}}
+                response = BytesIO()
+                serve(server, BytesIO(control.canonical_bytes(call)), response)
+                result = json.loads(response.getvalue())["result"]
+                wire = json.loads(out)
+                self.assertEqual((rc, wire["ok"], wire["code"]), (3, False, "HOLD"))
+                self.assertTrue(result["isError"])
+                self.assertEqual(wire, json.loads(result["content"][0]["text"]))
+                control.validate_contract(control.REPLY, wire)
+                self.assertTrue(err, "CLI omitted its desk recovery response")
+                recovery = json.loads(err)
+                self.assertEqual(recovery, result["_meta"]["viewpoint/desk_refusal"])
+                control.validate_contract("vp.desk_refusal/v1", recovery)
+                self.assertEqual(recovery["reason"], "desk_authority_unavailable")
+                self.assertIsNone(recovery["retry_after"])
+                self.assertEqual(recovery["next_command"], {
+                    "argv": ["python3", "-m", "metaviewer_agents.mvctl", "list", "--limit", "25"],
+                    "scope": "current_lane",
+                })
+                self.assertEqual(self.calls, [])
+
     def test_registry_projection_covers_all_registered_tools_and_v3_adapters(self):
         manifest = cli.registration_manifest(self.registry)
         self.assertEqual(manifest["registry_sha256"], control.digest(self.registry.entries()))

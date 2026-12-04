@@ -535,7 +535,7 @@ impl Server {
         }
         let root = state_dir.join("sessions").join(&config.session_id);
         let path = root.join("journal.jsonl");
-        let authority = if path.exists() {
+        let mut authority = if path.exists() {
             match Authority::recover(&path, &root) {
                 Ok(authority) => authority,
                 Err(
@@ -556,6 +556,10 @@ impl Server {
         };
         if authority.state().session_id != config.session_id {
             return Err(invalid("recovered session mismatch"));
+        }
+        if let Some(path) = std::env::var_os("MV_DESK_DELIVERY_FENCE") {
+            let lock = role_switch::open_desk_delivery_fence(Path::new(&path), &root, uid)?;
+            authority.bind_delivery_fence(lock, root.clone());
         }
         let mut replay = ReplayTable::new(100_000)?;
         // Boundary envelope witnesses also persist sender nonce/sequence evidence.

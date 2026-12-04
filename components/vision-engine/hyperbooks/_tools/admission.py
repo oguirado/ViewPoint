@@ -1,16 +1,18 @@
 """HB-VC companion-corpus admission checks (stdlib only). Each check returns a list of defect strings.
 
 Rules (JDOCS-1..4, JW5-2..7): format declared; receipts honest (commit => tree_clean, runner and sources exist,
-source hashes always match); mathlinks rows sealed or explicitly AUSENTE; prose absence claims
+source hashes match live files or an explicitly verified sealed predecessor); mathlinks rows sealed or explicitly AUSENTE; prose absence claims
 match the tree. Profiles (F-B12, HB_DECISIONS 2.3): a book named in COMPANION_FORMAT.json "profiles" must carry the
 generated companion set of its profile; every other book must carry none of those files.
 """
 import glob
 import hashlib
+import importlib.util
 import json
 import os
 import re
 import subprocess
+from pathlib import Path
 
 RECEIPT_KEYS = ("schema", "id", "kind", "argv", "cwd", "commit", "tree_clean", "sources", "exit_code",
                 "output_sha256", "metrics")
@@ -202,6 +204,22 @@ def _waivers(repo):
         return {}
 
 
+def _matches_sealed_predecessor(repo, path, sha):
+    if not isinstance(sha, str):
+        return False
+    # Load the policy from this checkout rather than executing code from the corpus under review.
+    gate = Path(__file__).resolve().parents[2] / "tools" / "gate_checks.py"
+    spec = importlib.util.spec_from_file_location("_hb_sealed_policy", gate)
+    if spec is None or spec.loader is None:
+        return False
+    module = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(module)
+    except (ImportError, OSError):
+        return False
+    return module.freeze_judge_contract_matches(Path(repo), path, predecessor_sha=sha)
+
+
 def check_receipt(path, repo, dirty=None):
     out = []
     name = os.path.basename(path)
@@ -226,7 +244,7 @@ def check_receipt(path, repo, dirty=None):
         fp = os.path.join(repo, p)
         if not os.path.isfile(fp):
             out.append("%s: source %s absent" % (name, p))
-        elif sha256_file(fp) != h:
+        elif sha256_file(fp) != h and not _matches_sealed_predecessor(repo, p, h):
             out.append("%s: source %s hash drift" % (name, p))
     return out
 

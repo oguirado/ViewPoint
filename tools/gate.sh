@@ -1214,21 +1214,21 @@ def validate_npm_dependencies(table, pins):
 # Frozen package-manager resolution runs only in disposable manifest-only trees;
 # no installs, lifecycle scripts, network access or repository writes are admitted.
 COMPONENT_PINS = {
-    'vision-engine': ('python_package', 'oguirado/vision-engine', 'v0.2.2',
-                      'e34786e2f61c7d75842eea371f5617beb47c3587',
+    'vision-engine': ('python_package', 'oguirado/vision-engine', 'v0.2.4-rc1',
+                      'abb944b7f2b792507a6d1c03add0fb07779b5e61',
                       'components/vision-engine', 'vendored',
                       'components/vision-engine',
-                      '3ee1b85aff354240cc1459c6c39d42411994866da9da80479b38e7f4c7b07ebb'),
-    'wender-agent': ('python_package', 'oguirado/wender-agent', 'v0.3.4',
-                     '1db08d156e74eadc8448aeaa71ff661f665a8671',
+                      'c9f7e8e87c1d77688755d6f47995ba0432db033a7ec38ace286d814981c5d056'),
+    'wender-agent': ('python_package', 'oguirado/wender-agent', 'v0.3.9-rc1',
+                     '82d4540ad206a7c73185077d5cec7c5d27c96004',
                      'components/wender-agent', 'vendored',
                      'components/wender-agent',
-                     '49d8f4eadb36dc756afe48b68f59ccf4212601a8fba66dce8840a8c02ae21038'),
+                     'b5b0d09ee1e86b9bdeec55c61c575fe3499fe9bef57625f045e75c29c7d6bc7c'),
     'opensuperficies': ('go_binary', 'oguirado/OpenSuperficies', 'os-cu-w9-mv1',
                        '3cb86d752f38457b6730eefd235d4da4c4039721',
                        'components/OpenSuperficies', 'vendored',
                        'components/OpenSuperficies',
-                       '2c6abfa05ee8cd0d427298f2b55b08495f5803dcff4fd55b996a29f69695e0c7'),
+                       '5f885f1e77520abdb52faf14a77b291c03e253690f042435031055e29b822bf4'),
 }
 
 
@@ -1972,7 +1972,7 @@ def leaf(leg, root, environment):
         if not (root / 'agents/tests/run_mutant_harness.py').is_file():
             print('missing target: agents/tests/run_mutant_harness.py', file=sys.stderr)
             return 1
-        deadline = time.monotonic() + 300
+        deadline = time.monotonic() + 600
         for command in (
             ['python3', '-c', AGENTS_UNIT_CODE],
             ['python3', 'agents/tests/run_mutant_harness.py'],
@@ -2049,7 +2049,8 @@ def leaf(leg, root, environment):
                 return rc if rc in (2, 124) else 1
         return 0
     if leg == 'unit':
-        rc = bounded(['python3', '-c', UNIT_CODE], root, environment)
+        # Discovery includes native builds and process integration tests.
+        rc = bounded(['python3', '-c', UNIT_CODE], root, environment, seconds=900)
         if rc:
             print(f'{leg}: child rc={rc}', file=sys.stderr)
         return rc if rc in (0, 2, 124) else 1

@@ -1,0 +1,4 @@
+- Bind QEMU desk withdrawal to the REL3 receiver and validate its signed receipt against the original grant.
+- Pin the private owner configuration, original admission, and scheduling ledger before requesting capacity.
+- Recover signed retirement and its scheduling close from the journal without sending a second debit.
+- Require a qualified socket launch fence before admitting a new desk.

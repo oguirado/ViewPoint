@@ -1,0 +1,2 @@
+- Retire a withdrawn Scaler B5 desk grant with a signed Tools fence when the active service advertises early release. Otherwise journal the held charge and provide a release retry at expiry.
+- Recover the original readiness ledger from the desk attempt journal before replaying an admission transaction.

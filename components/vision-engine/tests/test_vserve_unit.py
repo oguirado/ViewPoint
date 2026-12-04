@@ -1,5 +1,6 @@
 """Unit and CLI tests for vadapt.vserve persistent C2 JSON-lines server."""
 import contextlib
+import errno
 import hashlib
 import io
 import json
@@ -10,9 +11,12 @@ import struct
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest import mock
 import zlib
+
+import numpy as np
 
 from vadapt import cu_describe, ramws, rtring, vserve
 from visioncore.errors import RC_CLASSES, VqaError
@@ -79,6 +83,570 @@ class TestVServeUnit(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.shm_dir, ignore_errors=True)
         shutil.rmtree(self.cu_dir, ignore_errors=True)
+
+    def test_diff_stage_rows_by_describe_path(self):
+        prev_png, prev_rgb = make_png()
+        cur_png, cur_rgb = make_png(rect=(16, 16, 32, 32))
+        cur_raw = self.shm_dir / "current.rgb"
+        cur_raw.write_bytes(cur_rgb)
+        lease = "a" * 32
+        generation = 1
+        with contextlib.ExitStack() as stack:
+            _, prev_path = stack.enter_context(ram_png(prev_png))
+            _, cur_path = stack.enter_context(ram_png(cur_png))
+            workspace = stack.enter_context(ramws.open_run(
+                "stamp", "case", 1 << 20, tool="vserve_unit", root=self.shm_dir,
+                statvfs=lambda _: SimpleNamespace(f_bavail=ramws.FREE_MIN + (1 << 20), f_frsize=1),
+            ))
+            ring = stack.enter_context(rtring.RingWriter(workspace, 2, 96, 80))
+            with ring.path.open("r+b") as stream:
+                os.pwrite(stream.fileno(), struct.pack("<Q", generation), rtring._GENERATION_OFF)
+            for rgb in (prev_rgb, cur_rgb):
+                ring.publish(np.frombuffer(rgb, dtype=np.uint8).reshape(80, 96, 3))
+            ref = dict(path=str(ring.path), lease=lease, generation=generation)
+            raw = dict(path=str(cur_raw), width=96, height=80)
+            cases = (
+                ("png", {"frame": cur_path}, {"prev": prev_path}),
+                ("raw", {"frame_raw": raw}, {"prev_raw": raw}),
+                ("leased_ring", {"ring": dict(ref, index=1)}, {"prev_ring": dict(ref, index=0)}),
+                ("session_prev", {"frame": cur_path, "session_id": "stamp"}, {"use_session_prev": True}),
+            )
+            for transport, current, previous in cases:
+                for enabled, has_prev in ((True, True), (True, False), (False, True)):
+                    with self.subTest(transport=transport, enabled=enabled, has_prev=has_prev):
+                        stage_file = self.shm_dir / "stages.jsonl"
+                        stage_file.unlink(missing_ok=True)
+                        mark_file = self.cu_dir / "marks.png"
+                        mark_file.unlink(missing_ok=True)
+                        expected_rows = int(enabled and has_prev)
+
+                        def read_stages():
+                            cu_describe._flush_diff_stages(stage_file)
+                            if not stage_file.exists():
+                                return []
+                            return [json.loads(line) for line in stage_file.read_text().splitlines()]
+
+                        def annotate_marks(_frame, marks, **_kwargs):
+                            self.assertEqual(len(read_stages()), expected_rows)
+                            return marks
+
+                        with (
+                            mock.patch.object(cu_describe, "_DIFF_STAGE_PATH", stage_file if enabled else None),
+                            mock.patch.object(cu_describe, "_DIFF_STAGE_BUFFER", bytearray()),
+                            mock.patch.object(cu_describe, "ocr_annotate_marks", side_effect=annotate_marks) as png_ocr,
+                            mock.patch.object(vserve, "ocr_annotate_marks", side_effect=annotate_marks) as rgb_ocr,
+                        ):
+                            engine = vserve.VServeEngine(ring_binding=(str(ring.path), lease))
+                            if transport == "session_prev":
+                                prime = engine.handle(dict(request_id=1, frame=prev_path, session_id="stamp"))
+                                self.assertIsNone(prime["changed"])
+                                self.assertEqual(read_stages(), [])
+                            request = dict(request_id=2, marks_out=str(mark_file), ocr_marks=True, **current)
+                            if has_prev:
+                                request.update(previous)
+                            result = engine.handle(request)
+                            engine.close()
+                            self.assertIs(result["changed"], (transport != "raw") if has_prev else None)
+                            self.assertEqual(png_ocr.call_count + rgb_ocr.call_count, 1)
+                            rows = read_stages()
+                            self.assertEqual([row["stage"] for row in rows], ["diff_result_ready"] * expected_rows)
+                            self.assertEqual(stage_file.exists(), bool(expected_rows))
+
+    def test_diff_stage_sink_failures_and_recovery(self):
+        class TrackingBuffer(bytearray):
+            peak = 0
+
+            def extend(self, record):
+                super().extend(record)
+                self.peak = max(self.peak, len(self))
+
+        png, rgb = make_png(width=16, height=16)
+        raw_path = self.shm_dir / "current.rgb"
+        raw_path.write_bytes(rgb)
+        raw = dict(path=str(raw_path), width=16, height=16)
+        with ram_png(png) as (_, png_path):
+            cases = (
+                ("read_only", {"frame": png_path, "prev": png_path}),
+                ("enospc", {"frame_raw": raw, "prev_raw": raw}),
+            )
+            for failure, frames in cases:
+                with self.subTest(failure=failure):
+                    directory = self.shm_dir / failure
+                    directory.mkdir(mode=0o500 if failure == "read_only" else 0o700)
+                    stage_file = directory / "stages.jsonl"
+                    request = (json.dumps(dict(request_id=1, **frames)) + "\n").encode()
+                    buffer = TrackingBuffer()
+                    now = 10
+                    os_open, os_write = os.open, os.write
+                    attempts = []
+                    failing = True
+
+                    def open_sink(name, flags, *args, **kwargs):
+                        if name == stage_file.name:
+                            attempts.append("open")
+                            if failing and failure == "read_only":
+                                raise PermissionError(errno.EACCES, "read-only directory")
+                        return os_open(name, flags, *args, **kwargs)
+
+                    def write_sink(fd, data):
+                        if failing and failure == "enospc":
+                            raise OSError(errno.ENOSPC, "disk full")
+                        return os_write(fd, data)
+
+                    with (
+                        mock.patch.object(cu_describe, "_DIFF_STAGE_PATH", stage_file),
+                        mock.patch.object(cu_describe, "_DIFF_STAGE_BUFFER", buffer),
+                        mock.patch.object(cu_describe, "_DIFF_STAGE_RETRY_AT", 0.0),
+                        mock.patch.object(cu_describe, "_DIFF_STAGE_DROPPED", 0),
+                        mock.patch.object(cu_describe.time, "monotonic", side_effect=lambda: now),
+                        mock.patch.object(os, "open", side_effect=open_sink),
+                        mock.patch.object(os, "write", side_effect=write_sink),
+                    ):
+                        def serve(count):
+                            out = io.StringIO()
+                            vserve.serve(vserve.VServeEngine(), io.BytesIO(request * count), out)
+                            replies = [json.loads(line) for line in out.getvalue().splitlines()]
+                            self.assertEqual(len(replies), count)
+                            self.assertEqual({reply["code"] for reply in replies}, {"OK"})
+                            self.assertEqual({reply["result"]["changed"] for reply in replies}, {False})
+
+                        serve(10_000)
+                        self.assertEqual(len(attempts), 1)
+                        self.assertEqual(cu_describe._DIFF_STAGE_DROPPED, 10_000)
+                        self.assertFalse(buffer)
+                        self.assertGreaterEqual(buffer.peak, cu_describe._DIFF_STAGE_BATCH)
+                        self.assertLess(buffer.peak, cu_describe._DIFF_STAGE_BATCH + 1024)
+                        if stage_file.exists():
+                            self.assertEqual(stage_file.read_bytes(), b"")
+
+                        directory.chmod(0o700)
+                        failing = False
+                        now += 2
+                        serve(1)
+                        self.assertEqual(len(attempts), 1)
+                        cu_describe._flush_diff_stages(stage_file)
+                        self.assertEqual(len(attempts), 2)
+                        self.assertFalse(buffer)
+                        self.assertEqual(cu_describe._DIFF_STAGE_DROPPED, 10_000)
+                        rows = [json.loads(line) for line in stage_file.read_bytes().splitlines()]
+                        self.assertEqual([row["stage"] for row in rows], ["diff_result_ready"])
+
+    def test_diff_stage_partial_write_preserves_whole_rows(self):
+        class TrackingBuffer(bytearray):
+            peak = 0
+            record_size = 0
+
+            def extend(self, record):
+                super().extend(record)
+                self.peak = max(self.peak, len(self))
+                self.record_size = max(self.record_size, len(record))
+
+        _, rgb = make_png(width=16, height=16)
+        frame = self.shm_dir / "partial.rgb"
+        frame.write_bytes(rgb)
+        raw = dict(path=str(frame), width=16, height=16)
+        request = (json.dumps(dict(request_id=1, frame_raw=raw, prev_raw=raw)) + "\n").encode()
+        seed = b'{"seed":true}\n'
+        for transient in (False, True):
+            with self.subTest(transient=transient), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "stages.jsonl"
+                path.write_bytes(seed)
+                now = 10
+                failing = True
+                attempts = []
+                buffer = TrackingBuffer()
+
+                os_write = os.write
+
+                def write_sink(fd, data):
+                    attempts.append(failing)
+                    if not failing:
+                        return os_write(fd, data)
+                    lines = data.splitlines(keepends=True)
+                    self.assertGreater(len(lines), 12)
+                    prefix = b"".join(lines[:12]) + lines[12][:11]
+                    self.assertEqual(os_write(fd, prefix), len(prefix))
+                    if transient:
+                        raise OSError(errno.ENOSPC, "disk full after a partial append")
+                    return len(prefix)
+
+                def serve(count):
+                    out = io.StringIO()
+                    vserve.serve(vserve.VServeEngine(), io.BytesIO(request * count), out)
+                    replies = [json.loads(line) for line in out.getvalue().splitlines()]
+                    self.assertEqual(len(replies), count)
+                    self.assertTrue(all(reply["code"] == "OK" for reply in replies))
+
+                with (
+                    mock.patch.object(cu_describe, "_DIFF_STAGE_PATH", path),
+                    mock.patch.object(cu_describe, "_DIFF_STAGE_BUFFER", buffer),
+                    mock.patch.object(cu_describe, "_DIFF_STAGE_RETRY_AT", 0.0),
+                    mock.patch.object(cu_describe, "_DIFF_STAGE_DROPPED", 0),
+                    mock.patch.object(cu_describe, "_DIFF_STAGE_ROLLBACK_FAILURES", 0),
+                    mock.patch.object(cu_describe.time, "monotonic", side_effect=lambda: now),
+                    mock.patch.object(os, "write", side_effect=write_sink),
+                ):
+                    serve(2_000)
+                    self.assertEqual(path.read_bytes(), seed)
+                    self.assertEqual(cu_describe._DIFF_STAGE_DROPPED, 2_000)
+                    self.assertEqual(attempts, [True])
+                    now += 2
+                    failing = not transient
+                    serve(2_000)
+                    cu_describe._flush_diff_stages(path)
+
+                    data = path.read_bytes()
+                    self.assertTrue(data.startswith(seed))
+                    self.assertTrue(data.endswith(b"\n"))
+                    rows = [json.loads(line) for line in data.splitlines()[1:]]
+                    self.assertEqual(len(rows), 2_000 if transient else 0)
+                    self.assertTrue(all(row["stage"] == "diff_result_ready" for row in rows))
+                    self.assertEqual(cu_describe._DIFF_STAGE_DROPPED, 4_000 - len(rows))
+                    self.assertEqual(attempts.count(True), 1 if transient else 2)
+                    self.assertEqual(cu_describe._DIFF_STAGE_ROLLBACK_FAILURES, 0)
+                    self.assertFalse(buffer)
+                    self.assertGreaterEqual(buffer.peak, cu_describe._DIFF_STAGE_BATCH)
+                    self.assertLess(buffer.peak, cu_describe._DIFF_STAGE_BATCH + buffer.record_size)
+
+    def test_diff_stage_rollback_failure_rotates_torn_tail(self):
+        first = b'{"row":1}\n'
+        second = b'{"row":2}\n'
+        third = b'{"row":3}\n'
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "stages.jsonl"
+            path.write_bytes(third)
+
+            os_write = os.write
+
+            def write_sink(fd, _):
+                return os_write(fd, first + prefix)
+
+            with (
+                mock.patch.object(cu_describe, "_DIFF_STAGE_BUFFER", bytearray()) as buffer,
+                mock.patch.object(cu_describe, "_DIFF_STAGE_RETRY_AT", 0.0),
+                mock.patch.object(cu_describe, "_DIFF_STAGE_DROPPED", 0),
+                mock.patch.object(cu_describe, "_DIFF_STAGE_ROLLBACK_FAILURES", 0),
+                mock.patch.object(cu_describe, "_DIFF_STAGE_ROTATIONS", 0),
+                mock.patch.object(cu_describe, "_DIFF_STAGE_ROTATION_FAILURES", 0),
+            ):
+                for number, prefix in enumerate((second[:5], second[:-1], b""), start=1):
+                    buffer.extend(first + second)
+                    with (
+                        mock.patch.object(os, "write", side_effect=write_sink),
+                        mock.patch.object(cu_describe.os, "ftruncate", side_effect=OSError(errno.EIO, "truncate")),
+                    ):
+                        cu_describe._flush_diff_stages(path)
+                    self.assertFalse(path.exists())
+                    self.assertEqual(Path(f"{path}.partial.{number}").read_bytes(), third + first + prefix)
+                    self.assertEqual(Path(f"{path}.partial.1").read_bytes(), third + first + second[:5])
+                    self.assertFalse(buffer)
+                    self.assertEqual(cu_describe._DIFF_STAGE_ROLLBACK_FAILURES, number)
+                    self.assertEqual(cu_describe._DIFF_STAGE_ROTATIONS, number)
+                    self.assertEqual(cu_describe._DIFF_STAGE_ROTATION_FAILURES, 0)
+                    self.assertEqual(cu_describe._DIFF_STAGE_DROPPED, 2 * number)
+
+                    buffer.extend(third)
+                    cu_describe._flush_diff_stages(path)
+                    self.assertEqual(path.read_bytes(), third)
+                    self.assertEqual([json.loads(line) for line in path.read_bytes().splitlines()], [{"row": 3}])
+
+    def test_diff_stage_rotation_failure_cools_down_and_retries(self):
+        from vnative.adapters import _rename
+
+        rgb = np.zeros((16, 16, 3), dtype=np.uint8)
+        for prefix in (b'{"schema":', b""):
+            with self.subTest(prefix=prefix), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "stages.jsonl"
+                archive = Path(f"{path}.partial.1")
+                competing_archive = Path(f"{path}.partial.2")
+                pending = path.with_name(f".{path.name}.pending")
+                seed = b'{"seed":true}\n'
+                path.write_bytes(seed)
+                damaged = seed + prefix
+                now = 10
+                os_write = os.write
+                rename_noreplace = _rename.rename_noreplace
+
+                def assert_clean_snapshot():
+                    live = path.read_bytes()
+                    self.assertEqual(live, seed)
+                    self.assertEqual([json.loads(line) for line in live.splitlines()], [{"seed": True}])
+
+                def short_write(fd, _):
+                    written = os_write(fd, prefix)
+                    self.assertEqual(path.read_bytes(), damaged)
+                    return written
+
+                def rename(dir_fd, source, target):
+                    self.assertIsNone(getattr(cu_describe._DIFF_STAGE_SINK, "fd", None))
+                    assert_clean_snapshot()
+                    if now == 10:
+                        raise PermissionError(errno.EACCES, "rename refused")
+                    if target.endswith(b".1"):
+                        # An archive appeared after the name scan.
+                        archive.write_bytes(b"existing evidence")
+                    return rename_noreplace(dir_fd, source, target)
+
+                def describe():
+                    self.assertIs(cu_describe.describe(rgb, rgb)["changed"], False)
+
+                with (
+                    mock.patch.object(cu_describe, "_DIFF_STAGE_PATH", path),
+                    mock.patch.object(cu_describe, "_DIFF_STAGE_BATCH", 1),
+                    mock.patch.object(cu_describe, "_DIFF_STAGE_BUFFER", bytearray()) as buffer,
+                    mock.patch.object(cu_describe, "_DIFF_STAGE_RETRY_AT", 0.0),
+                    mock.patch.object(cu_describe, "_DIFF_STAGE_DROPPED", 0),
+                    mock.patch.object(cu_describe, "_DIFF_STAGE_ROLLBACK_FAILURES", 0),
+                    mock.patch.object(cu_describe, "_DIFF_STAGE_ROTATIONS", 0),
+                    mock.patch.object(cu_describe, "_DIFF_STAGE_ROTATION_FAILURES", 0),
+                    mock.patch.object(cu_describe.time, "monotonic", side_effect=lambda: now),
+                    mock.patch.object(_rename, "rename_noreplace", side_effect=rename) as move,
+                ):
+                    with (
+                        mock.patch.object(os, "write", side_effect=short_write) as sink,
+                        mock.patch.object(cu_describe.os, "ftruncate", side_effect=OSError(errno.EIO, "truncate")),
+                    ):
+                        describe()
+                        assert_clean_snapshot()
+                        for now in (10.001, 10.5, 10.999):
+                            describe()
+                            assert_clean_snapshot()
+                        self.assertEqual(sink.call_count, 1)
+                    self.assertEqual(move.call_count, 1)
+                    self.assertEqual(pending.read_bytes(), damaged)
+                    self.assertFalse(archive.exists())
+                    self.assertFalse(buffer)
+                    self.assertEqual(cu_describe._DIFF_STAGE_DROPPED, 4)
+                    self.assertEqual(cu_describe._DIFF_STAGE_ROLLBACK_FAILURES, 1)
+                    self.assertEqual(cu_describe._DIFF_STAGE_ROTATION_FAILURES, 1)
+                    self.assertEqual(cu_describe._DIFF_STAGE_ROTATIONS, 0)
+
+                    now = 11
+                    describe()
+                    self.assertEqual(move.call_count, 3)
+                    self.assertEqual(archive.read_bytes(), b"existing evidence")
+                    self.assertEqual(competing_archive.read_bytes(), damaged)
+                    live = [json.loads(line) for line in path.read_bytes().splitlines()]
+                    self.assertEqual([row["stage"] for row in live], ["diff_result_ready"])
+                    self.assertEqual(cu_describe._DIFF_STAGE_DROPPED, 4)
+                    self.assertEqual(cu_describe._DIFF_STAGE_ROLLBACK_FAILURES, 1)
+                    self.assertEqual(cu_describe._DIFF_STAGE_ROTATIONS, 1)
+                    self.assertEqual(cu_describe._DIFF_STAGE_ROTATION_FAILURES, 1)
+                    self.assertEqual(cu_describe._DIFF_STAGE_RETRY_AT, 0.0)
+                    self.assertFalse(pending.exists())
+
+    def test_diff_stage_recovers_if_live_retirement_fails_after_archive(self):
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            mock.patch.object(cu_describe, "_DIFF_STAGE_BUFFER", bytearray()) as buffer,
+            mock.patch.object(cu_describe, "_DIFF_STAGE_RETRY_AT", 0.0),
+            mock.patch.object(cu_describe, "_DIFF_STAGE_DROPPED", 0),
+            mock.patch.object(cu_describe, "_DIFF_STAGE_ROTATIONS", 0),
+        ):
+            path = Path(directory) / "stages.jsonl"
+            pending = path.with_name(f".{path.name}.pending")
+            archive = Path(f"{path}.partial.1")
+            seed = b'{"seed":true}\n'
+            damaged = seed + b'{"torn":'
+            new_row = b'{"new":true}\n'
+            path.write_bytes(seed)
+            pending.write_bytes(damaged)
+            unlink = os.unlink
+
+            def refuse_live(name, **kwargs):
+                if name == path.name:
+                    raise PermissionError(errno.EACCES, "live retirement refused")
+                unlink(name, **kwargs)
+
+            buffer.extend(new_row)
+            with mock.patch.object(cu_describe.os, "unlink", side_effect=refuse_live):
+                cu_describe._flush_diff_stages(path)
+            self.assertEqual(path.read_bytes(), seed)
+            self.assertEqual(archive.read_bytes(), damaged)
+            self.assertEqual(cu_describe._DIFF_STAGE_ROTATIONS, 1)
+            self.assertEqual(cu_describe._DIFF_STAGE_DROPPED, 1)
+
+            buffer.extend(new_row)
+            cu_describe._flush_diff_stages(path)
+            self.assertEqual(path.read_bytes(), new_row)
+            self.assertEqual(archive.read_bytes(), damaged)
+            self.assertEqual(cu_describe._DIFF_STAGE_ROTATIONS, 1)
+            self.assertEqual(cu_describe._DIFF_STAGE_DROPPED, 1)
+            self.assertCountEqual(Path(directory).iterdir(), [path, archive])
+
+    def test_diff_stage_oversize_append_uses_one_write_and_rolls_back(self):
+        seed = b'{"seed":true}\n'
+        row = json.dumps({"payload": "x" * 8192}).encode() + b"\n"
+        os_write, os_fsync = os.write, os.fsync
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            mock.patch.object(cu_describe, "_DIFF_STAGE_BUFFER", bytearray()) as buffer,
+            mock.patch.object(cu_describe, "_DIFF_STAGE_RETRY_AT", 0.0),
+            mock.patch.object(cu_describe, "_DIFF_STAGE_DROPPED", 0),
+        ):
+            path = Path(directory) / "stages.jsonl"
+            path.write_bytes(seed)
+            with path.open("rb") as reader, mock.patch.object(os, "fsync", wraps=os_fsync) as sync:
+                buffer.extend(row)
+                with mock.patch.object(os, "write", wraps=os_write) as write:
+                    cu_describe._flush_diff_stages(path)
+                write.assert_called_once()
+                fd = write.call_args.args[0]
+                self.assertEqual(path.read_bytes(), seed + row)
+                sync.assert_not_called()
+
+                def short_write(same_fd, data):
+                    self.assertEqual(same_fd, fd)
+                    self.assertEqual(bytes(data), row)
+                    result = os_write(same_fd, data[:4097])
+                    self.assertEqual(reader.read(), seed + row + row[:4097])
+                    return result
+
+                buffer.extend(row)
+                with mock.patch.object(os, "write", side_effect=short_write) as write:
+                    cu_describe._flush_diff_stages(path)
+                write.assert_called_once()
+                sync.assert_called_once_with(fd)
+                self.assertEqual(cu_describe._DIFF_STAGE_DROPPED, 1)
+                self.assertEqual(path.read_bytes(), seed + row)
+                reader.seek(0)
+                self.assertEqual(reader.read(), seed + row)
+
+    def test_diff_stage_cached_writer_tracks_peer_appends_and_rotation(self):
+        first = b'{"row":1}\n'
+        second = b'{"row":2}\n'
+        os_write = os.write
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "stages.jsonl"
+            writer = cu_describe._DiffStageSink(path)
+            peer = cu_describe._DiffStageSink(path)
+            self.addCleanup(writer.close)
+            self.addCleanup(peer.close)
+            writer.append(first)
+            peer.append(second)
+            with mock.patch.object(os, "write", side_effect=lambda fd, data: os_write(fd, data[:5])):
+                with self.assertRaises(OSError):
+                    writer.append(first)
+            self.assertEqual(path.read_bytes(), first + second)
+            with (
+                mock.patch.object(os, "write", side_effect=lambda fd, data: os_write(fd, data[:5])),
+                mock.patch.object(os, "ftruncate", side_effect=OSError(errno.EIO, "truncate")),
+                mock.patch.object(cu_describe, "_DIFF_STAGE_ROLLBACK_FAILURES", 0),
+                mock.patch.object(cu_describe, "_DIFF_STAGE_ROTATIONS", 0),
+            ):
+                self.assertFalse(peer.append(second))
+            peer.append(first)
+            writer.append(second)
+            self.assertEqual(path.read_bytes(), first + second)
+            self.assertEqual(Path(f"{path}.partial.1").read_bytes(), first + second + second[:5])
+
+    def test_diff_stage_open_repairs_tail_in_place_and_retries_truncate_failure(self):
+        from vnative.adapters import _rename
+
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            mock.patch.object(cu_describe, "_DIFF_STAGE_BUFFER", bytearray()) as buffer,
+            mock.patch.object(cu_describe, "_DIFF_STAGE_RETRY_AT", 0.0),
+            mock.patch.object(cu_describe, "_DIFF_STAGE_DROPPED", 0),
+            mock.patch.object(cu_describe, "_DIFF_STAGE_ROTATIONS", 0),
+            mock.patch.object(cu_describe, "_DIFF_STAGE_ROTATION_FAILURES", 0),
+        ):
+            path = Path(directory) / "stages.jsonl"
+            seed = b'{"seed":true}\n{"completed":true}\n'
+            damaged = seed + b'{"torn":"' + b"x" * 16384
+            new_row = b'{"new":true}\n'
+            path.write_bytes(damaged)
+            inode = path.stat().st_ino
+            buffer.extend(new_row)
+            with (
+                mock.patch.object(os, "ftruncate", side_effect=OSError(errno.EIO, "truncate refused")),
+                mock.patch.object(os, "write", wraps=os.write) as write,
+            ):
+                cu_describe._flush_diff_stages(path)
+                write.assert_not_called()
+            self.assertEqual(path.read_bytes(), damaged)
+            self.assertEqual(path.stat().st_ino, inode)
+            self.assertEqual(cu_describe._DIFF_STAGE_DROPPED, 1)
+
+            with mock.patch.object(_rename, "rename_noreplace", side_effect=AssertionError("unexpected rotation")):
+                writer = cu_describe._DiffStageSink(path)
+            try:
+                self.assertEqual(path.read_bytes(), seed)
+                self.assertEqual(os.fstat(writer.fd).st_ino, inode)
+                with mock.patch.object(os, "open", side_effect=AssertionError("unexpected lazy open")):
+                    self.assertTrue(writer.append(new_row))
+            finally:
+                writer.close()
+            self.assertEqual(path.read_bytes(), seed + new_row)
+            self.assertEqual(path.stat().st_ino, inode)
+            self.assertFalse(Path(f"{path}.partial.1").exists())
+            self.assertEqual(cu_describe._DIFF_STAGE_ROTATIONS, 0)
+            self.assertEqual(cu_describe._DIFF_STAGE_ROTATION_FAILURES, 0)
+            self.assertEqual(cu_describe._DIFF_STAGE_DROPPED, 1)
+
+    def test_diff_stage_configured_import_opens_append_fd_and_repairs_tail(self):
+        seed = b'{"seed":true}\n{"completed":true}\n'
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "stages.jsonl"
+            path.write_bytes(seed + b'{"torn":')
+            inode = path.stat().st_ino
+            probe = '''
+import fcntl
+import os
+from pathlib import Path
+
+from vadapt import cu_describe
+
+path = Path(os.environ["VE_DIFF_STAGE_PATH"])
+sink = cu_describe._DIFF_STAGE_SINK
+assert sink is not None and sink.fd is not None
+assert fcntl.fcntl(sink.fd, fcntl.F_GETFL) & os.O_APPEND
+assert os.fstat(sink.fd).st_ino == path.stat().st_ino
+'''
+            subprocess.run(
+                [sys.executable, "-B", "-c", probe],
+                env={**os.environ, "VE_DIFF_STAGE_PATH": str(path)},
+                capture_output=True, check=True, timeout=30,
+            )
+            self.assertEqual(path.read_bytes(), seed)
+            self.assertEqual(path.stat().st_ino, inode)
+
+    def test_load_png_bytes_reads_chunks_past_reported_size(self):
+        chunk = io.DEFAULT_BUFFER_SIZE
+        png, _ = make_png(16, 16)
+        data = png.ljust(2 * chunk + 8, b"\0")
+        for reported_size, first_read in ((0, chunk), (chunk + 2, chunk + 3)):
+            with self.subTest(reported_size=reported_size):
+                stream = BoundedInput(data, first_read)
+                with mock.patch.object(vserve, "open", return_value=stream, create=True), \
+                        mock.patch.object(stream, "fileno", return_value=42), \
+                        mock.patch.object(vserve.os, "fstat",
+                                          return_value=SimpleNamespace(st_size=reported_size)):
+                    self.assertEqual(vserve._load_png_bytes("frame.png", 4 * chunk), data)
+                self.assertEqual(stream.calls, [first_read, chunk, chunk])
+
+    def test_load_png_bytes_reads_at_most_cap_plus_one(self):
+        chunk = io.DEFAULT_BUFFER_SIZE
+        cap = 2 * chunk + 17
+        png, _ = make_png(16, 16)
+        for actual_size in (cap, cap + 1, cap + chunk):
+            with self.subTest(actual_size=actual_size):
+                data = png.ljust(actual_size, b"\0")
+                stream = BoundedInput(data, chunk)
+                with mock.patch.object(vserve, "open", return_value=stream, create=True), \
+                        mock.patch.object(stream, "fileno", return_value=42), \
+                        mock.patch.object(vserve.os, "fstat",
+                                          return_value=SimpleNamespace(st_size=0)):
+                    if actual_size == cap:
+                        self.assertEqual(vserve._load_png_bytes("frame.png", cap), data)
+                    else:
+                        with self.assertRaises(VqaError) as raised:
+                            vserve._load_png_bytes("frame.png", cap)
+                        self.assertEqual(raised.exception.code, "E_BUDGET")
+                        self.assertEqual(raised.exception.detail, {
+                            "cap": "max_frame_bytes", "limit": cap, "bytes": cap + 1,
+                        })
+                self.assertEqual(stream.calls, [chunk, chunk, 18])
 
     def run_serve(self, raw_bytes, *, max_control_line_bytes=512, max_frame_bytes=1 << 20, max_sessions=4):
         engine = vserve.VServeEngine(

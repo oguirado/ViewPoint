@@ -1,0 +1,2 @@
+- Register a staged live desk inventory with Tools before reaping it during same-run startup failure settlement. Return the settlement refusal code when cleanup needs a replay.
+- Report a corrupt stop terminal as a custody refusal. Keep the reservation for an already reaped VM when the original Tools registration is missing.

@@ -31,7 +31,7 @@ CAPTURE = "vp_capture_call"
 SAVED = "vp_saved_data_call"
 GUEST = "vp_guest_command_call"
 HEADLESS = "vp_headless_call"
-TOOLS = (CAPSULE, CAPTURE, SAVED, GUEST, HEADLESS)
+TOOLS = (CAPSULE, CAPTURE, SAVED, GUEST, HEADLESS, "vp_guest_call")
 
 
 def synthetic_catalog():
@@ -213,11 +213,13 @@ class CoreAdapterTests(unittest.TestCase):
         self.assertEqual(repeated, reply)
         self.assertEqual(peer.calls, [("preview", "agent", f"fixture-{CAPTURE}", envelope)])
 
-    def test_no_production_bindings_and_pin_layout_remain_parked(self):
+    def test_unbound_operations_and_pin_layout_remain_parked(self):
         peer = FixtureCore()
         dispatcher = self.dispatcher(peer)
         for tool in TOOLS:
-            for selector in CATALOG[tool]["ops"]:
+            for selector, row in CATALOG[tool]["ops"].items():
+                if row["supported"]:
+                    continue
                 with self.subTest(tool=tool, selector=selector):
                     envelope = request(tool, selector, identity=OPERATOR)
                     self.assert_refused(dispatcher.dispatch_mailbox(envelope, OPERATOR), "HOLD")
@@ -227,6 +229,31 @@ class CoreAdapterTests(unittest.TestCase):
                 envelope = request(CAPSULE, selector)
                 self.assert_refused(dispatcher.dispatch_mailbox(envelope, IDENTITY), "HOLD")
         self.assertEqual(peer.calls, [])
+
+    def test_qemu_desk_routes_only_the_registered_agent_profile(self):
+        peer = FixtureCore()
+        dispatcher = self.dispatcher(peer)
+        request_body = request(CAPSULE, "add")
+        self.assert_refused(dispatcher.dispatch_mailbox(request_body, IDENTITY), "policy_denied")
+        self.assertEqual(peer.calls, [])
+
+        request_body = dict(request_body, request_id="qualified-desk-add",
+                            args={"op": "add", "kind": "vm", "mode": "agent", "profile_id": "notepad-vm"})
+        override = dict(request_body, request_id="override-desk-program",
+                        args=dict(request_body["args"], program="other-program"))
+        self.assert_refused(dispatcher.dispatch_mailbox(override, IDENTITY), "policy_denied")
+        self.assertEqual(peer.calls, [])
+        self.assert_success(dispatcher.dispatch_mailbox(request_body, IDENTITY), request_body)
+        self.assertEqual(peer.calls[0][2], "qemu-desk")
+        stop = request(CAPSULE, "stop")
+        self.assert_success(dispatcher.dispatch_mailbox(stop, IDENTITY), stop)
+        self.assertEqual(peer.calls[1][2], "qemu-desk")
+
+        native_peer = FixtureNativeClient()
+        native = self.dispatcher(adapters.NativeCoreTransport(native_peer, timeout_ms=500))
+        for envelope in (request_body, stop):
+            self.assert_refused(native.dispatch_mailbox(envelope, IDENTITY), "TOOLS_DESK_AUTHORITY_UNAVAILABLE")
+        self.assertEqual(native_peer.calls, [])
 
     def test_missing_row_or_pinned_schema_refuses_before_transport(self):
         peer = FixtureCore()

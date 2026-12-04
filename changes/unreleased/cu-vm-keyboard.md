@@ -1,0 +1,2 @@
+- Add a hosted Vision and Wender computer-use loop for the private graphical Notepad desk, with CLI and MCP delivery and verified save evidence.
+- Require verified custody release on the hosted desk path and validate the enrolled contracts, planner and PNG destination before using them.

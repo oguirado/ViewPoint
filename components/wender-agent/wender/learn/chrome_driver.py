@@ -89,11 +89,12 @@ def _png_to_frame(png_bytes):
 class ChromeDriver(Driver):
     """Driver adapter wrapping CDP session and browser page state."""
 
-    def __init__(self, cdp, session_id, start_url, vision=None):
+    def __init__(self, cdp, session_id, start_url, vision=None, *, dispatch_authority=None):
         self.cdp = cdp
         self.session_id = session_id
         self.start_url = start_url
         self.vision = vision
+        self.dispatch_authority = dispatch_authority
 
     def observe(self):
         state = browser.page_state(self.cdp, self.session_id)
@@ -131,13 +132,26 @@ class ChromeDriver(Driver):
             finally:
                 ax.release(self.cdp, self.session_id)
 
-        nodes = read_nodes()
+        options = {}
+        if self.dispatch_authority is None:
+            nodes = read_nodes()
+        else:
+            # Authority comes from the driver owner, outside the proposed action.
+            options = self.dispatch_authority(action["request_id"])
+            if not callable(options.get("read_effect")):
+                raise cdp_executor.ActionError("journaled driver requires independent readback")
+            nodes = options["observation"].state["nodes"]
 
         receipt = cdp_executor.run_ax_action(
-            self.cdp, self.session_id, nodes, action, read_nodes, retries=2
+            self.cdp, self.session_id, nodes, action, read_nodes, retries=2, **options
         )
         if not receipt.get("ok"):
-            raise cdp_executor.ActionError("Action failed: %s" % receipt.get("error"))
+            error = cdp_executor.ActionError("Action failed: %s" % receipt.get("error"))
+            if options:
+                error.receipt = receipt
+            raise error
+        if options:
+            return receipt
 
     def reset(self):
         if self.cdp and self.session_id and self.start_url:

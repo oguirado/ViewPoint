@@ -1,0 +1,1 @@
+- Capture quiescent framebuffer evidence and bounded pixel-difference metadata for each guest input cutoff. Bind historical custody and closure controls to the fixture and revision they verify.

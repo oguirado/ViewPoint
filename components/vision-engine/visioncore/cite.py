@@ -2,6 +2,7 @@
 """@module vc.cite L3 - S6 harness-side citation verifier (SPEC_TIME §1, §4.2, §5). Fails closed: a FAIL result whose
 pointers do not all-pass rules 1-6 for at least one pointer becomes CANNOT_SEE (rc 3). Data in, verdict out; no clock/random."""
 import json
+import re
 from pathlib import Path
 
 from . import canon, ids, layout
@@ -416,6 +417,13 @@ def _result(v, res, win):
 
 def verify_citations(vision, judge_output, pack):  # @anchor:vc.s6.verify
     """Pure verifier -> vqa.cite-verdict/v1 dict with `rc`. 0 all accepted; 3 >=1 FAIL rejected; 2 usage; 4 stale."""
+    if isinstance(judge_output, dict) and (
+            "model_id" in judge_output or judge_output.get("schema") == "vqa.judge-output/v2"):
+        model_id = judge_output.get("model_id")
+        model_schema = canon.load_schema("vqa.judge-output/v2")["properties"]["model_id"]
+        if (not isinstance(model_id, str) or len(model_id) > model_schema["maxLength"]
+                or re.search(model_schema["pattern"], model_id) is None):
+            return _verdict("E_SCHEMA", 2, None, [], 0, 0, set())
     if not isinstance(judge_output, dict) or not isinstance(judge_output.get("results"), list) or not isinstance(
             pack, dict):
         return _verdict("E_USAGE", 2, pack, [], 0, 0, set())

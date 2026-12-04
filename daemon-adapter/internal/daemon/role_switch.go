@@ -48,7 +48,7 @@ func dispatchRoleSwitch(ctx context.Context, m *capsule.Manager, e ipc.Envelope)
 	if err != nil {
 		return nil, err
 	}
-	surface, err := m.SwitchRole(ctx, q.SurfaceID, q.Role)
+	surface, err := m.SwitchRole(ctx, q.SurfaceID, q.Role, e.From.Component)
 	if err != nil {
 		return []json.RawMessage{roleSwitchReply(q, err)}, nil
 	}

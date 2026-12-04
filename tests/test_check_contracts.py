@@ -6,7 +6,7 @@ import subprocess
 import shutil
 from unittest.mock import patch
 import unittest
-from tools.check_contracts import Validator, ValidationError, check_repository, ROOT
+from tools.check_contracts import Validator, ValidationError, check_repository, loads_strict, ROOT
 
 class ContractTests(unittest.TestCase):
     def setUp(self):
@@ -227,7 +227,6 @@ class VersionedContractTests(unittest.TestCase):
             self.assertTrue(check_repository(root))
 
     def test_strict_json_ingestion(self):
-        from tools.check_contracts import loads_strict
         self.assertEqual(loads_strict('{"x": 1}'), {'x': 1})
         for raw in ('{"x":1,"x":2}', '{"x":{"a":1,"a":2}}', '{',
                     'NaN', 'Infinity', '-Infinity', '1e999'):

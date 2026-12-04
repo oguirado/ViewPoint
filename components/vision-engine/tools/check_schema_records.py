@@ -26,6 +26,7 @@ ALLOWED_SCHEMA_KEYWORDS = {
     "minItems",
     "maxItems",
     "uniqueItems",
+    "minLength",
     "maxLength",
 }
 
@@ -150,6 +151,10 @@ def validate_value(val, schema, path="$"):
             pattern = schema["pattern"]
             if re.search(pattern, val) is None:
                 errors.append(f"{path}: value {val!r} does not match pattern {pattern!r}")
+        if "minLength" in schema:
+            min_len = schema["minLength"]
+            if len(val) < min_len:
+                errors.append(f"{path}: string length {len(val)} is less than minLength {min_len}")
         if "maxLength" in schema:
             max_len = schema["maxLength"]
             if len(val) > max_len:

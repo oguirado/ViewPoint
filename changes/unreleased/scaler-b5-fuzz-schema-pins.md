@@ -1,0 +1,1 @@
+- Update the ViewPoint JSON fuzz suite to pin the REA control request and reply schemas already in use.

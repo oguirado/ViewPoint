@@ -32,6 +32,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"os/exec"
@@ -74,6 +75,23 @@ type NativeInventory interface {
 	Closed(context.Context, string) error
 	Unknown(string) error
 }
+
+type deskInventory interface {
+	VerifyDeskRelay(id, container string) error
+	DeskPresent(ctx context.Context, id, container string) (bool, error)
+}
+
+func (m *Manager) verifyDeskRelay(b Binding) error {
+	if b.NativeKind != "vm" || m.cfg.Inventory == nil {
+		return nil
+	}
+	desk, ok := m.cfg.Inventory.(deskInventory)
+	if !ok {
+		return cli.ErrDeskRelayChanged
+	}
+	return desk.VerifyDeskRelay(b.InventoryID, b.Container)
+}
+
 type Config struct {
 	// [TARGET, unit decision] Reserved launcher identity from MV_SRF_LIVE_PROFILE.
 	SlotLiveProfile string
@@ -287,6 +305,9 @@ var wireCodePattern = regexp.MustCompile(`^[A-Z][A-Z0-9_]{1,63}$`)
 // map to named codes; any other Fault becomes ADAPTER_<CODE>; a non-Fault error
 // is ADAPTER_ERROR. The result always matches wireCodePattern.
 func WireCode(err error) string {
+	if errors.Is(err, cli.ErrDeskRelayChanged) {
+		return "DESK_RELAY_CHANGED"
+	}
 	var f *cli.Fault
 	if !errors.As(err, &f) {
 		return "ADAPTER_ERROR"
@@ -661,6 +682,11 @@ func (m *Manager) view(ctx context.Context, r Request, version string) ([]json.R
 	if r.Op != "view-stop" && m.views[b.Container] {
 		return nil, fault("refused", "view unavailable or already registered")
 	}
+	if r.Op != "view-stop" {
+		if err := m.verifyDeskRelay(b); err != nil {
+			return nil, err
+		}
+	}
 	if r.Op == "login" {
 		if m.hasPending(b.Surface.SurfaceID) {
 			return nil, fault("POLICY", "input must drain before operator login")
@@ -1031,7 +1057,7 @@ func (m *Manager) create(ctx context.Context, r Request, version string) (events
 			args = append(args, "--capsule", pending.Container)
 		}
 		defer func() {
-			if err != nil {
+			if err != nil && !errors.Is(err, cli.ErrDeskRelayChanged) {
 				_ = m.cfg.Inventory.Unknown(id)
 			}
 		}()
@@ -1048,7 +1074,12 @@ func (m *Manager) create(ctx context.Context, r Request, version string) (events
 	// unproven and the reservation must keep counting.
 	var native *cli.Fault
 	if e != nil && p.NativeKind != "holdings" && errors.As(e, &native) && native.Code == "unavailable" {
-		e = fault("identity_unavailable", detailIdentityUnavailable)
+		detail := detailIdentityUnavailable
+		var vmRefusal *vmStartRefusal
+		if p.NativeKind == "vm" && errors.As(e, &vmRefusal) {
+			detail += " [vm_start_refusal=" + vmRefusal.stage + "]"
+		}
+		e = fault("identity_unavailable", detail)
 	}
 	b := Binding{InventoryID: id, Surface: Surface{Schema: "surface/" + version, SurfaceID: id, Kind: p.Kind, Display: p.Display, Geometry: q.Geometry, State: "active", Visibility: "unfolded", Control: "agent", ProfileID: q.ProfileID}, NativeKind: p.NativeKind, Program: p.Program}
 	// Recover only the cleanup identity from syntactically valid bounded JSON.
@@ -1099,11 +1130,21 @@ func (m *Manager) create(ctx context.Context, r Request, version string) (events
 				delete(m.quarantined, q.ProfileID)
 				return
 			}
+			if errors.Is(err, cli.ErrDeskRelayChanged) {
+				candidate.Surface.State = "lost"
+				m.bindings[id] = candidate
+				delete(m.quarantined, q.ProfileID)
+			}
 		}
 		if e != nil {
 			return // Preserve the native fault while retaining quarantine.
 		}
-		err = fault("uncertain", "profile "+q.ProfileID+" remains quarantined after failed create: "+err.Error())
+		if errors.Is(err, cli.ErrDeskRelayChanged) {
+			err = fmt.Errorf("%w: %w", fault("uncertain", "VM relay changed before readiness"), err)
+			return
+		}
+		detail := "profile " + q.ProfileID + " remains quarantined after failed create"
+		err = fault("uncertain", detail+": "+err.Error())
 	}()
 	if e != nil {
 		return nil, e
@@ -1269,6 +1310,19 @@ func (m *Manager) destroy(ctx context.Context, r Request, version string) ([]jso
 // An unavailable stop settles only previously proven absence; Holdings also
 // requires its independent ownership/removal verifier. Unknown outcomes retain the slot.
 func (m *Manager) stopNative(ctx context.Context, b Binding) (err error) {
+	if b.NativeKind == "vm" && m.cfg.Inventory != nil {
+		desk, ok := m.cfg.Inventory.(deskInventory)
+		if !ok {
+			return fault("uncertain", "VM retirement requires independent native identity")
+		}
+		present, err := desk.DeskPresent(ctx, b.InventoryID, b.Container)
+		if err != nil {
+			return err
+		}
+		if !present {
+			return m.cfg.Inventory.Closed(ctx, b.InventoryID)
+		}
+	}
 	if m.cfg.Inventory != nil && b.InventoryID != "" {
 		defer func() {
 			if err == nil {
@@ -1381,6 +1435,10 @@ func (m *Manager) Capture(ctx context.Context, id string) (Binding, NativeFrame,
 	if !ok || b.Surface.State != "active" || b.recoveryProbe != nil || m.destroying[id] {
 		m.mu.Unlock()
 		return Binding{}, NativeFrame{}, fault("surface", "capture requires an active surface")
+	}
+	if err := m.verifyDeskRelay(b); err != nil {
+		m.mu.Unlock()
+		return b, NativeFrame{}, err
 	}
 	if trace != nil {
 		trace.RunID = b.RunID
@@ -1593,6 +1651,13 @@ func (m *Manager) input(ctx context.Context, r Request, version string, evidence
 	var textChunks [][]byte
 	nativeAction := q.Action.Type
 	switch q.Action.Type {
+	case "focus":
+		if b.NativeKind != "vm" || b.Program != "notepad-vm" || origin != "agent" ||
+			q.Action.X != nil || q.Action.Y != nil || q.Action.DX != nil || q.Action.DY != nil ||
+			q.Action.Button != "" || q.Action.Text != "" || len(q.Action.Keys) != 0 {
+			return nil, fault("POLICY", "focus requires the agent-controlled guest editor")
+		}
+		args = append(args, "--focus")
 	case "click":
 		button, valid := map[string]string{"left": "1", "middle": "2", "right": "3"}[q.Action.Button]
 		if !valid || q.Action.X == nil || q.Action.Y == nil || *q.Action.X < 0 || *q.Action.Y < 0 || *q.Action.X >= b.Surface.Geometry.W || *q.Action.Y >= b.Surface.Geometry.H || len(q.Action.Keys) != 0 || q.Action.Text != "" {
@@ -1720,6 +1785,9 @@ func (m *Manager) input(ctx context.Context, r Request, version string, evidence
 		if err := run.Err(); err != nil {
 			return nil, err
 		}
+		if err := m.verifyDeskRelay(b); err != nil {
+			return nil, err
+		}
 		before := m.clock()
 		m.mu.Unlock()
 		out, e := m.execute(run, m.cfg.Profiles[b.Surface.ProfileID], args, chunk)
@@ -1820,7 +1888,7 @@ func (m *Manager) input(ctx context.Context, r Request, version string, evidence
 	}
 	if evidence != nil {
 		// [TARGET, unit decision] contracts/v0.2 action_receipt native_evidence.kind
-		// admits only click|key|text (frozen, not editable here); a verified scroll
+		// admits click, key, text, and focus. A verified scroll
 		// receipt omits the optional kind instead of forging another value.
 		evidenceKind := receipt.Kind
 		if evidenceKind == "scroll" {

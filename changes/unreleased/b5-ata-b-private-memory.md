@@ -1,0 +1,2 @@
+- Derive the private `notepad-vm` reservation and guardian cap from measured desk memory, and bind the resulting profile to the transient Tools authority.
+- Refuse private admission when the host Tools verifier cannot distinguish a held inode from a closed one.

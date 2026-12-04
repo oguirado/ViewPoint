@@ -100,6 +100,10 @@ class Contract(unittest.TestCase):
         bad['files']['docker/program/entrypoint.sh'] = '0' * 64
         with self.assertRaises(builder.Refused):
             builder.command(ROOT, bad)
+        bad = dict(recipe, package_archives=[dict(row) for row in recipe['package_archives']])
+        bad['package_archives'][0]['version'] = '0'
+        with self.assertRaisesRegex(builder.Refused, 'package_archive_pins_mismatch'):
+            builder.command(ROOT, bad)
 
     def test_absolute_build_paths(self):
         builder = load('builder', 'scripts/program/print_build.py')

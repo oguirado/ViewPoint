@@ -245,7 +245,9 @@ def environment_audit(source, filename=None):
         if filename == "verify.py":
             allowed |= {"MV_WENDER_PLANNER_CMD"}
         if filename == "mvctl.py":
-            allowed |= {"MV_HEADLESS_ONLY"}
+            allowed |= {"MV_HEADLESS_ONLY", "MV_DESK_OWNER_CONFIG"}
+        if filename == "perception/desk_computer_use.py":
+            allowed |= {"MV_HOSTED", "G02_OCR"}
         if filename == "obsstamps.py":
             allowed |= {"MV_OBS_STAGES_PATH"}
         if not keys or not keys <= allowed:
@@ -320,6 +322,8 @@ class HygieneGapTests(unittest.TestCase):
         for filename in (None, "other.py", WENDER, DEPS_LOCK):
             self.assertIn("unapproved environment key", environment_audit(
                 'import os\nos.environ.get("MV_WENDER_PLANNER_CMD")', filename))
+            self.assertIn("unapproved environment key", environment_audit(
+                'import os\nos.environ.get("MV_DESK_OWNER_CONFIG")', filename))
 
     def test_dependency_lock_exceptions_remain_exact_and_file_scoped(self):
         source = (PRODUCT / DEPS_LOCK).read_text(encoding="utf-8")
