@@ -1,0 +1,1 @@
+- Report source-verified root unittest failure and error identities from sanitized CI logs, and mark the report incomplete when the identities cannot be reconciled with the unittest summary.

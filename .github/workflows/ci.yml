@@ -900,8 +900,16 @@ jobs:
           set -- python3 -m unittest discover -s tests -v
           timeout 1200 "$@" >"$LOG" 2>&1; r=$?
           if [ $r -eq 0 ]; then oc=PASS; rsn="root suite green"; else oc=FAIL; rsn="root suite failed"; fi
-          finish_gate unittest-root "$r" "$oc" "$rsn" "$LOG" tests/test_check_laws.py "parsed:unittest" 1 -- "$@" || rc=2
+          root_log_ready=1
+          finish_gate unittest-root "$r" "$oc" "$rsn" "$LOG" tests/test_check_laws.py "parsed:unittest" 1 -- "$@" || { rc=2; root_log_ready=0; }
           [ $r -ne 0 ] && [ $rc -eq 0 ] && rc=$r
+          if [ "$r" -ne 0 ]; then
+            if [ "$root_log_ready" -eq 0 ] || ! report=$(timeout -k 2 10 \
+              python3 -IB tests/ci/unittest_root_diagnostics.py "${LOG}.sane" "$r" "$GITHUB_SHA" 2>/dev/null); then
+              report='unittest-root failure identities incomplete'
+            fi
+            printf '%s\n' "$report"
+          fi
           exit $rc
       - name: Run retention service suites
         env:
