@@ -12,23 +12,23 @@ For the free-text hold `exhaustive manifest inventory`, see [package inventory](
 
 Search the exact code. Every discovered code has a compact row with source coordinates and a stable anchor. Reviewed rows link to evidence-based explanations below. All rows labelled **unreviewed** have location evidence only: their meaning, cause, user-visible effect, remedy and verification have not been reviewed. ABSENT — do not invent those fields from the name.
 
-Coordinates use path:line [CITED: named source]. If a line moved, search the literal. The scan reads tracked non-test source under core, daemon-adapter, ui, agents, tools, scripts/judge; tests and inline Rust test modules are excluded. It is a lexical inventory, so it can include internal status labels and cannot discover every dynamically built code.
+Coordinates use path:line [CITED: named source]. If a line moved, search the literal. The scan reads tracked non-test source under core, daemon-adapter, ui, agents, tools, scripts/judge, docs/b5; tests and inline Rust test modules are excluded. It is a lexical inventory, so it can include internal status labels and cannot discover every dynamically built code.
 
-Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection covers judge prerequisites, admission, capsule/profile selection, runner outcomes, ARM setup, journal and replay.
+Reviewed codes: 74 [MEASURED]; lookup rows: 1126 [MEASURED]. Review selection covers judge prerequisites, admission, capsule/profile selection, runner outcomes, ARM setup, journal and replay.
 
 | Family | Lookup rows [MEASURED] |
 |---|---|
 | [Journal replay diagnostics](#family-replay-journal-replay-diagnostics) | 15 |
 | [Core action verdict refusals](#family-core-verdict-core-action-verdict-refusals) | 6 |
 | [Core reply and session codes](#family-core-reply-core-reply-and-session-codes) | 33 |
-| [Daemon adapter codes](#family-adapter-code-daemon-adapter-codes) | 82 |
+| [Daemon adapter codes](#family-adapter-code-daemon-adapter-codes) | 181 |
 | [Adapter faults shown as ADAPTER_* in the UI](#family-adapter-fault-adapter-faults-shown-as-adapter_-in-the-ui) | 25 |
 | [Capsule create refusals in the UI](#family-ui-create-capsule-create-refusals-in-the-ui) | 18 |
 | [mw_run refusals (agent runner)](#family-mw-run-mw_run-refusals-agent-runner) | 117 |
 | [mw_run and tool codes without a registered remedy](#family-mw-unregistered-mw_run-and-tool-codes-without-a-registered-remedy) | 26 |
 | [Electron host and packaging codes](#family-ui-host-electron-host-and-packaging-codes) | 444 |
 | [Renderer (wall UI) codes](#family-ui-renderer-renderer-wall-ui-codes) | 138 |
-| [Tool and agent package codes](#family-tool-code-tool-and-agent-package-codes) | 68 |
+| [Tool and agent package codes](#family-tool-code-tool-and-agent-package-codes) | 92 |
 | [Judge launcher failures](#family-judge-judge-launcher-failures) | 31 |
 
 ## Family replay: Journal replay diagnostics
@@ -55,12 +55,12 @@ Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection co
 
 | Code | Source coordinates [CITED] | Review | Source text |
 |---|---|---|---|
-| <a id="budget_exceeded"></a>`BUDGET_EXCEEDED` | `core/src/wire/mod.rs:117`, `agents/metaviewer_agents/_contracts_v02.py:310`, `agents/metaviewer_agents/_contracts_v02.py:2998`, `agents/metaviewer_agents/_contracts_v02.py:3258`, `agents/metaviewer_agents/envelope.py:315`, `agents/metaviewer_agents/export.py:145` | [reviewed](#review-budget_exceeded) | See review |
-| <a id="locked_by_other"></a>`LOCKED_BY_OTHER` | `core/src/wire/mod.rs:116`, `agents/metaviewer_agents/_contracts_v02.py:309`, `agents/metaviewer_agents/_contracts_v02.py:2997`, `agents/metaviewer_agents/_contracts_v02.py:3257`, `agents/metaviewer_agents/envelope.py:315`, `agents/metaviewer_agents/export.py:148` | [reviewed](#review-locked_by_other) | See review |
-| <a id="out_of_bounds"></a>`OUT_OF_BOUNDS` | `core/src/wire/mod.rs:118`, `agents/metaviewer_agents/_contracts_v02.py:311`, `agents/metaviewer_agents/_contracts_v02.py:2999`, `agents/metaviewer_agents/_contracts_v02.py:3259`, `agents/metaviewer_agents/envelope.py:316`, `agents/metaviewer_agents/export.py:144` | [reviewed](#review-out_of_bounds) | See review |
+| <a id="budget_exceeded"></a>`BUDGET_EXCEEDED` | `core/src/wire/mod.rs:117`, `agents/metaviewer_agents/_contracts_v02.py:316`, `agents/metaviewer_agents/_contracts_v02.py:3004`, `agents/metaviewer_agents/_contracts_v02.py:3264`, `agents/metaviewer_agents/envelope.py:315`, `agents/metaviewer_agents/export.py:145` | [reviewed](#review-budget_exceeded) | See review |
+| <a id="locked_by_other"></a>`LOCKED_BY_OTHER` | `core/src/wire/mod.rs:116`, `agents/metaviewer_agents/_contracts_v02.py:315`, `agents/metaviewer_agents/_contracts_v02.py:3003`, `agents/metaviewer_agents/_contracts_v02.py:3263`, `agents/metaviewer_agents/envelope.py:315`, `agents/metaviewer_agents/export.py:148` | [reviewed](#review-locked_by_other) | See review |
+| <a id="out_of_bounds"></a>`OUT_OF_BOUNDS` | `core/src/wire/mod.rs:118`, `agents/metaviewer_agents/_contracts_v02.py:317`, `agents/metaviewer_agents/_contracts_v02.py:3005`, `agents/metaviewer_agents/_contracts_v02.py:3265`, `agents/metaviewer_agents/envelope.py:316`, `agents/metaviewer_agents/export.py:144` | [reviewed](#review-out_of_bounds) | See review |
 | <a id="policy"></a>`POLICY` | `core/src/wire/mod.rs:119` | [reviewed](#review-policy) | See review |
-| <a id="stale_frame"></a>`STALE_FRAME` | `core/src/wire/mod.rs:114`, `agents/metaviewer_agents/_contracts_v02.py:307`, `agents/metaviewer_agents/_contracts_v02.py:2995`, `agents/metaviewer_agents/_contracts_v02.py:3255`, `agents/metaviewer_agents/envelope.py:314`, `agents/metaviewer_agents/export.py:143` | [reviewed](#review-stale_frame) | See review |
-| <a id="surface_not_agent_controlled"></a>`SURFACE_NOT_AGENT_CONTROLLED` | `core/src/wire/mod.rs:115`, `agents/metaviewer_agents/_contracts_v02.py:308`, `agents/metaviewer_agents/_contracts_v02.py:2996`, `agents/metaviewer_agents/_contracts_v02.py:3256`, `agents/metaviewer_agents/envelope.py:314`, `agents/metaviewer_agents/export.py:147` | [reviewed](#review-surface_not_agent_controlled) | See review |
+| <a id="stale_frame"></a>`STALE_FRAME` | `core/src/wire/mod.rs:114`, `agents/metaviewer_agents/_contracts_v02.py:313`, `agents/metaviewer_agents/_contracts_v02.py:3001`, `agents/metaviewer_agents/_contracts_v02.py:3261`, `agents/metaviewer_agents/envelope.py:314`, `agents/metaviewer_agents/export.py:143` | [reviewed](#review-stale_frame) | See review |
+| <a id="surface_not_agent_controlled"></a>`SURFACE_NOT_AGENT_CONTROLLED` | `core/src/wire/mod.rs:115`, `agents/metaviewer_agents/_contracts_v02.py:314`, `agents/metaviewer_agents/_contracts_v02.py:3002`, `agents/metaviewer_agents/_contracts_v02.py:3262`, `agents/metaviewer_agents/envelope.py:314`, `agents/metaviewer_agents/export.py:147` | [reviewed](#review-surface_not_agent_controlled) | See review |
 
 ## Family core-reply: Core reply and session codes
 
@@ -69,9 +69,9 @@ Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection co
 | <a id="adapter_surface"></a>`ADAPTER_SURFACE` | `core/src/serve/journal_end.rs:238`, `core/src/serve/journal_end.rs:251` | unreviewed | — |
 | <a id="already_recording"></a>`ALREADY_RECORDING` | `core/src/record/capture.rs:302`, `ui/electron/captureBridge.js:17`, `ui/electron/preload.js:549`, `ui/src/capture/captureDouble.js:180`, `ui/src/capture/capturePort.js:33`, `ui/src/recording/recordingModel.js:596` | unreviewed | — |
 | <a id="bad_event"></a>`BAD_EVENT` | `core/src/headless.rs:145`, `core/src/headless.rs:258` | unreviewed | — |
-| <a id="bad_request"></a>`BAD_REQUEST` | `core/src/headless.rs:73`, `agents/metaviewer_agents/_contracts_v02.py:2345`, `daemon-adapter/guest-kit/mc06-controller/controller.py:153`, `ui/electron/authorityWire.js:905`, `ui/electron/authorityWire.js:909`, `ui/electron/authorityWire.js:912` | unreviewed | — |
-| <a id="capsule_mode_busy"></a>`CAPSULE_MODE_BUSY` | `core/src/serve/role_switch.rs:60` | unreviewed | — |
-| <a id="capsule_mode_unavailable"></a>`CAPSULE_MODE_UNAVAILABLE` | `core/src/serve/role_switch.rs:45`, `ui/electron/roleHost.js:1015` | unreviewed | — |
+| <a id="bad_request"></a>`BAD_REQUEST` | `core/src/headless.rs:73`, `agents/metaviewer_agents/_contracts_v02.py:2351`, `daemon-adapter/guest-kit/mc06-controller/controller.py:153`, `ui/electron/authorityWire.js:905`, `ui/electron/authorityWire.js:909`, `ui/electron/authorityWire.js:912` | unreviewed | — |
+| <a id="capsule_mode_busy"></a>`CAPSULE_MODE_BUSY` | `core/src/serve/role_switch.rs:98` | unreviewed | — |
+| <a id="capsule_mode_unavailable"></a>`CAPSULE_MODE_UNAVAILABLE` | `core/src/serve/role_switch.rs:80`, `ui/electron/roleHost.js:1015` | unreviewed | — |
 | <a id="capture_reply"></a>`CAPTURE_REPLY` | `core/src/serve/capture.rs:113`, `core/src/serve/capture.rs:364`, `core/src/serve/capture.rs:435`, `core/src/serve/capture.rs:472`, `ui/electron/hostBindings.js:546` | unreviewed | — |
 | <a id="capture_state"></a>`CAPTURE_STATE` | `core/src/serve/capture.rs:147`, `ui/electron/hostBindings.js:546`, `ui/electron/hostBindings.js:552` | unreviewed | — |
 | <a id="capture_unavailable"></a>`CAPTURE_UNAVAILABLE` | `core/src/record/capture.rs:306`, `core/src/record/capture/export.rs:57`, `core/src/record/capture/export.rs:59`, `core/src/record/capture/export.rs:275`, `core/src/serve/capture.rs:78`, `core/src/serve/capture.rs:362` | unreviewed | — |
@@ -79,83 +79,174 @@ Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection co
 | <a id="destination_exists"></a>`DESTINATION_EXISTS` | `core/src/record/capture/export.rs:153`, `daemon-adapter/internal/record/capture.go:315`, `daemon-adapter/internal/record/capture.go:433`, `ui/electron/captureBridge.js:19`, `ui/electron/preload.js:551`, `ui/src/capture/captureDouble.js:260` | unreviewed | — |
 | <a id="destination_unavailable"></a>`DESTINATION_UNAVAILABLE` | `core/src/record/capture/export.rs:109`, `core/src/record/capture/export.rs:113`, `core/src/record/capture/export.rs:118`, `core/src/record/capture/export.rs:133`, `core/src/record/capture/export.rs:137`, `core/src/record/capture/export.rs:140` | unreviewed | — |
 | <a id="destination_unset"></a>`DESTINATION_UNSET` | `core/src/serve/capture.rs:276`, `daemon-adapter/internal/record/capture.go:242`, `daemon-adapter/internal/record/capture.go:253`, `daemon-adapter/internal/record/capture.go:392`, `ui/electron/captureBridge.js:18`, `ui/electron/captureBridge.js:128` | unreviewed | — |
-| <a id="duplicate_job"></a>`DUPLICATE_JOB` | `core/src/headless.rs:114`, `agents/metaviewer_agents/_contracts_v02.py:2339`, `daemon-adapter/guest-kit/mc05-contract-candidate/reference_model.py:39`, `ui/electron/headlessValues.js:40`, `ui/electron/headlessValues.js:48`, `ui/electron/preload.js:104` | unreviewed | — |
-| <a id="duplicate_request"></a>`DUPLICATE_REQUEST` | `core/src/headless.rs:85`, `agents/metaviewer_agents/_contracts_v02.py:2338`, `daemon-adapter/guest-kit/mc05-contract-candidate/reference_model.py:28`, `daemon-adapter/guest-kit/mc06-controller/controller.py:141`, `daemon-adapter/internal/headless/manager.go:227`, `ui/electron/headlessValues.js:40` | unreviewed | — |
-| <a id="journal_full"></a>`JOURNAL_FULL` | `core/src/serve/journal_end.rs:128`, `ui/electron/hostBindings.js:321`, `ui/electron/hostBindings.js:511`, `ui/electron/hostBindings.js:531`, `ui/electron/hostBindings.js:1050` | [reviewed](#review-journal_full) | See review |
+| <a id="duplicate_job"></a>`DUPLICATE_JOB` | `core/src/headless.rs:114`, `agents/metaviewer_agents/_contracts_v02.py:2345`, `daemon-adapter/guest-kit/mc05-contract-candidate/reference_model.py:39`, `ui/electron/headlessValues.js:40`, `ui/electron/headlessValues.js:48`, `ui/electron/preload.js:104` | unreviewed | — |
+| <a id="duplicate_request"></a>`DUPLICATE_REQUEST` | `core/src/headless.rs:85`, `agents/metaviewer_agents/_contracts_v02.py:2344`, `daemon-adapter/guest-kit/mc05-contract-candidate/reference_model.py:28`, `daemon-adapter/guest-kit/mc06-controller/controller.py:141`, `daemon-adapter/internal/headless/manager.go:227`, `ui/electron/headlessValues.js:40` | unreviewed | — |
+| <a id="journal_full"></a>`JOURNAL_FULL` | `core/src/serve/journal_end.rs:128`, `ui/electron/hostBindings.js:321`, `ui/electron/hostBindings.js:511`, `ui/electron/hostBindings.js:531`, `ui/electron/hostBindings.js:1053` | [reviewed](#review-journal_full) | See review |
 | <a id="journal_stop_failed"></a>`JOURNAL_STOP_FAILED` | `core/src/serve/journal_end.rs:290`, `ui/electron/hostBindings.js:511`, `ui/electron/hostBindings.js:533`, `ui/electron/main.js:3138` | [reviewed](#review-journal_stop_failed) | See review |
 | <a id="layout_illegal_transition"></a>`LAYOUT_ILLEGAL_TRANSITION` | `core/src/serve/layout.rs:42`, `ui/electron/hostBindings.js:611`, `ui/src/App.vue:626`, `ui/src/App.vue:632`, `ui/src/App.vue:701`, `ui/src/App.vue:707` | unreviewed | — |
 | <a id="not_recording"></a>`NOT_RECORDING` | `core/src/record/capture.rs:279`, `ui/electron/captureBridge.js:17`, `ui/electron/preload.js:549`, `ui/src/capture/captureDouble.js:207`, `ui/src/capture/capturePort.js:34`, `ui/src/capture/capturePort.js:671` | unreviewed | — |
 | <a id="not_sealed"></a>`NOT_SEALED` | `core/src/record/capture/export.rs:55`, `ui/electron/captureBridge.js:19`, `ui/electron/preload.js:551`, `ui/src/capture/captureDouble.js:255`, `ui/src/capture/capturePort.js:59`, `ui/src/recording/recordingModel.js:180` | unreviewed | — |
-| <a id="outcome_unknown"></a>`OUTCOME_UNKNOWN` | `core/src/serve/headless.rs:153`, `agents/metaviewer_agents/_contracts_v02.py:2311`, `daemon-adapter/guest-kit/mc06-controller/controller.py:199`, `daemon-adapter/internal/headless/fc_boot.py:421`, `daemon-adapter/internal/headless/fc_boot.py:429`, `daemon-adapter/internal/headless/fc_boot_owner.py:37` | unreviewed | — |
-| <a id="out_of_order"></a>`OUT_OF_ORDER` | `core/src/headless.rs:90`, `core/src/headless.rs:110`, `core/src/headless.rs:118`, `core/src/headless.rs:124`, `core/src/rewind.rs:554`, `agents/metaviewer_agents/_contracts_v02.py:2340` | unreviewed | — |
-| <a id="owner_mismatch"></a>`OWNER_MISMATCH` | `core/src/headless.rs:76`, `core/src/headless.rs:80`, `core/src/headless.rs:99`, `agents/metaviewer_agents/_contracts_v02.py:2343`, `daemon-adapter/guest-kit/mc05-contract-candidate/reference_model.py:27`, `daemon-adapter/guest-kit/mc06-controller/controller.py:138` | unreviewed | — |
-| <a id="point_unavailable"></a>`POINT_UNAVAILABLE` | `core/src/rewind.rs:465`, `core/src/rewind.rs:736`, `core/src/rewind_flow.rs:186`, `core/src/rewind_flow.rs:198`, `agents/metaviewer_agents/_contracts_v02.py:3725`, `ui/electron/preload.js:908` | unreviewed | — |
+| <a id="outcome_unknown"></a>`OUTCOME_UNKNOWN` | `core/src/serve/headless.rs:153`, `agents/metaviewer_agents/_contracts_v02.py:2317`, `daemon-adapter/guest-kit/mc06-controller/controller.py:199`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:961`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1455`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1813` | unreviewed | — |
+| <a id="out_of_order"></a>`OUT_OF_ORDER` | `core/src/headless.rs:90`, `core/src/headless.rs:110`, `core/src/headless.rs:118`, `core/src/headless.rs:124`, `core/src/rewind.rs:554`, `agents/metaviewer_agents/_contracts_v02.py:2346` | unreviewed | — |
+| <a id="owner_mismatch"></a>`OWNER_MISMATCH` | `core/src/headless.rs:76`, `core/src/headless.rs:80`, `core/src/headless.rs:99`, `agents/metaviewer_agents/_contracts_v02.py:2349`, `daemon-adapter/guest-kit/mc05-contract-candidate/reference_model.py:27`, `daemon-adapter/guest-kit/mc06-controller/controller.py:138` | unreviewed | — |
+| <a id="point_unavailable"></a>`POINT_UNAVAILABLE` | `core/src/rewind.rs:465`, `core/src/rewind.rs:736`, `core/src/rewind_flow.rs:186`, `core/src/rewind_flow.rs:198`, `agents/metaviewer_agents/_contracts_v02.py:3731`, `ui/electron/preload.js:908` | unreviewed | — |
 | <a id="refusal_after_accept"></a>`REFUSAL_AFTER_ACCEPT` | `core/src/headless.rs:166`, `daemon-adapter/guest-kit/mc05-contract-candidate/reference_model.py:66` | unreviewed | — |
 | <a id="refusal_correlation"></a>`REFUSAL_CORRELATION` | `core/src/headless.rs:177`, `daemon-adapter/guest-kit/mc05-contract-candidate/reference_model.py:68` | unreviewed | — |
-| <a id="stale_epoch"></a>`STALE_EPOCH` | `core/src/headless.rs:153`, `daemon-adapter/internal/headless/fc_boot.py:286`, `ui/electron/framePort.js:55`, `ui/electron/frameReader.js:204` | unreviewed | — |
-| <a id="stale_generation"></a>`STALE_GENERATION` | `core/src/headless.rs:108`, `core/src/wire/payload.rs:1905`, `agents/metaviewer_agents/_contracts_v02.py:2337`, `agents/metaviewer_agents/_contracts_v02.py:5430`, `daemon-adapter/guest-kit/mc05-contract-candidate/reference_model.py:36`, `ui/electron/headlessValues.js:40` | unreviewed | — |
+| <a id="stale_epoch"></a>`STALE_EPOCH` | `core/src/headless.rs:153`, `daemon-adapter/internal/headless/fc_boot.py:343`, `daemon-adapter/internal/headless/qemu_desk_integration.py:94`, `ui/electron/framePort.js:55`, `ui/electron/frameReader.js:204` | unreviewed | — |
+| <a id="stale_generation"></a>`STALE_GENERATION` | `core/src/headless.rs:108`, `core/src/wire/payload.rs:1917`, `agents/metaviewer_agents/_contracts_v02.py:2343`, `agents/metaviewer_agents/_contracts_v02.py:5436`, `daemon-adapter/guest-kit/mc05-contract-candidate/reference_model.py:36`, `ui/electron/headlessValues.js:40` | unreviewed | — |
 | <a id="surface_unknown"></a>`SURFACE_UNKNOWN` | `core/src/record/capture.rs:294`, `ui/electron/authorityWire.js:179`, `ui/electron/authorityWire.js:1229`, `ui/electron/authorityWire.js:1232`, `ui/electron/authorityWire.js:1257`, `ui/electron/authorityWire.js:1260` | unreviewed | — |
-| <a id="unknown_provider"></a>`UNKNOWN_PROVIDER` | `core/src/wire/payload.rs:1901`, `agents/metaviewer_agents/_contracts_v02.py:5428`, `ui/electron/ptyBroker.js:1605`, `ui/electron/ptyBroker.js:2278` | unreviewed | — |
-| <a id="unknown_session"></a>`UNKNOWN_SESSION` | `core/src/wire/payload.rs:1903`, `agents/metaviewer_agents/_contracts_v02.py:5429`, `ui/electron/ptyBroker.js:1771`, `ui/electron/ptyBroker.js:1811`, `ui/electron/ptyBroker.js:1847`, `ui/electron/ptyBroker.js:1902` | unreviewed | — |
-| <a id="unknown_workload"></a>`UNKNOWN_WORKLOAD` | `core/src/headless.rs:101`, `core/src/headless.rs:104`, `agents/metaviewer_agents/_contracts_v02.py:2336`, `daemon-adapter/guest-kit/mc05-contract-candidate/reference_model.py:34`, `daemon-adapter/guest-kit/mc05-contract-candidate/reference_model.py:35`, `daemon-adapter/internal/headless/manager.go:262` | unreviewed | — |
-| <a id="verification_failed"></a>`VERIFICATION_FAILED` | `core/src/serve/tools.rs:1090`, `core/src/wire/payload.rs:928`, `agents/metaviewer_agents/_contracts_v02.py:3115`, `agents/metaviewer_agents/loop_trials.py:371`, `agents/metaviewer_agents/loop_trials.py:374`, `agents/metaviewer_agents/loop_trials.py:1073` | unreviewed | — |
+| <a id="unknown_provider"></a>`UNKNOWN_PROVIDER` | `core/src/wire/payload.rs:1913`, `agents/metaviewer_agents/_contracts_v02.py:5434`, `ui/electron/ptyBroker.js:1605`, `ui/electron/ptyBroker.js:2278` | unreviewed | — |
+| <a id="unknown_session"></a>`UNKNOWN_SESSION` | `core/src/wire/payload.rs:1915`, `agents/metaviewer_agents/_contracts_v02.py:5435`, `ui/electron/ptyBroker.js:1771`, `ui/electron/ptyBroker.js:1811`, `ui/electron/ptyBroker.js:1847`, `ui/electron/ptyBroker.js:1902` | unreviewed | — |
+| <a id="unknown_workload"></a>`UNKNOWN_WORKLOAD` | `core/src/headless.rs:101`, `core/src/headless.rs:104`, `agents/metaviewer_agents/_contracts_v02.py:2342`, `daemon-adapter/guest-kit/mc05-contract-candidate/reference_model.py:34`, `daemon-adapter/guest-kit/mc05-contract-candidate/reference_model.py:35`, `daemon-adapter/internal/headless/manager.go:262` | unreviewed | — |
+| <a id="verification_failed"></a>`VERIFICATION_FAILED` | `core/src/serve/tools.rs:1090`, `core/src/wire/payload.rs:940`, `agents/metaviewer_agents/_contracts_v02.py:3121`, `agents/metaviewer_agents/loop_trials.py:371`, `agents/metaviewer_agents/loop_trials.py:374`, `agents/metaviewer_agents/loop_trials.py:1073` | unreviewed | — |
 
 ## Family adapter-code: Daemon adapter codes
 
 | Code | Source coordinates [CITED] | Review | Source text |
 |---|---|---|---|
-| <a id="adapter_error"></a>`ADAPTER_ERROR` | `daemon-adapter/internal/capsule/manager.go:292`, `daemon-adapter/internal/capsule/manager.go:324` | unreviewed | — |
+| <a id="adapter_error"></a>`ADAPTER_ERROR` | `daemon-adapter/internal/capsule/manager.go:313`, `daemon-adapter/internal/capsule/manager.go:345` | unreviewed | — |
 | <a id="artifact_pin_mismatch"></a>`ARTIFACT_PIN_MISMATCH` | `daemon-adapter/internal/headless/scoped_attempt.go:91` | unreviewed | — |
 | <a id="atalaya_offline_refused"></a>`ATALAYA_OFFLINE_REFUSED` | `daemon-adapter/guest_command_runtime/lanes_guest/init.sh:22` | unreviewed | — |
+| <a id="capacity_below_floor"></a>`CAPACITY_BELOW_FLOOR` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:2256`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:2265`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:2269`, `daemon-adapter/tools/b5_desk_driver.py:75`, `docs/b5/g02_private_runtime.py:170` | [reviewed](#review-capacity_below_floor) | See review |
+| <a id="citation_stale"></a>`CITATION_STALE` | `daemon-adapter/tools/b5_r3_install_preflight.py:178`, `daemon-adapter/tools/b5_r3_install_preflight.py:180` | unreviewed | — |
 | <a id="compatibility_required"></a>`COMPATIBILITY_REQUIRED` | `daemon-adapter/internal/capsule/slots/store.go:282` | unreviewed | — |
 | <a id="config_psi_default_disabled"></a>`CONFIG_PSI_DEFAULT_DISABLED` | `daemon-adapter/guest_command_runtime/kernel_gate.py:18` | unreviewed | — |
+| <a id="control_revoked"></a>`CONTROL_REVOKED` | `daemon-adapter/guest-kit/desk/fc_desk_live.py:168`, `daemon-adapter/internal/headless/qemu_desk_launch.py:6789`, `daemon-adapter/tools/b5_desk_public.py:301`, `agents/metaviewer_agents/mvctl.py:682`, `agents/metaviewer_agents/mvctl.py:683`, `docs/b5/G02_RUN.sh:1065` | unreviewed | — |
+| <a id="core_focus_unverified"></a>`CORE_FOCUS_UNVERIFIED` | `daemon-adapter/internal/headless/qemu_desk_launch.py:7064` | unreviewed | — |
+| <a id="core_lane_closed"></a>`CORE_LANE_CLOSED` | `daemon-adapter/internal/headless/qemu_desk_launch.py:7042` | [reviewed](#review-core_lane_closed) | See review |
+| <a id="core_observe_closed"></a>`CORE_OBSERVE_CLOSED` | `daemon-adapter/internal/headless/qemu_desk_launch.py:6916` | [reviewed](#review-core_observe_closed) | See review |
+| <a id="core_observe_refused"></a>`CORE_OBSERVE_REFUSED` | `daemon-adapter/internal/headless/qemu_desk_launch.py:6921` | unreviewed | — |
+| <a id="core_observe_timeout"></a>`CORE_OBSERVE_TIMEOUT` | `daemon-adapter/internal/headless/qemu_desk_launch.py:6908` | unreviewed | — |
+| <a id="core_receipt_missing"></a>`CORE_RECEIPT_MISSING` | `daemon-adapter/internal/headless/qemu_desk_launch.py:6795`, `daemon-adapter/internal/headless/qemu_desk_launch.py:7044` | unreviewed | — |
+| <a id="core_refused"></a>`CORE_REFUSED` | `daemon-adapter/internal/headless/qemu_desk_launch.py:7023` | unreviewed | — |
+| <a id="core_transport_error"></a>`CORE_TRANSPORT_ERROR` | `daemon-adapter/internal/headless/qemu_desk_launch.py:7109`, `daemon-adapter/internal/headless/qemu_desk_launch.py:7112` | unreviewed | — |
+| <a id="core_verdict_timeout"></a>`CORE_VERDICT_TIMEOUT` | `daemon-adapter/internal/headless/qemu_desk_launch.py:7046` | [reviewed](#review-core_verdict_timeout) | See review |
 | <a id="credential_copy_confirmation_required"></a>`CREDENTIAL_COPY_CONFIRMATION_REQUIRED` | `daemon-adapter/internal/capsule/slots/store.go:279` | unreviewed | — |
-| <a id="custody_unproved"></a>`CUSTODY_UNPROVED` | `daemon-adapter/internal/headless/fc_boot_owner.py:223`, `daemon-adapter/internal/headless/scoped_attempt.go:88` | unreviewed | — |
+| <a id="custody_unproved"></a>`CUSTODY_UNPROVED` | `daemon-adapter/internal/headless/fc_boot_owner.py:413`, `daemon-adapter/internal/headless/qemu_desk_integration.py:83`, `daemon-adapter/internal/headless/scoped_attempt.go:88` | unreviewed | — |
 | <a id="custody_unproven"></a>`CUSTODY_UNPROVEN` | `daemon-adapter/internal/capsule/slots_bridge.go:105`, `daemon-adapter/internal/capsule/slots_bridge.go:119`, `daemon-adapter/internal/capsule/slots_bridge.go:129`, `daemon-adapter/internal/capsule/slots_bridge.go:146` | unreviewed | — |
 | <a id="daemon_keepalive"></a>`DAEMON_KEEPALIVE` | `daemon-adapter/internal/ipc/keepalive.go:12` | unreviewed | — |
-| <a id="display_invalid"></a>`DISPLAY_INVALID` | `daemon-adapter/internal/frames/displaytap.go:70`, `daemon-adapter/internal/frames/displaytap.go:359`, `daemon-adapter/internal/frames/displaytap.go:362`, `daemon-adapter/internal/frames/displaytap.go:365`, `daemon-adapter/internal/frames/displaytap.go:602`, `daemon-adapter/internal/frames/displaytap_ring.go:26` | unreviewed | — |
-| <a id="display_missing"></a>`DISPLAY_MISSING` | `daemon-adapter/internal/frames/displaytap.go:69`, `daemon-adapter/internal/frames/displaytap.go:355`, `daemon-adapter/internal/frames/displaytap.go:599` | unreviewed | — |
-| <a id="display_unsupported"></a>`DISPLAY_UNSUPPORTED` | `daemon-adapter/internal/frames/displaytap.go:71`, `daemon-adapter/internal/frames/displaytap.go:596` | unreviewed | — |
+| <a id="desk_adapter_unavailable"></a>`DESK_ADAPTER_UNAVAILABLE` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1872`, `daemon-adapter/tools/b5_desk_driver.py:1209`, `daemon-adapter/tools/b5_desk_driver.py:2160`, `daemon-adapter/tools/b5_desk_driver.py:2974` | unreviewed | — |
+| <a id="desk_admission_closed"></a>`DESK_ADMISSION_CLOSED` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1938`, `daemon-adapter/tools/b5_desk_driver.py:2713` | unreviewed | — |
+| <a id="desk_admission_held"></a>`DESK_ADMISSION_HELD` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1933`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:2124`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:2146`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:3670`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:3674`, `daemon-adapter/internal/headless/qemu_desk.py:317` | unreviewed | — |
+| <a id="desk_capsule_provision_failed"></a>`DESK_CAPSULE_PROVISION_FAILED` | `daemon-adapter/internal/headless/qemu_desk_launch.py:3932`, `daemon-adapter/internal/headless/qemu_desk_launch.py:3938`, `daemon-adapter/internal/headless/qemu_desk_launch.py:3941` | unreviewed | — |
+| <a id="desk_capsule_start_failed"></a>`DESK_CAPSULE_START_FAILED` | `daemon-adapter/internal/headless/qemu_desk_launch.py:3550`, `daemon-adapter/internal/headless/qemu_desk_launch.py:3586`, `daemon-adapter/internal/headless/qemu_desk_launch.py:4211`, `daemon-adapter/internal/headless/qemu_desk_launch.py:4214`, `daemon-adapter/internal/headless/qemu_desk_launch.py:4236`, `docs/b5/G02_RUN.sh:177` | unreviewed | — |
+| <a id="desk_capture_unavailable"></a>`DESK_CAPTURE_UNAVAILABLE` | `daemon-adapter/tools/b5_desk_public.py:96`, `daemon-adapter/tools/b5_desk_public.py:102`, `daemon-adapter/tools/b5_desk_public.py:104`, `daemon-adapter/tools/b5_desk_public.py:106`, `daemon-adapter/tools/b5_desk_public.py:136`, `daemon-adapter/tools/b5_desk_public.py:160` | unreviewed | — |
+| <a id="desk_cgroup_affinity_mismatch"></a>`DESK_CGROUP_AFFINITY_MISMATCH` | `daemon-adapter/internal/headless/qemu_desk_launch.py:2390`, `daemon-adapter/internal/headless/qemu_desk_launch.py:2426` | unreviewed | — |
+| <a id="desk_cgroup_invalid"></a>`DESK_CGROUP_INVALID` | `daemon-adapter/internal/headless/qemu_desk_launch.py:2355`, `daemon-adapter/internal/headless/qemu_desk_launch.py:2380`, `daemon-adapter/internal/headless/qemu_desk_launch.py:2382`, `daemon-adapter/internal/headless/qemu_desk_launch.py:2408`, `daemon-adapter/internal/headless/qemu_desk_launch.py:5454`, `daemon-adapter/internal/headless/qemu_desk_launch.py:5489` | unreviewed | — |
+| <a id="desk_charge_held"></a>`DESK_CHARGE_HELD` | `daemon-adapter/tools/b5_desk_gate.py:870` | unreviewed | — |
+| <a id="desk_core_unready"></a>`DESK_CORE_UNREADY` | `daemon-adapter/internal/headless/qemu_desk_launch.py:4004`, `daemon-adapter/internal/headless/qemu_desk_launch.py:4047`, `daemon-adapter/internal/headless/qemu_desk_launch.py:4049`, `daemon-adapter/internal/headless/qemu_desk_launch.py:4068`, `daemon-adapter/internal/headless/qemu_desk_launch.py:4070` | unreviewed | — |
+| <a id="desk_custody_unproved"></a>`DESK_CUSTODY_UNPROVED` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1736`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1801`, `daemon-adapter/internal/headless/qemu_desk_launch.py:2232`, `daemon-adapter/internal/headless/qemu_desk_launch.py:2475`, `daemon-adapter/internal/headless/qemu_desk_launch.py:2484`, `daemon-adapter/internal/headless/qemu_desk_launch.py:2504` | unreviewed | — |
+| <a id="desk_delivery_uncertain"></a>`DESK_DELIVERY_UNCERTAIN` | `daemon-adapter/tools/b5_desk_public.py:281`, `daemon-adapter/tools/b5_desk_public.py:293` | unreviewed | — |
+| <a id="desk_exit_unobserved"></a>`DESK_EXIT_UNOBSERVED` | `daemon-adapter/internal/headless/qemu_desk_launch.py:5222`, `daemon-adapter/internal/headless/qemu_desk_launch.py:5273`, `daemon-adapter/tools/b5_desk_driver.py:2098`, `daemon-adapter/tools/b5_desk_driver.py:2144`, `daemon-adapter/tools/b5_desk_driver.py:2200` | unreviewed | — |
+| <a id="desk_expired"></a>`DESK_EXPIRED` | `daemon-adapter/internal/headless/b5_desk_gate_integration.py:40`, `daemon-adapter/internal/headless/b5_desk_gate_integration.py:43`, `daemon-adapter/internal/headless/qemu_desk_launch.py:6785`, `daemon-adapter/internal/headless/qemu_desk_launch.py:6871`, `daemon-adapter/internal/headless/qemu_desk_launch.py:6873`, `daemon-adapter/internal/headless/qemu_desk_launch.py:6945` | unreviewed | — |
+| <a id="desk_guardian_mismatch"></a>`DESK_GUARDIAN_MISMATCH` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1585`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1633`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1634`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1639`, `daemon-adapter/internal/headless/qemu_desk_launch.py:2370`, `daemon-adapter/internal/headless/qemu_desk_launch.py:2374` | unreviewed | — |
+| <a id="desk_guardian_policy_mismatch"></a>`DESK_GUARDIAN_POLICY_MISMATCH` | `daemon-adapter/internal/headless/fc_boot.py:44`, `daemon-adapter/internal/headless/fc_boot.py:48`, `daemon-adapter/internal/headless/qemu_desk_launch.py:1526`, `daemon-adapter/internal/headless/qemu_desk_launch.py:1531`, `daemon-adapter/internal/headless/qemu_desk_launch.py:1542`, `daemon-adapter/internal/headless/qemu_desk_launch.py:2100` | unreviewed | — |
+| <a id="desk_headroom_insufficient"></a>`DESK_HEADROOM_INSUFFICIENT` | `daemon-adapter/internal/headless/b5_qualification.py:197`, `daemon-adapter/internal/headless/qemu_desk_launch.py:2339` | unreviewed | — |
+| <a id="desk_headroom_unavailable"></a>`DESK_HEADROOM_UNAVAILABLE` | `daemon-adapter/internal/headless/b5_qualification.py:187`, `daemon-adapter/internal/headless/b5_qualification.py:189`, `daemon-adapter/internal/headless/qemu_desk_launch.py:2332`, `daemon-adapter/internal/headless/qemu_desk_launch.py:2335` | unreviewed | — |
+| <a id="desk_held"></a>`DESK_HELD` | `daemon-adapter/internal/headless/b5_desk_gate_integration.py:296`, `daemon-adapter/internal/headless/b5_desk_gate_integration.py:319`, `daemon-adapter/tools/b5_desk_gate.py:191` | unreviewed | — |
+| <a id="desk_host_display_forbidden"></a>`DESK_HOST_DISPLAY_FORBIDDEN` | `daemon-adapter/internal/headless/qemu_desk_launch.py:2066`, `daemon-adapter/internal/headless/qemu_desk_launch.py:5452` | unreviewed | — |
+| <a id="desk_image_unverified"></a>`DESK_IMAGE_UNVERIFIED` | `daemon-adapter/internal/headless/b5_qualification.py:84`, `daemon-adapter/internal/headless/b5_qualification.py:86`, `daemon-adapter/internal/headless/b5_qualification.py:90`, `daemon-adapter/internal/headless/b5_qualification.py:92`, `daemon-adapter/internal/headless/b5_qualification.py:122`, `daemon-adapter/internal/headless/qemu_desk_launch.py:686` | unreviewed | — |
+| <a id="desk_inventory_changed"></a>`DESK_INVENTORY_CHANGED` | `daemon-adapter/tools/b5_desk_driver.py:2185` | unreviewed | — |
+| <a id="desk_inventory_invalid"></a>`DESK_INVENTORY_INVALID` | `daemon-adapter/internal/headless/qemu_desk_launch.py:1396`, `daemon-adapter/internal/headless/qemu_desk_launch.py:1409`, `daemon-adapter/internal/headless/qemu_desk_launch.py:1419`, `daemon-adapter/internal/headless/qemu_desk_launch.py:5378`, `daemon-adapter/internal/headless/qemu_desk_launch.py:5787`, `daemon-adapter/internal/headless/qemu_desk_launch.py:6109` | unreviewed | — |
+| <a id="desk_kvm_unavailable"></a>`DESK_KVM_UNAVAILABLE` | `daemon-adapter/internal/headless/qemu_desk_launch.py:764`, `daemon-adapter/internal/headless/qemu_desk_launch.py:766`, `daemon-adapter/internal/headless/qemu_desk_launch.py:768`, `daemon-adapter/internal/headless/qemu_desk_launch.py:770`, `daemon-adapter/internal/headless/qemu_desk_launch.py:1517` | unreviewed | — |
+| <a id="desk_launch_failed"></a>`DESK_LAUNCH_FAILED` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1406`, `daemon-adapter/tools/b5_desk_driver.py:1649`, `daemon-adapter/tools/b5_desk_driver.py:1764`, `daemon-adapter/tools/b5_desk_driver.py:3200` | unreviewed | — |
+| <a id="desk_launch_intent_expired"></a>`DESK_LAUNCH_INTENT_EXPIRED` | `daemon-adapter/internal/headless/qemu_desk.py:582`, `daemon-adapter/internal/headless/qemu_desk.py:597`, `daemon-adapter/internal/headless/qemu_desk_launch.py:4229`, `daemon-adapter/internal/headless/qemu_desk_launch.py:5338`, `daemon-adapter/tools/b5_desk_driver.py:1721`, `daemon-adapter/tools/b5_desk_driver.py:1738` | unreviewed | — |
+| <a id="desk_launch_intent_invalid"></a>`DESK_LAUNCH_INTENT_INVALID` | `daemon-adapter/internal/headless/qemu_desk.py:591`, `daemon-adapter/internal/headless/qemu_desk.py:599`, `daemon-adapter/internal/headless/qemu_desk_launch.py:4233`, `daemon-adapter/internal/headless/qemu_desk_launch.py:5302`, `daemon-adapter/internal/headless/qemu_desk_launch.py:5310`, `daemon-adapter/internal/headless/qemu_desk_launch.py:5312` | unreviewed | — |
+| <a id="desk_launch_intent_required"></a>`DESK_LAUNCH_INTENT_REQUIRED` | `daemon-adapter/internal/headless/qemu_desk.py:588`, `daemon-adapter/internal/headless/qemu_desk_launch.py:5293`, `daemon-adapter/internal/headless/qemu_desk_launch.py:6604`, `daemon-adapter/tools/b5_desk_driver.py:1671` | unreviewed | — |
+| <a id="desk_launch_timeout"></a>`DESK_LAUNCH_TIMEOUT` | `daemon-adapter/internal/headless/qemu_desk_launch.py:4197`, `daemon-adapter/internal/headless/qemu_desk_launch.py:5774` | unreviewed | — |
+| <a id="desk_launch_unhealthy"></a>`DESK_LAUNCH_UNHEALTHY` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1412`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1506`, `daemon-adapter/tools/b5_desk_driver.py:1487`, `daemon-adapter/tools/b5_desk_driver.py:1787` | unreviewed | — |
+| <a id="desk_launch_unknown"></a>`DESK_LAUNCH_UNKNOWN` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1888`, `daemon-adapter/tools/b5_desk_driver.py:874`, `daemon-adapter/tools/b5_desk_driver.py:1498`, `daemon-adapter/tools/b5_desk_driver.py:1582`, `daemon-adapter/tools/b5_desk_driver.py:1587`, `daemon-adapter/tools/b5_desk_driver.py:2105` | unreviewed | — |
+| <a id="desk_never_started"></a>`DESK_NEVER_STARTED` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1776`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1786`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1790`, `daemon-adapter/tools/b5_desk_driver.py:1201`, `daemon-adapter/tools/b5_desk_driver.py:1470`, `daemon-adapter/tools/b5_desk_driver.py:1828` | unreviewed | — |
+| <a id="desk_not_live"></a>`DESK_NOT_LIVE` | `daemon-adapter/internal/headless/qemu_desk_launch.py:6879`, `daemon-adapter/internal/headless/qemu_desk_launch.py:6881` | unreviewed | — |
+| <a id="desk_not_open"></a>`DESK_NOT_OPEN` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1751`, `daemon-adapter/tools/b5_desk_driver.py:953`, `daemon-adapter/tools/b5_desk_driver.py:2847`, `daemon-adapter/tools/b5_desk_gate.py:902`, `daemon-adapter/tools/b5_desk_public.py:329`, `daemon-adapter/tools/b5_desk_public.py:335` | unreviewed | — |
+| <a id="desk_overlay_open"></a>`DESK_OVERLAY_OPEN` | `daemon-adapter/tools/b5_desk_driver.py:2195` | unreviewed | — |
+| <a id="desk_owner_unprovisioned"></a>`DESK_OWNER_UNPROVISIONED` | `daemon-adapter/internal/headless/b5_desk_gate_integration.py:278`, `daemon-adapter/internal/headless/b5_desk_gate_integration.py:285`, `daemon-adapter/tools/b5_desk_gate.py:142`, `daemon-adapter/tools/b5_desk_gate.py:151`, `daemon-adapter/tools/b5_desk_gate.py:164` | unreviewed | — |
+| <a id="desk_profile_invalid"></a>`DESK_PROFILE_INVALID` | `daemon-adapter/internal/headless/qemu_desk_launch.py:1475`, `daemon-adapter/internal/headless/qemu_desk_launch.py:1485`, `daemon-adapter/internal/headless/qemu_desk_launch.py:1495`, `daemon-adapter/internal/headless/qemu_desk_launch.py:1510`, `daemon-adapter/internal/headless/qemu_desk_launch.py:1513`, `daemon-adapter/internal/headless/qemu_desk_launch.py:2098` | unreviewed | — |
+| <a id="desk_profile_unqualified"></a>`DESK_PROFILE_UNQUALIFIED` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:800`, `daemon-adapter/tools/b5_desk_driver.py:1218`, `docs/b5/G02_RUN.sh:942`, `docs/b5/g02_private_runtime.py:261`, `docs/b5/g02_private_runtime.py:267`, `docs/b5/g02_private_runtime.py:279` | unreviewed | — |
+| <a id="desk_recovery_launch_unregistered"></a>`DESK_RECOVERY_LAUNCH_UNREGISTERED` | `daemon-adapter/tools/b5_desk_driver.py:2268` | unreviewed | — |
+| <a id="desk_replaced"></a>`DESK_REPLACED` | `daemon-adapter/guest-kit/desk/fc_desk_live.py:166`, `daemon-adapter/internal/headless/b5_desk_gate_integration.py:38`, `daemon-adapter/internal/headless/b5_desk_gate_integration.py:44`, `daemon-adapter/internal/headless/qemu_desk_launch.py:6787`, `daemon-adapter/internal/headless/qemu_desk_launch.py:6865`, `daemon-adapter/internal/headless/qemu_desk_launch.py:6867` | unreviewed | — |
+| <a id="desk_runtime_unverified"></a>`DESK_RUNTIME_UNVERIFIED` | `daemon-adapter/internal/headless/b5_qualification.py:101`, `daemon-adapter/internal/headless/b5_qualification.py:107`, `daemon-adapter/internal/headless/b5_qualification.py:111`, `daemon-adapter/internal/headless/b5_qualification.py:114`, `daemon-adapter/internal/headless/b5_qualification.py:142`, `daemon-adapter/internal/headless/b5_qualification.py:149` | unreviewed | — |
+| <a id="desk_stale_open"></a>`DESK_STALE_OPEN` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1546`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1551`, `daemon-adapter/tools/b5_desk_driver.py:911`, `daemon-adapter/tools/b5_desk_driver.py:918`, `daemon-adapter/tools/b5_desk_driver.py:927`, `daemon-adapter/tools/b5_desk_driver.py:929` | unreviewed | — |
+| <a id="desk_startup_in_progress"></a>`DESK_STARTUP_IN_PROGRESS` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1693`, `daemon-adapter/tools/b5_desk_driver.py:2325` | unreviewed | — |
+| <a id="desk_still_live"></a>`DESK_STILL_LIVE` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1564`, `daemon-adapter/internal/headless/b5_desk_gate_integration.py:328`, `daemon-adapter/tools/b5_desk_driver.py:2179`, `daemon-adapter/tools/b5_desk_driver.py:2189` | unreviewed | — |
+| <a id="desk_stopped"></a>`DESK_STOPPED` | `daemon-adapter/internal/headless/qemu_desk_launch.py:6791`, `daemon-adapter/internal/headless/qemu_desk_launch.py:6852`, `daemon-adapter/internal/headless/qemu_desk_launch.py:6859`, `daemon-adapter/internal/headless/qemu_desk_launch.py:6861`, `daemon-adapter/internal/headless/qemu_desk_launch.py:6941`, `daemon-adapter/tools/b5_desk_public.py:60` | unreviewed | — |
+| <a id="desk_stop_requested"></a>`DESK_STOP_REQUESTED` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1790`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:2228`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:2230`, `daemon-adapter/internal/headless/qemu_desk_launch.py:4225`, `daemon-adapter/internal/headless/qemu_desk_launch.py:5400`, `daemon-adapter/internal/headless/qemu_desk_launch.py:5517` | unreviewed | — |
+| <a id="desk_touch_evidence_missing"></a>`DESK_TOUCH_EVIDENCE_MISSING` | `daemon-adapter/internal/headless/qemu_desk_launch.py:7125`, `daemon-adapter/internal/headless/qemu_desk_launch.py:7127`, `daemon-adapter/internal/headless/qemu_desk_launch.py:7135`, `daemon-adapter/internal/headless/qemu_desk_launch.py:7139`, `daemon-adapter/internal/headless/qemu_desk_launch.py:7145`, `daemon-adapter/internal/headless/qemu_desk_launch.py:7151` | unreviewed | — |
+| <a id="desk_transaction_mismatch"></a>`DESK_TRANSACTION_MISMATCH` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1071`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1954`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:2241`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:2763`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:2774`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:2799` | unreviewed | — |
+| <a id="desk_transport_unready"></a>`DESK_TRANSPORT_UNREADY` | `daemon-adapter/internal/headless/qemu_desk_launch.py:4283`, `daemon-adapter/internal/headless/qemu_desk_launch.py:4301`, `daemon-adapter/internal/headless/qemu_desk_launch.py:4310` | unreviewed | — |
+| <a id="desk_unclaimed_release_pending"></a>`DESK_UNCLAIMED_RELEASE_PENDING` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:874`, `daemon-adapter/internal/headless/b5_desk_gate_integration.py:237`, `daemon-adapter/tools/b5_desk_driver.py:1001` | unreviewed | — |
+| <a id="display_invalid"></a>`DISPLAY_INVALID` | `daemon-adapter/internal/frames/displaytap.go:70`, `daemon-adapter/internal/frames/displaytap.go:384`, `daemon-adapter/internal/frames/displaytap.go:387`, `daemon-adapter/internal/frames/displaytap.go:390`, `daemon-adapter/internal/frames/displaytap.go:660`, `daemon-adapter/internal/frames/displaytap_ring.go:26` | unreviewed | — |
+| <a id="display_missing"></a>`DISPLAY_MISSING` | `daemon-adapter/internal/frames/displaytap.go:69`, `daemon-adapter/internal/frames/displaytap.go:380`, `daemon-adapter/internal/frames/displaytap.go:657` | unreviewed | — |
+| <a id="display_unsupported"></a>`DISPLAY_UNSUPPORTED` | `daemon-adapter/internal/frames/displaytap.go:71` | unreviewed | — |
+| <a id="display_vm_no_container"></a>`DISPLAY_VM_NO_CONTAINER` | `daemon-adapter/internal/frames/displaytap.go:74` | unreviewed | — |
+| <a id="driver_config_invalid"></a>`DRIVER_CONFIG_INVALID` | `daemon-adapter/tools/b5_desk_driver.py:3188` | unreviewed | — |
+| <a id="driver_failed"></a>`DRIVER_FAILED` | `daemon-adapter/tools/b5_desk_gate.py:262` | unreviewed | — |
+| <a id="driver_runtime_unavailable"></a>`DRIVER_RUNTIME_UNAVAILABLE` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1909`, `daemon-adapter/tools/b5_desk_driver.py:168` | unreviewed | — |
+| <a id="driver_silent"></a>`DRIVER_SILENT` | `daemon-adapter/tools/b5_desk_gate.py:262` | unreviewed | — |
+| <a id="f2_3a_desk_live_blocked"></a>`F2_3A_DESK_LIVE_BLOCKED` | `daemon-adapter/guest-kit/desk/fc_desk_live.py:327` | unreviewed | — |
+| <a id="f2_r7_fixture_blocked"></a>`F2_R7_FIXTURE_BLOCKED` | `daemon-adapter/internal/headless/fc_boot_r7_fixture.py:528` | unreviewed | — |
+| <a id="fcbootl_unavailable"></a>`FCBOOTL_UNAVAILABLE` | `daemon-adapter/internal/headless/qemu_desk.py:35`, `daemon-adapter/internal/headless/qemu_desk.py:151`, `daemon-adapter/internal/headless/qemu_desk.py:385`, `daemon-adapter/internal/headless/qemu_desk_integration.py:53`, `daemon-adapter/internal/headless/qemu_desk_integration.py:265`, `daemon-adapter/tools/b5_desk_driver.py:207` | unreviewed | — |
 | <a id="foreign_identity"></a>`FOREIGN_IDENTITY` | `daemon-adapter/internal/capsule/slots/store.go:297`, `daemon-adapter/internal/capsule/slots_bridge.go:293`, `daemon-adapter/internal/capsule/slots_bridge.go:301` | unreviewed | — |
 | <a id="foreign_slot"></a>`FOREIGN_SLOT` | `daemon-adapter/internal/capsule/slots/store.go:472`, `daemon-adapter/internal/capsule/slots/store.go:645`, `daemon-adapter/internal/capsule/slots/store.go:1028`, `daemon-adapter/internal/capsule/slots_bridge.go:228`, `daemon-adapter/internal/capsule/slots_bridge.go:251` | unreviewed | — |
-| <a id="grant_expired"></a>`GRANT_EXPIRED` | `daemon-adapter/internal/headless/fc_boot.py:313` | unreviewed | — |
-| <a id="grant_invalid"></a>`GRANT_INVALID` | `daemon-adapter/internal/headless/fc_boot.py:267`, `daemon-adapter/internal/headless/fc_boot.py:300`, `daemon-adapter/internal/headless/fc_boot.py:304`, `daemon-adapter/internal/headless/fc_boot.py:311`, `daemon-adapter/internal/headless/fc_boot_owner.py:313` | unreviewed | — |
-| <a id="grant_mismatch"></a>`GRANT_MISMATCH` | `daemon-adapter/internal/headless/fc_boot.py:291`, `daemon-adapter/internal/headless/fc_boot_owner.py:318`, `daemon-adapter/internal/headless/fc_boot_owner.py:344`, `daemon-adapter/internal/headless/fc_boot_owner.py:474`, `daemon-adapter/internal/headless/fc_boot_owner.py:497`, `daemon-adapter/internal/headless/fc_boot_owner.py:516` | unreviewed | — |
-| <a id="grant_required"></a>`GRANT_REQUIRED` | `daemon-adapter/internal/headless/fc_boot.py:262` | unreviewed | — |
-| <a id="grant_unavailable"></a>`GRANT_UNAVAILABLE` | `daemon-adapter/internal/headless/fc_boot.py:324`, `daemon-adapter/internal/headless/fc_boot_owner.py:261`, `daemon-adapter/internal/headless/fc_boot_owner.py:328` | unreviewed | — |
+| <a id="g02_blocked_unchanged"></a>`G02_BLOCKED_UNCHANGED` | `daemon-adapter/internal/headless/b5_desk_gate_integration.py:268`, `daemon-adapter/tools/b5_desk_gate.py:806` | unreviewed | — |
+| <a id="gate_attempt_unsettled"></a>`GATE_ATTEMPT_UNSETTLED` | `daemon-adapter/internal/headless/b5_desk_gate_integration.py:304`, `daemon-adapter/internal/headless/b5_desk_gate_integration.py:330`, `daemon-adapter/tools/b5_desk_gate.py:178` | unreviewed | — |
+| <a id="gate_runtime_unavailable"></a>`GATE_RUNTIME_UNAVAILABLE` | `daemon-adapter/tools/b5_desk_gate.py:954` | unreviewed | — |
+| <a id="grant_already_claimed"></a>`GRANT_ALREADY_CLAIMED` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1354`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:2683`, `daemon-adapter/tools/b5_desk_driver.py:1053` | unreviewed | — |
+| <a id="grant_expired"></a>`GRANT_EXPIRED` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:3703`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:3704`, `daemon-adapter/internal/headless/fc_boot.py:370`, `daemon-adapter/internal/headless/qemu_desk.py:441`, `daemon-adapter/internal/headless/qemu_desk.py:597`, `daemon-adapter/internal/headless/qemu_desk_integration.py:239` | unreviewed | — |
+| <a id="grant_invalid"></a>`GRANT_INVALID` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:2606`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:2617`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:2623`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:3741`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:3744`, `daemon-adapter/internal/headless/fc_boot.py:324` | unreviewed | — |
+| <a id="grant_mismatch"></a>`GRANT_MISMATCH` | `daemon-adapter/internal/headless/fc_boot.py:348`, `daemon-adapter/internal/headless/fc_boot_owner.py:508`, `daemon-adapter/internal/headless/fc_boot_owner.py:534`, `daemon-adapter/internal/headless/fc_boot_owner.py:723`, `daemon-adapter/internal/headless/fc_boot_owner.py:746`, `daemon-adapter/internal/headless/fc_boot_owner.py:765` | unreviewed | — |
+| <a id="grant_required"></a>`GRANT_REQUIRED` | `daemon-adapter/internal/headless/fc_boot.py:319` | unreviewed | — |
+| <a id="grant_unavailable"></a>`GRANT_UNAVAILABLE` | `daemon-adapter/internal/headless/fc_boot.py:381`, `daemon-adapter/internal/headless/fc_boot_owner.py:451`, `daemon-adapter/internal/headless/fc_boot_owner.py:518`, `daemon-adapter/internal/headless/qemu_desk.py:466`, `daemon-adapter/internal/headless/qemu_desk_integration.py:70` | unreviewed | — |
 | <a id="helper_output_limit"></a>`HELPER_OUTPUT_LIMIT` | `daemon-adapter/internal/capsule/slots/store.go:863` | unreviewed | — |
-| <a id="host_program_unavailable"></a>`HOST_PROGRAM_UNAVAILABLE` | `daemon-adapter/internal/capsule/manager.go:305`, `ui/electron/roleHost.js:84`, `ui/electron/roleHost.js:100`, `ui/electron/roleHost.js:886`, `ui/src/App.vue:890`, `ui/src/App.vue:903` | unreviewed | — |
-| <a id="host_window_unavailable"></a>`HOST_WINDOW_UNAVAILABLE` | `daemon-adapter/internal/capsule/manager.go:307`, `ui/electron/roleHost.js:85`, `ui/electron/roleHost.js:187`, `ui/electron/roleHost.js:222`, `ui/electron/roleHost.js:689`, `ui/src/App.vue:925` | unreviewed | — |
+| <a id="host_program_unavailable"></a>`HOST_PROGRAM_UNAVAILABLE` | `daemon-adapter/internal/capsule/manager.go:326`, `ui/electron/roleHost.js:84`, `ui/electron/roleHost.js:100`, `ui/electron/roleHost.js:886`, `ui/src/App.vue:890`, `ui/src/App.vue:903` | unreviewed | — |
+| <a id="host_window_unavailable"></a>`HOST_WINDOW_UNAVAILABLE` | `daemon-adapter/internal/capsule/manager.go:328`, `ui/electron/roleHost.js:85`, `ui/electron/roleHost.js:187`, `ui/electron/roleHost.js:222`, `ui/electron/roleHost.js:689`, `ui/src/App.vue:925` | unreviewed | — |
 | <a id="identity_bound"></a>`IDENTITY_BOUND` | `daemon-adapter/internal/capsule/slots/store.go:305`, `daemon-adapter/internal/capsule/slots_bridge.go:101`, `daemon-adapter/internal/capsule/slots_bridge.go:132`, `daemon-adapter/internal/capsule/slots_bridge.go:149`, `tools/mv_demo.py:248`, `tools/mv_identity.py:424` | unreviewed | — |
 | <a id="identity_creation_unavailable"></a>`IDENTITY_CREATION_UNAVAILABLE` | `daemon-adapter/internal/capsule/slots_bridge.go:255` | unreviewed | — |
 | <a id="identity_protected"></a>`IDENTITY_PROTECTED` | `daemon-adapter/internal/capsule/slots/store.go:276`, `daemon-adapter/internal/capsule/slots/store.go:1194`, `daemon-adapter/internal/capsule/slots_bridge.go:238`, `tools/mv_identity.py:270`, `tools/mv_identity.py:448`, `tools/mv_identity.py:864` | unreviewed | — |
-| <a id="identity_unavailable"></a>`IDENTITY_UNAVAILABLE` | `daemon-adapter/internal/capsule/manager.go:303`, `tools/mv_identity.py:1018`, `ui/electron/main.js:74`, `ui/electron/main.js:2596`, `ui/electron/operatorBridge.js:93`, `ui/electron/operatorBridge.js:345` | unreviewed | — |
+| <a id="identity_unavailable"></a>`IDENTITY_UNAVAILABLE` | `daemon-adapter/internal/capsule/manager.go:324`, `daemon-adapter/internal/headless/qemu_desk_launch.py:3504`, `tools/mv_identity.py:1018`, `ui/electron/main.js:74`, `ui/electron/main.js:2596`, `ui/electron/operatorBridge.js:93` | unreviewed | — |
+| <a id="image_absent"></a>`IMAGE_ABSENT` | `daemon-adapter/tools/b5_r3_install_preflight.py:97` | unreviewed | — |
+| <a id="invalid_arguments"></a>`INVALID_ARGUMENTS` | `daemon-adapter/tools/b5_desk_driver.py:1260`, `daemon-adapter/tools/b5_desk_driver.py:3127`, `tools/mv_identity.py:231`, `tools/mv_identity.py:365`, `tools/mv_identity.py:1003` | unreviewed | — |
 | <a id="invalid_reference"></a>`INVALID_REFERENCE` | `daemon-adapter/internal/capsule/slots/store.go:420` | unreviewed | — |
-| <a id="invalid_request"></a>`INVALID_REQUEST` | `daemon-adapter/internal/headless/fc_boot.py:258`, `daemon-adapter/internal/headless/fc_boot.py:260`, `daemon-adapter/internal/headless/fc_boot.py:277`, `daemon-adapter/internal/headless/fc_boot_owner.py:242`, `daemon-adapter/internal/headless/fc_boot_owner.py:248`, `daemon-adapter/internal/headless/fc_boot_owner.py:277` | unreviewed | — |
+| <a id="invalid_request"></a>`INVALID_REQUEST` | `daemon-adapter/internal/headless/fc_boot.py:315`, `daemon-adapter/internal/headless/fc_boot.py:317`, `daemon-adapter/internal/headless/fc_boot.py:334`, `daemon-adapter/internal/headless/fc_boot_owner.py:432`, `daemon-adapter/internal/headless/fc_boot_owner.py:438`, `daemon-adapter/internal/headless/fc_boot_owner.py:467` | unreviewed | — |
 | <a id="invalid_slot_id"></a>`INVALID_SLOT_ID` | `daemon-adapter/internal/capsule/slots/store.go:250` | unreviewed | — |
-| <a id="invalid_tools_reply"></a>`INVALID_TOOLS_REPLY` | `daemon-adapter/internal/headless/fc_boot_owner.py:285`, `daemon-adapter/internal/headless/fc_boot_owner.py:291` | unreviewed | — |
-| <a id="login_active"></a>`LOGIN_ACTIVE` | `daemon-adapter/internal/capsule/login_lock.go:15`, `daemon-adapter/internal/capsule/login_lock.go:20`, `daemon-adapter/internal/capsule/manager.go:672` | unreviewed | — |
+| <a id="invalid_tools_reply"></a>`INVALID_TOOLS_REPLY` | `daemon-adapter/internal/headless/fc_boot_owner.py:475`, `daemon-adapter/internal/headless/fc_boot_owner.py:481` | unreviewed | — |
+| <a id="journal_unavailable"></a>`JOURNAL_UNAVAILABLE` | `daemon-adapter/internal/headless/qemu_desk.py:247`, `daemon-adapter/internal/headless/qemu_desk.py:302` | unreviewed | — |
+| <a id="lease_conflict"></a>`LEASE_CONFLICT` | `daemon-adapter/internal/headless/qemu_desk_integration.py:212`, `daemon-adapter/internal/headless/qemu_desk_integration.py:213` | unreviewed | — |
+| <a id="live_lines_conflict"></a>`LIVE_LINES_CONFLICT` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:2388`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:2514`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:2917`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:2921`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:2925`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:2952` | unreviewed | — |
+| <a id="live_lines_full"></a>`LIVE_LINES_FULL` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:2025`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:2478`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:3025`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:3033`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:3112`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:3120` | unreviewed | — |
+| <a id="live_lines_invalid"></a>`LIVE_LINES_INVALID` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:2094`, `daemon-adapter/internal/headless/b5_desk_gate_integration.py:84`, `daemon-adapter/internal/headless/b5_desk_gate_integration.py:264`, `daemon-adapter/internal/headless/b5_desk_gate_integration.py:434`, `daemon-adapter/internal/headless/b5_desk_gate_integration.py:442`, `daemon-adapter/internal/headless/b5_desk_gate_integration.py:916` | unreviewed | — |
+| <a id="live_lines_mismatch"></a>`LIVE_LINES_MISMATCH` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1067`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1156`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1192`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:3459`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:3467`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:3961` | unreviewed | — |
+| <a id="live_lines_required"></a>`LIVE_LINES_REQUIRED` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1131`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1230`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1234`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1989`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:3872`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:3875` | unreviewed | — |
+| <a id="login_active"></a>`LOGIN_ACTIVE` | `daemon-adapter/internal/capsule/login_lock.go:15`, `daemon-adapter/internal/capsule/login_lock.go:20`, `daemon-adapter/internal/capsule/manager.go:698` | unreviewed | — |
 | <a id="login_in_progress"></a>`LOGIN_IN_PROGRESS` | `daemon-adapter/internal/capsule/slots_bridge.go:142`, `tools/mv_identity.py:67`, `tools/mv_identity.py:839`, `tools/mv_identity.py:897`, `tools/mv_identity.py:904` | unreviewed | — |
 | <a id="maestro_unproved"></a>`MAESTRO_UNPROVED` | `daemon-adapter/internal/headless/scoped_attempt.go:90` | unreviewed | — |
 | <a id="net_domain_invalid"></a>`NET_DOMAIN_INVALID` | `daemon-adapter/internal/capsule/egress.go:36` | unreviewed | — |
-| <a id="net_egress_changed"></a>`NET_EGRESS_CHANGED` | `daemon-adapter/internal/capsule/egress_policy.go:41`, `daemon-adapter/internal/capsule/manager.go:993` | unreviewed | — |
+| <a id="net_egress_changed"></a>`NET_EGRESS_CHANGED` | `daemon-adapter/internal/capsule/egress_policy.go:41`, `daemon-adapter/internal/capsule/manager.go:1019` | unreviewed | — |
 | <a id="net_egress_invalid"></a>`NET_EGRESS_INVALID` | `daemon-adapter/internal/capsule/egress.go:31`, `daemon-adapter/internal/capsule/egress.go:128`, `daemon-adapter/internal/capsule/egress.go:149`, `daemon-adapter/internal/capsule/egress.go:152`, `daemon-adapter/internal/capsule/egress.go:162`, `daemon-adapter/internal/capsule/egress.go:205` | unreviewed | — |
 | <a id="net_egress_io"></a>`NET_EGRESS_IO` | `daemon-adapter/internal/capsule/egress.go:135`, `daemon-adapter/internal/capsule/egress.go:143`, `daemon-adapter/internal/capsule/egress.go:166`, `daemon-adapter/internal/capsule/egress.go:171`, `daemon-adapter/internal/capsule/egress.go:180`, `daemon-adapter/internal/capsule/egress.go:199` | unreviewed | — |
 | <a id="net_open_prereq"></a>`NET_OPEN_PREREQ` | `daemon-adapter/internal/capsule/egress_policy.go:160`, `ui/electron/operatorBridge.js:352`, `ui/electron/preload.js:213`, `ui/src/netmode/NetworkPanel.vue:29`, `ui/src/netmode/NetworkPanel.vue:47`, `ui/src/netmode/networkCopy.js:65` | unreviewed | — |
 | <a id="net_proxied_unsupported"></a>`NET_PROXIED_UNSUPPORTED` | `daemon-adapter/internal/capsule/egress_policy.go:61`, `daemon-adapter/internal/capsule/egress_policy.go:84`, `ui/electron/operatorBridge.js:353`, `ui/electron/preload.js:213`, `ui/src/netmode/NetworkPanel.vue:48`, `ui/src/netmode/networkCopy.js:64` | unreviewed | — |
+| <a id="not_fenceable"></a>`NOT_FENCEABLE` | `daemon-adapter/internal/headless/fc_boot_owner.py:990`, `daemon-adapter/internal/headless/qemu_desk_integration.py:251`, `daemon-adapter/internal/headless/qemu_desk_integration.py:332`, `daemon-adapter/tools/b5_desk_driver.py:1047`, `daemon-adapter/tools/b5_desk_driver.py:2778` | unreviewed | — |
+| <a id="not_withdrawable"></a>`NOT_WITHDRAWABLE` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:993`, `daemon-adapter/tools/b5_desk_driver.py:1047` | unreviewed | — |
 | <a id="occupancy_conflict"></a>`OCCUPANCY_CONFLICT` | `daemon-adapter/internal/headless/scoped_attempt.go:89` | unreviewed | — |
-| <a id="output_loss"></a>`OUTPUT_LOSS` | `daemon-adapter/guest_command_runtime/_schemas.py:252`, `agents/metaviewer_agents/_contracts_v02.py:1589`, `ui/electron/guestCommandValues.js:3`, `ui/electron/preload.js:3` | unreviewed | — |
-| <a id="ownership_refused"></a>`OWNERSHIP_REFUSED` | `daemon-adapter/internal/headless/fc_boot_owner.py:229` | unreviewed | — |
+| <a id="operator_channel_open"></a>`OPERATOR_CHANNEL_OPEN` | `daemon-adapter/internal/headless/b5_desk_gate_integration.py:402`, `daemon-adapter/tools/b5_desk_gate.py:791` | unreviewed | — |
+| <a id="output_loss"></a>`OUTPUT_LOSS` | `daemon-adapter/guest_command_runtime/_schemas.py:252`, `agents/metaviewer_agents/_contracts_v02.py:1595`, `ui/electron/guestCommandValues.js:3`, `ui/electron/preload.js:3` | unreviewed | — |
+| <a id="ownership_refused"></a>`OWNERSHIP_REFUSED` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1832`, `daemon-adapter/internal/headless/b5_desk_gate_integration.py:216`, `daemon-adapter/internal/headless/b5_desk_gate_integration.py:220`, `daemon-adapter/internal/headless/fc_boot_owner.py:419`, `daemon-adapter/internal/headless/qemu_desk_integration.py:207`, `daemon-adapter/internal/headless/qemu_desk_integration.py:401` | unreviewed | — |
+| <a id="owner_busy"></a>`OWNER_BUSY` | `daemon-adapter/internal/headless/qemu_desk.py:151`, `daemon-adapter/internal/headless/qemu_desk.py:245`, `daemon-adapter/internal/headless/qemu_desk_integration.py:353`, `daemon-adapter/tools/b5_desk_driver.py:207`, `daemon-adapter/tools/b5_desk_driver.py:2914`, `daemon-adapter/tools/b5_desk_driver.py:3172` | unreviewed | — |
+| <a id="owner_launch_failed"></a>`OWNER_LAUNCH_FAILED` | `daemon-adapter/internal/headless/fc_boot_owner.py:209` | unreviewed | — |
 | <a id="preflight_refused"></a>`PREFLIGHT_REFUSED` | `daemon-adapter/internal/headless/scoped_attempt.go:499` | unreviewed | — |
-| <a id="process_identity"></a>`PROCESS_IDENTITY` | `daemon-adapter/guest_command_runtime/_schemas.py:250`, `daemon-adapter/tools/rewind_runner.py:230`, `agents/metaviewer_agents/_contracts_v02.py:1587`, `ui/electron/guestCommandValues.js:3`, `ui/electron/preload.js:3` | unreviewed | — |
-| <a id="profile_already_bound"></a>`PROFILE_ALREADY_BOUND` | `daemon-adapter/internal/capsule/manager.go:299`, `daemon-adapter/internal/capsule/slots/store.go:1212`, `tools/mv_identity.py:376`, `tools/p18_exercise.py:71`, `tools/p18_r2_live.py:92`, `tools/p18_switch_check.py:34` | unreviewed | — |
-| <a id="profile_unsupported"></a>`PROFILE_UNSUPPORTED` | `daemon-adapter/internal/headless/fc_boot.py:31`, `daemon-adapter/internal/headless/fc_boot.py:284` | unreviewed | — |
+| <a id="process_identity"></a>`PROCESS_IDENTITY` | `daemon-adapter/guest_command_runtime/_schemas.py:250`, `daemon-adapter/tools/rewind_runner.py:230`, `agents/metaviewer_agents/_contracts_v02.py:1593`, `ui/electron/guestCommandValues.js:3`, `ui/electron/preload.js:3` | unreviewed | — |
+| <a id="profile_already_bound"></a>`PROFILE_ALREADY_BOUND` | `daemon-adapter/internal/capsule/manager.go:320`, `daemon-adapter/internal/capsule/slots/store.go:1212`, `tools/mv_identity.py:376`, `tools/p18_exercise.py:71`, `tools/p18_r2_live.py:92`, `tools/p18_switch_check.py:34` | unreviewed | — |
+| <a id="profile_unreadable"></a>`PROFILE_UNREADABLE` | `daemon-adapter/tools/b5_r3_install_preflight.py:293`, `daemon-adapter/tools/b5_r3_install_preflight.py:298` | unreviewed | — |
+| <a id="profile_unsupported"></a>`PROFILE_UNSUPPORTED` | `daemon-adapter/internal/headless/fc_boot.py:31`, `daemon-adapter/internal/headless/fc_boot.py:341` | unreviewed | — |
+| <a id="proof_failed"></a>`PROOF_FAILED` | `daemon-adapter/internal/headless/b5_desk_gate_integration.py:344`, `daemon-adapter/internal/headless/b5_desk_gate_integration.py:455`, `daemon-adapter/internal/headless/b5_desk_gate_integration.py:471`, `daemon-adapter/internal/headless/b5_desk_gate_integration.py:632`, `daemon-adapter/internal/headless/b5_desk_gate_integration.py:724`, `daemon-adapter/internal/headless/b5_desk_gate_integration.py:778` | unreviewed | — |
+| <a id="psi_pressure_exceeded"></a>`PSI_PRESSURE_EXCEEDED` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:2282`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:2287`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:2290`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:2346`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:2350`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:2366` | [reviewed](#review-psi_pressure_exceeded) | See review |
 | <a id="ram_admission_refused"></a>`RAM_ADMISSION_REFUSED` | `daemon-adapter/internal/daemon/ram_admission.go:90`, `daemon-adapter/internal/daemon/ram_admission.go:275`, `ui/electron/authorityWire.js:977`, `ui/electron/main.js:77`, `ui/electron/main.js:2053`, `ui/electron/profilePicker.js:71` | unreviewed | — |
 | <a id="rename_exchange_unsupported"></a>`RENAME_EXCHANGE_UNSUPPORTED` | `daemon-adapter/internal/capsule/slots/store.go:667` | unreviewed | — |
-| <a id="replay_superseded"></a>`REPLAY_SUPERSEDED` | `daemon-adapter/internal/headless/fc_boot_owner.py:36` | unreviewed | — |
-| <a id="request_id_conflict"></a>`REQUEST_ID_CONFLICT` | `daemon-adapter/internal/headless/fc_boot.py:370` | unreviewed | — |
-| <a id="reservation_closed"></a>`RESERVATION_CLOSED` | `daemon-adapter/internal/headless/fc_boot_owner.py:284` | unreviewed | — |
-| <a id="server_busy"></a>`SERVER_BUSY` | `daemon-adapter/internal/headless/fc_boot_owner.py:37`, `daemon-adapter/internal/headless/fc_boot_owner.py:38` | unreviewed | — |
+| <a id="replay_superseded"></a>`REPLAY_SUPERSEDED` | `daemon-adapter/internal/headless/fc_boot_owner.py:37`, `daemon-adapter/internal/headless/qemu_desk_integration.py:93` | unreviewed | — |
+| <a id="request_id_conflict"></a>`REQUEST_ID_CONFLICT` | `daemon-adapter/guest-kit/desk/fc_desk_live.py:165`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:3768`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:3769`, `daemon-adapter/internal/headless/fc_boot.py:427`, `daemon-adapter/tools/b5_desk_public.py:284` | unreviewed | — |
+| <a id="reservation_closed"></a>`RESERVATION_CLOSED` | `daemon-adapter/internal/headless/fc_boot_owner.py:474` | unreviewed | — |
+| <a id="server_busy"></a>`SERVER_BUSY` | `daemon-adapter/internal/headless/fc_boot_owner.py:38`, `daemon-adapter/internal/headless/fc_boot_owner.py:39`, `daemon-adapter/internal/headless/qemu_desk.py:151`, `daemon-adapter/tools/b5_desk_driver.py:207` | unreviewed | — |
 | <a id="slot_architecture_unsupported"></a>`SLOT_ARCHITECTURE_UNSUPPORTED` | `daemon-adapter/internal/capsule/slots_bridge.go:66` | unreviewed | — |
 | <a id="slot_configuration_required"></a>`SLOT_CONFIGURATION_REQUIRED` | `daemon-adapter/internal/capsule/slots/store.go:105` | unreviewed | — |
 | <a id="slot_disk_inodes"></a>`SLOT_DISK_INODES` | `daemon-adapter/internal/capsule/slots/store.go:660`, `daemon-adapter/internal/capsule/slots/store.go:940` | unreviewed | — |
@@ -171,13 +262,21 @@ Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection co
 | <a id="slot_quota"></a>`SLOT_QUOTA` | `daemon-adapter/internal/capsule/slots/store.go:114`, `daemon-adapter/internal/capsule/slots/store.go:492`, `daemon-adapter/internal/capsule/slots/store.go:503`, `daemon-adapter/internal/capsule/slots/store.go:538` | unreviewed | — |
 | <a id="slot_reconciliation_required"></a>`SLOT_RECONCILIATION_REQUIRED` | `daemon-adapter/internal/capsule/slots/store.go:329`, `daemon-adapter/internal/capsule/slots/store.go:344` | unreviewed | — |
 | <a id="slot_store_unavailable"></a>`SLOT_STORE_UNAVAILABLE` | `daemon-adapter/internal/capsule/slots_bridge.go:182`, `ui/src/identities/StoredDataSlots.vue:25` | unreviewed | — |
-| <a id="surface_capacity_or_quarantine"></a>`SURFACE_CAPACITY_OR_QUARANTINE` | `daemon-adapter/internal/capsule/manager.go:301`, `ui/electron/roleHost.js:81`, `ui/electron/roleHost.js:894` | unreviewed | — |
-| <a id="surface_not_human_controlled"></a>`SURFACE_NOT_HUMAN_CONTROLLED` | `daemon-adapter/internal/capsule/host_window.go:710`, `daemon-adapter/internal/capsule/manager.go:1570`, `daemon-adapter/internal/capsule/manager.go:1730`, `daemon-adapter/internal/capsule/manager.go:1771`, `ui/electron/authorityWire.js:234` | unreviewed | — |
-| <a id="teardown_unverified"></a>`TEARDOWN_UNVERIFIED` | `daemon-adapter/internal/headless/fc_boot.py:412` | unreviewed | — |
-| <a id="text_too_long"></a>`TEXT_TOO_LONG` | `daemon-adapter/internal/capsule/host_window.go:625`, `daemon-adapter/internal/capsule/manager.go:1609` | unreviewed | — |
-| <a id="tools_peer_mismatch"></a>`TOOLS_PEER_MISMATCH` | `daemon-adapter/internal/headless/fc_boot_owner.py:145` | unreviewed | — |
+| <a id="source_build_failed"></a>`SOURCE_BUILD_FAILED` | `daemon-adapter/tools/b5_r3_install_preflight.py:190` | unreviewed | — |
+| <a id="surface_capacity_or_quarantine"></a>`SURFACE_CAPACITY_OR_QUARANTINE` | `daemon-adapter/internal/capsule/manager.go:322`, `ui/electron/roleHost.js:81`, `ui/electron/roleHost.js:894` | unreviewed | — |
+| <a id="surface_not_human_controlled"></a>`SURFACE_NOT_HUMAN_CONTROLLED` | `daemon-adapter/internal/capsule/host_window.go:710`, `daemon-adapter/internal/capsule/manager.go:1635`, `daemon-adapter/internal/capsule/manager.go:1805`, `daemon-adapter/internal/capsule/manager.go:1846`, `ui/electron/authorityWire.js:234` | unreviewed | — |
+| <a id="teardown_unverified"></a>`TEARDOWN_UNVERIFIED` | `daemon-adapter/internal/headless/fc_boot.py:477` | unreviewed | — |
+| <a id="text_too_long"></a>`TEXT_TOO_LONG` | `daemon-adapter/internal/capsule/host_window.go:625`, `daemon-adapter/internal/capsule/manager.go:1681` | unreviewed | — |
+| <a id="tools_desk_authority_unavailable"></a>`TOOLS_DESK_AUTHORITY_UNAVAILABLE` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:787`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:821`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:846`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:898`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:918`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:1030` | unreviewed | — |
+| <a id="tools_next_invocation_changed"></a>`TOOLS_NEXT_INVOCATION_CHANGED` | `daemon-adapter/tools/b5_desk_driver.py:1179`, `daemon-adapter/tools/b5_desk_preflight.py:43`, `daemon-adapter/tools/b5_desk_preflight.py:53`, `daemon-adapter/tools/b5_desk_preflight.py:282`, `daemon-adapter/tools/b5_desk_public.py:352`, `docs/b5/g02_private_runtime.py:230` | unreviewed | — |
+| <a id="tools_next_not_ready"></a>`TOOLS_NEXT_NOT_READY` | `daemon-adapter/internal/headless/b5_desk_gate_integration.py:393`, `daemon-adapter/internal/headless/b5_desk_gate_integration.py:395`, `daemon-adapter/tools/b5_desk_preflight.py:43`, `daemon-adapter/tools/b5_desk_preflight.py:47`, `daemon-adapter/tools/b5_desk_preflight.py:135`, `daemon-adapter/tools/b5_desk_preflight.py:276` | unreviewed | — |
+| <a id="tools_next_pin_mismatch"></a>`TOOLS_NEXT_PIN_MISMATCH` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:778`, `daemon-adapter/tools/b5_desk_preflight.py:52`, `daemon-adapter/tools/b5_desk_preflight.py:219`, `docs/b5/g02_private_runtime.py:383`, `docs/b5/g02_private_runtime.py:655`, `docs/b5/g02_private_runtime.py:891` | unreviewed | — |
+| <a id="tools_next_ready_record_absent"></a>`TOOLS_NEXT_READY_RECORD_ABSENT` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:766`, `daemon-adapter/tools/b5_desk_preflight.py:43`, `daemon-adapter/tools/b5_desk_preflight.py:49`, `daemon-adapter/tools/b5_desk_preflight.py:226` | unreviewed | — |
+| <a id="tools_peer_mismatch"></a>`TOOLS_PEER_MISMATCH` | `daemon-adapter/internal/headless/fc_boot_owner.py:328` | unreviewed | — |
+| <a id="tools_pin_error"></a>`TOOLS_PIN_ERROR` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:3205` | unreviewed | — |
 | <a id="trailing_json"></a>`TRAILING_JSON` | `daemon-adapter/internal/capsule/slots/store.go:151` | unreviewed | — |
-| <a id="transaction_id_conflict"></a>`TRANSACTION_ID_CONFLICT` | `daemon-adapter/internal/headless/fc_boot_owner.py:36` | unreviewed | — |
+| <a id="transaction_id_conflict"></a>`TRANSACTION_ID_CONFLICT` | `daemon-adapter/internal/headless/fc_boot_owner.py:37`, `daemon-adapter/internal/headless/qemu_desk.py:275`, `daemon-adapter/internal/headless/qemu_desk.py:293`, `daemon-adapter/internal/headless/qemu_desk_integration.py:214` | unreviewed | — |
+| <a id="uncertain_outcome"></a>`UNCERTAIN_OUTCOME` | `daemon-adapter/internal/headless/b5_desk_driver_integration.py:4116`, `daemon-adapter/internal/headless/b5_desk_driver_integration.py:4138`, `daemon-adapter/internal/headless/fc_boot_owner.py:238`, `daemon-adapter/internal/headless/fc_boot_owner.py:244`, `daemon-adapter/tools/b5_desk_public.py:299`, `agents/metaviewer_agents/mvctl.py:786` | unreviewed | — |
 | <a id="unqualified_filesystem"></a>`UNQUALIFIED_FILESYSTEM` | `daemon-adapter/internal/capsule/slots/store.go:181` | unreviewed | — |
 | <a id="unsafe_directory"></a>`UNSAFE_DIRECTORY` | `daemon-adapter/internal/capsule/slots/store.go:162` | unreviewed | — |
 | <a id="unsafe_guard"></a>`UNSAFE_GUARD` | `daemon-adapter/internal/capsule/slots/store.go:240` | unreviewed | — |
@@ -185,18 +284,18 @@ Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection co
 | <a id="unsafe_path"></a>`UNSAFE_PATH` | `daemon-adapter/internal/capsule/slots/store.go:108`, `daemon-adapter/internal/capsule/slots/store.go:119`, `tools/mv_demo.py:84`, `tools/mv_demo.py:86`, `tools/mv_demo.py:92`, `tools/mv_demo.py:328` | unreviewed | — |
 | <a id="unsafe_profile"></a>`UNSAFE_PROFILE` | `daemon-adapter/internal/capsule/slots/store.go:313`, `daemon-adapter/internal/capsule/slots/store.go:621`, `daemon-adapter/internal/capsule/slots/store.go:1208` | unreviewed | — |
 | <a id="unsafe_slot"></a>`UNSAFE_SLOT` | `daemon-adapter/internal/capsule/slots/store.go:488`, `daemon-adapter/internal/capsule/slots/store.go:981`, `daemon-adapter/internal/capsule/slots/store.go:1182` | unreviewed | — |
-| <a id="witness_invalid"></a>`WITNESS_INVALID` | `daemon-adapter/internal/headless/fc_boot_owner.py:483`, `daemon-adapter/internal/headless/fc_boot_owner.py:540` | unreviewed | — |
+| <a id="witness_invalid"></a>`WITNESS_INVALID` | `daemon-adapter/internal/headless/fc_boot_owner.py:732`, `daemon-adapter/internal/headless/fc_boot_owner.py:789`, `daemon-adapter/internal/headless/qemu_desk.py:480`, `daemon-adapter/internal/headless/qemu_desk_integration.py:227`, `daemon-adapter/internal/headless/qemu_desk_integration.py:229` | unreviewed | — |
 
 ## Family adapter-fault: Adapter faults shown as ADAPTER_* in the UI
 
 | Code | Source coordinates [CITED] | Review | Source text |
 |---|---|---|---|
-| <a id="adapter_binding"></a>`ADAPTER_BINDING` | `daemon-adapter/internal/capsule/host_window.go:247`, `daemon-adapter/internal/capsule/human_binding.go:38`, `daemon-adapter/internal/capsule/human_binding.go:42`, `daemon-adapter/internal/capsule/manager.go:1153`, `daemon-adapter/internal/capsule/manager.go:1157` | unreviewed | Adapter wire code `binding`; detail texts in source: `native run or frame allocation already observed`; `human binding directory unavailable`; `private human binding directory required`; `native container already observed`. |
-| <a id="adapter_configuration"></a>`ADAPTER_CONFIGURATION` | `daemon-adapter/internal/capsule/capsule.go:422`, `daemon-adapter/internal/capsule/host_window.go:251`, `daemon-adapter/internal/capsule/host_window.go:254`, `daemon-adapter/internal/capsule/host_xpra.go:429`, `daemon-adapter/internal/capsule/liveness.go:33`, `daemon-adapter/internal/capsule/manager.go:347` | unreviewed | Adapter wire code `configuration`; detail texts in source: `native profile and session configuration required`; `failed to allocate host-window frames directory`; `failed to secure host-window frames directory`; `host-xpra requires process runner` (and 41 more). |
-| <a id="adapter_correlation"></a>`ADAPTER_CORRELATION` | `daemon-adapter/internal/capsule/manager.go:1862` | unreviewed | Adapter wire code `correlation`; detail texts in source: `reserved correlation identity required`. |
-| <a id="adapter_execution"></a>`ADAPTER_EXECUTION` | `daemon-adapter/internal/capsule/process.go:237`, `daemon-adapter/internal/capsule/process.go:284`, `daemon-adapter/internal/capsule/process.go:292`, `daemon-adapter/internal/capsule/process.go:329`, `daemon-adapter/internal/view/process.go:106` | unreviewed | Adapter wire code `execution`; detail texts in source: `unadmitted executable`; `native pipe failed before start`; `native executable failed before start`; `view launch failed`. |
-| <a id="adapter_frame"></a>`ADAPTER_FRAME` | `daemon-adapter/internal/capsule/host_window.go:378`, `daemon-adapter/internal/capsule/host_window.go:419`, `daemon-adapter/internal/capsule/host_window.go:430`, `daemon-adapter/internal/capsule/host_window.go:592`, `daemon-adapter/internal/capsule/host_window.go:691`, `daemon-adapter/internal/capsule/manager.go:567` | unreviewed | Adapter wire code `frame`; detail texts in source: `invalid host window XWD frame`; `native capture window or geometry changed`; `native frame allocation mismatch`; `current native frame witness required before input` (and 3 more). |
-| <a id="adapter_handshake"></a>`ADAPTER_HANDSHAKE` | `daemon-adapter/internal/daemon/environment.go:1487` | unreviewed | Adapter wire code `handshake`; detail texts in source: `hello already accepted`. |
+| <a id="adapter_binding"></a>`ADAPTER_BINDING` | `daemon-adapter/internal/capsule/host_window.go:247`, `daemon-adapter/internal/capsule/human_binding.go:38`, `daemon-adapter/internal/capsule/human_binding.go:42`, `daemon-adapter/internal/capsule/manager.go:1201`, `daemon-adapter/internal/capsule/manager.go:1205` | unreviewed | Adapter wire code `binding`; detail texts in source: `native run or frame allocation already observed`; `human binding directory unavailable`; `private human binding directory required`; `native container already observed`. |
+| <a id="adapter_configuration"></a>`ADAPTER_CONFIGURATION` | `daemon-adapter/internal/capsule/capsule.go:422`, `daemon-adapter/internal/capsule/host_window.go:251`, `daemon-adapter/internal/capsule/host_window.go:254`, `daemon-adapter/internal/capsule/host_xpra.go:429`, `daemon-adapter/internal/capsule/liveness.go:33`, `daemon-adapter/internal/capsule/manager.go:368` | unreviewed | Adapter wire code `configuration`; detail texts in source: `native profile and session configuration required`; `failed to allocate host-window frames directory`; `failed to secure host-window frames directory`; `host-xpra requires process runner` (and 42 more). |
+| <a id="adapter_correlation"></a>`ADAPTER_CORRELATION` | `daemon-adapter/internal/capsule/manager.go:1937` | unreviewed | Adapter wire code `correlation`; detail texts in source: `reserved correlation identity required`. |
+| <a id="adapter_execution"></a>`ADAPTER_EXECUTION` | `daemon-adapter/internal/capsule/process.go:295`, `daemon-adapter/internal/capsule/process.go:342`, `daemon-adapter/internal/capsule/process.go:350`, `daemon-adapter/internal/capsule/process.go:387`, `daemon-adapter/internal/view/process.go:106` | unreviewed | Adapter wire code `execution`; detail texts in source: `unadmitted executable`; `native pipe failed before start`; `native executable failed before start`; `view launch failed`. |
+| <a id="adapter_frame"></a>`ADAPTER_FRAME` | `daemon-adapter/internal/capsule/host_window.go:378`, `daemon-adapter/internal/capsule/host_window.go:419`, `daemon-adapter/internal/capsule/host_window.go:430`, `daemon-adapter/internal/capsule/host_window.go:592`, `daemon-adapter/internal/capsule/host_window.go:691`, `daemon-adapter/internal/capsule/manager.go:588` | unreviewed | Adapter wire code `frame`; detail texts in source: `invalid host window XWD frame`; `native capture window or geometry changed`; `native frame allocation mismatch`; `current native frame witness required before input` (and 3 more). |
+| <a id="adapter_handshake"></a>`ADAPTER_HANDSHAKE` | `daemon-adapter/internal/daemon/environment.go:1489` | unreviewed | Adapter wire code `handshake`; detail texts in source: `hello already accepted`. |
 | <a id="adapter_host_program_unavailable"></a>`ADAPTER_HOST_PROGRAM_UNAVAILABLE` | `daemon-adapter/internal/capsule/host_xpra.go:183`, `daemon-adapter/internal/capsule/host_xpra.go:189`, `daemon-adapter/internal/capsule/host_xpra.go:212`, `daemon-adapter/internal/capsule/host_xpra.go:282`, `daemon-adapter/internal/capsule/host_xpra.go:320`, `daemon-adapter/internal/capsule/host_xpra.go:329` | unreviewed | Adapter wire code `host_program_unavailable`; detail texts in source: `recorded process group absent`; `stale process witness: no signal sent`; `recorded group removal unverified`; `private display/socket readiness timed out` (and 12 more). |
 | <a id="adapter_host_window_resized"></a>`ADAPTER_HOST_WINDOW_RESIZED` | `daemon-adapter/internal/capsule/host_window.go:396` | unreviewed | Adapter wire code `host_window_resized`; detail texts in source: `capture geometry changed`. |
 | <a id="adapter_host_window_unavailable"></a>`ADAPTER_HOST_WINDOW_UNAVAILABLE` | `daemon-adapter/internal/capsule/host_window.go:147`, `daemon-adapter/internal/capsule/host_window.go:165`, `daemon-adapter/internal/capsule/host_window.go:168`, `daemon-adapter/internal/capsule/host_window.go:171`, `daemon-adapter/internal/capsule/host_window.go:176`, `daemon-adapter/internal/capsule/host_window.go:227` | unreviewed | Adapter wire code `host_window_unavailable`; detail texts in source: `invalid native window inventory`; `host_window_unavailable: window witness changed`; `host_window_unavailable: window minimized`; `bound window geometry unavailable` (and 15 more). |
@@ -204,18 +303,18 @@ Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection co
 | <a id="adapter_input"></a>`ADAPTER_INPUT` | `daemon-adapter/internal/capsule/host_window.go:604`, `daemon-adapter/internal/capsule/host_window.go:609`, `daemon-adapter/internal/capsule/host_window.go:613`, `daemon-adapter/internal/capsule/host_window.go:622`, `daemon-adapter/internal/capsule/host_window.go:629`, `daemon-adapter/internal/capsule/host_window.go:751` | unreviewed | Adapter wire code `input`; detail texts in source: `invalid click`; `invalid key`; `invalid key chord`; `invalid text` (and 7 more). |
 | <a id="adapter_malformed_cli"></a>`ADAPTER_MALFORMED_CLI` | `daemon-adapter/internal/capsule/capsule.go:342`, `daemon-adapter/internal/capsule/capsule.go:346`, `daemon-adapter/internal/capsule/capsule.go:350`, `daemon-adapter/internal/capsule/capsule.go:357`, `daemon-adapter/internal/capsule/capsule.go:363`, `daemon-adapter/internal/capsule/capsule.go:367` | unreviewed | Adapter wire code `malformed_cli`; detail texts in source: `invalid holdings state_sha256`; `invalid holdings tick`; `invalid holdings revision`; `invalid holdings frame_state_sha256` (and 15 more). |
 | <a id="adapter_native_busy"></a>`ADAPTER_NATIVE_BUSY` | `daemon-adapter/internal/capsule/process.go:105` | unreviewed | Adapter wire code `native_busy`; detail texts in source: `native control lock held`. |
-| <a id="adapter_native_failed"></a>`ADAPTER_NATIVE_FAILED` | `daemon-adapter/internal/capsule/manager.go:1870` | unreviewed | Adapter wire code `native_failed`; detail texts in source: `native operation has no verified result`. |
-| <a id="adapter_nested_depth"></a>`ADAPTER_NESTED_DEPTH` | `daemon-adapter/internal/capsule/manager.go:727`, `daemon-adapter/internal/capsule/manager.go:730`, `daemon-adapter/internal/capsule/manager.go:845` | unreviewed | Adapter wire code `nested_depth`; detail texts in source: `nested_depth must be 0 or 1`; `nested_depth requires desktop_capsule`; `profile nested_depth mismatch`. |
+| <a id="adapter_native_failed"></a>`ADAPTER_NATIVE_FAILED` | `daemon-adapter/internal/capsule/manager.go:1945` | unreviewed | Adapter wire code `native_failed`; detail texts in source: `native operation has no verified result`. |
+| <a id="adapter_nested_depth"></a>`ADAPTER_NESTED_DEPTH` | `daemon-adapter/internal/capsule/manager.go:753`, `daemon-adapter/internal/capsule/manager.go:756`, `daemon-adapter/internal/capsule/manager.go:871` | unreviewed | Adapter wire code `nested_depth`; detail texts in source: `nested_depth must be 0 or 1`; `nested_depth requires desktop_capsule`; `profile nested_depth mismatch`. |
 | <a id="adapter_profile"></a>`ADAPTER_PROFILE` | `daemon-adapter/internal/capsule/identity_profiles.go:148`, `daemon-adapter/internal/capsule/identity_profiles.go:151`, `daemon-adapter/internal/capsule/identity_profiles.go:159`, `daemon-adapter/internal/capsule/identity_profiles.go:213`, `daemon-adapter/internal/capsule/identity_profiles.go:216`, `daemon-adapter/internal/capsule/identity_profiles.go:265` | [reviewed](#review-adapter_profile) | See review |
-| <a id="adapter_protected_container"></a>`ADAPTER_PROTECTED_CONTAINER` | `daemon-adapter/internal/capsule/manager.go:733`, `daemon-adapter/internal/capsule/protect.go:24` | unreviewed | Adapter wire code `protected_container`; detail texts in source: `protected identity refused`; `native operation refused for protected container `. |
-| <a id="adapter_refused"></a>`ADAPTER_REFUSED` | `daemon-adapter/internal/capsule/host_window.go:763`, `daemon-adapter/internal/capsule/manager.go:662`, `daemon-adapter/internal/capsule/manager.go:711`, `daemon-adapter/internal/capsule/manager.go:1742`, `daemon-adapter/internal/view/process.go:89`, `daemon-adapter/internal/view/view.go:89` | unreviewed | Adapter wire code `refused`; detail texts in source: `native input refused`; `view unavailable or already registered`; `unsafe view process identity`; `manager closed` (and 2 more). |
+| <a id="adapter_protected_container"></a>`ADAPTER_PROTECTED_CONTAINER` | `daemon-adapter/internal/capsule/manager.go:759`, `daemon-adapter/internal/capsule/protect.go:24` | unreviewed | Adapter wire code `protected_container`; detail texts in source: `protected identity refused`; `native operation refused for protected container `. |
+| <a id="adapter_refused"></a>`ADAPTER_REFUSED` | `daemon-adapter/internal/capsule/host_window.go:763`, `daemon-adapter/internal/capsule/manager.go:683`, `daemon-adapter/internal/capsule/manager.go:737`, `daemon-adapter/internal/capsule/manager.go:1817`, `daemon-adapter/internal/view/process.go:89`, `daemon-adapter/internal/view/view.go:89` | unreviewed | Adapter wire code `refused`; detail texts in source: `native input refused`; `view unavailable or already registered`; `unsafe view process identity`; `manager closed` (and 2 more). |
 | <a id="adapter_ring_wire"></a>`ADAPTER_RING_WIRE` | `daemon-adapter/internal/capsule/ringmode.go:44` | unreviewed | Adapter wire code `ring_wire`; detail texts in source: `resident capture clock outside session`. |
-| <a id="adapter_schema"></a>`ADAPTER_SCHEMA` | `daemon-adapter/internal/capsule/manager.go:589` | unreviewed | Adapter wire code `schema`; detail texts in source: `unsupported request schema`. |
-| <a id="adapter_timeout"></a>`ADAPTER_TIMEOUT` | `daemon-adapter/internal/capsule/process.go:246` | unreviewed | Adapter wire code `timeout`; detail texts in source: `native command queue deadline`. |
+| <a id="adapter_schema"></a>`ADAPTER_SCHEMA` | `daemon-adapter/internal/capsule/manager.go:610` | unreviewed | Adapter wire code `schema`; detail texts in source: `unsupported request schema`. |
+| <a id="adapter_timeout"></a>`ADAPTER_TIMEOUT` | `daemon-adapter/internal/capsule/process.go:304` | unreviewed | Adapter wire code `timeout`; detail texts in source: `native command queue deadline`. |
 | <a id="adapter_unavailable"></a>`ADAPTER_UNAVAILABLE` | `daemon-adapter/internal/view/process.go:144`, `ui/electron/main.js:2549` | unreviewed | Adapter wire code `unavailable`; detail texts in source: `view readiness deadline`. |
-| <a id="adapter_uncertain"></a>`ADAPTER_UNCERTAIN` | `daemon-adapter/internal/capsule/manager.go:1099`, `daemon-adapter/internal/capsule/manager.go:1297`, `daemon-adapter/internal/capsule/manager.go:1320`, `daemon-adapter/internal/capsule/process.go:289`, `daemon-adapter/internal/capsule/process.go:294`, `daemon-adapter/internal/capsule/process.go:306` | unreviewed | Adapter wire code `uncertain`; detail texts in source: `profile `; `independent Holdings removal proof required`; `native command deadline or cancellation`; `native command failed without a verified result` (and 1 more). |
-| <a id="adapter_unknown_op"></a>`ADAPTER_UNKNOWN_OP` | `daemon-adapter/internal/capsule/manager.go:624` | unreviewed | Adapter wire code `unknown_op`; detail texts in source: `unknown surface operation`. |
-| <a id="adapter_usage"></a>`ADAPTER_USAGE` | `daemon-adapter/internal/capsule/manager.go:635`, `daemon-adapter/internal/capsule/manager.go:654`, `daemon-adapter/internal/capsule/manager.go:659`, `daemon-adapter/internal/daemon/environment.go:690`, `daemon-adapter/internal/view/process.go:49`, `daemon-adapter/internal/view/process.go:60` | unreviewed | Adapter wire code `usage`; detail texts in source: `surface_id required`; `invalid identity capsule`; `surface_id and recording_id required`; `unsupported operator command` (and 2 more). |
+| <a id="adapter_uncertain"></a>`ADAPTER_UNCERTAIN` | `daemon-adapter/internal/capsule/manager.go:1143`, `daemon-adapter/internal/capsule/manager.go:1316`, `daemon-adapter/internal/capsule/manager.go:1358`, `daemon-adapter/internal/capsule/manager.go:1381`, `daemon-adapter/internal/capsule/process.go:347`, `daemon-adapter/internal/capsule/process.go:352` | unreviewed | Adapter wire code `uncertain`; detail texts in source: `VM relay changed before readiness`; `VM retirement requires independent native identity`; `independent Holdings removal proof required`; `native command deadline or cancellation` (and 2 more). |
+| <a id="adapter_unknown_op"></a>`ADAPTER_UNKNOWN_OP` | `daemon-adapter/internal/capsule/manager.go:645` | unreviewed | Adapter wire code `unknown_op`; detail texts in source: `unknown surface operation`. |
+| <a id="adapter_usage"></a>`ADAPTER_USAGE` | `daemon-adapter/internal/capsule/manager.go:656`, `daemon-adapter/internal/capsule/manager.go:675`, `daemon-adapter/internal/capsule/manager.go:680`, `daemon-adapter/internal/daemon/environment.go:692`, `daemon-adapter/internal/view/process.go:49`, `daemon-adapter/internal/view/process.go:60` | unreviewed | Adapter wire code `usage`; detail texts in source: `surface_id required`; `invalid identity capsule`; `surface_id and recording_id required`; `unsupported operator command` (and 2 more). |
 
 ## Family ui-create: Capsule create refusals in the UI
 
@@ -232,13 +331,13 @@ Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection co
 | <a id="no_free_profile"></a>`NO_FREE_PROFILE` | `ui/src/App.vue:1276`, `ui/electron/profilePicker.js:71`, `ui/electron/profilePicker.js:274` | [reviewed](#review-no_free_profile) | See review |
 | <a id="no_identity"></a>`NO_IDENTITY` | `ui/src/App.vue:1277`, `ui/electron/authorityWire.js:859`, `ui/electron/authorityWire.js:864`, `ui/electron/profilePicker.js:71`, `ui/electron/profilePicker.js:277`, `ui/electron/profilePicker.js:422` | [reviewed](#review-no_identity) | See review |
 | <a id="picker_input_invalid"></a>`PICKER_INPUT_INVALID` | `ui/src/App.vue:1279`, `ui/electron/profilePicker.js:71`, `ui/electron/profilePicker.js:265`, `ui/electron/profilePicker.js:296`, `ui/electron/profilePicker.js:297`, `ui/electron/profilePicker.js:379` | unreviewed | — |
-| <a id="surface_create_busy"></a>`SURFACE_CREATE_BUSY` | `ui/src/App.vue:1288`, `ui/electron/authorityWire.js:733`, `ui/electron/authorityWire.js:735`, `ui/electron/authorityWire.js:945`, `ui/electron/authorityWire.js:947`, `ui/electron/hostBindings.js:1066` | [reviewed](#review-surface_create_busy) | See review |
+| <a id="surface_create_busy"></a>`SURFACE_CREATE_BUSY` | `ui/src/App.vue:1288`, `ui/electron/authorityWire.js:733`, `ui/electron/authorityWire.js:735`, `ui/electron/authorityWire.js:945`, `ui/electron/authorityWire.js:947`, `ui/electron/hostBindings.js:1069` | [reviewed](#review-surface_create_busy) | See review |
 | <a id="surface_create_failed"></a>`SURFACE_CREATE_FAILED` | `ui/src/App.vue:1290`, `ui/electron/authorityWire.js:846`, `ui/electron/authorityWire.js:855`, `ui/electron/main.js:71`, `ui/electron/main.js:2122`, `ui/src/core/hostAdapters.js:56` | unreviewed | — |
-| <a id="surface_create_invalid"></a>`SURFACE_CREATE_INVALID` | `ui/src/App.vue:1292`, `ui/electron/hostBindings.js:1300` | unreviewed | — |
+| <a id="surface_create_invalid"></a>`SURFACE_CREATE_INVALID` | `ui/src/App.vue:1292`, `ui/electron/hostBindings.js:1309` | unreviewed | — |
 | <a id="surface_create_kind_unavailable"></a>`SURFACE_CREATE_KIND_UNAVAILABLE` | `ui/src/App.vue:1291`, `ui/electron/authorityWire.js:980` | [reviewed](#review-surface_create_kind_unavailable) | See review |
-| <a id="surface_create_timeout"></a>`SURFACE_CREATE_TIMEOUT` | `ui/src/App.vue:1289`, `ui/electron/hostBindings.js:1071`, `ui/electron/main.js:2060`, `ui/electron/main.js:2116`, `ui/electron/main.js:2117` | [reviewed](#review-surface_create_timeout) | See review |
-| <a id="surface_profile_bound"></a>`SURFACE_PROFILE_BOUND` | `ui/src/App.vue:1280`, `ui/electron/hostBindings.js:1286`, `ui/electron/hostBindings.js:1289`, `ui/src/App.vue:1119` | [reviewed](#review-surface_profile_bound) | See review |
-| <a id="surface_profile_quarantined"></a>`SURFACE_PROFILE_QUARANTINED` | `ui/src/App.vue:1284`, `ui/electron/hostBindings.js:1286`, `ui/electron/hostBindings.js:1290` | [reviewed](#review-surface_profile_quarantined) | See review |
+| <a id="surface_create_timeout"></a>`SURFACE_CREATE_TIMEOUT` | `ui/src/App.vue:1289`, `ui/electron/hostBindings.js:1074`, `ui/electron/main.js:2060`, `ui/electron/main.js:2116`, `ui/electron/main.js:2117` | [reviewed](#review-surface_create_timeout) | See review |
+| <a id="surface_profile_bound"></a>`SURFACE_PROFILE_BOUND` | `ui/src/App.vue:1280`, `ui/electron/hostBindings.js:1295`, `ui/electron/hostBindings.js:1298`, `ui/src/App.vue:1119` | [reviewed](#review-surface_profile_bound) | See review |
+| <a id="surface_profile_quarantined"></a>`SURFACE_PROFILE_QUARANTINED` | `ui/src/App.vue:1284`, `ui/electron/hostBindings.js:1295`, `ui/electron/hostBindings.js:1299` | [reviewed](#review-surface_profile_quarantined) | See review |
 
 ## Family mw-run: mw_run refusals (agent runner)
 
@@ -425,14 +524,14 @@ Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection co
 | <a id="argv_nul"></a>`ARGV_NUL` | `ui/electron/ptyBroker.js:242` | unreviewed | — |
 | <a id="argv_shape"></a>`ARGV_SHAPE` | `ui/electron/main.js:1532`, `ui/electron/main.js:1536`, `ui/electron/ptyBroker.js:234` | unreviewed | — |
 | <a id="arg_invalid"></a>`ARG_INVALID` | `ui/electron/ptyBroker.js:282` | unreviewed | — |
-| <a id="arm64_launcher_identity"></a>`ARM64_LAUNCHER_IDENTITY` | `ui/tools/package.js:1353` | unreviewed | — |
-| <a id="arm64_setup_binding"></a>`ARM64_SETUP_BINDING` | `ui/tools/package.js:1174` | [reviewed](#review-arm64_setup_binding) | See review |
-| <a id="arm64_setup_custody"></a>`ARM64_SETUP_CUSTODY` | `ui/tools/package.js:1173` | [reviewed](#review-arm64_setup_custody) | See review |
-| <a id="arm64_setup_helper"></a>`ARM64_SETUP_HELPER` | `ui/tools/package.js:1177` | [reviewed](#review-arm64_setup_helper) | See review |
-| <a id="arm64_setup_helper_pin"></a>`ARM64_SETUP_HELPER_PIN` | `ui/tools/package.js:1178` | [reviewed](#review-arm64_setup_helper_pin) | See review |
-| <a id="arm64_setup_location"></a>`ARM64_SETUP_LOCATION` | `ui/tools/package.js:1169` | [reviewed](#review-arm64_setup_location) | See review |
-| <a id="arm64_setup_python"></a>`ARM64_SETUP_PYTHON` | `ui/tools/package.js:1181` | unreviewed | — |
-| <a id="arm64_setup_ui_transport"></a>`ARM64_SETUP_UI_TRANSPORT` | `ui/tools/package.js:1183`, `ui/tools/package.js:1185` | [reviewed](#review-arm64_setup_ui_transport) | See review |
+| <a id="arm64_launcher_identity"></a>`ARM64_LAUNCHER_IDENTITY` | `ui/tools/package.js:1368` | unreviewed | — |
+| <a id="arm64_setup_binding"></a>`ARM64_SETUP_BINDING` | `ui/tools/package.js:1188` | [reviewed](#review-arm64_setup_binding) | See review |
+| <a id="arm64_setup_custody"></a>`ARM64_SETUP_CUSTODY` | `ui/tools/package.js:1187` | [reviewed](#review-arm64_setup_custody) | See review |
+| <a id="arm64_setup_helper"></a>`ARM64_SETUP_HELPER` | `ui/tools/package.js:1191` | [reviewed](#review-arm64_setup_helper) | See review |
+| <a id="arm64_setup_helper_pin"></a>`ARM64_SETUP_HELPER_PIN` | `ui/tools/package.js:1192` | [reviewed](#review-arm64_setup_helper_pin) | See review |
+| <a id="arm64_setup_location"></a>`ARM64_SETUP_LOCATION` | `ui/tools/package.js:1183` | [reviewed](#review-arm64_setup_location) | See review |
+| <a id="arm64_setup_python"></a>`ARM64_SETUP_PYTHON` | `ui/tools/package.js:1195` | unreviewed | — |
+| <a id="arm64_setup_ui_transport"></a>`ARM64_SETUP_UI_TRANSPORT` | `ui/tools/package.js:1197`, `ui/tools/package.js:1199` | [reviewed](#review-arm64_setup_ui_transport) | See review |
 | <a id="attach_dir_unsafe"></a>`ATTACH_DIR_UNSAFE` | `ui/tools/package.js:662` | unreviewed | — |
 | <a id="attach_host_runtime_required"></a>`ATTACH_HOST_RUNTIME_REQUIRED` | `ui/tools/package.js:656` | unreviewed | — |
 | <a id="attach_stopping"></a>`ATTACH_STOPPING` | `ui/tools/package.js:702` | unreviewed | — |
@@ -455,15 +554,15 @@ Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection co
 | <a id="capsule_id"></a>`CAPSULE_ID` | `ui/electron/authorityWire.js:712` | unreviewed | — |
 | <a id="capsule_mode_directory"></a>`CAPSULE_MODE_DIRECTORY` | `ui/electron/openingMode.js:39` | unreviewed | — |
 | <a id="capsule_mode_invalid"></a>`CAPSULE_MODE_INVALID` | `ui/electron/openingMode.js:9`, `ui/electron/openingMode.js:14`, `ui/electron/openingMode.js:25`, `ui/electron/openingMode.js:28`, `ui/electron/openingMode.js:32` | unreviewed | — |
-| <a id="capsule_mode_refused"></a>`CAPSULE_MODE_REFUSED` | `ui/electron/hostBindings.js:631`, `ui/electron/hostBindings.js:1038` | unreviewed | — |
-| <a id="capsule_mode_timeout"></a>`CAPSULE_MODE_TIMEOUT` | `ui/electron/hostBindings.js:1043` | unreviewed | — |
+| <a id="capsule_mode_refused"></a>`CAPSULE_MODE_REFUSED` | `ui/electron/hostBindings.js:631`, `ui/electron/hostBindings.js:984` | unreviewed | — |
+| <a id="capsule_mode_timeout"></a>`CAPSULE_MODE_TIMEOUT` | `ui/electron/hostBindings.js:988` | unreviewed | — |
 | <a id="capsule_mode_unproven"></a>`CAPSULE_MODE_UNPROVEN` | `ui/electron/hostBindings.js:627`, `ui/electron/roleHost.js:744`, `ui/electron/roleHost.js:912`, `ui/electron/roleHost.js:966`, `ui/electron/roleHost.js:1027` | unreviewed | — |
 | <a id="capsule_role_invalid"></a>`CAPSULE_ROLE_INVALID` | `ui/electron/roleHost.js:378`, `ui/electron/roleHost.js:811`, `ui/electron/roleHost.js:813`, `ui/electron/roleHost.js:928`, `ui/electron/roleHost.js:998`, `ui/electron/roleHost.js:1001` | unreviewed | — |
 | <a id="capsule_role_unproven"></a>`CAPSULE_ROLE_UNPROVEN` | `ui/electron/desktopLayout.js:72`, `ui/src/surfaces/RoleSurface.vue:489` | unreviewed | — |
 | <a id="capsule_state_event"></a>`CAPSULE_STATE_EVENT` | `ui/electron/preload.js:1958`, `ui/electron/preload.js:1961`, `ui/electron/preload.js:1962`, `ui/electron/preload.js:1963`, `ui/electron/preload.js:1968`, `ui/electron/preload.js:1969` | unreviewed | — |
 | <a id="capsule_state_request"></a>`CAPSULE_STATE_REQUEST` | `ui/electron/preload.js:1950` | unreviewed | — |
-| <a id="capsule_stop_refused"></a>`CAPSULE_STOP_REFUSED` | `ui/electron/hostBindings.js:648`, `ui/electron/hostBindings.js:1024` | unreviewed | — |
-| <a id="capsule_stop_timeout"></a>`CAPSULE_STOP_TIMEOUT` | `ui/electron/hostBindings.js:1028` | unreviewed | — |
+| <a id="capsule_stop_refused"></a>`CAPSULE_STOP_REFUSED` | `ui/electron/hostBindings.js:648`, `ui/electron/hostBindings.js:1038` | unreviewed | — |
+| <a id="capsule_stop_timeout"></a>`CAPSULE_STOP_TIMEOUT` | `ui/electron/hostBindings.js:1042` | unreviewed | — |
 | <a id="capsule_stop_unavailable"></a>`CAPSULE_STOP_UNAVAILABLE` | `ui/electron/roleHost.js:792`, `ui/electron/roleHost.js:986` | unreviewed | — |
 | <a id="capsule_stop_unproven"></a>`CAPSULE_STOP_UNPROVEN` | `ui/electron/roleHost.js:741`, `ui/electron/roleHost.js:795`, `ui/electron/roleHost.js:909`, `ui/electron/roleHost.js:963`, `ui/electron/roleHost.js:989`, `ui/src/identities/IdentitiesDialog.vue:133` | unreviewed | — |
 | <a id="capture_metadata_unavailable"></a>`CAPTURE_METADATA_UNAVAILABLE` | `ui/electron/captureBridge.js:143` | unreviewed | — |
@@ -475,10 +574,10 @@ Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection co
 | <a id="command_mismatch"></a>`COMMAND_MISMATCH` | `ui/electron/ptyBroker.js:1609` | unreviewed | — |
 | <a id="command_not_allowed"></a>`COMMAND_NOT_ALLOWED` | `ui/electron/authorityWire.js:1084`, `ui/electron/authorityWire.js:1089`, `ui/electron/terminalHost.js:499`, `ui/electron/terminalHost.js:504`, `ui/src/terminal/terminalDeckModel.js:1199`, `ui/src/terminal/terminalDeckModel.js:1308` | unreviewed | — |
 | <a id="command_shape"></a>`COMMAND_SHAPE` | `ui/electron/ptyBroker.js:1600`, `ui/electron/ptyBroker.js:2274` | unreviewed | — |
-| <a id="config_path"></a>`CONFIG_PATH` | `ui/electron/authorityWire.js:589`, `ui/electron/authorityWire.js:611`, `ui/electron/hostBindings.js:1274` | unreviewed | — |
+| <a id="config_path"></a>`CONFIG_PATH` | `ui/electron/authorityWire.js:589`, `ui/electron/authorityWire.js:611`, `ui/electron/hostBindings.js:1283` | unreviewed | — |
 | <a id="context_lost"></a>`CONTEXT_LOST` | `ui/electron/frameDiag.js:35`, `ui/electron/framePort.js:72`, `ui/src/frames/framePortRouter.js:79`, `ui/src/frames/framePortRouter.js:1149`, `ui/src/surfaces/tileScheduler.js:129`, `ui/src/surfaces/tileScheduler.js:148` | unreviewed | — |
 | <a id="core_seams_absent"></a>`CORE_SEAMS_ABSENT` | `ui/electron/hostBindings.js:59`, `ui/electron/hostBindings.js:61`, `ui/electron/hostBindings.js:766`, `ui/electron/main.js:3061`, `ui/tools/test_package_clean_install.mjs:1787` | unreviewed | — |
-| <a id="core_timeout"></a>`CORE_TIMEOUT` | `ui/electron/hostBindings.js:1229`, `ui/electron/main.js:2116` | unreviewed | — |
+| <a id="core_timeout"></a>`CORE_TIMEOUT` | `ui/electron/hostBindings.js:1238`, `ui/electron/main.js:2116` | unreviewed | — |
 | <a id="core_unavailable"></a>`CORE_UNAVAILABLE` | `ui/electron/authorityWire.js:184`, `ui/electron/authorityWire.js:240`, `ui/electron/authorityWire.js:1243`, `ui/electron/hostBindings.js:305`, `ui/electron/hostBindings.js:777`, `ui/electron/hostBindings.js:811` | unreviewed | — |
 | <a id="csp_nonce"></a>`CSP_NONCE` | `ui/electron/main.js:831` | unreviewed | — |
 | <a id="data_shape"></a>`DATA_SHAPE` | `ui/electron/ptyBroker.js:2601` | unreviewed | — |
@@ -612,56 +711,56 @@ Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection co
 | <a id="peer_probe_io"></a>`PEER_PROBE_IO` | `ui/electron/hostBindings.js:55`, `ui/electron/hostBindings.js:125`, `ui/electron/hostBindings.js:127`, `ui/electron/main.js:12` | unreviewed | — |
 | <a id="peer_probe_timeout"></a>`PEER_PROBE_TIMEOUT` | `ui/electron/hostBindings.js:55`, `ui/electron/hostBindings.js:124`, `ui/electron/main.js:12` | unreviewed | — |
 | <a id="persistence_failed"></a>`PERSISTENCE_FAILED` | `ui/electron/operatorBridge.js:55` | unreviewed | — |
-| <a id="pkg_adapter_config_refusal_missing"></a>`PKG_ADAPTER_CONFIG_REFUSAL_MISSING` | `ui/tools/package.js:2737` | unreviewed | — |
-| <a id="pkg_adapter_hold_failed"></a>`PKG_ADAPTER_HOLD_FAILED` | `ui/tools/package.js:1585` | unreviewed | — |
-| <a id="pkg_adapter_start_failed"></a>`PKG_ADAPTER_START_FAILED` | `ui/tools/package.js:1559` | unreviewed | — |
-| <a id="pkg_admission_reservation_leak"></a>`PKG_ADMISSION_RESERVATION_LEAK` | `ui/tools/package.js:2877` | unreviewed | — |
-| <a id="pkg_alias_forbidden"></a>`PKG_ALIAS_FORBIDDEN` | `ui/tools/package.js:1769`, `ui/tools/package.js:1903` | unreviewed | — |
-| <a id="pkg_archive_alias"></a>`PKG_ARCHIVE_ALIAS` | `ui/tools/package.js:2791` | unreviewed | — |
-| <a id="pkg_archive_invalid"></a>`PKG_ARCHIVE_INVALID` | `ui/tools/package.js:2793` | unreviewed | — |
+| <a id="pkg_adapter_config_refusal_missing"></a>`PKG_ADAPTER_CONFIG_REFUSAL_MISSING` | `ui/tools/package.js:2752` | unreviewed | — |
+| <a id="pkg_adapter_hold_failed"></a>`PKG_ADAPTER_HOLD_FAILED` | `ui/tools/package.js:1600` | unreviewed | — |
+| <a id="pkg_adapter_start_failed"></a>`PKG_ADAPTER_START_FAILED` | `ui/tools/package.js:1574` | unreviewed | — |
+| <a id="pkg_admission_reservation_leak"></a>`PKG_ADMISSION_RESERVATION_LEAK` | `ui/tools/package.js:2892` | unreviewed | — |
+| <a id="pkg_alias_forbidden"></a>`PKG_ALIAS_FORBIDDEN` | `ui/tools/package.js:1784`, `ui/tools/package.js:1918` | unreviewed | — |
+| <a id="pkg_archive_alias"></a>`PKG_ARCHIVE_ALIAS` | `ui/tools/package.js:2806` | unreviewed | — |
+| <a id="pkg_archive_invalid"></a>`PKG_ARCHIVE_INVALID` | `ui/tools/package.js:2808` | unreviewed | — |
 | <a id="pkg_arch_unsupported"></a>`PKG_ARCH_UNSUPPORTED` | `ui/tools/package.js:138` | unreviewed | — |
-| <a id="pkg_cargo_target_required"></a>`PKG_CARGO_TARGET_REQUIRED` | `ui/tools/package.js:3016` | unreviewed | — |
+| <a id="pkg_cargo_target_required"></a>`PKG_CARGO_TARGET_REQUIRED` | `ui/tools/package.js:3031` | unreviewed | — |
 | <a id="pkg_clean_ci_prereq_electron_missing"></a>`PKG_CLEAN_CI_PREREQ_ELECTRON_MISSING` | `ui/tools/test_package_clean_install.mjs:1117`, `ui/tools/test_package_clean_install.mjs:1321` | unreviewed | — |
 | <a id="pkg_clean_ci_prereq_npm_cache_missing"></a>`PKG_CLEAN_CI_PREREQ_NPM_CACHE_MISSING` | `ui/tools/test_package_clean_install.mjs:1150`, `ui/tools/test_package_clean_install.mjs:1335` | unreviewed | — |
 | <a id="pkg_clean_ci_prereq_ok"></a>`PKG_CLEAN_CI_PREREQ_OK` | `ui/tools/test_package_clean_install.mjs:1172` | unreviewed | — |
-| <a id="pkg_core_start_failed"></a>`PKG_CORE_START_FAILED` | `ui/tools/package.js:464`, `ui/tools/package.js:469`, `ui/tools/package.js:480`, `ui/tools/package.js:486`, `ui/tools/package.js:491`, `ui/tools/package.js:1533` | unreviewed | — |
-| <a id="pkg_electron_checksum"></a>`PKG_ELECTRON_CHECKSUM` | `ui/tools/package.js:1996`, `ui/tools/package.js:1998`, `ui/tools/test_package_clean_install.mjs:972`, `ui/tools/test_package_clean_install.mjs:1015`, `ui/tools/test_package_clean_install.mjs:1036`, `ui/tools/test_package_clean_install.mjs:1055` | unreviewed | — |
-| <a id="pkg_electron_pin"></a>`PKG_ELECTRON_PIN` | `ui/tools/package.js:2165`, `ui/tools/package.js:2213` | unreviewed | — |
-| <a id="pkg_entry_invalid"></a>`PKG_ENTRY_INVALID` | `ui/tools/package.js:1774`, `ui/tools/package.js:1905` | unreviewed | — |
-| <a id="pkg_font_forbidden"></a>`PKG_FONT_FORBIDDEN` | `ui/tools/package.js:2811` | unreviewed | — |
-| <a id="pkg_host_runtime_required"></a>`PKG_HOST_RUNTIME_REQUIRED` | `ui/tools/package.js:540`, `ui/tools/package.js:2875` | unreviewed | — |
+| <a id="pkg_core_start_failed"></a>`PKG_CORE_START_FAILED` | `ui/tools/package.js:464`, `ui/tools/package.js:469`, `ui/tools/package.js:480`, `ui/tools/package.js:486`, `ui/tools/package.js:491`, `ui/tools/package.js:1548` | unreviewed | — |
+| <a id="pkg_electron_checksum"></a>`PKG_ELECTRON_CHECKSUM` | `ui/tools/package.js:2011`, `ui/tools/package.js:2013`, `ui/tools/test_package_clean_install.mjs:972`, `ui/tools/test_package_clean_install.mjs:1015`, `ui/tools/test_package_clean_install.mjs:1036`, `ui/tools/test_package_clean_install.mjs:1055` | unreviewed | — |
+| <a id="pkg_electron_pin"></a>`PKG_ELECTRON_PIN` | `ui/tools/package.js:2180`, `ui/tools/package.js:2228` | unreviewed | — |
+| <a id="pkg_entry_invalid"></a>`PKG_ENTRY_INVALID` | `ui/tools/package.js:1789`, `ui/tools/package.js:1920` | unreviewed | — |
+| <a id="pkg_font_forbidden"></a>`PKG_FONT_FORBIDDEN` | `ui/tools/package.js:2826` | unreviewed | — |
+| <a id="pkg_host_runtime_required"></a>`PKG_HOST_RUNTIME_REQUIRED` | `ui/tools/package.js:540`, `ui/tools/package.js:2890` | unreviewed | — |
 | <a id="pkg_host_runtime_unsafe"></a>`PKG_HOST_RUNTIME_UNSAFE` | `ui/tools/package.js:546` | unreviewed | — |
-| <a id="pkg_layout_save_failed"></a>`PKG_LAYOUT_SAVE_FAILED` | `ui/tools/package.js:1567` | unreviewed | — |
-| <a id="pkg_main_entry_failed"></a>`PKG_MAIN_ENTRY_FAILED` | `ui/tools/package.js:1611` | unreviewed | — |
-| <a id="pkg_manifest_invalid"></a>`PKG_MANIFEST_INVALID` | `ui/tools/package.js:1890` | unreviewed | — |
-| <a id="pkg_manifest_mismatch"></a>`PKG_MANIFEST_MISMATCH` | `ui/tools/package.js:2806`, `ui/tools/package.js:2808` | unreviewed | — |
-| <a id="pkg_manifest_missing"></a>`PKG_MANIFEST_MISSING` | `ui/tools/package.js:1934` | unreviewed | — |
-| <a id="pkg_operator_hold_failed"></a>`PKG_OPERATOR_HOLD_FAILED` | `ui/tools/package.js:2765` | unreviewed | — |
-| <a id="pkg_operator_pid_receipt_invalid"></a>`PKG_OPERATOR_PID_RECEIPT_INVALID` | `ui/tools/package.js:2769` | unreviewed | — |
-| <a id="pkg_operator_pid_receipt_missing"></a>`PKG_OPERATOR_PID_RECEIPT_MISSING` | `ui/tools/package.js:2767` | unreviewed | — |
-| <a id="pkg_operator_reservation_leak"></a>`PKG_OPERATOR_RESERVATION_LEAK` | `ui/tools/package.js:2774` | unreviewed | — |
-| <a id="pkg_revision_invalid"></a>`PKG_REVISION_INVALID` | `ui/tools/package.js:2988` | unreviewed | — |
-| <a id="pkg_seal_inventory_mismatch"></a>`PKG_SEAL_INVENTORY_MISMATCH` | `ui/tools/package.js:1317` | unreviewed | — |
-| <a id="pkg_seal_marker_mismatch"></a>`PKG_SEAL_MARKER_MISMATCH` | `ui/tools/package.js:1266`, `ui/tools/package.js:1268`, `ui/tools/package.js:1278`, `ui/tools/package.js:1280` | unreviewed | — |
-| <a id="pkg_seal_missing"></a>`PKG_SEAL_MISSING` | `ui/tools/package.js:1259` | unreviewed | — |
-| <a id="pkg_smoke_adapter_handshake_missing"></a>`PKG_SMOKE_ADAPTER_HANDSHAKE_MISSING` | `ui/tools/package.js:2697` | unreviewed | — |
-| <a id="pkg_smoke_adapter_not_reaped"></a>`PKG_SMOKE_ADAPTER_NOT_REAPED` | `ui/tools/package.js:2703` | unreviewed | — |
-| <a id="pkg_smoke_adapter_pid_invalid"></a>`PKG_SMOKE_ADAPTER_PID_INVALID` | `ui/tools/package.js:2694` | unreviewed | — |
-| <a id="pkg_smoke_adapter_receipt_missing"></a>`PKG_SMOKE_ADAPTER_RECEIPT_MISSING` | `ui/tools/package.js:2691` | unreviewed | — |
-| <a id="pkg_smoke_adapter_still_alive"></a>`PKG_SMOKE_ADAPTER_STILL_ALIVE` | `ui/tools/package.js:2713` | unreviewed | — |
+| <a id="pkg_layout_save_failed"></a>`PKG_LAYOUT_SAVE_FAILED` | `ui/tools/package.js:1582` | unreviewed | — |
+| <a id="pkg_main_entry_failed"></a>`PKG_MAIN_ENTRY_FAILED` | `ui/tools/package.js:1626` | unreviewed | — |
+| <a id="pkg_manifest_invalid"></a>`PKG_MANIFEST_INVALID` | `ui/tools/package.js:1905` | unreviewed | — |
+| <a id="pkg_manifest_mismatch"></a>`PKG_MANIFEST_MISMATCH` | `ui/tools/package.js:2821`, `ui/tools/package.js:2823` | unreviewed | — |
+| <a id="pkg_manifest_missing"></a>`PKG_MANIFEST_MISSING` | `ui/tools/package.js:1949` | unreviewed | — |
+| <a id="pkg_operator_hold_failed"></a>`PKG_OPERATOR_HOLD_FAILED` | `ui/tools/package.js:2780` | unreviewed | — |
+| <a id="pkg_operator_pid_receipt_invalid"></a>`PKG_OPERATOR_PID_RECEIPT_INVALID` | `ui/tools/package.js:2784` | unreviewed | — |
+| <a id="pkg_operator_pid_receipt_missing"></a>`PKG_OPERATOR_PID_RECEIPT_MISSING` | `ui/tools/package.js:2782` | unreviewed | — |
+| <a id="pkg_operator_reservation_leak"></a>`PKG_OPERATOR_RESERVATION_LEAK` | `ui/tools/package.js:2789` | unreviewed | — |
+| <a id="pkg_revision_invalid"></a>`PKG_REVISION_INVALID` | `ui/tools/package.js:3003` | unreviewed | — |
+| <a id="pkg_seal_inventory_mismatch"></a>`PKG_SEAL_INVENTORY_MISMATCH` | `ui/tools/package.js:1332` | unreviewed | — |
+| <a id="pkg_seal_marker_mismatch"></a>`PKG_SEAL_MARKER_MISMATCH` | `ui/tools/package.js:1281`, `ui/tools/package.js:1283`, `ui/tools/package.js:1293`, `ui/tools/package.js:1295` | unreviewed | — |
+| <a id="pkg_seal_missing"></a>`PKG_SEAL_MISSING` | `ui/tools/package.js:1274` | unreviewed | — |
+| <a id="pkg_smoke_adapter_handshake_missing"></a>`PKG_SMOKE_ADAPTER_HANDSHAKE_MISSING` | `ui/tools/package.js:2712` | unreviewed | — |
+| <a id="pkg_smoke_adapter_not_reaped"></a>`PKG_SMOKE_ADAPTER_NOT_REAPED` | `ui/tools/package.js:2718` | unreviewed | — |
+| <a id="pkg_smoke_adapter_pid_invalid"></a>`PKG_SMOKE_ADAPTER_PID_INVALID` | `ui/tools/package.js:2709` | unreviewed | — |
+| <a id="pkg_smoke_adapter_receipt_missing"></a>`PKG_SMOKE_ADAPTER_RECEIPT_MISSING` | `ui/tools/package.js:2706` | unreviewed | — |
+| <a id="pkg_smoke_adapter_still_alive"></a>`PKG_SMOKE_ADAPTER_STILL_ALIVE` | `ui/tools/package.js:2728` | unreviewed | — |
 | <a id="pkg_smoke_child_exit"></a>`PKG_SMOKE_CHILD_EXIT` | `ui/tools/smokeProcess.js:75` | unreviewed | — |
-| <a id="pkg_smoke_child_failed"></a>`PKG_SMOKE_CHILD_FAILED` | `ui/tools/package.js:2603`, `ui/tools/package.js:2610` | unreviewed | — |
-| <a id="pkg_smoke_marker_missing"></a>`PKG_SMOKE_MARKER_MISSING` | `ui/tools/package.js:2574` | unreviewed | — |
+| <a id="pkg_smoke_child_failed"></a>`PKG_SMOKE_CHILD_FAILED` | `ui/tools/package.js:2618`, `ui/tools/package.js:2625` | unreviewed | — |
+| <a id="pkg_smoke_marker_missing"></a>`PKG_SMOKE_MARKER_MISSING` | `ui/tools/package.js:2589` | unreviewed | — |
 | <a id="pkg_smoke_output_limit"></a>`PKG_SMOKE_OUTPUT_LIMIT` | `ui/tools/smokeProcess.js:67` | unreviewed | — |
 | <a id="pkg_smoke_process_group_required"></a>`PKG_SMOKE_PROCESS_GROUP_REQUIRED` | `ui/tools/smokeProcess.js:85` | unreviewed | — |
 | <a id="pkg_smoke_process_identity_changed"></a>`PKG_SMOKE_PROCESS_IDENTITY_CHANGED` | `ui/tools/smokeProcess.js:40` | unreviewed | — |
 | <a id="pkg_smoke_process_leak"></a>`PKG_SMOKE_PROCESS_LEAK` | `ui/tools/smokeProcess.js:111` | unreviewed | — |
 | <a id="pkg_smoke_timeout"></a>`PKG_SMOKE_TIMEOUT` | `ui/tools/smokeProcess.js:96` | unreviewed | — |
-| <a id="pkg_source_access"></a>`PKG_SOURCE_ACCESS` | `ui/tools/package.js:2832`, `ui/tools/package.js:2879`, `ui/tools/test_package_clean_install.mjs:856` | unreviewed | — |
-| <a id="pkg_stopping"></a>`PKG_STOPPING` | `ui/tools/package.js:1449` | unreviewed | — |
-| <a id="pkg_surface_create_not_delivered"></a>`PKG_SURFACE_CREATE_NOT_DELIVERED` | `ui/tools/package.js:1577` | unreviewed | — |
-| <a id="pkg_surface_create_no_reply"></a>`PKG_SURFACE_CREATE_NO_REPLY` | `ui/tools/package.js:1581` | unreviewed | — |
-| <a id="pkg_unpinned_native"></a>`PKG_UNPINNED_NATIVE` | `ui/tools/package.js:1777` | unreviewed | — |
+| <a id="pkg_source_access"></a>`PKG_SOURCE_ACCESS` | `ui/tools/package.js:2847`, `ui/tools/package.js:2894`, `ui/tools/test_package_clean_install.mjs:856` | unreviewed | — |
+| <a id="pkg_stopping"></a>`PKG_STOPPING` | `ui/tools/package.js:1464` | unreviewed | — |
+| <a id="pkg_surface_create_not_delivered"></a>`PKG_SURFACE_CREATE_NOT_DELIVERED` | `ui/tools/package.js:1592` | unreviewed | — |
+| <a id="pkg_surface_create_no_reply"></a>`PKG_SURFACE_CREATE_NO_REPLY` | `ui/tools/package.js:1596` | unreviewed | — |
+| <a id="pkg_unpinned_native"></a>`PKG_UNPINNED_NATIVE` | `ui/tools/package.js:1792` | unreviewed | — |
 | <a id="plane_failed"></a>`PLANE_FAILED` | `ui/electron/ptyBroker.js:2336`, `ui/electron/ptyBroker.js:2374` | unreviewed | — |
 | <a id="plane_fault"></a>`PLANE_FAULT` | `ui/electron/ptyBroker.js:2620` | unreviewed | — |
 | <a id="preload_absent"></a>`PRELOAD_ABSENT` | `ui/electron/main.js:1458` | unreviewed | — |
@@ -732,19 +831,19 @@ Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection co
 | <a id="session_duplicate"></a>`SESSION_DUPLICATE` | `ui/electron/ptyBroker.js:1567`, `ui/electron/ptyBroker.js:2302` | unreviewed | — |
 | <a id="session_expired"></a>`SESSION_EXPIRED` | `ui/electron/ptyBroker.js:153`, `ui/electron/ptyBroker.js:1483` | unreviewed | — |
 | <a id="session_limit"></a>`SESSION_LIMIT` | `ui/electron/ptyBroker.js:1592`, `ui/src/multislot/multislotProviders.js:389`, `ui/src/terminal/terminalDeckModel.js:1171`, `ui/src/terminal/terminalDeckModel.js:1208`, `ui/src/terminal/terminalDeckModel.js:1317` | unreviewed | — |
-| <a id="session_mismatch"></a>`SESSION_MISMATCH` | `ui/electron/ptySession.js:49`, `agents/metaviewer_agents/mvctl.py:458` | unreviewed | — |
+| <a id="session_mismatch"></a>`SESSION_MISMATCH` | `ui/electron/ptySession.js:49`, `agents/metaviewer_agents/mvctl.py:464` | unreviewed | — |
 | <a id="session_shape"></a>`SESSION_SHAPE` | `ui/electron/ptyBroker.js:1561`, `ui/electron/ptyBroker.js:1768`, `ui/electron/ptyBroker.js:1808`, `ui/electron/ptyBroker.js:1844`, `ui/electron/ptyBroker.js:1899`, `ui/electron/ptyBroker.js:1921` | unreviewed | — |
 | <a id="settings_density"></a>`SETTINGS_DENSITY` | `ui/electron/authorityWire.js:534` | unreviewed | — |
-| <a id="settings_destination"></a>`SETTINGS_DESTINATION` | `ui/electron/authorityWire.js:566`, `ui/electron/authorityWire.js:573`, `ui/electron/coreLauncher.js:306`, `ui/electron/coreLauncher.js:312`, `ui/electron/coreLauncher.js:315`, `ui/electron/hostBindings.js:1274` | unreviewed | — |
-| <a id="settings_directory"></a>`SETTINGS_DIRECTORY` | `ui/electron/authorityWire.js:619`, `ui/electron/authorityWire.js:628`, `ui/electron/hostBindings.js:1274` | unreviewed | — |
-| <a id="settings_file"></a>`SETTINGS_FILE` | `ui/electron/authorityWire.js:654`, `ui/electron/authorityWire.js:660`, `ui/electron/authorityWire.js:694`, `ui/electron/hostBindings.js:1274` | unreviewed | — |
-| <a id="settings_in_repo"></a>`SETTINGS_IN_REPO` | `ui/electron/authorityWire.js:555`, `ui/electron/authorityWire.js:578`, `ui/electron/coreLauncher.js:319`, `ui/electron/hostBindings.js:1274`, `ui/electron/main.js:3056` | unreviewed | — |
+| <a id="settings_destination"></a>`SETTINGS_DESTINATION` | `ui/electron/authorityWire.js:566`, `ui/electron/authorityWire.js:573`, `ui/electron/coreLauncher.js:306`, `ui/electron/coreLauncher.js:312`, `ui/electron/coreLauncher.js:315`, `ui/electron/hostBindings.js:1283` | unreviewed | — |
+| <a id="settings_directory"></a>`SETTINGS_DIRECTORY` | `ui/electron/authorityWire.js:619`, `ui/electron/authorityWire.js:628`, `ui/electron/hostBindings.js:1283` | unreviewed | — |
+| <a id="settings_file"></a>`SETTINGS_FILE` | `ui/electron/authorityWire.js:654`, `ui/electron/authorityWire.js:660`, `ui/electron/authorityWire.js:694`, `ui/electron/hostBindings.js:1283` | unreviewed | — |
+| <a id="settings_in_repo"></a>`SETTINGS_IN_REPO` | `ui/electron/authorityWire.js:555`, `ui/electron/authorityWire.js:578`, `ui/electron/coreLauncher.js:319`, `ui/electron/hostBindings.js:1283`, `ui/electron/main.js:3056` | unreviewed | — |
 | <a id="settings_recording_fps"></a>`SETTINGS_RECORDING_FPS` | `ui/electron/authorityWire.js:418`, `ui/electron/authorityWire.js:494`, `ui/electron/authorityWire.js:540` | unreviewed | — |
 | <a id="settings_scheme"></a>`SETTINGS_SCHEME` | `ui/electron/authorityWire.js:463`, `ui/electron/authorityWire.js:531` | unreviewed | — |
-| <a id="settings_unknown_key"></a>`SETTINGS_UNKNOWN_KEY` | `ui/electron/authorityWire.js:393`, `ui/electron/authorityWire.js:402`, `ui/electron/authorityWire.js:449`, `ui/electron/authorityWire.js:519`, `ui/electron/authorityWire.js:523`, `ui/electron/hostBindings.js:1083` | unreviewed | — |
+| <a id="settings_unknown_key"></a>`SETTINGS_UNKNOWN_KEY` | `ui/electron/authorityWire.js:393`, `ui/electron/authorityWire.js:402`, `ui/electron/authorityWire.js:449`, `ui/electron/authorityWire.js:519`, `ui/electron/authorityWire.js:523`, `ui/electron/hostBindings.js:1086` | unreviewed | — |
 | <a id="settings_wall_fps"></a>`SETTINGS_WALL_FPS` | `ui/electron/authorityWire.js:397`, `ui/electron/authorityWire.js:411`, `ui/electron/authorityWire.js:537` | unreviewed | — |
 | <a id="single_instance"></a>`SINGLE_INSTANCE` | `ui/electron/main.js:2272`, `tools/p18c_smoke.py:109` | unreviewed | — |
-| <a id="slot_operation_timeout"></a>`SLOT_OPERATION_TIMEOUT` | `ui/electron/hostBindings.js:1055` | unreviewed | — |
+| <a id="slot_operation_timeout"></a>`SLOT_OPERATION_TIMEOUT` | `ui/electron/hostBindings.js:1058` | unreviewed | — |
 | <a id="snapshot_verified"></a>`SNAPSHOT_VERIFIED` | `ui/electron/frameReader.js:239`, `ui/electron/hostBindings.js:412` | unreviewed | — |
 | <a id="socket_connect"></a>`SOCKET_CONNECT` | `ui/electron/hostBindings.js:54`, `ui/electron/hostBindings.js:708`, `ui/electron/hostBindings.js:712`, `ui/electron/main.js:11` | unreviewed | — |
 | <a id="spawn_brake"></a>`SPAWN_BRAKE` | `ui/electron/ptyBroker.js:1634` | unreviewed | — |
@@ -992,16 +1091,40 @@ Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection co
 | <a id="active_viewport_absent"></a>`ACTIVE_VIEWPORT_ABSENT` | `tools/p18_r2_live.py:139` | unreviewed | — |
 | <a id="agent_tile_unproven"></a>`AGENT_TILE_UNPROVEN` | `tools/p18_switch_check.py:47` | unreviewed | — |
 | <a id="agent_watch_unproven"></a>`AGENT_WATCH_UNPROVEN` | `tools/p18_switch_check.py:54` | unreviewed | — |
-| <a id="arm64_setup_refused"></a>`ARM64_SETUP_REFUSED` | `tools/arm64_capsules.py:341` | unreviewed | — |
+| <a id="arm64_setup_refused"></a>`ARM64_SETUP_REFUSED` | `tools/arm64_capsules.py:357` | unreviewed | — |
 | <a id="baseline_paint_absent"></a>`BASELINE_PAINT_ABSENT` | `tools/xpra_tile_r3_client.py:77` | unreviewed | — |
 | <a id="boot_refused"></a>`BOOT_REFUSED` | `tools/p18c_smoke.py:109` | unreviewed | — |
 | <a id="browser_bounded_actions_verified"></a>`BROWSER_BOUNDED_ACTIONS_VERIFIED` | `tools/mw_run_browser_goal.py:357` | unreviewed | — |
 | <a id="capsule_refused"></a>`CAPSULE_REFUSED` | `tools/xpra_tile_r3_client.py:17` | unreviewed | — |
+| <a id="cu_vm_check_unproved"></a>`CU_VM_CHECK_UNPROVED` | `agents/metaviewer_agents/perception/desk_computer_use.py:256`, `agents/metaviewer_agents/perception/desk_computer_use.py:298` | unreviewed | — |
+| <a id="cu_vm_evidence_refused"></a>`CU_VM_EVIDENCE_REFUSED` | `agents/metaviewer_agents/perception/desk_computer_use.py:318` | unreviewed | — |
+| <a id="cu_vm_frame_unverified"></a>`CU_VM_FRAME_UNVERIFIED` | `agents/metaviewer_agents/perception/desk_computer_use.py:139`, `agents/metaviewer_agents/perception/desk_computer_use.py:145` | unreviewed | — |
+| <a id="cu_vm_goal_unsupported"></a>`CU_VM_GOAL_UNSUPPORTED` | `agents/metaviewer_agents/perception/desk_computer_use.py:117` | unreviewed | — |
+| <a id="cu_vm_ocr_unavailable"></a>`CU_VM_OCR_UNAVAILABLE` | `agents/metaviewer_agents/perception/desk_computer_use.py:150` | unreviewed | — |
+| <a id="cu_vm_planner_unavailable"></a>`CU_VM_PLANNER_UNAVAILABLE` | `agents/metaviewer_agents/perception/desk_computer_use.py:296` | unreviewed | — |
+| <a id="cu_vm_plan_refused"></a>`CU_VM_PLAN_REFUSED` | `agents/metaviewer_agents/perception/desk_computer_use.py:241` | unreviewed | — |
+| <a id="cu_vm_preflight_unverified"></a>`CU_VM_PREFLIGHT_UNVERIFIED` | `agents/metaviewer_agents/perception/desk_computer_use.py:67`, `agents/metaviewer_agents/perception/desk_computer_use.py:78`, `agents/metaviewer_agents/perception/desk_computer_use.py:109` | unreviewed | — |
 | <a id="demo_host_unavailable"></a>`DEMO_HOST_UNAVAILABLE` | `tools/mv_demo.py:415`, `tools/mv_demo.py:421`, `tools/mv_demo.py:423`, `tools/mv_demo.py:439`, `tools/mv_demo.py:521` | unreviewed | — |
+| <a id="g02_admission_accounting_unproved"></a>`G02_ADMISSION_ACCOUNTING_UNPROVED` | `docs/b5/g02_private_runtime.py:191`, `docs/b5/g02_private_runtime.py:197`, `docs/b5/g02_private_runtime.py:222`, `docs/b5/g02_private_runtime.py:1187`, `docs/b5/g02_private_runtime.py:1208`, `docs/b5/g02_private_runtime.py:1211` | [reviewed](#review-g02_admission_accounting_unproved) | See review |
+| <a id="g02_attachment_incomplete"></a>`G02_ATTACHMENT_INCOMPLETE` | `docs/b5/g02_private_runtime.py:237`, `docs/b5/g02_private_runtime.py:680`, `docs/b5/g02_private_runtime.py:2286`, `docs/b5/g02_private_runtime.py:2291`, `docs/b5/g02_private_runtime.py:2294`, `docs/b5/g02_private_runtime.py:2316` | unreviewed | — |
+| <a id="g02_authority_unsettled"></a>`G02_AUTHORITY_UNSETTLED` | `docs/b5/g02_private_runtime.py:87`, `docs/b5/g02_private_runtime.py:1084`, `docs/b5/g02_private_runtime.py:1088`, `docs/b5/g02_private_runtime.py:1118`, `docs/b5/g02_private_runtime.py:1403`, `docs/b5/g02_private_runtime.py:1569` | [reviewed](#review-g02_authority_unsettled) | See review |
+| <a id="g02_core_unavailable"></a>`G02_CORE_UNAVAILABLE` | `docs/b5/g02_private_runtime.py:1308` | unreviewed | — |
+| <a id="g02_custody_unproved"></a>`G02_CUSTODY_UNPROVED` | `docs/b5/g02_private_runtime.py:717`, `docs/b5/g02_private_runtime.py:719`, `docs/b5/g02_private_runtime.py:722`, `docs/b5/g02_private_runtime.py:731`, `docs/b5/g02_private_runtime.py:734` | unreviewed | — |
+| <a id="g02_custody_visibility_unproved"></a>`G02_CUSTODY_VISIBILITY_UNPROVED` | `docs/b5/g02_private_runtime.py:643`, `docs/b5/g02_private_runtime.py:646` | [reviewed](#review-g02_custody_visibility_unproved) | See review |
+| <a id="g02_evidence_oversized"></a>`G02_EVIDENCE_OVERSIZED` | `docs/b5/g02_private_runtime.py:117`, `docs/b5/g02_private_runtime.py:1251` | [reviewed](#review-g02_evidence_oversized) | See review |
+| <a id="g02_host_limit"></a>`G02_HOST_LIMIT` | `docs/b5/g02_private_runtime.py:161`, `docs/b5/g02_private_runtime.py:163`, `docs/b5/g02_private_runtime.py:167` | unreviewed | — |
+| <a id="g02_preflight_unverified"></a>`G02_PREFLIGHT_UNVERIFIED` | `docs/b5/g02_private_runtime.py:106`, `docs/b5/g02_private_runtime.py:114`, `docs/b5/g02_private_runtime.py:863`, `docs/b5/g02_private_runtime.py:870`, `docs/b5/g02_private_runtime.py:1512`, `docs/b5/g02_private_runtime.py:1526` | [reviewed](#review-g02_preflight_unverified) | See review |
+| <a id="g02_private_cycle_refused"></a>`G02_PRIVATE_CYCLE_REFUSED` | `docs/b5/g02_private_runtime.py:1578` | [reviewed](#review-g02_private_cycle_refused) | See review |
+| <a id="g02_private_lane_refused"></a>`G02_PRIVATE_LANE_REFUSED` | `docs/b5/g02_private_runtime.py:1074`, `docs/b5/g02_private_runtime.py:1447` | unreviewed | — |
+| <a id="g02_private_package_unavailable"></a>`G02_PRIVATE_PACKAGE_UNAVAILABLE` | `docs/b5/g02_private_runtime.py:245` | unreviewed | — |
+| <a id="g02_private_runtime_refused"></a>`G02_PRIVATE_RUNTIME_REFUSED` | `docs/b5/g02_private_runtime.py:1105`, `docs/b5/g02_private_runtime.py:1535`, `docs/b5/g02_private_runtime.py:1547`, `docs/b5/g02_private_runtime.py:1700`, `docs/b5/g02_private_runtime.py:2235`, `docs/b5/g02_private_runtime.py:2320` | unreviewed | — |
+| <a id="g02_recovery_evidence_inconsistent"></a>`G02_RECOVERY_EVIDENCE_INCONSISTENT` | `docs/b5/g02_private_runtime.py:1899`, `docs/b5/g02_private_runtime.py:2087`, `docs/b5/g02_private_runtime.py:2100`, `docs/b5/g02_private_runtime.py:2114`, `docs/b5/g02_private_runtime.py:2124`, `docs/b5/g02_private_runtime.py:2151` | [reviewed](#review-g02_recovery_evidence_inconsistent) | See review |
+| <a id="g02_recovery_unbound"></a>`G02_RECOVERY_UNBOUND` | `docs/b5/g02_private_runtime.py:1382`, `docs/b5/g02_private_runtime.py:1385`, `docs/b5/g02_private_runtime.py:1842`, `docs/b5/g02_private_runtime.py:1844`, `docs/b5/g02_private_runtime.py:1892`, `docs/b5/g02_private_runtime.py:1894` | [reviewed](#review-g02_recovery_unbound) | See review |
+| <a id="g02_runtime_interrupted"></a>`G02_RUNTIME_INTERRUPTED` | `docs/b5/g02_private_runtime.py:2277`, `docs/b5/G02_RUN.sh:980` | [reviewed](#review-g02_runtime_interrupted) | See review |
+| <a id="g02_runtime_timeout"></a>`G02_RUNTIME_TIMEOUT` | `docs/b5/g02_private_runtime.py:695`, `docs/b5/g02_private_runtime.py:1102`, `docs/b5/g02_private_runtime.py:2233` | unreviewed | — |
 | <a id="hidden_view_not_released"></a>`HIDDEN_VIEW_NOT_RELEASED` | `tools/p18b_smoke.py:141` | unreviewed | — |
 | <a id="holder_mismatch"></a>`HOLDER_MISMATCH` | `tools/mv_identity.py:793`, `tools/mv_identity.py:836` | unreviewed | — |
 | <a id="human_open_unproven"></a>`HUMAN_OPEN_UNPROVEN` | `tools/p18_switch_check.py:21` | unreviewed | — |
-| <a id="invalid_arguments"></a>`INVALID_ARGUMENTS` | `tools/mv_identity.py:231`, `tools/mv_identity.py:365`, `tools/mv_identity.py:1003` | unreviewed | — |
 | <a id="invalid_domains"></a>`INVALID_DOMAINS` | `tools/mv_identity.py:369`, `tools/mv_identity.py:371` | unreviewed | — |
 | <a id="invalid_id"></a>`INVALID_ID` | `tools/mv_demo.py:78`, `tools/mv_identity.py:259` | unreviewed | — |
 | <a id="invalid_label"></a>`INVALID_LABEL` | `tools/mv_identity.py:363` | unreviewed | — |
@@ -1046,13 +1169,13 @@ Reviewed codes: 60 [MEASURED]; lookup rows: 1003 [MEASURED]. Review selection co
 | <a id="protected_container"></a>`PROTECTED_CONTAINER` | `tools/mv_identity.py:786`, `tools/mv_identity.py:832` | unreviewed | — |
 | <a id="recovered_paint_absent"></a>`RECOVERED_PAINT_ABSENT` | `tools/xpra_tile_r3_client.py:89` | unreviewed | — |
 | <a id="recovery_timeout"></a>`RECOVERY_TIMEOUT` | `tools/xpra_tile_r3_client.py:87` | unreviewed | — |
-| <a id="registration_mismatch"></a>`REGISTRATION_MISMATCH` | `agents/metaviewer_agents/mvctl.py:663` | unreviewed | — |
+| <a id="registration_mismatch"></a>`REGISTRATION_MISMATCH` | `agents/metaviewer_agents/mvctl.py:1018`, `agents/metaviewer_agents/mvctl.py:1020` | unreviewed | — |
 | <a id="release_unverified"></a>`RELEASE_UNVERIFIED` | `tools/mv_identity.py:808`, `tools/mv_identity.py:810`, `tools/mv_identity.py:814`, `tools/mv_identity.py:846` | unreviewed | — |
 | <a id="reserved_id"></a>`RESERVED_ID` | `tools/mv_identity.py:66`, `tools/mv_identity.py:281` | unreviewed | — |
 | <a id="restart_not_ready"></a>`RESTART_NOT_READY` | `tools/p18c_smoke.py:112` | unreviewed | — |
 | <a id="root_refused"></a>`ROOT_REFUSED` | `tools/xpra_tile_r3_client.py:13` | unreviewed | — |
+| <a id="scope_required"></a>`SCOPE_REQUIRED` | `agents/metaviewer_agents/mvctl.py:452`, `agents/metaviewer_agents/mvctl.py:462`, `agents/metaviewer_agents/mvctl.py:507`, `agents/metaviewer_agents/mvctl.py:955` | unreviewed | — |
 | <a id="switch_ui_unproven"></a>`SWITCH_UI_UNPROVEN` | `tools/p18_r2_live.py:102` | unreviewed | — |
-| <a id="uncertain_outcome"></a>`UNCERTAIN_OUTCOME` | `agents/metaviewer_agents/mvctl.py:538`, `agents/metaviewer_agents/mvctl.py:685` | unreviewed | — |
 | <a id="unsafe_control_path"></a>`UNSAFE_CONTROL_PATH` | `tools/mv_identity.py:307` | unreviewed | — |
 | <a id="unsafe_identity_path"></a>`UNSAFE_IDENTITY_PATH` | `tools/mv_identity.py:430`, `tools/mv_identity.py:467`, `tools/mv_identity.py:485`, `tools/mv_identity.py:489`, `tools/mv_identity.py:492`, `tools/mv_identity.py:494` | unreviewed | — |
 | <a id="unsealed_recording"></a>`UNSEALED_RECORDING` | `tools/mv_demo.py:158`, `tools/mv_demo.py:161`, `tools/mv_demo.py:200`, `tools/mv_demo.py:208` | unreviewed | — |
@@ -1178,6 +1301,16 @@ Answers: what does BUDGET_EXCEEDED mean; why do I get BUDGET_EXCEEDED; how to fi
 - Fix: Inspect the request deadline and session budget; use a supported bounded action with a fresh observation.
 - Verification: A request within the actual remaining budget and deadline is admitted; waiting alone does not replenish the session budget.
 
+### Review CAPACITY_BELOW_FLOOR
+
+Answers: what does CAPACITY_BELOW_FLOOR mean; why do I get CAPACITY_BELOW_FLOOR; how to fix CAPACITY_BELOW_FLOOR
+
+- Meaning: Tools refused the pre-grant reservation because host headroom is below its floor plus reservation.
+- Cause and evidence: The admission store measures MemAvailable and rejects the charge before any grant; daemon-adapter/tools/b5_desk_driver.py:1222 relays the Tools reply.
+- What the user sees: A refusal that names the run, its reason and a same-run stop command; no grant and no retained charge.
+- Fix: Free host memory or sweep owned stale shared-memory state, then retry the same run; never lower the floor.
+- Verification: The emitted stop closes the original START with a refused END and Tools reports zero reservations.
+
 ### Review CAPSULE_LIMIT_REACHED
 
 Answers: what does CAPSULE_LIMIT_REACHED mean; why do I get CAPSULE_LIMIT_REACHED; how to fix CAPSULE_LIMIT_REACHED
@@ -1198,6 +1331,36 @@ Answers: what does CAPSULE_SLOT_UNAVAILABLE mean; why do I get CAPSULE_SLOT_UNAV
 - Fix: Stop a capsule occupying the required slot and wait for verified release.
 - Verification: Add capsule succeeds using the released slot and presents a live frame.
 
+### Review CORE_LANE_CLOSED
+
+Answers: what does CORE_LANE_CLOSED mean; why do I get CORE_LANE_CLOSED; how to fix CORE_LANE_CLOSED
+
+- Meaning: The agent stream closed before the desk action reached a verified verdict and receipt.
+- Cause and evidence: Receipt collection saw EOF before it could settle the bound proposal; daemon-adapter/internal/headless/qemu_desk_launch.py.
+- What the user sees: The adapter refuses the request and preserves uncertain delivery unless the same attempt has an authenticated gate refusal.
+- Fix: Inspect the attempt and delivery evidence before issuing new input.
+- Verification: Verify the original outcome and a fresh observation before authorizing another delivery.
+
+### Review CORE_OBSERVE_CLOSED
+
+Answers: what does CORE_OBSERVE_CLOSED mean; why do I get CORE_OBSERVE_CLOSED; how to fix CORE_OBSERVE_CLOSED
+
+- Meaning: The agent stream closed before Core returned the requested observation.
+- Cause and evidence: Observation collection saw EOF before obtaining the current frame; daemon-adapter/internal/headless/qemu_desk_launch.py.
+- What the user sees: The adapter refuses before submitting an action proposal.
+- Fix: Restore the Core attachment and request a new observation.
+- Verification: The live Core returns a verified frame for the active surface.
+
+### Review CORE_VERDICT_TIMEOUT
+
+Answers: what does CORE_VERDICT_TIMEOUT mean; why do I get CORE_VERDICT_TIMEOUT; how to fix CORE_VERDICT_TIMEOUT
+
+- Meaning: The desk action deadline expired without a verdict or retained evidence of admission.
+- Cause and evidence: Neither the agent stream nor the bounded proposal journal proved admission; daemon-adapter/internal/headless/qemu_desk_launch.py.
+- What the user sees: The adapter refuses while preserving uncertainty about the original proposal.
+- Fix: Check the attempt journal and the native delivery evidence before issuing a new action.
+- Verification: The original outcome is established before a fresh action is proposed.
+
 ### Review Corrupt
 
 Answers: what does Corrupt mean; why do I get Corrupt; how to fix Corrupt
@@ -1217,6 +1380,96 @@ Answers: what does Duplicate mean; why do I get Duplicate; how to fix Duplicate
 - What the user sees: mv-replay writes Duplicate to stderr and exits unsuccessfully [CITED: core/src/bin/mv-replay.rs].
 - Fix: Preserve the journal and investigate record publication/order; do not remove duplicate lines.
 - Verification: The original diagnostic is captured; a known-valid session replays without duplicates.
+
+### Review G02_ADMISSION_ACCOUNTING_UNPROVED
+
+Answers: what does G02_ADMISSION_ACCOUNTING_UNPROVED mean; why do I get G02_ADMISSION_ACCOUNTING_UNPROVED; how to fix G02_ADMISSION_ACCOUNTING_UNPROVED
+
+- Meaning: The private provider cannot reconcile the capacity it would reserve.
+- Cause and evidence: A provider outside the shared ledger could still issue or hold reservations, the endpoint aliases an incumbent socket, or a previous claim remains unresolved; docs/b5/g02_private_runtime.py.
+- What the user sees: The private cycle refuses before binding its listener and records the applicable unit or claim.
+- Fix: Read the holder receipt. A collected claimant that served requires a bound settlement, an empty desk cgroup record and verified runtime cleanup. A claimant that stopped before serving requires a recorded preflight refusal and verified runtime cleanup.
+- Verification: A displacement names its predecessor in admission-takeover.json, and a declined request leaves no new grant or charge.
+
+### Review G02_AUTHORITY_UNSETTLED
+
+Answers: what does G02_AUTHORITY_UNSETTLED mean; why do I get G02_AUTHORITY_UNSETTLED; how to fix G02_AUTHORITY_UNSETTLED
+
+- Meaning: A private cycle could not prove that its ledger and Tools charges were settled.
+- Cause and evidence: The original Tools invocation has an open run, a retained reservation, unverified settlement evidence or incomplete runtime cleanup; docs/b5/g02_private_runtime.py.
+- What the user sees: The refusal retains the applicable runtime evidence, carries the underlying cause when available and offers the receipt status command, or the recovery command when the runtime is retained.
+- Fix: Read the disposition with the status command. When custody is retained, run the emitted --recover command, which adopts the stopped authority and settles its original runs. Preserve the retained evidence and claim until that settlement is proved.
+- Verification: The receipt proves bound settlement, an empty desk cgroup and runtime cleanup.
+
+### Review G02_CUSTODY_VISIBILITY_UNPROVED
+
+Answers: what does G02_CUSTODY_VISIBILITY_UNPROVED mean; why do I get G02_CUSTODY_VISIBILITY_UNPROVED; how to fix G02_CUSTODY_VISIBILITY_UNPROVED
+
+- Meaning: The private Tools authority cannot establish the host visibility needed to verify retirement.
+- Cause and evidence: Host PID visibility or the delegated descriptor and mapping observation is unproved; docs/b5/g02_private_runtime.py.
+- What the user sees: The private cycle records a preflight refusal before creating a grant or binding the Tools listener.
+- Fix: Read the custody visibility receipt and restore access to the named custody domain before retrying.
+- Verification: The observer matches the held inode and proves clearance after release.
+
+### Review G02_EVIDENCE_OVERSIZED
+
+Answers: what does G02_EVIDENCE_OVERSIZED mean; why do I get G02_EVIDENCE_OVERSIZED; how to fix G02_EVIDENCE_OVERSIZED
+
+- Meaning: The private evidence store cannot be exported within its bounds.
+- Cause and evidence: A flat evidence entry is not a regular file, or the store holds more than 128 entries or a record above 256 KiB; docs/b5/g02_private_runtime.py.
+- What the user sees: The receipt keeps a bounded refusal and no partially exported evidence directory.
+- Fix: Reduce the evidence set to the bounded flat records the private driver publishes; do not raise the limit to accept an oversized store.
+- Verification: A fresh cycle exports the whole bounded store into one directory or leaves none.
+
+### Review G02_PREFLIGHT_UNVERIFIED
+
+Answers: what does G02_PREFLIGHT_UNVERIFIED mean; why do I get G02_PREFLIGHT_UNVERIFIED; how to fix G02_PREFLIGHT_UNVERIFIED
+
+- Meaning: The private runtime could not verify its pre-admission evidence.
+- Cause and evidence: Preflight could not read or verify a required record or dependency; docs/b5/g02_private_runtime.py.
+- What the user sees: The run records a bounded refusal with the failing preflight stage and no desk admission or invocation credentials.
+- Fix: Read the stage-specific failure receipt and the unit journal. Restore the required evidence before retrying.
+- Verification: The status command reports no custody for the refused preflight and the qualified checks pass on a fresh cycle.
+
+### Review G02_PRIVATE_CYCLE_REFUSED
+
+Answers: what does G02_PRIVATE_CYCLE_REFUSED mean; why do I get G02_PRIVATE_CYCLE_REFUSED; how to fix G02_PRIVATE_CYCLE_REFUSED
+
+- Meaning: The private stack closed its lanes without a more specific refusal code.
+- Cause and evidence: A settled cycle failed while the lane recorded no typed refusal; docs/b5/g02_private_runtime.py.
+- What the user sees: The refusal carries the receipt, the service status and the settled flag without a lane code.
+- Fix: Read the stage-specific failure receipt and the private-stack log, then run the emitted status command or a fresh cycle.
+- Verification: A rerun either completes the lanes or records a typed lane refusal bound to the same receipt.
+
+### Review G02_RECOVERY_EVIDENCE_INCONSISTENT
+
+Answers: what does G02_RECOVERY_EVIDENCE_INCONSISTENT mean; why do I get G02_RECOVERY_EVIDENCE_INCONSISTENT; how to fix G02_RECOVERY_EVIDENCE_INCONSISTENT
+
+- Meaning: The recovery refused to adopt a stopped private authority because its evidence does not agree.
+- Cause and evidence: The receipt start, serving or unsettled outcome records disagree, the retained runtime or admission claim is missing or names another authority, or an open run is not bound to its lane ledger and the original invocation; docs/b5/g02_private_runtime.py.
+- What the user sees: A bounded refusal with a status command for the same receipt; no unit is started and no record is written.
+- Fix: Read the status of the receipt and the named record. Do not edit the ledger or the claim; restore the original evidence or escalate the receipt to the operator.
+- Verification: A recovery of consistent evidence restarts the same unit, settles each open run once and status reports recovered settlement with zero reservations.
+
+### Review G02_RECOVERY_UNBOUND
+
+Answers: what does G02_RECOVERY_UNBOUND mean; why do I get G02_RECOVERY_UNBOUND; how to fix G02_RECOVERY_UNBOUND
+
+- Meaning: The recovery or status request does not identify one private cycle receipt.
+- Cause and evidence: The path is missing, leaves the private receipts root, is not named g02-XXXXXXXX, or the ledger does not bind exactly one owned open run; docs/b5/g02_private_runtime.py.
+- What the user sees: A bounded refusal with no interpreter coordinates and no second command.
+- Fix: Pass the receipt directory the private cycle printed, or the ledger that holds exactly one START for the owned desk run.
+- Verification: The status command reports the receipt disposition, or the settlement names the same run.
+
+### Review G02_RUNTIME_INTERRUPTED
+
+Answers: what does G02_RUNTIME_INTERRUPTED mean; why do I get G02_RUNTIME_INTERRUPTED; how to fix G02_RUNTIME_INTERRUPTED
+
+- Meaning: A transient private unit was interrupted before its cycle completed.
+- Cause and evidence: The runner receives SIGTERM and raises its bounded interruption refusal; docs/b5/G02_RUN.sh.
+- What the user sees: One bounded refusal document on stderr with the current run and the same-run stop while retirement is unproved.
+- Fix: Inspect the private receipt, run the emitted command and confirm the desk run is retired before retrying.
+- Verification: The emitted settlement closes the run and the next cycle starts from a clean ledger.
 
 ### Review INPUT_UNCERTAIN
 
@@ -1737,6 +1990,16 @@ Answers: what does POLICY mean; why do I get POLICY; how to fix POLICY
 - What the user sees: POLICY in the reply; the session notice may identify JOURNAL_FULL.
 - Fix: Read the specific reply/session detail. Correct the named condition; start a fresh session only when the current session ended.
 - Verification: The corrected request is admitted in a live session.
+
+### Review PSI_PRESSURE_EXCEEDED
+
+Answers: what does PSI_PRESSURE_EXCEEDED mean; why do I get PSI_PRESSURE_EXCEEDED; how to fix PSI_PRESSURE_EXCEEDED
+
+- Meaning: Tools refused the pre-grant reservation because host pressure did not pass its admission policy.
+- Cause and evidence: The desk headroom sample reported pressure above the enforced PSI ceiling before any reservation was persisted; daemon-adapter/tools/b5_desk_driver.py relays the correlated Tools reply.
+- What the user sees: A refusal that names the run, its reason and a same-run stop command; the START is already closed with a refused END and no charge is held.
+- Fix: Wait for host memory, CPU and I/O pressure to settle, then start a new run; the emitted stop only verifies the closed bracket.
+- Verification: The emitted stop returns the same refusal, the ledger holds one START and one refused END, and Tools reports zero reservations.
 
 ### Review STALE_FRAME
 

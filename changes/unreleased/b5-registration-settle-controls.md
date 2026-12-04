@@ -1,0 +1,1 @@
+- Add real-cgroup controls for private desk launch registration: an idle desk registers, a desk whose member keeps running short-lived children must still register every time, and a process resident in the scope outside the sealed inventory is still refused within a bounded time.

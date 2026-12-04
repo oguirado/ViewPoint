@@ -718,7 +718,8 @@ jobs:
       - name: Install Python dependencies for vision and headless tests
         run: |
           set -euo pipefail
-          python3 -m pip install --no-cache-dir --only-binary=:all: numpy==2.4.2 Pillow jsonschema==4.26.0 cryptography==41.0.7
+          python3 -m pip install --no-cache-dir --only-binary=:all: numpy==2.4.2 Pillow
+          python3 -m pip install --no-cache-dir --only-binary=:all: --require-hashes -r .github/workflows/headless-requirements.txt
 
       # Keep the explicit selected-binary check as well as setup-go: a broken
       # module selection must never publish a fallback toolchain to later steps.
@@ -1607,10 +1608,11 @@ jobs:
             --github-output "${GITHUB_OUTPUT}" \
             --print-pins
 
-      - name: Install pinned numpy for vision-engine
+      - name: Install Python dependencies for vision and agent tests
         run: |
           set -euo pipefail
           python3 -m pip install --no-cache-dir --only-binary=:all: numpy==2.4.2 Pillow
+          python3 -m pip install --no-cache-dir --only-binary=:all: --require-hashes -r .github/workflows/headless-requirements.txt
 
       - name: Run Python agent gates
         env:

@@ -1,0 +1,1 @@
+- Preserve unsettled custody across private G02 refusals, settle pre-service failures on the original receipt, and serialize candidate authorities across invocations.

@@ -3,6 +3,7 @@ package resourceinventory
 import (
 	"bytes"
 	"context"
+	"errors"
 	"io"
 	"os"
 	"os/exec"
@@ -10,8 +11,11 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
+
+	"metaviewer/daemon-adapter/internal/cli"
 )
 
 type Mount struct {
@@ -138,6 +142,8 @@ type Graphical struct {
 	producer    *Producer
 	observer    nativeObserver
 	payloadStat func(string) (os.FileInfo, error)
+	relayStat   func(string, *syscall.Stat_t) error
+	relays      sync.Map // inventory ID -> observed VM relay identity
 }
 
 func NewGraphicalFromEnv() (*Graphical, error) {
@@ -153,6 +159,67 @@ func (g *Graphical) statPayload(path string) (os.FileInfo, error) {
 	}
 	return os.Stat(path)
 }
+
+// The launcher owns these directories. Walk each component so a dangling
+// alias cannot turn an unverified teardown into an absence observation.
+func vmViewDirectory(root, container string) (string, error) {
+	for _, part := range []string{"native-state", "view", container} {
+		root = filepath.Join(root, part)
+		info, err := os.Lstat(root)
+		if err != nil {
+			return "", err
+		}
+		st, ok := info.Sys().(*syscall.Stat_t)
+		if !ok || info.Mode() != os.ModeDir|0700 || st.Uid != uint32(os.Geteuid()) {
+			return "", fail("VM view directory custody")
+		}
+	}
+	return root, nil
+}
+
+type vmRelayIdentity struct {
+	bind   syscall.Stat_t
+	socket syscall.Stat_t
+}
+
+func (g *Graphical) vmViewRelay(container string) (vmRelayIdentity, error) {
+	var relay vmRelayIdentity
+	dir, err := vmViewDirectory(g.producer.cfg.Root, container)
+	if err != nil {
+		return relay, err
+	}
+	lstat := g.relayStat
+	if lstat == nil {
+		lstat = syscall.Lstat
+	}
+	bind := filepath.Join(dir, "s")
+	if err := lstat(bind, &relay.bind); err != nil || relay.bind.Mode != syscall.S_IFDIR|0700 ||
+		relay.bind.Uid != uint32(os.Geteuid()) || relay.bind.Gid != uint32(os.Getegid()) {
+		return relay, fail("VM view mount source custody")
+	}
+	// The private host relay belongs to the infrastructure principal. A
+	// container's internal numeric UID is not a host access credential.
+	if err := lstat(filepath.Join(bind, "xpra.sock"), &relay.socket); err != nil ||
+		relay.socket.Mode != syscall.S_IFSOCK|0600 || relay.socket.Nlink != 1 ||
+		relay.socket.Uid != uint32(os.Geteuid()) || relay.socket.Gid != uint32(os.Getegid()) {
+		return relay, fail("VM Xpra relay socket unavailable or unsafe")
+	}
+	return relay, nil
+}
+
+func (g *Graphical) VerifyDeskRelay(id, container string) error {
+	recorded, ok := g.relays.Load(id)
+	if !ok {
+		return cli.ErrDeskRelayChanged
+	}
+	want := recorded.(vmRelayIdentity)
+	current, err := g.vmViewRelay(container)
+	if err != nil || !statSame(want.bind, current.bind) || !statSame(want.socket, current.socket) {
+		return cli.ErrDeskRelayChanged
+	}
+	return nil
+}
+
 func (g *Graphical) Pending(id, profile, kind, container string) error {
 	c := g.producer.cfg
 	expected := profile
@@ -198,7 +265,7 @@ func (p *Producer) history() (History, error) {
 }
 func (g *Graphical) Bound(ctx context.Context, id, container, run string) error {
 	err := g.bind(ctx, id, container, run)
-	if err != nil {
+	if err != nil && !errors.Is(err, cli.ErrDeskRelayChanged) {
 		_ = g.producer.Unknown(id)
 	}
 	return err
@@ -241,17 +308,39 @@ func (g *Graphical) bind(ctx context.Context, id, container, run string) error {
 		return fail("VM memory limits")
 	}
 	payload := text(pending, "payload")
-	mounted := false
+	view := filepath.Join(g.producer.cfg.Root, "native-state", "view", container, "s")
+	mounted, viewMounted := false, false
 	for _, m := range inspect.Mounts {
-		if m.Destination == "/profile" {
+		switch m.Destination {
+		case "/profile":
 			if m.Source != payload || mounted {
 				return fail("native payload mount")
 			}
 			mounted = true
+		case "/srfview":
+			if kind != "vm" {
+				continue
+			}
+			if m.Source != view || viewMounted {
+				return fail("VM view mount mismatch")
+			}
+			viewMounted = true
+		default:
+			if kind == "vm" {
+				return fail("unexpected VM mount")
+			}
 		}
 	}
 	if !mounted {
 		return fail("native payload absent")
+	}
+	var relay vmRelayIdentity
+	var relayErr error
+	if kind == "vm" {
+		if !viewMounted {
+			return fail("VM view mount absent")
+		}
+		relay, relayErr = g.vmViewRelay(container)
 	}
 	s, e := g.statPayload(payload)
 	if e != nil {
@@ -279,7 +368,57 @@ func (g *Graphical) bind(ctx context.Context, id, container, run string) error {
 	if e != nil || hash(raw) != hash(raw2) {
 		return fail("native state changed")
 	}
-	return g.producer.Append("native_bound", id, map[string]any{"container_name": container, "run_id": run, "cid": inspect.CID, "native_pid": pid, "native_state_path": statePath, "native_state_sha256": hash(raw)})
+	if kind == "vm" {
+		current, e := g.vmViewRelay(container)
+		if e != nil || !statSame(relay.socket, current.socket) || !statSame(relay.bind, current.bind) {
+			relayErr = cli.ErrDeskRelayChanged
+		}
+	}
+	if err := g.producer.Append("native_bound", id, map[string]any{"container_name": container, "run_id": run, "cid": inspect.CID, "native_pid": pid, "native_state_path": statePath, "native_state_sha256": hash(raw)}); err != nil {
+		return err
+	}
+	if kind == "vm" {
+		// A proven native identity can be retired even when it never acquired
+		// a usable relay. Such an identity never gets a dispatch pin.
+		if relayErr != nil {
+			return cli.ErrDeskRelayChanged
+		}
+		g.relays.Store(id, relay)
+	}
+	return nil
+}
+
+func (g *Graphical) DeskPresent(ctx context.Context, id, container string) (bool, error) {
+	h, err := g.producer.history()
+	if err != nil {
+		return false, err
+	}
+	r := h.Resources["graphical:"+id]
+	b := object(r["bound"])
+	if r["closed"] != nil || text(object(r["pending"]), "native_kind") != "vm" ||
+		text(b, "container_name") != container {
+		return false, fail("VM cleanup lacks a bound identity")
+	}
+	absent, err := g.observer.Absent(ctx, text(b, "cid"))
+	if err != nil || absent {
+		return false, err
+	}
+	inspect, err := g.observer.Inspect(ctx, container)
+	recorded := object(b["native_pid"])
+	pid, _ := number(recorded["pid"])
+	start, _ := number(recorded["start"])
+	if err != nil || inspect.CID != text(b, "cid") || inspect.Name != "/"+container {
+		return false, fail("VM cleanup container identity changed")
+	}
+	// A stopped container has no running PID. Its immutable CID still
+	// establishes ownership of removal.
+	if inspect.Running {
+		current, e := g.observer.PID(inspect.PID)
+		if e != nil || current == nil || current.PID != pid || current.Start != start {
+			return false, fail("VM cleanup process identity changed")
+		}
+	}
+	return true, nil
 }
 func (g *Graphical) Closed(ctx context.Context, id string) error {
 	h, e := g.producer.history()
@@ -308,7 +447,17 @@ func (g *Graphical) Closed(ctx context.Context, id string) error {
 		_ = g.producer.Unknown(id)
 		return fail("native state closure unknown")
 	}
-	return g.producer.Append("native_closed", id, nil)
+	if text(object(r["pending"]), "native_kind") == "vm" {
+		if _, e = vmViewDirectory(g.producer.cfg.Root, text(b, "container_name")); !errors.Is(e, os.ErrNotExist) {
+			_ = g.producer.Unknown(id)
+			return fail("VM Xpra relay closure unknown")
+		}
+	}
+	if err := g.producer.Append("native_closed", id, nil); err != nil {
+		return err
+	}
+	g.relays.Delete(id)
+	return nil
 }
 func (g *Graphical) Unknown(id string) error { return g.producer.Unknown(id) }
 func (g *Graphical) Seal() error {

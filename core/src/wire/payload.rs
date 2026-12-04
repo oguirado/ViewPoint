@@ -103,6 +103,16 @@ pub struct ActionProposalActionCase5 {
     pub payload: ActionProposalActionCase5Payload,
 }
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ActionProposalActionCase6Type {
+    #[serde(rename = "focus")]
+    Value,
+}
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionProposalActionCase6 {
+    pub r#type: ActionProposalActionCase6Type,
+}
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum ActionProposalAction {
     Case0(Box<ActionProposalActionCase0>),
@@ -111,6 +121,7 @@ pub enum ActionProposalAction {
     Case3(Box<ActionProposalActionCase3>),
     Case4(Box<ActionProposalActionCase4>),
     Case5(Box<ActionProposalActionCase5>),
+    Case6(Box<ActionProposalActionCase6>),
 }
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ActionProposalExpectationCase0Type {
@@ -270,6 +281,7 @@ pub struct NativeInputEvidence {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum NativeInputKind {
+    Focus,
     Click,
     Key,
     Text,

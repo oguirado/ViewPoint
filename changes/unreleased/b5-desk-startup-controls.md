@@ -1,0 +1,2 @@
+- Add controls for an uncertain desk registration outcome during `--open`, for a refused same-run settlement followed by its emitted stop, for staged inventory intent bindings and for the bounded boot id read.
+- Regenerate the route and router indexes for the desk startup contract documentation.

@@ -1,0 +1,5 @@
+- Rebuild and pin the private G02 Core with the guest-focus dispatch contract, and refuse admission when the Tools release scan cannot see a private inode the bootstrap holds open.
+- Record a release scan that also reports the released inode as `saturated` instead of refusing the lane, and validate private preflight and settlement records before reporting custody or discarding runtime evidence.
+- Refuse a private cycle whose owned runtime survived its cleanup, keep the retained path in the receipt, and report `custody: retained` instead of a clean cycle.
+- Bind the desk Core and adapter paths outside the lane receipt and check the lane Core against its qualified digest before exec.
+- Re-pin the `vp_capsule_call` catalog digest in the CLI, MCP and fuzz registries, regenerate both exposure manifests and `index-rebuild.json`, and resolve `CORE_LANE_CLOSED` in the error catalogue.

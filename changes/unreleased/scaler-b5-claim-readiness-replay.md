@@ -1,0 +1,2 @@
+- Require current Tools desk readiness before replaying a Scaler B5 admission request or claim. Recover signed retirement of a claimed desk interrupted before launch.
+- Refresh the capsule desk bindings and their CLI and MCP registrations for the updated driver.

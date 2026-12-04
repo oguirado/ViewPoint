@@ -164,6 +164,24 @@ class VServeClientTests(ServerFixture):
         self.assertEqual(env['PYTHONNOUSERSITE'], '1')
         self.assertEqual(env['PYTHONSAFEPATH'], '1')
 
+    # @anchor:wa.perceive.vserve_client_tests.VServeClientTests.test_p2_environment_snapshot
+    def test_p2_environment_snapshot(self):
+        inherited = dict(PATH='/bin:/usr/bin', HOME='/srv/operator-home', LANG='C.UTF-8')
+        parent = dict(inherited, LC_ALL='C.UTF-8', PYTHONPATH='/bad',
+                      PYTHONDONTWRITEBYTECODE='0', WA_SECRET_SENTINEL='secret', VE_UNLISTED='1')
+        legacy = dict(inherited, PYTHONPATH=str(self.root), PYTHONNOUSERSITE='1',
+                      PYTHONSAFEPATH='1', PYTHONDONTWRITEBYTECODE='1')
+        p2 = dict(VE_P2_LOSS_PATH='/tmp/ve reports/p2 loss.jsonl',
+                  VE_DIFF_STAGE_PATH='/tmp/ve reports/diff stages.jsonl',
+                  VE_STALE_CROP_CLEANUP='0')
+        for case, values in [('unset', {}), ('set', p2), ('empty', dict.fromkeys(p2, ''))]:
+            with self.subTest(case=case), patch.dict(os.environ, parent | values, clear=True):
+                client = self.client()
+                client.describe(self.frame)
+                client.close()
+                self.assertEqual((self.root / 'environment').read_bytes(),
+                                 json.dumps(legacy | values).encode())
+
     def test_bounded_restart_fresh_ids(self):
         self.mode('restart')
         client = self.client()

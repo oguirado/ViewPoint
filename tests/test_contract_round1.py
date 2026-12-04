@@ -8,7 +8,9 @@ import subprocess
 import tempfile
 import unittest
 
-from tools.check_contracts import ROOT, Validator, ValidationError, check_repository
+from tools.check_contracts import (
+    ROOT, Validator, ValidationError, check_repository, positive_examples, variant_coverage,
+)
 
 SAFE = (1 << 53) - 1
 
@@ -88,10 +90,8 @@ class RoundOneContracts(unittest.TestCase):
             self.assertTrue(check_repository(root, versions=('v0.2',)))
 
     def test_mutant_gate_has_per_variant_witness_oracle(self):
-        from tools import check_contracts
-        self.assertTrue(callable(getattr(check_contracts, 'variant_coverage', None)))
         schema = {'oneOf': [{'enum': ['a', 'b']}, {'type': 'integer'}]}
-        coverage = check_contracts.variant_coverage
+        coverage = variant_coverage
         self.assertEqual(coverage(self.validator, schema, ['a', 'b', 0]), [])
         for incomplete in (['a', 0], ['a', 'b'], ['a'] * 20):
             self.assertTrue(coverage(self.validator, schema, incomplete))
@@ -104,7 +104,6 @@ class RoundOneContracts(unittest.TestCase):
 
     def test_runtime_decodes_named_positives_and_boundary_controls(self):
         """Exercise the real Rust decoder through a disposable offline probe."""
-        from tools.check_contracts import positive_examples
         cargo = shutil.which(os.environ.get('CARGO', 'cargo'))
         self.assertIsNotNone(cargo, 'cargo must be supplied by PATH or CARGO')
         base = json.loads((ROOT / 'contracts/examples/v0.2/envelope.valid.json').read_text())

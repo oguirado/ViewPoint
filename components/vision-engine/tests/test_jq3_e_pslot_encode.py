@@ -687,6 +687,29 @@ class TestJq3EPslotEncode(unittest.TestCase):
             ps.accept_validated_frame({"registry_key": "slot_0", "width": 3, "height": 2})
         self.assertEqual(ctx_reg.exception.code, "E_FRAME_REF_UNSUPPORTED")
 
+    def test_caller_supplied_model_binding_and_ambiguous_role_refusal(self):
+        ps = _lazy_pslot_encode()
+        model = "example.test/perceiver:v7"
+        role = ps.ROLE_DEFAULT_PERCEIVER
+        matrix = ps.configure_capability_matrix(
+            {model: ps.OperatorModelConfig(True, 4096, 1, 1)},
+            {model: ps.ModelCapabilityEntry(model, role, configured=True)},
+        )
+        transport = DeterministicFakeTransport()
+        kwargs = dict(width=4, height=4, role=role, provider=DeterministicFakeProvider(),
+                      transport=transport, remaining_quota=100)
+        rgb = bytes(4 * 4 * 3)
+        out = ps.dispatch_encoded_frame(rgb, capability_matrix=matrix, **kwargs)
+        self.assertEqual(out.model_name, model)
+        other = "example.test/other"
+        matrix[other] = ps.ModelCapabilityEntry(other, role, configured=True)
+        with self.assertRaises(ps.DispatchGateRefusalError) as caught:
+            ps.dispatch_encoded_frame(rgb, capability_matrix=matrix, **kwargs)
+        self.assertEqual(caught.exception.code, "E_MODEL_NOT_CONFIGURED")
+        self.assertEqual(len(transport.calls), 1)
+        explicit = ps.dispatch_encoded_frame(rgb, model_name=model, capability_matrix=matrix, **kwargs)
+        self.assertEqual(explicit.model_name, model)
+
     def test_network_first_roles_capability_matrix_ausente_and_quota_floor(self) -> None:
         ps = _lazy_pslot_encode()
         matrix = _configured_matrix_for_tests()

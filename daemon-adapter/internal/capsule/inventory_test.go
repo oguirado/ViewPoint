@@ -5,13 +5,16 @@ import (
 	"errors"
 	"slices"
 	"testing"
+
+	"metaviewer/daemon-adapter/internal/cli"
 )
 
 type fakeInventory struct {
-	pending, bound, closed, unknown          int
-	refusePending, refuseBound, refuseClosed bool
-	runner                                   *scriptRunner
-	container                                string
+	pending, bound, closed, unknown int
+	refusePending, refuseClosed     bool
+	bindErr                         error
+	runner                          *scriptRunner
+	container                       string
 }
 
 func (f *fakeInventory) Pending(_, _, _, container string) error {
@@ -30,10 +33,7 @@ func (f *fakeInventory) Bound(context.Context, string, string, string) error {
 	if len(f.runner.calls) == 0 {
 		panic("no native effect")
 	}
-	if f.refuseBound {
-		return errors.New("wrong image")
-	}
-	return nil
+	return f.bindErr
 }
 func (f *fakeInventory) Closed(context.Context, string) error {
 	f.closed++
@@ -43,6 +43,12 @@ func (f *fakeInventory) Closed(context.Context, string) error {
 	return nil
 }
 func (f *fakeInventory) Unknown(string) error { f.unknown++; return nil }
+
+func (f *fakeInventory) DeskPresent(context.Context, string, string) (bool, error) {
+	return true, nil
+}
+
+func (f *fakeInventory) VerifyDeskRelay(string, string) error { return f.bindErr }
 func TestInventoryPendingPrecedesNativeEffect(t *testing.T) {
 	r := &scriptRunner{output: []byte(startOK)}
 	m := testManager(t, r)
@@ -58,7 +64,7 @@ func TestInventoryPendingPrecedesNativeEffect(t *testing.T) {
 func TestInventoryBindingRefusalNeverPublishesReady(t *testing.T) {
 	r := &scriptRunner{output: []byte(startOK)}
 	m := testManager(t, r)
-	f := &fakeInventory{runner: r, refuseBound: true}
+	f := &fakeInventory{runner: r, bindErr: errors.New("wrong image")}
 	m.cfg.Inventory = f
 	if out, e := m.Handle(context.Background(), req("create", createDemo)); e == nil || len(out) != 0 {
 		t.Fatal("wrong image readiness")
@@ -84,6 +90,59 @@ func TestInventoryVMStartUsesReservedNativeContainer(t *testing.T) {
 	i := slices.Index(argv, "--capsule")
 	if i < 0 || i+1 >= len(argv) || argv[i+1] != inventory.container {
 		t.Fatalf("native start must use the durably reserved container %q: %v", inventory.container, argv)
+	}
+}
+
+func TestInventoryRelayChangeRetainsOnlyCleanupBinding(t *testing.T) {
+	r := &scriptRunner{output: []byte(`{"kind":"vm","container":"srf-vm-demo","run_id":"srf-vm-demo","windows":[{"id":"w1","x":0,"y":0,"w":2,"h":1,"title":"","url":""}]}`)}
+	m := testManager(t, r)
+	p := m.cfg.Profiles["demo"]
+	p.Kind, p.NativeKind, p.Program = "vm", "vm", "notepad-vm"
+	m.cfg.Profiles["demo"] = p
+	inventory := &fakeInventory{runner: r, bindErr: cli.ErrDeskRelayChanged}
+	m.cfg.Inventory = inventory
+	create := req("create", `{"kind":"vm","profile_id":"demo","geometry":{"w":2,"h":1}}`)
+
+	events, err := m.Handle(context.Background(), create)
+	requireFault(t, err, "uncertain")
+	if WireCode(err) != "DESK_RELAY_CHANGED" || len(events) != 0 {
+		t.Fatalf("relay refusal lost or readiness published: %s, %v", events, err)
+	}
+	if inventory.bound != 1 || inventory.closed != 0 || inventory.unknown == 0 || len(m.bindings) != 1 {
+		t.Fatal("relay refusal lost unresolved custody")
+	}
+	var id string
+	for id = range m.bindings {
+		if m.bindings[id].Surface.State != "lost" {
+			t.Fatal("cleanup binding admitted as active")
+		}
+	}
+	listed, err := m.Handle(context.Background(), req("list", "{}"))
+	if err != nil || len(listed) != 1 {
+		t.Fatal("native list did not expose cleanup binding")
+	}
+	before := len(r.calls)
+	if _, err := m.Handle(context.Background(), create); err == nil || len(r.calls) != before {
+		t.Fatal("lost desk was started again")
+	}
+	r.output = []byte(`{"stopped":"srf-vm-demo","removed_verified":true}`)
+	if _, err := m.Handle(context.Background(), req("destroy", `{"surface_id":"`+id+`"}`)); err != nil {
+		t.Fatal(err)
+	}
+	if inventory.closed != 1 || m.bindings[id].Surface.State != "destroyed" {
+		t.Fatal("verified retry left the desk allocated")
+	}
+}
+
+func TestInventoryChangedRelayRefusesInputBeforeDispatch(t *testing.T) {
+	r := &scriptRunner{}
+	m := testManager(t, r)
+	m.cfg.Inventory = &fakeInventory{runner: r, bindErr: cli.ErrDeskRelayChanged}
+	m.bindings["desk"] = Binding{InventoryID: "desk", NativeKind: "vm", Container: "srf-vm-demo",
+		Surface: Surface{SurfaceID: "desk", ProfileID: "demo", State: "active", Control: "agent"}}
+	_, err := m.Handle(context.Background(), req("input", `{"surface_id":"desk","proposal_id":"p","action":{"type":"key","keys":["a"]}}`))
+	if !errors.Is(err, cli.ErrDeskRelayChanged) || len(r.calls) != 0 {
+		t.Fatalf("changed relay reached input dispatcher: %v, %v", err, r.calls)
 	}
 }
 

@@ -17,9 +17,17 @@ dev = []
 [project.scripts]
 vcore = "visioncore.cli:main"
 
+[tool.setuptools]
+# Runtime imports from eval are limited to these modules and their package initializers.
+py-modules = ["eval.p1_region_nodes", "eval.v2x.gm_textline", "eval.v2x.st_edgemap"]
+
 [tool.setuptools.packages.find]
-include = ["visioncore*", "vmem*", "vadapt*"]
+include = ["visioncore*", "vmem*", "vadapt*", "vnative*"]
 exclude = ["tests*"]
 
 [tool.setuptools.package-data]
 visioncore = ["schemas/*.json"]
+vadapt = ["pslot_legacy_models.json"]
+
+[tool.setuptools.exclude-package-data]
+"*" = ["*.so", "*.so.*", "*.pyd", "*.dylib", "*.dll"]

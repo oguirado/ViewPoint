@@ -76,8 +76,17 @@ class Contract(unittest.TestCase):
             put('build/vm_guest/root.raw', guest)
             sha = hashlib.sha256(guest).hexdigest()
             put('build/vm_guest/MANIFEST.sha256', (sha + '  Image\n' + sha + '  root.raw\n').encode())
-            provenance = 'build/vm_guest/PROVENANCE.json'
-            put(provenance, json.dumps({'root_raw_sha256': sha}).encode())
+            provenance_path = 'build/vm_guest/PROVENANCE.json'
+            agent_sha = 'b' * 64
+            put(m.AGENT_PIN, (agent_sha + '  srf-guest-agent\n').encode())
+            provenance = {
+                'schema': 'opensuperficies.vm-guest-provenance/v1',
+                'agent_sha256': agent_sha,
+                'root_raw_sha256': sha,
+                'fbread_sha256': sha,
+                'sources': {name: m.digest(root, name) for name in m.GUEST_SOURCES},
+            }
+            put(provenance_path, json.dumps(provenance).encode())
             elf = bytearray(120)
             elf[:6] = b'\x7fELF\x02\x01'
             struct.pack_into('<H', elf, 18, 183)
@@ -89,14 +98,17 @@ class Contract(unittest.TestCase):
                           approval_path=m.APPROVAL, base_image='ubuntu:24.04@' + base,
                           files={n: m.digest(root, n) for n in m.inputs(root)})
             self.assertIn(fbread_source, recipe['files'])
+            put(provenance_path, json.dumps({key: value for key, value in provenance.items()
+                                             if key != 'fbread_sha256'}).encode())
+            recipe['files'][provenance_path] = m.digest(root, provenance_path)
             with self.assertRaisesRegex(m.Refused, 'guest_fbread_provenance_missing_or_mismatched'):
                 m.command(root, recipe)
-            put(provenance, json.dumps({'root_raw_sha256': '0' * 64, 'fbread_sha256': sha}).encode())
-            recipe['files'][provenance] = m.digest(root, provenance)
+            put(provenance_path, json.dumps({**provenance, 'root_raw_sha256': '0' * 64}).encode())
+            recipe['files'][provenance_path] = m.digest(root, provenance_path)
             with self.assertRaisesRegex(m.Refused, 'guest_fbread_provenance_missing_or_mismatched'):
                 m.command(root, recipe)
-            put(provenance, json.dumps({'root_raw_sha256': sha, 'fbread_sha256': sha}).encode())
-            recipe['files'][provenance] = m.digest(root, provenance)
+            put(provenance_path, json.dumps(provenance).encode())
+            recipe['files'][provenance_path] = m.digest(root, provenance_path)
             self.assertEqual(m.command(root, recipe)[0:3], ['docker', 'build', '--pull=false'])
             put('docker/vm/recipe.json', json.dumps(recipe).encode())
             with (patch.object(m, '__file__', str(root / 'scripts/vm/print_build.py')),
@@ -126,6 +138,16 @@ class Contract(unittest.TestCase):
                     self.assertEqual(m.main(), 3)
                 self.assertEqual(stdout.getvalue(), '')
                 approval_gate.assert_called_once_with(m.APPROVAL)
+            staging_script = 'scripts/vm/stage_guest_program.py'
+            put(staging_script, b'changed staging program')
+            with self.assertRaisesRegex(m.Refused, 'guest_source_digest_mismatch'):
+                m.seal(root)
+            put(staging_script, b'fake input')
+            wrong_agent = {**provenance, 'agent_sha256': 'c' * 64}
+            put(provenance_path, json.dumps(wrong_agent).encode())
+            with self.assertRaisesRegex(m.Refused, 'guest_agent_pin_mismatch'):
+                m.seal(root)
+            put(provenance_path, json.dumps(provenance).encode())
             from types import SimpleNamespace
             m.verify_base(root, runner=lambda *a, **kw: SimpleNamespace(returncode=0, stdout='arm64 linux'))
             with self.assertRaises(m.Refused):

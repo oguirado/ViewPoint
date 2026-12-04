@@ -1,0 +1,1 @@
+- Require a quiescent framebuffer baseline before the B5 replacement control. Report capture sequence, monotonic timing, changed-pixel count and bounding box on a mismatch.

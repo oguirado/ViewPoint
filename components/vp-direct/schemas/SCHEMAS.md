@@ -16,6 +16,7 @@ The contract inventory uses JSON Schema Draft 2020-12. Each top-level file repla
 | `vp.control.reply/v1` | `vp.control.reply_v1.schema.json` | C1, C4, U6b, U6c |
 | `vp.control.req/v1` | `vp.control.req_v1.schema.json` | C1, C2, C3, C4, U6b, U6c |
 | `vp.demand/v1` | `vp.demand_v1.schema.json` | P2 |
+| `vp.desk_refusal/v1` | `vp.desk_refusal_v1.schema.json` | SCALER-B5 |
 | `vp.focus_trace/v1` | `vp.focus_trace_v1.schema.json` | A3 |
 | `vp.forge_receipt/v1` | `vp.forge_receipt_v1.schema.json` | C6, U3c |
 | `vp.forge_tool/v1` | `vp.forge_tool_v1.schema.json` | C6 |

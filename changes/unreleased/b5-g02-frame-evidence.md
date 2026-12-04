@@ -1,0 +1,1 @@
+- Verify each G02 save in the guest framebuffer and exported note, and check owner recovery across separate processes in the real-QEMU suite.

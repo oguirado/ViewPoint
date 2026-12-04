@@ -287,6 +287,7 @@ class NativeTier1:
         self.spawn_attempted = self.boot_requested = self.fenced = False
         self.bootstrap_released = False
         self.api_seen = self.vsock_requested = self.vsock_seen = False
+        self.stop_acknowledged = False
         self.nonce = secrets.token_hex(32)
         self.uid, self.gid = os.getuid(), os.getgid()
 
@@ -321,6 +322,11 @@ class NativeTier1:
         self.baseline = int(parent_status["Seccomp_filters"][0])
         # A device ACL can grant KVM access after all supplementary groups are dropped.
         self.harness.check_kvm()
+        write_record(self.journal / "native-kvm.json", {
+            "operation": "KVM_CREATE_VM", "api_version": 12, "boot_id": self.grant["boot_id"],
+            "attempt_id": self.grant["attempt_id"], "lease_id": self.grant["lease_id"],
+            "owner_scope": owner_group, "uid": self.uid, "gid": self.gid, "groups": sorted(self.groups),
+        })
         self.cgroup_root_id = directory(self.root)
         self.runtime_root_id = directory(self.runtime_root, private=True)
         require(filesystem(self.root) == "cgroup2" and filesystem(self.runtime_root) == "tmpfs",
@@ -577,7 +583,10 @@ class NativeTier1:
                     break
             except (ConnectionError, FileNotFoundError, TimeoutError, RuntimeError):
                 time.sleep(min(0.02, self.harness.remaining(deadline)))
-        write_record(self.journal / "isolation.json", self.check_vmm())
+        write_record(self.journal / "isolation.json", {
+            **self.check_vmm(), "instance_started": True, "nonce_bound_hello": True,
+            "nonce_bound_pong": True, "uname_machine": "aarch64",
+        })
 
     def verify_dispatch(self):
         try:
@@ -674,6 +683,7 @@ class NativeTier1:
                 with self.guest(deadline) as channel:
                     reply = self.harness.exchange(channel, f"STOP {self.nonce}", deadline)
                     require(reply == f"STOPPING {self.nonce}", "Guest stop proof failed")
+                    self.stop_acknowledged = True
                 self.process.wait(timeout=self.harness.remaining(deadline))
             except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired):
                 deadline = time.monotonic() + STOP
@@ -761,10 +771,14 @@ class NativeTier1:
             self.workspace.rmdir()
         if self.scope_id is not None:
             require(self.members() == set(), "The leaf is populated")
+            require("populated 0" in (self.scope / "cgroup.events").read_text().splitlines(),
+                    "The kernel has not confirmed an empty leaf")
             self.scope.rmdir()
         require(not os.path.lexists(self.scope) and not os.path.lexists(self.workspace), "Runtime paths survived")
         require(members is not None and sockets_proved, "The retired runtime inventory is unproved")
-        observations = {"scope_gone": True, "surviving_pids": []}
+        observations = {"scope_gone": True, "surviving_pids": [], "stop_acknowledged": self.stop_acknowledged}
+        if self.scope_id is not None:
+            observations["scope_populated"] = 0
         if not members:
             return NEVER_STARTED.copy(), observations
         scope = {"path": str(self.scope), "device": str(self.scope_id[0]), "inode": str(self.scope_id[1]),

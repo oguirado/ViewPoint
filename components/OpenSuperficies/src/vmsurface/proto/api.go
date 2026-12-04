@@ -21,16 +21,19 @@ const (
 type Type uint8
 
 const (
-	TOpen      Type = 1  // payload: JSON Open
-	TStdin     Type = 2  // stdin chunk
-	TStdinEOF  Type = 3  // no payload
-	TStdout    Type = 4  // stdout chunk
-	TStderr    Type = 5  // stderr chunk (client keeps the last 4 KiB)
-	TExit      Type = 6  // payload: JSON Exit
-	TCancel    Type = 7  // no payload
-	TViewOpen  Type = 8  // no payload: new view connection
-	TViewData  Type = 9  // view bytes
-	TViewClose Type = 10 // no payload
+	TOpen        Type = 1  // payload: JSON Open
+	TStdin       Type = 2  // stdin chunk
+	TStdinEOF    Type = 3  // no payload
+	TStdout      Type = 4  // stdout chunk
+	TStderr      Type = 5  // stderr chunk (client keeps the last 4 KiB)
+	TExit        Type = 6  // payload: JSON Exit
+	TCancel      Type = 7  // no payload
+	TViewOpen    Type = 8  // no payload: new view connection
+	TViewData    Type = 9  // view bytes
+	TViewClose   Type = 10 // no payload
+	TInputStage  Type = 11 // payload: JSON StagedInput, host-to-guest only
+	TInputReady  Type = 12 // no payload: receiver has reserved a complete staged input
+	TInputCommit Type = 13 // one byte: 0 aborts, 1 admits the entire staged input
 )
 
 // Frame is one decoded frame.
@@ -46,6 +49,18 @@ type Open struct {
 	Env       map[string]string `json:"env"`
 	StdinCap  int64             `json:"stdin_cap"`  // -1 = stream (record helper)
 	TimeoutMS int64             `json:"timeout_ms"` // 0 = stream until CANCEL or stdin EOF
+}
+
+// StagedInput is a finite command whose complete input is reserved before execution.
+type StagedInput struct {
+	Open  Open   `json:"open"`
+	Stdin []byte `json:"stdin"`
+}
+
+// WriteInputCommitHeader prepares a commit frame without admitting any input.
+// The transport must finish it with exactly one byte or close the connection.
+func WriteInputCommitHeader(w io.Writer, stream uint32) error {
+	return writeFrameHeader(w, TInputCommit, stream, 1)
 }
 
 // Exit ends a stream. RC is 0 or 2..7 for protocol refusals (5 malformed/oversize/unknown, 6 dead peer/timeout).

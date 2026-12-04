@@ -108,6 +108,63 @@ func send(t *testing.T, c net.Conn, f proto.Frame) {
 		t.Fatal(e)
 	}
 }
+
+func TestStagedInputWaitsForCommit(t *testing.T) {
+	c, _ := start(t, "echo")
+	body, err := json.Marshal(proto.StagedInput{
+		Open:  proto.Open{Argv: []string{"xdotool", "type", "--file", "-"}},
+		Stdin: []byte("complete input"),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, trial := range []struct {
+		stream uint32
+		commit byte
+		want   string
+	}{{1, 0, ""}, {2, 1, "complete input"}} {
+		send(t, c, proto.Frame{Type: proto.TInputStage, Stream: trial.stream, Payload: body})
+		ready, err := proto.ReadFrame(c)
+		if err != nil || ready.Type != proto.TInputReady || ready.Stream != trial.stream || len(ready.Payload) != 0 {
+			t.Fatalf("receiver did not reserve complete input: %v %v", ready, err)
+		}
+		if err := proto.WriteInputCommitHeader(c, trial.stream); err != nil {
+			t.Fatal(err)
+		}
+		if err := c.SetReadDeadline(time.Now().Add(20 * time.Millisecond)); err != nil {
+			t.Fatal(err)
+		}
+		var probe [1]byte
+		if _, err := c.Read(probe[:]); err == nil {
+			t.Fatal("receiver executed the staged input before the decision byte")
+		} else if err, ok := err.(net.Error); !ok || !err.Timeout() {
+			t.Fatalf("receiver closed while awaiting commit: %v", err)
+		}
+		if err := c.SetReadDeadline(time.Now().Add(time.Second)); err != nil {
+			t.Fatal(err)
+		}
+		if n, err := c.Write([]byte{trial.commit}); n != 1 || err != nil {
+			t.Fatalf("decision byte failed: %d %v", n, err)
+		}
+		var got strings.Builder
+		for {
+			frame, err := proto.ReadFrame(c)
+			if err != nil || frame.Stream != trial.stream {
+				t.Fatalf("invalid staged reply: %v %v", frame, err)
+			}
+			if frame.Type == proto.TExit {
+				break
+			}
+			if frame.Type == proto.TStdout {
+				got.Write(frame.Payload)
+			}
+		}
+		if got.String() != trial.want {
+			t.Fatalf("receiver emitted %q, want %q", got.String(), trial.want)
+		}
+	}
+}
+
 func openStream(t *testing.T, c net.Conn, id uint32, timeout int64) {
 	t.Helper()
 	b, _ := json.Marshal(proto.Open{Argv: []string{"xdotool", "type", "--file", "-"}, TimeoutMS: timeout})
@@ -116,7 +173,9 @@ func openStream(t *testing.T, c net.Conn, id uint32, timeout int64) {
 func exit(t *testing.T, c net.Conn, id uint32) (int, string, string) {
 	t.Helper()
 	var out, err strings.Builder
-	for i := 0; i < 100; i++ {
+	// The connection has a deadline. Fragmentation can produce more than
+	// 100 frames before a valid bounded response reaches its exit frame.
+	for out.Len()+err.Len() <= maxPairStdout+proto.MaxPayload {
 		f, e := proto.ReadFrame(c)
 		if e != nil {
 			t.Fatal(e)
@@ -137,7 +196,7 @@ func exit(t *testing.T, c net.Conn, id uint32) (int, string, string) {
 			return x.RC, out.String(), err.String()
 		}
 	}
-	t.Fatal("no exit")
+	t.Fatal("reply exceeded the test byte budget without an exit frame")
 	return 0, "", ""
 }
 func TestStdinStdoutRC(t *testing.T) {

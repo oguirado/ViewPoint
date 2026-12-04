@@ -64,11 +64,16 @@ func (t Tool) downloadsRun(ctx context.Context, c string, args ...string) ([]byt
 		return nil, e
 	}
 	folder := "/profile/Downloads"
-	if s.Kind == "program" {
+	if s.Kind == "program" || s.Kind == "vm" {
 		folder = s.ProgramLaunch.ExchangeDir
 	}
 	a := append([]string{"docker", "exec", "-u", "10001:10001", c, "timeout", "--signal=TERM", "--kill-after=1s", "20s", "python3", "-I", "-c", downloadsPython, folder}, args...)
-	return t.R.Run(ctx, a, nil)
+	wctx, cancel, argv, ae := t.translateDirectVMExec(ctx, c, a)
+	if ae != nil {
+		return nil, ae
+	}
+	defer cancel()
+	return t.R.Run(wctx, argv, nil)
 }
 
 // Downloads lists the finished files in the capsule's download folder.

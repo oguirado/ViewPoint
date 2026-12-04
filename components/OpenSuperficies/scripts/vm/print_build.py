@@ -20,14 +20,15 @@ IMAGE = 'opensuperficies-vm-arm64:0.1.0'
 SCHEMA = 'opensuperficies.vm-image-recipe/v1'
 ARTIFACTS = ('build/room_CAPSULE/srf-vm-entry', 'build/vm_guest/Image',
              'build/vm_guest/root.raw', 'build/vm_guest/MANIFEST.sha256', 'build/vm_guest/PROVENANCE.json')
-SOURCES = ('docker/vm/Dockerfile', 'scripts/vm/print_build.py',
+AGENT_PIN = 'docker/vm/guest/AGENT.sha256'
+GUEST_SOURCES = (AGENT_PIN, 'docker/vm/guest/assemble.sh', 'docker/vm/guest/root_disk.sh',
+                 'scripts/vm/build_guest_rootfs.sh', 'scripts/vm/stage_guest_program.py',
+                 'docker/program/entrypoint.sh', 'docker/identity/xpra-layer.sh')
+SOURCES = GUEST_SOURCES + ('docker/vm/Dockerfile', 'scripts/vm/print_build.py',
            'scripts/vm/build_vm_image.sh', 'scripts/vm/vendor_fetch.sh',
            'scripts/vm/test_contract.py', 'docs/spec/vm_image.md',
            'scripts/vm/repair_guest_profile.sh', 'scripts/vm/repair_guest_fbread.sh',
-           'scripts/vm/build_guest_rootfs.sh', 'scripts/vm/repair_guest_readiness.sh',
-           'scripts/vm/stage_guest_program.py', 'docker/program/entrypoint.sh',
-           'docker/identity/xpra-layer.sh', 'docker/vm/guest/assemble.sh',
-           'docker/vm/guest/root_disk.sh', 'scripts/vm/test_guest.py')
+           'scripts/vm/repair_guest_readiness.sh', 'scripts/vm/test_guest.py')
 
 class Refused(Exception):
     pass
@@ -128,9 +129,17 @@ def guest(root):
     for name, sha in entries.items():
         if digest(root, 'build/vm_guest/' + name) != sha:
             raise Refused('guest_digest_mismatch')
+    agent_pin = regular(root, AGENT_PIN).read_text(encoding='ascii')
+    agent = re.fullmatch(r'([0-9a-f]{64})  srf-guest-agent\n', agent_pin)
     provenance = parse(regular(root, 'build/vm_guest/PROVENANCE.json').read_bytes())
-    if (not isinstance(provenance, dict)
-            or provenance.get('root_raw_sha256') != entries['root.raw']
+    if (agent is None or not isinstance(provenance, dict)
+            or provenance.get('schema') != 'opensuperficies.vm-guest-provenance/v1'
+            or provenance.get('agent_sha256') != agent[1]
+            or not isinstance(provenance.get('sources'), dict)):
+        raise Refused('guest_agent_pin_mismatch')
+    if any(provenance['sources'].get(name) != digest(root, name) for name in GUEST_SOURCES):
+        raise Refused('guest_source_digest_mismatch')
+    if (provenance.get('root_raw_sha256') != entries['root.raw']
             or not isinstance(provenance.get('fbread_sha256'), str)
             or not re.fullmatch(r'[0-9a-f]{64}', provenance['fbread_sha256'])):
         raise Refused('guest_fbread_provenance_missing_or_mismatched')

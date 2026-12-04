@@ -1,0 +1,4 @@
+- Expose B5 editor focus, fenced text and key input, and verified guest frame capture through the agent CLI and MCP. Return a run-bound policy refusal for agent role switch requests.
+- Persist guest delivery intents before dispatch, keep them when delivery is uncertain, and release them only when the guest gate records that the input never landed.
+- Convert a VM desk role only for the request Core relays from the UI attachment; the agent lanes keep `vp_capsule_call.role_switch` at `policy_denied`.
+- Refuse agent input with a `CONTROL_REVOKED` r34 refusal while the operator holds control, and restore it after release.

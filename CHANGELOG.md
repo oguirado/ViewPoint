@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## 0.3.4-rc.3 [CITED: `VERSION`]
+
+Pre-release candidate. Release assets contain source and checksums only.
+
+- Include B5 private G02, AI Computer Use in the VM, and orphan settlement.
+- Include Firecracker headless boot and guest graphics, LegacyVision, and the measurement engine.
+- Add a private G02 recovery mode that settles a stopped authority's open run without quarantine, and close pre-reservation Tools refusals before the authority stops.
+- Keep the judge doctor, install, run and stop scripts available from the source checkout. The judge quickstart describes the source build.
+
 ## 0.3.4-rc.2 (2026-11-29) [CITED: `VERSION`]
 
 Pre-release candidate. Release assets contain source and checksums only.

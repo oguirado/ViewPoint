@@ -409,7 +409,7 @@ A batch of two GOPs with tracks and regions enters `pack`. `z1_text` is checked 
 |---|---|---|---|
 | `tests/test_cite.py` | 242 | 12410 | `02133c3d43c2bf24` |
 | `tests/test_pack.py` | 367 | 15230 | `6e1957c9c7b475b6` |
-| `visioncore/cite.py` | 460 | 19036 | `fd71da17af28631a` |
+| `visioncore/cite.py` | 468 | 19551 | `ea7863f6459f40f4` |
 | `visioncore/pack.py` | 780 | 33498 | `8512d337dab2c417` |
 
 ### Symbols (tools)
@@ -446,42 +446,42 @@ A batch of two GOPs with tracks and regions enters `pack`. `z1_text` is checked 
 | `tests/test_pack.py::region` | function | 38-41 | `region(frame, mm, bbox_t)` | - | hb-s4 |
 | `tests/test_pack.py::tiles_fn` | function | 74-76 | `tiles_fn(f)` | - | hb-s4 |
 | `tests/test_pack.py::track` | function | 33-35 | `track(first, last, mm, flags, mask, rrep_frame=None, mv=(0, 0), period=0)` | - | hb-s4 |
-| `visioncore/cite.py::POINTERS_MAX` | constant | 12-12 | `POINTERS_MAX` | - | hb-s5.cite |
-| `visioncore/cite.py::POINTER_MAX_LEN` | constant | 11-11 | `POINTER_MAX_LEN` | - | hb-s5.cite |
-| `visioncore/cite.py::QUOTE_MAX` | constant | 13-13 | `QUOTE_MAX` | - | hb-s5.cite |
-| `visioncore/cite.py::REASONS` | constant | 14-14 | `REASONS` | - | hb-s5.cite |
-| `visioncore/cite.py::SCHEMA` | constant | 10-10 | `SCHEMA` | - | hb-s5.cite |
-| `visioncore/cite.py::TAGS` | constant | 15-16 | `TAGS` | - | hb-s5.cite |
-| `visioncore/cite.py::TAG_OF` | constant | 17-17 | `TAG_OF` | - | hb-s5.cite |
-| `visioncore/cite.py::VISION_CHECKS` | constant | 19-19 | `VISION_CHECKS` | - | hb-s5.cite |
-| `visioncore/cite.py::Window` | class | 255-263 | `Window(tuple)` | - | hb-s5.cite |
-| `visioncore/cite.py::Window.__new__` | method | 257-258 | `__new__(cls, seen, sent, batch, printed)` | - | - |
-| `visioncore/cite.py::_check_pointer` | function | 321-355 | `_check_pointer(v, p, reason, quote, win, check_id=None)` | - | - |
-| `visioncore/cite.py::_cls_of_mask` | function | 132-133 | `_cls_of_mask(mask)` | - | - |
-| `visioncore/cite.py::_cut_flash` | function | 114-122 | `_cut_flash(v, frame)` | - | - |
-| `visioncore/cite.py::_evidence` | function | 185-204 | `_evidence(reason, f)` | - | - |
-| `visioncore/cite.py::_facts` | function | 136-182 | `_facts(v, kind, d)` | - | - |
-| `visioncore/cite.py::_first_region` | function | 98-99 | `_first_region(track)` | - | - |
-| `visioncore/cite.py::_flagged_tiles` | function | 291-303 | `_flagged_tiles(v, reason, fs)` | - | - |
-| `visioncore/cite.py::_gop_row` | function | 125-129 | `_gop_row(v, n)` | - | - |
-| `visioncore/cite.py::_in_window` | function | 266-276 | `_in_window(v, kind, d, win)` | - | - |
-| `visioncore/cite.py::_jsonl` | function | 39-43 | `_jsonl(path)` | - | - |
-| `visioncore/cite.py::_pointer_tiles` | function | 279-288 | `_pointer_tiles(v, kind, d)` | - | - |
-| `visioncore/cite.py::_relevant` | function | 306-317 | `_relevant(v, reason, kind, d, fs, f)` | - | - |
-| `visioncore/cite.py::_result` | function | 372-414 | `_result(v, res, win)` | - | - |
-| `visioncore/cite.py::_spans_tiles` | function | 90-95 | `_spans_tiles(row)` | - | - |
-| `visioncore/cite.py::_stale` | function | 358-369 | `_stale(v, pack)` | - | - |
-| `visioncore/cite.py::_tile` | function | 79-87 | `_tile(v, frame, m)` | - | - |
-| `visioncore/cite.py::_track` | function | 102-107 | `_track(v, kid)` | - | - |
-| `visioncore/cite.py::_tracks_of_region` | function | 110-111 | `_tracks_of_region(v, rid)` | - | - |
-| `visioncore/cite.py::_verdict` | function | 443-448 | `_verdict(code, rc, pack, results, acc, rej, codes)` | - | - |
-| `visioncore/cite.py::build_vision` | function | 46-62 | `build_vision(grid_W, grid_H, tiles, frames, regions, gops, params_sha256, api_version)` | - | hb-s5.cite |
-| `visioncore/cite.py::is_vision_check` | function | 22-23 | `is_vision_check(check_id)` | - | hb-s5.cite |
-| `visioncore/cite.py::load_vision` | function | 65-75 | `load_vision(vision_dir)` | - | hb-s5.cite |
-| `visioncore/cite.py::render_quote` | function | 207-221 | `render_quote(pointer, v, kind, d)` | - | hb-s5.cite, INV-S6-QUOTE-BYTES, AU-S6-QUOTE-NORMALISE |
-| `visioncore/cite.py::verify_citations` | function | 417-440 | `verify_citations(vision, judge_output, pack)` | - | hb-s0, hb-s1, hb-s3, hb-s4, hb-s5.cite, hb-s6, hb-s7, INV-S6-CITE-RULES, INV-S6-FAILCLOSED, INV-S6-PASSTHROUGH, INV-S6-PURE, INV-S6-QUOTE-BYTES, INV-S6-STALE-FIRST, AU-S6-QUOTE-MIN, AU-S6-TRUST-JUDGE |
-| `visioncore/cite.py::verify_dir` | function | 451-460 | `verify_dir(vision_dir, pack, judge_output)` | - | hb-s1, hb-s5.cite, INV-S6-PURE |
-| `visioncore/cite.py::window_frames` | function | 225-252 | `window_frames(v, pack)` | - | hb-s5.cite |
+| `visioncore/cite.py::POINTERS_MAX` | constant | 13-13 | `POINTERS_MAX` | - | hb-s5.cite |
+| `visioncore/cite.py::POINTER_MAX_LEN` | constant | 12-12 | `POINTER_MAX_LEN` | - | hb-s5.cite |
+| `visioncore/cite.py::QUOTE_MAX` | constant | 14-14 | `QUOTE_MAX` | - | hb-s5.cite |
+| `visioncore/cite.py::REASONS` | constant | 15-15 | `REASONS` | - | hb-s5.cite |
+| `visioncore/cite.py::SCHEMA` | constant | 11-11 | `SCHEMA` | - | hb-s5.cite |
+| `visioncore/cite.py::TAGS` | constant | 16-17 | `TAGS` | - | hb-s5.cite |
+| `visioncore/cite.py::TAG_OF` | constant | 18-18 | `TAG_OF` | - | hb-s5.cite |
+| `visioncore/cite.py::VISION_CHECKS` | constant | 20-20 | `VISION_CHECKS` | - | hb-s5.cite |
+| `visioncore/cite.py::Window` | class | 256-264 | `Window(tuple)` | - | hb-s5.cite |
+| `visioncore/cite.py::Window.__new__` | method | 258-259 | `__new__(cls, seen, sent, batch, printed)` | - | - |
+| `visioncore/cite.py::_check_pointer` | function | 322-356 | `_check_pointer(v, p, reason, quote, win, check_id=None)` | - | - |
+| `visioncore/cite.py::_cls_of_mask` | function | 133-134 | `_cls_of_mask(mask)` | - | - |
+| `visioncore/cite.py::_cut_flash` | function | 115-123 | `_cut_flash(v, frame)` | - | - |
+| `visioncore/cite.py::_evidence` | function | 186-205 | `_evidence(reason, f)` | - | - |
+| `visioncore/cite.py::_facts` | function | 137-183 | `_facts(v, kind, d)` | - | - |
+| `visioncore/cite.py::_first_region` | function | 99-100 | `_first_region(track)` | - | - |
+| `visioncore/cite.py::_flagged_tiles` | function | 292-304 | `_flagged_tiles(v, reason, fs)` | - | - |
+| `visioncore/cite.py::_gop_row` | function | 126-130 | `_gop_row(v, n)` | - | - |
+| `visioncore/cite.py::_in_window` | function | 267-277 | `_in_window(v, kind, d, win)` | - | - |
+| `visioncore/cite.py::_jsonl` | function | 40-44 | `_jsonl(path)` | - | - |
+| `visioncore/cite.py::_pointer_tiles` | function | 280-289 | `_pointer_tiles(v, kind, d)` | - | - |
+| `visioncore/cite.py::_relevant` | function | 307-318 | `_relevant(v, reason, kind, d, fs, f)` | - | - |
+| `visioncore/cite.py::_result` | function | 373-415 | `_result(v, res, win)` | - | - |
+| `visioncore/cite.py::_spans_tiles` | function | 91-96 | `_spans_tiles(row)` | - | - |
+| `visioncore/cite.py::_stale` | function | 359-370 | `_stale(v, pack)` | - | - |
+| `visioncore/cite.py::_tile` | function | 80-88 | `_tile(v, frame, m)` | - | - |
+| `visioncore/cite.py::_track` | function | 103-108 | `_track(v, kid)` | - | - |
+| `visioncore/cite.py::_tracks_of_region` | function | 111-112 | `_tracks_of_region(v, rid)` | - | - |
+| `visioncore/cite.py::_verdict` | function | 451-456 | `_verdict(code, rc, pack, results, acc, rej, codes)` | - | - |
+| `visioncore/cite.py::build_vision` | function | 47-63 | `build_vision(grid_W, grid_H, tiles, frames, regions, gops, params_sha256, api_version)` | - | hb-s5.cite |
+| `visioncore/cite.py::is_vision_check` | function | 23-24 | `is_vision_check(check_id)` | - | hb-s5.cite |
+| `visioncore/cite.py::load_vision` | function | 66-76 | `load_vision(vision_dir)` | - | hb-s5.cite |
+| `visioncore/cite.py::render_quote` | function | 208-222 | `render_quote(pointer, v, kind, d)` | - | hb-s5.cite, INV-S6-QUOTE-BYTES, AU-S6-QUOTE-NORMALISE |
+| `visioncore/cite.py::verify_citations` | function | 418-448 | `verify_citations(vision, judge_output, pack)` | - | hb-s0, hb-s1, hb-s3, hb-s4, hb-s5.cite, hb-s6, hb-s7, INV-S6-CITE-RULES, INV-S6-FAILCLOSED, INV-S6-PASSTHROUGH, INV-S6-PURE, INV-S6-QUOTE-BYTES, INV-S6-STALE-FIRST, AU-S6-QUOTE-MIN, AU-S6-TRUST-JUDGE |
+| `visioncore/cite.py::verify_dir` | function | 459-468 | `verify_dir(vision_dir, pack, judge_output)` | - | hb-s1, hb-s5.cite, INV-S6-PURE |
+| `visioncore/cite.py::window_frames` | function | 226-253 | `window_frames(v, pack)` | - | hb-s5.cite |
 | `visioncore/pack.py::ARROW_COLOUR` | constant | 107-107 | `ARROW_COLOUR` | - | hb-s5.pack |
 | `visioncore/pack.py::BG` | constant | 28-28 | `BG` | - | hb-s5.pack |
 | `visioncore/pack.py::CLS_COLOUR` | constant | 31-31 | `CLS_COLOUR` | - | hb-s5.pack |
@@ -719,7 +719,7 @@ Source files at extraction time (sha256 prefix, bytes):
 |---|---|---|
 | `tests/test_cite.py` | `02133c3d43c2bf24` | 12410 |
 | `tests/test_pack.py` | `6e1957c9c7b475b6` | 15230 |
-| `visioncore/cite.py` | `fd71da17af28631a` | 19036 |
+| `visioncore/cite.py` | `ea7863f6459f40f4` | 19551 |
 | `visioncore/pack.py` | `8512d337dab2c417` | 33498 |
 
 Extractor `hb_extract2.py/2.0` (Python `ast`, rules 1-5 of the call resolver); runtime trace edges: 1017; symbols: 206; graph nodes: 223. Tokeniser: router v2 `toks`; sizes are UTF-8 byte counts.

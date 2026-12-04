@@ -94,6 +94,14 @@ class Tier1(unittest.TestCase):
         self.assertEqual(self.tools.claim_calls, 0)
         self.assertFalse((boot.root / "launch-intent.json").exists())
 
+    def test_unregistered_guardian_pin_is_refused_before_claim(self):
+        self.policy.value["guardian"]["sha256"] = "a" * 64
+        boot = self.boot("wrong-guardian")
+        with self.assertRaisesRegex(UnsupportedProfile, "^PROFILE_UNSUPPORTED$"):
+            boot.run(canonical(self.tools.create()))
+        self.assertEqual(self.tools.claim_calls, 0)
+        self.assertFalse((boot.root / "launch-intent.json").exists())
+
     def test_grant_expiring_during_verify_dispatch_never_reaches_sumsq(self):
         runtime = Mock()
         runtime.retire.return_value = (tier1.NEVER_STARTED, {"scope_gone": True, "surviving_pids": []})
@@ -296,6 +304,9 @@ class NativeTier1Q2(unittest.TestCase):
         custody = decode((self.runtime.evidence / (ref["id"] + ".json")).read_bytes())
         self.assertEqual((custody["schema"], digest(custody), custody["proof"]),
                          ("vp.fc_custody/v1", ref["sha256"], witness["proof"]))
+        teardown = decode((self.attempt.root / "teardown.json").read_bytes())
+        self.assertEqual((teardown["scope_gone"], teardown["scope_populated"], teardown["surviving_pids"]),
+                         (True, 0, []))
         self.assertFalse(self.runtime.scope.exists())
         self.assertFalse(self.runtime.workspace.exists())
         for member in witness["proof"].get("members", []):
