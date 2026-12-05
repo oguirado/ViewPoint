@@ -1,0 +1,2 @@
+- Check the OCR tool, fixture font, runtime directory, Docker socket and private authority capacity before running the B5 tests that require them.
+- Wait for Core to admit the real daemon adapter before sending requests in the human input integration tests. Run each adapter session through cleanup before starting another fixture.

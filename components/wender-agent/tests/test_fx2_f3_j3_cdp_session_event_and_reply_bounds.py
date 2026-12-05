@@ -7,9 +7,11 @@ and mutant rejection.
 """
 import json
 import os
+import select
 import threading
 import unittest
 from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import MagicMock
 
 from wender.perceive.cdp_pipe import CdpPipe, CdpError, EVENT_BUFFER
@@ -336,16 +338,35 @@ class TestMutantRejection(unittest.TestCase):
         try:
             client._next_id = 1  # Next send will produce mid=2
 
-            # Feed stale reply for mid=1
-            msg1 = json.dumps({"id": 1, "result": {"wrong": True}}).encode("utf-8") + b"\0"
-            os.write(w_fd, msg1)
+            # Registering a command must discard a reply already cached for its ID.
+            stale = {"id": 2, "result": {"before_registration": True}}
+            os.write(w_fd, json.dumps(stale).encode("utf-8") + b"\0")
+            with client._cv:
+                self.assertTrue(client._cv.wait_for(lambda: 2 in client._replies,
+                                                     timeout=client.timeout),
+                                "Unsolicited reply was not cached")
+                self.assertEqual(client._replies[2], stale)
 
-            # Feed correct reply for mid=2
-            msg2 = json.dumps({"id": 2, "result": {"correct": True}}).encode("utf-8") + b"\0"
-            os.write(w_fd, msg2)
+            # The outgoing command makes registration observable to the fixture.
+            with ThreadPoolExecutor(max_workers=1) as sender:
+                pending = sender.submit(client.send, "Test.method")
+                readable, _, _ = select.select([cmd_r], [], [], client.timeout)
+                self.assertTrue(readable, "CDP command was not written")
+                command = json.loads(os.read(cmd_r, 4096).removesuffix(b"\0"))
+                self.assertEqual(command["id"], 2)
 
-            res = client.send("Test.method", timeout=2)
-            self.assertEqual(res, {"correct": True}, "Wrong-ID delivery mutant accepted")
+                messages = (
+                    {"id": 1, "result": {"wrong": True}},
+                    {"id": 3, "result": {"unsolicited": True}},
+                    {"id": 2, "result": {"correct": True}},
+                )
+                os.write(w_fd, b"".join(json.dumps(msg).encode() + b"\0" for msg in messages))
+                self.assertEqual(pending.result(timeout=client.timeout), {"correct": True},
+                                 "Wrong-ID delivery mutant accepted")
+
+            with client._cv:
+                self.assertNotIn(1, client._replies)
+                self.assertEqual(client._replies[3], messages[1])
         finally:
             os.close(cmd_w)
             os.close(cmd_r)

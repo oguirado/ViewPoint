@@ -11,7 +11,8 @@
         "frame_unsubscribe",
         "ram_export",
         "ram_list",
-        "ram_select"
+        "ram_select",
+        "guest_frame"
       ]
     },
     "capsule_id": {},
@@ -22,7 +23,8 @@
     "recording_id": {},
     "session_id": {},
     "subscription_id": {},
-    "surface_id": {}
+    "surface_id": {},
+    "incarnation": {}
   },
   "required": [
     "op"
@@ -117,6 +119,21 @@
       },
       "then": {
         "$ref": "urn:vp_capture_call.ram_select.args:v1"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "op": {
+            "const": "guest_frame"
+          }
+        },
+        "required": [
+          "op"
+        ]
+      },
+      "then": {
+        "$ref": "urn:vp_capture_call.guest_frame.args:v1"
       }
     }
   ],
@@ -354,6 +371,89 @@
         "recording_id"
       ],
       "additionalProperties": false
+    },
+    "guest_frame_args": {
+      "$id": "urn:vp_capture_call.guest_frame.args:v1",
+      "title": "vp_capture_call.guest_frame.args/v1",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "guest_frame"
+        },
+        "capsule_id": {
+          "type": "string",
+          "pattern": "^desk-[0-9a-f]{32}$"
+        },
+        "incarnation": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        }
+      },
+      "required": [
+        "op",
+        "capsule_id",
+        "incarnation"
+      ]
+    },
+    "guest_frame_result": {
+      "$id": "urn:vp_capture_call.guest_frame.result:v1",
+      "title": "vp_capture_call.guest_frame.result/v1",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "capsule_id": {
+          "type": "string",
+          "pattern": "^desk-[0-9a-f]{32}$"
+        },
+        "incarnation": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "frame": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^/"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "format": {
+              "const": "rgb24"
+            },
+            "width": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1280
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 900
+            }
+          },
+          "required": [
+            "path",
+            "sha256",
+            "format",
+            "width",
+            "height"
+          ]
+        },
+        "document": {
+          "type": "string",
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "capsule_id",
+        "incarnation",
+        "frame"
+      ]
     }
   },
   "$comment": "Named per-op args and result resources are embedded below. Only a verified binding in the registry admits dispatch."

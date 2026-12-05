@@ -1,0 +1,2 @@
+- Fix guardian recovery durable-owner binding to handle --config=PATH, resolved/symlinked paths, and interpreter spellings, with foreign and malformed follow-ups passing through without rewrite.
+- Add GuardianRecovery negative controls for the rewritten durable command. The rewrite is unit-tested; its settlement of an orphaned run under a fresh authority is not proven.

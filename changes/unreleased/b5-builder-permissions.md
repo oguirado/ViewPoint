@@ -1,0 +1,1 @@
+- Keep B5 builder inputs readable, verify the staged VM inputs and installed guest-builder approval, and let Debian package indexes coexist by architecture.

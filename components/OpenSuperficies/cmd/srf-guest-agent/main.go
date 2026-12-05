@@ -68,12 +68,13 @@ func run() int {
 }
 
 type stream struct {
-	cancel     context.CancelFunc
-	input      chan []byte
-	eof        bool
-	cap, total int64
-	forced     int
-	mu         sync.Mutex
+	cancel      context.CancelFunc
+	input       chan []byte
+	eof         bool
+	cap, total  int64
+	forced      int
+	mu          sync.Mutex
+	startStaged func()
 }
 
 func (s *stream) stop(rc int) {
@@ -162,18 +163,24 @@ func serve(parent context.Context, c io.ReadWriteCloser, command commandFunc, te
 		mu.Lock()
 		s := streams[f.Stream]
 		mu.Unlock()
-		if f.Type == proto.TOpen {
+		if f.Type == proto.TOpen || f.Type == proto.TInputStage {
 			if s != nil {
 				s.stop(5)
 				continue
 			}
-			var o proto.Open
-			if e := json.Unmarshal(f.Payload, &o); e != nil {
+			staged := f.Type == proto.TInputStage
+			var input proto.StagedInput
+			var target any = &input.Open
+			if staged {
+				target = &input
+			}
+			if e := json.Unmarshal(f.Payload, target); e != nil {
 				if e = w.exit(f.Stream, 5); e != nil {
 					return e
 				}
 				continue
 			}
+			o := input.Open
 			timeout, e := proto.Allowed(o, helpers.Hashes())
 			if e != nil {
 				if e = w.exit(f.Stream, 2); e != nil {
@@ -190,6 +197,13 @@ func serve(parent context.Context, c io.ReadWriteCloser, command commandFunc, te
 				}
 				continue
 			}
+			cap := stdinLimit(o)
+			if staged && (cap < 0 || int64(len(input.Stdin)) > cap) {
+				if e = w.exit(f.Stream, 5); e != nil {
+					return e
+				}
+				continue
+			}
 			var streamCtx context.Context
 			var stop context.CancelFunc
 			if timeout > 0 {
@@ -197,28 +211,60 @@ func serve(parent context.Context, c io.ReadWriteCloser, command commandFunc, te
 			} else {
 				streamCtx, stop = context.WithCancel(ctx)
 			}
-			s = &stream{cancel: stop, input: make(chan []byte, 4), cap: stdinLimit(o)}
+			s = &stream{cancel: stop, input: make(chan []byte, 4), cap: cap}
 			mu.Lock()
 			streams[f.Stream] = s
 			mu.Unlock()
-			workers.Add(1)
-			go func(id uint32, s *stream, o proto.Open) {
-				defer workers.Done()
-				defer stop()
-				rc := execute(streamCtx, s, o, w, id, command, testEnv)
-				mu.Lock()
-				delete(streams, id)
-				mu.Unlock()
-				// The previous command is fully stopped before the stream can be reused.
-				if w.exit(id, rc) != nil {
-					cancel()
-					c.Close()
-				}
-			}(f.Stream, s, o)
+			id := f.Stream
+			start := func() {
+				workers.Add(1)
+				go func() {
+					defer workers.Done()
+					defer stop()
+					rc := execute(streamCtx, s, o, w, id, command, testEnv)
+					mu.Lock()
+					delete(streams, id)
+					mu.Unlock()
+					// The previous command is fully stopped before the stream can be reused.
+					if w.exit(id, rc) != nil {
+						cancel()
+						c.Close()
+					}
+				}()
+			}
+			if !staged {
+				start()
+				continue
+			}
+			s.eof = true
+			if len(input.Stdin) > 0 {
+				s.input <- input.Stdin
+			}
+			close(s.input)
+			s.startStaged = start
+			if e = w.send(proto.Frame{Type: proto.TInputReady, Stream: id}); e != nil {
+				return e
+			}
 			continue
 		}
 		if s == nil {
 			if e = w.exit(f.Stream, 5); e != nil {
+				return e
+			}
+			continue
+		}
+		if s.startStaged != nil {
+			start := s.startStaged
+			s.startStaged = nil
+			if f.Type == proto.TInputCommit && len(f.Payload) == 1 && f.Payload[0] == 1 {
+				start()
+				continue
+			}
+			s.cancel()
+			mu.Lock()
+			delete(streams, f.Stream)
+			mu.Unlock()
+			if e = w.exit(f.Stream, 6); e != nil {
 				return e
 			}
 			continue

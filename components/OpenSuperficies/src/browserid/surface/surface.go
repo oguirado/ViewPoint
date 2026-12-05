@@ -22,6 +22,7 @@ import (
 	"opensuperficies.local/srf/src/browserid/store"
 	"opensuperficies.local/srf/src/browserid/tiling"
 	"opensuperficies.local/srf/src/programsurface"
+	"opensuperficies.local/srf/src/vmsurface/resolvedplan"
 )
 
 const (
@@ -388,6 +389,9 @@ func atomicJSON(path string, v any) error {
 	if e != nil {
 		return fail(4, "state write failed")
 	}
+	if err := resolvedplan.SyncDirectoryFn(parent); err != nil {
+		return fail(4, "state directory sync failed")
+	}
 	return nil
 }
 func readPrivate(path string, cap int64) ([]byte, error) {
@@ -632,6 +636,11 @@ func (t Tool) Start(ctx context.Context, spec StartSpec) (Capsule, error) {
 			return out, e
 		}
 	}
+	if spec.Capsule == "" && spec.Kind == "vm" {
+		if vmPlan, _, pErr := t.loadDirectVMPlan(); pErr == nil && vmPlan.CapsuleName != "" {
+			spec.Capsule = vmPlan.CapsuleName
+		}
+	}
 	if spec.Capsule == "" {
 		var b [6]byte
 		if _, e = rand.Read(b[:]); e != nil {
@@ -667,7 +676,7 @@ func (t Tool) Start(ctx context.Context, spec StartSpec) (Capsule, error) {
 	if (identity.Browser == "program") != (spec.Kind == "program" || spec.Kind == "vm") {
 		return out, fail(4, "identity kind mismatch")
 	}
-	profile, e := t.profile(spec.Identity)
+	profile, e := t.profileForKind(spec.Identity, spec.Kind)
 	if e != nil {
 		return out, e
 	}
@@ -802,12 +811,28 @@ func (t Tool) Start(ctx context.Context, spec StartSpec) (Capsule, error) {
 	xpraReady := false
 	var reported map[string]string
 	attempts, tail := readinessBudget(spec.Kind)
+	var vmEntryBin, vmReadyLog string
+	if spec.Kind == "vm" {
+		vmPlan, _, pErr := t.loadDirectVMPlan()
+		if pErr != nil {
+			return out, pErr
+		}
+		vmEntryBin = vmPlan.EntryBinary.Path
+		vmReadyLog = vmPlan.ReadyLog
+	}
 	for attempt := 0; attempt < attempts; attempt++ {
-		logs, err := t.R.Run(ctx, []string{"docker", "logs", "--tail", tail, out.Container}, nil)
+		logArgv := []string{"docker", "logs", "--tail", tail, out.Container}
+		if spec.Kind == "vm" {
+			logArgv = []string{vmEntryBin, "logs", "--tail", tail, vmReadyLog}
+		}
+		logs, err := t.R.Run(ctx, logArgv, nil)
 		if err != nil {
 			return out, fail(4, "capsule readiness unavailable")
 		}
 		for _, line := range strings.Split(string(logs), "\n") {
+			if spec.Kind == "vm" && strings.HasPrefix(line, "REFUSED: ") {
+				return out, fail(4, line)
+			}
 			if line == "xpra layer up" {
 				xpraReady = true
 			} else if (spec.Kind == "program" || spec.Kind == "vm") && strings.HasPrefix(line, programsurface.ReadyToken) {
@@ -899,7 +924,12 @@ func (t Tool) Start(ctx context.Context, spec StartSpec) (Capsule, error) {
 func (t Tool) exec(ctx context.Context, c string, args ...string) ([]byte, error) {
 	a := []string{"docker", "exec", "-u", "10001:10001", "-e", "DISPLAY=" + Display, c, "timeout", "--signal=TERM", "--kill-after=1s", "5s"}
 	a = append(a, args...)
-	b, e := t.R.Run(ctx, a, nil)
+	wctx, cancel, argv, ae := t.translateDirectVMExec(ctx, c, a)
+	if ae != nil {
+		return nil, ae
+	}
+	defer cancel()
+	b, e := t.R.Run(wctx, argv, nil)
 	if errors.Is(e, exec.ErrNotFound) {
 		return nil, fail(4, "docker not found on PATH")
 	}
@@ -921,12 +951,24 @@ func (t Tool) Stop(ctx context.Context, c string) error {
 	if e != nil {
 		return e
 	}
+	if vmCapsuleRE.MatchString(c) {
+		if dl, ok := t.Launcher.(DockerLauncher); ok && dl.Root == "" {
+			dl.Root = t.root()
+			t.Launcher = dl
+		}
+	}
 	if e = t.Launcher.Remove(ctx, c); e != nil {
 		return fail(6, "capsule removal indeterminate; lease retained")
 	}
-	b, e := t.R.Run(ctx, []string{"docker", "ps", "-a", "--format", "{{.Names}}", "--filter", "name=^/" + c + "$"}, nil)
-	if e != nil || strings.TrimSpace(string(b)) != "" {
-		return fail(6, "removal unverified; lease retained")
+	if vmCapsuleRE.MatchString(c) {
+		if e = t.verifyDirectVMRemoved(c); e != nil {
+			return e
+		}
+	} else {
+		b, e := t.R.Run(ctx, []string{"docker", "ps", "-a", "--format", "{{.Names}}", "--filter", "name=^/" + c + "$"}, nil)
+		if e != nil || strings.TrimSpace(string(b)) != "" {
+			return fail(6, "removal unverified; lease retained")
+		}
 	}
 	if e = os.RemoveAll(filepath.Dir(filepath.Dir(t.viewSocket(c)))); e != nil {
 		return fail(6, "stopped view cleanup failed")
@@ -1025,21 +1067,34 @@ func (t Tool) vmAdmission() (string, error) {
 var decimalGID = regexp.MustCompile(`^[0-9]+$`)
 var vmEnvironmentMu sync.Mutex
 
-// The frozen RunArgs API consumes SRF_KVM_GID from the process environment.
-// Serialize the short scoped override and restore the caller's environment.
+// The frozen RunArgs API consumes SRF_KVM_GID and SRF_VM_RESOLVED_PLAN from the process
+// environment. Serialize the short scoped override and restore the caller's environment.
 func (t Tool) vmProgramArgs(gid, c, profile, view string, p programsurface.Program, tiles []programsurface.Tile, proxy string) []string {
 	vmEnvironmentMu.Lock()
 	defer vmEnvironmentMu.Unlock()
 	previous, exists := os.LookupEnv("SRF_KVM_GID")
+	prevPlan, planExists := os.LookupEnv("SRF_VM_RESOLVED_PLAN")
 	// Temporary until programsurface.RunArgs takes the gid explicitly (frozen API; planned).
 	if os.Setenv("SRF_KVM_GID", gid) != nil {
 		return nil
+	}
+	if !planExists {
+		if cand := t.directVMPlanPath(); cand != "" {
+			if os.Setenv("SRF_VM_RESOLVED_PLAN", cand) != nil {
+				return nil
+			}
+		}
 	}
 	defer func() {
 		if exists {
 			_ = os.Setenv("SRF_KVM_GID", previous)
 		} else {
 			_ = os.Unsetenv("SRF_KVM_GID")
+		}
+		if planExists {
+			_ = os.Setenv("SRF_VM_RESOLVED_PLAN", prevPlan)
+		} else {
+			_ = os.Unsetenv("SRF_VM_RESOLVED_PLAN")
 		}
 	}()
 	return t.programArgs(c, profile, view, p, tiles, proxy)

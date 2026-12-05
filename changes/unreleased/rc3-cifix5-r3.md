@@ -1,0 +1,1 @@
+- Wait for Core to admit the real daemon adapter over its direct socket before sending Quickstart test traffic. Reap the adapter at teardown.

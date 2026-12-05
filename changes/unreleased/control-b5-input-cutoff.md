@@ -1,0 +1,1 @@
+- Allow a fenced B5 BeginRoleSwitch to revoke an in-flight agent lease and verify the cutoffs with the real guest receiver, durable authorization evidence, and separate grant and handoff expiry controls.

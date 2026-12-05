@@ -1,0 +1,1695 @@
+{
+ "questions": [
+  {
+   "id": "Q-MAIN-1",
+   "decision": "Choose the first latency reduction to bring the protected observation path below the campaign target across required live cells.",
+   "options": [
+    "Keep the ordinary path as the control",
+    "Reduce fresh browser identity and CDP round trips",
+    "Remove redundant PNG validation and decoding with pixel and custody parity"
+   ],
+   "metric": "Sentinel entry to validated frame and reference release, ms per scheduled attempt and p50/p95 by profile. Report paired p95 difference and confidence interval, critical-path stage spans, CDP calls per attempt, decoded bytes per attempt, and missed slots or drops per scheduled attempt.",
+   "path": "observation",
+   "evidence_today": [
+    {
+     "value": "Target: protected observation p95 below 500 ms in every required live cell.",
+     "tag": "TARGET",
+     "source": "campaign:vpmain-campaign/ctx/STRATEGY_VPMAIN1_r2.md:55-65"
+    },
+    {
+     "value": "Historical protected QT2b p95 was 585.685\u2013952.921 ms and paired qualification was UNAVAILABLE. The cited execution receipt is accept/t2/qt2-evidence/execution.json.",
+     "tag": "CITED",
+     "source": "campaign:vpmain-campaign/ctx/STRATEGY_VPMAIN1_r2.md:44-44"
+    },
+    {
+     "value": "Independent historical p95 was 580.729 ms. Browser identity and PNG independently ranked at 355.619 ms and 77.532 ms p95. These are separate stage distributions. The identity shortcut yielded INVALID ABBA.",
+     "tag": "CITED",
+     "source": "campaign:vpmain-campaign/ctx/STRATEGY_VPMAIN1_r2.md:45-45"
+    },
+    {
+     "value": "BASE-OBS was DONE for contract preparation only, with runtime admission UNRESOLVED and dispatch, runtime and publication authority false.",
+     "tag": "CITED",
+     "source": "campaign:vpmain-campaign/ctx/out/C1-BASE-OBS-11230759.md:12-12"
+    },
+    {
+     "value": "AM ruling FAIL. Signed AM producer binding is AUSENTE for the accepted offline PR6 candidate 8ddf13b7c0bae74ca2f4ad05b801c0b65b4cfcfb.",
+     "tag": "CITED",
+     "source": "campaign:vpmain-campaign/ctx/out/AM-11231339.md:1-5"
+    }
+   ],
+   "gap": "AUSENTE \u2014 no inventar: paired protected timings and critical-path attribution on the admitted disconnected baseline, with matched inputs, immutable ownership and publication checks, and the full set of scheduled attempts.",
+   "priority": "high",
+   "safety_invariant": false,
+   "needs_toro": false,
+   "needs_cross_front": []
+  },
+  {
+   "id": "Q-MAIN-2",
+   "decision": "Choose capsule admission and reuse policy for sustained concurrent work.",
+   "options": [
+    "Cold-create each admitted capsule",
+    "Reuse an idle capsule only under unchanged verified ownership",
+    "Retain cold creation and defer starts when cleanup or host headroom constrains concurrency"
+   ],
+   "metric": "Queue-to-admission, admitted-to-ready, first verified operation and release-to-owned-quiescence in ms. Report capsule successes and generation regressions per scheduled attempt, peak incremental cgroup and host memory in MiB, journal rows and bytes per minute, and retained work after stop.",
+   "path": "capsule",
+   "evidence_today": [
+    {
+     "value": "T1 qualified 16 applications with wake p95 at most 53 ms and queue p95 249 ms. Its 99/100 admitted and 45/100 capacity denominators represent distinct dispositions.",
+     "tag": "CITED",
+     "source": "campaign:vpmain-campaign/ctx/STRATEGY_VPMAIN1_r2.md:44-44"
+    },
+    {
+     "value": "The historical agentic report recorded a generation regression at 4 capsules under load and P0a under test.",
+     "tag": "CITED",
+     "source": "campaign:fable-review-0/packs/E/VP_FACTS_from_AGENTIC_S1.md:18-23"
+    },
+    {
+     "value": "Historical IMP-14 JLIVE telemetry recorded 20,744 rows in 8.67 min at 4 capsules against a 100,000-row cap.",
+     "tag": "CITED",
+     "source": "campaign:ViewPoint/STRATEGY_8_viewpoint.md:47-55"
+    }
+   ],
+   "gap": "AUSENTE \u2014 no inventar: matched cold and reuse runs on an admitted candidate, with concurrency, workload, journal retention, memory attribution and verified teardown held comparable.",
+   "priority": "high",
+   "safety_invariant": false,
+   "needs_toro": false,
+   "needs_cross_front": []
+  },
+  {
+   "id": "Q-MAIN-3",
+   "decision": "Choose which part of the packaged graphical VM to optimize first: startup, view transport or semantic input verification.",
+   "options": [
+    "Keep the packaged ARM64 QEMU notepad-vm path as the comparator",
+    "Optimize startup and service readiness",
+    "Optimize the private view relay or input verification, one change at a time"
+   ],
+   "metric": "Cold and warm start to service-ready, attributable fresh frame, verified input effect and owned closure, ms with p50/p95 per cohort. Report frame bytes, dropped/stale frames, peak incremental RAM in MiB and guest/capture CPU-ms per verified operation.",
+   "path": "vm",
+   "evidence_today": [
+    {
+     "value": "The packaged notepad-vm path previously showed an editor with stale typing and snapshots unsupported. GUEST requires an attributable fresh frame, semantic input and owned closure.",
+     "tag": "CITED",
+     "source": "campaign:vpmain-campaign/ctx/STRATEGY_VPMAIN1_r2.md:79-79"
+    },
+    {
+     "value": "HOST-OFFLINE found notepad-vm offline BOUND, entrypoint_mode_gate=HOLD and live NOT-DONE.",
+     "tag": "CITED",
+     "source": "campaign:vpmain-campaign/ctx/out/B-HOST-11230726.md:29-32"
+    },
+    {
+     "value": "PR1-DISPLAY commit 784d8c23fd4b2cabb23cf6078458b7f0f9fc2fad records an offline design. The AM review identifies it as a sibling design commit outside the offline PR6 candidate.",
+     "tag": "CITED",
+     "source": "campaign:vpmain-campaign/ctx/out/AM-11231339.md:13-20"
+    }
+   ],
+   "gap": "AUSENTE \u2014 no inventar: stage timings on an admitted exact image with a fresh frame, verified input, private display and owned closure.",
+   "priority": "high",
+   "safety_invariant": false,
+   "needs_toro": false,
+   "needs_cross_front": []
+  },
+  {
+   "id": "Q-MAIN-4",
+   "decision": "Decide whether to qualify the minimal graphical MicroVM for constrained graphical work and when to use the separate command MicroVM for command-only work.",
+   "options": [
+    "Retain packaged desktop for graphical work until a separately pinned minimal graphical profile qualifies",
+    "Use the qualified minimal graphical MicroVM where it delivers verified graphical effects at lower cost",
+    "Qualify and use the distinct command MicroVM for command-only work"
+   ],
+   "metric": "Graphical cohort: boot-to-service, service-to-fresh-frame, input-to-verified-effect and teardown in ms, plus incremental MiB, CPU-ms and bytes per run. Command cohort: admission-to-ready, Mark/Back/Stop latency in ms, incremental MiB and completed commands per scheduled attempt.",
+   "path": "microvm",
+   "evidence_today": [
+    {
+     "value": "The strategy treats packaged desktop, minimal ARM64 graphical MicroVM and command MicroVM as separate profiles. The historical S-VM probe did not boot a guest.",
+     "tag": "CITED",
+     "source": "campaign:vpmain-campaign/ctx/STRATEGY_VPMAIN1_r2.md:79-79"
+    },
+    {
+     "value": "HOST-OFFLINE listed minimal graphical MicroVM inputs guest/Image and guest/guest-root.raw as AUSENTE and Firecracker command tooling as AUSENTE. Both MicroVM classes were live NOT-DONE in that report.",
+     "tag": "CITED",
+     "source": "campaign:vpmain-campaign/ctx/out/B-HOST-11230726.md:29-32"
+    }
+   ],
+   "gap": "AUSENTE \u2014 no inventar: deployed-service admission, distinct pinned profiles and end-to-end live receipts by class. Compare equivalent graphical workloads against the packaged desktop and score command workflows in their own cohort.",
+   "priority": "high",
+   "safety_invariant": false,
+   "needs_toro": false,
+   "needs_cross_front": []
+  },
+  {
+   "id": "Q-MAIN-5",
+   "decision": "Choose checkpoint cadence and the rewind method per qualified capsule, graphical VM or MicroVM.",
+   "options": [
+    "Checkpoint only at explicitly requested boundaries",
+    "Checkpoint at validated workflow milestones",
+    "Use verified rebuild/replay as the recovery path where live restore is unavailable"
+   ],
+   "metric": "Checkpoint creation and rewind-to-verified-fresh-state, ms by class, plus snapshot and I/O bytes, peak incremental MiB, and full recoveries per scheduled attempt. Check new ownership/generation, state marker, fresh frame where applicable and retirement of old state.",
+   "path": "other",
+   "evidence_today": [
+    {
+     "value": "RESTORE cites historical 387.5 ms RAM restore and allows E_LIVE_BACKEND_ABSENT NOT-DONE. The result is scoped to RAM. RESTORE binds image and snapshot digests, device state, and execution frontier.",
+     "tag": "CITED",
+     "source": "campaign:vpmain-campaign/ctx/STRATEGY_VPMAIN1_r2.md:79-85"
+    },
+    {
+     "value": "The strategy describes capsule checkpoint/mutate/rewind and byte-for-byte recovery of the disposable workspace after a failed edit, build or canary.",
+     "tag": "CITED",
+     "source": "campaign:vpmain-campaign/ctx/STRATEGY_VPMAIN1_r2.md:87-87"
+    },
+    {
+     "value": "The November plan marks RESTORE not_started, downstream of GUEST, and calls for separate restored state and marker by class.",
+     "tag": "CITED",
+     "source": "campaign:vpmain-campaign/ctx/ASTRA_PLAN_1123.md:50-51"
+    }
+   ],
+   "gap": "AUSENTE \u2014 no inventar: class-specific live checkpoint and end-to-end state recovery distributions, storage overhead and coverage of separately declared host or network effects.",
+   "priority": "high",
+   "safety_invariant": false,
+   "needs_toro": false,
+   "needs_cross_front": []
+  },
+  {
+   "id": "Q-MAIN-6",
+   "decision": "Choose SSH session reuse and bounded queue settings for authorized remote ViewPoint control.",
+   "options": [
+    "Use an authenticated SSH forced-command session per eligible request",
+    "Reuse the authenticated session with per-request authority checks and bounded queues",
+    "Retain local MCP/CLI for workloads with no remote delivery requirement"
+   ],
+   "metric": "Connection setup, queue wait, dispatch, return and verified-effect p95 in ms. Report requests per second, bytes per operation and uncertain or recovered outcomes per scheduled attempt. Stratify slow readers and retain a local same-operation comparator.",
+   "path": "other",
+   "evidence_today": [
+    {
+     "value": "The strategy calls for pinned host identity, forced-command stdio and separate remote-delivery and local-protected p95. Local memfd, descriptors and ram_ref stay local.",
+     "tag": "CITED",
+     "source": "campaign:vpmain-campaign/ctx/STRATEGY_VPMAIN1_r2.md:73-77"
+    },
+    {
+     "value": "The SSH inventory records the shared C1 Dispatcher for MCP, CLI and JSON. Rewind appeared in the control schema and was absent from both checked-in registration manifests in that inventory.",
+     "tag": "CITED",
+     "source": "campaign:vpmain-campaign/ctx/out_S-SSH.md:13-18"
+    }
+   ],
+   "gap": "AUSENTE \u2014 no inventar: matched live end-to-end SSH effect receipts and setup/queue/delivery timings for the eligible operations, including disconnect and backpressure. Toro transport remains subject to its own standby ruling.",
+   "priority": "high",
+   "safety_invariant": false,
+   "needs_toro": true,
+   "needs_cross_front": []
+  },
+  {
+   "id": "Q-MAIN-7",
+   "decision": "Decide whether ordinary observation should remain the sole path or whether Toro warrants a separately authorized controlled comparison and later integration.",
+   "options": [
+    "Continue disconnected ordinary observation",
+    "If Toro is explicitly resumed, compare matched normal and Toro arms with an A/A noise control",
+    "Integrate only for profiles with a supported practical gain and equivalent output and custody"
+   ],
+   "metric": "Paired protected and delivery p95 differences in ms with confidence intervals, attempted/completed frames per second, CPU-ms per verified frame, copy counts and bytes per frame, and effective bandwidth in GiB/s at observed seams on GB10 unified memory. Report failures per scheduled attempt.",
+   "path": "data_movement",
+   "evidence_today": [
+    {
+     "value": "Operator ruling D-TORO-STANDBY-NO-CONNECTION keeps Toro disconnected while MAIN proceeds.",
+     "tag": "CITED",
+     "source": "campaign:vpmain-campaign/quotes/D-TORO-STANDBY-NO-CONNECTION.txt:1-1"
+    },
+    {
+     "value": "PR6 Toro-Standby records disconnected X11 capture and parked Toro runtime/bulk ram_ref qualification at 8ddf13b7c0bae74ca2f4ad05b801c0b65b4cfcfb.",
+     "tag": "CITED",
+     "source": "campaign:vpmain-campaign/waves/PR6/evidence/Toro-Standby.md:3-5"
+    },
+    {
+     "value": "Toro reports 34 physical receipts, 29 host-swap stops and 0 comparable pairs in its historical pipe work. This count is scoped to that comparison series.",
+     "tag": "MEASURED",
+     "source": "campaign:shared/viewpoint/TORO_MEASUREMENT.md:25-30"
+    },
+    {
+     "value": "Historical Z removed 8,294,400 bytes at a receiver seam absent from QT2b. U/Z physical qualification remained NOT-DONE.",
+     "tag": "CITED",
+     "source": "campaign:vpmain-campaign/ctx/STRATEGY_VPMAIN1_r2.md:44-45"
+    },
+    {
+     "value": "The operator mandate identifies the GB10 memory as unified CPU/GPU memory.",
+     "tag": "CITED",
+     "source": "campaign:vp-medicion-0/quotes/mandate_1123.md:14-14"
+    }
+   ],
+   "gap": "AUSENTE \u2014 no inventar: matched ViewPoint physical arms, copy attribution at actual receiver and publication boundaries, and a paired effect with uncertainty. Requires Toro's cross-front input, explicit resumption and matched outputs.",
+   "priority": "high",
+   "safety_invariant": false,
+   "needs_toro": true,
+   "needs_cross_front": [
+    "TORO"
+   ]
+  },
+  {
+   "id": "Q-MAIN-10",
+   "decision": "Choose the hold and teardown policy when the campaign safety invariants intersect with high-load measurement.",
+   "options": [
+    "Refuse admission when safety or ownership preconditions are unresolved",
+    "Defer to recoverable capacity when safety checks permit later admission",
+    "Stop active work on invariant breach and require verified owned teardown before releasing its charge"
+   ],
+   "metric": "Available RAM in GiB and peak charged memory in MiB. Measure time from invariant trigger to stop and verified settlement in ms, refusals per scheduled admission, and count observed protected data exposure or unexpected loss by disposition. Check PARADA and data integrity independently of the performance estimate.",
+   "path": "other",
+   "evidence_today": [
+    {
+     "value": "The 20 GiB available-RAM floor, secrets protection, data-loss prevention and PARADA/PARADA.txt are hard stops.",
+     "tag": "CITED",
+     "source": "campaign:swarm-caps-1123/meas-astra/MEASUREMENT_ARCH.md:57-57"
+    },
+    {
+     "value": "HOST-OFFLINE retained DENY despite a passive memory sample because deployed owner scopes and charges were AUSENTE and the current gate had unimplemented accounting checks in that report.",
+     "tag": "CITED",
+     "source": "campaign:vpmain-campaign/ctx/out/B-HOST-11230726.md:29-32"
+    },
+    {
+     "value": "The VM strategy keeps an ambiguous closure charged and separates graphical and command custody.",
+     "tag": "CITED",
+     "source": "campaign:vpmain-campaign/ctx/STRATEGY_VPMAIN1_r2.md:77-81"
+    }
+   ],
+   "gap": "AUSENTE \u2014 no inventar: current candidate safety receipts under admitted workloads, with verified stop latency, ownership closure, resource accounting and failure denominators. Safety violations remain hard stops.",
+   "priority": "high",
+   "safety_invariant": true,
+   "needs_toro": false,
+   "needs_cross_front": []
+  },
+  {
+   "id": "Q-3D-1",
+   "decision": "Choose the default Cycles device and sampling/denoise preset for each qualified render profile on GB10.",
+   "options": [
+    "Retain the F5 CPU profile",
+    "Use a separately qualified GB10 GPU profile",
+    "Route previews and final renders by scene class"
+   ],
+   "metric": "Paired end-to-end ms/frame and accepted frames/s, with load, render, OIDN and tone ms/frame, peak unified RAM GiB, and held-out noise, temporal flicker and detail ppm. Pin scene, view, resolution and seed and record the actual device.",
+   "path": "other",
+   "evidence_today": [
+    {
+     "value": "F5 CPU baseline at 16 samples/pixel and 540 \u00d7 960 pixels. Frame 600 took 13,506 ms in render, 315 ms in OIDN and 197 ms in tone mapping.",
+     "tag": "MEASURED",
+     "source": "campaign:construct-rescate/build/f5render/REPORT_F5RENDER.md:87-104"
+    },
+    {
+     "value": "F5-RENDER implementation tests PASS and render stage OK. Scene quality gate FAIL (rc 5).",
+     "tag": "MEASURED",
+     "source": "campaign:construct-rescate/build/f5render/REPORT_F5RENDER.md:1-3"
+    },
+    {
+     "value": "RP4 keeps the F5 CPU profile and requires a separate device-witnessed GPU benchmark.",
+     "tag": "TARGET",
+     "source": "campaign:construct-rescate/build/rp4/out/RP4/RP4_PLAN.md:47-50"
+    }
+   ],
+   "gap": "AUSENTE \u2014 no inventar. Matched production-like CPU/GPU runs with independent visual references, repeated cold/warm samples and device and memory witnesses under the same cap.",
+   "priority": "high",
+   "safety_invariant": false,
+   "needs_toro": false,
+   "needs_cross_front": []
+  },
+  {
+   "id": "Q-3D-2",
+   "decision": "Set admission limits for overlapping Blender renders, model inference and interactive 3D workloads while enforcing the host RAM floor.",
+   "options": [
+    "Serialize heavy jobs",
+    "Allow a second render lease for proven scene classes",
+    "Queue or route to CPU when render and inference overlap"
+   ],
+   "metric": "Accepted assets or frames per minute, p95 queue delay and desktop frame time in ms, minimum host MemAvailable in GiB, and post-job memory release time in s. Keep process, cgroup and allocator diagnostics separate. Stop on a breach of the 20 GiB RAM floor [CITED].",
+   "path": "other",
+   "evidence_today": [
+    {
+     "value": "The 20 GiB RAM floor is an operator hard stop.",
+     "tag": "CITED",
+     "source": "campaign:vp-medicion-0/w1/pack.md:39-43"
+    },
+    {
+     "value": "RP4 starts with one render lease and admits a second after measured aggregate benefit and memory clearance. Heavy inference stays serial until measured safe.",
+     "tag": "TARGET",
+     "source": "campaign:construct-rescate/build/rp4/out/RP4/RP4_PLAN.md:115-118"
+    },
+    {
+     "value": "The biggest recorded TRELLIS geometry-only container peak was 15,310,065,664 bytes (rounded upward to 15 GiB in the report). GPU allocator peaks were recorded separately.",
+     "tag": "MEASURED",
+     "source": "campaign:construct-rescate/build/f1run/REPORT_F1RUN.md:77-87"
+    },
+    {
+     "value": "The local NVIDIA study identifies desktop contention for graphics queues and unified memory and leaves interaction latency and peak costs open.",
+     "tag": "CITED",
+     "source": "campaign:construct-rescate/build/nvidia/STUDY_NVIDIA.md:93-97"
+    }
+   ],
+   "gap": "AUSENTE \u2014 no inventar. Synchronized available-memory minima, graphics latency and teardown time from safe concurrency trials. The historical geometry peak covers one workload profile. The floor stays fixed for every option.",
+   "priority": "high",
+   "safety_invariant": true,
+   "needs_toro": false,
+   "needs_cross_front": []
+  },
+  {
+   "id": "Q-3D-3",
+   "decision": "Choose the artifact handoff and buffer policy for geometry, textures and frame passes moving between factory stages on GB10.",
+   "options": [
+    "Use the verified disk path",
+    "Reuse local buffers or artifact references where ownership permits",
+    "Enable an independently qualified S-TORO path for eligible handoffs"
+   ],
+   "metric": "Read, write and copied bytes for each boundary, effective GiB/s, handoff and synchronization ms, peak unified RAM GiB, and memory release s. Separate logical payload bytes, filesystem I/O and observed CPU/GPU copies. Compare matched payload digests and oracle results.",
+   "path": "data_movement",
+   "evidence_today": [
+    {
+     "value": "The host uses unified CPU/GPU memory. Model bandwidth, actual copies and synchronization for GB10.",
+     "tag": "CITED",
+     "source": "campaign:vp-medicion-0/w1/pack.md:20"
+    },
+    {
+     "value": "TRANSPORT compares off/observe/on against the verified disk path, with identical content and hard verdicts.",
+     "tag": "CITED",
+     "source": "campaign:construct-rescate/build/phaseF/STRATEGY_FACTORY_COMPLETION.md:183-189"
+    },
+    {
+     "value": "FT and TRANSPORT are done for a scoped fixture-rebased transport candidate.",
+     "tag": "CITED",
+     "source": "campaign:construct-rescate/build/return_from_codex/waves/FT.json:2-14"
+    },
+    {
+     "value": "The review verified local mode parity and toro_unavailable disk fallback. External S-TORO qualification remained absent.",
+     "tag": "CITED",
+     "source": "campaign:construct-rescate/build/phaseF/evidence/FT-INDEPENDENT-REVIEWS/carbon-high-dispatch-4074/TRANSPORT.md:36-41"
+    }
+   ],
+   "gap": "AUSENTE \u2014 no inventar. Representative end-to-end GB10 copy and synchronization accounting, cold and warm effective bandwidth, and an independent external S-TORO run with matched asset bytes and quality. Requires Toro input for the external option.",
+   "priority": "high",
+   "safety_invariant": false,
+   "needs_toro": true,
+   "needs_cross_front": [
+    "TORO"
+   ]
+  },
+  {
+   "id": "Q-3D-4",
+   "decision": "Choose the generation route and the stage at which to reject or retry geometry that cannot produce a usable asset.",
+   "options": [
+    "Keep the proven-scope TRELLIS geometry route and reject unqualified inputs early",
+    "Repair the generated mesh before UV and bake",
+    "Route eligible inputs to a separately qualified provider or profile"
+   ],
+   "metric": "Time and CPU/GPU active seconds per independently accepted asset, acceptance and retry rates per input stratum, and cold-start, native generation, export, validation and repair wall ms. Report CANNOT_SEE and upstream refusals separately.",
+   "path": "other",
+   "evidence_today": [
+    {
+     "value": "Native geometry/export took 191,328\u2013267,825 ms across the reported references. Adapter replay publication is a separate stage.",
+     "tag": "MEASURED",
+     "source": "campaign:construct-rescate/build/f1run/REPORT_F1RUN.md:77-87"
+    },
+    {
+     "value": "Native geometry and adapter were OK. Mesh and UV failed for all recorded cases. Topology, bake/ORM, appearance and vqa3d bridge did not run for the documented reasons.",
+     "tag": "MEASURED",
+     "source": "campaign:construct-rescate/build/f1run/REPORT_F1RUN.md:89-99"
+    },
+    {
+     "value": "ARCH froze the RP4 design. Its historical L2 claim is limited to TRELLIS.2-4B image-conditioned geometry and export at profile 512.",
+     "tag": "CITED",
+     "source": "campaign:construct-rescate/build/rp4/out/RP4/lanes/ARCH/RESULT.md:1-14"
+    }
+   ],
+   "gap": "AUSENTE \u2014 no inventar. Paired held-out input runs through downstream acceptance with joined retry costs and comparable alternate provider evidence.",
+   "priority": "high",
+   "safety_invariant": false,
+   "needs_toro": false,
+   "needs_cross_front": []
+  },
+  {
+   "id": "Q-3D-5",
+   "decision": "Choose where Blender preparation should reuse a loaded scene or cached artifact, and where independent reimport must remain in the loop.",
+   "options": [
+    "Use isolated Blender invocations for every stage",
+    "Batch compatible stages in a warm Blender process",
+    "Reuse content-bound intermediates and keep independent export reimport"
+   ],
+   "metric": "Cold startup, scene load, topology/UV, bake/ORM, GLB export, and reimport ms per asset, peak memory GiB, and transient bytes. Compare geometric and material fidelity, helper visibility and artifacts across the same input classes.",
+   "path": "other",
+   "evidence_today": [
+    {
+     "value": "Factory strategy splits topology, bake/UV/ORM and GLB I/O into distinct Blender stages with quality controls.",
+     "tag": "CITED",
+     "source": "campaign:construct-rescate/STRATEGY_ASSET_FACTORY.md:111-118"
+    },
+    {
+     "value": "The reported GLB path preserves source bytes for a no-helper case. For visual comparison it independently imports the source and compares CPU Cycles renders.",
+     "tag": "CITED",
+     "source": "campaign:construct-rescate/build/reports/REPORT_F2-U4.md:33-39"
+    }
+   ],
+   "gap": "AUSENTE \u2014 no inventar. Comparable stage traces for cold, warm and reuse runs on production-like scenes, plus demonstrated cache invalidation and quality parity. Test stale inputs and separate reimports.",
+   "priority": "high",
+   "safety_invariant": false,
+   "needs_toro": false,
+   "needs_cross_front": []
+  },
+  {
+   "id": "Q-REA-1",
+   "decision": "Choose where to reduce time in the outside-capsule REA agent loop: planning, slot discovery and dispatch, or external tool execution.",
+   "options": [
+    "Keep the shared dispatcher and current loop as baseline",
+    "Reuse admitted read-only slot discovery metadata within a session",
+    "Remove avoidable planning or tool-call round trips where operation semantics permit"
+   ],
+   "metric": "Per episode: p50 and p95 wall ms to the first usable tool result and to episode completion, with queue, model/tool selection, projection/binding, provider execution, and result incorporation spans. Report calls and retries per episode, completion and abstention rates, and paired effect sizes with confidence intervals.",
+   "path": "agent_loop",
+   "evidence_today": [
+    {
+     "value": "The REA slot design uses a common host dispatcher behind router, MCP, CLI and JSON projections. Agents stay outside capsules.",
+     "tag": "CITED",
+     "source": "campaign:construct-rescate/build/rea/out/slot-study-20261123/SLOTHOST_ARCH.json:15-27"
+    },
+    {
+     "value": "The strategy records comparators ACCEPTED and pending projection/runtime review triage at local commit 3dd87f304 on rea/slothost.",
+     "tag": "CITED",
+     "source": "campaign:construct-rescate/build/rea/GOLD_STRATEGY_video-rea.md:13-17"
+    },
+    {
+     "value": "The later local chain records 140 tests in 21.308 s after the vision lease fix at commit 6b14e8ff3. This is suite wall time.",
+     "tag": "MEASURED",
+     "source": "campaign:construct-rescate/build/rea/out/slothost-20261123/hostcore/chain.log:11-13"
+    }
+   ],
+   "gap": "AUSENTE \u2014 no inventar. Need complete REA episode traces joined to operation and attempt IDs on the same approved workload, with cold and warm sessions, matched model and effort, equivalent results across projections, and queue time isolated from execution time.",
+   "priority": "high",
+   "safety_invariant": false,
+   "needs_toro": false,
+   "needs_cross_front": []
+  },
+  {
+   "id": "Q-REA-3",
+   "decision": "Choose the frame transport and queue mode for REA recording ingestion on DGX Spark GB10.",
+   "options": [
+    "Keep the verified PNG/file handoff",
+    "Evaluate borrowed frame blocks with ORDERED delivery for custody and replay",
+    "Evaluate LATEST only for eligible interactive consumers with explicit drop accounting"
+   ],
+   "metric": "Measure wall ms/frame and frames/s, host codec and digest time in ms/frame, physical bytes copied per frame, storage bytes per recording, sustained GiB/s, queue wait in ms, and stale or dropped occurrences per recording. Track CPU/GPU synchronization where used, available host GiB, and digest, occurrence and PTS agreement.",
+   "path": "data_movement",
+   "evidence_today": [
+    {
+     "value": "Frame handoff exposes off/observe/on, ORDERED or LATEST delivery, checked borrowing and queue epochs. The documented optional toro_open provider supplies an admitted backend.",
+     "tag": "CITED",
+     "source": "campaign:construct-rescate/build/rea/out/REPORT_W1_FRAMES.md:38-42"
+    },
+    {
+     "value": "The ingest report describes separate SHA-256 checks over decoded RGB and stored PNG, plus bounded decoding and publication.",
+     "tag": "CITED",
+     "source": "campaign:construct-rescate/build/rea/out/REPORT_W1_FRAMES.md:45-47"
+    },
+    {
+     "value": "The mandate specifies unified CPU/GPU memory for GB10 and asks for bandwidth and copy accounting on that architecture.",
+     "tag": "CITED",
+     "source": "campaign:shared/viewpoint/MEDICION_START_PROMPT.md:12-14"
+    }
+   ],
+   "gap": "AUSENTE \u2014 no inventar. Need paired GB10 measurements on the same codec, recording and downstream consumer. Confirm Toro backend availability and custody equivalence with Toro before comparison. Track required evidence independently of interactive frame drops.",
+   "priority": "high",
+   "safety_invariant": false,
+   "needs_toro": true,
+   "needs_cross_front": [
+    "TORO"
+   ]
+  },
+  {
+   "id": "Q-REA-4",
+   "decision": "Choose the lowest-cost ordering of journal, timeline and visual comparisons in record/replay.",
+   "options": [
+    "Run journal, timeline and visual comparisons for every replay",
+    "Check tape and timeline before requesting visual work where the oracle permits",
+    "Use visual work only for cases where it changes the comparison outcome under the declared policy"
+   ],
+   "metric": "Per record/replay episode: p50 and p95 ms for record, replay, journal checks, timeline comparison, vision queue and visual comparison; ms of event-to-PTS error; false match, false mismatch and abstention rates versus an independent oracle, stratified by injected fault.",
+   "path": "agent_loop",
+   "evidence_today": [
+    {
+     "value": "REA reports a historical Beacon Run case where timeline.compare found a shifted event despite matching pixels.",
+     "tag": "CITED",
+     "source": "campaign:shared/viewpoint/advice_vp3d/REA.md:8-10"
+    },
+    {
+     "value": "The conformance design requires mismatch on a shifted event outside tolerance and abstention on missing clock binding or reference coverage.",
+     "tag": "CITED",
+     "source": "campaign:construct-rescate/build/rea/out/slot-study-20261123/SLOTHOST_ARCH.json:344-347"
+    },
+    {
+     "value": "The shared receipt fields bind episode lineage, decoded frames, ordered events, comparator identity and replay inputs.",
+     "tag": "CITED",
+     "source": "campaign:vp-tools-0/contracts/REA_RECEIPT_FIELDS.md:5-11"
+    }
+   ],
+   "gap": "AUSENTE \u2014 no inventar. Need paired replay-stage timings and independent nominal and negative controls on approved live tapes. Include same-pixel shifted-event, changed-pixel and missing-clock cases.",
+   "priority": "high",
+   "safety_invariant": false,
+   "needs_toro": false,
+   "needs_cross_front": []
+  },
+  {
+   "id": "Q-REA-5",
+   "decision": "Choose the evidence writer and artifact deduplication policy that minimize custody cost while preserving recovery and data-loss protection.",
+   "options": [
+    "Keep the ViewPoint_Tools reference writer and validator as baseline",
+    "Reuse existing verified content-addressed payloads where receipt and cleanup semantics are equivalent",
+    "Move optional profiling summaries off the critical path while preserving mandatory start and completion records"
+   ],
+   "metric": "Per attempt: p50 and p95 ms for open, hashing, validation and durable commit; logical versus physical bytes written; retained/reconciled attempts after interruption; duplicate effects, lost required artifacts and unbound receipts per interrupted run.",
+   "path": "other",
+   "evidence_today": [
+    {
+     "value": "ViewPoint_Tools published attempt_evidence_record v0.2 from tools/l0/evidence-store at eeafb4b5, with independent Carbon ACCEPT. Live capsule binding is deferred in the publication notice.",
+     "tag": "CITED",
+     "source": "campaign:shared/viewpoint/EVIDENCE_RECEIPT_SCHEMA.md:1-4"
+    },
+    {
+     "value": "The receipt requires immutable start before dispatch, attempt-bound custody and cleanup, tamper detection, and unknown status for missing ends.",
+     "tag": "CITED",
+     "source": "campaign:shared/viewpoint/EVIDENCE_RECEIPT_SCHEMA.md:8-14"
+    },
+    {
+     "value": "REA conformance treats a request-ID/content conflict and interruption after an external effect before its reply as distinct negative controls. UNCERTAIN_OUTCOME remains until reconciliation.",
+     "tag": "CITED",
+     "source": "campaign:construct-rescate/build/rea/out/slot-study-20261123/SLOTHOST_ARCH.json:350-357"
+    },
+    {
+     "value": "The 20 GiB available-RAM floor, secrets protection, data-loss prevention and PARADA are hard stops in the common measurement method.",
+     "tag": "CITED",
+     "source": "campaign:swarm-caps-1123/meas-astra/MEASUREMENT_ARCH.md:57-57"
+    }
+   ],
+   "gap": "AUSENTE \u2014 no inventar. Need joint ViewPoint_Tools and REA measurements of receipt I/O and recovery under interrupted and duplicate attempts. Verify no lost required evidence, no duplicated external effects and no misbound receipts before comparing performance.",
+   "priority": "high",
+   "safety_invariant": true,
+   "needs_toro": false,
+   "needs_cross_front": [
+    "Tools"
+   ]
+  },
+  {
+   "id": "Q-TOOLS-1",
+   "decision": "Choose vision-pool capacity and admission policy for competing front workloads.",
+   "options": [
+    "Retain the interim single-job FIFO",
+    "Keep the cap and move non-pixel work outside the lease",
+    "Trial a higher bounded cap after verified memory and ownership checks"
+   ],
+   "metric": "Request-to-grant, grant-to-release and request-to-verified-observation in ms by front and frame class, completed jobs/min, timeout and censoring share, minimum host MemAvailable in GiB and peak GPU allocation in MiB where observed.",
+   "path": "observation",
+   "evidence_today": [
+    {
+     "value": "INTERIM, owned by ViewPoint_Tools under U-VISIONPOOL-INTERIM and w09-visionpool. MAIN and 3D share the host pool.",
+     "tag": "CITED",
+     "source": "campaign:shared/viewpoint/VISION_POOL_CONTRACT.md:3-9"
+    },
+    {
+     "value": "Cap: 1 simultaneous job for clients under the same host UID and PID namespace.",
+     "tag": "TARGET",
+     "source": "campaign:shared/viewpoint/VISION_POOL_CONTRACT.md:7-9"
+    },
+    {
+     "value": "The 800 \u00d7 500 px synthetic diff took 0.15 s and used 53,388 KiB max RSS at revision 3bb54835db8a2e545311cfcc45185a0dfbd9313a. No samples matched the job PID. Per-job GPU peak is AUSENTE \u2014 no inventar.",
+     "tag": "MEASURED",
+     "source": "campaign:vp-tools-0/evidence/vision-pool/diff-measurement.json:2-14"
+    },
+    {
+     "value": "Swarm wave 50c8bc4e45a14c38 finished OK with 1 completed lane and 0 failed lanes.",
+     "tag": "MEASURED",
+     "source": "campaign:vp-tools-0/waves/w09-visionpool/run.json:1"
+    }
+   ],
+   "gap": "AUSENTE \u2014 no inventar: matched MAIN and 3D arrival traces, production frame mix, per-front wait and starvation, and paired cap comparisons with concurrent swarm load on each front's pinned revision.",
+   "priority": "high",
+   "safety_invariant": false,
+   "needs_toro": false,
+   "needs_cross_front": [
+    "MAIN",
+    "3D",
+    "REA"
+   ]
+  },
+  {
+   "id": "Q-TOOLS-2",
+   "decision": "Choose the least-cost permitted perception level that reliably answers each class of observation, and when to escalate to shared-pool vision, across fronts (Tools owns the pool; MAIN, REA and 3D supply workloads and fixtures).",
+   "options": [
+    "Use structured app state or CDP/AT-SPI where sufficient",
+    "Escalate to pixel diff only when needed",
+    "Escalate to model interpretation of bounded crops when pixel diff is insufficient",
+    "Use app state or CDP/AT-SPI when it supplies the required semantic evidence",
+    "Escalate pixel-dependent tasks to the least costly eligible vision level",
+    "Defer pixel-dependent tasks when a lease times out, recording unmet evidence",
+    "Use command-only or CDP/AT-SPI for eligible cases",
+    "Request pooled vision only when the lower-perception path leaves material ambiguity",
+    "Request pooled vision up front for a workload that demonstrably requires pixels",
+    "Inspect scene state and stop when the independent oracle answers the question",
+    "Take targeted pixels for ambiguous or visual-only checks",
+    "Run full render diffs for the profiles that require them"
+   ],
+   "metric": "End-to-end observation latency in ms and component shares for state capture, pool queue, pixels, crop and model, with paired correct-observation, escalation and abstention rates in % against the same oracle. | Absorbed Q-MAIN-8 metric: Verified-task completion and stale results per scheduled attempt, queue and grant-to-release p95 in ms, wait time per front, CPU/GPU time per verified result in ms, and captured or copied bytes per task. | Absorbed Q-REA-2 metric: Per episode and perception level: p50 and p95 ms for pool wait, observation execution, and action-to-usable-observation; MiB peak RSS; timeout, abstention and independently verified correct-outcome rates. Compare matched workloads by concurrent front demand. | Absorbed Q-3D-6 metric: p50/p95 ms from inspection request to the independent answer, split into scene inspection, pixel capture, lease queue, lease hold and render diff. Measure miss and false-alarm rates by defect type on an independent labelled set.",
+   "path": "observation",
+   "evidence_today": [
+    {
+     "value": "Off, App state and Accessibility use no pool slot. Pixel diff uses a slot. Crop model generation uses one and can release once the engine stops if the model call is separate.",
+     "tag": "CITED",
+     "source": "campaign:shared/viewpoint/VISION_POOL_CONTRACT.md:48-59"
+    },
+    {
+     "value": "The synthetic ve.cu_describe/v1 receipt records timing_us=19453 for the engine result.",
+     "tag": "MEASURED",
+     "source": "campaign:vp-tools-0/evidence/vision-pool/diff-measurement.json:38-45"
+    },
+    {
+     "value": "End-to-end observation target is under 500 ms.",
+     "tag": "TARGET",
+     "source": "campaign:vp-medicion-0/quotes/mandate_1123.md:10-14"
+    },
+    {
+     "value": "The shared vision-pool contract specifies FIFO without preemption, slot-free app state and accessibility, and a held slot for pixel operations.",
+     "tag": "CITED",
+     "source": "campaign:shared/viewpoint/VISION_POOL_CONTRACT.md:41-59"
+    },
+    {
+     "value": "Carbon's PR6 re-review scoped the candidate PASS to the offline surface. Production r5 vision-pool routing stayed OPEN and the status assigns routing to H1.",
+     "tag": "CITED",
+     "source": "campaign:vpmain-campaign/ctx/out/C1-FX2-PR6-11231232.md:30-35"
+    },
+    {
+     "value": "STATUS records PR6 ACCEPTED on disk and carries r5 vision-pool routing to H1.",
+     "tag": "CITED",
+     "source": "campaign:shared/viewpoint/STATUS_agentic-s1.md:12-13"
+    },
+    {
+     "value": "REA declares none|cdp_atspi|vision, attributes the actual source, and requires a granted ticket before pixel work.",
+     "tag": "CITED",
+     "source": "campaign:construct-rescate/build/rea/out/slot-study-20261123/SLOTHOST_ARCH.json:335-337"
+    },
+    {
+     "value": "The cross-front pool targets one simultaneous vision-engine job within the same host UID and PID namespace.",
+     "tag": "TARGET",
+     "source": "campaign:shared/viewpoint/VISION_POOL_CONTRACT.md:5-9"
+    },
+    {
+     "value": "The pool admits by FIFO registration order with equal front priority.",
+     "tag": "CITED",
+     "source": "campaign:shared/viewpoint/VISION_POOL_CONTRACT.md:41-45"
+    },
+    {
+     "value": "A Tools synthetic 800 \u00d7 500-pixel diff took 0.15 s and used 53,388 KiB peak RSS. Per-job GPU peak was unobserved.",
+     "tag": "MEASURED",
+     "source": "campaign:shared/viewpoint/VISION_POOL_CONTRACT.md:9-11"
+    },
+    {
+     "value": "Tools proposes API scene inspection first and dedicated pixel comparison for cases that need it.",
+     "tag": "CITED",
+     "source": "campaign:shared/viewpoint/advice_vp3d/TOOLS.md:7-15"
+    },
+    {
+     "value": "INTERIM shared pool cap is one simultaneous vision-engine job.",
+     "tag": "TARGET",
+     "source": "campaign:shared/viewpoint/VISION_POOL_CONTRACT.md:7-11"
+    },
+    {
+     "value": "The synthetic 800 \u00d7 500 diff ran in 0.15 s with 53,388 KiB maximum RSS. Per-job GPU peak is AUSENTE \u2014 no inventar.",
+     "tag": "MEASURED",
+     "source": "campaign:shared/viewpoint/VISION_POOL_CONTRACT.md:7-13"
+    },
+    {
+     "value": "STATUS attributes a headless-cli WALL capture mismatch to locale and records LC_ALL=C.UTF-8.",
+     "tag": "CITED",
+     "source": "campaign:shared/viewpoint/STATUS_asset-factory.md:12-13"
+    },
+    {
+     "value": "FIX3-WALL matched 9 indexed images in independent regeneration. The original mismatched pair was absent in that output, leaving the historical cause unverified there.",
+     "tag": "MEASURED",
+     "source": "campaign:construct-rescate/build/resume1123/out/RP3/lanes/WALL/RESULT.md:5-9"
+    }
+   ],
+   "gap": "AUSENTE \u2014 no inventar: paired quality and latency on common MAIN and 3D fixtures with approved observation ceilings, including escalation and tasks that must abstain. | Absorbed Q-MAIN-8 gap: AUSENTE \u2014 no inventar: same-task method comparisons and cross-front live queue/lease timing from the ViewPoint_Tools pool, joined to verified ViewPoint_MAIN outcomes. | Absorbed Q-REA-2 gap: AUSENTE \u2014 no inventar. Need ViewPoint_Tools lease grant and release spans linked to REA episodes, shared-load samples with MAIN and 3D, and a correctness witness for each permitted observation level. | Absorbed Q-3D-6 gap: AUSENTE \u2014 no inventar. Actual 3D lease queue/hold distributions and detection-equivalence data. Pin capture locale and render settings for the timed comparison. Requires Tools lease telemetry.",
+   "priority": "high",
+   "safety_invariant": false,
+   "merged_from": [
+    "Q-MAIN-8",
+    "Q-REA-2",
+    "Q-3D-6"
+   ],
+   "needs_toro": false,
+   "needs_cross_front": [
+    "MAIN",
+    "REA",
+    "3D"
+   ]
+  },
+  {
+   "id": "Q-TOOLS-3",
+   "decision": "Choose frame and crop buffer handling on the unified-memory GB10.",
+   "options": [
+    "Keep per-stage encoded frame handoffs",
+    "Reuse decoded buffers within the lease",
+    "Use a bounded shared-buffer handoff where the existing ownership and privacy contracts permit it"
+   ],
+   "metric": "Bytes copied per capture, decode, diff and crop boundary, effective GiB/s, stage time in ms, peak live bytes and observed memory-pressure or migration counters with coverage and attribution.",
+   "path": "data_movement",
+   "evidence_today": [
+    {
+     "value": "The DGX Spark GB10 has unified CPU/GPU memory.",
+     "tag": "CITED",
+     "source": "campaign:vp-medicion-0/quotes/mandate_1123.md:10-15"
+    },
+    {
+     "value": "Frames and pixel derivatives stay under /dev/shm. The pixel path consumes frame files there.",
+     "tag": "CITED",
+     "source": "campaign:shared/viewpoint/VISION_POOL_CONTRACT.md:48-58"
+    },
+    {
+     "value": "The synthetic harness writes PNG inputs and samples compute-process memory by PID.",
+     "tag": "CITED",
+     "source": "campaign:vp-tools-0/evidence/vision-pool/measure_diff.py:37-75"
+    },
+    {
+     "value": "Per-job peak GPU memory is null. The receipt has 6 compute-process samples and 0 job PID matches.",
+     "tag": "MEASURED",
+     "source": "campaign:vp-tools-0/evidence/vision-pool/diff-measurement.json:8-14"
+    }
+   ],
+   "gap": "AUSENTE \u2014 no inventar: actual copies, live bytes, bandwidth and page movement per stage at the fronts' locked revisions. Use paired equal-output workloads and distinguish copied bytes from shared access, mappings and residency.",
+   "priority": "high",
+   "safety_invariant": false,
+   "needs_toro": false,
+   "needs_cross_front": [
+    "MAIN",
+    "3D",
+    "REA"
+   ]
+  },
+  {
+   "id": "Q-TOOLS-4",
+   "decision": "Choose how to reserve host memory for mixed worker and shared vision workloads.",
+   "options": [
+    "Use the current uniform lane reservation",
+    "Reserve by verified seat footprint and workload class",
+    "Reserve worker and vision capacity from a common bounded budget"
+   ],
+   "metric": "Minimum MemAvailable and reservation underprediction in GiB, memory PSI stall time in ms, attributable swap activity in MiB, rejected and admitted work rates and downstream-accepted work/hour by load mix.",
+   "path": "swarm",
+   "evidence_today": [
+    {
+     "value": "The documented Muse reservation is 1.6 GiB per new lane above a 20 GiB MemAvailable floor.",
+     "tag": "TARGET",
+     "source": "campaign:shared/viewpoint/SWARM_V2_GUIDE.md:96-98"
+    },
+    {
+     "value": "A sampled snapshot records about 1.4 GiB RSS per Muse Ember lane and, at 32 host lanes, about 68 GiB MemAvailable with 9.5 GiB swap already in use.",
+     "tag": "MEASURED",
+     "source": "campaign:shared/viewpoint/SWARM_CAPS_1123.md:25-27"
+    },
+    {
+     "value": "The admission-telemetry plan rejects stale or missing capacity and retains capacity on unknown retirement.",
+     "tag": "CITED",
+     "source": "campaign:vp-tools-0/GOLD_STRATEGY_vp-tools-0.md:25-28"
+    }
+   ],
+   "gap": "AUSENTE \u2014 no inventar: mixed-workload peak distributions and prospective reservation error under worker startup bursts plus pixel jobs. Compare only policies that preserve the hard floor and PARADA. Stale or missing safety data blocks admission.",
+   "priority": "high",
+   "safety_invariant": true,
+   "needs_toro": false,
+   "needs_cross_front": [
+    "MAIN",
+    "3D",
+    "REA"
+   ]
+  },
+  {
+   "id": "Q-TOOLS-5",
+   "decision": "Choose whether transient host pressure should trigger a bounded admission wait or a later resubmission.",
+   "options": [
+    "Wait once inside the wave when the installed version supports bounded host wait",
+    "Return the refusal and resubmit only after an admission opening",
+    "Shrink the wave within the same authorization and fixed safety gates"
+   ],
+   "metric": "Host admission wait and total submit-to-usable-evidence in s, dispatch success and refusal shares by reason, duplicate retries per wave and fraction of time with unknown wait coverage.",
+   "path": "swarm",
+   "evidence_today": [
+    {
+     "value": "host_wait_s is optional. Receipts distinguish acceptance and pending or terminal execution states.",
+     "tag": "CITED",
+     "source": "campaign:shared/viewpoint/SWARM_V2_GUIDE.md:123-127"
+    },
+    {
+     "value": "Transient E_BUDGET was reported by MAIN. The caps note says bounded host wait was built and awaiting installation at that snapshot.",
+     "tag": "CITED",
+     "source": "campaign:shared/viewpoint/SWARM_CAPS_1123.md:39-45"
+    },
+    {
+     "value": "The guide specifies a 900 s host wait and 15 s polling interval.",
+     "tag": "TARGET",
+     "source": "campaign:shared/viewpoint/SWARM_V2_GUIDE.md:96-98"
+    },
+    {
+     "value": "L1b-sol recorded host_wait_s=0.0 and terminal E_EXPECT with reason missing_seed.",
+     "tag": "MEASURED",
+     "source": "campaign:vp-tools-0/waves/L1b-sol/supervisor.log:1"
+    }
+   ],
+   "gap": "AUSENTE \u2014 no inventar: verified runtime version and wait field coverage for the target host, plus comparable submit-to-useful-result runs. Classify host pressure separately from seat quotas, policy refusal and seed failures.",
+   "priority": "high",
+   "safety_invariant": false,
+   "needs_toro": false,
+   "needs_cross_front": []
+  },
+  {
+   "id": "Q-TOOLS-6",
+   "decision": "Choose whether heavy sol-read tasks should share a warmed thread or run as independent waves.",
+   "options": [
+    "Use a short eligible seed before heavy siblings",
+    "Use independent heavy waves",
+    "Use cold fallback after a failed seed if the controller supports it"
+   ],
+   "metric": "Seed-ready and sibling-start latency in s, prelaunch sibling attrition in %, uncached and cache-read tokens, total wall time and downstream-accepted artifacts/hour.",
+   "path": "swarm",
+   "evidence_today": [
+    {
+     "value": "Accepted submission vptools-L1b-sol-5b604536fce5 is wave 69381c8a264d474d on sol-read.",
+     "tag": "CITED",
+     "source": "campaign:vp-tools-0/waves/L1b-sol/submit.json:1"
+    },
+    {
+     "value": "L1b-sol was partial with 1 completed lane and 2 failed lanes, ending E_EXPECT with missing_seed.",
+     "tag": "MEASURED",
+     "source": "campaign:vp-tools-0/waves/L1b-sol/supervisor.log:1"
+    },
+    {
+     "value": "The observed slot_001 duration was 2,915,425 ms, with 20,333,403 input tokens including 20,134,400 cache-read tokens.",
+     "tag": "MEASURED",
+     "source": "campaign:vp-tools-0/waves/L1b-sol/receipts/slot_001.receipt.json:1"
+    },
+    {
+     "value": "Single-lane L1c-native-cu-full wave fb67df736a864403 ended E_EXPECT/missing_seed with 1 lane done and 0 lanes failed.",
+     "tag": "MEASURED",
+     "source": "campaign:vp-tools-0/waves/L1c-native-cu-full/supervisor.log:1"
+    },
+    {
+     "value": "Single-lane L1c-packet-doc-fix wave ad50714239584603 ended E_EXPECT/missing_seed with 1 lane done and 0 lanes failed.",
+     "tag": "MEASURED",
+     "source": "campaign:vp-tools-0/waves/L1c-packet-doc-fix/supervisor.log:1"
+    }
+   ],
+   "gap": "AUSENTE \u2014 no inventar: paired heavy tasks with independently witnessed output use, seed persistence coverage and cold-fallback cost. Reconcile wave status with attempt receipts and distinguish siblings that never started from worker execution failures.",
+   "priority": "high",
+   "safety_invariant": false,
+   "needs_toro": false,
+   "needs_cross_front": []
+  },
+  {
+   "id": "Q-TOOLS-7",
+   "decision": "Choose wave size for independent Ember synthesis and review work.",
+   "options": [
+    "Keep the demonstrated Tools batch size",
+    "Ramp through documented larger sizes when there is distinct work",
+    "Split the same work into smaller batches"
+   ],
+   "metric": "Downstream-accepted and used artifacts per campaign hour, p95 wave latency in s, token totals by billing class, provider and host refusal shares and missing usage or cost share.",
+   "path": "swarm",
+   "evidence_today": [
+    {
+     "value": "w10-ember, wave d72e4da9a8e9472f, reported 24 of 24 completed and 0 failed lanes.",
+     "tag": "MEASURED",
+     "source": "campaign:vp-tools-0/waves/w10-ember/run.json:1"
+    },
+    {
+     "value": "ViewPoint_Tools reported 0 provider failures in the 24-lane Ember wave.",
+     "tag": "MEASURED",
+     "source": "campaign:shared/viewpoint/SWARM_CAPS_1123.md:31-37"
+    },
+    {
+     "value": "Guide ramp: 24, 32 and 48 distinct assignments with stepdown on provider, quota or timeout failures.",
+     "tag": "TARGET",
+     "source": "campaign:shared/viewpoint/SWARM_V2_GUIDE.md:138-142"
+    },
+    {
+     "value": "Primary productivity accounting uses accepted work and includes elapsed campaign time. Parallel time is measured over whole windows.",
+     "tag": "TARGET",
+     "source": "campaign:swarm-caps-1123/meas-astra/MEASUREMENT_ARCH.md:30-49"
+    }
+   ],
+   "gap": "AUSENTE \u2014 no inventar: matched cross-front workload windows at larger sizes, attribution to host versus provider constraints, independent artifact acceptance and downstream use. Measure marginal throughput at equal work and budget.",
+   "priority": "high",
+   "safety_invariant": false,
+   "needs_toro": false,
+   "needs_cross_front": []
+  },
+  {
+   "id": "Q-TORO-1",
+   "decision": "Choose the first ViewPoint full-payload ingress route on GB10 after a comparable Toro pilot.",
+   "options": [
+    "Native safetensors.safe_open mmap (observe)",
+    "Toro buffered route with sendfile staging into sealed memfd",
+    "Keep mmap as the operational baseline pending paired evidence"
+   ],
+   "metric": "Paired time to consume the same verified payload (ms, relative effect and 95% CI [TARGET]), valid unique bytes/s, output parity, completion rate and time-to-failure by arm. Report first use and resident reuse.",
+   "path": "data_movement",
+   "evidence_today": [
+    {
+     "value": "intento-ko-bajo-carga-22, session e3bd316114724627b7a9d16844bcd37e, pair 8333413f-199d-4be1-9fd6-026870d0f38c, order AB. The receipt is PARTIAL, DRAINED, archive PENDING, reason rechazo:pilot:FIX:fallo de proceso o de drenaje. SHA-256 655ee21c467d665fee88e226057573fb880e026845b7bc1849dc1edb31778b62.",
+     "tag": "MEASURED",
+     "source": "campaign:toro-0/ctx/medicion_sol/l6.md:19-24"
+    },
+    {
+     "value": "The resident observe/mmap arm was complete with rc=0 and telemetry_closed=true. It consumed and hashed 3,325,918,176 B in 1.449346503 s. The partial Toro arm had rc=1, t5_ns=null and TORO_E_BUDGET (-10). Its 0.418442068 s process duration is time-to-failure.",
+     "tag": "MEASURED",
+     "source": "campaign:toro-0/ctx/medicion_sol/l6.md:21-24"
+    },
+    {
+     "value": "34 historical physical receipts, 29 host-swap stops and 0 comparable pairs. The completed mmap arm supplies a standalone timing.",
+     "tag": "MEASURED",
+     "source": "campaign:shared/viewpoint/TORO_MEASUREMENT.md:25-30"
+    },
+    {
+     "value": "Use full-input equivalent-output arms with independent range and digest verification.",
+     "tag": "TARGET",
+     "source": "campaign:toro-0/night/astra_medicion_sellada.md:35-39"
+    },
+    {
+     "value": "Randomize ABBA versus BAAB blocks with an A/A pair and retain failures in completion denominators.",
+     "tag": "TARGET",
+     "source": "campaign:toro-0/night/astra_medicion_sellada.md:73-78"
+    },
+    {
+     "value": "The sealed-pipe implementation remains in review. rev_medsel-b2C is PASS and B is ready for integration. A3 and D2 reviews relaunched, M/T/V/W have follow-up reviews and P was still being fixed in the campaign journal.",
+     "tag": "CITED",
+     "source": "campaign:toro-0/night/ESTADO_NOCHE.md:294-294"
+    }
+   ],
+   "gap": "Verified full-size Toro completion, intact physical matched pair under the new method and a paired effect or CI are AUSENTE \u2014 no inventar. Toro must supply the reviewed pilot after I and R. ViewPoint must supply representative ingress payloads and parity checks.",
+   "priority": "high",
+   "safety_invariant": false,
+   "needs_toro": true,
+   "needs_cross_front": [
+    "MAIN"
+   ]
+  },
+  {
+   "id": "Q-TORO-2",
+   "decision": "Choose which ViewPoint observation stage to optimise first using comparable timed spans.",
+   "options": [
+    "Reuse Toro-style stage boundaries and reconcile them offline",
+    "Start with a minimal ViewPoint end-to-end span",
+    "Add substage probes only where attribution is sufficient to change the decision"
+   ],
+   "metric": "End-to-end and exclusive stage p50/p95/p99 latency (ms), overlap and queue residence (ms), and valid span coverage (%). End-to-end target <500 ms [TARGET].",
+   "path": "observation",
+   "evidence_today": [
+    {
+     "value": "ViewPoint observation target <500 ms.",
+     "tag": "TARGET",
+     "source": "campaign:vp-medicion-0/quotes/mandate_1123.md:14-14"
+    },
+    {
+     "value": "The integrated CPU-reader trace uses toro.s21-traza/v1 and toro.s21-traza.reconciliada/v1. Its t0\u2013t7 boundaries cover entry, admission, I/O, publication, verified consumption and export. The CPU profile marks the GPU stage as no_aplica. Reusable reconciliar.py keeps retry ancestry and counts physical terminals once.",
+     "tag": "CITED",
+     "source": "campaign:Toro/scripts/s21-trazas/README.md:14-33"
+    },
+    {
+     "value": "Archive stages and little queries already answer which captured Toro spans consume time or overlap and whether drained logical/physical queues accumulate residence. Comparable clock boundaries and closed captures constrain the answer.",
+     "tag": "CITED",
+     "source": "campaign:Toro/ensayos/bench0-archivo/README.md:43-53"
+    },
+    {
+     "value": "The optional toro.telemetria/v1.1 companion supports viewpoint boundary producers and trace/span/work/attempt links, clock calibration with uncertainty, independent process/DSO captures and coverage checkpoints. The offline unir.py validates the join.",
+     "tag": "CITED",
+     "source": "campaign:Toro/src/telemetria/extension/README.md:15-47"
+    }
+   ],
+   "gap": "Comparable ViewPoint timestamps and clock calibration across observation, agent, capsule, graphical VM/MicroVM and GPU boundaries are AUSENTE \u2014 no inventar in the Toro evidence. ViewPoint must identify those probe points and link spans to the end-to-end observation.",
+   "priority": "high",
+   "safety_invariant": false,
+   "needs_toro": false,
+   "needs_cross_front": [
+    "MAIN",
+    "REA",
+    "3D",
+    "Tools"
+   ]
+  },
+  {
+   "id": "Q-TORO-3",
+   "decision": "Choose engine-wide production telemetry sampling and flush depth per path under the <3% total overhead budget, including the ViewPoint-Toro boundary.",
+   "options": [
+    "Full bounded capture on diagnostic replays",
+    "Sampled or boundary-only capture in routine use",
+    "Probe off for paths where complete measured overhead exceeds the ViewPoint budget",
+    "Use the compiled-out configuration as the comparator",
+    "Enable a minimal set of native spans and bounded counters",
+    "Enable detailed tracing only in diagnostic trials or sampled windows",
+    "Keep only essential boundary timings and counters",
+    "Add bounded sampled stage timings around the outside-capsule dispatch and observation paths",
+    "Use detailed diagnostics in explicitly scoped runs",
+    "Emit only decision-critical lifecycle projections of mandatory receipts",
+    "Sample optional detailed timing off the critical path",
+    "Use richer tracing for short diagnostic windows"
+   ],
+   "metric": "Paired probe ON/OFF change in p50/p95 latency and throughput (%), ns/event, collector CPU-ms, queue/drop counters, write bytes and flush/reducer time. Total telemetry overhead <3% [TARGET]. | Absorbed Q-MAIN-9 metric: Report native recording ns per scope, paired telemetry-on minus compiled-out p95 in ms and relative %, verified-throughput change in %, event loss per emitted event, and peak buffer MiB. Give uncertainty by workload profile and keep observer scheduling costs in the comparison. | Absorbed Q-REA-8 metric: Paired percentage change in episode wall time, CPU time and throughput versus the same workload with optional telemetry disabled; p95 tail delta in ms; bytes and dropped events per episode; peak MiB RSS and lower-tail available host GiB. Measure overhead against the under 3% target [TARGET]. | Absorbed Q-TOOLS-11 metric: Paired relative change in task latency and CPU in %, telemetry bytes per attempt, join coverage and dropped or censored event share, and independently verified completeness of required custody evidence.",
+   "path": "other",
+   "evidence_today": [
+    {
+     "value": "toro.telemetria.overhead/v1 receipt: medians 50.7655 ns/event for isolated emission, 48.607479166666664 ns/event of replay overhead, 10.628742726378725% replay throughput loss with capture on, and 0.349170277517008% loss for the disabled compiled profile versus no profile.",
+     "tag": "MEASURED",
+     "source": "campaign:Toro/evidencia/s2-telemetria/verificacion/overhead.json:2-14"
+    },
+    {
+     "value": "The recorder uses fixed per-thread rings without steady-state allocation, locks or I/O. Checkpoints expose loss.",
+     "tag": "CITED",
+     "source": "campaign:Toro/docs/TELEMETRIA.md:9-14"
+    },
+    {
+     "value": "The paired ARM64 replay and the per-event loop exclude flush and analysis. resumen.py aggregates toro.telemetria/v1 offline into toro.telemetria.resumen/v1.",
+     "tag": "CITED",
+     "source": "campaign:Toro/docs/TELEMETRIA.md:29-39"
+    },
+    {
+     "value": "Toro's scoped microbench budgets are at most 160 ns/event and 30% replay throughput loss. The replay alternates 7 pairs of 64 KiB blocks, using 8,000 blocks and 48,000 instrumented events per sample.",
+     "tag": "TARGET",
+     "source": "campaign:Toro/docs/TELEMETRIA.md:31-39"
+    },
+    {
+     "value": "ViewPoint total telemetry overhead <3%.",
+     "tag": "TARGET",
+     "source": "campaign:vp-medicion-0/quotes/mandate_1123.md:13-13"
+    },
+    {
+     "value": "Toro proposes symmetric probe ON/OFF in both arms, a sin-shim control and separate measurement of writer CPU, clock cost and tail perturbation.",
+     "tag": "TARGET",
+     "source": "campaign:toro-0/night/astra_medicion_sellada.md:75-78"
+    },
+    {
+     "value": "Total telemetry overhead target is below 3%.",
+     "tag": "TARGET",
+     "source": "campaign:vp-medicion-0/quotes/mandate_1123.md:11-14"
+    },
+    {
+     "value": "Wave P targets at most 41 ns/scope, 1% interval share and 2% throughput loss against compiled-out operation.",
+     "tag": "TARGET",
+     "source": "campaign:vpmain-campaign/ctx/STRATEGY_VPMAIN1_r2.md:59-61"
+    },
+    {
+     "value": "Historical Python recorder cost was 1,310.11 ns/scope.",
+     "tag": "CITED",
+     "source": "campaign:vpmain-campaign/ctx/STRATEGY_VPMAIN1_r2.md:59-61"
+    },
+    {
+     "value": "Wave P Batch B offline preparation was DONE with planted delay, overflow, foreign row and missing-close controls. Original P remained blocked, acceptance OPEN, runtime HOLD and both timed profiles NOT-DONE.",
+     "tag": "CITED",
+     "source": "campaign:vpmain-campaign/ctx/out/B-P-11230726.md:1-3"
+    },
+    {
+     "value": "The operator sets telemetry overhead under 3% and requires measuring it on the workload being observed.",
+     "tag": "TARGET",
+     "source": "campaign:shared/viewpoint/MEDICION_START_PROMPT.md:12-14"
+    },
+    {
+     "value": "The common method calls for paired effect estimates and a 95% interval, with timeouts and attrition retained.",
+     "tag": "TARGET",
+     "source": "campaign:swarm-caps-1123/meas-astra/MEASUREMENT_ARCH.md:44-49"
+    },
+    {
+     "value": "Published attempt_evidence_record v0.2 binds immutable start, independent host artifact and cleanup to the attempt. Missing end stays unknown. Vision requires a pool ticket.",
+     "tag": "CITED",
+     "source": "campaign:shared/viewpoint/EVIDENCE_RECEIPT_SCHEMA.md:1-13"
+    },
+    {
+     "value": "Proposed work.event.v1 preserves native records, evidence coordinates and missing attribution. The analytical store excludes credentials and private arguments.",
+     "tag": "TARGET",
+     "source": "campaign:swarm-caps-1123/meas-astra/MEASUREMENT_ARCH.md:14-28"
+    },
+    {
+     "value": "Aggregate telemetry overhead target is under 3%.",
+     "tag": "TARGET",
+     "source": "campaign:vp-medicion-0/quotes/mandate_1123.md:10-14"
+    },
+    {
+     "value": "The 20 GiB RAM floor, secrets, data loss and PARADA are hard stops.",
+     "tag": "CITED",
+     "source": "campaign:vp-medicion-0/quotes/mandate_1123.md:12"
+    }
+   ],
+   "gap": "End-to-end ON/OFF evidence including writer, drain, analysis, drops and tail latency for representative ViewPoint paths is AUSENTE \u2014 no inventar. Jointly rerun the control on each candidate sampling policy. | Absorbed Q-MAIN-9 gap: AUSENTE \u2014 no inventar: candidate telemetry-on/off measurements on the registered live and event-heavy replay profiles with equivalent workload, joined event identities and known loss. | Absorbed Q-REA-8 gap: AUSENTE \u2014 no inventar. Need matched, randomized instrumentation-off/on runs by REA workload and offered load. Verify the measured effects on action/observation latency, output equivalence, safety receipt continuity and dropped-event accounting. | Absorbed Q-TOOLS-11 gap: AUSENTE \u2014 no inventar: paired additional-telemetry-on and -off costs at equal mandatory evidence and safety checks across representative Tools workloads. Keep credentials and private lease values out of analytics. Check durability and stop behavior with negative controls.",
+   "priority": "high",
+   "safety_invariant": true,
+   "merged_from": [
+    "Q-MAIN-9",
+    "Q-REA-8",
+    "Q-TOOLS-11"
+   ],
+   "needs_toro": true,
+   "needs_cross_front": [
+    "MAIN",
+    "REA",
+    "Tools"
+   ]
+  },
+  {
+   "id": "Q-TORO-4",
+   "decision": "Choose how ViewPoint will reuse Toro custody while keeping cross-front event joins replayable.",
+   "options": [
+    "Reuse bench0-archivo primitives with the typed U4 adapter",
+    "Keep a separate ViewPoint producer/store and export the same work.event.v1 envelope",
+    "Preserve native Toro originals as attachments with a common index"
+   ],
+   "metric": "Exact join coverage (% by producer), duplicate/conflicting native keys (count), missing or mismatched replay rows (count), ingest/reindex/replay latency (ms) and archive bytes per accepted event.",
+   "path": "swarm",
+   "evidence_today": [
+    {
+     "value": "bench0-archivo already seals byte-exact originals in objects/sha256/<digest>, publishes manifests/<digest>.json, rebuilds index.sqlite3 and records parent coordinates in values/<value_id>.json. Reusable operations include value --rows, row --digest --line, replay, verify and reindex.",
+     "tag": "CITED",
+     "source": "campaign:Toro/ensayos/bench0-archivo/README.md:21-29"
+    },
+    {
+     "value": "The archive integration receipt names reviewed surfaces archivo.py, almacen.py, contrato.py, consultas.py and verificar.py in bench0-archivo.",
+     "tag": "CITED",
+     "source": "campaign:Toro/evidencia/bench0-archivo/RECIBO_INTEGRACION.md:3-9"
+    },
+    {
+     "value": "toro.sealed-pipe.raw/v1 is an append-only native JSONL contract. It retains originals, stable row/producer/attempt/pair identity, monotonic clock domain and source coordinates, with null plus a reason for unavailable fields. Its kinds are arm, pair, iteration, host_annotation, refusal_record, admission and terminal.",
+     "tag": "TARGET",
+     "source": "campaign:toro-0/night/contrato_medicion_sellada.md:20-36"
+    },
+    {
+     "value": "work.event.v1 is the proposed common envelope for Swarm, newton-py, Strategy and Memory joins. Keep native identity and source evidence, work/revision/execution IDs, lifecycle, environment and coverage.",
+     "tag": "TARGET",
+     "source": "campaign:swarm-caps-1123/meas-astra/MEASUREMENT_ARCH.md:16-28"
+    },
+    {
+     "value": "The mapped Toro archive writer U4 is planned after archive and reducer changes D and A have been reviewed and integrated.",
+     "tag": "CITED",
+     "source": "campaign:toro-0/night/ESTADO_NOCHE.md:279-279"
+    }
+   ],
+   "gap": "Published U4 mapping and joined ViewPoint/Toro replay corpus are AUSENTE \u2014 no inventar. Toro must supply typed raw-to-common bindings. The fronts must prove retry deduplication, original-row identity, null coverage and conflicting-key detection after reindexing.",
+   "priority": "high",
+   "safety_invariant": false,
+   "needs_toro": true,
+   "needs_cross_front": [
+    "MAIN",
+    "REA",
+    "3D",
+    "Tools"
+   ]
+  },
+  {
+   "id": "Q-TORO-5",
+   "decision": "Choose which hard-stop authority and durable terminal witness to use for ViewPoint measurements.",
+   "options": [
+    "Use ViewPoint's supervisor and attach Toro-style admission and terminal evidence",
+    "Integrate a Toro supervisor adapter after equivalent hard-stop and custody semantics are verified"
+   ],
+   "metric": "Stop-to-admission-close and stop-to-drain latency (ms), starts after stop (count), available RAM (GiB), durable terminal coverage (%), and credential leaks or lost evidence (count).",
+   "path": "other",
+   "evidence_today": [
+    {
+     "value": "ViewPoint hard stops include the 20 GiB RAM floor, secrets, data loss and PARADA.",
+     "tag": "TARGET",
+     "source": "campaign:vp-medicion-0/quotes/mandate_1123.md:12-12"
+    },
+    {
+     "value": "The Toro admission and terminal contract preserves grant/limit witness references, owned-work drain, loss and gap information, final checkpoints and last committed pair.",
+     "tag": "TARGET",
+     "source": "campaign:toro-0/night/contrato_medicion_sellada.md:35-36"
+    },
+    {
+     "value": "The sealed-pipe contract closes admission and drains on hard safety failures, including missing required safety evidence.",
+     "tag": "TARGET",
+     "source": "campaign:toro-0/night/contrato_medicion_sellada.md:93-95"
+    },
+    {
+     "value": "The integrated physical terminal diagnostics classify independently pinned cache, swap and range-budget failures, with live safety and admission handled by the executor.",
+     "tag": "CITED",
+     "source": "campaign:Toro/evidencia/medicion-minima/RECIBO_DIAGNOSTICO_FISICO.md:1-7"
+    }
+   ],
+   "gap": "Validated ViewPoint bindings for RAM-floor, secret, data-loss and PARADA observations, with durable terminal records under failure, are AUSENTE \u2014 no inventar. Validate equivalent close-and-drain behavior before selecting a supervisor.",
+   "priority": "high",
+   "safety_invariant": true,
+   "needs_toro": true,
+   "needs_cross_front": [
+    "MAIN",
+    "REA",
+    "3D",
+    "Tools"
+   ]
+  },
+  {
+   "id": "Q-TORO-6",
+   "decision": "Choose a copy-minimisation strategy and the counters needed to justify it on unified-memory GB10.",
+   "options": [
+    "Keep explicit staging/copy and measure its cost",
+    "Pilot retained/shared views where ownership and parity remain verified",
+    "Keep software boundary byte counts and defer any physical-traffic claim until qualified counters exist"
+   ],
+   "metric": "Distinct verified payload B, explicit copy/staging B by boundary, CPU/device visible stage time (ms), effective goodput (B/s) and attributable DRAM/NVMe B with coverage.",
+   "path": "data_movement",
+   "evidence_today": [
+    {
+     "value": "Toro already distinguishes logical bytes, newly credited useful ranges and named explicit copy bytes. Observed local loans report zero Toro-attributed payload copies. Producer writes and consumer reads are outside that attribution. Physical DRAM/NVMe counts require a provider with valid attribution.",
+     "tag": "CITED",
+     "source": "campaign:Toro/docs/TELEMETRIA.md:16-29"
+    },
+    {
+     "value": "Archive bytes and roofline can compare deduplicated work, volumes and amplification when covered by equivalent output and calibrated counters. They expose missing physical resources and partial bounds.",
+     "tag": "CITED",
+     "source": "campaign:Toro/ensayos/bench0-archivo/README.md:37-51"
+    },
+    {
+     "value": "The Q5e receipt snapshot records benchmark AUSENTE, 0 executed cells and 124 absent cells. Its planned probes include RAM, NVMe, page cache, safetensors and UMA.",
+     "tag": "CITED",
+     "source": "campaign:Toro/evidencia/s1-q5e/resumen.json:2-25"
+    },
+    {
+     "value": "The Toro contract requires known physical-metric bits and an attributable interval. File and cgroup byte counts leave physical bytes absent.",
+     "tag": "TARGET",
+     "source": "campaign:toro-0/night/contrato_medicion_sellada.md:38-40"
+    },
+    {
+     "value": "ViewPoint models bandwidth and copies with the GB10's unified CPU/GPU memory.",
+     "tag": "TARGET",
+     "source": "campaign:vp-medicion-0/quotes/mandate_1123.md:14-14"
+    }
+   ],
+   "gap": "Matched ViewPoint CPU/GPU residency, attributable physical traffic, and end-to-end timing for staged and retained paths are AUSENTE \u2014 no inventar. Toro can currently answer explicit copy/credit accounting for covered captures. ViewPoint must supply real GPU consumption and visibility boundaries.",
+   "priority": "high",
+   "safety_invariant": false,
+   "needs_toro": true,
+   "needs_cross_front": [
+    "3D",
+    "REA",
+    "Tools"
+   ]
+  },
+  {
+   "id": "Q-3D-7",
+   "decision": "Choose which factory capsule operations should reuse a warm session and which should run from a clean capsule.",
+   "options": [
+    "Start a clean capsule for each admitted operation",
+    "Reuse a warm capsule for a compatible batch",
+    "Use direct host execution as the diagnostic baseline"
+   ],
+   "metric": "p95 ms per successful operation, split into admission, capsule start, command dispatch, tool wall, import/export and receipt verification. Record boundary bytes, resource release time and refusal/unsupported counts separately.",
+   "path": "capsule",
+   "evidence_today": [
+    {
+     "value": "The release candidate starts with an external agent driving the workflow from outside a clean capsule.",
+     "tag": "TARGET",
+     "source": "campaign:construct-rescate/build/rp4/out/RP4/RP4_PLAN.md:13"
+    },
+    {
+     "value": "OWNER-EXACT-REVIEW accepted exact commit b33b43b8208af97fad494b98982449ea4dee7913 for local integration and capsule install scope.",
+     "tag": "MEASURED",
+     "source": "campaign:construct-rescate/build/rp4/out/RP4/lanes/OWNER-EXACT-REVIEW/RESULT.md:3-5"
+    },
+    {
+     "value": "All 31 selectors were factory_pending at the reviewed pin. The replay records 30 FACTORY_BINDING_PENDING receipts and 1 OWNER receipt, and the review lists live factory_cmd bindings as absent.",
+     "tag": "MEASURED",
+     "source": "campaign:construct-rescate/build/rp4/out/RP4/lanes/OWNER-EXACT-REVIEW/RESULT.md:13-21"
+    }
+   ],
+   "gap": "AUSENTE \u2014 no inventar. Live owner-bound cold/warm trials for eligible operations with joined timing and transfer records. Requires the ViewPoint_MAIN owner binding and capsule evidence.",
+   "priority": "medium",
+   "safety_invariant": false,
+   "needs_toro": false,
+   "needs_cross_front": [
+    "MAIN"
+   ]
+  },
+  {
+   "id": "Q-3D-8",
+    "decision": "Choose how often to capture high-sample reference frames and animation or physics truth during qualification.",
+    "options": [],
+    "metric": "Reference capture and oracle wall s/sequence, bytes/sequence, and missed visual or timing regressions against independent full references, including short contacts and localized flicker.",
+    "path": "other",
+    "evidence_today": [
+   ],
+   "gap": "AUSENTE \u2014 no inventar. Held-out detection and cost curves by reference cadence on matched animation, physics and render sequences. Requires REA oracle input for the shared replay option.",
+   "priority": "medium",
+   "safety_invariant": false,
+   "needs_toro": false,
+   "needs_cross_front": [
+    "REA"
+   ]
+  },
+  {
+   "id": "Q-3D-9",
+   "decision": "Choose the RP4 scheduling and retry policy for qualification lanes whose successors wait on artifact receipts.",
+   "options": [
+    "Keep dependency-driven admission with the current retry policy",
+    "Defer fan-out until the prerequisite receipt settles",
+    "Retry only verified transient failures with bounded concurrency"
+   ],
+   "metric": "Accepted artifacts per campaign hour, critical-path minutes, queue and provider wait ms, blocked lane-minutes, and duplicate compute seconds. Attribute delays to typed dependency, expectation, budget and provider events.",
+   "path": "swarm",
+   "evidence_today": [
+    {
+     "value": "Status records premature RP4 Wave A gating and later native DAG termination with E_EXPECT, budget_reached, dag_replan_rejected and blocked_threshold_exceeded.",
+     "tag": "CITED",
+     "source": "campaign:shared/viewpoint/STATUS_asset-factory.md:21-31"
+    },
+    {
+     "value": "The ARCH receipt records PASS scoped to the architecture freeze and binds architecture.json by SHA-256 2c026ea12f5041eafd3203cdaa1a4e91ec9cf01b6b6b1187737b3d836a0f830d.",
+     "tag": "MEASURED",
+     "source": "campaign:construct-rescate/build/rp4/out/RP4/lanes/ARCH/receipt.json:2-9"
+    }
+   ],
+   "gap": "AUSENTE \u2014 no inventar. Joined lane, receipt and dependency durations for comparable workloads. Status snapshots establish events without measuring their time or compute cost. Requires shared swarm telemetry.",
+   "priority": "medium",
+   "safety_invariant": false,
+   "needs_toro": false,
+   "needs_cross_front": [
+    "Tools"
+   ]
+  },
+  {
+   "id": "Q-REA-6",
+   "decision": "Choose whether to optimize frame comparison, segmentation or OCR first in the recording-analysis path.",
+   "options": [
+    "Keep the complete current analysis as a baseline",
+    "Reduce costly frame comparisons using change-driven selection with coverage checks",
+    "Run OCR selectively on selected regions or frame occurrences"
+   ],
+   "metric": "Report p50 and p95 ms/frame by decode/hash, compare/marks, segmentation and OCR; frames/s and capture-to-published-result ms; boundary and visible-widget F1, bordered precision, OCR error and missed short-lived events on the same recordings.",
+   "path": "observation",
+   "evidence_today": [
+    {
+     "value": "The repaired synthetic GUI probe measured joint p50 22.04 ms/frame and p95 38.28 ms/frame. C2 describe with marks measured p50 16.82 ms and p95 26.34 ms. The interval excludes MP4 conversion, OCR, startup, GOP finalization and publication.",
+     "tag": "MEASURED",
+     "source": "campaign:construct-rescate/build/rea/out/REPORT_W0_VEPROBE.md:72-83"
+    },
+    {
+     "value": "The W2-SEGMENT RP2 custody run passed 10/10 fresh GUI holdouts, with visible F1 0.968\u20130.993, bordered precision 0.973\u20131.0 and boundary F1 1.0. Real-recording checks remained open.",
+     "tag": "MEASURED",
+     "source": "campaign:construct-rescate/build/rea/state_day.md:87-90"
+    }
+   ],
+   "gap": "AUSENTE \u2014 no inventar. Need capped live and representative recorded runs with end-to-end OCR and publication, fixed correctness controls, and variation in presentation rate, capture gaps and UI type.",
+   "priority": "medium",
+   "safety_invariant": false,
+   "needs_toro": false,
+   "needs_cross_front": []
+  },
+  {
+   "id": "Q-REA-7",
+   "decision": "Choose the independent witness for G1A camera/pose comparison and determine when the agent should abstain.",
+   "options": [
+    "Qualify an engine-exported ground-truth witness with ViewPoint_3D",
+    "Qualify an independently calibrated approved capture and reference",
+    "Keep affected claims abstained until a witness covers them"
+   ],
+   "metric": "Report camera/pose error in declared world units, event alignment error in ms, bias and residual quantiles, witness and comparison wall ms/episode, coverage, abstention and false-match rates against independent nominal and deliberately shifted cases.",
+   "path": "observation",
+   "evidence_today": [
+    {
+     "value": "G1A is recorded as HOLD / CORRECTED WRITER NO_PUDE / PUBLIC RESIDUAL / D1 HELD.",
+     "tag": "CITED",
+     "source": "campaign:construct-rescate/build/rea/GOLD_STRATEGY_video-rea.md:25-33"
+    },
+    {
+     "value": "The public software calibration receipt records PASS for its synthetic instrument; its declared scope excludes hardware claims.",
+     "tag": "CITED",
+     "source": "campaign:construct-rescate/build/rea/out/g1a-v2-calibration-20261121/PUBLIC-CALIBRATION-RESULT.json:2-19"
+    },
+    {
+     "value": "The calibration receipt records abstain, refused and invalid outcomes for crossing clocks, wrong events and changed consumer receipts, and explicitly marks production calibration INCOMPLETE.",
+     "tag": "CITED",
+     "source": "campaign:construct-rescate/build/rea/out/g1a-v2-calibration-20261121/PUBLIC-CALIBRATION-RESULT.json:52-57"
+    },
+    {
+     "value": "The public synthetic prospective pilot records PASS with nominal and shifted placements and removed/unrelated witness controls.",
+     "tag": "CITED",
+     "source": "campaign:construct-rescate/build/rea/out/g1a-prospective-pilot-20261121/PILOT-RESULT.json:2-23"
+    },
+    {
+     "value": "REA proposes an engine-rendered export of exact frame poses, transforms and encoded PTS for an independent oracle shared with ViewPoint_3D.",
+     "tag": "CITED",
+     "source": "campaign:shared/viewpoint/advice_vp3d/REA.md:39-45"
+    }
+   ],
+   "gap": "AUSENTE \u2014 no inventar. Need ViewPoint_3D or MAIN to supply an approved witness with clock binding, an independence claim and a representative nominal/shifted capture set. The synthetic result supports instrument development only.",
+   "priority": "medium",
+   "safety_invariant": false,
+   "needs_toro": false,
+   "needs_cross_front": [
+    "3D",
+    "MAIN"
+   ]
+  },
+  {
+   "id": "Q-TOOLS-8",
+   "decision": "Choose how callers wait, overlap useful work and recover the vision lease after interruption.",
+   "options": [
+    "Keep the existing FIFO helper and synchronous client",
+    "Overlap admission with eligible non-pixel work",
+    "Trial a bounded event-driven wait compatible with the existing ownership checks"
+   ],
+   "metric": "Waiter CPU ms, lock wait and poll wakeups per request, grant handoff and owner-death-to-reclaim time in ms, censored waits, timeouts and ownership violations by outcome.",
+   "path": "observation",
+   "evidence_today": [
+    {
+     "value": "FIFO applies after registration. A live expired owner retains its slot. Confirmed death or a different process starttime permits reclamation.",
+     "tag": "CITED",
+     "source": "campaign:shared/viewpoint/VISION_POOL_CONTRACT.md:39-46"
+    },
+    {
+     "value": "Default request timeout is 60 s and default lease TTL is 300 s.",
+     "tag": "TARGET",
+     "source": "campaign:shared/viewpoint/VISION_POOL_CONTRACT.md:39-46"
+    },
+    {
+     "value": "Queue and lease state share a stable lock. State is saved only when the serialized state changes.",
+     "tag": "CITED",
+     "source": "campaign:shared/viewpoint/vision_pool.py:62-89"
+    },
+    {
+     "value": "Acquisition polls and checks process identity. Release matches the recorded owner and lease credential.",
+     "tag": "CITED",
+     "source": "campaign:shared/viewpoint/vision_pool.py:103-159"
+    },
+    {
+     "value": "Helper controls exercised CLI, expiry, queue and stale-owner reclamation in isolated namespaces.",
+     "tag": "CITED",
+     "source": "campaign:shared/viewpoint/VISION_POOL_CONTRACT.md:59-61"
+    }
+   ],
+   "gap": "AUSENTE \u2014 no inventar: CPU and handoff distributions under concurrent waiters, censored timeout and recovery tails, and independent visibility of engine descendants after owner loss. Retain ownership proof and forbid unauthenticated release or unsafe overlapping work.",
+   "priority": "medium",
+   "safety_invariant": true,
+   "needs_toro": false,
+   "needs_cross_front": [
+    "MAIN",
+    "3D",
+    "REA"
+   ]
+  },
+  {
+   "id": "Q-TOOLS-9",
+   "decision": "Choose which preflight checks should run at pack or submit to reduce wasted verification waves.",
+   "options": [
+    "Use the current checklist and runtime refusals",
+    "Report all policy, task capability and pack diagnostics before admission",
+    "Add the preflight checks whose prevented rework exceeds their cost"
+   ],
+   "metric": "Preflight CPU and wall time in ms, pre-admission detection and false rejection rates in %, refused submissions and relaunches per usable result, and elapsed correction time in minutes.",
+   "path": "swarm",
+   "evidence_today": [
+    {
+     "value": "Tools reports policy_quote_sha_mismatch on stale cwd policy and a failed verification wave from using sol where tools were needed.",
+     "tag": "CITED",
+     "source": "campaign:shared/viewpoint/SWARM_PROPOSALS.md:26-32"
+    },
+    {
+     "value": "Documented loss reasons include run_aborted, FileNotFoundError, pack_volatile_or_marker, INV_C01_TASK_TOO_LARGE and budget_reached. An AGY size precheck was reported installed.",
+     "tag": "CITED",
+     "source": "campaign:shared/viewpoint/SWARM_CAPS_1123.md:29-45"
+    }
+   ],
+   "gap": "AUSENTE \u2014 no inventar: per-cause incidence with denominators, false refusals and time spent in pack edits or relaunches. Replay immutable historical submissions, then compare valid submissions and known-invalid controls under the same version.",
+   "priority": "medium",
+   "safety_invariant": false,
+   "needs_toro": false,
+   "needs_cross_front": []
+  },
+  {
+   "id": "Q-TOOLS-10",
+   "decision": "Choose whether to improve capsule preflight, startup, evidence recording or teardown first before scaling live MicroVM sampling.",
+   "options": [
+    "Optimize registry and binding preflight",
+    "Optimize boot and adapter startup",
+    "Optimize evidence capture and verified retirement"
+   ],
+   "metric": "Per-stage latency in ms, CPU s, disk and shared-memory bytes per usable attempt, time to confirmed retirement in s and coverage of interrupted and environment-limited outcomes.",
+   "path": "microvm",
+   "evidence_today": [
+    {
+     "value": "The plan distinguishes admission, evidence store, runner adapter, pilot assembly, native qualification and recovery.",
+     "tag": "CITED",
+     "source": "campaign:vp-tools-0/GOLD_STRATEGY_vp-tools-0.md:25-34"
+    },
+    {
+     "value": "L1 pilot replay covered an ordinary sequence, wrong-binding refusal and an interrupted attempt. It started no live MicroVM or Docker session and left G-LINK and sample-live held in that receipt.",
+     "tag": "CITED",
+     "source": "campaign:vp-tools-0/evidence/L1-pilot-assembly.result.json:12-21"
+    },
+    {
+     "value": "The L1 native receipt lists 44 passing and 13 failing top-level steps inside the qualified G-SURFACE boundary. G-WHOLE failed and some test resources were unavailable within the boundary.",
+     "tag": "MEASURED",
+     "source": "campaign:vp-tools-0/evidence/L1-native-cu-full.result.json:5-18"
+    }
+   ],
+   "gap": "AUSENTE \u2014 no inventar: stage timing on an authorized serial live MicroVM run and attribution of environment-limited versus product failures on the same pins. Start with replay until the live gates and authorization are satisfied.",
+   "priority": "medium",
+   "safety_invariant": false,
+   "needs_toro": false,
+   "needs_cross_front": [
+    "MAIN"
+   ]
+  },
+  {
+   "id": "Q-TORO-7",
+   "decision": "Choose how to compare ordinary-load trials without confusing host interference with work owned by the pipe.",
+   "options": [
+    "Randomize balanced AB/BA and A/A blocks within ordinary-load sessions and annotate host activity",
+    "Report quiet and pressured owned-cgroup strata alongside intact-pair totals",
+    "Maintain a distinct quiet-host comparison cohort if a decision requires it"
+   ],
+   "metric": "A/A relative noise floor (%), paired median effect and 95% block-bootstrap CI [TARGET], completion and coverage (%), owned memory PSI (\u00b5s) and fault/refault counts, host swap by direction (pages).",
+   "path": "data_movement",
+   "evidence_today": [
+    {
+     "value": "Historical clean-run p50/p90 was 4.99/37.00 s for session pulses and 5.00/30.91 s for passive scouts. These are observed clean-window lengths.",
+     "tag": "MEASURED",
+     "source": "campaign:toro-0/ctx/medicion_sol/l6.md:26-33"
+    },
+    {
+     "value": "Toro's operator ruling allows host swap and host memory PSI as annotations for the sealed physical pilot once I and R pass, with hard safety conditions retained.",
+     "tag": "CITED",
+     "source": "campaign:toro-0/night/ESTADO_NOCHE.md:271-275"
+    },
+    {
+     "value": "Bind exclusive owned cgroup or disjoint fully covered scopes, clock and membership at before/consume/drain endpoints. Preserve host swap/PSI annotations with unknown attribution where causal evidence is missing.",
+     "tag": "TARGET",
+     "source": "campaign:toro-0/night/astra_medicion_sellada.md:41-48"
+    },
+    {
+     "value": "Freeze pilot strata and resample balanced blocks/sessions. Arm-dependent failures stay in completion denominators and leave an unconditional speed effect unidentified.",
+     "tag": "TARGET",
+     "source": "campaign:toro-0/night/astra_medicion_sellada.md:73-80"
+    }
+   ],
+   "gap": "Workload-wide owned-counter coverage, balanced physical pairs and independent block/session dispersion are AUSENTE \u2014 no inventar. Establish scope with the front owners before interpreting differences.",
+   "priority": "medium",
+   "safety_invariant": false,
+   "needs_toro": true,
+   "needs_cross_front": [
+    "MAIN",
+    "REA",
+    "3D",
+    "Tools"
+   ]
+  },
+  {
+   "id": "Q-TORO-8",
+   "decision": "Choose whether to prioritise range-lifecycle repair verification or route/admission changes after a budget refusal.",
+   "options": [
+    "Validate temporary-asset reuse under the existing caps",
+    "Reduce concurrent in-flight range lifetime or contention if the refusal witness supports it",
+    "Keep the current route pending physical attribution"
+   ],
+   "metric": "Refusals by exact predicate and call (% and count), peak client/factory live bytes and live assets, unfinished ranges, retry ancestry, and time-to-failure (ms).",
+   "path": "data_movement",
+   "evidence_today": [
+    {
+     "value": "The reviewed range-budget repair retains the original caps and reuses temporary per-range assets. The integration receipt records offline whole-fixture parity and a pending full-size physical comparison.",
+     "tag": "CITED",
+     "source": "campaign:Toro/evidencia/medicion-minima/RECIBO_PRESUPUESTO_RANGOS.md:1-13"
+    },
+    {
+     "value": "The sealed-pipe refusal_record captures bounded snapshots at the refusal site before cleanup, with branch, predicate failures, effective limits, client/factory occupancy and propagated status.",
+     "tag": "TARGET",
+     "source": "campaign:toro-0/night/contrato_medicion_sellada.md:34-34"
+    },
+    {
+     "value": "rev_medsel-b2C PASS leaves B ready for integration.",
+     "tag": "CITED",
+     "source": "campaign:toro-0/night/ESTADO_NOCHE.md:294-294"
+    }
+   ],
+   "gap": "Live full-input refusal-site/occupancy traces after the range repair are AUSENTE \u2014 no inventar. Toro must supply that witness before attributing remaining TORO_E_BUDGET events or changing concurrency.",
+   "priority": "medium",
+   "safety_invariant": false,
+   "needs_toro": true,
+   "needs_cross_front": []
+  },
+  {
+   "id": "Q-TORO-9",
+   "decision": "Choose whether GB10 CPU-side tuning should target computation or waits with the available probe permissions.",
+   "options": [
+    "Use stage wall time, attributed CPU time, waits and verified bytes",
+    "Add owned and calibrated PMU counters if an already authorised physical probe becomes available"
+   ],
+   "metric": "CPU ns per useful B, wait ns by stage, attributed coverage (%), and cycles/B plus enabled/running time where available.",
+   "path": "data_movement",
+   "evidence_today": [
+    {
+     "value": "The GB10 s23-tel-pmu base capture was COMPLETE. A725 and X925 returned EPERM, with pmu_status=EXTERNAL_HOLD and null hardware-derived counters and read cost.",
+     "tag": "MEASURED",
+     "source": "campaign:Toro/evidencia/s23-tel-pmu/RECIBO.md:1-3"
+    },
+    {
+     "value": "The archive cost reducer supports attributed ticks, CPU, PMU raw/enabled/active values, useful-byte denominators and collector CPU.",
+     "tag": "CITED",
+     "source": "campaign:Toro/ensayos/bench0-archivo/README.md:47-53"
+    }
+   ],
+   "gap": "Authorised physical PMU counts and counter overhead for representative ViewPoint arms are AUSENTE \u2014 no inventar. CPU time, waits and goodput can guide triage while PMU is EXTERNAL_HOLD.",
+   "priority": "medium",
+   "safety_invariant": false,
+   "needs_toro": false,
+   "needs_cross_front": [
+    "MAIN",
+    "REA",
+    "3D",
+    "Tools"
+   ]
+  }
+ ],
+ "dropped": [
+  {
+   "id": "Q-3D-6",
+   "merged_into": "Q-TOOLS-2",
+   "reason": "Same structured-inspection vs pixel decision as canonical Q-TOOLS-2 (Tools owns the pool); 3D QA specifics preserved in the merged entry."
+  },
+  {
+   "id": "Q-MAIN-8",
+   "merged_into": "Q-TOOLS-2",
+   "reason": "Same least-cost perception-level / vision-escalation decision as canonical Q-TOOLS-2 (Tools owns the pool); MAIN fixture specifics preserved in the merged entry."
+  },
+  {
+   "id": "Q-MAIN-9",
+   "merged_into": "Q-TORO-3",
+   "reason": "Same telemetry sampling/overhead decision as canonical Q-TORO-3; MAIN Wave P probe specifics preserved in the merged entry."
+  },
+  {
+   "id": "Q-REA-2",
+   "merged_into": "Q-TOOLS-2",
+   "reason": "Same least-cost perception-level / vision-escalation decision as canonical Q-TOOLS-2 (Tools owns the pool); REA episode specifics preserved in the merged entry."
+  },
+  {
+   "id": "Q-REA-8",
+   "merged_into": "Q-TORO-3",
+   "reason": "Same telemetry sampling/overhead decision as canonical Q-TORO-3; REA agent/slot/frame specifics preserved in the merged entry."
+  },
+  {
+   "id": "Q-TOOLS-11",
+   "merged_into": "Q-TORO-3",
+   "reason": "Same telemetry sampling/overhead decision as canonical Q-TORO-3; Tools cross-front evidence specifics preserved in the merged entry."
+  }
+ ]
+}

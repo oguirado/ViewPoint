@@ -1,0 +1,3 @@
+- Gate the launcher and evidence runtime checks on the user runtime precondition so hosted runners skip instead of erroring.
+- Cover the default Docker socket, non-unix endpoints and host safety-limit capacity refusals in the B5 preconditions.
+- Serialize the remaining real-adapter build and accept any live epoch in the human input readiness check.

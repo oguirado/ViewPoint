@@ -1,0 +1,1 @@
+- Update the G02 qualification source digest for the measured ViewPoint v0.3.4-rc.3 build inputs.

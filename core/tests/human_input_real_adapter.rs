@@ -12,14 +12,24 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command as ProcessCommand, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 use tokio::net::UnixStream;
 use tokio::time::{timeout, Instant};
 
 static NEXT_ID: AtomicU64 = AtomicU64::new(1);
+static ADAPTER_SESSION: Mutex<()> = Mutex::new(());
 
 const DAEMON_COMMIT: &str = "f8f9294fc70a423164d63f2cf6e5de65ec6f6516";
+
+fn adapter_session() -> MutexGuard<'static, ()> {
+    // Independent fixtures share the runner with each other's adapter startup,
+    // native CLI subprocesses and the burst driver. Hold the lane through reaping
+    // so the input-latency check measures a single real adapter session.
+    ADAPTER_SESSION
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+}
 
 struct TempPaths {
     temp_root: PathBuf,
@@ -269,6 +279,61 @@ fn spawn_real_daemon_adapter(
         .expect("spawn mv-daemon-adapter")
 }
 
+struct LiveAdapter {
+    child: Child,
+}
+
+impl LiveAdapter {
+    async fn start(
+        binary: &Path,
+        runtime_dir: &Path,
+        srf_bin_dir: &Path,
+        srf_state_dir: &Path,
+        shm_root: &Path,
+        session_id: &str,
+        server: &Mutex<Server>,
+    ) -> Self {
+        let mut adapter = Self {
+            child: spawn_real_daemon_adapter(
+                binary,
+                runtime_dir,
+                srf_bin_dir,
+                srf_state_dir,
+                shm_root,
+                session_id,
+            ),
+        };
+        // Core advances the fresh session's epoch after validating the
+        // registered daemon's Hello and committing Connect. The daemon and
+        // Core exchange all frames directly over Core's production socket.
+        let epoch = timeout(Duration::from_secs(4), async {
+            loop {
+                if let Some(status) = adapter.child.try_wait().unwrap() {
+                    panic!("real daemon adapter exited before Core admission: {status}");
+                }
+                let snapshot = server.lock().unwrap().snapshot().unwrap();
+                let state: Value = serde_json::from_slice(&snapshot).unwrap();
+                if let Some(epoch) = state["epoch"].as_u64().filter(|epoch| *epoch != 0) {
+                    break epoch;
+                }
+                tokio::time::sleep(Duration::from_millis(20)).await;
+            }
+        })
+        .await
+        .expect("Core did not admit the real daemon adapter");
+        assert_eq!(epoch, 1, "real daemon adapter did not connect exactly once");
+        assert!(adapter.child.try_wait().unwrap().is_none());
+        adapter
+    }
+}
+
+impl Drop for LiveAdapter {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
 fn registration(component: &str, version: &str, commit: &str) -> Registration {
     serde_json::from_value(json!({
         "endpoint": { "component": component, "instance": format!("{component}-1") },
@@ -386,6 +451,7 @@ impl TestPeer {
 
 #[test]
 fn real_core_and_real_daemon_adapter_accept_human_input_and_settle_outcomes() {
+    let _session = adapter_session();
     let paths = TempPaths::new("pos");
     let bin_dir = paths.shm_root.join("bin");
     let runtime_dir = paths.shm_root.join("runtime");
@@ -428,33 +494,18 @@ fn real_core_and_real_daemon_adapter_accept_human_input_and_settle_outcomes() {
             let _ = serve::serve(listener, srv, uid).await;
         });
 
-        let mut adapter = spawn_real_daemon_adapter(
+        let mut adapter = LiveAdapter::start(
             &adapter_bin,
             &runtime_dir,
             &bin_dir,
             &srf_state,
             &paths.shm_root,
             session_id,
-        );
+            &server,
+        )
+        .await;
         let mut ui = TestPeer::connect(&socket, session_id, Component::Ui, "ui").await;
         let mut agent = TestPeer::connect(&socket, session_id, Component::Agent, "agent").await;
-
-        // Wait for the real daemon adapter to complete its handshake with the real core.
-        for _ in 0..200 {
-            let snap: Value =
-                serde_json::from_slice(&server.lock().unwrap().snapshot().unwrap()).unwrap();
-            if snap["epoch"].as_u64() == Some(1) {
-                break;
-            }
-            tokio::time::sleep(Duration::from_millis(20)).await;
-        }
-        let snap: Value =
-            serde_json::from_slice(&server.lock().unwrap().snapshot().unwrap()).unwrap();
-        assert_eq!(
-            snap["epoch"].as_u64(),
-            Some(1),
-            "real daemon adapter did not connect"
-        );
 
         // 1. Create a surface through the real core and real daemon adapter.
         ui.send(json!({
@@ -647,7 +698,7 @@ fn real_core_and_real_daemon_adapter_accept_human_input_and_settle_outcomes() {
             );
 
             assert!(
-                adapter.try_wait().unwrap().is_none(),
+                adapter.child.try_wait().unwrap().is_none(),
                 "real mv-daemon-adapter exited prematurely during human input {proposal_id}"
             );
         }
@@ -799,13 +850,13 @@ fn real_core_and_real_daemon_adapter_accept_human_input_and_settle_outcomes() {
         drop(ui);
         server_task.abort();
         let _ = server_task.await;
-        let _ = adapter.kill();
-        let _ = adapter.wait();
+        drop(adapter);
     });
 }
 
 #[test]
 fn real_daemon_adapter_exits_rc_2_on_disallowed_core_body() {
+    let _session = adapter_session();
     let paths = TempPaths::new("neg");
     let bin_dir = paths.temp_root.join("bin");
     let runtime_dir = paths.temp_root.join("runtime");
@@ -1272,6 +1323,7 @@ fn real_daemon_adapter_exits_rc_2_on_disallowed_core_body() {
 
 #[test]
 fn real_core_and_real_daemon_adapter_200_char_typing_burst_and_next_intent_succeeds() {
+    let _session = adapter_session();
     let paths = TempPaths::new("burst200");
     let bin_dir = paths.shm_root.join("bin");
     let runtime_dir = paths.shm_root.join("runtime");
@@ -1343,24 +1395,18 @@ fn real_core_and_real_daemon_adapter_200_char_typing_burst_and_next_intent_succe
             let _ = serve::serve(listener, srv, uid).await;
         });
 
-        let mut adapter = spawn_real_daemon_adapter(
+        let mut adapter = LiveAdapter::start(
             &adapter_bin,
             &runtime_dir,
             &bin_dir,
             &srf_state,
             &paths.shm_root,
             session_id,
-        );
+            &server,
+        )
+        .await;
         let mut agent = TestPeer::connect(&socket, session_id, Component::Agent, "agent").await;
 
-        for _ in 0..200 {
-            let snap: Value =
-                serde_json::from_slice(&server.lock().unwrap().snapshot().unwrap()).unwrap();
-            if snap["epoch"].as_u64() == Some(1) {
-                break;
-            }
-            tokio::time::sleep(Duration::from_millis(20)).await;
-        }
         agent
             .send(json!({
                 "schema": "surface_request/v0.2",
@@ -1566,12 +1612,11 @@ await host.core.dispose();
             type_calls.len()
         );
 
-        assert!(adapter.try_wait().unwrap().is_none());
+        assert!(adapter.child.try_wait().unwrap().is_none());
         drop(agent);
         server_task.abort();
         let _ = server_task.await;
-        let _ = adapter.kill();
-        let _ = adapter.wait();
+        drop(adapter);
     });
 }
 
@@ -1603,6 +1648,7 @@ impl Drop for LegacyTmpTrapGuard {
 
 #[test]
 fn pre_existing_predictable_tmp_pid_paths_do_not_break_or_hijack_builds() {
+    let _session = adapter_session();
     let pid = std::process::id();
     let legacy_adapter_tmp = std::env::temp_dir().join(format!("mv-daemon-adapter-build-{pid}"));
     let legacy_srf_tmp = std::env::temp_dir().join(format!("mv-fake-srf-build-{pid}"));
@@ -1664,6 +1710,7 @@ fn pre_existing_predictable_tmp_pid_paths_do_not_break_or_hijack_builds() {
 
 #[test]
 fn w3_fake_capsule_kill_reaches_ui_as_lost_and_journals() {
+    let _session = adapter_session();
     let paths = TempPaths::new("lost");
     let bin_dir = paths.shm_root.join("bin");
     let runtime_dir = paths.shm_root.join("runtime");
@@ -1731,25 +1778,18 @@ exec {helper:?} "$@"
             let _ = serve::serve(listener, srv, uid).await;
         });
 
-        let mut adapter = spawn_real_daemon_adapter(
+        let adapter = LiveAdapter::start(
             &adapter_bin,
             &runtime_dir,
             &bin_dir,
             &srf_state,
             &paths.shm_root,
             session_id,
-        );
+            &server,
+        )
+        .await;
         let mut ui = TestPeer::connect(&socket, session_id, Component::Ui, "ui").await;
         let mut agent = TestPeer::connect(&socket, session_id, Component::Agent, "agent").await;
-
-        for _ in 0..200 {
-            let snap: Value =
-                serde_json::from_slice(&server.lock().unwrap().snapshot().unwrap()).unwrap();
-            if snap["epoch"].as_u64() == Some(1) {
-                break;
-            }
-            tokio::time::sleep(Duration::from_millis(20)).await;
-        }
 
         ui.send(json!({
             "schema": "surface_request/v0.2",
@@ -1878,7 +1918,6 @@ exec {helper:?} "$@"
         drop(agent);
         server_task.abort();
         let _ = server_task.await;
-        let _ = adapter.kill();
-        let _ = adapter.wait();
+        drop(adapter);
     });
 }

@@ -24,6 +24,7 @@ close() with live numpy views (F5): the unmap is impossible, so the file AND its
 import logging
 import mmap
 import os
+import stat
 import struct
 import zlib
 from pathlib import Path
@@ -46,6 +47,7 @@ _QQ = struct.Struct("<QQ")
 _I = struct.Struct("<I")
 CRC_OFF = 16
 HEAD_OFF = 40
+_GENERATION_OFF = 48  # first reserved header word, used by the leased vserve profile
 
 
 def data_off(slots):
@@ -325,3 +327,52 @@ class RingReader:
 
     def close(self):
         _unmap(self._mm)
+
+
+class RingSnapshotError(ValueError):
+    """A bounded vserve snapshot was refused."""
+
+
+def read_leased_slot(path, index, generation, max_frame_bytes, *, previous=False):
+    """Copy an exact current or previous slot from a private two-slot VQARING1 ring.
+
+    Read into detached bytes before checking CRC and rechecking metadata. A short
+    or concurrent file write is a refusal, including when it changes file size.
+    """
+    flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
+    fd = os.open(path, flags)
+    try:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode) or st.st_uid != os.getuid() or st.st_mode & 0o077:
+            raise RingSnapshotError("RING_FILE")
+        header = os.pread(fd, HDR, 0)
+        if len(header) != HDR:
+            raise RingSnapshotError("RING_LAYOUT")
+        magic, version, slots, width, height, slot_bytes, offset, head = _G.unpack_from(header)
+        if magic != MAGIC or version != VERSION:
+            raise RingSnapshotError("WRONG_MAGIC")
+        if _Q.unpack_from(header, _GENERATION_OFF)[0] != generation:
+            raise RingSnapshotError("STALE_GENERATION")
+        if not (slots == 2 and 0 < width <= 8192 and 0 < height <= 8192
+                and slot_bytes == width * height * 3 and offset == data_off(slots)
+                and st.st_size == ring_bytes(slots, width, height)):
+            raise RingSnapshotError("RING_LAYOUT")
+        if slot_bytes > max_frame_bytes:
+            raise RingSnapshotError("RING_BUDGET")
+        if index != head - (2 if previous else 1):
+            raise RingSnapshotError("STALE_SLOT")
+        slot = index % slots
+        meta_offset = HDR + slot * SLOT_HDR
+        meta = os.pread(fd, SLOT_HDR, meta_offset)
+        if len(meta) != SLOT_HDR:
+            raise RingSnapshotError("TORN_SLOT")
+        seq, render_index = _QQ.unpack_from(meta)
+        if seq == 0 or seq & 1 or render_index != index:
+            raise RingSnapshotError("TORN_SLOT")
+        pixels = os.pread(fd, slot_bytes, offset + slot * slot_bytes)
+        if (len(pixels) != slot_bytes or zlib.crc32(pixels) != _I.unpack_from(meta, CRC_OFF)[0]
+                or os.pread(fd, SLOT_HDR, meta_offset) != meta or os.pread(fd, HDR, 0) != header):
+            raise RingSnapshotError("TORN_SLOT")
+        return np.frombuffer(pixels, dtype=np.uint8).reshape(height, width, 3)
+    finally:
+        os.close(fd)

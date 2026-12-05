@@ -1,0 +1,1 @@
+- Bind capsule add and stop to the QEMU desk route, and settle signed unclaimed reservations when Tools withdraws desk readiness.

@@ -1,0 +1,5 @@
+- Gate private B5 regression tests on their enrolled notepad-vm assets, held Docker image, qualified private package, or systemd user invocation. Keep the existing assertions active on enrolled hosts.
+- Fail B5 regression checks on Docker daemon errors, invalid closure manifests, and broken enrollment probes. Skip when an enrolled asset is absent, and give the G02 refusal controls their own OCR and computer-use fixtures.
+- Use a trusted executable in the G02 computer-use preflight fixture so the test can exercise XDG directory validation on hosted runners.
+- Broaden the F4 held-image gate past one daemon wording and map broken closure caches to a named failure while missing caches stay skips.
+- Cover require_user_invocation skips and failures so a broken probe cannot silently pass as a skip.

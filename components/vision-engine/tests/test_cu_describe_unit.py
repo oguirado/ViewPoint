@@ -477,14 +477,14 @@ class SetOfMarks(unittest.TestCase):
 
 
     def test_crop_staging_failure_preserves_targets(self):  # @anchor:va.cu_tests.test_crop_staging_failure_preserves_targets
-        from vadapt.cu_marks import write_crops
+        from vadapt import cu_marks
         from visioncore.decode import png
         dest = self.output.parent
         targets = [dest / ('crop_%d.png' % i) for i in range(2)]
         for target in targets:
             target.write_bytes(b'crop-sentinel')
         crops = [dict(x=0, y=0, w=8, h=8), dict(x=8, y=8, w=8, h=8)]
-        original = tempfile.mkstemp
+        original = cu_marks._stage_crop
         calls = 0
 
         def fail_second(*args, **kwargs):
@@ -494,12 +494,12 @@ class SetOfMarks(unittest.TestCase):
                 raise OSError('injected stage failure')
             return original(*args, **kwargs)
 
-        with mock.patch('vadapt.cu_marks.tempfile.mkstemp', side_effect=fail_second):
+        with mock.patch.object(cu_marks, '_stage_crop', side_effect=fail_second):
             with self.assertRaises(OSError):
-                write_crops(dest, png(png_bytes()[0]), crops)
+                cu_marks.write_crops(dest, png(png_bytes()[0]), crops)
         self.assertEqual([p.read_bytes() for p in targets], [b'crop-sentinel'] * 2)
         self.assertEqual(list(dest.glob('.cu-crop-*')), [])
-        paths = write_crops(dest, png(png_bytes()[0]), crops)
+        paths = cu_marks.write_crops(dest, png(png_bytes()[0]), crops)
         self.assertEqual(paths, [str(p) for p in targets])
         self.assertEqual([png(p).shape for p in paths], [(8, 8, 3)] * 2)
 

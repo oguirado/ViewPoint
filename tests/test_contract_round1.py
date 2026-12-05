@@ -8,7 +8,9 @@ import subprocess
 import tempfile
 import unittest
 
-from tools.check_contracts import ROOT, Validator, ValidationError, check_repository
+from tools.check_contracts import (
+    ROOT, Validator, ValidationError, check_repository, positive_examples, variant_coverage,
+)
 
 SAFE = (1 << 53) - 1
 
@@ -88,10 +90,8 @@ class RoundOneContracts(unittest.TestCase):
             self.assertTrue(check_repository(root, versions=('v0.2',)))
 
     def test_mutant_gate_has_per_variant_witness_oracle(self):
-        from tools import check_contracts
-        self.assertTrue(callable(getattr(check_contracts, 'variant_coverage', None)))
         schema = {'oneOf': [{'enum': ['a', 'b']}, {'type': 'integer'}]}
-        coverage = check_contracts.variant_coverage
+        coverage = variant_coverage
         self.assertEqual(coverage(self.validator, schema, ['a', 'b', 0]), [])
         for incomplete in (['a', 0], ['a', 'b'], ['a'] * 20):
             self.assertTrue(coverage(self.validator, schema, incomplete))
@@ -103,8 +103,7 @@ class RoundOneContracts(unittest.TestCase):
         self.assertTrue(coverage(self.validator, nested, [{}, {'items': ['a']}]))
 
     def test_runtime_decodes_named_positives_and_boundary_controls(self):
-        """Exercise the real Rust decoder through a disposable offline probe."""
-        from tools.check_contracts import positive_examples
+        """Exercise the real Rust decoder through the locked workspace probe."""
         cargo = shutil.which(os.environ.get('CARGO', 'cargo'))
         self.assertIsNotNone(cargo, 'cargo must be supplied by PATH or CARGO')
         base = json.loads((ROOT / 'contracts/examples/v0.2/envelope.valid.json').read_text())
@@ -151,33 +150,17 @@ class RoundOneContracts(unittest.TestCase):
                         validate_envelope(env_val)
                     self.assertEqual(cm.exception.code, py_code)
         with tempfile.TemporaryDirectory(prefix='contract-probe-') as temp:
-            directory = Path(temp)
-            (directory / 'src').mkdir()
-            (directory / 'Cargo.toml').write_text(
-                '[package]\nname = "contract-round1-probe"\nversion = "0.0.0"\n'
-                'edition = "2021"\n[workspace]\n[dependencies]\n'
-                'metaviewer-core = { path = ' + json.dumps(str(ROOT / 'core')) + ' }\n')
-            (directory / 'src/main.rs').write_text(
-                'use std::io::{self, BufRead};\nfn main() {\n'
-                'for line in io::stdin().lock().lines() {\n'
-                'let line = line.unwrap();\n'
-                'if let Some(rest) = line.strip_prefix("CLASSIFY:") {\n'
-                'match metaviewer_core::decode_envelope(rest) {\n'
-                'Ok(_) => println!("CLASSIFY:OK"),\n'
-                'Err(e) => println!("CLASSIFY:{e:?}"),\n'
-                '}\n'
-                '} else {\n'
-                'println!("{}", metaviewer_core::decode_envelope(&line).is_ok());\n'
-                '}\n'
-                '}\n}\n')
             environment = dict(os.environ)
-            environment.setdefault('CARGO_TARGET_DIR', str(directory / 'target'))
+            environment.setdefault('CARGO_TARGET_DIR', temp)
             stdin_lines = [
                 *(json.dumps(value) + '\n' for _, value, _ in cases),
                 *('CLASSIFY:' + json.dumps(value) + '\n' for _, value, _, _ in classify_cases),
             ]
             result = subprocess.run(
-                [cargo, 'run', '--offline', '--quiet', '--manifest-path', str(directory / 'Cargo.toml')],
+                [cargo, 'run', '--offline', '--locked', '--quiet',
+                 '--manifest-path', str(ROOT / 'Cargo.toml'),
+                 '--package', 'metaviewer-core', '--example', 'contract-decoder-probe',
+                 '--', 'classify'],
                 input=''.join(stdin_lines),
                 text=True, capture_output=True, env=environment, timeout=180)
             self.assertEqual(result.returncode, 0, result.stderr)

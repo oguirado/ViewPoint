@@ -1,10 +1,11 @@
-# @module {"id":"va.cu_ocr","layer":4,"owner":"ARCH","deps":["vc.decode","va.cu_marks"],"book":"HB-VC-s2-change"}
+# @module {"id":"va.cu_ocr","layer":4,"owner":"ARCH","deps":["vc.decode","va.cu_marks","va.p2_loss"],"book":"HB-VC-s2-change"}
 """Opt-in, RAM-only OCR evidence with deterministic text-line fallback.
 
 A bounded readiness probe precedes one full-frame OCR process, never one per
 mark. Scores are scaled integer evidence, independent of the original rim score.
 """
 import hashlib
+from itertools import chain
 import os
 from pathlib import Path
 import re
@@ -17,18 +18,22 @@ from eval.v2x.gm_textline import _segment_lines, _hash_line_64, _TextLine
 from eval.v2x.st_edgemap import _compute_edge_map
 from eval.p1_region_nodes import _region_to_closed_box, _overlap_area
 from visioncore.decode import encode_png
+from vadapt import _p2_loss
 
 _TSV_HEADER = 'level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext'
 
 
-def sanitize_ocr_text(raw, max_bytes=64):  # @anchor:va.cu_ocr.sanitize_ocr_text
+def sanitize_ocr_text(raw, max_bytes=64, *, _stage="ocr_token_bytes"):  # @anchor:va.cu_ocr.sanitize_ocr_text
     """Normalize, escape and bound external text to 64 UTF-8 bytes."""
     text = re.sub(r'\s+', ' ', unicodedata.normalize('NFC', str(raw))).strip()
     text = text.replace('\\', '\\\\').replace('|', '\\|')
-    text = text.encode('utf-8')[:max_bytes].decode('utf-8', errors='ignore').rstrip()
+    encoded = text.encode('utf-8')
+    text = encoded[:max_bytes].decode('utf-8', errors='ignore').rstrip()
     # An odd trailing escape count means truncation split an escape pair.
     if (len(text) - len(text.rstrip('\\'))) % 2:
         text = text[:-1]
+    if _stage is not None and _p2_loss.collecting():
+        _p2_loss.count(_stage, len(encoded), len(text.encode("utf-8")))
     return text or None
 
 
@@ -86,35 +91,50 @@ def preflight(tessdata_dir=None, lang='eng', binary=None, timeout_s=2):  # @anch
     return result
 
 
+def _tsv_word(row, row_idx, *, tally=True):
+    cols = row.split('\t', 11)
+    if len(cols) != 12:
+        raise ValueError('ragged TSV row')
+    level, page, block, par, line, num, x, y, w, h = map(int, cols[:10])
+    if level != 5 or x < 0 or y < 0 or w <= 0 or h <= 0:
+        return None
+    conf, sentinel = parse_conf_promille(cols[10])
+    if sentinel:
+        return None
+    text = sanitize_ocr_text(cols[11], _stage="ocr_token_bytes" if tally else None)
+    if text is None:
+        return None
+    box = _region_to_closed_box((x, y, w, h))
+    return dict(text=text, raw_text=cols[11].strip(), box=box, box_closed=list(box),
+                bbox_px=[x, y, w, h], conf_promille=conf, raw_conf=cols[10],
+                line_key=[page, block, par, line], word_num=num, row_idx=row_idx)
+
+
 def parse_tsv(tsv_text, max_rows=4096):  # @anchor:va.cu_ocr.parse_tsv
     """Parse bounded TSV word evidence; geometry uses R10 closed coordinates."""
-    rows = iter(tsv_text.splitlines())
-    if next(rows, None) != _TSV_HEADER:
+    records = iter(tsv_text.splitlines())
+    if next(records, None) != _TSV_HEADER:
         raise ValueError('invalid tesseract TSV header')
+    rows = (row for row in records if row)
     words = []
-    row_idx = 0
+    row_idx = tail_rows = tail_words = 0
     for row in rows:
-        if not row:
-            continue
         if row_idx >= min(max_rows, 4096):
+            if _p2_loss.collecting():
+                # Tail parsing is observational. Invalid tail rows still count
+                # as truncated TSV records but cannot count as eligible words.
+                for tail_rows, extra in enumerate(chain((row,), rows), 1):
+                    try:
+                        tail_words += int(_tsv_word(extra, row_idx + tail_rows, tally=False) is not None)
+                    except ValueError:
+                        continue
             break
         row_idx += 1
-        cols = row.split('\t', 11)
-        if len(cols) != 12:
-            raise ValueError('ragged TSV row')
-        level, page, block, par, line, num, x, y, w, h = map(int, cols[:10])
-        if level != 5 or x < 0 or y < 0 or w <= 0 or h <= 0:
-            continue
-        conf, sentinel = parse_conf_promille(cols[10])
-        if sentinel:
-            continue
-        text = sanitize_ocr_text(cols[11])
-        if text is None:
-            continue
-        box = _region_to_closed_box((x, y, w, h))
-        words.append(dict(text=text, raw_text=cols[11].strip(), box=box, box_closed=list(box),
-                          bbox_px=[x, y, w, h], conf_promille=conf, raw_conf=cols[10],
-                          line_key=[page, block, par, line], word_num=num, row_idx=row_idx))
+        word = _tsv_word(row, row_idx)
+        if word is not None:
+            words.append(word)
+    _p2_loss.count("ocr_tsv_rows", row_idx + tail_rows, row_idx)
+    _p2_loss.count("ocr_tsv_words", len(words) + tail_words, len(words))
     return words
 
 
@@ -147,7 +167,9 @@ def fallback_mark_lines(rgb, mark, luma=None, edge=None):  # @anchor:va.cu_ocr.f
                 elif not active and start is not None:
                     raw.append(_TextLine(start, row - start, _hash_line_64(counts[start:row])))
                     start = None
+    eligible = len(raw)
     raw = raw[:8]
+    _p2_loss.count("ocr_fallback_lines", eligible, len(raw))
     rim = (np.count_nonzero(np.any(ce[:2, :], axis=0)) +
            np.count_nonzero(np.any(ce[max(0, h-3):, :], axis=0)) +
            np.count_nonzero(np.any(ce[:, :2], axis=1)) +
@@ -192,7 +214,8 @@ def words_for_marks(words, marks, rgb, nameless_ids=None):  # @anchor:va.cu_ocr.
             matches.sort(key=lambda pair: (pair[0]['line_key'], pair[0]['word_num'], pair[0]['box'][1], pair[0]['box'][0]))
             if matches:
                 # Sanitize raw tokens once, at the joined wire boundary.
-                text = sanitize_ocr_text(' '.join(word['raw_text'] for word, _ in matches))
+                text = sanitize_ocr_text(' '.join(word['raw_text'] for word, _ in matches),
+                                         _stage='ocr_mark_bytes')
                 if text is not None:
                     score = sum(word['conf_promille'] for word, _ in matches) // len(matches)
                     record.update(ocr_text=text, ocr_score_promille=score, missing_reason=None)

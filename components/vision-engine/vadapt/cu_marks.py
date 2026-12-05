@@ -1,4 +1,4 @@
-# @module {"id":"va.cu_marks","layer":4,"owner":"ARCH","deps":[],"book":"HB-VC-s2-change"}
+# @module {"id":"va.cu_marks","layer":4,"owner":"ARCH","deps":["va.p2_loss"],"book":"HB-VC-s2-change"}
 """Deterministic UI edge islands and RAM-only set-of-marks rendering.
 
 Reuse the existing V2 edge-map kernel, without importing higher core layers.
@@ -8,14 +8,38 @@ candidates, not semantic or authoritative evidence of interactivity.
 PNG filter-0 encoding and the 3x5 digits follow visioncore.pack's format; the
 renderer here uses stdlib only and keeps the sealed pack implementation intact.
 """
+from contextlib import contextmanager, nullcontext, suppress
+import hashlib
 import os
 from pathlib import Path
+import stat
 import struct
 import tempfile
+from uuid import uuid4
 import zlib
+
+try:
+    import fcntl
+except ImportError:
+    fcntl = None
 
 import numpy as np
 from eval.v2x.st_edgemap import _compute_edge_map
+from vadapt import _p2_loss
+
+CROP_LIMIT = 8
+_CROP_OWNER_ATTR = 'user.vision_engine.crop.v3'
+_CROP_DIGEST_SIZE = hashlib.sha256().digest_size
+
+
+# CPython lists rename (whose directory-fd implementation replace uses).
+_CAN_CLEANUP = (hasattr(fcntl, 'flock')
+                and all(hasattr(os, name) for name in (
+                    'setxattr', 'getxattr', 'geteuid', 'O_DIRECTORY',
+                    'O_NOFOLLOW', 'O_NONBLOCK', 'O_NOATIME'))
+                and {os.open, os.stat, os.unlink, os.rename} <= os.supports_dir_fd
+                and os.stat in os.supports_follow_symlinks)
+
 
 
 def _islands(edge):
@@ -107,7 +131,9 @@ def candidates(rgb, *, extra=False):  # @anchor:va.cu_marks.candidates
         and a['y'] + a['h'] >= b['y'] + b['h']
         and a['w'] * a['h'] > b['w'] * b['h'] for a in boxes)]
     boxes.sort(key=lambda b: (-b['score'], b['y'], b['x'], b['h'], b['w']))
+    eligible = len(boxes)
     boxes = boxes[:24]
+    _p2_loss.count("marks", eligible, len(boxes))
     boxes.sort(key=lambda b: (b['y'], b['x'], b['h'], b['w']))
     return [dict(id=i, **b) for i, b in enumerate(boxes, 1)]
 
@@ -231,25 +257,117 @@ def validate_ram_path(path, *, is_dir=False):  # @anchor:va.cu_marks.validate_ra
     return dest
 
 
+@contextmanager
+def _locked_crop_directory(dest):
+    fd = None
+    locked = None
+    try:
+        try:
+            fd = os.open(dest, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            locked = (fd, os.fstat(fd))
+        except OSError:
+            pass
+        yield locked
+    finally:
+        if fd is not None:
+            os.close(fd)
+
+
+def _crop_identity(directory, entry, name):
+    return (f'{directory.st_dev}:{directory.st_ino}:{name}:'
+            f'{entry.st_dev}:{entry.st_ino}:{entry.st_uid}:{entry.st_mode}:'
+            f'{entry.st_size}:{entry.st_mtime_ns}:').encode('ascii')
+
+
+def _same_crop(left, right):
+    # Detect mutation during this sweep. The marker has no persisted ctime.
+    return (os.path.samestat(left, right) and left.st_ctime_ns == right.st_ctime_ns
+            and right.st_nlink == 1)
+
+
+def _unlink_owned_crop(directory_fd, directory, name):
+    try:
+        entry = os.stat(name, dir_fd=directory_fd, follow_symlinks=False)
+        if not stat.S_ISREG(entry.st_mode) or entry.st_nlink != 1 or entry.st_uid != os.geteuid():
+            return
+        flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_NOATIME
+        with os.fdopen(os.open(name, flags, dir_fd=directory_fd), 'rb') as stream:
+            fd = stream.fileno()
+            if not _same_crop(entry, os.fstat(fd)):
+                return
+            marker = os.getxattr(fd, _CROP_OWNER_ATTR)
+            identity = _crop_identity(directory, entry, name)
+            if not marker.startswith(identity):
+                return
+            if len(marker) != len(identity) + _CROP_DIGEST_SIZE:
+                return
+            if marker[-_CROP_DIGEST_SIZE:] != hashlib.file_digest(stream, 'sha256').digest():
+                return
+            if _same_crop(entry, os.stat(name, dir_fd=directory_fd, follow_symlinks=False)):
+                os.unlink(name, dir_fd=directory_fd)
+    except OSError:
+        # A missing marker, inaccessible entry, or failed unlink leaves it alone.
+        return
+
+
+def _stage_crop(dest, directory_fd):
+    if directory_fd is None:
+        return tempfile.mkstemp(prefix='.cu-crop-', dir=dest)
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
+    while True:
+        name = f'.cu-crop-{uuid4().hex}'
+        try:
+            return os.open(name, flags, 0o600, dir_fd=directory_fd), name
+        except FileExistsError:
+            continue
+
+
 def write_crops(crop_dir, rgb, crops):  # @anchor:va.cu_marks.write_crops
-    """Stage filter-0 RGB crops in RAM, then atomically replace each target."""
+    """Publish filter-0 RGB crops and retire owned stale slots up to CROP_LIMIT.
+
+    Direct callers may publish more crops, but slots beyond CROP_LIMIT are
+    outside cleanup and are never tagged.
+    """
     dest = validate_ram_path(crop_dir, is_dir=True)
     targets = [dest / ('crop_%d.png' % i) for i in range(len(crops))]
     for target in targets:
         validate_ram_path(target)
-    staged = []
-    try:
-        for crop, target in zip(crops, targets):
-            x, y, w, h = (crop[k] for k in ('x', 'y', 'w', 'h'))
-            payload = _encode_png(w, h, rgb[y:y+h, x:x+w].tobytes())
-            fd, temporary = tempfile.mkstemp(prefix='.cu-crop-', dir=dest)
-            staged.append((temporary, target))
-            with os.fdopen(fd, 'wb') as stream:
-                stream.write(payload)
-        for temporary, target in staged:
-            os.replace(temporary, target)
-    finally:
-        for temporary, _ in staged:
-            if os.path.exists(temporary):
-                os.unlink(temporary)
+    cleanup = os.environ.get('VE_STALE_CROP_CLEANUP', '1') == '1' and _CAN_CLEANUP
+    lock = _locked_crop_directory(dest) if cleanup else nullcontext()
+    with lock as locked:
+        directory_fd, directory = locked if locked is not None else (None, None)
+        may_sweep = locked is not None
+        staged = []
+        try:
+            for index, (crop, target) in enumerate(zip(crops, targets)):
+                x, y, w, h = (crop[k] for k in ('x', 'y', 'w', 'h'))
+                payload = _encode_png(w, h, rgb[y:y+h, x:x+w].tobytes())
+                fd, temporary = _stage_crop(dest, directory_fd)
+                staged.append((temporary, target))
+                with os.fdopen(fd, 'wb') as stream:
+                    stream.write(payload)
+                    if may_sweep and index < CROP_LIMIT:
+                        stream.flush()
+                        try:
+                            identity = _crop_identity(directory, os.fstat(fd), target.name)
+                            os.setxattr(fd, _CROP_OWNER_ATTR, identity + hashlib.sha256(payload).digest())
+                        except OSError:
+                            # Publish the crops and preserve prior stale slots for this call.
+                            may_sweep = False
+            for temporary, target in staged:
+                if directory_fd is None:
+                    os.replace(temporary, target)
+                else:
+                    os.replace(temporary, target.name, src_dir_fd=directory_fd, dst_dir_fd=directory_fd)
+        finally:
+            for temporary, _ in staged:
+                with suppress(FileNotFoundError):
+                    if directory_fd is None:
+                        os.unlink(temporary)
+                    else:
+                        os.unlink(temporary, dir_fd=directory_fd)
+        if may_sweep:
+            for index in range(len(crops), CROP_LIMIT):
+                _unlink_owned_crop(directory_fd, directory, 'crop_%d.png' % index)
     return [str(target) for target in targets]

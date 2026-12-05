@@ -20,6 +20,10 @@ func captureStateFrame(ctx context.Context, m *capsule.Manager, profiles map[str
 	if binding.Role == "human" || binding.Surface.Control != "agent" {
 		return frames.Ref{}, errors.New("state refresh requires agent control")
 	}
+	return publishStateFrame(ctx, m, profiles, pubs, binding)
+}
+
+func publishStateFrame(ctx context.Context, m *capsule.Manager, profiles map[string]capsule.Profile, pubs map[string]*frames.Publisher, binding capsule.Binding) (frames.Ref, error) {
 	profile, ok := profiles[binding.Surface.ProfileID]
 	if !ok {
 		profile, ok = m.ProfileFor(binding.Surface.ProfileID)
@@ -28,6 +32,7 @@ func captureStateFrame(ctx context.Context, m *capsule.Manager, profiles map[str
 	if !ok || pub == nil {
 		return frames.Ref{}, errors.New("state refresh publisher required")
 	}
+	id := binding.Surface.SurfaceID
 	binding, native, err := m.Capture(ctx, id)
 	if err != nil {
 		return frames.Ref{}, err

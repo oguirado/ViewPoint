@@ -1,0 +1,28 @@
+{
+  "schema": "envelope/v0.2",
+  "msg_id": "core-focus-dispatch",
+  "ts_ns": 2000000,
+  "from": {
+    "component": "core",
+    "instance": "core-demo"
+  },
+  "to": {
+    "component": "daemon",
+    "instance": "daemon-demo"
+  },
+  "session_id": "session-demo",
+  "seq": 2,
+  "nonce": "nonce-focus-dispatch",
+  "body": {
+    "schema": "surface_request/v0.2",
+    "op": "input",
+    "params": {
+      "surface_id": "surface-demo",
+      "proposal_id": "proposal-focus",
+      "origin": "agent",
+      "action": {
+        "type": "focus"
+      }
+    }
+  }
+}

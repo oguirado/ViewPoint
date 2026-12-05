@@ -1,0 +1,1 @@
+- Serialize B5 Core lease and role changes, desk replacement, and the complete guest input commit under the same per-slot delivery fence. Reserve the complete input at the receiver before committing and refresh the OpenSuperficies vendored tree digest.

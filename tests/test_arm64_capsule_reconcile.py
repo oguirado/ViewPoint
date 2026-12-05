@@ -249,8 +249,10 @@ class InventoryTests(ReconcileTests):
         setup_helper = pin('arm64_capsules.py')
         asar = pin('app.asar')
         producer = pin('adapter')
+        # Use the same reconciler bytes in a private, source-bound fixture.
         current = Path(r.__file__)
-        reconciler = {'path': str(current), 'sha256': hashlib.sha256(current.read_bytes()).hexdigest()}
+        reconciler = pin(current.name, current.read_bytes())
+        self.enterContext(patch.object(r, '__file__', reconciler['path']))
         artifact = pin('artifact')
         source = str(self.directory)
         self.descriptor = {'schema':'metaviewer-arm64-setup/v1','source_commit':'b'*40,
@@ -385,6 +387,13 @@ class InventoryTests(ReconcileTests):
         self.assertEqual((self.root/'allocations.jsonl').read_bytes(),before)
         self.assertTrue(Path(result['proof']).exists())
         self.assertTrue((self.root/'PLAN.json').exists())
+
+    def test_group_writable_reconciler_keeps_custody_held(self):
+        self.seal()
+        Path(self.descriptor['reconciler']['path']).chmod(0o660)
+        with self.assertRaisesRegex(r.Refused, 'protected artifact required'):
+            r.reconcile_held(self.marker, release=True, observer=self.Absent())
+        self.assertTrue(self.marker.is_file())
 
     def test_pending_unknown_and_unsealed_keep_marker(self):
         with self.assertRaises(r.Refused):r.reconcile_held(self.marker,release=True,observer=self.Absent())

@@ -69,7 +69,31 @@ var (
 	ErrDisplayMissing     = &DisplayTapRefusal{Code: "DISPLAY_MISSING", Detail: "invalid DISPLAY target: missing capsule display"}
 	ErrDisplayInvalid     = &DisplayTapRefusal{Code: "DISPLAY_INVALID", Detail: "invalid DISPLAY target"}
 	ErrDisplayUnsupported = &DisplayTapRefusal{Code: "DISPLAY_UNSUPPORTED", Detail: "DISPLAY requires a supported capsule window"}
+	// A direct-QEMU VM has no srf-vm-* container, so the container relay has
+	// nothing to exec into. Refuse before any capture command is spawned.
+	ErrDisplayVMNoContainer = &DisplayTapRefusal{Code: "DISPLAY_VM_NO_CONTAINER", Detail: "DISPLAY VM is direct QEMU without a capsule container"}
 )
+
+// directVMPlanLeaf is the resolved plan the direct-QEMU launcher places in the
+// native state directory (OpenSuperficies src/browserid/surface/vm_direct.go).
+const directVMPlanLeaf = "direct-vm-plan.json"
+
+// refuseDirectVM reports ErrDisplayVMNoContainer when the native state
+// directory carries the direct-QEMU resolved plan or the direct supervisor's
+// instance record for this capsule. Any answer other than "absent" also
+// refuses: the container relay starts only when both are provably absent.
+func refuseDirectVM(dirfd int, container string) error {
+	for _, leaf := range []string{directVMPlanLeaf, container + ".vm-instance.json"} {
+		fd, err := syscall.Openat(dirfd, leaf, syscall.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK|syscall.O_CLOEXEC, 0)
+		if err == nil {
+			syscall.Close(fd)
+		}
+		if !errors.Is(err, syscall.ENOENT) {
+			return ErrDisplayVMNoContainer
+		}
+	}
+	return nil
+}
 
 // DisplayBaseDir selects the spec-v1.1 tmpfs base independently of the
 // packaged application's private (possibly ext4) XDG_RUNTIME_DIR.
@@ -644,6 +668,11 @@ func ResolveDisplayTarget(b capsule.Binding, stateDir string) (DisplayTarget, er
 		return t, e
 	}
 	defer dir.Close()
+	if b.NativeKind == "vm" {
+		if e = refuseDirectVM(int(dir.Fd()), b.Container); e != nil {
+			return t, e
+		}
+	}
 	fd, e := syscall.Openat(int(dir.Fd()), filepath.Base(path), syscall.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_CLOEXEC|syscall.O_NONBLOCK, 0)
 	if e != nil {
 		return t, e

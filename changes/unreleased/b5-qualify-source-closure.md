@@ -1,0 +1,2 @@
+- Require the real-QEMU qualification suite to verify the tracked-source relay, bridge helpers, Core, adapter and closure pins before starting. Wait for host memory above the desk floor plus the suite's memory limit and record the starting sample.
+- Use the same verified closure throughout the qualification suite and document the headroom timeout refusal.

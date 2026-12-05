@@ -1,0 +1,6 @@
+- Reconcile the private desk reservation with the measured charge of the running incumbent Tools units before admitting the candidate.
+- Displace a private admission claim whose recorded invocation is no longer active, and record the claim it replaced.
+- Clean the private runtime whenever its authority closed, so a refused evidence export cannot retain the generated signer and witness keys.
+- Require the runtime-cleaning record to match the start binding before a receipt reports settled custody.
+- Accept the pinned memory enrollment beside the installed seed profile in the qualification gate.
+- Refuse an unreadable host memory sample instead of raising through the private refusal boundary.

@@ -118,7 +118,12 @@ func (t Tool) OperatorPaste(ctx context.Context, c string, text []byte) (map[str
 		return nil, fail(4, "paste-text needs the operator's login view open on this capsule")
 	}
 	a := []string{"docker", "exec", "-i", "-u", "10001:10001", "-e", "DISPLAY=" + Display, "-e", "NO_AT_BRIDGE=1", c, "timeout", "--signal=TERM", "--kill-after=1s", "12s", "python3", "-I", "-c", pastePython}
-	if _, e := t.R.Run(ctx, a, text); e != nil {
+	wctx, cancel, argv, ae := t.translateDirectVMExec(ctx, c, a)
+	if ae != nil {
+		return nil, ae
+	}
+	defer cancel()
+	if _, e := t.R.Run(wctx, argv, text); e != nil {
 		return nil, fail(6, "paste failed")
 	}
 	return map[string]any{"pasted_runes": utf8.RuneCount(text), "container": c}, nil

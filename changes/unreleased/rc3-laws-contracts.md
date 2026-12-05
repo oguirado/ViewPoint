@@ -1,0 +1,1 @@
+- Run the laws and contracts gates on hosted x64 and arm64. Use the committed Cargo lockfile for the offline decoder probes, and build the native OpenSuperficies supervisor from the verified sources for the delegated-cgroup regression.

@@ -1,0 +1,1 @@
+- Record successful KVM creation, guest readiness and cgroup retirement for the pinned Firecracker Tier 1 guest. Add an R7 runner with a private ledger for the singleton and paired headless boot checks.

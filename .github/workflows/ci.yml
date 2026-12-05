@@ -499,18 +499,35 @@ jobs:
           exit $r
 
   laws-contracts:
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            platform: x64
+            machine: x86_64
+            gitleaks_sha256: ba6dbb656933921c775ee5a2d1c13a91046e7952e9d919f9bac4cec61d628e7d
+          - runner: ubuntu-24.04-arm
+            platform: arm64
+            machine: aarch64
+            gitleaks_sha256: bf5f7f466ebfade1296c8bd32cf7d3f592c2aa78836aa9980ffbe2cadca7a861
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # checkout v4.2.2
         with:
           fetch-depth: 0
       - name: Download pinned gitleaks v8.18.4 (checksum verified)
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          EXPECTED_MACHINE: ${{ matrix.machine }}
+          GITLEAKS_SHA256: ${{ matrix.gitleaks_sha256 }}
         run: |
           set -euo pipefail
           umask 077
-          curl -sSfL --retry 3 --retry-all-errors --max-time 120 -o "$RUNNER_TEMP/gitleaks.tgz" https://github.com/gitleaks/gitleaks/releases/download/v8.18.4/gitleaks_8.18.4_linux_x64.tar.gz
-          echo "ba6dbb656933921c775ee5a2d1c13a91046e7952e9d919f9bac4cec61d628e7d  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -
+          test "$(uname -m)" = "$EXPECTED_MACHINE"
+          curl -sSfL --retry 3 --retry-all-errors --max-time 120 -o "$RUNNER_TEMP/gitleaks.tgz" "https://github.com/gitleaks/gitleaks/releases/download/v8.18.4/gitleaks_8.18.4_linux_${PLATFORM}.tar.gz"
+          echo "$GITLEAKS_SHA256  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -
           tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
           chmod 700 "$RUNNER_TEMP/gitleaks"
           rm -f "$RUNNER_TEMP/gitleaks.tgz"
@@ -564,11 +581,11 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Prepare Rust lint component
         run: rustup component add clippy --toolchain 1.97.0
-      - name: Install bubblewrap for managed Blender isolation
+      - name: Install managed Blender, delegated-cgroup, and B5 OCR test dependencies
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends bubblewrap gcc libssl-dev
+          sudo apt-get install -y --no-install-recommends bubblewrap gcc libssl-dev e2fsprogs qemu-utils tesseract-ocr fonts-dejavu-core
       - name: Enable unprivileged user namespaces
         run: |
           set -euo pipefail
@@ -608,7 +625,7 @@ jobs:
       - name: Verify vendored assembly inputs
         env:
           JOB_ID: laws-contracts
-          PLATFORM: x64
+          PLATFORM: ${{ matrix.platform }}
         run: |
           set +e
           set -u -o pipefail
@@ -718,7 +735,18 @@ jobs:
       - name: Install Python dependencies for vision and headless tests
         run: |
           set -euo pipefail
-          python3 -m pip install --no-cache-dir --only-binary=:all: numpy==2.4.2 Pillow jsonschema==4.26.0 cryptography==41.0.7
+          python3 -m pip install --no-cache-dir --only-binary=:all: numpy==2.4.2 Pillow
+          python3 -m pip install --no-cache-dir --only-binary=:all: --require-hashes -r .github/workflows/headless-requirements.txt
+
+      - name: Fetch pinned OpenSuperficies Go modules
+        working-directory: components/OpenSuperficies
+        env:
+          GOTOOLCHAIN: local
+          GOFLAGS: -mod=readonly
+          GOWORK: "off"
+        run: |
+          set -euo pipefail
+          go mod download
 
       # Keep the explicit selected-binary check as well as setup-go: a broken
       # module selection must never publish a fallback toolchain to later steps.
@@ -736,7 +764,7 @@ jobs:
           RETENTION_FROZEN_DIR: ${{ github.workspace }}/retention_service/contracts/frozen
           MV_MW_WENDER_ROOT: ${{ github.workspace }}/components/wender-agent
           JOB_ID: laws-contracts
-          PLATFORM: x64
+          PLATFORM: ${{ matrix.platform }}
           EVENT_NAME: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
           HEAD: ${{ github.sha }}
@@ -872,8 +900,16 @@ jobs:
           set -- python3 -m unittest discover -s tests -v
           timeout 1200 "$@" >"$LOG" 2>&1; r=$?
           if [ $r -eq 0 ]; then oc=PASS; rsn="root suite green"; else oc=FAIL; rsn="root suite failed"; fi
-          finish_gate unittest-root "$r" "$oc" "$rsn" "$LOG" tests/test_check_laws.py "parsed:unittest" 1 -- "$@" || rc=2
+          root_log_ready=1
+          finish_gate unittest-root "$r" "$oc" "$rsn" "$LOG" tests/test_check_laws.py "parsed:unittest" 1 -- "$@" || { rc=2; root_log_ready=0; }
           [ $r -ne 0 ] && [ $rc -eq 0 ] && rc=$r
+          if [ "$r" -ne 0 ]; then
+            if [ "$root_log_ready" -eq 0 ] || ! report=$(timeout -k 2 10 \
+              python3 -IB tests/ci/unittest_root_diagnostics.py "${LOG}.sane" "$r" "$GITHUB_SHA" 2>/dev/null); then
+              report='unittest-root failure identities incomplete'
+            fi
+            printf '%s\n' "$report"
+          fi
           exit $rc
       - name: Run retention service suites
         env:
@@ -1607,10 +1643,11 @@ jobs:
             --github-output "${GITHUB_OUTPUT}" \
             --print-pins
 
-      - name: Install pinned numpy for vision-engine
+      - name: Install Python dependencies for vision and agent tests
         run: |
           set -euo pipefail
           python3 -m pip install --no-cache-dir --only-binary=:all: numpy==2.4.2 Pillow
+          python3 -m pip install --no-cache-dir --only-binary=:all: --require-hashes -r .github/workflows/headless-requirements.txt
 
       - name: Run Python agent gates
         env:

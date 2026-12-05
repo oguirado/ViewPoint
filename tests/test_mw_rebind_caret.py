@@ -12,8 +12,8 @@ goal = fixture_module.goal
 class CaretRebindTests(unittest.TestCase):
     def setUp(self):
         self.fixture = fixture_module.BrowserGoalTests('test_real_planner_click_and_journals')
-        self.fixture.setUp()
         self.addCleanup(self.fixture.doCleanups)
+        self.fixture.setUp()
         f = self.fixture
         self.b = f.b
         self.b.pending = {}

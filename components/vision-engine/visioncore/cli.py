@@ -127,6 +127,8 @@ def cmd_cite_check(argv):
     if "api_version" not in pk:  # pack.py does not stamp it; the vision dir is the authority (DEVIATION D2)
         pk["api_version"] = _load_json(Path(pos[0]) / "vision.json")["api_version"]
     verdict = cite.verify_dir(pos[0], pk, _load_json(o["judge-output"]))
+    if verdict["code"] == "E_SCHEMA":
+        raise VqaError("E_SCHEMA", {"path": "$.model_id"})
     rc = verdict.get("rc", 0)
     if rc not in errors.RC_CLASSES or rc == 1:
         raise VqaError("E_USAGE", {"reason": "verifier returned rc %r" % (rc,)})

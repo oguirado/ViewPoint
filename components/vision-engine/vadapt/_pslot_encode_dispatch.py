@@ -411,11 +411,18 @@ def dispatch_encoded_frame(
 
     # Step 4: Resolve network-first role and capability matrix entry.
     matrix = capability_matrix if capability_matrix is not None else DEFAULT_CAPABILITY_MATRIX
-    resolved_model = model_name if model_name is not None else ROLE_MODEL_BINDINGS.get(role)
+    resolved_model = model_name
+    if resolved_model is None:
+        if capability_matrix is None:
+            resolved_model = ROLE_MODEL_BINDINGS.get(role)
+        else:
+            candidates = [name for name, entry in matrix.items() if entry.role == role and entry.configured]
+            if len(candidates) == 1:
+                resolved_model = candidates[0]
     if resolved_model is None:
         raise DispatchGateRefusalError(
             "E_MODEL_NOT_CONFIGURED",
-            f"Unknown role {role!r} has no bound model",
+            f"Unknown role {role!r} has no unique bound model",
             details={"role": role},
         )
     if resolved_model not in matrix:
@@ -472,7 +479,7 @@ def dispatch_encoded_frame(
             "tariff_per_unit must be a non-negative number",
         )
 
-    # Step 6: Quota-floor refusal before transport (especially for Gemini 4 Argon out-of-loop judge).
+    # Step 6: Quota-floor refusal before transport.
     if remaining_quota == AUSENTE or not _is_exact_int(remaining_quota):
         raise DispatchGateRefusalError(
             "E_QUOTA_FLOOR_REFUSAL",

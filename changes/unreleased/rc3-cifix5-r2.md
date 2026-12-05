@@ -1,0 +1,3 @@
+- Wait for Core's registered daemon Hello and require the first admission epoch before exercising real adapter input.
+- Run the real OCR fixtures without a user runtime directory. Gate the enrolled B5 authority on its package and surface host-capacity and Docker configuration failures.
+- Refresh the qualified B5 source digest after changes to the tracked Core test inputs.

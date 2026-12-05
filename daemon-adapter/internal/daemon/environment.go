@@ -636,8 +636,10 @@ func wireHandlerWithoutAdmission(m *capsule.Manager, profiles map[string]capsule
 			delete(lastFrames, request.SurfaceID)
 			frameMu.Unlock()
 			syncSurface(request.SurfaceID)
-			if request.Role == "agent" {
-				ref, captureErr := captureStateFrame(ctx, m, profiles, pubs, request.SurfaceID)
+			if request.Role == "agent" || binding.Surface.Kind == "vm" {
+				// SwitchRole already raised the refresh fence. VM capture is
+				// read-only, including while the operator holds input control.
+				ref, captureErr := publishStateFrame(ctx, m, profiles, pubs, binding)
 				if captureErr == nil {
 					frameJSON, _ := json.Marshal(ref)
 					frameMu.Lock()

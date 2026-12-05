@@ -109,7 +109,23 @@ class SrfCapsule:
             lambda: _receipt(_json_command(args, timeout=self.timeout)))
 
 
-def _decode_png(path):
+def _decode_png_row(rgb, row, previous, mode, channels):
+    stride = len(row)
+    for i in range(stride):
+        left = row[i - channels] if i >= channels else 0
+        above = previous[i]
+        corner = previous[i - channels] if i >= channels else 0
+        p = left + above - corner
+        distances = (abs(p - left), abs(p - above), abs(p - corner))
+        paeth = (left, above, corner)[distances.index(min(distances))]
+        predictor = (0, left, above, (left + above) // 2, paeth)[mode]
+        row[i] = (row[i] + predictor) & 255
+    for i in range(0, stride, channels):
+        rgb.extend(row[i:i + 3])
+    return row
+
+
+def _decode_png(path, *, decode_row=_decode_png_row):
     """Decode non-interlaced 8-bit RGB/RGBA fixture PNGs using the stdlib."""
     data = path.read_bytes()
     if data[:8] != b"\x89PNG\r\n\x1a\n":
@@ -143,23 +159,12 @@ def _decode_png(path):
         row = bytearray(raw[start + 1:start + 1 + stride])
         if mode > 4:
             raise ValueError("invalid PNG filter")
-        for i in range(stride):
-            left = row[i - channels] if i >= channels else 0
-            above = previous[i]
-            corner = previous[i - channels] if i >= channels else 0
-            p = left + above - corner
-            distances = (abs(p - left), abs(p - above), abs(p - corner))
-            paeth = (left, above, corner)[distances.index(min(distances))]
-            predictor = (0, left, above, (left + above) // 2, paeth)[mode]
-            row[i] = (row[i] + predictor) & 255
-        for i in range(0, stride, channels):
-            rgb.extend(row[i:i + 3])
-        previous = row
+        previous = decode_row(rgb, row, previous, mode, channels)
     return bytes(rgb), width, height
 
 
-def _fixture_rgb(path):
-    rgb, width, height = _decode_png(path)
+def _fixture_rgb(path, *, decode_row=_decode_png_row):
+    rgb, width, height = _decode_png(path, decode_row=decode_row)
     return hashlib.sha256(rgb).hexdigest(), width, height
 
 
@@ -605,7 +610,7 @@ def _digest(value):
         raise ValueError("invalid SHA256 digest")
 
 
-def _validate_frame(frame):
+def _validate_frame(frame, *, decode_row=_decode_png_row):
     if not isinstance(frame, dict):
         raise ValueError("frame must be an object")
     frame = dict(frame)
@@ -625,7 +630,7 @@ def _validate_frame(frame):
     path = Path(frame["path"]).resolve(strict=True)
     if not path.is_relative_to("/dev/shm"):
         raise ValueError("frame must live in RAM")
-    digest, width, height = _fixture_rgb(path)
+    digest, width, height = _fixture_rgb(path, decode_row=decode_row)
     if (digest, width, height) != (frame["sha256_rgb24"], frame["width"], frame["height"]):
         raise ValueError("frame pixels disagree with metadata")
     if "lane" in frame:
@@ -761,7 +766,8 @@ def run_loop(capsule: Capsule, describer: Describer, decider: Decider, *,
              poll_ms=30, clock=time.monotonic, sleep=time.sleep, pixel_only=False,
              goal_check=None, goal_distance=None, no_progress_steps=2,
              journal_path=None, escalate_decider=None, integration=None,
-             seat_id: str | None = None, trust_domain: str | None = None):
+             seat_id: str | None = None, trust_domain: str | None = None,
+             settle_reverify=False, post_input_wake=None):
     """Append one C4 line per decision, including done (not an executed step).
 
     steps counts executed actions. A correction consumes an additional budget
@@ -771,6 +777,9 @@ def run_loop(capsule: Capsule, describer: Describer, decider: Decider, *,
     is telemetry only. Repeated refusal codes are tracked per action. Warm
     describe requires the caller's authenticated seat and trust domain.
     """
+    wake = post_input_wake or None
+    if wake is not None and not callable(wake):
+        raise TypeError("post_input_wake must be callable when truthy")
     for value, name in ((max_steps, "max_steps"), (max_ms, "max_ms"),
                         (after_timeout_ms, "after_timeout_ms")):
         _integer(value, name)
@@ -805,11 +814,12 @@ def run_loop(capsule: Capsule, describer: Describer, decider: Decider, *,
         values = {k: v for k, v in status.items()
                   if k not in ("last_refusal_code", "status_text") and v is not None}
         return json.dumps(values, sort_keys=True) if values else None
-    def call(provider, method, *args, **kwargs):
+    def call(provider, method, *args, _until=None, **kwargs):
         if warm is not None:
             warm._check_active()
-        if clock() >= deadline:
-            raise TimeoutError("episode budget exhausted")
+        limit = deadline if _until is None else _until
+        if clock() >= limit:
+            raise TimeoutError("episode budget exhausted" if _until is None else "settle budget exhausted")
         if isinstance(provider, WarmBridgeDescriber):
             target = provider._engine
         elif isinstance(provider, (BridgeDescriber, ModelDecider)):
@@ -819,12 +829,181 @@ def run_loop(capsule: Capsule, describer: Describer, decider: Decider, *,
         if hasattr(target, "timeout"):
             provider_timeout = target
             old_timeout = provider_timeout.timeout
-            provider_timeout.timeout = min(old_timeout, max(.001, deadline - clock()))
+            remaining = limit - clock()
+            if _until is None:
+                remaining = max(.001, remaining)
+            elif remaining <= 0:
+                raise TimeoutError("settle budget exhausted")
+            provider_timeout.timeout = min(old_timeout, remaining)
             try:
                 return getattr(provider, method)(*args, **kwargs)
             finally:
                 provider_timeout.timeout = old_timeout
         return getattr(provider, method)(*args, **kwargs)
+
+    def dispatch_input():
+        nonlocal input_started, receipt
+        input_started = True
+        if integration is not None:
+            integration.possible_input(action)
+            receipt = integration.dispatch(capsule, action, lambda: call(capsule, "input", action))
+        else:
+            receipt = call(capsule, "input", action)
+        _receipt(receipt)
+
+    def verify_after(frame, *, until=None):
+        nonlocal stage
+        # Compare against the pre-action frame, never the preceding poll.
+        stage = "after_describe"
+        after_desc = call(describer, describe_method, frame, prev=before_describe, _until=until)
+        stage = "verification"
+        expectation = proposal["expectation"]
+        if pixel_only and expectation["kind"] == "state_change":
+            expectation = {"kind": "none"}
+        if integration is not None:
+            if until is not None and clock() >= until:
+                raise TimeoutError("settle budget exhausted")
+            semantic = integration.verify(action, before, frame)
+            return {'method': 'semantic', 'ok': semantic is True, 'detail': 'host semantic result'}
+        return _verify(before, frame, after_desc, expectation, action=action)
+
+    if settle_reverify:
+        def settle_fixed(until):
+            # A changed frame is a candidate for the same forwarded attempt.
+            nonlocal stage, last_frame
+            frame = before
+            verification = {"method": "fresh_frame", "ok": False, "detail": "settle deadline exhausted"}
+            while clock() < until:
+                try:
+                    stage = "after_capture"
+                    candidate = call(capsule, "frame", state=not pixel_only, _until=until)
+                    if not isinstance(capsule, SrfCapsule):
+                        candidate = _validate_frame(candidate)
+                    now = clock()
+                    if now >= until:
+                        break
+                    poll_at = now + poll_ms / 1000
+                    if candidate["generation"] != before["generation"]:
+                        return frame, {"method": "fresh_frame", "ok": False, "detail": "STALE_BINDING"}
+                    if not pixel_only and "lane" not in candidate:
+                        raise ValueError("requested state evidence missing")
+                    if (candidate["seq"] > frame["seq"]
+                            and candidate["capture_mono_ns"] >= receipt["input_mono_ns"]):
+                        changed = _changed(frame, candidate)
+                        frame = last_frame = candidate
+                        if changed and _changed(before, frame):
+                            result = verify_after(frame, until=until)
+                            if clock() >= until:
+                                break
+                            verification = result
+                            if verification["ok"] is True:
+                                break
+                except (TimeoutError, subprocess.TimeoutExpired):
+                    if clock() < until:
+                        raise
+                    break
+                remaining = min(until, poll_at) - clock()
+                if remaining > 0:
+                    sleep(remaining)
+            return frame, verification
+
+    if wake is not None:
+        # The trusted provider binds the opaque attempt before dispatch and
+        # owns revocation and cleanup. Its hints only advance a fresh capture.
+        wake_unresolved = False
+
+        def decode_wake_row(rgb, row, previous, mode, channels):
+            if mode == 2:
+                if row.count(0) == len(row):
+                    row = previous
+                else:
+                    row = bytearray((value + above) & 255 for value, above in zip(row, previous))
+            elif mode != 0:
+                return _decode_png_row(rgb, row, previous, mode, channels)
+            if channels == 3:
+                rgb.extend(row)
+            else:
+                for i in range(0, len(row), channels):
+                    rgb.extend(row[i:i + 3])
+            return row
+
+        def settle_with_wake(attempt, wait_until, until):
+            nonlocal stage, last_frame
+            frame = before
+            verification = {"method": "fresh_frame", "ok": False, "detail": "settle deadline exhausted"}
+            next_poll = clock()
+            final_poll = False
+            while clock() < until:
+                if clock() < next_poll:
+                    stage = "after_wait"
+                    wake_by = min(next_poll, until)
+                    if wait_until(wake_by) is not attempt:
+                        remaining = wake_by - clock()
+                        if remaining > 0:
+                            sleep(remaining)
+                    if clock() >= until:
+                        break
+                poll_due = clock() >= next_poll
+                try:
+                    stage = "after_capture"
+                    candidate = call(capsule, "frame", state=not pixel_only, _until=until)
+                    if not isinstance(capsule, SrfCapsule):
+                        candidate = _validate_frame(candidate, decode_row=decode_wake_row)
+                    if clock() >= until:
+                        break
+                    if candidate["generation"] != before["generation"]:
+                        return frame, {"method": "fresh_frame", "ok": False, "detail": "STALE_BINDING"}
+                    if not pixel_only and "lane" not in candidate:
+                        raise ValueError("requested state evidence missing")
+                    # Combined mode requires a post-receipt capture and a new digest.
+                    if (candidate["seq"] > frame["seq"]
+                            and (not settle_reverify
+                                 or candidate["capture_mono_ns"] >= receipt["input_mono_ns"])):
+                        changed = not settle_reverify or _changed(frame, candidate)
+                        frame = last_frame = candidate
+                        if changed and _changed(before, frame):
+                            result = verify_after(frame, until=until)
+                            if clock() >= until:
+                                break
+                            verification = result
+                            if verification["ok"]:
+                                break
+                except (TimeoutError, subprocess.TimeoutExpired):
+                    if not settle_reverify or clock() < until:
+                        raise
+                    break
+                if not poll_due:
+                    # A hint-triggered read preserves the pending scheduled poll.
+                    continue
+                now = clock()
+                next_poll = now + poll_ms / 1000
+                if not final_poll and now < until <= next_poll:
+                    # Leave time for a final pull if the provider misses a hint.
+                    next_poll = now + (until - now) / 2
+                    final_poll = True
+            return frame, verification
+
+        def dispatch_with_wake():
+            nonlocal stage, steps, budget_used
+            stage = "input"
+            if clock() >= deadline:
+                raise TimeoutError("episode budget exhausted")
+            attempt = object()
+            result = None
+            with wake(attempt, before["generation"], before["seq"], deadline) as wait_until:
+                if not callable(wait_until):
+                    raise ValueError("invalid post-input wake waiter")
+                if clock() >= deadline:
+                    raise TimeoutError("episode budget exhausted")
+                dispatch_input()
+                steps += 1
+                budget_used += 1
+                until = min(deadline, clock() + after_timeout_ms / 1000)
+                result = settle_with_wake(attempt, wait_until, until)
+            if result is None:
+                raise ValueError("post-input wake suppressed a failure")
+            return result
+
     steps = verified = failures = consecutive = 0
     previous = None
     reason = "max_steps"
@@ -964,7 +1143,9 @@ def run_loop(capsule: Capsule, describer: Describer, decider: Decider, *,
                     break
             receipt = None
             after = before
-            if action["kind"] == "done":
+            if wake is not None and action["kind"] not in ("done", "wait"):
+                after, verification = dispatch_with_wake()
+            elif action["kind"] == "done":
                 verification = {"method": "none", "ok": False, "detail": "done; no action verified"}
                 reason = "done"
             else:
@@ -977,44 +1158,28 @@ def run_loop(capsule: Capsule, describer: Describer, decider: Decider, *,
                     stage = "input"
                     if clock() >= deadline:
                         raise TimeoutError("episode budget exhausted")
-                    input_started = True
-                    if integration is not None:
-                        integration.possible_input(action)
-                        receipt = integration.dispatch(capsule, action,
-                            lambda: call(capsule, "input", action))
-                    else:
-                        receipt = call(capsule, "input", action)
-                    _receipt(receipt)
+                    dispatch_input()
                 steps += 1
                 budget_used += 1
                 until = min(deadline, clock() + after_timeout_ms / 1000)
-                while clock() < deadline:
-                    stage = "after_capture"
-                    after = call(capsule, "frame", state=not pixel_only)
-                    if not isinstance(capsule, SrfCapsule):
-                        after = _validate_frame(after)
-                    last_frame = after
-                    if not pixel_only and "lane" not in after:
-                        raise ValueError("requested state evidence missing")
-                    if _changed(before, after) or clock() >= until:
-                        break
-                    sleep(min(poll_ms / 1000, max(0, until - clock())))
-                if clock() >= deadline:
-                    stage = "after_capture"
-                    raise TimeoutError("episode budget exhausted")
-                # Compare against the pre-action frame, never the preceding poll.
-                stage = "after_describe"
-                after_desc = call(describer, describe_method, after, prev=before_describe)
-                stage = "verification"
-                expectation = proposal["expectation"]
-                if pixel_only and expectation["kind"] == "state_change":
-                    expectation = {"kind": "none"}
-                if integration is not None:
-                    semantic = integration.verify(action, before, after)
-                    verification = {'method': 'semantic', 'ok': semantic is True,
-                                    'detail': 'host semantic result'}
+                if settle_reverify and action["kind"] != "wait":
+                    after, verification = settle_fixed(until)
                 else:
-                    verification = _verify(before, after, after_desc, expectation, action=action)
+                    while clock() < deadline:
+                        stage = "after_capture"
+                        after = call(capsule, "frame", state=not pixel_only)
+                        if not isinstance(capsule, SrfCapsule):
+                            after = _validate_frame(after)
+                        last_frame = after
+                        if not pixel_only and "lane" not in after:
+                            raise ValueError("requested state evidence missing")
+                        if _changed(before, after) or clock() >= until:
+                            break
+                        sleep(min(poll_ms / 1000, max(0, until - clock())))
+                    if clock() >= deadline:
+                        stage = "after_capture"
+                        raise TimeoutError("episode budget exhausted")
+                    verification = verify_after(after)
             stage = "predicate_after"
             predicate_after = None if goal_check is None else goal_check(after)
             goal_verified = predicate_after is True
@@ -1116,6 +1281,19 @@ def run_loop(capsule: Capsule, describer: Describer, decider: Decider, *,
                                         receipt=compact.to_dict()))
             trace.write(json.dumps(row, separators=(",", ":")) + "\n")
             trace.flush()
+            if wake is not None and input_started and verification["ok"] is not True:
+                goal_verified = False
+                wake_unresolved = True
+                if integration is not None:
+                    integration.uncertain(action)
+                reason = "reconciliation_required"
+                break
+            if settle_reverify and input_started and verification["ok"] is not True:
+                goal_verified = False
+                if integration is not None:
+                    integration.uncertain(action)
+                reason = "reconciliation_required"
+                break
             if integration is not None and input_started and verification['ok'] is not True and outcome_class != 'already_done_noop':
                 goal_verified = False
                 integration.uncertain(action)
@@ -1182,7 +1360,11 @@ def run_loop(capsule: Capsule, describer: Describer, decider: Decider, *,
             "final_frame": None if last_frame is None else {k: last_frame[k] for k in
                 ("path", "seq", "sha256_rgb24", "width", "height", "generation", "capture_mono_ns")}, "failure": failure, "attempts": attempts,
             "terminal_attempt": {"stage": stage, "proposal": proposal, "action": action,
-                                 "receipt": receipt, "input_effect_unknown": bool(failure and input_started),
+                                 "receipt": receipt,
+                                 "input_effect_unknown": (bool(failure and input_started)
+                                                          or (settle_reverify and input_started
+                                                              and reason == "reconciliation_required")
+                                                          or (wake is not None and wake_unresolved)),
                                  **(decision_evidence or {})}}))
 
 

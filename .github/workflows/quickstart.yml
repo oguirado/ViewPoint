@@ -114,6 +114,7 @@ jobs:
           set -euo pipefail
           python3 -m venv --system-site-packages .venv && .venv/bin/pip install 'numpy>=2' pillow
           PY="$PWD/.venv/bin/python"
+          "$PY" -m pip install --no-cache-dir --only-binary=:all: --require-hashes -r .github/workflows/headless-requirements.txt
           (cd agents && PYTHONDONTWRITEBYTECODE=1 "$PY" -m unittest discover -s tests)
           (cd hackathon && PYTHONDONTWRITEBYTECODE=1 "$PY" -m unittest swarm.broker.test_broker swarm.agents.test_agents swarm.viewer.test_viewer)
       - name: UI build with pinned capsule-ui-kit

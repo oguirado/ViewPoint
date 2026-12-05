@@ -1,0 +1,3 @@
+- Resolve B5 owner, profile, guardian, and Python dependency paths without embedding operator home paths.
+- Verify the pinned Tools fixture before loading it, then exercise the host profile, native refusal, staged input, and delegated retirement boundaries in the regression suite.
+- Keep the configured Python dependency directory available to isolated custodian and relay processes.
