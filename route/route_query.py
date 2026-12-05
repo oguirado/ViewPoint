@@ -720,7 +720,7 @@ def rank(scores):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('command', choices=['any', 'docs', 'check', 'locate', 'ask', 'find', 'where', 'error', 'file', 'folder', 'map', 'tests', 'show', 'stats', 'new'])
+    parser.add_argument('command', choices=['any', 'docs', 'check', 'locate', 'ask', 'find', 'where', 'error', 'file', 'folder', 'map', 'tests', 'show', 'stats', 'new', 'pack'])
     parser.add_argument('query', nargs='?', default='')
     parser.add_argument('--k', type=int, default=8)
     parser.add_argument('--level', choices=LEVELS, default=None, help='only findings of this level; dossier also limits docs to docs/dossiers/')
@@ -744,7 +744,11 @@ def main(argv=None):
     if args.command == 'ask':
         print(json.dumps({'rows': route.ask(args.query, args.k, args.level)}, indent=1, ensure_ascii=False))
         return 0
-    if args.command == 'file':
+    if args.command == 'pack':
+        if args.k < 1:
+            parser.error('pack requires --k to be positive')
+        out = pack(route, args.query, args.k, args.level)
+    elif args.command == 'file':
         out = route.file(args.query, args.k)
     elif args.command == 'folder':
         out = route.folder(args.query, args.k)
@@ -764,6 +768,48 @@ def main(argv=None):
         out = {'rows': getattr(route, args.command)(args.query, args.k)}
     print(json.dumps(out, indent=1, ensure_ascii=False))
     return 0
+
+
+def pack(route, query, k, level=None):
+    """Return bounded document excerpts backed by fresh architecture findings."""
+    wanted = set(terms(query))
+    if not wanted or route.unsupported(query):
+        return {'abstain': 'unsupported_query', 'rows': []}
+    by_span = {(node['path'], node['start'], node['end']): node for node in route.docs_index}
+    rows, seen = [], set()
+    for _, finding in route.rank_nodes(query, level):
+        cites = finding['s']
+        if finding.get('origin') != 'architecture' or len(cites) < 2:
+            continue
+        states = [route.cite(cite) for cite in cites]
+        if any(state != 'FRESH' for state, _, _, _ in states):
+            continue
+        _, path, start, end = states[0]
+        doc = by_span.get((path, start, end))
+        if doc is None or path in seen or route.doc_section(doc)[1] != 'FRESH':
+            continue
+        matched = wanted & set(words(finding['t'] + ' ' + doc['title'] + ' ' + doc['answers']))
+        if len(matched) < min(2, len(wanted)) or len(matched) * 2 < len(wanted):
+            continue
+        ref = f"{path}#{doc['anchor']}"
+        excerpt = route.show(ref)
+        if (excerpt['start'], excerpt['end']) != (start, end):
+            continue
+        data = excerpt['code'].encode('utf-8')
+        lead = re.split(rb'\n#{3,6} ', data, maxsplit=1)[0].rstrip()
+        row = {'ref': ref, 'at': f"{path}:{doc['line']}", 'state': 'FRESH',
+               'excerpt': lead[:1200].decode('utf-8', 'ignore'),
+               'truncated': min(len(lead), 1200) < len(data.rstrip()),
+               'sources': [{'ref': f'{source}@{first}-{last}', 'state': state,
+                            'line': route.read(source).count(b'\n', 0, first) + 1, 'digest': cite[1]}
+                           for cite, (state, source, first, last) in zip(cites[1:9], states[1:9])]}
+        if len(json.dumps({'rows': [*rows, row]}, indent=1, ensure_ascii=False).encode()) >= 12000:
+            break
+        rows.append(row)
+        seen.add(path)
+        if len(rows) == min(k, SHORTLIST_ROWS):
+            break
+    return {'rows': rows} if rows else {'abstain': 'no_fresh_evidence', 'rows': []}
 
 
 if __name__ == '__main__':

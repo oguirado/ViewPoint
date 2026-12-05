@@ -8,6 +8,7 @@ Pre-release candidate. Release assets contain source and checksums only.
 
 - Include the verified architecture documentation, runbooks and index rebuild checks.
 - Fix the capsule add race.
+- Keep the judge doctor, install, run and stop scripts available from the source checkout. The judge quickstart describes the source build.
 - Integrate the measurement daemon, Core emitters and the measurement-engine intake; report measurement refusals in the CLI.
 - Integrate the ProDesk F3-1 SOL policy and transition contracts offline.
 - Add opt-in Core measurement streams under `VP_MEAS_DIR` with proposal correlation, counted loss, and bounded sealing. Reject symlinked measurement roots before creating evidence directories.

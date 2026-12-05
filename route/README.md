@@ -93,3 +93,14 @@ Questions, expected paths and results live in `route/eval/`; they are not retrie
 The initial unseen result is retained in `route/eval/round2-unseen-results.json`; follow-up coverage work is separate in `route/eval/round2-followup-results.json`. Improvement after feedback is development evidence, not independent confirmation. Reports pin question and router bytes, not the whole source tree; check freshness on the intended checkout before reproducing them.
 
 Combined `any` and `docs` output is bounded by 2000 bytes and 20 rows [TARGET; enforced by `SHORTLIST_BYTES` and `SHORTLIST_ROWS` in `route/route_query.py`]. Exact identifiers and source inspection remain necessary when the shortlist is incomplete.
+
+## Retrieve verified architecture excerpts
+
+Run `python3 -B route/route_query.py pack "<question>" --k 3`.
+
+For a product question, use `npy find` against the repository's `docs/` tree and
+`npy read` on the returned coordinate. Use `npy route` for team-skill selection.
+A lexical match has no product freshness verdict. Use `pack` to retrieve a
+bounded excerpt with fresh document and source citations. `pack` abstains when
+the query lacks support or no matching evidence is fresh. Open its document
+anchor or source span with `show` to read the full text.
