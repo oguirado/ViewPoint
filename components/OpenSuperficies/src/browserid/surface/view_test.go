@@ -340,6 +340,25 @@ func TestViewRejectsSymlinkParent(t *testing.T) {
 	}
 }
 
+func TestVMViewBindIsStickyAndDoesNotAllowForeignListing(t *testing.T) {
+	tool, _, _, _ := setup(t)
+	for capsule, want := range map[string]os.FileMode{
+		"srf-vm-test": os.ModeDir | os.ModeSticky | 0733,
+		"srf-id-test": os.ModeDir | 0777,
+	} {
+		if err := tool.createViewDir(capsule); err != nil {
+			t.Fatal(err)
+		}
+		info, err := os.Lstat(filepath.Dir(tool.viewSocket(capsule)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if info.Mode() != want {
+			t.Errorf("%s view directory mode = %v, want %v", capsule, info.Mode(), want)
+		}
+	}
+}
+
 func TestViewStopRetainsSocketUntilRemovalVerified(t *testing.T) {
 	tool, r, _, _ := setup(t)
 	c := start(t, tool)

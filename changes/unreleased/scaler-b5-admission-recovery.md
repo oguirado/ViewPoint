@@ -1,0 +1,3 @@
+- Reconcile a journaled early desk fence by its original transaction after Tools withdraws the capability.
+- Redirect mismatched desk admission replay to the private attempt that owns the transaction.
+- Recover a legacy desk admission using its original ledger path from the private owner's `legacy_live_lines` map keyed by run ID. Replay records the path after Tools is ready.

@@ -1,0 +1,6 @@
+- Validate the private Muse launcher and persistent PNG destination before admitting a hosted desk. Require the authenticated empty-scope record when joining its signed release.
+- Verify desk focus through its admitted native acknowledgement and require receiver authorization and delivery for keyboard effects.
+- Give Wender the admitted fresh-desk context to initialize the filename, then require Vision to recognize the selected filename before proceeding to the editor.
+- Crop and enlarge the three qualified toolbar buttons for Vision OCR, with a contrast pass that still requires every control label.
+- Enlarge the filename and editor crops to distinguish the focused caret from their text. Give Wender the keyboard position established by the acknowledged Tab sequence.
+- Limit planner-requested waiting to one recapture between deliveries and preserve refusals for unsupported decisions.

@@ -1,0 +1,2 @@
+- Capture both recurring pre-authorization editor frames when the framebuffer alternates. Refuse any post-cutoff frame absent from that baseline and report its pixel-difference bounds.
+- Report bounded existing-grant refusals in the real-QEMU harness and give its combined expiry and replacement scenarios a separate outer watchdog.

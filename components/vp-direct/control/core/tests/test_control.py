@@ -256,8 +256,11 @@ class ControlTests(unittest.TestCase):
                 self.assertEqual(entry["json_op"], tool)
                 self.assertEqual(entry["cli"], cli)
                 self.assertEqual(entry["ops"], list(ADAPTER_PAIRS[tool]))
-                self.assertFalse(entry["supported"])
-                self.assertTrue(all(row["binding"]["kind"] == "none" for row in entry["op_table"]))
+                expected = {"focus", "input"} if tool == "vp_guest_call" else set()
+                self.assertEqual(entry["supported"], bool(expected))
+                self.assertEqual({row["op"] for row in entry["op_table"] if row["supported"]}, expected)
+                for row in entry["op_table"]:
+                    self.assertEqual(row["binding"]["kind"], "core_route" if row["op"] in expected else "none")
         factory = self.registry.get("vp_factory_call")
         publish = next(row for row in factory["op_table"] if row["op"] == "af.publish")
         self.assertTrue(publish["operator_only"])

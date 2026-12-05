@@ -1,0 +1,5 @@
+- Install hash-pinned headless Python dependencies in hosted CI and Quickstart, and report private Tools fixture tests as skipped when neither fixture source is configured.
+- Refresh the QEMU regression file digests and generated indexes used by hosted CI. Run the digest and architecture-row checks independently of private QEMU enrollment.
+- Harden the F3 enrolled measurement gate to require all three regular files, guard heavy imports, and assert argv members (P-RC3-CIFIX-r2).
+- Fail F3 on missing or nonregular explicitly configured enrollment files, and check the measured AArch64 argument boundaries.
+- Reject a FIFO swapped into the F3 enrollment gate without blocking, and make an always-skip enrollment helper fail instead of passing silently (P-RC3-CIFIX-r3, high findings).

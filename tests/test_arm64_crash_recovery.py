@@ -19,8 +19,8 @@ r = fixture.r
 class CrashRecoveryTests(unittest.TestCase):
     def setUp(self):
         self.f = fixture.InventoryTests('test_new_contract_clean_proof_releases_only_exact_marker')
-        self.f.setUp()
         self.addCleanup(self.f.doCleanups)
+        self.f.setUp()
         self.f.native_resource()
         journal = self.f.root / 'allocations.jsonl'
         # Model a crash after authenticated binding, before native closure/seals.

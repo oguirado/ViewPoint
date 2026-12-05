@@ -6,6 +6,7 @@ provider are mandatory authorities; no permissive fallback is installed.
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
 from dataclasses import dataclass
 from enum import Enum
 import threading
@@ -236,3 +237,36 @@ class FocusPolicy:
                 raise FocusRefused("focus grant was already consumed")
             self._spent.add(nonce)
             self._grants.pop((nonce, domain))
+
+    # @anchor:wa.act.focus_policy.FocusPolicy.input_sequence
+    @contextmanager
+    def input_sequence(self, lease, focus, observation, *, domain, clock):
+        """Spend the grant once and serialize each wire write with focus changes."""
+        key = (lease.nonce, domain)
+        active = object()
+        started = False
+        closed = False
+
+        def current_send(operation):
+            nonlocal started
+            with self._mutex:
+                if closed:
+                    raise FocusRefused("input sequence closed")
+                if started:
+                    record = self._check_lease(lease, clock())
+                    if record.epoch != focus.epoch or self._grants.get(key) is not active:
+                        raise FocusRefused("focus changed during input")
+                else:
+                    self.validate(lease, focus, observation, domain=domain, now_ns=clock())
+                    self.consume(focus)
+                    self._grants[key] = active
+                    started = True
+                return operation()
+
+        try:
+            yield current_send
+        finally:
+            with self._mutex:
+                closed = True
+                if self._grants.get(key) is active:
+                    del self._grants[key]

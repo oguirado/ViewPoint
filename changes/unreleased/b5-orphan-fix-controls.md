@@ -1,0 +1,2 @@
+- Add controls for orphan desk settlement: a loose or unrestorable guardian during startup, a driver killed between VM birth and launch registration, and a saved stop terminal without its signed release.
+- Fail the capacity settlement gate, instead of skipping it, when the pinned Tools fixture is not supplied.

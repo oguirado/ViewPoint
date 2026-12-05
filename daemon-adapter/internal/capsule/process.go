@@ -116,13 +116,71 @@ type preSpawnRefusal struct{ error }
 
 func (e *preSpawnRefusal) Unwrap() error { return e.error }
 
+// vmStartRefusal is diagnostic evidence only. A refusal can occur after birth.
+type vmStartRefusal struct {
+	error
+	stage string
+}
+
+func (e *vmStartRefusal) Unwrap() error { return e.error }
+
+func vmStartRefusalStage(stdout []byte) string {
+	var envelope struct {
+		Error struct {
+			Code   int    `json:"code"`
+			Detail string `json:"detail"`
+		} `json:"error"`
+		Result json.RawMessage `json:"result"`
+	}
+	if cli.ParseLine(stdout, 4096, &envelope) != nil || envelope.Error.Code != 4 {
+		return "unclassified"
+	}
+	switch envelope.Error.Detail {
+	case "capsule name already reserved":
+		return "capsule_name_reserved"
+	case "identity unavailable":
+		return "identity_lookup"
+	case "identity kind mismatch":
+		return "identity_kind"
+	case "identity unavailable or exclusively held":
+		return "identity_lease"
+	case "unsafe profile parent", "direct VM profile must be private 0700 and owned by custodian uid":
+		return "vm_profile"
+	case "view socket directory already exists or unavailable", "view socket directory permissions unavailable":
+		return "view_socket"
+	case "docker not found on PATH":
+		return "native_exec_unavailable"
+	case "state lock unavailable", "state lock refused", "private state directory unavailable",
+		"unsafe state directory", "state directory must be private 0700", "state directory unavailable",
+		"state directory owner mismatch", "unsafe private state", "short state read":
+		return "private_state"
+	case "state write unavailable", "state write failed", "state directory sync failed":
+		return "state_save"
+	case "stale RAM frames could not be cleared":
+		return "stale_ram_frames"
+	case "direct VM runtime dir unavailable", "unsafe VM ready log path", "direct VM ready log unavailable", "/dev/null unavailable":
+		return "vm_runtime_setup"
+	case "capsule readiness unavailable":
+		return "readiness_unavailable"
+	case "readiness timeout; lease retained":
+		return "readiness_timeout"
+	}
+	if strings.HasPrefix(envelope.Error.Detail, "REFUSED: ") {
+		// Native readiness forwards the guest's line. Keep only the branch name.
+		return "readiness_refused"
+	}
+	return "unclassified"
+}
+
 type cappedBuffer struct {
-	buffer bytes.Buffer
-	limit  int
+	buffer   bytes.Buffer
+	limit    int
+	overflow bool
 }
 
 func (b *cappedBuffer) Write(p []byte) (int, error) {
 	if len(p) > b.limit-b.buffer.Len() {
+		b.overflow = true
 		return 0, errors.New("native output cap exceeded")
 	}
 	return b.buffer.Write(p)
@@ -336,6 +394,17 @@ func (r *ProcessRunner) Run(ctx context.Context, argv []string, stdin []byte) ([
 		}
 		var exit *exec.ExitError
 		if errors.As(e, &exit) {
+			if exit.ExitCode() == 4 && filepath.Base(argv[0]) == "srf-identity-surface" &&
+				len(argv) >= 4 && argv[1] == "start" && argv[2] == "--kind" && argv[3] == "vm" {
+				stage := "unclassified"
+				if !out.overflow {
+					stage = vmStartRefusalStage(out.buffer.Bytes())
+				}
+				return nil, &vmStartRefusal{
+					error: cli.ExitFault("srf-identity-surface", exit.ExitCode(), ""),
+					stage: stage,
+				}
+			}
 			if exit.ExitCode() == 2 && filepath.Base(argv[0]) == "srf-identity-surface" {
 				if reason := extractHostProgramRefusal(errBuf.buffer.String(), out.buffer.String()); reason != "" {
 					return nil, &preSpawnRefusal{fault("host_program_unavailable", reason)}

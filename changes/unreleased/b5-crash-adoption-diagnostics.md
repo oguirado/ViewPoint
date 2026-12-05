@@ -1,0 +1,2 @@
+- Add a token-free bounded summary for every enrolled-guest crash-adoption reply (exit status, refusal code, bounded reason, custody phase, incarnation digest, scope population, open duration, load and headroom), and verify that the reservation stays held through recovery until observed QEMU exit and scope closure.
+- Seal the route indexes for the tracked crash-adoption diagnostics fragment.

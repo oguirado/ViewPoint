@@ -12,7 +12,13 @@ func (t Tool) xpra(ctx context.Context, c string, login bool) error {
 	if login {
 		mode = "1"
 	}
-	_, e := t.R.Run(ctx, []string{"docker", "exec", "-u", "10001:10001", "-e", "SRF_LOGIN=" + mode, c, "timeout", "--signal=TERM", "--kill-after=1s", "120s", "/usr/local/bin/identity-entrypoint.sh", "xpra-start"}, nil)
+	a := []string{"docker", "exec", "-u", "10001:10001", "-e", "SRF_LOGIN=" + mode, c, "timeout", "--signal=TERM", "--kill-after=1s", "120s", "/usr/local/bin/identity-entrypoint.sh", "xpra-start"}
+	wctx, cancel, argv, ae := t.translateDirectVMExec(ctx, c, a)
+	if ae != nil {
+		return ae
+	}
+	defer cancel()
+	_, e := t.R.Run(wctx, argv, nil)
 	if e != nil {
 		return fail(6, "xpra mode change failed")
 	}

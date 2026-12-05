@@ -1,0 +1,1 @@
+- Qualify the private notepad desk reservation against its booted QEMU profile. Refuse admission when incumbent RAM accounting is unproved and preserve typed pre-admission results in the original receipt.

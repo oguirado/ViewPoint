@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.2.4-rc1 (2026-12-03)
+- P2 stale-crop cleanup (lv-improve-1201, Medicion adopted b8d403f): crops published by vision-engine carry xattr `user.vision_engine.crop.v3` provenance (inode + ctime), and only crops with matching provenance are retired from a caller's crop directory; foreign files are never touched. On by default; `VE_STALE_CROP_CLEANUP=0` restores the legacy path. Opt-in loss sidecar `VE_P2_LOSS_PATH` for measurement.
+- P6 build identity (lv-improve-1201, Medicion adopted cac1856): `tools/build_wheel.py` stamps `ve_build_metadata.json` into the wheel; `eval/identity_probe.py` reports the installed engine identity, and `--receipt` carries the probe file sha256. Spec: docs/spec/p6_build_metadata.md.
+- `.gitleaksignore`: expected sha256 digests in identity fixtures and one existing test are recorded as reviewed false positives.
+
 ## ER-011 engine request from os-cu-0 (unreleased)
 - ER-011 `vadapt.ramws.open_run(share_with_uid=...)`: after `.lock` and `owner.json` exist (and the run dir is shared), grant ACL `u:<uid>:r--` with mask `r--` on both files (read only, never write) so the capsule guard can open `.lock` O_RDONLY, probe `flock(LOCK_SH|LOCK_NB)` and read `owner.json`; `share_group` fallback: chgrp + 0o640 on both files. `receipt().share` gains `files_read: [".lock", "owner.json"]` (only when a share is used; default path byte-identical). A file ACL that cannot be applied is rolled back (`setfacl -b`, 0o600) and fails closed `E_RAM_SHARE` unless the group fallback applies. Integrity stays host-owned.
 - Janitor vs a foreign `LOCK_SH`: liveness is decided by the host's own `LOCK_EX`. `_try_lock` takes `LOCK_EX|LOCK_NB`; if refused it probes `LOCK_SH|LOCK_NB`, which succeeds only when nobody holds `LOCK_EX`, so a dead run pinned by a reader's shared lock is still swept, and a live host (EX held) still refuses both. A held `LOCK_SH` cannot block the host (it already holds EX; `close()` is rmtree + fd close) and cannot block a sweep of a dead run; it can only make a second `LOCK_EX` attempt fail, which the probe handles. Tests: tests/test_ramws_share.py (8 new er11). visioncore/ and vmem/ unchanged.

@@ -375,8 +375,13 @@ func (t Tool) record(ctx context.Context, c, dir string, wins []Window) error {
 	events := make(chan helperEvent, 64)
 	go func() {
 		defer close(events)
-		argv := []string{"docker", "exec", "-u", "10001:10001", "-e", "DISPLAY=" + Display, c, "python3", "-I", "-u", "-c", recordPython}
-		_ = t.S.Stream(rctx, argv, func(line []byte) {
+		a := []string{"docker", "exec", "-u", "10001:10001", "-e", "DISPLAY=" + Display, c, "python3", "-I", "-u", "-c", recordPython}
+		wctx, cancel, argv, ae := t.translateDirectVMExec(rctx, c, a)
+		if ae != nil {
+			return
+		}
+		defer cancel()
+		_ = t.S.Stream(wctx, argv, func(line []byte) {
 			var h helperEvent
 			if len(line) > 4096 || json.Unmarshal(line, &h) != nil {
 				return

@@ -15,6 +15,7 @@ import (
 type Kind string
 
 const (
+	KindFocus Kind = "focus"
 	KindKey   Kind = "key"
 	KindText  Kind = "text"
 	KindClick Kind = "click"
@@ -234,6 +235,8 @@ func (i *Injector) Submit(ctx context.Context, req Request) (Action, error) {
 	// Read the caller-injected monotonic clock at the injection boundary.
 	action.InputMonoNS = i.clock()
 	switch req.Kind {
+	case KindFocus:
+		// Activation and the focus check above complete this action.
 	case KindKey:
 		err = i.executor.Key(ctx, placement.DisplayID, req.Keysym)
 	case KindText:
@@ -265,6 +268,9 @@ func validRequest(req Request) bool {
 		return false
 	}
 	switch req.Kind {
+	case KindFocus:
+		return req.Keysym == "" && req.Text == "" && req.X == 0 && req.Y == 0 && req.Button == 0 &&
+			req.X2 == 0 && req.Y2 == 0 && req.Count == 0 && req.Modifier == ""
 	case KindKey:
 		if len(req.Keysym) < 1 || len(req.Keysym) > 32 || req.Text != "" || req.X != 0 || req.Y != 0 || req.Button != 0 {
 			return false

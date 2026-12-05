@@ -1,0 +1,1 @@
+- Preserve Tools HOLD records after shared ledger appends and publish signed desk retirement past oversized foreign records. Bound ledger scan memory for desk recovery.

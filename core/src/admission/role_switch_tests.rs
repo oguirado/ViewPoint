@@ -29,6 +29,7 @@ fn begin(id: &str, human: bool) -> Input {
         request_id: id.into(),
         surface_id: "browser".into(),
         human,
+        fenced: false,
     }
 }
 fn finish(id: &str, success: bool) -> Input {
@@ -108,4 +109,72 @@ fn role_switch_remains_available_both_ways_at_zero_action_budget() {
     assert!(!s.surfaces["browser"].agent_controlled);
     assert!(s.human_roles.contains("browser"));
     assert_eq!(s.remaining_budget, 0);
+}
+
+const DESK_PROPOSAL: &str = r#"{"schema":"envelope/v0.2","msg_id":"message-demo","ts_ns":1000000,"from":{"component":"agent","instance":"agent-demo"},"to":{"component":"core","instance":"core-demo"},"session_id":"switch-session","seq":1,"nonce":"nonce-demo","body":{"schema":"action_proposal/v0.2","proposal_id":"proposal-demo","surface_id":"browser","based_on_frame":{"sha256":"0000000000000000000000000000000000000000000000000000000000000000","generation":1},"action":{"type":"click","x":20,"y":30,"button":"left"},"expectation":{"type":"changed_region","bbox":{"x":10,"y":20,"w":80,"h":30}},"budget":{"max_ms":1000,"max_retries":1}}}"#;
+
+fn desk_request(epoch: u64) -> AdmissionRequest {
+    AdmissionRequest::decode(
+        DESK_PROPOSAL,
+        &Endpoint {
+            component: crate::wire::Component::Agent,
+            instance: "agent-demo".into(),
+        },
+        "switch-session",
+        epoch,
+        0,
+    )
+    .unwrap()
+}
+
+fn agent_owned_frame() -> (Endpoint, Frame) {
+    (
+        Endpoint {
+            component: crate::wire::Component::Agent,
+            instance: "agent-demo".into(),
+        },
+        Frame {
+            sha256: "0".repeat(64),
+            generation: 1,
+            width: 1280,
+            height: 900,
+        },
+    )
+}
+
+#[test]
+fn an_operator_held_surface_refuses_an_agent_proposal_with_the_surface_code() {
+    let (owner, frame) = agent_owned_frame();
+    let mut held = fixture();
+    held.epoch = 1;
+    {
+        let surface = held.surfaces.get_mut("browser").unwrap();
+        surface.owner = owner.clone();
+        surface.frame = Some(frame.clone());
+    }
+    // The surface is held by the operator: the refusal names that, not POLICY.
+    assert!(held.human_roles.contains("browser"));
+    assert_eq!(
+        held.apply(&Input::Propose(desk_request(held.epoch)))
+            .unwrap()
+            .reason,
+        Some(Refusal::SurfaceNotAgentControlled)
+    );
+
+    // Negative control: the same proposal on an agent-controlled surface admits.
+    let mut open = fixture();
+    open.epoch = 1;
+    open.human_roles.clear();
+    {
+        let surface = open.surfaces.get_mut("browser").unwrap();
+        surface.owner = owner;
+        surface.frame = Some(frame);
+        surface.agent_controlled = true;
+    }
+    assert_eq!(
+        open.apply(&Input::Propose(desk_request(open.epoch)))
+            .unwrap()
+            .reason,
+        None
+    );
 }

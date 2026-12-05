@@ -19,10 +19,12 @@ const ProxyURL = "http://172.30.80.2:3128"
 const networkName = "srf-idnet"
 const subnet = "172.30.80.0/24"
 
-// DockerLauncher uses the host Runner; only the cmd adapter executes processes.
-// Availability is a configuration check. Start checks the live proxy under the
-// Tool lock before acquiring an identity lease.
-type DockerLauncher struct{ R Runner }
+// DockerLauncher uses the host Runner for browser/program containers and the
+// scoped direct-QEMU supervisor for VM capsules.
+type DockerLauncher struct {
+	R    Runner
+	Root string
+}
 
 func (d DockerLauncher) Available() error {
 	if d.R == nil {
@@ -31,6 +33,9 @@ func (d DockerLauncher) Available() error {
 	return nil
 }
 func (d DockerLauncher) Start(ctx context.Context, p Launch) error {
+	if vmCapsuleRE.MatchString(p.Container) {
+		return startDirectVMCapsule(ctx, d.Root, p)
+	}
 	if !capsuleRE.MatchString(p.Container) || len(p.Argv) < 5 || p.Argv[0] != "docker" || p.Argv[1] != "run" {
 		return fail(2, "invalid launch plan")
 	}
@@ -38,6 +43,13 @@ func (d DockerLauncher) Start(ctx context.Context, p Launch) error {
 	return e
 }
 func (d DockerLauncher) Remove(ctx context.Context, c string) error {
+	if vmCapsuleRE.MatchString(c) {
+		root := d.Root
+		if root == "" {
+			root = filepath.Join(RAMRoot, "identity-state")
+		}
+		return removeDirectVMCapsule(ctx, root, c)
+	}
 	if !capsuleRE.MatchString(c) {
 		return fail(2, "invalid identity capsule")
 	}

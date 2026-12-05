@@ -1,0 +1,6 @@
+- Complete confirmed pre-grant capacity refusals in the original desk ledger and verify the outcome through the same-run stop command.
+- Preserve private G02 refusal receipts after Tools teardown and hold the next lane when a prior reservation remains unsettled.
+- Distinguish a closed Core lane, a verdict timeout and a missing action receipt while retaining proposal-bound journal evidence.
+- Settle a refused private open through the owner driver before the refusal is rendered, and report the recorded custody disposition through a bounded status command.
+- Record the custody outcome before exporting private evidence, publish the export atomically, and decode the settlement reply without losing the lane's own refusal.
+- Update the route and router indexes after the new private status checks and the discoverable capacity settlement case.

@@ -1,0 +1,2 @@
+- Fail B5's held-image check when Docker cannot inspect the image and skip only when Docker identifies the enrolled image as missing or the executable is unavailable.
+- Check the enrolled closure cache and notepad-vm inputs before F2 uses them. Reject malformed or unusable fixture files.
