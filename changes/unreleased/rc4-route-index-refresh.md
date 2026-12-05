@@ -1,0 +1,1 @@
+- Refresh route and catalogue indexes for the witness-coordinate documentation.

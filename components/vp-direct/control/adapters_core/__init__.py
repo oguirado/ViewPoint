@@ -13,6 +13,7 @@ import stat
 import subprocess
 import sys
 from tempfile import NamedTemporaryFile, TemporaryFile
+import time
 from typing import Protocol
 
 from cryptography.exceptions import InvalidSignature
@@ -224,6 +225,27 @@ class NativeCoreTransport:
         signing_payload = b"viewpoint.fc.v1\n" + control.canonical_bytes({**record, "signer": signer_clean}).rstrip(b"\n")
         pub_key.verify(signature, signing_payload)
 
+    @staticmethod
+    def _read_desk_scope_pids(scope_fd: int) -> set[int]:
+        procs_fd = os.open("cgroup.procs", os.O_RDONLY | os.O_NOFOLLOW, dir_fd=scope_fd)
+        try:
+            procs_st = os.fstat(procs_fd)
+            if not stat.S_ISREG(procs_st.st_mode) or (procs_st.st_mode & 0o002) != 0:
+                raise ValueError("unsafe cgroup.procs node")
+            chunks = []
+            remaining = 65_537
+            while remaining > 0:
+                chunk = os.read(procs_fd, min(16_384, remaining))
+                if not chunk:
+                    break
+                chunks.append(chunk)
+                remaining -= len(chunk)
+        finally:
+            os.close(procs_fd)
+        if remaining == 0:
+            raise ValueError("cgroup.procs exceeded bound")
+        return {int(tok, 10) for tok in b"".join(chunks).decode("ascii").split()}
+
     @classmethod
     def _verify_live_desk_inventory(cls, attempt: Path, owner_cfg: dict, grant: dict, claim: dict, inventory: dict) -> dict:
         if (not isinstance(inventory, dict)
@@ -237,32 +259,8 @@ class NativeCoreTransport:
                 or not isinstance(scope_info.get("path"), str) or not os.path.isabs(scope_info["path"])):
             raise ValueError("desk launch inventory missing scope metadata")
         scope_path = Path(scope_info["path"])
-        scope_st = scope_path.lstat()
-        if (not stat.S_ISDIR(scope_st.st_mode)
-                or str(scope_st.st_dev) != str(scope_info.get("device"))
-                or str(scope_st.st_ino) != str(scope_info.get("inode"))):
-            raise ValueError("desk cgroup scope directory missing or identity changed")
-        procs_fd = os.open(scope_path / "cgroup.procs", os.O_RDONLY | os.O_NOFOLLOW)
-        try:
-            procs_st = os.fstat(procs_fd)
-            if not stat.S_ISREG(procs_st.st_mode) or (procs_st.st_mode & 0o002) != 0:
-                raise ValueError("unsafe cgroup.procs node")
-            procs_chunks = []
-            procs_rem = 65_537
-            while procs_rem > 0:
-                p_chunk = os.read(procs_fd, min(16_384, procs_rem))
-                if not p_chunk:
-                    break
-                procs_chunks.append(p_chunk)
-                procs_rem -= len(p_chunk)
-            procs_raw = b"".join(procs_chunks)
-        finally:
-            os.close(procs_fd)
-        if len(procs_raw) > 65_536:
-            raise ValueError("cgroup.procs exceeded bound")
-        scoped_pids = {int(tok, 10) for tok in procs_raw.decode("ascii").split() if tok}
         members = inventory.get("members")
-        if not isinstance(members, list) or not members or not scoped_pids:
+        if not isinstance(members, list) or not members:
             raise ValueError("desk launch inventory has no live scoped members")
         rt_members = [m for m in members if isinstance(m, dict) and m.get("role") == "runtime"]
         if len(rt_members) != 1:
@@ -274,8 +272,6 @@ class NativeCoreTransport:
                     or not isinstance(member.get("start_ticks"), str) or not member["start_ticks"].isdigit()):
                 raise ValueError("desk launch member metadata invalid")
             expected_pids.add(member["pid"])
-        if scoped_pids != expected_pids:
-            raise ValueError("desk cgroup membership disagrees with inventory")
 
         runtime_dir = Path(owner_cfg["runtime_root"]) / grant["attempt_id"]
         rt_st = runtime_dir.lstat()
@@ -312,17 +308,48 @@ class NativeCoreTransport:
         if proc_cand is None:
             sibling_proc = Path(owner_cfg["cgroup_root"]).parent / "proc"
             proc_cand = sibling_proc if sibling_proc.is_dir() else Path("/proc")
-        for member in members:
-            stat_path = proc_cand / str(member["pid"]) / "stat"
-            fd = os.open(stat_path, os.O_RDONLY | os.O_NOFOLLOW)
-            try:
-                stat_raw = os.read(fd, 8192).decode("ascii")
-            finally:
-                os.close(fd)
-            actual_ticks = stat_raw[stat_raw.rindex(")") + 2:].split()[19]
-            if actual_ticks != member["start_ticks"]:
-                raise ValueError("desk member start_ticks changed")
-        return rt_members[0]
+
+        def verify_member_start_ticks():
+            for member in members:
+                stat_path = proc_cand / str(member["pid"]) / "stat"
+                fd = os.open(stat_path, os.O_RDONLY | os.O_NOFOLLOW)
+                try:
+                    stat_raw = os.read(fd, 8192).decode("ascii")
+                finally:
+                    os.close(fd)
+                fields = stat_raw[stat_raw.rindex(")") + 2:].split()
+                if len(fields) <= 19:
+                    raise ValueError("desk member stat is missing start_ticks")
+                if fields[19] != member["start_ticks"]:
+                    raise ValueError("desk member start_ticks changed")
+
+        scope_fd = os.open(scope_path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            scope_st = os.fstat(scope_fd)
+            if (str(scope_st.st_dev) != str(scope_info.get("device"))
+                    or str(scope_st.st_ino) != str(scope_info.get("inode"))):
+                raise ValueError("desk cgroup scope directory missing or identity changed")
+            # A registered member can still be retiring a short-lived helper.
+            # Match the driver's open readback window and require an exact census.
+            settle_deadline = time.monotonic() + 0.5
+            while True:
+                scoped_pids = cls._read_desk_scope_pids(scope_fd)
+                if scoped_pids == expected_pids:
+                    break
+                remaining = settle_deadline - time.monotonic()
+                if not expected_pids.issubset(scoped_pids) or remaining <= 0:
+                    raise ValueError("desk cgroup membership disagrees with inventory")
+                time.sleep(min(0.02, remaining))
+
+            verify_member_start_ticks()
+            if cls._read_desk_scope_pids(scope_fd) != expected_pids:
+                raise ValueError("desk cgroup membership changed during member readback")
+            # A recycled PID can leave the final census unchanged.
+            verify_member_start_ticks()
+            return rt_members[0]
+        finally:
+            os.close(scope_fd)
+
     @staticmethod
     def _write_private_evidence(directory: Path, leaf: str, doc: dict) -> tuple[str, str]:
         directory.mkdir(mode=0o700, exist_ok=True)
@@ -409,7 +436,7 @@ class NativeCoreTransport:
             if (journal_root.resolve(strict=True) != journal_root or not stat.S_ISDIR(j_st.st_mode)
                     or j_st.st_uid != os.getuid() or stat.S_IMODE(j_st.st_mode) != 0o700):
                 raise OSError("unsafe desk journal_root")
-        except (OSError, ValueError, KeyError, TypeError):
+        except (OSError, ValueError, KeyError, TypeError, RecursionError):
             return control.Outcome(False, "TOOLS_DESK_AUTHORITY_UNAVAILABLE")
 
         repo_root = Path(__file__).resolve().parents[4]
@@ -437,7 +464,7 @@ class NativeCoreTransport:
                     att_hdr, _ = self._read_bounded_json(attempt_cand / "attempt.json", limit=65_536)
                     if isinstance(att_hdr.get("ledger"), dict):
                         ll_path = att_hdr["ledger"].get("path") or ll_path
-                except (OSError, ValueError):
+                except (OSError, ValueError, RecursionError):
                     pass
             if isinstance(ll_path, str) and os.path.isabs(ll_path):
                 rec_argv.extend(["--live-lines", ll_path])
@@ -524,7 +551,7 @@ class NativeCoreTransport:
             )
         try:
             body = json.loads(lines[0])
-        except ValueError:
+        except (ValueError, RecursionError):
             return _emit_normalized_r34(
                 "UNCERTAIN_OUTCOME",
                 f"Redacted desk {selector} driver emitted malformed JSON output.",
@@ -638,7 +665,7 @@ class NativeCoreTransport:
                 {"removed_verified": True},
                 evidence=({"path": str(rel_path), "sha256": sha256(rel_raw).hexdigest()},),
             )
-        except (OSError, ValueError, KeyError, TypeError, InvalidSignature):
+        except (OSError, ValueError, KeyError, TypeError, RecursionError, InvalidSignature):
             return _emit_normalized_r34(
                 "DESK_CUSTODY_UNPROVED",
                 f"Redacted desk {selector} driver reported success without verified custody and receipt evidence.",

@@ -1,0 +1,2148 @@
+{
+  "annotations": [
+    {
+      "detail": "CLI parsing, MCP advertisement, selector registration and effective binding are separate checks. Public desk status is `PLANNED (ATA-C)`. Private desk qualification applies only to its named surface.",
+      "evidence": [
+        "docs/AGENT_CONTRACT.md:40",
+        "docs/AGENT_CONTRACT.md:63",
+        "docs/AGENT_CONTRACT.md:80",
+        "components/vp-direct/control/adapters_core/__init__.py:146",
+        "components/vp-direct/control/adapters_core/__init__.py:727",
+        "docs/b5/G02_LIVE_SCRIPT.md:117"
+      ],
+      "evidence_class": "Contract",
+      "id": "capabilities",
+      "title": "Declared and effective capabilities",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "detail": "Legacy machine-readable catalogue. `catalogue/nodes.jsonl` is a generated index.",
+      "evidence": [
+        "docs/COMPONENTS.md:43"
+      ],
+      "evidence_class": "Inventory",
+      "id": "catalogue",
+      "title": "`catalogue/`",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "detail": "Versioned wire schemas and examples shared by the process boundaries.",
+      "evidence": [
+        "docs/ARCHITECTURE.md:53",
+        "contracts/v0.3/demo_control.schema.json:3"
+      ],
+      "evidence_class": "Inventory",
+      "id": "contract_tree",
+      "title": "`contracts/`",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "detail": "The sink contract keeps emission opt-in via `VP_MEAS_DIR`. Optional `corr` supports joins. Missing `corr` leaves a coverage gap. Candidate cell definitions and the offline checker establish the consumer boundary. Measured production emitter coverage is ABSENT — do not invent.",
+      "evidence": [
+        "components/measurement-engine/SINK_CONTRACT.md:13",
+        "components/measurement-engine/SINK_CONTRACT.md:48",
+        "components/measurement-engine/SINK_CONTRACT.md:69",
+        "components/measurement-engine/src/engine/agent/f1_qemu_desk.py:19",
+        "components/measurement-engine/tools/sink_check.py:446"
+      ],
+      "evidence_class": "Contract",
+      "id": "measurement_scope",
+      "title": "Measurement coverage",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "detail": "MemoryWeb site and workflow schema inputs and fixtures, including the sample chat site.",
+      "evidence": [
+        "docs/COMPONENTS.md:75",
+        "memoryweb-builtin/sites/sample-chat/site.json:1"
+      ],
+      "evidence_class": "Inventory",
+      "id": "memoryweb",
+      "title": "`memoryweb-builtin/`",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "detail": "The published `components/video-rea/contracts/ext/PINS.json` and the selected generation's `PINS.json` intentionally share a blob. The verifier checks byte identity.",
+      "evidence": [
+        "components/video-rea/contracts/ext/verify.py:196",
+        "components/video-rea/contracts/ext/verify.py:197"
+      ],
+      "evidence_class": "Inventory",
+      "id": "rea_pins",
+      "title": "REA pin manifests",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "detail": "Local document and symbol retrieval. `route/route_query.py` is maintained CLI tooling with `owner_front: ABSENT`. `route/docs.jsonl` is a generated index.",
+      "evidence": [
+        "docs/COMPONENTS.md:43",
+        "route/route_query.py:723"
+      ],
+      "evidence_class": "Inventory",
+      "id": "route",
+      "title": "`route/`",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "detail": "Pinned router kit and gate. `router/index/SHA256SUMS` belongs to generated index data.",
+      "evidence": [
+        "docs/COMPONENTS.md:43"
+      ],
+      "evidence_class": "Inventory",
+      "id": "router",
+      "title": "`router/`",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "detail": "`metaviewer.role_switch/v0.3` uses the authenticated app. CLI and MCP attempts at `role_switch` receive `policy_denied`. Private G02 uses an emulated UI sender. Installed G02/T20 remains unverified, and installed attachment and UI receipt evidence is ABSENT — do not invent.",
+      "evidence": [
+        "docs/AGENT_CONTRACT.md:77",
+        "docs/AGENT_CONTRACT.md:78",
+        "hackathon/mcp/vp_mcp/vp_mcp.py:1256",
+        "docs/b5/G02_LIVE_SCRIPT.md:117",
+        "docs/b5/G02_LIVE_SCRIPT.md:171"
+      ],
+      "evidence_class": "Contract",
+      "id": "takeover",
+      "title": "Takeover and qualification",
+      "views": [
+        "context",
+        "containers"
+      ]
+    }
+  ],
+  "elements": [
+    {
+      "component": "daemon-adapter",
+      "detail": "Drives native lifecycle, input and capture. Publishes frame references and lifecycle events for Core to verify.",
+      "entry_point": "`mv-daemon-adapter`",
+      "evidence": [
+        "daemon-adapter/cmd/mv-daemon-adapter/main.go:13",
+        "docs/COMPONENTS.md:23",
+        "docs/ARCHITECTURE.md:75",
+        "docs/ARCHITECTURE.md:76"
+      ],
+      "evidence_class": "Static wiring",
+      "id": "adapter",
+      "kind": "Process",
+      "name": "Go mv-daemon-adapter",
+      "owner_front": "ABSENT",
+      "scope": "product",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "component": "vp-direct",
+      "detail": "Parser input, manifest advertisement and effective implementation can expose different capability sets. The `qemu-desk` add binding enforces `vm`, `agent`, `notepad-vm`.",
+      "entry_point": "`build_bindings` and `_dispatch`",
+      "evidence": [
+        "agents/metaviewer_agents/mvctl.py:764",
+        "components/vp-direct/control/adapters_core/__init__.py:35",
+        "components/vp-direct/control/adapters_core/__init__.py:720",
+        "components/vp-direct/control/adapters_core/__init__.py:727",
+        "docs/AGENT_CONTRACT.md:63"
+      ],
+      "evidence_class": "Static wiring",
+      "id": "binding",
+      "kind": "In-process routing",
+      "name": "vp-direct binding",
+      "owner_front": "vp-direct",
+      "scope": "product",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "component": "MetaViewer agents",
+      "detail": "The CLI and SDK connect to Core. Desk operations use the registered control dispatcher and its effective binding.",
+      "entry_point": "`metaviewer_agents.mvctl`",
+      "evidence": [
+        "agents/pyproject.toml:1",
+        "docs/COMPONENTS.md:31",
+        "agents/metaviewer_agents/mvctl.py:764",
+        "agents/metaviewer_agents/mvctl.py:1201"
+      ],
+      "evidence_class": "Static wiring",
+      "id": "cli",
+      "kind": "Python client",
+      "name": "Agent CLI and SDK",
+      "owner_front": "ABSENT",
+      "scope": "product",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "component": "core",
+      "detail": "Admits actions and validates the adapter's published frame and effect evidence. Owns the session journal and verification state.",
+      "entry_point": "`metaviewer-core`",
+      "evidence": [
+        "core/src/bin/metaviewer-core.rs:19",
+        "core/src/serve/mod.rs:2347",
+        "docs/COMPONENTS.md:19",
+        "docs/ARCHITECTURE.md:120",
+        "docs/ARCHITECTURE.md:135"
+      ],
+      "evidence_class": "Static wiring",
+      "id": "core",
+      "kind": "Process",
+      "name": "Rust metaviewer-core",
+      "owner_front": "ABSENT",
+      "scope": "product",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "component": "ABSENT — do not invent",
+      "detail": "This guest is shown on the qualified private desk surface. The launch adapter binds native custody to the enrolled VM.",
+      "entry_point": "`notepad-vm` through the direct QEMU desk provider",
+      "evidence": [
+        "components/vp-direct/control/adapters_core/__init__.py:35",
+        "daemon-adapter/internal/headless/qemu_desk_launch.py:1",
+        "docs/b5/G02_LIVE_SCRIPT.md:163"
+      ],
+      "evidence_class": "Private qualification path",
+      "id": "guest",
+      "kind": "Managed workload",
+      "name": "Managed QEMU guest",
+      "owner_front": "ABSENT",
+      "scope": "private",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "component": "ABSENT — do not invent",
+      "detail": "Observes, proposes an action and waits for verification through its attachment.",
+      "entry_point": "`mvctl` or advertised MCP tools",
+      "evidence": [
+        "docs/ARCHITECTURE.md:20",
+        "docs/AGENT_CONTRACT.md:40",
+        "docs/AGENT_CONTRACT.md:83"
+      ],
+      "evidence_class": "Contract",
+      "id": "harness",
+      "kind": "External caller",
+      "name": "Attached agent or harness",
+      "owner_front": "ABSENT",
+      "scope": "external",
+      "views": [
+        "context"
+      ]
+    },
+    {
+      "component": "ABSENT — do not invent",
+      "detail": "Supplies the execution environment, guest display and input. Custody and isolation follow the workload kind.",
+      "entry_point": "Host and native workload interfaces",
+      "evidence": [
+        "docs/ARCHITECTURE.md:22",
+        "docs/ARCHITECTURE.md:35",
+        "docs/ARCHITECTURE.md:76"
+      ],
+      "evidence_class": "Static wiring",
+      "id": "host",
+      "kind": "External environment",
+      "name": "Host environment and workloads",
+      "owner_front": "ABSENT",
+      "scope": "external",
+      "views": [
+        "context",
+        "containers"
+      ]
+    },
+    {
+      "component": "ABSENT — do not invent",
+      "detail": "Uses the wall and can take or release a desk through the authenticated app.",
+      "entry_point": "Authenticated ViewPoint app",
+      "evidence": [
+        "docs/AGENT_CONTRACT.md:77",
+        "docs/AGENT_CONTRACT.md:78",
+        "ui/electron/hostBindings.js:986"
+      ],
+      "evidence_class": "Contract",
+      "id": "human",
+      "kind": "Person",
+      "name": "Human operator",
+      "owner_front": "ABSENT",
+      "scope": "external",
+      "views": [
+        "context"
+      ]
+    },
+    {
+      "component": "core",
+      "detail": "Preserves proposals, verdicts, receipts and frame witnesses for verification and replay.",
+      "entry_point": "Core session archive",
+      "evidence": [
+        "docs/ARCHITECTURE.md:24",
+        "docs/ARCHITECTURE.md:120",
+        "docs/ARCHITECTURE.md:121",
+        "docs/COMPONENTS.md:19"
+      ],
+      "evidence_class": "Static wiring",
+      "id": "journal",
+      "kind": "Evidence store",
+      "name": "Session journal and witnesses",
+      "owner_front": "ABSENT",
+      "scope": "product",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "component": "hackathon/mcp/vp_mcp",
+      "detail": "Desk tool advertisement depends on the attachment, owner configuration and matching pins. For an advertised desk call, the bridge invokes `mvctl`.",
+      "entry_point": "`viewpoint-agent` MCP stdio bridge",
+      "evidence": [
+        "docs/AGENT_CONTRACT.md:40",
+        "hackathon/mcp/vp_mcp/vp_mcp.py:1309"
+      ],
+      "evidence_class": "Static wiring",
+      "id": "mcp",
+      "kind": "Stdio server",
+      "name": "MCP bridge",
+      "owner_front": "ABSENT",
+      "scope": "product",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "component": "measurement-engine",
+      "detail": "The checker validates a sealed run directory. The candidate sources also define QEMU desk measurement cells.",
+      "entry_point": "`components/measurement-engine/tools/sink_check.py`",
+      "evidence": [
+        "OWNERSHIP.json:13",
+        "components/measurement-engine/tools/sink_check.py:1",
+        "components/measurement-engine/tools/sink_check.py:446",
+        "components/measurement-engine/src/engine/agent/f1_qemu_desk.py:19"
+      ],
+      "evidence_class": "Static wiring",
+      "id": "measurement",
+      "kind": "Offline consumer",
+      "name": "Measurement engine and checker",
+      "owner_front": "measurement-engine",
+      "scope": "candidate",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "component": "measurement-engine",
+      "detail": "The sink contract specifies native product rows and uses VP_MEAS_RUN to bind the run. On run_close the harness writes a CLOSED manifest with stream digests and row counts.",
+      "entry_point": "`$VP_MEAS_DIR/<component>/<run_id>.jsonl`",
+      "evidence": [
+        "components/measurement-engine/SINK_CONTRACT.md:5",
+        "components/measurement-engine/SINK_CONTRACT.md:13",
+        "components/measurement-engine/SINK_CONTRACT.md:27",
+        "components/measurement-engine/tools/sink_check.py:1",
+        "components/measurement-engine/SINK_CONTRACT.md:79"
+      ],
+      "evidence_class": "Contract",
+      "id": "measurement_rows",
+      "kind": "Offline input",
+      "name": "Opt-in run JSONL and seal",
+      "owner_front": "measurement-engine",
+      "scope": "candidate",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "component": "ABSENT — do not invent",
+      "detail": "Records original authority and admission claim, runs, reservations and settlement receipts. Recovery checks the claim and preserves the original authority binding.",
+      "entry_point": "Private G02 authority and receipt store",
+      "evidence": [
+        "docs/b5/G02_LIVE_SCRIPT.md:119",
+        "docs/b5/g02_private_runtime.py:2165",
+        "docs/b5/g02_private_runtime.py:2249",
+        "docs/b5/g02_private_runtime.py:2261"
+      ],
+      "evidence_class": "Private qualification path",
+      "id": "private_store",
+      "kind": "Evidence store",
+      "name": "Private ledger, claims and receipts",
+      "owner_front": "ABSENT",
+      "scope": "private",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "component": "video-rea",
+      "detail": "Proposed REA clients perform authenticated readiness checks at the bound authority, runner and inspector seam.",
+      "entry_point": "ABSENT — do not invent",
+      "evidence": [
+        "OWNERSHIP.json:8",
+        "docs/retention_service/REA_INTEGRATION.md:3",
+        "docs/retention_service/REA_INTEGRATION.md:9"
+      ],
+      "evidence_class": "Proposal",
+      "id": "rea",
+      "kind": "Proposed integration",
+      "name": "REA client integration",
+      "owner_front": "video-rea",
+      "scope": "proposed",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "component": "retention_service",
+      "detail": "The Python server supports local-open and explicitly approved TLS configuration.",
+      "entry_point": "`python3 -B -m retention_service.server`",
+      "evidence": [
+        "retention_service/server/__main__.py:17",
+        "retention_service/server/__main__.py:226",
+        "docs/retention_service/REA_INTEGRATION.md:35"
+      ],
+      "evidence_class": "Static wiring",
+      "id": "retention",
+      "kind": "Service",
+      "name": "Retention service",
+      "owner_front": "ABSENT",
+      "scope": "product",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "component": "retention_service",
+      "detail": "The service opens the configured backend in both local-open and TLS modes.",
+      "entry_point": "`StoreBackend`",
+      "evidence": [
+        "retention_service/server/__main__.py:182",
+        "retention_service/server/__main__.py:215"
+      ],
+      "evidence_class": "Static wiring",
+      "id": "retention_store",
+      "kind": "Service data store",
+      "name": "Retention store",
+      "owner_front": "ABSENT",
+      "scope": "product",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "component": "ABSENT — do not invent",
+      "detail": "The private G02 bootstrap starts a transient Tools authority and a headless Core session per lane. It requires the qualified profile, pinned Tools archive and custody evidence.",
+      "entry_point": "Private G02 Tools service and qualified QEMU desk provider",
+      "evidence": [
+        "docs/b5/G02_LIVE_SCRIPT.md:117",
+        "docs/b5/G02_LIVE_SCRIPT.md:121",
+        "docs/b5/g02_private_runtime.py:751",
+        "docs/b5/g02_private_runtime.py:952",
+        "docs/b5/g02_private_runtime.py:963"
+      ],
+      "evidence_class": "Private qualification path",
+      "id": "tools",
+      "kind": "Private authority and desk provider",
+      "name": "Qualified Tools provider",
+      "owner_front": "ABSENT",
+      "scope": "private",
+      "views": [
+        "context",
+        "containers"
+      ]
+    },
+    {
+      "component": "ViewPoint",
+      "detail": "Coordinates presentation, admission, native execution and verified evidence.",
+      "entry_point": "Authenticated app, agent CLI or MCP",
+      "evidence": [
+        "docs/ARCHITECTURE.md:19",
+        "docs/ARCHITECTURE.md:21",
+        "docs/ARCHITECTURE.md:24",
+        "OWNERSHIP.json:3"
+      ],
+      "evidence_class": "Static wiring",
+      "id": "viewpoint",
+      "kind": "Software system",
+      "name": "ViewPoint",
+      "owner_front": "ABSENT",
+      "scope": "product",
+      "views": [
+        "context"
+      ]
+    },
+    {
+      "component": "MetaViewer core",
+      "detail": "Sends correlated UI intents and renders admitted state and verified frames. Authenticated takeover and release use `metaviewer.role_switch/v0.3`.",
+      "entry_point": "`ui/electron/main.js`",
+      "evidence": [
+        "ui/package.json:7",
+        "ui/electron/main.js:40",
+        "docs/COMPONENTS.md:27",
+        "ui/electron/hostBindings.js:986",
+        "docs/ARCHITECTURE.md:135"
+      ],
+      "evidence_class": "Static wiring",
+      "id": "wall",
+      "kind": "Main process and renderer",
+      "name": "Electron main and Vue wall",
+      "owner_front": "ABSENT",
+      "scope": "product",
+      "views": [
+        "containers"
+      ]
+    }
+  ],
+  "fronts": [
+    {
+      "detail": "Imported planner at the agent's pipe-only interface.",
+      "evidence": [
+        "OWNERSHIP.json:5",
+        "docs/ARCHITECTURE.md:171"
+      ],
+      "name": "wender-agent",
+      "prefix": "components/wender-agent/",
+      "scope": "public"
+    },
+    {
+      "detail": "Imported perception and visual QA at the agent client boundary.",
+      "evidence": [
+        "OWNERSHIP.json:6",
+        "docs/ARCHITECTURE.md:170"
+      ],
+      "name": "vision-engine",
+      "prefix": "components/vision-engine/",
+      "scope": "public"
+    },
+    {
+      "detail": "Optional native surface provider at the adapter's bounded `srf-*` CLI boundary.",
+      "evidence": [
+        "OWNERSHIP.json:7",
+        "docs/ARCHITECTURE.md:172"
+      ],
+      "name": "OpenSuperficies",
+      "prefix": "components/OpenSuperficies/",
+      "scope": "public"
+    },
+    {
+      "detail": "Video and REA contracts and tooling. Retention readiness is a proposed integration.",
+      "evidence": [
+        "OWNERSHIP.json:8",
+        "docs/COMPONENTS.md:69",
+        "docs/retention_service/REA_INTEGRATION.md:9"
+      ],
+      "name": "video-rea",
+      "prefix": "components/video-rea/",
+      "scope": "public"
+    },
+    {
+      "detail": "Versioned CLI and MCP control bindings in the request path.",
+      "evidence": [
+        "OWNERSHIP.json:9",
+        "components/vp-direct/control/adapters_core/__init__.py:720",
+        "docs/AGENT_CONTRACT.md:63"
+      ],
+      "name": "vp-direct",
+      "prefix": "components/vp-direct/",
+      "scope": "public"
+    },
+    {
+      "detail": "Production tooling for profile checks, capture and recorded replay, including a pinned Vision Engine wheel.",
+      "evidence": [
+        "OWNERSHIP.json:10",
+        "docs/COMPONENTS.md:63",
+        "components/blender-visual-qa/README.md:7"
+      ],
+      "name": "blender-visual-qa",
+      "prefix": "components/blender-visual-qa/",
+      "scope": "public"
+    },
+    {
+      "detail": "Production tooling for asset contracts, licence policy, scheduling and cache. Provider qualification has its own evidence.",
+      "evidence": [
+        "OWNERSHIP.json:11",
+        "components/asset-factory/README.md:5"
+      ],
+      "name": "asset-factory",
+      "prefix": "components/asset-factory/",
+      "scope": "public"
+    },
+    {
+      "detail": "Production tooling at the Studio LOOK command boundary.",
+      "evidence": [
+        "OWNERSHIP.json:12",
+        "components/studio/look/USAGE.md:6"
+      ],
+      "name": "studio",
+      "prefix": "components/studio/",
+      "scope": "public"
+    },
+    {
+      "detail": "Candidate-only offline adapters, cells and checker. MAIN owns product emitters.",
+      "evidence": [
+        "OWNERSHIP.json:13",
+        "components/measurement-engine/SINK_CONTRACT.md:5",
+        "components/measurement-engine/src/engine/agent/f1_qemu_desk.py:19",
+        "components/measurement-engine/tools/sink_check.py:446"
+      ],
+      "name": "measurement-engine",
+      "prefix": "components/measurement-engine/",
+      "scope": "candidate"
+    }
+  ],
+  "maintenance": {
+    "evidence": [
+      "OWNERSHIP.json:5",
+      "OWNERSHIP.json:13"
+    ]
+  },
+  "relationships": [
+    {
+      "direction": "forward",
+      "evidence": [
+        "docs/ARCHITECTURE.md:23",
+        "docs/ARCHITECTURE.md:120",
+        "docs/ARCHITECTURE.md:135"
+      ],
+      "evidence_class": "Static wiring",
+      "from": "adapter",
+      "id": "adapter_frames",
+      "label": "Publishes frame evidence for Core verification",
+      "scope": "product",
+      "to": "core",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "direction": "both",
+      "evidence": [
+        "docs/ARCHITECTURE.md:22",
+        "docs/ARCHITECTURE.md:76"
+      ],
+      "evidence_class": "Static wiring",
+      "from": "adapter",
+      "id": "adapter_host",
+      "label": "Runs native workload interfaces",
+      "scope": "product",
+      "to": "host",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "direction": "forward",
+      "evidence": [
+        "docs/ARCHITECTURE.md:20",
+        "docs/AGENT_CONTRACT.md:40",
+        "docs/AGENT_CONTRACT.md:83"
+      ],
+      "evidence_class": "Contract",
+      "from": "harness",
+      "id": "agent_uses",
+      "label": "Observes, proposes and verifies via CLI or MCP",
+      "scope": "product",
+      "to": "viewpoint",
+      "views": [
+        "context"
+      ]
+    },
+    {
+      "direction": "both",
+      "evidence": [
+        "components/vp-direct/control/adapters_core/__init__.py:720",
+        "agents/metaviewer_agents/mvctl.py:764",
+        "docs/COMPONENTS.md:31",
+        "components/vp-direct/control/adapters_core/__init__.py:658"
+      ],
+      "evidence_class": "Static wiring",
+      "from": "binding",
+      "id": "binding_core",
+      "label": "Uses the Core transport for bound operations",
+      "scope": "product",
+      "to": "core",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "direction": "both",
+      "evidence": [
+        "components/vp-direct/control/adapters_core/__init__.py:146",
+        "docs/b5/G02_LIVE_SCRIPT.md:117",
+        "components/vp-direct/control/adapters_core/__init__.py:406"
+      ],
+      "evidence_class": "Private qualification path",
+      "from": "binding",
+      "id": "binding_tools",
+      "label": "Qualified owner configuration for the private desk route",
+      "scope": "private",
+      "to": "tools",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "direction": "forward",
+      "evidence": [
+        "agents/metaviewer_agents/mvctl.py:764",
+        "components/vp-direct/control/adapters_core/__init__.py:720"
+      ],
+      "evidence_class": "Static wiring",
+      "from": "cli",
+      "id": "cli_binding",
+      "label": "Selects registered operation and effective binding",
+      "scope": "product",
+      "to": "binding",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "direction": "both",
+      "evidence": [
+        "docs/ARCHITECTURE.md:74",
+        "docs/AGENT_CONTRACT.md:83"
+      ],
+      "evidence_class": "Static wiring",
+      "from": "cli",
+      "id": "cli_core",
+      "label": "Core observation, proposal and verification",
+      "scope": "product",
+      "to": "core",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "direction": "both",
+      "evidence": [
+        "docs/ARCHITECTURE.md:21",
+        "docs/ARCHITECTURE.md:75"
+      ],
+      "evidence_class": "Static wiring",
+      "from": "core",
+      "id": "core_adapter",
+      "label": "Lifecycle and input requests with adapter events",
+      "scope": "product",
+      "to": "adapter",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "direction": "forward",
+      "evidence": [
+        "docs/ARCHITECTURE.md:24",
+        "docs/ARCHITECTURE.md:120",
+        "docs/ARCHITECTURE.md:121"
+      ],
+      "evidence_class": "Static wiring",
+      "from": "core",
+      "id": "core_journal",
+      "label": "Writes the session archive and evidence witnesses",
+      "scope": "product",
+      "to": "journal",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "direction": "forward",
+      "evidence": [
+        "components/measurement-engine/SINK_CONTRACT.md:5",
+        "components/measurement-engine/SINK_CONTRACT.md:13",
+        "components/measurement-engine/SINK_CONTRACT.md:27"
+      ],
+      "evidence_class": "Contract",
+      "from": "core",
+      "id": "core_measurement_contract",
+      "label": "Opt-in native rows (contract)",
+      "scope": "candidate",
+      "to": "measurement_rows",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "direction": "forward",
+      "evidence": [
+        "docs/AGENT_CONTRACT.md:40",
+        "hackathon/mcp/vp_mcp/vp_mcp.py:1309"
+      ],
+      "evidence_class": "Static wiring",
+      "from": "mcp",
+      "id": "mcp_cli",
+      "label": "Invokes mvctl for the advertised desk call",
+      "scope": "product",
+      "to": "cli",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "direction": "forward",
+      "evidence": [
+        "components/measurement-engine/tools/sink_check.py:1",
+        "components/measurement-engine/tools/sink_check.py:446"
+      ],
+      "evidence_class": "Static wiring",
+      "from": "measurement",
+      "id": "measure_rows",
+      "label": "Reads sealed JSONL and validates streams offline",
+      "scope": "candidate",
+      "to": "measurement_rows",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "direction": "forward",
+      "evidence": [
+        "docs/AGENT_CONTRACT.md:77",
+        "docs/AGENT_CONTRACT.md:78"
+      ],
+      "evidence_class": "Contract",
+      "from": "human",
+      "id": "operator_uses",
+      "label": "Uses authenticated wall and takes or releases desk",
+      "scope": "product",
+      "to": "viewpoint",
+      "views": [
+        "context"
+      ]
+    },
+    {
+      "direction": "both",
+      "evidence": [
+        "daemon-adapter/internal/headless/qemu_desk_launch.py:6061",
+        "daemon-adapter/internal/headless/qemu_desk_launch.py:6966"
+      ],
+      "evidence_class": "Private qualification path",
+      "from": "tools",
+      "id": "provider_core",
+      "label": "Desk proposals and Core observations",
+      "scope": "private",
+      "to": "core",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "direction": "both",
+      "evidence": [
+        "docs/retention_service/REA_INTEGRATION.md:9",
+        "docs/retention_service/REA_INTEGRATION.md:21"
+      ],
+      "evidence_class": "Proposal",
+      "from": "rea",
+      "id": "rea_retention",
+      "label": "Proposed authenticated readiness and retention calls",
+      "scope": "proposed",
+      "to": "retention",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "direction": "both",
+      "evidence": [
+        "retention_service/server/__main__.py:182",
+        "retention_service/server/__main__.py:215"
+      ],
+      "evidence_class": "Static wiring",
+      "from": "retention",
+      "id": "retention_backend",
+      "label": "Opens backend and reads or writes retained state",
+      "scope": "product",
+      "to": "retention_store",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "direction": "both",
+      "evidence": [
+        "docs/b5/g02_private_runtime.py:751",
+        "daemon-adapter/internal/headless/qemu_desk_launch.py:1",
+        "docs/b5/G02_LIVE_SCRIPT.md:119"
+      ],
+      "evidence_class": "Private qualification path",
+      "from": "tools",
+      "id": "tools_guest",
+      "label": "Launches, manages and settles the qualified desk",
+      "scope": "private",
+      "to": "guest",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "direction": "forward",
+      "evidence": [
+        "docs/b5/G02_LIVE_SCRIPT.md:119",
+        "docs/b5/g02_private_runtime.py:2165",
+        "docs/b5/g02_private_runtime.py:2249",
+        "docs/b5/g02_private_runtime.py:2261"
+      ],
+      "evidence_class": "Private qualification path",
+      "from": "tools",
+      "id": "tools_ledger",
+      "label": "Records custody, settlement and signed evidence",
+      "scope": "private",
+      "to": "private_store",
+      "views": [
+        "containers"
+      ]
+    },
+    {
+      "direction": "both",
+      "evidence": [
+        "docs/ARCHITECTURE.md:22",
+        "docs/ARCHITECTURE.md:76"
+      ],
+      "evidence_class": "Static wiring",
+      "from": "viewpoint",
+      "id": "viewpoint_host",
+      "label": "Native execution, display and input",
+      "scope": "product",
+      "to": "host",
+      "views": [
+        "context"
+      ]
+    },
+    {
+      "direction": "forward",
+      "evidence": [
+        "docs/b5/G02_LIVE_SCRIPT.md:117"
+      ],
+      "evidence_class": "Private qualification path",
+      "from": "viewpoint",
+      "id": "viewpoint_tools",
+      "label": "Qualified desk authority for private G02",
+      "scope": "private",
+      "to": "tools",
+      "views": [
+        "context"
+      ]
+    },
+    {
+      "direction": "both",
+      "evidence": [
+        "docs/ARCHITECTURE.md:19",
+        "docs/ARCHITECTURE.md:73",
+        "docs/ARCHITECTURE.md:135",
+        "ui/electron/hostBindings.js:986"
+      ],
+      "evidence_class": "Static wiring",
+      "from": "wall",
+      "id": "wall_core",
+      "label": "Correlated intents, admitted state and verified frames",
+      "scope": "product",
+      "to": "core",
+      "views": [
+        "containers"
+      ]
+    }
+  ],
+  "revisions": {
+    "candidate": "5a1e9b271265ff207ee3601c6547a4ec20a6af3e",
+    "public_inventory": "fc1d4842c61fceffed4f44ab8ce735a55887b34b"
+  },
+  "schema": "viewpoint.c4.inventory.v1",
+  "sources": {
+    "OWNERSHIP.json": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "97cc27772ce6bdb7424404c404d7e872c6658f5f"
+      },
+      "lines": {
+        "10": {
+          "end": 10,
+          "sha256_lf": "05fd6be32399cada8e9cc9918fdd0af04dbe4faf0654bfd4c8c5ad122b0ff84a"
+        },
+        "11": {
+          "end": 11,
+          "sha256_lf": "c8361bdc3cff0ed2fdd80c788605af3243d55cf9b00a9531108672513d15ab56"
+        },
+        "12": {
+          "end": 12,
+          "sha256_lf": "5fd9c599f80b147a7898c6467957a58b726261f8f47f44f3657ba3c514d2d915"
+        },
+        "13": {
+          "end": 13,
+          "sha256_lf": "8a17a76aa7f955d05e5874436af71af019fe1d65c74d594e24f2c208b9bf5a92"
+        },
+        "3": {
+          "end": 3,
+          "sha256_lf": "a955ff24ea0fb432b140a15048a2aecfbd4c3c0f9c319ff4260c3bcdca5d6a67"
+        },
+        "5": {
+          "end": 5,
+          "sha256_lf": "d4c987bd2c412b79fc833dab3a95c084faa751926f34adfedc635812ba13e273"
+        },
+        "6": {
+          "end": 6,
+          "sha256_lf": "0c1c79517578ad4a270e5b6cf17cf43ec1374491d73ab567b53f8a2df390a4dd"
+        },
+        "7": {
+          "end": 7,
+          "sha256_lf": "db5def3adab8455da2603003a225d85d5198a879c8678a0db0b9277c0b6a686d"
+        },
+        "8": {
+          "end": 8,
+          "sha256_lf": "082a3e905f7eba6fe1664997d75f8a8107c3017f87aba632060cd8b7b6f9664a"
+        },
+        "9": {
+          "end": 9,
+          "sha256_lf": "437a8432fa99063ad8f2e38f971b18b93449ccdeea26dd10c9a1504e0004a781"
+        }
+      },
+      "public_inventory": {
+        "component": "ViewPoint",
+        "entry_points": "ABSENT",
+        "git_mode": "100644",
+        "kind": "doc",
+        "object_id": "8483884ecaae6687542c4a471cc90959cc014170",
+        "owner_front": "ABSENT",
+        "row": 34,
+        "shard": "INV-stewardship.jsonl"
+      }
+    },
+    "agents/metaviewer_agents/mvctl.py": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "228329d6f1b16bfedff212362681802798427943"
+      },
+      "lines": {
+        "1201": {
+          "end": 1201,
+          "sha256_lf": "1b3aa723012af7921a66632859d6d7b2d54ef842dc1096456d6cc1e21109ffa7"
+        },
+        "764": {
+          "end": 764,
+          "sha256_lf": "92c11dff85e428c1a5278c85ab73fb2fb68ff20171b8b0a65354d9b8853d4edf"
+        }
+      },
+      "public_inventory": {
+        "component": "MetaViewer agents",
+        "entry_points": [
+          {
+            "name": "metaviewer_agents.mvctl",
+            "state": "statically reachable",
+            "surface": "Python module CLI"
+          },
+          {
+            "name": "mvctl.main",
+            "state": "statically reachable",
+            "surface": "Python module CLI"
+          }
+        ],
+        "git_mode": "100644",
+        "kind": "product code",
+        "object_id": "e821ad7338fcc5d10d03fc8ae07630544d122eb4",
+        "owner_front": "ABSENT",
+        "row": 51,
+        "shard": "INV-stewardship.jsonl"
+      }
+    },
+    "agents/pyproject.toml": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "24aacb739b8df1ace2d3f917da24235c5faf28a8"
+      },
+      "lines": {
+        "1": {
+          "end": 1,
+          "sha256_lf": "702a81c3836edef2d0ba11d2353fb6dabc777150a7ca83ea0d9e9a70313feabb"
+        }
+      },
+      "public_inventory": {
+        "component": "MetaViewer agents",
+        "entry_points": "ABSENT",
+        "git_mode": "100644",
+        "kind": "tooling",
+        "object_id": "e9594844d03566bac40e549dfaf7b53fe59552b0",
+        "owner_front": "ABSENT",
+        "row": 72,
+        "shard": "INV-stewardship.jsonl"
+      }
+    },
+    "catalogue/nodes.jsonl": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "edb0a3d647bd8f1587dc4ec9a291c505fff437ca"
+      },
+      "public_inventory": {
+        "component": "catalogue",
+        "entry_points": "ABSENT",
+        "git_mode": "100644",
+        "kind": "generated index",
+        "object_id": "0a7d85afb8f892d83e76fef615d1c89987a8995a",
+        "owner_front": "ABSENT",
+        "row": 1,
+        "shard": "INV-maps.jsonl"
+      }
+    },
+    "components/asset-factory/README.md": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "0783881ac44fca29d1074cfe5efda2df1f0e0260"
+      },
+      "lines": {
+        "5": {
+          "end": 9,
+          "sha256_lf": "2d27d7e87b077e7b897b9a7903445f5959e566f499205fc9f668bdc69c30c330"
+        }
+      },
+      "public_inventory": {
+        "component": "asset-factory",
+        "entry_points": "ABSENT",
+        "git_mode": "100644",
+        "kind": "doc",
+        "object_id": "0783881ac44fca29d1074cfe5efda2df1f0e0260",
+        "owner_front": "asset-factory",
+        "row": 3,
+        "shard": "INV-production.jsonl"
+      }
+    },
+    "components/blender-visual-qa/README.md": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "187e6ab42c2f97b0a9b20bea0391292c3ca3292a"
+      },
+      "lines": {
+        "7": {
+          "end": 7,
+          "sha256_lf": "ec9ae88c9c7fbe9143f657eb630e2750fd7ce57604c6d3b78fd35e2eb8fdcaf6"
+        }
+      },
+      "public_inventory": {
+        "component": "blender-visual-qa",
+        "entry_points": "ABSENT",
+        "git_mode": "100644",
+        "kind": "doc",
+        "object_id": "187e6ab42c2f97b0a9b20bea0391292c3ca3292a",
+        "owner_front": "blender-visual-qa",
+        "row": 636,
+        "shard": "INV-production.jsonl"
+      }
+    },
+    "components/measurement-engine/SINK_CONTRACT.md": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "ee1f0892c5b205f88dac184d9d27d113c19146d7"
+      },
+      "lines": {
+        "13": {
+          "end": 16,
+          "sha256_lf": "b82275931690724913530fb53eb1f02a329fdfc50019c6105b2ca74e6880eceb"
+        },
+        "27": {
+          "end": 27,
+          "sha256_lf": "5d2988db43b16e5a918a3f08c087f40157ed14799d794cec97cb7eb9e22dcac2"
+        },
+        "48": {
+          "end": 50,
+          "sha256_lf": "e57ea410ac5cf504b9dd0c36c185726fb92ccec5fe8697aa286a289976321b0e"
+        },
+        "5": {
+          "end": 7,
+          "sha256_lf": "6f5d4410566d86a28e37799da7a4ed1b4cdfe39fa274fe3443949d33b39de885"
+        },
+        "69": {
+          "end": 69,
+          "sha256_lf": "65fc5628d393d95d099e6e4f5b0986016e997197eed7878a5bfbd2a51fdc44f2"
+        },
+        "79": {
+          "end": 86,
+          "sha256_lf": "561522e945035edca7dd60320ef1a266624bd9df91bd6ac6edc077f8355e5ebb"
+        }
+      },
+      "public_inventory": "ABSENT — do not invent"
+    },
+    "components/measurement-engine/src/engine/agent/f1_qemu_desk.py": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "1e86ed01b27d01babe61e9e518de6c0a56c20975"
+      },
+      "lines": {
+        "19": {
+          "end": 25,
+          "sha256_lf": "d3c374b7cf9868a47096aaf84e67760f7e4d9f5b0a4cbbee7843e726b86c8a9c"
+        }
+      },
+      "public_inventory": "ABSENT — do not invent"
+    },
+    "components/measurement-engine/tools/sink_check.py": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "b7ecc6be83592bf64c04f280e5bf7d6e69cb8f1c"
+      },
+      "lines": {
+        "1": {
+          "end": 5,
+          "sha256_lf": "762683cba1c801f14406032b245b9bef77370e31017d07c2d18892e1910474c7"
+        },
+        "446": {
+          "end": 455,
+          "sha256_lf": "7562771caa28459bce04b69c909a2cdd7c6cdd9b4ee8f5a399bad0c6e96918d1"
+        }
+      },
+      "public_inventory": "ABSENT — do not invent"
+    },
+    "components/studio/look/USAGE.md": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "b31ff3cbd39dd176ed20677b9ad5fbe0946be5a8"
+      },
+      "lines": {
+        "6": {
+          "end": 12,
+          "sha256_lf": "0666807870391f8ec87a30e51e08f126c295a8ebfaece68bf1dbff9582d2fb39"
+        }
+      },
+      "public_inventory": {
+        "component": "studio",
+        "entry_points": "ABSENT",
+        "git_mode": "100644",
+        "kind": "doc",
+        "object_id": "b31ff3cbd39dd176ed20677b9ad5fbe0946be5a8",
+        "owner_front": "studio",
+        "row": 1050,
+        "shard": "INV-production.jsonl"
+      }
+    },
+    "components/video-rea/contracts/ext/PINS.json": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "e5eb8ad783884282cc235b573418d18c844da708"
+      },
+      "public_inventory": {
+        "component": "video-rea",
+        "entry_points": "ABSENT",
+        "git_mode": "100644",
+        "kind": "contract",
+        "object_id": "e5eb8ad783884282cc235b573418d18c844da708",
+        "owner_front": "video-rea",
+        "row": 4,
+        "shard": "INV-action-video.jsonl"
+      }
+    },
+    "components/video-rea/contracts/ext/generations/adde9a173f726d6f95380386ff43c844c2afe7a95988091277f2040a1da2c8e2/PINS.json": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "e5eb8ad783884282cc235b573418d18c844da708"
+      },
+      "public_inventory": {
+        "component": "video-rea",
+        "entry_points": "ABSENT",
+        "git_mode": "100644",
+        "kind": "contract",
+        "object_id": "e5eb8ad783884282cc235b573418d18c844da708",
+        "owner_front": "video-rea",
+        "row": 5,
+        "shard": "INV-action-video.jsonl"
+      }
+    },
+    "components/video-rea/contracts/ext/verify.py": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "5ad77a5f539f7fad62c1a276b9e66c5d89561000"
+      },
+      "lines": {
+        "196": {
+          "end": 197,
+          "sha256_lf": "24cb3e9f83adff2c197b29a6f02f68b70b155fb468a8b1543ea05205acce347e"
+        },
+        "197": {
+          "end": 197,
+          "sha256_lf": "9c04b1587d3274f19a94f29a3271cc19fa2bceaa8e23e8336a4681ccc4c73c9f"
+        }
+      },
+      "public_inventory": {
+        "component": "video-rea",
+        "entry_points": "ABSENT",
+        "git_mode": "100644",
+        "kind": "tooling",
+        "object_id": "5ad77a5f539f7fad62c1a276b9e66c5d89561000",
+        "owner_front": "video-rea",
+        "row": 37,
+        "shard": "INV-action-video.jsonl"
+      }
+    },
+    "components/vp-direct/control/adapters_core/__init__.py": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "415394e5275801524f1bcfda3c1c4802661a7992"
+      },
+      "lines": {
+        "146": {
+          "end": 158,
+          "sha256_lf": "da7f07b77aea0ef9e3f8c7d314029b339ba454665d822ea3cdb65b657a116d85"
+        },
+        "35": {
+          "end": 36,
+          "sha256_lf": "c6b1bb61c2c8ea3e91952fe57e2f563a15b01d5085722cb55c4be7b2310c9f77"
+        },
+        "406": {
+          "end": 418,
+          "sha256_lf": "e2f3dc0f4df7ac208caba6a63ba8cc9050b342a8c1e5c431f44cb4df93eb1cbc"
+        },
+        "658": {
+          "end": 666,
+          "sha256_lf": "f4ca972da4c5dd847b95ca3440aa4d69729dc74515b4b31327016624f7e15454"
+        },
+        "720": {
+          "end": 725,
+          "sha256_lf": "a1cdd305b3f8774d0129f664cb087a72f75ae39469bca1b2ca3dd6ccdf7301f8"
+        },
+        "727": {
+          "end": 731,
+          "sha256_lf": "1f19bc4ab6712d4899751fc77dd9c352dd194b296b2278c908b0ee88349a36c9"
+        }
+      },
+      "public_inventory": {
+        "component": "vp-direct",
+        "entry_points": [
+          {
+            "name": "build_bindings",
+            "state": "statically reachable",
+            "surface": "control adapter"
+          },
+          {
+            "name": "NativeCoreTransport",
+            "state": "statically reachable",
+            "surface": "headless mailbox"
+          }
+        ],
+        "git_mode": "100644",
+        "kind": "product code",
+        "object_id": "34e075f3643a57181457a2638778c425b34adb89",
+        "owner_front": "vp-direct",
+        "row": 252,
+        "shard": "INV-direct.jsonl"
+      }
+    },
+    "contracts/v0.3/demo_control.schema.json": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "4efc3ca622d55cf4fc6b7d6d2430a5488204e85b"
+      },
+      "lines": {
+        "3": {
+          "end": 3,
+          "sha256_lf": "46478068d2ca97815c9d230ce984cfb4cd763b203c50c8a5336a07d116dc2243"
+        }
+      },
+      "public_inventory": {
+        "component": "MetaViewer core",
+        "entry_points": [
+          {
+            "name": "demo control CLI request producer",
+            "state": "statically reachable",
+            "surface": "desktop host"
+          },
+          {
+            "name": "private controller request guard",
+            "state": "statically reachable",
+            "surface": "desktop host"
+          }
+        ],
+        "git_mode": "100644",
+        "kind": "contract",
+        "object_id": "4efc3ca622d55cf4fc6b7d6d2430a5488204e85b",
+        "owner_front": "ABSENT",
+        "row": 1296,
+        "shard": "INV-contracts.jsonl"
+      }
+    },
+    "core/src/bin/metaviewer-core.rs": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "9e254d2173f36d2a1c7927dcf216abbbf79a0d82"
+      },
+      "lines": {
+        "19": {
+          "end": 21,
+          "sha256_lf": "c7aafc9e4138860347e8a8d16ebfa37dbf944c7356e8e5b412bcdf1998148593"
+        }
+      },
+      "public_inventory": {
+        "component": "core",
+        "entry_points": [
+          {
+            "name": "metaviewer-core",
+            "state": "registered",
+            "surface": "Rust binary"
+          }
+        ],
+        "git_mode": "100644",
+        "kind": "product code",
+        "object_id": "9e254d2173f36d2a1c7927dcf216abbbf79a0d82",
+        "owner_front": "ABSENT",
+        "row": 5,
+        "shard": "INV-runtime.jsonl"
+      }
+    },
+    "core/src/serve/mod.rs": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "c2d6b89098da90fa4e7c0ca185930e93435832e0"
+      },
+      "lines": {
+        "2347": {
+          "end": 2356,
+          "sha256_lf": "54502eccbc762ca4766b464cf840e1732fd452f16855b37eafe013dcb2f54e8d"
+        }
+      },
+      "public_inventory": {
+        "component": "core",
+        "entry_points": [
+          {
+            "name": "metaviewer-core",
+            "state": "statically reachable",
+            "surface": "Rust binary"
+          },
+          {
+            "name": "serve",
+            "state": "registered",
+            "surface": "Rust library"
+          },
+          {
+            "name": "serve",
+            "state": "statically reachable",
+            "surface": "runtime boundary"
+          }
+        ],
+        "git_mode": "100644",
+        "kind": "product code",
+        "object_id": "c6a383c7308c17e33744436f05fcbcc640ed028b",
+        "owner_front": "ABSENT",
+        "row": 37,
+        "shard": "INV-runtime.jsonl"
+      }
+    },
+    "daemon-adapter/cmd/mv-daemon-adapter/main.go": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "2f5fe8c6f16ed0a85352bb511e7dffd2900aac5f"
+      },
+      "lines": {
+        "13": {
+          "end": 13,
+          "sha256_lf": "315d64f971b24f701d34c77f125ad93d70b7b40a02c0236b045393e24bf6b5fd"
+        }
+      },
+      "public_inventory": {
+        "component": "daemon-adapter",
+        "entry_points": [
+          {
+            "name": "mv-daemon-adapter",
+            "state": "registered",
+            "surface": "Go command"
+          }
+        ],
+        "git_mode": "100644",
+        "kind": "product code",
+        "object_id": "2f5fe8c6f16ed0a85352bb511e7dffd2900aac5f",
+        "owner_front": "ABSENT",
+        "row": 135,
+        "shard": "INV-runtime.jsonl"
+      }
+    },
+    "daemon-adapter/go.mod": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "8de0321b01d56e0890060182925880f645948861"
+      },
+      "public_inventory": {
+        "component": "daemon-adapter",
+        "entry_points": "ABSENT",
+        "git_mode": "100644",
+        "kind": "tooling",
+        "object_id": "8de0321b01d56e0890060182925880f645948861",
+        "owner_front": "ABSENT",
+        "row": 137,
+        "shard": "INV-runtime.jsonl"
+      }
+    },
+    "daemon-adapter/internal/headless/qemu_desk_launch.py": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "485e8dacd0427ee13cb0a31f9b6e3dc5c3376e16"
+      },
+      "lines": {
+        "1": {
+          "end": 13,
+          "sha256_lf": "03f27860b9d1c54d87131b5826e01207aaaf44c96f326f524cd4a06bdfb08489"
+        },
+        "6061": {
+          "end": 6072,
+          "sha256_lf": "a8e10bda0a9eadf84068a25a6c229499d6898ff21b4564e2d36a747998cb3e7c",
+          "candidate_line": 6060,
+          "candidate_end": 6071
+        },
+        "6966": {
+          "end": 6981,
+          "sha256_lf": "dfc300a8355c915e6db2e72d4dd2ffb40685fa9cb1ad2a3f7cc87311b713fb67",
+          "candidate_line": 6965,
+          "candidate_end": 6980
+        }
+      },
+      "public_inventory": "ABSENT — do not invent"
+    },
+    "docs/AGENT_CONTRACT.md": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "13fccd7e84474d9d04f96962411a50e4f7af8720"
+      },
+      "lines": {
+        "40": {
+          "end": 40,
+          "sha256_lf": "048b8027dc963d6be920f5fc7b0e2a5c9d4a8849cb6c99e4efde9738ddade0ba"
+        },
+        "63": {
+          "end": 63,
+          "sha256_lf": "0d472f4d0fbd99754ff13fc5debd04cc8b27093a2e961b06209948587992e068"
+        },
+        "77": {
+          "end": 77,
+          "sha256_lf": "13c79ce323a95c63618be4be607098bb8657163af2fadb4f74dfff3fc92bf7f4"
+        },
+        "78": {
+          "end": 78,
+          "sha256_lf": "21bf145a8d2347c1e5f4410d367950f65bee9a5358062d9c93d0a6ce6f65aea6"
+        },
+        "80": {
+          "end": 80,
+          "sha256_lf": "5b1dc6933e2bb2673a773dc0010ce3ba1150e87c1ac5c0673c920480f50e2259"
+        },
+        "83": {
+          "end": 83,
+          "sha256_lf": "a9e59c5c010dfb6b879be05454c6480ff6d6565d1883f820f7f689816b588c36"
+        }
+      },
+      "public_inventory": "ABSENT — do not invent"
+    },
+    "docs/ARCHITECTURE.md": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "0e658bfb31da411114fd7fc25a01a789684a2461"
+      },
+      "lines": {
+        "120": {
+          "end": 120,
+          "sha256_lf": "3e8dcf37daaebcb99418ef420c102f3b0590f556124987cdbff2331aa0d2dd10"
+        },
+        "121": {
+          "end": 121,
+          "sha256_lf": "d95db8393092947c8eb54948523cd5e24ddac874612f30d6d5460943084fc2ad"
+        },
+        "135": {
+          "end": 137,
+          "sha256_lf": "929edb8575987c546d80dd43ba02a8feffb6a75192ffce13106355d4ffd8238c"
+        },
+        "170": {
+          "end": 170,
+          "sha256_lf": "7fc4b7550aa4d7a402d36840dde918421f7c530949666adc8c162977171bad99"
+        },
+        "171": {
+          "end": 171,
+          "sha256_lf": "054b8d535fbf25de5da42d3be15d062702bb31a8e622e359b6cd1046a85e08c7"
+        },
+        "172": {
+          "end": 172,
+          "sha256_lf": "f74c8812046376bf9471383ab2dd2816eeaf2efd910f409dca2de27bf808c571"
+        },
+        "19": {
+          "end": 24,
+          "sha256_lf": "f7a215e659a0699db3d01ddb738063a70e2d263390435d569528ad7955023221"
+        },
+        "20": {
+          "end": 20,
+          "sha256_lf": "d64c6acc1de1e2a1d7799fd7541bdcd6326cf78d3e11051572651dfb7a925a08"
+        },
+        "21": {
+          "end": 21,
+          "sha256_lf": "3fbdcb8702b8e651b5748f0dfd1c9e74ec8af35df776a9d7ab76950e1361a2e7"
+        },
+        "22": {
+          "end": 22,
+          "sha256_lf": "48e6d4871542774ee5f499242846134f3a08c5a3ca93cadd08cd05a735989f00"
+        },
+        "23": {
+          "end": 23,
+          "sha256_lf": "b38e7c15a4181dbb688c52426871095a3cffaa4c7bd76da6110d2f8d049fd7b8"
+        },
+        "24": {
+          "end": 24,
+          "sha256_lf": "7e5271d3101e947e484786ec625c266a3fad844af3a38e50b0796429f75fe100"
+        },
+        "35": {
+          "end": 37,
+          "sha256_lf": "afbb333a3818a6189097dac0fc53143ef655eb403effe93144dc6df07f21b9ab"
+        },
+        "53": {
+          "end": 53,
+          "sha256_lf": "3c2db376dfdf90077d2ed15f8ec15da959160051e72b28effc3916e69791f301"
+        },
+        "73": {
+          "end": 73,
+          "sha256_lf": "bf4f2b132d97549ba2ddbfab1d7cde5f15424d513937b000fdeec94140938c6a"
+        },
+        "74": {
+          "end": 74,
+          "sha256_lf": "f4647669bb9d4a3cde6529113048bed656600cec5e5a645876c92039e7d6e54d"
+        },
+        "75": {
+          "end": 75,
+          "sha256_lf": "4360ae938efa3408cf1ede14abed14914c587dbb6ae909ac76bc1d9d2213e80a"
+        },
+        "76": {
+          "end": 76,
+          "sha256_lf": "ee9207fdddc437a2de76d26108b76977168244b0aef4b93092d775c0b0cf84b0"
+        }
+      },
+      "public_inventory": {
+        "component": "docs",
+        "entry_points": "ABSENT",
+        "git_mode": "100644",
+        "kind": "doc",
+        "object_id": "51827f98e64b399b499a886b07188f4c60177456",
+        "owner_front": "ABSENT",
+        "row": 170,
+        "shard": "INV-stewardship.jsonl"
+      }
+    },
+    "docs/COMPONENTS.md": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "edb4777f7d623e22885f9f3952030d23fe9604ce"
+      },
+      "lines": {
+        "19": {
+          "end": 19,
+          "sha256_lf": "e798b40a0e6ba40ffe878439cf27366067d3054fae5580dc9322fa60bf67139b"
+        },
+        "23": {
+          "end": 23,
+          "sha256_lf": "f4ae53723ea01037af169ff2859bca241a861fcbcc77c7a6bbe0090bbbb5af0f"
+        },
+        "27": {
+          "end": 27,
+          "sha256_lf": "d2c0a42f44171ccf30defa9a1521495e790a5d20cf7b72e102ff57636de7c062"
+        },
+        "31": {
+          "end": 31,
+          "sha256_lf": "b8d36702b0f672e7d8d94d2f84799eb97585cf99dcee553c0a30cfcea379f30a"
+        },
+        "43": {
+          "end": 43,
+          "sha256_lf": "5cce2355f453f63157b565729e43c5c370484d8fa5b6555174008325fd3e7f54"
+        },
+        "63": {
+          "end": 63,
+          "sha256_lf": "fc1d8dddf2697341f645bf28dd23e7f18747be80c58fc20d0697700db6a30619"
+        },
+        "69": {
+          "end": 69,
+          "sha256_lf": "9d69a62e3beed078d17cafabd74c779348e4addfa01f3d2733df87f737b3084e"
+        },
+        "75": {
+          "end": 75,
+          "sha256_lf": "5f36491d4af488ade8112b5794e259da73f26da7b7f02b59746740430ea6b12b"
+        }
+      },
+      "public_inventory": {
+        "component": "docs",
+        "entry_points": "ABSENT",
+        "git_mode": "100644",
+        "kind": "doc",
+        "object_id": "15dca13b3cc250db73f1b0e8d86fbb29a3bfca4f",
+        "owner_front": "ABSENT",
+        "row": 178,
+        "shard": "INV-stewardship.jsonl"
+      }
+    },
+    "docs/b5/G02_LIVE_SCRIPT.md": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "986f6d923b658a42b8f9fc6eb6582a3c2b84a195"
+      },
+      "lines": {
+        "117": {
+          "end": 117,
+          "sha256_lf": "64757dc6ade9d0e2ef739847ddeee40e6cdc38a2e97137050588d5435df70a76"
+        },
+        "119": {
+          "end": 119,
+          "sha256_lf": "1aa2e0b792393d072161e8258837e2bb82800b58d42dd523b064f7a1f3c6ca31"
+        },
+        "121": {
+          "end": 121,
+          "sha256_lf": "2b2322b0005fabc5fb80db32e4a480ca7188fbdf0e3459274a641ca2f52a1eec"
+        },
+        "163": {
+          "end": 163,
+          "sha256_lf": "bed4ca64b5ccf9515a22f392fc6d2dca7fe29ffb47c18e1a1fcb7bea9e635add"
+        },
+        "171": {
+          "end": 171,
+          "sha256_lf": "23d42f4c08cbd82418423e86156022bdcd2962dbe0bbf487301e6ccb6409dcde"
+        }
+      },
+      "public_inventory": "ABSENT — do not invent"
+    },
+    "docs/b5/g02_private_runtime.py": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "3ec1800babc0cfe3199a84cfad761b4408a41a38"
+      },
+      "lines": {
+        "2165": {
+          "end": 2168,
+          "sha256_lf": "af1b925c60ea2fc520ed11c751692e7a5e8cbe458726b8c887cf13e9b7c630b4"
+        },
+        "2249": {
+          "end": 2252,
+          "sha256_lf": "44f927607e66b44f707076d48c7283187d640df95297402ab9de62c076d8e237"
+        },
+        "2261": {
+          "end": 2262,
+          "sha256_lf": "c93dd35520fb055ab9ad2cdaedde01aa38de8f8000ee45abda2d1389fa1944ab"
+        },
+        "751": {
+          "end": 765,
+          "sha256_lf": "824579e159b616aa811ba5b59d6ce4f3addf72cda7d9f6975689db74c956e228"
+        },
+        "952": {
+          "end": 957,
+          "sha256_lf": "af84a837c1517d6942657b1a1de435d91940ea4edc2f7bf2899e75af2fed42d9"
+        },
+        "963": {
+          "end": 969,
+          "sha256_lf": "d0da9d6cd56facae92967cfe1fe5d5be2a2db49051a0a98f451d2b4a9a352648"
+        }
+      },
+      "public_inventory": "ABSENT — do not invent"
+    },
+    "docs/retention_service/REA_INTEGRATION.md": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "9b5879e794e31a43b5bb837a144617225977cd49"
+      },
+      "lines": {
+        "21": {
+          "end": 21,
+          "sha256_lf": "9d76573f6726076f20901a09d8103df8739e80dc6e6776d37a12c29d97f3ac91"
+        },
+        "3": {
+          "end": 3,
+          "sha256_lf": "c462220efef432015e99fe822eabfb473c5933ab686592d7186a155785c9c0f2"
+        },
+        "35": {
+          "end": 35,
+          "sha256_lf": "431f8e2a04bf1b1fc105b80abb25db33a9e627205f799641c27b0fe4522f8366"
+        },
+        "9": {
+          "end": 9,
+          "sha256_lf": "df030490342fbc12358d547132a58251d4b805509ba9ad242e89592e530c2a3c"
+        }
+      },
+      "public_inventory": {
+        "component": "docs",
+        "entry_points": "ABSENT",
+        "git_mode": "100644",
+        "kind": "doc",
+        "object_id": "9b5879e794e31a43b5bb837a144617225977cd49",
+        "owner_front": "ABSENT",
+        "row": 244,
+        "shard": "INV-stewardship.jsonl"
+      }
+    },
+    "hackathon/mcp/vp_mcp/vp_mcp.py": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "9a5cf0204ab2a160013838d4edf3f62f2017eb1b"
+      },
+      "lines": {
+        "1256": {
+          "end": 1259,
+          "sha256_lf": "c580c26fb9942530a2a020230298aaea3baf707a0cf7465b65081d9a77b75cf3"
+        },
+        "1309": {
+          "end": 1315,
+          "sha256_lf": "8e0715b5816c346750ef27b2cb960d31023b07798472231033f258aa0728946d"
+        }
+      },
+      "public_inventory": {
+        "component": "hackathon/mcp/vp_mcp",
+        "entry_points": [
+          {
+            "name": "viewpoint-agent",
+            "state": "registered",
+            "surface": "MCP stdio server"
+          },
+          {
+            "name": "viewpoint-agent",
+            "state": "statically reachable",
+            "surface": "MCP stdio server"
+          }
+        ],
+        "git_mode": "100644",
+        "kind": "hackathon",
+        "object_id": "bc6a29d2d891f01084e4c6b914654bfff6678520",
+        "owner_front": "ABSENT",
+        "row": 37,
+        "shard": "INV-publication.jsonl"
+      }
+    },
+    "memoryweb-builtin/sites/sample-chat/site.json": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "8f73fd36a2de47d3647524c6de833de7ca0feec5"
+      },
+      "lines": {
+        "1": {
+          "end": 1,
+          "sha256_lf": "79895f94f9e52165c4c93f1350083862789a7290c408358c0157909ef3a91804"
+        }
+      },
+      "public_inventory": {
+        "component": "memoryweb-builtin",
+        "entry_points": "ABSENT",
+        "git_mode": "100644",
+        "kind": "site",
+        "object_id": "8f73fd36a2de47d3647524c6de833de7ca0feec5",
+        "owner_front": "ABSENT",
+        "row": 510,
+        "shard": "INV-runtime.jsonl"
+      }
+    },
+    "retention_service/server/__main__.py": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "e51f1fb4ab00be2cbc7508c4c626f6f48779f8c9"
+      },
+      "lines": {
+        "17": {
+          "end": 24,
+          "sha256_lf": "ee16e764fe9ba66e25567a8bdbca53b19568f672e770273253851e294e46ca18"
+        },
+        "182": {
+          "end": 184,
+          "sha256_lf": "1eb03925f5d3165ae860fe288b507d1c6e3bf4aee7969aa024769c0de19246ae"
+        },
+        "215": {
+          "end": 217,
+          "sha256_lf": "5efa3dabdfc0fb22bcac6a8cb2d3c4d542b7d60b5d5da889a0a0718ab6b74fa2"
+        },
+        "226": {
+          "end": 235,
+          "sha256_lf": "d904dbaff5bf2315085cc8ec00a5074ad03cc40c951e944066836ff6c81cdd83"
+        }
+      },
+      "public_inventory": {
+        "component": "retention_service",
+        "entry_points": [
+          {
+            "name": "python -m retention_service.server",
+            "state": "registered",
+            "surface": "Python module CLI"
+          },
+          {
+            "name": "python -m retention_service.server --config --approval",
+            "state": "registered",
+            "surface": "TLS opt-in CLI"
+          }
+        ],
+        "git_mode": "100644",
+        "kind": "product code",
+        "object_id": "e51f1fb4ab00be2cbc7508c4c626f6f48779f8c9",
+        "owner_front": "ABSENT",
+        "row": 545,
+        "shard": "INV-runtime.jsonl"
+      }
+    },
+    "route/docs.jsonl": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "b2d14924929c29c43a2f9b1365d68762c711d658"
+      },
+      "public_inventory": {
+        "component": "route",
+        "entry_points": "ABSENT",
+        "git_mode": "100644",
+        "kind": "generated index",
+        "object_id": "50bfeee707f51b7d2dafeab0bd0665298bb28117",
+        "owner_front": "ABSENT",
+        "row": 749,
+        "shard": "INV-maps.jsonl"
+      }
+    },
+    "route/route_query.py": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "93ac2245eeb947335a3bb42cab6c38dd8f6f43d0"
+      },
+      "lines": {
+        "723": {
+          "end": 723,
+          "sha256_lf": "df53787a7fab7dfcaf91bf23bc3b0fd2e17c4cc99acb190078609fda2c521dae"
+        }
+      },
+      "public_inventory": {
+        "component": "route",
+        "entry_points": [
+          {
+            "name": "any",
+            "state": "statically reachable",
+            "surface": "CLI"
+          },
+          {
+            "name": "ask",
+            "state": "statically reachable",
+            "surface": "CLI"
+          },
+          {
+            "name": "check",
+            "state": "statically reachable",
+            "surface": "CLI"
+          },
+          {
+            "name": "docs",
+            "state": "statically reachable",
+            "surface": "CLI"
+          },
+          {
+            "name": "error",
+            "state": "statically reachable",
+            "surface": "CLI"
+          },
+          {
+            "name": "file",
+            "state": "statically reachable",
+            "surface": "CLI"
+          },
+          {
+            "name": "find",
+            "state": "statically reachable",
+            "surface": "CLI"
+          },
+          {
+            "name": "folder",
+            "state": "statically reachable",
+            "surface": "CLI"
+          },
+          {
+            "name": "locate",
+            "state": "statically reachable",
+            "surface": "CLI"
+          },
+          {
+            "name": "map",
+            "state": "statically reachable",
+            "surface": "CLI"
+          },
+          {
+            "name": "new",
+            "state": "statically reachable",
+            "surface": "CLI"
+          },
+          {
+            "name": "show",
+            "state": "statically reachable",
+            "surface": "CLI"
+          },
+          {
+            "name": "stats",
+            "state": "statically reachable",
+            "surface": "CLI"
+          },
+          {
+            "name": "tests",
+            "state": "statically reachable",
+            "surface": "CLI"
+          },
+          {
+            "name": "where",
+            "state": "statically reachable",
+            "surface": "CLI"
+          }
+        ],
+        "git_mode": "100644",
+        "kind": "tooling",
+        "object_id": "93ac2245eeb947335a3bb42cab6c38dd8f6f43d0",
+        "owner_front": "ABSENT",
+        "row": 765,
+        "shard": "INV-maps.jsonl"
+      }
+    },
+    "router/index/SHA256SUMS": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "0fbd63ce1f5892544fcd10cbe3111a69264ba972"
+      },
+      "public_inventory": {
+        "component": "router",
+        "entry_points": "ABSENT",
+        "git_mode": "100644",
+        "kind": "generated index",
+        "object_id": "10ae15b4b835f46707ec304ae9e6a1485b57d86f",
+        "owner_front": "ABSENT",
+        "row": 771,
+        "shard": "INV-maps.jsonl"
+      }
+    },
+    "ui/electron/coreLauncher.js": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "5395b1cf3e049b44d2465451413ad0fb551b6227"
+      },
+      "public_inventory": {
+        "component": "MetaViewer core",
+        "entry_points": [
+          {
+            "name": "module import",
+            "state": "statically reachable",
+            "surface": "Electron"
+          },
+          {
+            "name": "module import",
+            "state": "statically reachable",
+            "surface": "UI packaging"
+          }
+        ],
+        "git_mode": "100644",
+        "kind": "product code",
+        "object_id": "5395b1cf3e049b44d2465451413ad0fb551b6227",
+        "owner_front": "ABSENT",
+        "row": 10,
+        "shard": "INV-ui.jsonl"
+      }
+    },
+    "ui/electron/hostBindings.js": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "f9138aea0192bfc13787fbcea8526b958e43a722"
+      },
+      "lines": {
+        "986": {
+          "end": 990,
+          "sha256_lf": "fc74b1657301a06b360dc9def2b0b17dc4da056493006593e44d8e22574a9b8b"
+        }
+      },
+      "public_inventory": {
+        "component": "MetaViewer core",
+        "entry_points": [
+          {
+            "name": "record_request/v0.2 capture transport",
+            "state": "statically reachable",
+            "surface": "Core transport"
+          }
+        ],
+        "git_mode": "100644",
+        "kind": "product code",
+        "object_id": "cc62288a14b0e307971173d0f7365040529a069c",
+        "owner_front": "ABSENT",
+        "row": 26,
+        "shard": "INV-ui.jsonl"
+      }
+    },
+    "ui/electron/main.js": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "0db21221e4bd5ae3cb874c739d3c7d209e5cfa76"
+      },
+      "lines": {
+        "40": {
+          "end": 40,
+          "sha256_lf": "60a839227d603aab5590552c1f52f942517b77a5f298f361b20ffba50753cfd4"
+        }
+      },
+      "public_inventory": {
+        "component": "MetaViewer core",
+        "entry_points": [
+          {
+            "name": "metaviewer-ui package main",
+            "state": "registered",
+            "surface": "Electron"
+          }
+        ],
+        "git_mode": "100644",
+        "kind": "product code",
+        "object_id": "0db21221e4bd5ae3cb874c739d3c7d209e5cfa76",
+        "owner_front": "ABSENT",
+        "row": 31,
+        "shard": "INV-ui.jsonl"
+      }
+    },
+    "ui/package.json": {
+      "candidate": {
+        "git_mode": "100644",
+        "object_id": "084728ec814914a5067ff5b3a209a369200a370a"
+      },
+      "lines": {
+        "7": {
+          "end": 7,
+          "sha256_lf": "ecc3de98a1d3361b36680708785fcf154b3063efe09b8107c0bc23b3f42ce710"
+        }
+      },
+      "public_inventory": {
+        "component": "MetaViewer core",
+        "entry_points": "ABSENT",
+        "git_mode": "100644",
+        "kind": "tooling",
+        "object_id": "76b9603cbbc2ba8ad41ee50865367debbeff3163",
+        "owner_front": "ABSENT",
+        "row": 61,
+        "shard": "INV-ui.jsonl"
+      }
+    }
+  },
+  "views": {
+    "containers": {
+      "answer": "Rust `metaviewer-core` admits actions. Go `mv-daemon-adapter` drives native workloads and returns lifecycle and published frame evidence for Core to verify. Electron and Vue display the verified state. The private QEMU desk uses a qualified Tools provider. Process roles include action admission, workload execution and verified evidence.",
+      "evidence": [
+        "core/src/bin/metaviewer-core.rs:19",
+        "core/src/serve/mod.rs:2347",
+        "docs/ARCHITECTURE.md:75",
+        "docs/ARCHITECTURE.md:120",
+        "docs/ARCHITECTURE.md:135",
+        "docs/COMPONENTS.md:23",
+        "docs/b5/G02_LIVE_SCRIPT.md:117"
+      ],
+      "question": "Which ViewPoint process admits an action before the adapter drives the workload?",
+      "scope": "This view covers product entry points, execution and state, plus private qualification, the proposed REA retention integration and candidate-only offline measurement.",
+      "title": "ViewPoint C4 containers for action admission and workload execution"
+    },
+    "context": {
+      "answer": "The human operator uses the authenticated ViewPoint app. Attached agents and harnesses use CLI or MCP to observe, propose and verify. ViewPoint invokes native workloads through the host and uses a qualified Tools authority on the private G02 surface.",
+      "evidence": [
+        "docs/ARCHITECTURE.md:19",
+        "docs/ARCHITECTURE.md:20",
+        "docs/ARCHITECTURE.md:22",
+        "docs/AGENT_CONTRACT.md:40",
+        "docs/AGENT_CONTRACT.md:77",
+        "docs/b5/G02_LIVE_SCRIPT.md:117"
+      ],
+      "question": "Who uses ViewPoint and which external systems does it depend on?",
+      "scope": "This view covers the product system boundary and labels the private qualification dependency.",
+      "title": "ViewPoint C4 system context"
+    }
+  }
+}

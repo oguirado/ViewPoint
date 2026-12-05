@@ -436,6 +436,7 @@ mod tests {
                     tokio::time::Instant::now(),
                     server,
                     effective_uid().unwrap(),
+                    None,
                 )
                 .await
             });
@@ -694,6 +695,7 @@ mod tests {
                     tokio::time::Instant::now(),
                     server,
                     effective_uid().unwrap(),
+                    None,
                 )
                 .await
             });

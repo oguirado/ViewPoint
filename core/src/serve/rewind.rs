@@ -175,6 +175,9 @@ impl Server {
     }
     pub(super) fn poll_rewind_at(&mut self, now: u64) -> Result<()> {
         if self.authority.state().rewind.expired(now) {
+            if let Some(sink) = &self.measurement {
+                sink.censored("rewind.pending", Censor::Timeout, None);
+            }
             self.mark_rewind_unknown(now)?;
         }
         Ok(())

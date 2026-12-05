@@ -133,6 +133,9 @@ impl Server {
             .and_then(|p| p.deadline_ns)
             .is_some_and(|deadline| now_ns >= deadline)
         {
+            if let Some(sink) = &self.measurement {
+                sink.censored("headless.pending", Censor::Timeout, None);
+            }
             self.mark_headless_unknown(now_ns)?;
         }
         Ok(())

@@ -1,0 +1,5 @@
+- Add the versioned offline F3 desktop host floor policy and evaluate memory headroom against the full requested and incumbent reservations.
+- Accept indented and leading-zero kB meminfo rows, refuse NUL bytes, and cover the remaining refusal guards with tests.
+- Bind offline evaluations to a MAIN-pinned snapshot, bound telemetry and reservation arithmetic, and expose structured refusals.
+- Publish the v2 host floor record with its pinned-evidence schema and refusal taxonomy.
+- Compare floor overrides in bytes before rounding the accepted floor up to KiB.

@@ -1,0 +1,1 @@
+- Report measurement CLI refusals as canonical JSON with retry_after, retry_on and next_command, and keep exit code 1 without a traceback when stderr is unavailable.

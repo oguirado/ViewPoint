@@ -1,0 +1,1 @@
+- Ship the measurement engine's sealed-run reader and plug-in kit for registering streams and checking run conformance.

@@ -1,0 +1,1 @@
+- Refresh architecture citations and indexes together so documentation builds verify against the current tree.

@@ -1,0 +1,1 @@
+- Update the router catalogue so committed digests match the F3 host floor policy sources and restore full router coverage at HEAD.

@@ -1,0 +1,3 @@
+- Wait for a desk scope to settle to its exact registered membership before accepting capsule add readback. Verify process start times before and after the final scope census to detect PID reuse.
+- Return a refusal when desk readback encounters metadata that exceeds the parser nesting limit.
+- Index the capsule add readback release note in the router catalogue.

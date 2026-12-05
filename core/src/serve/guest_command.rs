@@ -213,6 +213,9 @@ impl Server {
     pub(super) fn poll_guest_command_at(&mut self, now: u64) -> Result<()> {
         self.poll_rewind_at(now)?;
         if self.authority.state().guest_command.expired(now) {
+            if let Some(sink) = &self.measurement {
+                sink.censored("guest_command.pending", Censor::Timeout, None);
+            }
             self.mark_guest_command_unknown(now)?;
         }
         Ok(())

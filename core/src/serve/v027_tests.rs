@@ -57,6 +57,7 @@ async fn attach(
         effective_uid().unwrap(),
         crate::wire::WireLimits::default(),
         probe,
+        None,
     ));
     write_frame(
         &mut client,

@@ -202,7 +202,7 @@ The image, the closure and the signers produced no blocker. The tree's own `b5_d
 | How those keys were created | ABSENT — do not invent. The installed provisioner reads them; the generator lived with Tools. | `livedrv-B5/b5-desk-provision:115-128` |
 | What is signed in this release | The git commit that carries the catalog, the manifests and this plan. | `git log -1 --format=%G?` |
 
-AUSENTE — do not invent: an enrollment signature procedure and its key. The operator must provide (1) whether the enrollment is signed at all, (2) if so, the signer identity and the key *path* or agent, never the material, and (3) the command that signs, which this tree does not have. Until then the enrollment's integrity rests on the digests in `setup.json` and on the signed commit.
+The enrollment signature procedure and its key are **ABSENT — do not invent**. The operator must provide (1) whether the enrollment is signed at all, (2) if so, the signer identity and the key *path* or agent, never the material, and (3) the signing command. Until then the enrollment's integrity rests on the digests in `setup.json` and on the signed commit.
 
 ## 8. Privilege
 

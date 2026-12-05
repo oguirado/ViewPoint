@@ -1093,6 +1093,9 @@ impl Server {
                 self.tool_state.evict_proposal(&proposal);
                 json!({"status":"error","code":"UNAVAILABLE","detail":"Proposal cancelled"})
             } else {
+                if let Some(sink) = &self.measurement {
+                    sink.censored("proposal.wait_verify", Censor::Timeout, Some(&proposal));
+                }
                 json!({"status":"timeout","proposal_id":proposal,"verified":false})
             };
             // A failed reader must not prevent receipt settlement or another waiter.
