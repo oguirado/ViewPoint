@@ -38,6 +38,7 @@ PROVENANCE.md	PROVENANCE.md
 README.md	README.md
 RELEASE-c94c2ff3a13a	RELEASE_NOTES_v0.3.2.md
 RELEASE-a42aa1986d28	RELEASE_NOTES_v0.3.4-rc.3.md
+RELEASE-c634772a8aa2	RELEASE_NOTES_v0.3.4-rc.4.md
 VERSION	VERSION
 VM_MICROVM_ROADMAP.md	VM_MICROVM_ROADMAP.md
 agents-README.md	agents/README.md
@@ -167,6 +168,9 @@ updateh-db8505f33fcd	agents/tools/update_headless_mirror.py
 protocol.json	catalogue/protocol.json
 changes-README.md	changes/README.md
 agentco-320a508ca0d0	changes/unreleased/agent-contract-fixes.md
+archite-fbffd64ba392	changes/unreleased/architecture-evidence.md
+architecture-index.md	changes/unreleased/architecture-index.md
+archite-30d3a9cef8e7	changes/unreleased/architecture-review-fixes.md
 arm64gu-e39d2e22d470	changes/unreleased/arm64-guest-command-startup.md
 authent-097dd407f05d	changes/unreleased/authenticate-b5-external-reservation.md
 b5-assembly-routes.md	changes/unreleased/b5-assembly-routes.md
@@ -207,12 +211,18 @@ b5regis-ec9070b6ae44	changes/unreleased/b5-registration-settle-controls.md
 b5regis-c59dfc6762d8	changes/unreleased/b5-registration-settle.md
 b5verif-e085e07c78d6	changes/unreleased/b5-verify-wire-backpressure.md
 b5-vm-agent-layer.md	changes/unreleased/b5-vm-agent-layer.md
+capsule-add-race.md	changes/unreleased/capsule-add-race.md
 control-606d70d4b97e	changes/unreleased/control-b5-input-cutoff.md
 cu-vm-keyboard.md	changes/unreleased/cu-vm-keyboard.md
 cuvmpre-381bc976d92e	changes/unreleased/cu-vm-preflight-custody.md
 diagnos-bccd707eb25c	changes/unreleased/diagnose-b5-replacement-frame-diffs.md
+emitcor-6091f5bb318e	changes/unreleased/emit-core-measurement.md
+emitdae-d4f0a7e4ad5c	changes/unreleased/emit-daemon-measurement.md
 f23afcd-9bb4fc06d8d6	changes/unreleased/f2-3a-fc-desk-guest.md
 f2fchea-160960e1a16b	changes/unreleased/f2-fc-headless-boot.md
+f3admis-d0feebfcaf7b	changes/unreleased/f3-admission-transition.md
+f3-host-floor.md	changes/unreleased/f3-host-floor.md
+f3route-a71b5aabd3ef	changes/unreleased/f3-router-catalogue-refresh.md
 fc-boot-l-route.md	changes/unreleased/fc-boot-l-route.md
 fcbootl-475879f8f5ca	changes/unreleased/fc-boot-l-same-user.md
 fcbootl-ad3473fc3837	changes/unreleased/fc-boot-l-tier1-recovery.md
@@ -221,7 +231,9 @@ fc-boot-l-tools.md	changes/unreleased/fc-boot-l-tools.md
 fc-boot-l.md	changes/unreleased/fc-boot-l.md
 fencevm-fa032da1ed8c	changes/unreleased/fence-vm-desk-takeover.md
 lv-ve024-wa039.md	changes/unreleased/lv-ve024-wa039.md
+measure-d95a603db380	changes/unreleased/measurement-engine-intake.md
 measurement-engine.md	changes/unreleased/measurement-engine.md
+measure-9ef34d59dcc1	changes/unreleased/measurement-refusal-contract.md
 preserv-7edb2466c857	changes/unreleased/preserve-b5-native-refusals.md
 rc3-cifix3.md	changes/unreleased/rc3-cifix3.md
 rc3-cifix4-r3.md	changes/unreleased/rc3-cifix4-r3.md
@@ -237,6 +249,10 @@ rc3-snap2-r2.md	changes/unreleased/rc3-snap2-r2.md
 rc3-snapshot.md	changes/unreleased/rc3-snapshot.md
 rc3dcif-f3b2c8e1331e	changes/unreleased/rc3d-ci-failure-ids.md
 rc3dcif-bbe45da4cc6a	changes/unreleased/rc3d-cifix3-fixture.md
+rc4arch-85549962ff2e	changes/unreleased/rc4-architecture-evidence-controls.md
+rc4defe-27d7fb121af2	changes/unreleased/rc4-defer-python-measurement.md
+rc4rout-00739e4ac2f7	changes/unreleased/rc4-route-index-refresh.md
+rc4rout-e81f3ecf2527	changes/unreleased/rc4-route-index-repair.md
 refresh-e91e04264c18	changes/unreleased/refresh-baseline-document-routes.md
 scalerb-95cd7efd2b1b	changes/unreleased/scaler-b5-admission-recovery.md
 scalerb-34f65ed5227b	changes/unreleased/scaler-b5-claim-readiness-replay.md
@@ -1572,6 +1588,7 @@ roleswi-ea49875be0e4	contracts/v0.3/role_switch_result.schema.json
 rolevie-05c3cfe19374	contracts/v0.3/role_view_state.schema.json
 core-Cargo.toml	core/Cargo.toml
 core-README.md	core/README.md
+build.rs	core/build.rs
 contrac-530adc0c4bc1	core/examples/contract-decoder-probe.rs
 mod.rs	core/src/admission/mod.rs
 role_switch_tests.rs	core/src/admission/role_switch_tests.rs
@@ -1589,6 +1606,7 @@ journal-mod.rs	core/src/journal/mod.rs
 sha256.rs	core/src/journal/sha256.rs
 v027_tests.rs	core/src/journal/v027_tests.rs
 lib.rs	core/src/lib.rs
+measurement.rs	core/src/measurement.rs
 capture.rs	core/src/record/capture.rs
 export.rs	core/src/record/capture/export.rs
 export-tests.rs	core/src/record/capture/export/tests.rs
@@ -1703,6 +1721,7 @@ verdict_parity.rs	core/tests/verdict_parity.rs
 ws3_gap_admission.rs	core/tests/ws3_gap_admission.rs
 ws3_gap_serve.rs	core/tests/ws3_gap_serve.rs
 xpra_role_tiles.rs	core/tests/xpra_role_tiles.rs
+router_refresh.sh	ctl/router_refresh.sh
 HEADLESS.md	daemon-adapter/HEADLESS.md
 README-effee8d55115	daemon-adapter/README.md
 main.go	daemon-adapter/cmd/mv-daemon-adapter/main.go
@@ -1892,6 +1911,7 @@ hello_pin_test.go	daemon-adapter/internal/daemon/hello_pin_test.go
 holding-5c5526783e2d	daemon-adapter/internal/daemon/holdings_witness_wire_test.go
 input_settle_test.go	daemon-adapter/internal/daemon/input_settle_test.go
 inputse-0f34da3b3f23	daemon-adapter/internal/daemon/input_settlement_test.go
+measurement_test.go	daemon-adapter/internal/daemon/measurement_test.go
 nestedi-f72c7f52a5e1	daemon-adapter/internal/daemon/nested_isolation_test.go
 netenvi-9c2abf147155	daemon-adapter/internal/daemon/net_environment_test.go
 normalg-8d6ed852f0e0	daemon-adapter/internal/daemon/normal_guest_command.go
@@ -1993,6 +2013,7 @@ b5deskd-e35c2bdc087d	daemon-adapter/internal/headless/b5_desk_driver_integration
 b5deskg-790a757204d7	daemon-adapter/internal/headless/b5_desk_gate_integration.py
 b5_qualification.py	daemon-adapter/internal/headless/b5_qualification.py
 b5_tools_fixture.py	daemon-adapter/internal/headless/b5_tools_fixture.py
+f3_host_floor.py	daemon-adapter/internal/headless/f3_host_floor.py
 fc_boot.py	daemon-adapter/internal/headless/fc_boot.py
 fc_boot_owner.py	daemon-adapter/internal/headless/fc_boot_owner.py
 fc_boot_r7_fixture.py	daemon-adapter/internal/headless/fc_boot_r7_fixture.py
@@ -2013,6 +2034,7 @@ scopedf-30ce5cd3bb22	daemon-adapter/internal/headless/scoped_fixture_test.go
 scoped_manager.go	daemon-adapter/internal/headless/scoped_manager.go
 scoped_process.go	daemon-adapter/internal/headless/scoped_process.go
 scoped_runner.py	daemon-adapter/internal/headless/scoped_runner.py
+test_f3_host_floor.py	daemon-adapter/internal/headless/test_f3_host_floor.py
 test_fc_boot.py	daemon-adapter/internal/headless/test_fc_boot.py
 testfcb-5e298f7a63db	daemon-adapter/internal/headless/test_fc_boot_socket.py
 test_fc_boot_tier1.py	daemon-adapter/internal/headless/test_fc_boot_tier1.py
@@ -2054,6 +2076,10 @@ roleswi-1d516d2e563c	daemon-adapter/internal/ipc/role_switch_test.go
 session.go	daemon-adapter/internal/ipc/session.go
 session_test.go	daemon-adapter/internal/ipc/session_test.go
 socket.go	daemon-adapter/internal/ipc/socket.go
+metadata.go	daemon-adapter/internal/measurement/metadata.go
+recorder.go	daemon-adapter/internal/measurement/recorder.go
+recorder_test.go	daemon-adapter/internal/measurement/recorder_test.go
+stream_linux.go	daemon-adapter/internal/measurement/stream_linux.go
 capture.go	daemon-adapter/internal/record/capture.go
 export_test.go	daemon-adapter/internal/record/export_test.go
 protect_test.go	daemon-adapter/internal/record/protect_test.go
@@ -2151,6 +2177,21 @@ USER_GUIDE.md	docs/USER_GUIDE.md
 VISUAL_QA_3D.md	docs/VISUAL_QA_3D.md
 WHY_CAPSULES.md	docs/WHY_CAPSULES.md
 XPRAROL-ebaca5649767	docs/XPRA_ROLE_TILES_DESIGN.md
+f0001ag-7b837e78fe52	docs/adr/0001-agent-attachment.md
+f0002sa-74dc43e5c285	docs/adr/0002-same-user-custody.md
+f0003co-18987c4f9082	docs/adr/0003-core-authority.md
+f0004hu-01977afc38f9	docs/adr/0004-human-takeover.md
+f0005ve-1bef2f9150d4	docs/adr/0005-verified-frames.md
+f0006ad-8cb85d51e839	docs/adr/0006-admission-floor.md
+f0007sa-c72e3cfe17a6	docs/adr/0007-same-run-settlement.md
+f0008ve-72cf97d1a461	docs/adr/0008-versioned-capabilities.md
+f0009na-a5c868f8e103	docs/adr/0009-native-measurement.md
+f0010re-39fe701e4949	docs/adr/0010-release-evidence.md
+W-INTEG.md	docs/arch/W-INTEG.md
+c4-containers.md	docs/arch/c4-containers.md
+c4-context.md	docs/arch/c4-context.md
+citations.json	docs/arch/citations.json
+inventory.json	docs/arch/inventory.json
 BUILDER-5737e0975a83	docs/b5/BUILDER_IMAGES_OPERATOR.md
 G02_LIVE_SCRIPT.md	docs/b5/G02_LIVE_SCRIPT.md
 G02_RUN.sh	docs/b5/G02_RUN.sh
@@ -2159,6 +2200,7 @@ IMAGERE-0dce5c834ff4	docs/b5/IMAGE_REBUILD_OPERATOR.md
 R3_INSTALL_PLAN.md	docs/b5/R3_INSTALL_PLAN.md
 UNITGAT-17d1db277b59	docs/b5/UNIT_GATE_DISPOSITION.md
 VM_CLOSURE_REPIN.md	docs/b5/VM_CLOSURE_REPIN.md
+f3_host_floor.json	docs/b5/f3_host_floor.json
 g02priv-bf32bb6663f5	docs/b5/g02_private_runtime.py
 notepad-f355d60694d9	docs/b5/notepad-vm-memory.json
 OpenSuperficies.md	docs/components/OpenSuperficies.md
@@ -2195,6 +2237,14 @@ queries.v1.json	docs/research/queries.v1.json
 REA_INTEGRATION.md	docs/retention_service/REA_INTEGRATION.md
 servera-c0702c66e8f1	docs/retention_service/server.approval.example.json
 serverc-d050c691a1f5	docs/retention_service/server.config.example.json
+backend-7b29771efb8a	docs/rfc/backend-capability-binding.md
+hostflo-9c309b04f8ae	docs/rfc/host-floor-and-queue.md
+diagnos-56d9f57fde48	docs/runbooks/diagnose-ram-admission.md
+qualify-480b1131c248	docs/runbooks/qualify-private-desk.md
+rc3rele-1f2f32968639	docs/runbooks/rc3-release-preflight.md
+recover-7bdac2d5670f	docs/runbooks/recover-private-run.md
+refresh-e7d56a85af94	docs/runbooks/refresh-architecture-indexes.md
+validat-4e648c220558	docs/runbooks/validate-measurement.md
 README-75ac94710883	examples/computer-use/README.md
 connect_four.py	examples/computer-use/connect_four.py
 drawing.py	examples/computer-use/drawing.py
@@ -2743,6 +2793,7 @@ nodes.jsonl	route/nodes.jsonl
 route_query.py	route/route_query.py
 adapter.jsonl	route/study/adapter.jsonl
 agents.jsonl	route/study/agents.jsonl
+architecture.jsonl	route/study/architecture.jsonl
 core.jsonl	route/study/core.jsonl
 ui.jsonl	route/study/ui.jsonl
 symbols.jsonl	route/symbols.jsonl
@@ -3161,6 +3212,7 @@ supervisor-process.rs	tests/supervisor/process.rs
 run_process_gate.sh	tests/supervisor/run_process_gate.sh
 test_mutations.py	tests/supervisor/test_mutations.py
 testage-f3850bae48b0	tests/test_agent_entry_prompt.py
+testarc-3a35419d9e5a	tests/test_architecture_docs.py
 testarm-eed64c3a9150	tests/test_arm64_capsule_reconcile.py
 testarm-adb7e46ad774	tests/test_arm64_capsules.py
 testarm-f2264bc6e1e5	tests/test_arm64_capsules_session.py
@@ -3204,6 +3256,7 @@ test_e2e_ai_loop.py	tests/test_e2e_ai_loop.py
 teste2e-f622cd7f46ac	tests/test_e2e_ipc_policy.py
 teste2e-36ffb1d17a05	tests/test_e2e_nested_bootstrap.py
 test_e2e_startup.py	tests/test_e2e_startup.py
+testf3a-0154c81f8c6d	tests/test_f3_admission_transition.py
 testfra-c36f5f9086d3	tests/test_frame_ref_parity.py
 testfre-5de30d9d9550	tests/test_fresh_divergences.py
 test_gate_deps.py	tests/test_gate_deps.py
@@ -3290,6 +3343,7 @@ arm64_capsules.py	tools/arm64_capsules.py
 arm64gu-abfd104882e3	tools/arm64_guest_command_smoke.py
 assembly_smoke.py	tools/assembly_smoke.py
 budget_gate.py	tools/budget_gate.py
+buildar-4367e7bba43a	tools/build_architecture_evidence.py
 buildre-b34d07c4a287	tools/build_release_assets.py
 changelog_assemble.py	tools/changelog_assemble.py
 check_contracts.py	tools/check_contracts.py
@@ -3299,6 +3353,7 @@ check_theme.py	tools/check_theme.py
 tools-gate.sh	tools/gate.sh
 gate_g_ai.py	tools/gate_g_ai.py
 gen_errors_doc.py	tools/gen_errors_doc.py
+generate_c4_docs.py	tools/generate_c4_docs.py
 generat-787520f795c4	tools/generate_guest_command_contracts.py
 generat-62f24e862477	tools/generate_guest_command_observation.py
 generat-a95dc59a46f3	tools/generate_guest_command_runtime.py

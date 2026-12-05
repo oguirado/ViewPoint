@@ -1,0 +1,3 @@
+- Defer Python measurement build identity (unit PY-ROW-BUILD-IDENTITY, base 04a5d17e..a00fc58) until the reviewed emitter and its entry-point wiring are available for integration.
+- SKIPPED paths: agents/metaviewer_agents/meas.py, agents/tests/test_meas.py. Both files are absent at the integration base d457ed, so the unit build-identity change cannot be applied as a patch without first introducing the base-side files outside the unit scope.
+- Prerequisite: the reviewed Python emitter plus its CLI, client, perception, router and MCP entry-point wiring. Once those land, restore the negative controls for a different or malformed build revision before accepting the unit.

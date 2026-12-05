@@ -1,0 +1,2 @@
+- Correct the architecture evidence pin and verify runbook commands and retrieval offline.
+- Test private recovery against controlled host samples and keep index refresh outputs reproducible.

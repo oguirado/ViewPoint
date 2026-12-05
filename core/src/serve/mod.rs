@@ -66,7 +66,6 @@ mod obsstamps {
     use std::path::PathBuf;
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::LazyLock;
-    use std::time::Instant;
 
     static ENABLED: AtomicBool = AtomicBool::new(false);
     static PATH: LazyLock<Option<PathBuf>> = LazyLock::new(|| {
@@ -93,26 +92,7 @@ mod obsstamps {
     }
 
     fn monotonic() -> Option<u64> {
-        if !cfg!(target_os = "linux") {
-            return None;
-        }
-        // Linux std uses CLOCK_MONOTONIC and exposes the raw timespec in Debug.
-        // Refuse unknown representations. The socket test checks the epoch
-        // against a separate Python CLOCK_MONOTONIC sample.
-        parse_monotonic(&format!("{:?}", Instant::now()))
-    }
-
-    fn parse_monotonic(value: &str) -> Option<u64> {
-        let (seconds, nanos) = value
-            .strip_prefix("Instant { tv_sec: ")?
-            .strip_suffix(" }")?
-            .split_once(", tv_nsec: ")?;
-        let seconds: u64 = seconds.parse().ok()?;
-        let nanos: u64 = nanos.parse().ok()?;
-        if nanos >= 1_000_000_000 {
-            return None;
-        }
-        seconds.checked_mul(1_000_000_000)?.checked_add(nanos)
+        crate::measurement::monotonic_ns()
     }
 
     thread_local! {
@@ -267,7 +247,9 @@ mod obsstamps {
     #[cfg(test)]
     mod tests {
         use super::*;
+        use crate::measurement::parse_monotonic;
         use std::hint::black_box;
+        use std::time::Instant;
 
         #[test]
         fn monotonic_observation_format_fails_closed() {
@@ -331,7 +313,11 @@ use crate::admission::{
 #[cfg(test)]
 use crate::journal::sha256_hex;
 use crate::journal::{VerifiedPixels, Witness};
-use crate::wire::payload::{FrameRef, Hello, MvToolCall, SurfaceEvent, SurfaceState};
+use crate::measurement::{Censor, RunStatus, Sink};
+use crate::wire::payload::{
+    ActionVerdict, FrameRef, Hello, MvToolCall, MvToolResult, SurfaceEvent, SurfaceRequest,
+    SurfaceState,
+};
 use crate::*;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -512,6 +498,8 @@ pub struct Server {
     headless_graphical_seen: bool,
     tool_state: tools::ToolState,
     capture: crate::record::capture::Host,
+    measurement: Option<Arc<Sink>>,
+    measurement_accept_failed: bool,
     frame_timings: timings::Writer,
     frame_clock: Option<timings::Clock>,
     journal_end: Option<journal_end::SessionEnd>,
@@ -765,6 +753,8 @@ impl Server {
             rewind_enabled,
             frame_timings,
             frame_clock: None,
+            measurement: None,
+            measurement_accept_failed: false,
             config,
             authority,
             root,
@@ -790,18 +780,40 @@ impl Server {
             capture,
         };
         server.load_journal_end()?;
+        server.measurement = Sink::open(&server.config);
         Ok(server)
     }
     pub fn snapshot(&self) -> Result<Vec<u8>> {
         Ok(self.authority.state().snapshot()?)
     }
     pub fn shutdown(&mut self) -> Result<()> {
+        self.shutdown_with_status(None)
+    }
+    /// A caller that knows the run was stopped from outside seals it as
+    /// `killed`; every other exit derives its status from the flush. A hard
+    /// kill never returns here, so that stream stays unsealed: only a stop
+    /// that reaches the owner can prove a complete run.
+    pub fn shutdown_killed(&mut self) -> Result<()> {
+        self.shutdown_with_status(Some(RunStatus::Killed))
+    }
+    fn shutdown_with_status(&mut self, status: Option<RunStatus>) -> Result<()> {
         self.frame_timings.close();
         self.connections.clear();
         self.observers.clear();
         self.subscriptions.clear();
         self.unsubscribed.clear();
-        Ok(self.authority.flush_sync()?)
+        let result = self.authority.flush_sync();
+        if let Some(sink) = self.measurement.take() {
+            let status = status.unwrap_or(
+                if self.measurement_accept_failed || result.is_err() || std::thread::panicking() {
+                    RunStatus::Error
+                } else {
+                    RunStatus::Ok
+                },
+            );
+            sink.close(status);
+        }
+        Ok(result?)
     }
     pub fn close(&mut self) -> Result<()> {
         self.shutdown()
@@ -985,13 +997,22 @@ impl Server {
         }
     }
     fn enqueue(&self, to: &Endpoint, env: Envelope) -> Result<()> {
-        let c = self
-            .connections
-            .get(to)
-            .ok_or_else(|| -> Error { SendFailure::Disconnected(to.clone()).into() })?;
+        let Some(c) = self.connections.get(to) else {
+            if let Some(sink) = &self.measurement {
+                sink.censored("socket.enqueue", Censor::Drop, proposal_id(&env.body));
+            }
+            return Err(SendFailure::Disconnected(to.clone()).into());
+        };
         match c.queue.try_send(env) {
             Ok(()) => {}
             Err(mpsc::TrySendError::Full(mut env)) => {
+                if let Some(sink) = &self.measurement {
+                    sink.censored(
+                        "socket.enqueue",
+                        Censor::Backpressure,
+                        proposal_id(&env.body),
+                    );
+                }
                 env.body = Command::SurfaceEvent(Box::new(serde_json::from_value(
                     serde_json::json!({"schema":"surface_event/v0.2","event":"error",
                         "data":{"surface_id":to.instance,"code":"QUEUE_OVERFLOW",
@@ -1007,7 +1028,10 @@ impl Server {
                 }
                 return Err(SendFailure::QueueOverflow(to.clone()).into());
             }
-            Err(mpsc::TrySendError::Disconnected(_)) => {
+            Err(mpsc::TrySendError::Disconnected(env)) => {
+                if let Some(sink) = &self.measurement {
+                    sink.censored("socket.enqueue", Censor::Drop, proposal_id(&env.body));
+                }
                 return Err(SendFailure::Disconnected(to.clone()).into());
             }
         }
@@ -1039,11 +1063,24 @@ impl Server {
             })
             .cloned()
             .collect();
-        for peer in peers {
-            let _ = self.send_at(now_ns, &peer, body.clone());
+        for peer in &peers {
+            let _ = self.send_at(now_ns, peer, body.clone());
         }
         if let Some(clock) = &mut self.frame_clock {
             clock.row.fanout_ns += started.elapsed().as_nanos();
+        }
+        if let Some(sink) = self
+            .measurement
+            .as_ref()
+            .filter(|_| frame_surface.is_some())
+        {
+            sink.span(
+                "frame.fanout",
+                started,
+                None,
+                Some(peers.len() as u64),
+                None,
+            );
         }
     }
     #[cfg(test)]
@@ -1115,6 +1152,30 @@ impl Server {
         )
     }
     fn read_observed_pixels(
+        session_root: &Path,
+        epoch: u64,
+        session: &str,
+        frame: &FrameRef,
+        measurement: Option<&Sink>,
+    ) -> Result<VerifiedPixels> {
+        let Some(sink) = measurement else {
+            return Self::read_traced_pixels(session_root, epoch, session, frame);
+        };
+        let started = Instant::now();
+        let result = Self::read_traced_pixels(session_root, epoch, session, frame);
+        match &result {
+            Ok(pixels) => sink.span(
+                "frame.verify",
+                started,
+                Some(pixels.bytes().len() as u64),
+                None,
+                None,
+            ),
+            Err(_) => sink.censored("frame.verify", Censor::Drop, None),
+        }
+        result
+    }
+    fn read_traced_pixels(
         session_root: &Path,
         epoch: u64,
         session: &str,
@@ -1287,7 +1348,13 @@ impl Server {
         let session_root = self.root.clone();
         let session_epoch = self.authority.state().epoch;
         let pixels_result = pre_pixels.unwrap_or_else(|| {
-            Self::read_observed_pixels(&session_root, session_epoch, &self.config.session_id, frame)
+            Self::read_observed_pixels(
+                &session_root,
+                session_epoch,
+                &self.config.session_id,
+                frame,
+                self.measurement.as_deref(),
+            )
         });
         let witness_started = Instant::now();
         let verified = match pixels_result {
@@ -1312,6 +1379,9 @@ impl Server {
             Err(error) => return Err(error),
         };
         if verified.sha256() != frame.sha256 {
+            if let Some(sink) = &self.measurement {
+                sink.censored("frame.admit", Censor::Drop, None);
+            }
             return Err(invalid("frame digest mismatch"));
         }
         if let Some(clock) = &mut self.frame_clock {
@@ -1350,6 +1420,11 @@ impl Server {
         let out = self
             .authority
             .apply_with_witnesses(input, vec![boundary, witness])?;
+        if let Some(sink) = &self.measurement {
+            if out.reason.is_some() {
+                sink.censored("frame.admit", Censor::Drop, None);
+            }
+        }
         if let Some(clock) = &mut self.frame_clock {
             clock.row.witness_journal_ns += witness_started.elapsed().as_nanos();
             clock.accepted = out.reason.is_none();
@@ -1363,6 +1438,12 @@ impl Server {
             let capture_result = self.capture_frame_at(now_ns, frame, pixels);
             if let Some(clock) = &mut self.frame_clock {
                 clock.row.capture_ns += capture_started.elapsed().as_nanos();
+            }
+            if let Some(sink) = &self.measurement {
+                match capture_result {
+                    Ok(true) => sink.span("frame.capture", capture_started, None, None, None),
+                    _ => sink.censored("frame.capture", Censor::Drop, None),
+                }
             }
             capture_result?;
             #[cfg(test)]
@@ -1472,6 +1553,9 @@ impl Server {
         peer.check_sender(env)?;
         let now_ns = self.now()?;
         self.record_envelope_at(now_ns, env)?;
+        if let Some(sink) = &self.measurement {
+            sink.censored("frame.superseded", Censor::Drop, None);
+        }
         if obsstamps::enabled() {
             obsstamps::frame(
                 "core_frame_received",
@@ -1566,11 +1650,10 @@ impl Server {
                 }
                 if let Some((j, frame_j)) = superseding {
                     if pre_verified[j].is_none() {
-                        let session_root = server
-                            .lock()
-                            .map_err(|_| invalid("poisoned authority"))?
-                            .root
-                            .clone();
+                        let (session_root, measurement) = {
+                            let s = server.lock().map_err(|_| invalid("poisoned authority"))?;
+                            (s.root.clone(), s.measurement.clone())
+                        };
                         let cand_clone = frame_j.clone();
                         let trace_session =
                             obsstamps::enabled().then(|| batch[j].session_id.clone());
@@ -1582,6 +1665,7 @@ impl Server {
                                     epoch,
                                     trace_session.as_deref().unwrap_or(""),
                                     &cand_clone,
+                                    measurement.as_deref(),
                                 )
                             })
                             .await
@@ -1592,6 +1676,7 @@ impl Server {
                                 epoch,
                                 &batch[j].session_id,
                                 &cand_clone,
+                                measurement.as_deref(),
                             )
                         };
                         pre_verified[j] = Some(res);
@@ -1617,11 +1702,10 @@ impl Server {
                 let pre_pixels = match pre_verified[i].take() {
                     Some(res) => res,
                     None => {
-                        let session_root = server
-                            .lock()
-                            .map_err(|_| invalid("poisoned authority"))?
-                            .root
-                            .clone();
+                        let (session_root, measurement) = {
+                            let s = server.lock().map_err(|_| invalid("poisoned authority"))?;
+                            (s.root.clone(), s.measurement.clone())
+                        };
                         let frame_clone = frame_i.clone();
                         let trace_session = obsstamps::enabled().then(|| env.session_id.clone());
                         if frame_clone.width.saturating_mul(frame_clone.height) >= 512 * 512 {
@@ -1631,6 +1715,7 @@ impl Server {
                                     epoch,
                                     trace_session.as_deref().unwrap_or(""),
                                     &frame_clone,
+                                    measurement.as_deref(),
                                 )
                             })
                             .await
@@ -1641,6 +1726,7 @@ impl Server {
                                 epoch,
                                 &env.session_id,
                                 &frame_clone,
+                                measurement.as_deref(),
                             )
                         }
                     }
@@ -1697,7 +1783,20 @@ impl Server {
         if let (Some(clock), Some(Ok(pixels))) = (&mut self.frame_clock, &pre_pixels) {
             clock.read(pixels);
         }
-        let result = self.route_at_inner(now_ns, peer, epoch, env.clone(), pre_pixels);
+        let result = if let Some(sink) = &self.measurement {
+            let sink = sink.clone();
+            let started = Instant::now();
+            let result = self.route_at_inner(now_ns, peer, epoch, env.clone(), pre_pixels);
+            let id = proposal_id(&env.body);
+            if result.is_ok() {
+                sink.span("envelope.route", started, None, None, id);
+            } else {
+                sink.censored("envelope.route", Censor::Drop, id);
+            }
+            result
+        } else {
+            self.route_at_inner(now_ns, peer, epoch, env.clone(), pre_pixels)
+        };
         if obsstamps::enabled() && result.is_err() {
             if let Some(frame) = Self::daemon_frame_ref(&env.body) {
                 obsstamps::frame(
@@ -2364,6 +2463,7 @@ impl Server {
         boundary: Witness,
         tool: Option<&str>,
     ) -> Result<()> {
+        let started = self.measurement.as_ref().map(|_| Instant::now());
         let daemon = self
             .config
             .peers
@@ -2373,6 +2473,15 @@ impl Server {
             .endpoint
             .clone();
         if !self.connections.contains_key(&daemon) {
+            if let (Some(sink), Some(started)) = (&self.measurement, started) {
+                sink.span(
+                    "proposal.refused",
+                    started,
+                    None,
+                    None,
+                    Some(&proposal.proposal_id),
+                );
+            }
             return self.proposal_refusal(
                 env,
                 tool,
@@ -2403,46 +2512,34 @@ impl Server {
         }
         let verdict = self.authority.admit(request, witnesses)?;
         let admitted = serde_json::to_value(&verdict)?["decision"] == "admitted";
-        if let Err(error) = self.proposal_verdict(env, tool, verdict) {
-            if admitted && error.downcast_ref::<SendFailure>().is_some() {
-                self.authority.apply(Input::DispatchFailed {
-                    proposal_id: proposal.proposal_id.clone(),
-                    epoch: self.authority.state().epoch,
-                })?;
-                self.tool_state.evict_proposal(&proposal.proposal_id);
-            }
-            return Err(error);
+        if let (Some(sink), Some(started)) = (&self.measurement, started) {
+            let name = if admitted {
+                "proposal.admitted"
+            } else {
+                "proposal.refused"
+            };
+            sink.span(name, started, None, None, Some(&proposal.proposal_id));
         }
-        if admitted {
-            let out = self.authority.apply(Input::Dispatch {
-                proposal_id: proposal.proposal_id.clone(),
-                now_ns,
-            })?;
-            if out.dispatch {
-                self.tool_state.retain_proposal(proposal);
-                let body = serde_json::from_value(
-                    serde_json::json!({"schema":"surface_request/v0.2","op":"input","params":{"surface_id":proposal.surface_id,"proposal_id":proposal.proposal_id,"origin":"agent","action":proposal.action}}),
-                )?;
-                if let Err(error) =
-                    self.send_at(now_ns, &daemon, Command::SurfaceRequest(Box::new(body)))
-                {
-                    if error.downcast_ref::<SendFailure>().is_none() {
-                        return Err(error);
-                    }
-                    let failed = self.authority.apply(Input::DispatchFailed {
+        let verdict = self.proposal_verdict(env, tool, verdict);
+        if !admitted {
+            return verdict;
+        }
+        let dispatch = (|| -> Result<bool> {
+            if let Err(error) = verdict {
+                if error.downcast_ref::<SendFailure>().is_some() {
+                    self.authority.apply(Input::DispatchFailed {
                         proposal_id: proposal.proposal_id.clone(),
                         epoch: self.authority.state().epoch,
                     })?;
                     self.tool_state.evict_proposal(&proposal.proposal_id);
-                    self.proposal_dispatch_refusal(
-                        env,
-                        tool,
-                        &proposal.proposal_id,
-                        Refusal::Policy,
-                        failed.core_seq,
-                    )?;
                 }
-            } else {
+                return Err(error);
+            }
+            let out = self.authority.apply(Input::Dispatch {
+                proposal_id: proposal.proposal_id.clone(),
+                now_ns,
+            })?;
+            if !out.dispatch {
                 self.tool_state.evict_proposal(&proposal.proposal_id);
                 self.proposal_dispatch_refusal(
                     env,
@@ -2451,9 +2548,43 @@ impl Server {
                     out.reason.unwrap_or(Refusal::Policy),
                     out.core_seq,
                 )?;
+                return Ok(false);
+            }
+            self.tool_state.retain_proposal(proposal);
+            let body = serde_json::from_value(
+                serde_json::json!({"schema":"surface_request/v0.2","op":"input","params":{"surface_id":proposal.surface_id,"proposal_id":proposal.proposal_id,"origin":"agent","action":proposal.action}}),
+            )?;
+            let Err(error) = self.send_at(now_ns, &daemon, Command::SurfaceRequest(Box::new(body)))
+            else {
+                return Ok(true);
+            };
+            if error.downcast_ref::<SendFailure>().is_none() {
+                return Err(error);
+            }
+            let failed = self.authority.apply(Input::DispatchFailed {
+                proposal_id: proposal.proposal_id.clone(),
+                epoch: self.authority.state().epoch,
+            })?;
+            self.tool_state.evict_proposal(&proposal.proposal_id);
+            self.proposal_dispatch_refusal(
+                env,
+                tool,
+                &proposal.proposal_id,
+                Refusal::Policy,
+                failed.core_seq,
+            )?;
+            Ok(false)
+        })();
+        if !matches!(dispatch, Ok(true)) {
+            if let Some(sink) = &self.measurement {
+                sink.censored(
+                    "proposal.dispatch",
+                    Censor::Drop,
+                    Some(&proposal.proposal_id),
+                );
             }
         }
-        Ok(())
+        dispatch.map(|_| ())
     }
     #[cfg(test)]
     fn notify_cancellations(&mut self, ids: &[String], seq: u64) -> Result<()> {
@@ -3039,17 +3170,99 @@ fn stamp_route_refusal(env: &Envelope, reason: &str) {
     }
 }
 
+fn proposal_id(body: &Command) -> Option<&str> {
+    match body {
+        Command::ActionProposal(proposal) => Some(&proposal.proposal_id),
+        Command::ActionReceipt(receipt) => Some(&receipt.proposal_id),
+        Command::ActionVerdict(verdict) => match verdict.as_ref() {
+            ActionVerdict::Case0(verdict) => Some(&verdict.proposal_id),
+            ActionVerdict::Case1(verdict) => Some(&verdict.proposal_id),
+        },
+        Command::MvToolCall(call) => match call.as_ref() {
+            MvToolCall::Case2(call) => Some(&call.args.proposal.proposal_id),
+            MvToolCall::Case3(call) => Some(&call.args.proposal_id),
+            MvToolCall::Case0(_) | MvToolCall::Case1(_) => None,
+        },
+        Command::MvToolResult(result) => match result.as_ref() {
+            MvToolResult::Case2(result) => Some(&result.verdict.proposal_id),
+            MvToolResult::Case4(result) => Some(&result.proposal_id),
+            MvToolResult::Case5(result) => Some(&result.receipt.proposal_id),
+            MvToolResult::Case6(result) => Some(&result.proposal_id),
+            MvToolResult::Case0(_)
+            | MvToolResult::Case1(_)
+            | MvToolResult::Case3(_)
+            | MvToolResult::Case7(_) => None,
+        },
+        Command::SurfaceEvent(event) => match event.as_ref() {
+            SurfaceEvent::Case3(event) => Some(&event.data.proposal_id),
+            SurfaceEvent::Case0(_)
+            | SurfaceEvent::Case1(_)
+            | SurfaceEvent::Case2(_)
+            | SurfaceEvent::Case4(_) => None,
+        },
+        Command::SurfaceRequest(request) => match request.as_ref() {
+            SurfaceRequest::Case5(input) => Some(&input.params.proposal_id),
+            SurfaceRequest::Case0(_)
+            | SurfaceRequest::CreateNested(_)
+            | SurfaceRequest::Case1(_)
+            | SurfaceRequest::Case2(_)
+            | SurfaceRequest::Case3(_)
+            | SurfaceRequest::Case4(_)
+            | SurfaceRequest::Case6(_)
+            | SurfaceRequest::Case7(_)
+            | SurfaceRequest::Case8(_)
+            | SurfaceRequest::Case9(_) => None,
+        },
+        Command::RoleSwitchRequest(_)
+        | Command::RoleSwitchResult(_)
+        | Command::GuestCommandObservation(_)
+        | Command::CapsuleStateRequest(_)
+        | Command::CapsuleStateEvent(_)
+        | Command::RewindRequest(_)
+        | Command::RewindEvent(_)
+        | Command::GuestCommandRequest(_)
+        | Command::GuestCommandEvent(_)
+        | Command::HeadlessRequest(_)
+        | Command::HeadlessEvent(_)
+        | Command::CapsuleMeta(_)
+        | Command::CatalogEntry(_)
+        | Command::FrameRef(_)
+        | Command::Hello(_)
+        | Command::Observation(_)
+        | Command::RecordEvent(_)
+        | Command::RecordRequest(_)
+        | Command::SessionRecord(_)
+        | Command::Settings(_)
+        | Command::Surface(_)
+        | Command::TerminalSession(_)
+        | Command::UiIntent(_) => None,
+    }
+}
+
 /// Runs until cancelled by its owner. All tasks use bounded per-peer queues.
 pub async fn serve(listener: UnixListener, server: Arc<Mutex<Server>>, uid: u32) -> Result<()> {
     let _guard = ServeGuard {
         server: server.clone(),
     };
+    let measurement = server.lock().ok().and_then(|s| s.measurement.clone());
     loop {
-        let (stream, _) = listener.accept().await?;
+        let stream = match listener.accept().await {
+            Ok((stream, _)) => stream,
+            Err(error) => {
+                if let Some(sink) = &measurement {
+                    sink.censored("serve.accept", Censor::Drop, None);
+                    if let Ok(mut server) = server.lock() {
+                        server.measurement_accept_failed = true;
+                    }
+                }
+                return Err(error.into());
+            }
+        };
         let accepted = tokio::time::Instant::now();
         let server = server.clone();
+        let measurement = measurement.clone();
         tokio::spawn(async move {
-            if let Err(error) = connection(stream, accepted, server, uid).await {
+            if let Err(error) = connection(stream, accepted, server, uid, measurement).await {
                 eprintln!("core peer closed: {error}");
             }
         });
@@ -3060,6 +3273,7 @@ async fn connection(
     accepted: tokio::time::Instant,
     server: Arc<Mutex<Server>>,
     uid: u32,
+    measurement: Option<Arc<Sink>>,
 ) -> Result<()> {
     connection_with_liveness(
         stream,
@@ -3068,20 +3282,19 @@ async fn connection(
         uid,
         crate::wire::WireLimits::default(),
         Duration::from_secs(10),
+        measurement,
     )
     .await
 }
 
-async fn connection_with_liveness(
-    mut stream: UnixStream,
+async fn authenticate_connection(
+    stream: &mut UnixStream,
     accepted: tokio::time::Instant,
-    server: Arc<Mutex<Server>>,
+    server: &Arc<Mutex<Server>>,
     uid: u32,
-    limits: crate::wire::WireLimits,
-    probe_interval: Duration,
-) -> Result<()> {
-    verify_peer_cred(&stream, uid)?;
-    let env = tokio::time::timeout_at(accepted + HANDSHAKE_DEADLINE, read_frame(&mut stream))
+) -> Result<(ReadyPeer, Envelope)> {
+    verify_peer_cred(stream, uid)?;
+    let env = tokio::time::timeout_at(accepted + HANDSHAKE_DEADLINE, read_frame(stream))
         .await??
         .ok_or_else(|| invalid("missing hello"))?;
     let config = server
@@ -3109,6 +3322,69 @@ async fn connection_with_liveness(
     let hello_writer = tokio::spawn(async move { write_frame(&mut a, &hello_env).await });
     let ready = handshake_at(&mut b, &policy, &WireLimits::default(), accepted).await?;
     hello_writer.await??;
+    Ok((ready, env))
+}
+
+fn transport_censor(error: &Error) -> Censor {
+    use crate::transport::{FrameError, HandshakeError};
+    if error.is::<tokio::time::error::Elapsed>()
+        || matches!(
+            error.downcast_ref::<FrameError>(),
+            Some(FrameError::Timeout)
+        )
+        || matches!(
+            error.downcast_ref::<HandshakeError>(),
+            Some(HandshakeError::Timeout | HandshakeError::Frame(FrameError::Timeout))
+        )
+    {
+        Censor::Timeout
+    } else {
+        Censor::Drop
+    }
+}
+
+async fn write_peer_frame(
+    writer: &mut tokio::net::unix::OwnedWriteHalf,
+    env: &Envelope,
+    measurement: Option<&Sink>,
+) -> std::result::Result<(), crate::transport::FrameError> {
+    let Some(sink) = measurement else {
+        return write_frame(writer, env).await;
+    };
+    let started = Instant::now();
+    let result = write_frame(writer, env).await;
+    let id = proposal_id(&env.body);
+    let name = if Server::daemon_frame_ref(&env.body).is_some() {
+        "socket.frame_write"
+    } else {
+        "socket.write"
+    };
+    match result {
+        Ok(()) => sink.span(name, started, None, None, id),
+        Err(crate::transport::FrameError::Timeout) => {
+            sink.censored(name, Censor::Timeout, id);
+        }
+        Err(_) => sink.censored(name, Censor::Drop, id),
+    }
+    result
+}
+
+async fn connection_with_liveness(
+    mut stream: UnixStream,
+    accepted: tokio::time::Instant,
+    server: Arc<Mutex<Server>>,
+    uid: u32,
+    limits: crate::wire::WireLimits,
+    probe_interval: Duration,
+    measurement: Option<Arc<Sink>>,
+) -> Result<()> {
+    let (ready, env) = authenticate_connection(&mut stream, accepted, &server, uid)
+        .await
+        .inspect_err(|error| {
+            if let Some(sink) = &measurement {
+                sink.censored("serve.accept", transport_censor(error), None);
+            }
+        })?;
     let (tx, rx) = mpsc::sync_channel(MAX_SEND_QUEUE);
     let closed = Arc::new(std::sync::atomic::AtomicBool::new(false));
     let terminal = Arc::new(Mutex::new(None));
@@ -3189,6 +3465,9 @@ async fn connection_with_liveness(
     let (id, epoch) = match admitted {
         Ok(connection) => connection,
         Err(error) => {
+            if let Some(sink) = &measurement {
+                sink.censored("serve.accept", Censor::Drop, None);
+            }
             if matches!(
                 error.downcast_ref::<crate::replay::ReplayError>(),
                 Some(
@@ -3210,15 +3489,19 @@ async fn connection_with_liveness(
             return Err(error);
         }
     };
+    if let Some(sink) = &measurement {
+        sink.span("serve.accept", accepted.into_std(), None, None, None);
+    }
     let (mut reader, mut writer) = stream.into_split();
     let writer_closed = closed.clone();
     let writer_server = server.clone();
     let writer_endpoint = ready.endpoint().clone();
+    let writer_measurement = measurement.clone();
     let mut writer_task = tokio::spawn(async move {
         while !writer_closed.load(std::sync::atomic::Ordering::Acquire) {
             let notification = terminal.lock().ok().and_then(|mut slot| slot.take());
             if let Some(env) = notification {
-                let _ = write_frame(&mut writer, &env).await;
+                let _ = write_peer_frame(&mut writer, &env, writer_measurement.as_deref()).await;
                 if let Ok(mut s) = writer_server.lock() {
                     s.retire(&writer_endpoint, id);
                 }
@@ -3226,7 +3509,10 @@ async fn connection_with_liveness(
             }
             match rx.try_recv() {
                 Ok(env) => {
-                    if write_frame(&mut writer, &env).await.is_err() {
+                    if write_peer_frame(&mut writer, &env, writer_measurement.as_deref())
+                        .await
+                        .is_err()
+                    {
                         break;
                     }
                 }
@@ -3347,6 +3633,9 @@ async fn connection_with_liveness(
             }
             if is_daemon {
                 batch.push(env);
+                if let Some(sink) = &measurement {
+                    sink.gauge("envelope.batch_depth", batch.len() as u64, "items");
+                }
                 if batch.len() >= 32 {
                     let had_frame = Server::route_daemon_batch(
                         &server,
@@ -3370,6 +3659,16 @@ async fn connection_with_liveness(
         }
     }
     .await;
+    if let Some(sink) = &measurement {
+        if let Err(error) = &result {
+            if error.is::<crate::transport::FrameError>() {
+                sink.censored("socket.read", transport_censor(error), None);
+            }
+            if !batch.is_empty() {
+                sink.censored("envelope.batch", Censor::Drop, None);
+            }
+        }
+    }
     if obsstamps::enabled() && result.is_err() && !batch.is_empty() {
         let _trace = obsstamps::Scope::new();
         for env in &batch {
@@ -3397,11 +3696,20 @@ async fn connection_with_liveness(
             .downcast_ref::<capture::CaptureTerminalFailure>()
             .is_some()
     });
-    if (result.is_err() && !capture_terminal)
-        || tokio::time::timeout(Duration::from_secs(1), &mut writer_task)
+    let abort_writer = if result.is_err() && !capture_terminal {
+        true
+    } else {
+        let timed_out = tokio::time::timeout(Duration::from_secs(1), &mut writer_task)
             .await
-            .is_err()
-    {
+            .is_err();
+        if let Some(sink) = &measurement {
+            if timed_out {
+                sink.censored("socket.drain", Censor::Timeout, None);
+            }
+        }
+        timed_out
+    };
+    if abort_writer {
         writer_task.abort();
         let _ = writer_task.await;
     }
@@ -3428,6 +3736,191 @@ mod tests;
 #[cfg(test)]
 mod nv_regressions {
     include!("journal_end_tests.rs");
+
+    fn measurement_rows(f: &Fixture, run_id: &str) -> Vec<Value> {
+        use std::io::{BufRead, BufReader};
+        let rows = f.root.join("core.serve").join(format!("{run_id}.jsonl"));
+        BufReader::new(fs::File::open(rows).unwrap())
+            .lines()
+            .map(|line| serde_json::from_str(&line.unwrap()).unwrap())
+            .collect()
+    }
+
+    #[test]
+    fn correlation_covers_every_wire_variant_with_a_proposal_id() {
+        macro_rules! case {
+            ($file:literal, $pointer:literal, $id:literal) => {
+                (
+                    include_str!(concat!("../../../contracts/examples/v0.2/", $file)),
+                    $pointer,
+                    $id,
+                )
+            };
+        }
+        for (raw, pointer, id) in [
+            case!(
+                "action_proposal.valid.json",
+                "/proposal_id",
+                "desk-proposal"
+            ),
+            case!("action_receipt.valid.json", "/proposal_id", "desk-receipt"),
+            case!("action_verdict.valid.json", "/proposal_id", "desk-refused"),
+            case!(
+                "action_verdict.valid.variant-006.json",
+                "/proposal_id",
+                "desk-admitted"
+            ),
+            case!(
+                "mv_tool_call.valid.focus-proposal.json",
+                "/args/proposal/proposal_id",
+                "desk-propose"
+            ),
+            case!(
+                "mv_tool_call.valid.variant-014.json",
+                "/args/proposal_id",
+                "desk-wait-verify"
+            ),
+            case!(
+                "mv_tool_result.valid.variant-015.json",
+                "/verdict/proposal_id",
+                "desk-tool-admitted"
+            ),
+            case!(
+                "mv_tool_result.valid.variant-025.json",
+                "/proposal_id",
+                "desk-tool-pending"
+            ),
+            case!(
+                "mv_tool_result.valid.json",
+                "/receipt/proposal_id",
+                "desk-tool-verified"
+            ),
+            case!(
+                "mv_tool_result.valid.variant-028.json",
+                "/proposal_id",
+                "desk-tool-timeout"
+            ),
+            case!(
+                "surface_event.valid.variant-014.json",
+                "/data/proposal_id",
+                "desk-input-applied"
+            ),
+            case!(
+                "surface_request.valid.origin_agent.json",
+                "/params/proposal_id",
+                "desk-input"
+            ),
+        ] {
+            let mut value: Value = serde_json::from_str(raw).unwrap();
+            *value.pointer_mut(pointer).unwrap() = id.into();
+            let body = serde_json::from_value(value).unwrap();
+            assert_eq!(proposal_id(&body), Some(id));
+        }
+        let without_id = serde_json::from_str(include_str!(
+            "../../../contracts/examples/v0.2/surface.valid.json"
+        ))
+        .unwrap();
+        assert_eq!(proposal_id(&without_id), None);
+    }
+
+    #[test]
+    fn admitted_proposal_dispatch_failure_and_socket_backpressure_keep_correlation() {
+        run(async {
+            for saturated in [false, true] {
+                let mut f = Fixture::new();
+                f.seed();
+                let agent = f.attach(Component::Agent, 8);
+                let daemon = f.attach(Component::Daemon, 1);
+                // Keep the registered queue present. Only its ability to
+                // accept the forwarded proposal differs between the cases.
+                let _daemon = if saturated {
+                    let endpoint = f.endpoint(Component::Daemon);
+                    let hello = f.server.config.core.hello.clone();
+                    f.server
+                        .send(&endpoint, Command::Hello(Box::new(hello)))
+                        .unwrap();
+                    Some(daemon)
+                } else {
+                    drop(daemon);
+                    None
+                };
+                let run_id = "desk-dispatch-failure";
+                f.server.measurement =
+                    Some(Sink::open_at(&f.root, run_id, &f.server.config).unwrap());
+                f.route(Component::Agent, 2, f.proposal()).await.unwrap();
+                for decision in ["admitted", "refused"] {
+                    let verdict = serde_json::to_value(agent.try_recv().unwrap().body).unwrap();
+                    assert_eq!(verdict["decision"], decision);
+                    assert_eq!(verdict["proposal_id"], "nv-proposal");
+                }
+                f.server.shutdown_killed().unwrap();
+                let rows = measurement_rows(&f, run_id);
+                let censored = |name, reason| {
+                    rows.iter().any(|row| {
+                        row["kind"] == "censored"
+                            && row["name"] == name
+                            && row["reason"] == reason
+                            && row["corr"]["proposal_id"] == "nv-proposal"
+                    })
+                };
+                assert!(censored("proposal.dispatch", "drop"));
+                assert!(censored(
+                    "socket.enqueue",
+                    if saturated { "backpressure" } else { "drop" }
+                ));
+                assert_eq!(rows.last().unwrap()["status"], "killed");
+            }
+        });
+    }
+
+    #[test]
+    fn route_receipt_and_input_applied_and_write_verdict_keep_correlation() {
+        run(async {
+            let mut f = Fixture::new();
+            f.seed();
+            let agent = f.attach(Component::Agent, 8);
+            let _daemon = f.attach(Component::Daemon, 8);
+            f.route(Component::Agent, 2, f.proposal()).await.unwrap();
+            let verdict = agent.try_recv().unwrap();
+            let run_id = "desk-wire-correlation";
+            let sink = Sink::open_at(&f.root, run_id, &f.server.config).unwrap();
+            f.server.measurement = Some(sink.clone());
+            let (mut client, socket) = UnixStream::pair().unwrap();
+            let (_, mut writer) = socket.into_split();
+            write_peer_frame(&mut writer, &verdict, Some(&sink))
+                .await
+                .unwrap();
+            assert_eq!(read_frame(&mut client).await.unwrap().unwrap(), verdict);
+            let mut receipt: Value = serde_json::from_str(include_str!(
+                "../../../contracts/examples/v0.2/action_receipt.valid.json"
+            ))
+            .unwrap();
+            receipt["proposal_id"] = "desk-receipt".into();
+            let mut applied: Value = serde_json::from_str(include_str!(
+                "../../../contracts/examples/v0.2/surface_event.valid.variant-014.json"
+            ))
+            .unwrap();
+            applied["data"]["proposal_id"] = "desk-applied".into();
+            // These have no matching dispatched proposal. Whether the router
+            // refuses the operation, it receives the original join key.
+            let _ = f.route(Component::Daemon, 2, receipt).await;
+            let _ = f.route(Component::Daemon, 3, applied).await;
+            drop(sink);
+            f.server.shutdown().unwrap();
+            let rows = measurement_rows(&f, run_id);
+            for (name, id) in [
+                ("envelope.route", "desk-receipt"),
+                ("envelope.route", "desk-applied"),
+                ("socket.write", "nv-proposal"),
+            ] {
+                assert!(
+                    rows.iter()
+                        .any(|row| row["name"] == name && row["corr"]["proposal_id"] == id),
+                    "{name} did not preserve the correlation for {id}"
+                );
+            }
+        });
+    }
 
     #[test]
     fn v027_capture_storage_terminal_flushes_before_socket_closes() {
@@ -3962,6 +4455,7 @@ mod nv_regressions {
                     effective_uid().unwrap(),
                     limits,
                     Duration::from_millis(30),
+                    None,
                 ));
                 write_frame(&mut b, &hello).await.unwrap();
                 assert!(matches!(

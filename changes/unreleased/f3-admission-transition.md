@@ -1,0 +1,2 @@
+- Add offline reference tests for exclusive desk admission, exact-version settlement, interrupted publication, and rollback generation fencing.
+- Harden the offline admission fixture with exact-int telemetry and reservation validation, bounded identifiers, and malformed-receipt refusal coverage.

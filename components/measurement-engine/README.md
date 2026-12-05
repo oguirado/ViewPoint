@@ -13,6 +13,10 @@ ViewPoint's measurement subsystem. It turns raw measurement rows from ViewPoint 
 | `toolkit/aa_reduce.py` | Reducer for native REA endpoint A/A samples |
 | `fixtures/` | Pinned test fixtures (coverage units C2-F1 and C3-UI, dual-verification cell 1) |
 
+## Connect a component
+
+Use the [plug-in kit](kit/REGISTRATION.md) to register your stream, instrument native outcomes and check a sealed run. The kit invokes the sink checker and the shipped `engine.upstream.meas_ingest` reader, then writes a receipt for the registered stream roster.
+
 ## Tests
 
 Run every test inside a memory-capped scope with no network:

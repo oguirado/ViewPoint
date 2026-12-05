@@ -174,20 +174,20 @@ impl Server {
     #[cfg(test)]
     pub(super) fn capture_frame(&mut self, frame: &FrameRef, pixels: Vec<u8>) -> Result<()> {
         let now_ns = self.route_now_ns.map_or_else(|| self.now(), Ok)?;
-        self.capture_frame_at(now_ns, frame, pixels)
+        self.capture_frame_at(now_ns, frame, pixels).map(|_| ())
     }
     pub(super) fn capture_frame_at(
         &mut self,
         now_ns: u64,
         frame: &FrameRef,
         pixels: Vec<u8>,
-    ) -> Result<()> {
+    ) -> Result<bool> {
         self.capture_recover_exports()?;
         if !self.capture.has_active_recording(&frame.surface_id) {
-            let _ = self
+            return Ok(self
                 .capture
-                .frame_verified(frame, pixels, now_ns / 1_000_000);
-            return Ok(());
+                .frame_verified(frame, pixels, now_ns / 1_000_000)
+                .is_ok());
         }
         let mut next = self.capture.clone();
         // Oversized/unavailable frames do not disable normal authority rendering.
@@ -197,14 +197,14 @@ impl Server {
                 self.capture_journal(vec![], &json!({"capture_frame":dropped}))?;
             }
             self.capture = next;
-            return Ok(());
+            return Ok(false);
         };
         if !events.is_empty() {
             self.capture_journal(vec![], &json!({"capture_frame":events}))?;
         }
         self.capture = next;
         self.capture_publish_states(now_ns, &events)?;
-        Ok(())
+        Ok(true)
     }
     /// Host binding seam. Only registered UI principals may call this API.
     /// The caller owns correlation; no frame path or pixel bytes are returned.

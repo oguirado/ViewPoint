@@ -1,0 +1,4 @@
+- Add opt-in `vp.meas.row.v0` emitters to Core behind `VP_MEAS_DIR`, with a checker-equivalent correlation filter, counted loss, and a bounded seal.
+- Fix the Core measurement join keys and seal the stream within a bounded deadline.
+- Harden the Core sink: non-panicking diagnostics, a private component directory, separator-free join values and a timeout censor for a late seal.
+- Reject a symlinked measurement root before creating the component directory and report drain failures even when stderr is unwritable.

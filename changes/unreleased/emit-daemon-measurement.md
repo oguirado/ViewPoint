@@ -1,0 +1,2 @@
+- Emit opt-in daemon-adapter measurement rows for surface list and input handler timing, with proposal correlation when qualified and append-only run closure.
+- Reject invalid recorder operations and record unsupported censor reasons as drops.

@@ -1,15 +1,26 @@
 """C2 admission and readback exercised through the C1 dispatcher."""
 
-from contextlib import closing
+import base64
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack, closing
 from copy import deepcopy
+import ctypes
 import hashlib
 import json
+import os
 from pathlib import Path
+import select
+import socket
 import sqlite3
 import sys
 from tempfile import TemporaryDirectory
+import time
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
+
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 
 TESTS = Path(__file__).resolve().parent
@@ -254,6 +265,268 @@ class CoreAdapterTests(unittest.TestCase):
         for envelope in (request_body, stop):
             self.assert_refused(native.dispatch_mailbox(envelope, IDENTITY), "TOOLS_DESK_AUTHORITY_UNAVAILABLE")
         self.assertEqual(native_peer.calls, [])
+
+    def test_qemu_desk_add_waits_for_exact_registered_membership(self):
+        envelope = request(CAPSULE, "add", request_id="registered-desk-settle")
+        envelope["args"] = {"op": "add", "kind": "vm", "mode": "agent", "profile_id": "notepad-vm"}
+        run_id = hashlib.sha256(b"qemu-desk-add:registered-desk-settle").hexdigest()[:32]
+        signing_key = Ed25519PrivateKey.generate()
+        public_key = self.directory / "tools.pem"
+        public_key.write_bytes(signing_key.public_key().public_bytes(
+            serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo,
+        ))
+        public_key.chmod(0o644)
+
+        def signed(document):
+            signer = {"iss": "fixture-tools", "kid": "fixture-key", "alg": "Ed25519"}
+            document = {**document, "signer": signer}
+            payload = b"viewpoint.fc.v1\n" + control.canonical_bytes(document).rstrip(b"\n")
+            signature = base64.urlsafe_b64encode(signing_key.sign(payload)).decode().rstrip("=")
+            return {**document, "signer": {**signer, "sig": signature}}
+
+        def write(path, document):
+            raw = control.canonical_bytes(document)
+            path.write_bytes(raw)
+            path.chmod(0o600)
+            return hashlib.sha256(raw).hexdigest()
+
+        def watch_file(stack, path, event):
+            libc = ctypes.CDLL(None, use_errno=True)
+            watch_fd = libc.inotify_init1(os.O_CLOEXEC | os.O_NONBLOCK)
+            if watch_fd < 0:
+                raise OSError(ctypes.get_errno(), "could not initialize inotify")
+            stack.callback(os.close, watch_fd)
+            if libc.inotify_add_watch(watch_fd, os.fsencode(path), event) < 0:
+                raise OSError(ctypes.get_errno(), "could not watch fixture readback")
+            return watch_fd
+
+        def wait_for_reads(watch_fd, count):
+            deadline = time.monotonic() + 2.0
+            for _ in range(count):
+                remaining = max(0, deadline - time.monotonic())
+                if not select.select([watch_fd], [], [], remaining)[0]:
+                    return False
+                os.read(watch_fd, 4096)
+            return True
+
+        def watch_scope_reads(stack, procs):
+            watch_fd = watch_file(stack, procs, 0x10)  # IN_CLOSE_NOWRITE
+            settled = procs.with_name("settled-census")
+            settled.write_text("200\n", encoding="ascii")
+            settled.chmod(0o600)
+
+            def drain():
+                # Count separate completed reads so one retry cannot pass.
+                if not wait_for_reads(watch_fd, 3):
+                    return False
+                settled.replace(procs)
+                return True
+
+            return stack.enter_context(ThreadPoolExecutor(max_workers=1)).submit(drain)
+
+        def stage_stat_readback_change(stack, stat_path, stat_bytes, change_path, changed_bytes):
+            # Release the first stat read only after the new fixture state is visible.
+            os.mkfifo(stat_path, 0o600)
+            writer_fd = os.open(stat_path, os.O_RDWR | os.O_NONBLOCK)
+            stack.callback(os.close, writer_fd)
+            watch_fd = watch_file(stack, stat_path, 0x20)  # IN_OPEN
+            changed = change_path.with_name("changed-" + change_path.name)
+            changed.write_bytes(changed_bytes)
+            changed.chmod(0o600)
+
+            def change():
+                try:
+                    if not wait_for_reads(watch_fd, 1):
+                        return False
+                    changed.replace(change_path)
+                    return True
+                finally:
+                    os.write(writer_fd, stat_bytes)
+
+            return stack.enter_context(ThreadPoolExecutor(max_workers=1)).submit(change)
+
+        binding_refusals = {
+            "scope-device": ("scope.device", "-1", "scope directory missing or identity changed"),
+            "scope-inode": ("scope.inode", "-1", "scope directory missing or identity changed"),
+            "inventory-schema": ("schema", "wrong-schema", "required claim or incarnation bindings"),
+            "inventory-claim": ("claim", {"attempt_id": "other-attempt"}, "required claim or incarnation bindings"),
+            "inventory-incarnation": ("incarnation", "", "required claim or incarnation bindings"),
+            "inventory-scope": ("scope", {}, "missing scope metadata"),
+            "inventory-members": ("members", [], "no live scoped members"),
+            "inventory-runtime-count": ("members", [
+                {"role": "runtime", "pid": 200, "start_ticks": "42"},
+                {"role": "runtime", "pid": 201, "start_ticks": "42"},
+            ], "requires exactly one runtime VM member"),
+            "inventory-pid": ("members", [{"role": "runtime", "pid": 1, "start_ticks": "42"}],
+                              "member metadata invalid"),
+            "inventory-ticks": ("members", [{"role": "runtime", "pid": 200, "start_ticks": "bad"}],
+                                "member metadata invalid"),
+            "inventory-overlay": ("overlay_path", "../disk", "overlay_path invalid"),
+            "inventory-sockets": ("sockets.control", "../ctl", "socket leaf invalid"),
+        }
+
+        cases = (
+            ("already-exact", "200\n", False, "42", "desk-incarnation", "OK"),
+            ("settles", "200\n201\n", True, "42", "desk-incarnation", "OK"),
+            ("persistent-extra", "200\n201\n", False, "42", "desk-incarnation", "DESK_CUSTODY_UNPROVED"),
+            ("missing-member", "201\n", False, "42", "desk-incarnation", "DESK_CUSTODY_UNPROVED"),
+            ("empty-census", "", False, "42", "desk-incarnation", "DESK_CUSTODY_UNPROVED"),
+            ("reused-pid", "200\n201\n", True, "43", "desk-incarnation", "DESK_CUSTODY_UNPROVED"),
+            ("reused-pid-during-readback", "200\n", False, "42", "desk-incarnation", "DESK_CUSTODY_UNPROVED"),
+            ("wrong-incarnation", "200\n201\n", True, "42", "other-incarnation", "DESK_CUSTODY_UNPROVED"),
+            ("short-stat", "200\n", False, "42", "desk-incarnation", "DESK_CUSTODY_UNPROVED"),
+            ("late-joiner", "200\n", False, "42", "desk-incarnation", "DESK_CUSTODY_UNPROVED"),
+            ("deep-launch", "200\n201\n", True, "42", "desk-incarnation", "DESK_CUSTODY_UNPROVED"),
+            ("deep-attempt", "200\n201\n", False, "42", "desk-incarnation", "DESK_CUSTODY_UNPROVED"),
+            *((name, "200\n", False, "42", "desk-incarnation", "DESK_CUSTODY_UNPROVED") for name in binding_refusals),
+        )
+        for name, census, drains, ticks, receipt_incarnation, expected_code in cases:
+            with self.subTest(case=name):
+                root = self.directory / name
+                attempt = root / f"desk-{run_id}"
+                attempt.mkdir(mode=0o700, parents=True)
+                root.chmod(0o700)
+                runtime = root / "runtime"
+                runtime.mkdir(mode=0o700)
+                (runtime / "disk").touch()
+                sockets = {"control": "ctl", "guest_ready": "ready", "xpra": "xpra"}
+                runtime_fd = os.open(runtime, os.O_RDONLY | os.O_DIRECTORY)
+                try:
+                    for leaf in sockets.values():
+                        with socket.socket(socket.AF_UNIX) as fixture_socket:
+                            fixture_socket.bind(f"/proc/self/fd/{runtime_fd}/{leaf}")
+                finally:
+                    os.close(runtime_fd)
+                scope = root / "scope"
+                scope.mkdir()
+                scope_st = scope.stat()
+                procs = scope / "cgroup.procs"
+                procs.write_text(census, encoding="ascii")
+                procs.chmod(0o600)
+                proc_dir = root / "proc" / "200"
+                proc_dir.mkdir(parents=True)
+                stat_path = proc_dir / "stat"
+                stat_bytes = ("200 (fixture) S " + "0 " * 18 + ticks).encode("ascii")
+                if name == "short-stat":
+                    stat_bytes = b"200 (fixture) S 0"
+                if name not in ("late-joiner", "reused-pid-during-readback"):
+                    stat_path.write_bytes(stat_bytes)
+
+                config = root / "owner.json"
+                owner_config = {
+                    "journal_root": str(root), "runtime_root": str(root), "evidence_root": str(root),
+                    "proc_root": str(proc_dir.parent),
+                    "tools_signer": {"iss": "fixture-tools", "kid": "fixture-key", "key_path": str(public_key)},
+                }
+                write(config, owner_config)
+                claim = {"attempt_id": runtime.name}
+                grant = {**claim, "principal_id": "fixture-owner", "slot_id": "fixture-slot", "ram_reservation_bytes": "4096"}
+                inventory = {
+                    "schema": "vp.qemu_desk_launch/v1", "claim": claim, "incarnation": "desk-incarnation",
+                    "scope": {"path": str(scope), "device": str(scope_st.st_dev), "inode": str(scope_st.st_ino)},
+                    "members": [{"role": "runtime", "pid": 200, "start_ticks": "42"}],
+                    "overlay_path": "disk", "sockets": sockets,
+                }
+                if name in binding_refusals:
+                    field, value, reason = binding_refusals[name]
+                    section, _, key = field.partition(".")
+                    if key:
+                        inventory[section][key] = value
+                    else:
+                        inventory[section] = value
+                    # Check the specific guard so a downstream refusal cannot mask its removal.
+                    with self.assertRaisesRegex(ValueError, reason):
+                        adapters.NativeCoreTransport._verify_live_desk_inventory(
+                            attempt, owner_config, grant, claim, inventory,
+                        )
+                launch = {"id": "fixture-launch", "sha256": write(root / "fixture-launch.json", inventory)}
+                opened = {"outcome": "opened", "run": run_id, "launch": launch}
+                write(attempt / "terminal-open.json", opened)
+                write(attempt / "grant.json", signed(grant))
+                write(attempt / "claim.json", claim)
+                write(attempt / "launch.json", {
+                    "evidence_ref": launch, "inventory": inventory, "launch_token": "fixture-token",
+                    "launch_receipt": signed({
+                        **grant, "schema": "vp.desk_launch_receipt/v1", "launch_token": "fixture-token",
+                        "launch_ref": launch, "incarnation": receipt_incarnation,
+                        "scope": inventory["scope"], "vm_pid": 200, "vm_start_ticks": "42",
+                    }),
+                })
+
+                if name in ("deep-launch", "deep-attempt"):
+                    artifact = "launch.json" if name == "deep-launch" else "attempt.json"
+                    # Exercise the decoder's nesting limit within the 64 KiB attempt bound.
+                    depth = 30_000
+                    malformed = attempt / artifact
+                    malformed.write_bytes(b'{"nested":' + b"[" * depth + b"0" + b"]" * depth + b"}")
+                    malformed.chmod(0o600)
+
+                calls = []
+
+                def driver(argv, *, stdout, **_kwargs):
+                    self.assertTrue(adapters.recovery_targets_run(argv, run_id))
+                    calls.append(argv)
+                    if argv[-1] == "--open":
+                        body = opened
+                    else:
+                        self.assertEqual(argv[-1], "--stop")
+                        body = {"outcome": "stopped", "run": run_id}
+                        write(attempt / "terminal-stop.json", body)
+                        write(attempt / "release.json", signed({
+                            "schema": "vp.slot_release_receipt/v1", "disposition": "released",
+                        }))
+                    stdout.write(control.canonical_bytes(body))
+                    return SimpleNamespace(returncode=0)
+
+                peer = adapters.NativeCoreTransport(FixtureNativeClient(), timeout_ms=500, desk_owner_config=str(config))
+                with (ExitStack() as stack,
+                      patch.object(adapters.subprocess, "run", side_effect=driver),
+                      patch.dict(os.environ, {"MV_DESK_INSIDE_OWNER": "0"})):
+                    dispatcher = self.dispatcher(peer)
+                    watches_scope = drains and name != "deep-launch"
+                    fixture_change = None
+                    if watches_scope:
+                        fixture_change = watch_scope_reads(stack, procs)
+                    elif name == "late-joiner":
+                        fixture_change = stage_stat_readback_change(stack, stat_path, stat_bytes, procs, b"200\n201\n")
+                    elif name == "reused-pid-during-readback":
+                        fixture_change = stage_stat_readback_change(
+                            stack, stat_path, stat_bytes, stat_path, stat_bytes[:-2] + b"43",
+                        )
+                    started = time.monotonic()
+                    reply = dispatcher.dispatch_mailbox(envelope, IDENTITY)
+                    elapsed = time.monotonic() - started
+                    self.assertEqual(dispatcher.dispatch_mailbox(envelope, IDENTITY), reply)
+                    self.assertEqual([argv[-1] for argv in calls], ["--open"])
+                    if expected_code == "OK":
+                        self.assertEqual(reply["code"], "OK")
+                        self.assertTrue(reply["ok"])
+                        self.assertEqual(reply["result"], {
+                            "capsule_id": f"desk-{run_id}", "surface_id": launch["id"],
+                            "incarnation": inventory["incarnation"],
+                        })
+                    else:
+                        self.assert_refused(reply, expected_code)
+                        evidence = json.loads(Path(reply["evidence"][0]["path"]).read_bytes())
+                        self.assertEqual(evidence["run"], run_id)
+                        self.assertTrue(evidence["reason"])
+                        self.assertIsNone(evidence["retry_after"])
+                        self.assertTrue(adapters.valid_recovery_envelope(evidence, run_id))
+                        stop = request(CAPSULE, "stop")
+                        stop["args"]["capsule_id"] = f"desk-{run_id}"
+                        stopped = dispatcher.dispatch_mailbox(stop, IDENTITY)
+                        self.assertEqual(stopped["code"], "OK")
+                        self.assert_success(stopped, stop)
+                        self.assertEqual(calls[1], evidence["next_command"]["argv"])
+                    if fixture_change is not None:
+                        self.assertTrue(fixture_change.result())
+                    if name == "persistent-extra":
+                        self.assertGreaterEqual(elapsed, 0.5)
+                        self.assertLess(elapsed, 1.5)
+                    if expected_code == "OK":
+                        self.assertLess(elapsed, 1.5)
+                    if name == "missing-member":
+                        self.assertLess(elapsed, 0.5)
 
     def test_missing_row_or_pinned_schema_refuses_before_transport(self):
         peer = FixtureCore()

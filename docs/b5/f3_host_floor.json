@@ -1,0 +1,55 @@
+{
+  "policy_id": "vp.f3_host_floor/v2",
+  "owner": "MAIN",
+  "mode": "offline_candidate",
+  "floor": {
+    "total_divisor": 3,
+    "round_up_bytes": 268435456,
+    "min_bytes": 2147483648,
+    "max_bytes": 34359738368
+  },
+  "configured_floor_round_up_bytes": 1024,
+  "override": "raise_only",
+  "override_round_up_bytes": 1024,
+  "telemetry": {
+    "source": "linux_meminfo",
+    "counters": ["MemTotal", "MemAvailable"],
+    "freshness": "pinned_snapshot_monotonic_ns",
+    "max_sample_bytes": 16384
+  },
+  "requires_authorized_profile": true,
+  "incumbent_charges": "full_reconciled_reservations",
+  "max_incumbent_charges": 1024,
+  "evidence": "main_pinned_sha256_snapshot",
+  "evidence_schema": {
+    "profile_fields": ["profile_sha256", "main_revision"],
+    "profile_sha256_format": "64 lowercase hexadecimal characters",
+    "main_revision_format": "40 lowercase hexadecimal characters",
+    "snapshot_sha256_format": "64 lowercase hexadecimal characters",
+    "snapshot_fields": ["profile", "meminfo", "sample_mono_ns", "now_mono_ns", "max_sample_age_ns", "incumbent_reservations_bytes", "requested_reservation_bytes", "configured_floor_bytes", "override_floor_bytes"],
+    "preimage": {
+      "json_array": ["policy_id", "snapshot_as_dict"],
+      "sort_keys": true,
+      "separators": [",", ":"],
+      "ensure_ascii": false,
+      "encoding": "utf-8",
+      "hash": "sha256"
+    }
+  },
+  "refusals": {
+    "reply_keys": ["code", "reason", "retry_after", "retry_on", "next_command"],
+    "decision_reply_additional_keys": ["free_bytes", "needed_bytes"],
+    "codes": {
+      "TELEMETRY_MISSING_OR_INVALID": "invalid or missing telemetry",
+      "TELEMETRY_STALE": "pinned sample is stale",
+      "TELEMETRY_CLOCK_SKEW": "pinned sample is in the future",
+      "DESK_ADMISSION_HELD": "offline pin, authorization or arithmetic hold (no issuance)",
+      "DESK_GUARDIAN_POLICY_MISMATCH": "profile or revision differs from its pin",
+      "CAPACITY_BELOW_FLOOR": "available below floor plus charges"
+    },
+    "retry_after": null,
+    "next_command": null,
+    "next_command_exemption": "offline pure evaluator: no CLI/MCP run_id; retry_on is the recovery hint"
+  },
+  "insufficient_capacity_reason": "CAPACITY_BELOW_FLOOR"
+}

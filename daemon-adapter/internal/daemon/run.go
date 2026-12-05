@@ -3,11 +3,15 @@ package daemon
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"metaviewer/daemon-adapter/internal/capsule"
 	"metaviewer/daemon-adapter/internal/cli"
 	"metaviewer/daemon-adapter/internal/ipc"
+	"metaviewer/daemon-adapter/internal/measurement"
+	"os"
+	"runtime/debug"
 )
 
 type Command func(context.Context, json.RawMessage) error
@@ -41,6 +45,100 @@ type Runtime struct {
 }
 
 func Run(ctx context.Context, args []string, stderr io.Writer, configured ...Runtime) int {
+	if dir := os.Getenv("VP_MEAS_DIR"); dir != "" {
+		return runMeasured(ctx, args, stderr, configured, dir)
+	}
+	return run(ctx, args, stderr, configured)
+}
+
+func runMeasured(ctx context.Context, args []string, stderr io.Writer, configured []Runtime, dir string) int {
+	var config struct {
+		Transport ipc.Config
+		Client    bool
+		Streaming bool
+	}
+	var build string
+	if len(configured) == 1 {
+		r := configured[0]
+		config.Transport, config.Client, config.Streaming = r.Config, r.Client, r.Streaming
+		if r.Client {
+			// The production constructors already bind this revision to the
+			// adapter's validated registration.
+			var hello struct {
+				Schema, Component string
+				Commit            string `json:"component_commit"`
+			}
+			if json.Unmarshal(r.Registration.Body, &hello) == nil && hello.Schema == "hello/v0.2" && hello.Component == "daemon" {
+				build = hello.Commit
+			}
+		}
+	}
+	if build == "" {
+		build = os.Getenv("MV_COMPONENT_COMMIT")
+		if build == "" {
+			if info, ok := debug.ReadBuildInfo(); ok {
+				for _, setting := range info.Settings {
+					if setting.Key == "vcs.revision" {
+						build = setting.Value
+						break
+					}
+				}
+			}
+		}
+	}
+	argv := append([]string{os.Args[0]}, args...)
+	sink, err := measurement.Open(dir, build, argv, config, monotonic)
+	if err != nil {
+		return run(ctx, args, stderr, configured)
+	}
+	ok := false
+	defer func() { _ = sink.Close(ok) }()
+	if len(configured) == 1 && configured[0].Handler != nil {
+		r := configured[0]
+		r.Handler = measureSurface(r.Handler, sink)
+		configured = []Runtime{r}
+	}
+	status := run(ctx, args, stderr, configured)
+	ok = status == 0
+	return status
+}
+
+func measureSurface(handler ipc.Handler, sink *measurement.Recorder) ipc.Handler {
+	return func(ctx context.Context, request ipc.Envelope) ([]json.RawMessage, error) {
+		var body struct {
+			Schema, Op string
+			Params     struct {
+				ProposalID string `json:"proposal_id"`
+			}
+		}
+		if json.Unmarshal(request.Body, &body) != nil || body.Schema != "surface_request/v0.2" {
+			return handler(ctx, request)
+		}
+		var op measurement.Operation
+		switch body.Op {
+		case "list":
+			op = measurement.SurfaceList
+		case "input":
+			op = measurement.SurfaceInput
+		default:
+			return handler(ctx, request)
+		}
+		started := sink.Begin(op)
+		replies, err := handler(ctx, request)
+		var reason measurement.Censor
+		var fault *cli.Fault
+		switch {
+		case errors.Is(err, context.DeadlineExceeded), ctx.Err() == context.DeadlineExceeded, errors.As(err, &fault) && fault != nil && fault.Code == "timeout":
+			reason = measurement.Timeout
+		case errors.Is(err, context.Canceled), ctx.Err() == context.Canceled:
+			reason = measurement.Drop
+		}
+		sink.Finish(op, started, body.Params.ProposalID, reason)
+		return replies, err
+	}
+}
+
+func run(ctx context.Context, args []string, stderr io.Writer, configured []Runtime) int {
 	if len(configured) == 1 && configured[0].Close != nil {
 		defer configured[0].Close()
 	}

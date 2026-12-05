@@ -56,6 +56,7 @@ async fn attach(
         tokio::time::Instant::now(),
         server,
         support::uid(),
+        None,
     ));
     let env = decode_envelope(&json!({"schema":"envelope/v0.2","msg_id":nonce,"ts_ns":0,"from":registration(component).endpoint,"to":registration("core").endpoint,"session_id":"reconnect","seq":1,"nonce":nonce,"body":registration(component).hello}).to_string()).unwrap();
     write_frame(&mut client, &env).await.unwrap();

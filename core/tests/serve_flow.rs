@@ -337,6 +337,57 @@ fn lifecycle_requests_forward_and_replies_are_durable() {
     });
 }
 #[test]
+fn measurement_opt_in_controls_file_creation() {
+    use std::io::{BufRead, BufReader};
+    use std::process::Command;
+
+    let temp = support::Temp::new();
+    let executable = std::env::current_exe().unwrap();
+    for measurement_dir in [None, Some(".")] {
+        let mut command = Command::new(&executable);
+        command
+            .current_dir(&temp.0)
+            .args(["--exact", "socket_flow_admission_control_and_replay"])
+            .env("VP_MEAS_RUN", "desk-opt-in")
+            .env("VP_MEAS_PAIR", "task-pair-a")
+            .env("VP_MEAS_BLOCK", "mask-flow")
+            .env_remove("VP_MEAS_ARM")
+            .env_remove("VP_MEAS_ORDER");
+        if let Some(dir) = measurement_dir {
+            command.env("VP_MEAS_DIR", dir);
+        } else {
+            command.env_remove("VP_MEAS_DIR");
+        }
+        let outcome = command.output().unwrap();
+        let stdout = String::from_utf8_lossy(&outcome.stdout);
+        assert!(
+            outcome.status.success() && stdout.contains("1 passed"),
+            "{stdout}"
+        );
+        let present = temp.0.join("core.serve").is_dir();
+        assert_eq!(present, measurement_dir.is_some());
+    }
+
+    let file = std::fs::File::open(temp.0.join("core.serve/desk-opt-in.jsonl")).unwrap();
+    let rows: Vec<Value> = BufReader::new(file)
+        .lines()
+        .map(|line| serde_json::from_str(&line.unwrap()).unwrap())
+        .collect();
+    assert_eq!(rows[0]["kind"], "run_open");
+    for row in &rows {
+        assert_eq!(row["pair_id"], "task-pair-a");
+        assert_eq!(row["block"], "mask-flow");
+    }
+    let last = rows.last().unwrap();
+    assert_eq!(last["kind"], "run_close");
+    assert_eq!(last["status"], "ok");
+    assert_eq!(last["rows"], rows.len());
+    assert!(rows
+        .iter()
+        .any(|row| row["name"] == "socket.write" && row["corr"]["proposal_id"] == "readmitted"));
+}
+
+#[test]
 fn socket_flow_admission_control_and_replay() {
     support::run(async {
         let temp = support::Temp::new();

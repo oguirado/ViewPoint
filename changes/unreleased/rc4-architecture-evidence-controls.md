@@ -1,0 +1,1 @@
+- Document the witness coordinate protocol and add negative controls for unpinned coordinates, study-byte tampering and duplicate witnesses.

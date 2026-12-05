@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Add opt-in Core measurement streams under `VP_MEAS_DIR` with proposal correlation, counted loss, and bounded sealing. Reject symlinked measurement roots before creating evidence directories.
+
 ## 0.3.4-rc.3 [CITED: `VERSION`]
 
 Pre-release candidate. Release assets contain source and checksums only.

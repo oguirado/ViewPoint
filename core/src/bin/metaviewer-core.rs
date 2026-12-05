@@ -2,7 +2,9 @@
 use metaviewer_core::serve::{self, Config, Result, Server};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
-async fn run() -> Result<()> {
+use tokio::net::UnixListener;
+
+async fn prepare() -> Result<(UnixListener, Server, u32)> {
     let config: Config = serde_json::from_slice(&std::fs::read(
         std::env::var_os("MV_CORE_CONFIG").ok_or("MV_CORE_CONFIG required")?,
     )?)?;
@@ -18,14 +20,31 @@ async fn run() -> Result<()> {
             .join("metaviewer/core.sock");
     let listener = serve::bind(&path, uid).await?;
     let server = Server::open(config, &serve::state_dir()?, uid)?;
-    serve::serve(listener, Arc::new(Mutex::new(server)), uid).await
+    Ok((listener, server, uid))
 }
+
 fn main() {
-    let result = tokio::runtime::Builder::new_current_thread()
+    let runtime = match tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
-        .map_err(Into::into)
-        .and_then(|rt| rt.block_on(run()));
+    {
+        Ok(runtime) => runtime,
+        Err(error) => {
+            eprintln!("metaviewer-core: {error}");
+            std::process::exit(2);
+        }
+    };
+    let result = match runtime.block_on(prepare()) {
+        Ok((listener, server, uid)) => {
+            let server = Arc::new(Mutex::new(server));
+            let result = runtime.block_on(serve::serve(listener, server.clone(), uid));
+            // Stop the connection tasks before the owner can seal the stream.
+            drop(runtime);
+            drop(server);
+            result
+        }
+        Err(error) => Err(error),
+    };
     if let Err(error) = result {
         eprintln!("metaviewer-core: {error}");
         std::process::exit(2);

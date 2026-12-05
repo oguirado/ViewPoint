@@ -911,6 +911,8 @@ jobs:
             printf '%s\n' "$report"
           fi
           exit $rc
+      - name: Verify architecture citations and executable runbooks
+        run: python3 -B -m unittest discover -s tests -p test_architecture_docs.py -v
       - name: Run retention service suites
         env:
           RETENTION_FROZEN_DIR: ${{ github.workspace }}/retention_service/contracts/frozen

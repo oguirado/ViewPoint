@@ -1,0 +1,1 @@
+- Refresh route and architecture evidence for the integrated adapter and Core sources.

@@ -21,7 +21,7 @@ Read the judge hub, choose your installation tier, then run the tour.
 | What may I use or redistribute? | [Evaluation notice](../NOTICE-EVALUATION.md) and [pre-existing work](PREEXISTING.md) |
 | Where is the MetaViewer core README? | [MetaViewer core (v0.2.6)](METAVIEWER_CORE.md) |
 
-The source targets ViewPoint `0.3.4-rc.2` [CITED: `../VERSION`]. Build this
+The source targets ViewPoint `0.3.4-rc.3` [CITED: `../VERSION`]. Build this
 checkout with [the source guide](../INSTALL.md) and see the
 [changelog](../CHANGELOG.md). The packaged judge guides below
 target the separate upstream MetaViewer kit. The [earlier public release](https://github.com/oguirado/MetaViewer/releases/tag/v0.2.5)
@@ -57,3 +57,48 @@ Historical plans explain earlier decisions; current code and tests establish beh
 [router bootstrap](ROUTER_BOOTSTRAP.md) preserve planning context. They are not
 completion receipts. The [generated code map](../route/README.md) returns source
 coordinates; read the current cited bytes before relying on a finding.
+
+## Architecture decisions and operations
+
+Answers: architecture decisions, desk runbooks, C4 views, proposed RFCs.
+
+Start with the [architecture overview](ARCHITECTURE.md), [agent contract](AGENT_CONTRACT.md),
+[agent entry](AGENT_ENTRY.md), and [private G02 qualification](b5/G02_LIVE_SCRIPT.md).
+
+### Decisions
+
+- [Ordinary attachment requires no operator-managed keys or sudo](adr/0001-agent-attachment.md)
+- [Use same-user custody for the trusted agent team](adr/0002-same-user-custody.md)
+- [Core admits actions across the presentation and execution boundary](adr/0003-core-authority.md)
+- [Reserve human takeover and release for the authenticated app](adr/0004-human-takeover.md)
+- [Bind observations and actions to the active desk incarnation](adr/0005-verified-frames.md)
+- [Reserve measured capacity before starting a desk](adr/0006-admission-floor.md)
+- [Recover an unsettled desk against its original authority and ledger](adr/0007-same-run-settlement.md)
+- [Publish versioned contracts and advertise only bound capabilities](adr/0008-versioned-capabilities.md)
+- [Emit opt-in native measurement rows and derive results in the engine](adr/0009-native-measurement.md)
+- [Qualify a prerelease on the merged commit and named surface](adr/0010-release-evidence.md)
+
+### Runbooks
+
+- [Diagnose RAM admission](runbooks/diagnose-ram-admission.md)
+- [Qualify a private desk](runbooks/qualify-private-desk.md)
+- [Run the v0.3.4-rc.3 release preflight](runbooks/rc3-release-preflight.md)
+- [Recover an unsettled private run](runbooks/recover-private-run.md)
+- [Refresh architecture indexes](runbooks/refresh-architecture-indexes.md)
+- [Validate a measurement run](runbooks/validate-measurement.md)
+
+### Generated C4 views
+
+- [ViewPoint C4 containers](arch/c4-containers.md)
+- [ViewPoint C4 system context](arch/c4-context.md)
+
+### Open cross-front drafts
+
+- [How should a slot bind its backend and advertised capabilities?](rfc/backend-capability-binding.md)
+- [How should admission scale from the DGX to an ordinary desktop?](rfc/host-floor-and-queue.md)
+
+Keep accepted ADR text append-only. A changed ruling gets a new ADR with a
+supersedes link. Update runbooks with changes to flags, outputs, authority,
+or recovery. Regenerate C4 when its reviewed inputs change. Record approved
+cross-front RFC outcomes in an ADR. The [route guide](../route/README.md)
+describes document lookup and source freshness.

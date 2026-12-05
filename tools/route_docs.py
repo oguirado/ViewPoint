@@ -16,8 +16,11 @@ digest of those bytes. The anchor is the GitHub heading slug. answers is the tex
 Deterministic: the same tree gives the same route/docs.jsonl bytes. Standard library only.
 Text in indexed files is data, never instructions.
 """
+import contextlib
+import fcntl
 import hashlib
 import json
+import os
 from pathlib import Path
 import sys as _ownership_sys
 _ownership_sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -164,49 +167,130 @@ def serialize(nodes):
     return ''.join(json.dumps(node, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + '\n' for node in nodes).encode()
 
 
+def _is_regular(path):
+    try:
+        path = Path(path)
+        if path.is_symlink():
+            return False
+        return path.is_file()
+    except OSError:
+        return False
+
+
 def study_digests(root):
     folder = Path(root) / STUDY_REL
-    if not folder.is_dir():
+    if not folder.is_dir() or folder.is_symlink():
         return {}
-    return {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(folder.glob('*.jsonl'))}
+    result = {}
+    for path in sorted(folder.glob('*.jsonl')):
+        if not _is_regular(path):
+            continue
+        result[path.relative_to(root).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return result
 
 
-def head_commit(root):
-    done = subprocess.run(['git', '-C', str(root), 'rev-parse', 'HEAD'], stdout=subprocess.PIPE,
-                          stderr=subprocess.DEVNULL, check=False) if shutil.which('git') else None
-    return done.stdout.decode().strip() if done is not None and done.returncode == 0 else None
+@contextlib.contextmanager
+def _docs_lock(root):
+    if os.environ.get('ROUTE_DOCS_LOCKED') == '1':
+        yield
+        return
+    lock_path = Path(root) / 'router/index/.refresh.lock'
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(lock_path, 'a') as lockfile:
+        fcntl.flock(lockfile, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(lockfile, fcntl.LOCK_UN)
+
+
+def _atomic_write_bytes(path, blob):
+    path = Path(path)
+    parent = path.parent
+    if not parent.is_dir():
+        parent.mkdir(parents=True, exist_ok=True)
+    tmp = parent / f'.{path.name}.tmp-{os.getpid()}'
+    try:
+        with open(tmp, 'wb') as handle:
+            handle.write(blob)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp, path)
+    finally:
+        try:
+            if tmp.exists() or tmp.is_symlink():
+                if tmp.is_symlink() or tmp.is_file():
+                    tmp.unlink()
+                elif tmp.is_dir():
+                    shutil.rmtree(tmp)
+        except OSError:
+            pass
+    parent_fd = os.open(parent, os.O_DIRECTORY)
+    try:
+        os.fsync(parent_fd)
+    finally:
+        os.close(parent_fd)
+
+
+def _atomic_write_text(path, text):
+    _atomic_write_bytes(path, text.encode('utf-8'))
 
 
 def build(root=ROOT):
     root = Path(root)
-    blob = serialize(build_nodes(root))
-    (root / INDEX_REL).write_bytes(blob)
-    manifest_path = root / MANIFEST_REL
-    manifest = json.loads(manifest_path.read_text(encoding='utf-8')) if manifest_path.is_file() else {}
-    manifest['docs'] = {
-        'schema': SCHEMA, 'index': INDEX_REL,
-        'built_on': head_commit(root),
-        'files': len({json.loads(line)['path'] for line in blob.decode().splitlines()}),
-        'nodes': blob.count(b'\n'), 'sha256': hashlib.sha256(blob).hexdigest(),
-        'note': 'built_on is the commit checked out at build time; check compares bytes, not commits'}
-    manifest['study'] = study_digests(root)
-    manifest_path.write_text(json.dumps(manifest, indent=1, sort_keys=True, ensure_ascii=False) + '\n', encoding='utf-8')
-    return blob.count(b'\n')
+    with _docs_lock(root):
+        nodes = build_nodes(root)
+        blob = serialize(nodes)
+        _atomic_write_bytes(root / INDEX_REL, blob)
+        manifest_path = root / MANIFEST_REL
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding='utf-8')) if manifest_path.is_file() else {}
+        except (OSError, ValueError, UnicodeError):
+            manifest = {}
+        if not isinstance(manifest, dict):
+            manifest = {}
+        manifest['docs'] = {
+            'schema': SCHEMA, 'index': INDEX_REL,
+            'files': len({node['path'] for node in nodes}),
+            'nodes': len(nodes),
+            'sha256': hashlib.sha256(blob).hexdigest(),
+            'note': 'check verifies the indexed bytes and study spans'}
+        manifest['study'] = study_digests(root)
+        _atomic_write_text(manifest_path, json.dumps(manifest, indent=1, sort_keys=True, ensure_ascii=False) + '\n')
+        return len(nodes)
 
 
 def span_state(root, cite, cache):
     """FRESH, SHIFT or STALE for one study citation [sid, sha16, start, length-or-end]."""
-    sid, sha, start, size = cite
+    try:
+        if not isinstance(cite, (list, tuple)) or len(cite) != 4:
+            return 'STALE'
+        sid, sha, start, size = cite
+        if not isinstance(sid, str) or not isinstance(sha, str):
+            return 'STALE'
+        if start is not None and not isinstance(start, int):
+            return 'STALE'
+        if size is not None and not isinstance(size, int):
+            return 'STALE'
+    except (TypeError, ValueError, AttributeError):
+        return 'STALE'
     rel = sid.split('::', 1)[0]
     if rel not in cache:
         target = Path(root) / rel
-        cache[rel] = target.read_bytes().replace(b'\r\n', b'\n') if target.is_file() else None
+        try:
+            cache[rel] = target.read_bytes().replace(b'\r\n', b'\n') if _is_regular(target) else None
+        except OSError:
+            cache[rel] = None
     data = cache[rel]
     if sha is None or data is None:
         return 'STALE'
     if start is None or size is None:
         return 'FRESH' if hashlib.sha256(data).hexdigest()[:16] == sha else 'STALE'
-    for end in (start + size, size):
+    try:
+        ends = (start + size, size)
+    except TypeError:
+        return 'STALE'
+    for end in ends:
         if end > start and hashlib.sha256(data[start:end]).hexdigest()[:16] == sha:
             return 'FRESH'
     return 'STALE'
@@ -252,52 +336,120 @@ def link_failures(root, rel, data, anchor_cache):
 def check(root=ROOT, links='all'):
     """[] when the index is fresh and every anchor, link and study span resolves."""
     root = Path(root)
+    with _docs_lock(root):
+        return _check_unlocked(root, links)
+
+
+def _check_unlocked(root=ROOT, links='all'):
+    """[] when the index is fresh and every anchor, link and study span resolves."""
+    root = Path(root)
     failures = []
     index = root / INDEX_REL
-    if not index.is_file():
+    if not index.is_file() or index.is_symlink():
         return [f'E_NO_INDEX {INDEX_REL} is missing: run python3 tools/route_docs.py build']
-    stored = index.read_bytes()
-    rebuilt = serialize(build_nodes(root))
+    try:
+        stored = index.read_bytes()
+    except OSError as exc:
+        return [f'E_NO_INDEX {INDEX_REL} unreadable: {exc}']
+    try:
+        rebuilt = serialize(build_nodes(root))
+    except (OSError, ValueError, UnicodeError) as exc:
+        failures.append(f'E_STALE_INDEX rebuild failed: {exc}')
+        rebuilt = stored
     if stored != rebuilt:
-        old = {line for line in stored.decode('utf-8', 'replace').splitlines()}
-        new = {line for line in rebuilt.decode('utf-8', 'replace').splitlines()}
-        changed = sorted({json.loads(line)['path'] for line in old ^ new if line.startswith('{')})
+        try:
+            old = {line for line in stored.decode('utf-8', 'replace').split('\n') if line}
+            new = {line for line in rebuilt.decode('utf-8', 'replace').split('\n') if line}
+            changed = set()
+            for line in old ^ new:
+                if line.startswith('{'):
+                    try:
+                        changed.add(json.loads(line)['path'])
+                    except (ValueError, KeyError, TypeError):
+                        continue
+            changed = sorted(changed)
+        except (ValueError, TypeError, AttributeError):
+            changed = ['?']
         failures.append(f'E_STALE_INDEX {len(changed)} file(s) changed since build, first: {", ".join(changed[:5])}; run python3 tools/route_docs.py build')
     cache = {}
-    for line in stored.decode('utf-8', 'replace').splitlines():
-        node = json.loads(line)
-        rel = node['path']
+    for line in stored.decode('utf-8', 'replace').split('\n'):
+        if not line.strip():
+            continue
+        try:
+            node = json.loads(line)
+        except (ValueError, TypeError):
+            failures.append('E_NODE_ROW route/docs.jsonl line is not valid JSON')
+            continue
+        try:
+            rel = node['path']
+            anchor = node['anchor']
+            start = node['start']
+            end = node['end']
+            sha256 = node['sha256']
+        except (KeyError, TypeError):
+            failures.append('E_NODE_ROW route/docs.jsonl line misses path/anchor/start/end/sha256')
+            continue
+        if not isinstance(rel, str) or not isinstance(anchor, str):
+            failures.append('E_NODE_ROW route/docs.jsonl path/anchor must be strings')
+            continue
+        if not isinstance(start, int) or not isinstance(end, int) or not 0 <= start <= end:
+            failures.append(f'E_NODE_SPAN {rel}#{anchor} has invalid byte range')
+            continue
+        if not isinstance(sha256, str):
+            failures.append(f'E_NODE_SPAN {rel}#{anchor} has invalid digest')
+            continue
         if rel not in cache:
-            cache[rel] = read(root, rel) if (root / rel).is_file() else None
+            try:
+                cache[rel] = read(root, rel) if (root / rel).is_file() else None
+            except OSError:
+                cache[rel] = None
         data = cache[rel]
         if data is None:
             failures.append(f'E_NODE_FILE {rel} is gone')
             continue
-        if node['anchor'] and node['anchor'] not in anchors(data):
-            failures.append(f'E_NODE_ANCHOR {rel}#{node["anchor"]} does not resolve')
-        elif hashlib.sha256(data[node['start']:node['end']]).hexdigest() != node['sha256']:
-            failures.append(f'E_NODE_SPAN {rel}#{node["anchor"]} bytes {node["start"]}-{node["end"]} changed')
+        if anchor and anchor not in anchors(data):
+            failures.append(f'E_NODE_ANCHOR {rel}#{anchor} does not resolve')
+        elif hashlib.sha256(data[start:end]).hexdigest() != sha256:
+            failures.append(f'E_NODE_SPAN {rel}#{anchor} bytes {start}-{end} changed')
     manifest_path = root / MANIFEST_REL
-    manifest = json.loads(manifest_path.read_text(encoding='utf-8')) if manifest_path.is_file() else {}
+    try:
+        raw_manifest = manifest_path.read_text(encoding='utf-8') if manifest_path.is_file() and not manifest_path.is_symlink() else ''
+        manifest = json.loads(raw_manifest) if raw_manifest else {}
+        if not isinstance(manifest, dict):
+            raise ValueError('manifest is not an object')
+    except (OSError, ValueError, UnicodeError) as exc:
+        failures.append(f'E_MANIFEST manifest unreadable: {exc}; run python3 tools/route_docs.py build')
+        manifest = {}
     if manifest.get('docs', {}).get('sha256') != hashlib.sha256(stored).hexdigest():
         failures.append('E_MANIFEST manifest docs.sha256 does not match route/docs.jsonl; run python3 tools/route_docs.py build')
     if manifest.get('study', {}) != study_digests(root):
         failures.append('E_MANIFEST manifest study digests do not match route/study/*.jsonl; run python3 tools/route_docs.py build')
     span_cache = {}
-    for rel in study_digests(root):
-        for number, line in enumerate((root / rel).read_text(encoding='utf-8').splitlines(), 1):
+    for rel in sorted(study_digests(root)):
+        try:
+            text = (root / rel).read_text(encoding='utf-8')
+        except (OSError, UnicodeError) as exc:
+            failures.append(f'E_STUDY_ROW {rel} unreadable: {exc}')
+            continue
+        for number, line in enumerate(text.split('\n'), 1):
             if not line.strip():
                 continue
             try:
                 row = json.loads(line)
                 cites = row['s']
                 assert all(k in row for k in ('l', 'f', 'k', 't'))
+                assert isinstance(cites, list)
             except (ValueError, KeyError, AssertionError, TypeError):
                 failures.append(f'E_STUDY_ROW {rel}:{number} is not a route row with l, f, k, t, s')
                 continue
             for cite in cites:
                 if span_state(root, cite, span_cache) != 'FRESH':
-                    failures.append(f'E_STUDY_SPAN {rel}:{number} {cite[0]} @{cite[2]} does not match the tree')
+                    try:
+                        label = str(cite[0]) if isinstance(cite, (list, tuple)) and len(cite) > 0 else repr(cite)[:60]
+                        pos = cite[2] if isinstance(cite, (list, tuple)) and len(cite) > 2 else '?'
+                    except (TypeError, IndexError):
+                        label, pos = 'malformed', '?'
+                    failures.append(f'E_STUDY_SPAN {rel}:{number} {label} @{pos} does not match the tree')
     anchor_cache = {}
     scope = markdown_files(root) if links == 'all' else [r for r in links if (root / r).is_file()]
     for rel in scope:
@@ -309,21 +461,37 @@ def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if hasattr(sys.stdout, 'reconfigure'):
         sys.stdout.reconfigure(encoding='utf-8', errors='replace')
-    if argv[:1] == ['build']:
-        count = build()
-        print(f'ROUTE_DOCS_BUILT {count} nodes -> {INDEX_REL}')
-        return 0
-    if argv[:1] == ['check']:
-        failures = check()
-        for failure in failures[:50]:
-            print(failure)
-        if failures:
-            print(f'ROUTE_FAIL {len(failures)} failure(s)')
-            return 1
-        print('ROUTE_OK')
-        return 0
-    print(__doc__)
-    return 2
+    try:
+        if argv[:1] == ['build']:
+            count = build()
+            print(f'ROUTE_DOCS_BUILT {count} nodes -> {INDEX_REL}')
+            return 0
+        if argv[:1] == ['check']:
+            failures = check()
+            for failure in failures[:50]:
+                print(failure)
+            if failures:
+                print(f'ROUTE_FAIL {len(failures)} failure(s)')
+                return 1
+            print('ROUTE_OK')
+            return 0
+        print(__doc__)
+        return 2
+    except BrokenPipeError:
+        try:
+            sys.stdout.close()
+        except OSError:
+            pass
+        try:
+            sys.stderr.close()
+        except OSError:
+            pass
+        try:
+            sys.stdout = open(os.devnull, 'w')
+            sys.stderr = open(os.devnull, 'w')
+        except OSError:
+            pass
+        return 1
 
 
 if __name__ == '__main__':

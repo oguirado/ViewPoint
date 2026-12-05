@@ -183,12 +183,17 @@ class DeskComputerUseTests(unittest.TestCase):
         self.assertEqual([row["frame_sha256"] for event, row in log if event == "delivery"],
                          [view.frame_sha256 for view in views[:-1]])
 
-    def test_rejects_a_premature_done_before_any_keyboard_effect(self):
-        sent = []
-        with self.assertRaisesRegex(DeskComputerUseRefused, "unavailable action"):
-            drive("ALFA", lambda _: (Notepad("a" * 64, True, "empty", "empty", False), b""),
-                  lambda _, action: sent.append(action), lambda *_: "done", lambda *_, **__: None)
-        self.assertEqual(sent, [{"op": "focus"}])
+    def test_rejects_abstention_or_premature_done_before_any_keyboard_effect(self):
+        for decision in ("abstain", "done"):
+            with self.subTest(decision=decision):
+                sent = []
+                with self.assertRaises(DeskComputerUseRefused) as refused:
+                    drive("ALFA", lambda _: (Notepad("a" * 64, True, "empty", "empty", False), b""),
+                          lambda _, action: sent.append(action), lambda *_: decision, lambda *_, **__: None)
+                self.assertEqual(refused.exception.code, "CU_VM_PLAN_REFUSED")
+                if decision == "done":
+                    self.assertRegex(str(refused.exception), "unavailable action")
+                self.assertEqual(sent, [{"op": "focus"}])
 
     def test_consumed_wait_requires_a_new_planner_decision_without_repeating_wait(self):
         sent, offers = [], []
