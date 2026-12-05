@@ -100,6 +100,9 @@ def substitute(words, values):
 def invoke(words, values, directory, log, quiet):
     scope.checkpoint(quiet)
     command = substitute(words, values)
+    if Path(command[0]).name == "blender" and scope.render_profile() == "prod-gpu":
+        demand("--" in command, "missing_blender_argument_separator")
+        command.extend(["--cycles-device", "CUDA"])
     env = scope.environment() | {"TMPDIR": str(directory)}
     with log.open("xb") as transcript:
         result = subprocess.run(command, cwd=directory, env=env, stdin=subprocess.DEVNULL,
@@ -195,7 +198,7 @@ def run_stage(root, stage, plan_sha, parents, prior, supplied, quiet):
 def run(plan_file, root, supplied):
     raw = plan_file.read_bytes()
     plan = parse_plan(raw)
-    plan_sha = digest(raw)
+    plan_sha = digest(b"prod-gpu\0" + raw) if scope.render_profile() == "prod-gpu" else digest(raw)
     demand(set(supplied) <= {stage["name"] for stage in plan["stages"]}, "unknown_evidence_stage")
     root.mkdir(parents=True, exist_ok=True)
     with confined(root, ".lock").open("a") as lock:

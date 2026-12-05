@@ -3,6 +3,7 @@
 from datetime import datetime, time
 import os
 from pathlib import Path
+import sys
 from zoneinfo import ZoneInfo
 
 from evidence import Rejected, demand
@@ -21,8 +22,29 @@ ENVIRONMENT = {
 }
 
 
+def render_profile():
+    profile = os.environ.get("VP_RENDER_PROFILE") or "gate-det"
+    demand(profile in ("gate-det", "prod-gpu"), "invalid_render_profile")
+    return profile
+
+
+def configure_cycles(bpy, scene):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "production/lib/viewpoint-studio"))
+    from viewpoint.episode_local import common, host
+
+    try:
+        return host.report_cuda(bpy, scene)
+    except common.Refusal as exc:
+        raise Rejected(exc.reason, str(exc)) from exc
+
+
 def environment():
     result = os.environ | ENVIRONMENT
+    if render_profile() == "prod-gpu":
+        for key in ("CUDA_VISIBLE_DEVICES", "NVIDIA_VISIBLE_DEVICES"):
+            result.pop(key)
+            if key in os.environ:
+                result[key] = os.environ[key]
     for key in ("DISPLAY", "WAYLAND_DISPLAY"):
         result.pop(key, None)
     return result
@@ -85,7 +107,8 @@ def _readback():
 def effective(parent_nice):
     nice = os.nice(0)
     demand(nice == parent_nice and not ({"DISPLAY", "WAYLAND_DISPLAY"} & os.environ.keys())
-           and os.environ.get("CUDA_VISIBLE_DEVICES") == "", "effective_scope_mismatch")
+           and (render_profile() == "prod-gpu" or os.environ.get("CUDA_VISIBLE_DEVICES") == ""),
+           "effective_scope_mismatch")
     group, limits, cpus = _readback()
     demand(group.suffix == ".scope" and cpus == CPUS
            and limits == {key: str(value) for key, value in LIMITS.items()},

@@ -1,0 +1,87 @@
+{
+  "binary_sha256": {
+    "blender": "850b1e58316ac618f313dbfdc535a9bdc0bd98f74a96d00ddc6e79b3574ee385",
+    "ffmpeg": "bc5de14208ba62e7c9a2d210215b423bf3ffe5ada22dcd537f4220a1ed56bf79",
+    "ffprobe": "ce38ee1606222f679f2b71daf58aaa2dd978bcca10681b4fdaa5e25d1975b3a3"
+  },
+  "code_sha256": {
+    "ab/measure.py": "386750f4c727a020051e01e48855b33edbdc1e591421deec1dd8727eb21062df",
+    "ab/render.py": "4508f2dabe3400b28e32b2111fa0f0a2603181ab32196e64ddb6a21ca0bc1de9",
+    "components/blender-visual-qa/blender_visual_qa/drive/launch.py": "44a406f4ebce2d5eef2cab05f10de13c886c0427d06081b79da1da0afad88bdf",
+    "components/studio/production/lib/viewpoint-studio/viewpoint/episode_local/common.py": "6e5ecea1b14224e7cbbd5e39f11f1b0522548aa8fbf761b90921b7de167e56be",
+    "components/studio/production/lib/viewpoint-studio/viewpoint/episode_local/episode_shot.py": "fe9382a8b399415df11ccf55c558630ae7db4824b6c62c668d286541bdfd5a59",
+    "components/studio/production/lib/viewpoint-studio/viewpoint/episode_local/host.py": "a88661b56e47553e01553beef6f03f0988700545c1969ce89ef4a977b8f4c920"
+  },
+  "detail": "CUDA sandbox preflight: {'nodes': ['/dev/nvidia0', '/dev/nvidiactl', '/dev/nvidia-uvm', '/dev/nvidia-uvm-tools'], 'error': 'cuDevicePrimaryCtxRetain', 'cuda_status': 2}",
+  "driver_cause": "AUSENTE",
+  "execution_scope": {
+    "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-rb89b46342d754198a2e1cf95830f6040.scope",
+    "cpus": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "cuda_preflight": {
+      "cuda_status": 2,
+      "error": "cuDevicePrimaryCtxRetain",
+      "nodes": [
+        "/dev/nvidia0",
+        "/dev/nvidiactl",
+        "/dev/nvidia-uvm",
+        "/dev/nvidia-uvm-tools"
+      ]
+    },
+    "limits_bytes": {
+      "memory.high": 6442450944,
+      "memory.max": 8589934592,
+      "memory.swap.max": 0
+    },
+    "mem_available_bytes": 43565383680,
+    "memory_events_after": {
+      "high": 0,
+      "low": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "sock_throttled": 0
+    },
+    "memory_events_before": {
+      "high": 0,
+      "low": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "sock_throttled": 0
+    },
+    "peak_cgroup_bytes": 36966400
+  },
+  "memory_events": {
+    "high": 0,
+    "low": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0,
+    "sock_throttled": 0
+  },
+  "peak_rss_kib": null,
+  "profile": "prod-gpu",
+  "scope_peak_bytes": 36966400,
+  "shot_sha256": "653c08e8bf532d0b74fbedb9e59b7620133a1e5c9d72a176baf7b5227b5f937f",
+  "status": "HOLD_DEVICE"
+}

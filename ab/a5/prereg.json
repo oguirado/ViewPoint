@@ -1,0 +1,59 @@
+{
+  "arms_samples": [
+    4,
+    8,
+    16
+  ],
+  "candidate_thresholds": {
+    "rgb8_mae_max": 2.4947849151234567,
+    "rgb8_mae_mean": 1.9302401408855858,
+    "ssim_mean": 0.9861822894736841,
+    "ssim_min": 0.980638,
+    "temporal_rgb8_mae_max": 2.8753587962962963,
+    "temporal_rgb8_mae_mean": 2.10914770238989,
+    "tile_rgb8_mae_max": 4.454143518518519,
+    "tile_temporal_mae_max": 4.968942901234568
+  },
+  "classification": "[TARGET]",
+  "control_thresholds": {
+    "rgb8_mae_max": 1.4947849151234567,
+    "rgb8_mae_mean": 1.1802401408855858,
+    "ssim_mean": 0.9891822894736841,
+    "ssim_min": 0.985638,
+    "temporal_rgb8_mae_max": 2.1253587962962963,
+    "temporal_rgb8_mae_mean": 1.60914770238989,
+    "tile_rgb8_mae_max": 2.4541435185185185,
+    "tile_temporal_mae_max": 3.468942901234568
+  },
+  "derivation": "Use the observed 38-frame A2 cold versus fresh cold A/A. Subtract the listed SSIM margin from the minimum and mean floors and add the listed absolute RGB8 code-value margins to the corresponding MAE ceilings. The margins allow small full-frame differences and bound localized and interframe differences separately. These are prospective engineering proxies for no visible loss. The 48-sample bypass control receives no margin.",
+  "floor": {
+    "rgb8_mae_max": 1.4947849151234567,
+    "rgb8_mae_mean": 1.1802401408855858,
+    "ssim_mean": 0.9891822894736841,
+    "ssim_min": 0.985638,
+    "temporal_rgb8_mae_max": 2.1253587962962963,
+    "temporal_rgb8_mae_mean": 1.60914770238989,
+    "tile_rgb8_mae_max": 2.4541435185185185,
+    "tile_temporal_mae_max": 3.468942901234568
+  },
+  "floor_sha256": "fbabcc82162deb8501c7dc5c559909e7fce31096661ddf89ccf66b010e02a3e3",
+  "margin": {
+    "rgb8_mae_max": 1.0,
+    "rgb8_mae_mean": 0.75,
+    "ssim_mean": 0.003,
+    "ssim_min": 0.005,
+    "temporal_rgb8_mae_max": 0.75,
+    "temporal_rgb8_mae_mean": 0.5,
+    "tile_rgb8_mae_max": 2.0,
+    "tile_temporal_mae_max": 1.5
+  },
+  "method": "Native decoded YUV SSIM All, RGB8 absolute differences, and absolute differences between adjacent-frame RGB8 changes. Tile peaks cover the full 8-by-6 grid. Require every threshold on both phases. Each cold arm starts with an empty application kernel cache. Warm is a fresh process reusing that cache. Persistent scene data is enabled within each run. Fixed samples, unanimated seed.",
+  "phases": [
+    "cold",
+    "warm"
+  ],
+  "reference_receipt_sha256": "bc5413028dd3ef212285bac45d4374e708635419b484b6d87331c25a025885d5",
+  "schema": "vp3d.a5-prereg/v1",
+  "selection": "Lowest warm wall seconds per decoded second among both-phase quality passes. Break ties by cold cost then sample count. Otherwise HOLD_QUALITY.",
+  "shot_sha256": "653c08e8bf532d0b74fbedb9e59b7620133a1e5c9d72a176baf7b5227b5f937f"
+}

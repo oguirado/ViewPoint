@@ -1,0 +1,1018 @@
+{
+  "actions": [
+    "ArmatureAction",
+    "Key.002Action",
+    "Key.003Action",
+    "Key.004Action",
+    "Key.005Action",
+    "CINE E \u00b7 ReactionAction.002",
+    "CINE E \u00b7 ReactionAction.003"
+  ],
+  "argv": [
+    "/usr/bin/blender",
+    "-b",
+    "-t",
+    "16",
+    "--factory-startup",
+    "--disable-autoexec",
+    "-noaudio",
+    "--python-exit-code",
+    "2",
+    "--debug-cycles",
+    "--python",
+    "<repo>/components/studio/production/lib/viewpoint-studio/viewpoint/episode_local/episode_shot.py",
+    "--",
+    "--retained-shot",
+    "<repo>/ab/runs/reaction/prod-gpu/warm/job.json",
+    "--cycles-device",
+    "CUDA",
+    "--cycles-print-stats"
+  ],
+  "binary_sha256": {
+    "blender": "850b1e58316ac618f313dbfdc535a9bdc0bd98f74a96d00ddc6e79b3574ee385",
+    "ffmpeg": "bc5de14208ba62e7c9a2d210215b423bf3ffe5ada22dcd537f4220a1ed56bf79",
+    "ffprobe": "ce38ee1606222f679f2b71daf58aaa2dd978bcca10681b4fdaa5e25d1975b3a3"
+  },
+  "blender": "4.0.2",
+  "code_sha256": {
+    "ab/measure.py": "700bbf0b896c98e0101b66f23f5610b2dec317d97f8a40cb6ad89368b3944089",
+    "ab/render.py": "6f1a04b8cd1fff7f2cbfb77e4b829de626b9a03758a4d7c9c204f173dba450d4",
+    "components/blender-visual-qa/blender_visual_qa/drive/launch.py": "44a406f4ebce2d5eef2cab05f10de13c886c0427d06081b79da1da0afad88bdf",
+    "components/studio/production/lib/viewpoint-studio/viewpoint/episode_local/common.py": "6e5ecea1b14224e7cbbd5e39f11f1b0522548aa8fbf761b90921b7de167e56be",
+    "components/studio/production/lib/viewpoint-studio/viewpoint/episode_local/episode_shot.py": "fe9382a8b399415df11ccf55c558630ae7db4824b6c62c668d286541bdfd5a59",
+    "components/studio/production/lib/viewpoint-studio/viewpoint/episode_local/host.py": "a88661b56e47553e01553beef6f03f0988700545c1969ce89ef4a977b8f4c920"
+  },
+  "cycles_cuda_config": {
+    "nvcc_sha256": "fbb111f057786ddd10ba723d993cc7dd43abf978b6baa32fedd3c9d806dc79e1",
+    "overlay_sha256": "218cef9481fabd1ff829a93323efc18c6cbf79de062700f652ae29494f94a962",
+    "source_sha256": "ba867c2006e0b0fd73b3b66e0805af55ae7b10d21c7f00cba190c6db2a2aa545"
+  },
+  "decoded": {
+    "audio_sha256": "b733056905cd94ce2b51bfa2decb6f584da8185cdb821940647d4083d6e62eac",
+    "count": 38,
+    "frames": 38,
+    "pts": [
+      0,
+      512,
+      1024,
+      1536,
+      2048,
+      2560,
+      3072,
+      3584,
+      4096,
+      4608,
+      5120,
+      5632,
+      6144,
+      6656,
+      7168,
+      7680,
+      8192,
+      8704,
+      9216,
+      9728,
+      10240,
+      10752,
+      11264,
+      11776,
+      12288,
+      12800,
+      13312,
+      13824,
+      14336,
+      14848,
+      15360,
+      15872,
+      16384,
+      16896,
+      17408,
+      17920,
+      18432,
+      18944
+    ],
+    "time_base": [
+      1,
+      12288
+    ]
+  },
+  "device": {
+    "backend": "CUDA",
+    "compute_device": "GPU",
+    "denoise_gpu_requested": false,
+    "denoiser": "OFF",
+    "devices": [
+      {
+        "enabled": true,
+        "id": "CUDA_NVIDIA GB10_000f:01:00",
+        "name": "NVIDIA GB10",
+        "type": "CUDA"
+      },
+      {
+        "enabled": false,
+        "id": "CPU",
+        "name": "Unknown CPU",
+        "type": "CPU"
+      }
+    ],
+    "oidn_available": false
+  },
+  "display": {
+    "curve_mapping": false,
+    "device": "sRGB",
+    "exposure": 0.0,
+    "gamma": 1.0,
+    "image_color_management": "FOLLOW_SCENE",
+    "look": "None",
+    "view": "AgX"
+  },
+  "encode_argv": [
+    "/usr/bin/ffmpeg",
+    "-hide_banner",
+    "-nostdin",
+    "-v",
+    "error",
+    "-xerror",
+    "-framerate",
+    "24",
+    "-start_number",
+    "241",
+    "-threads",
+    "2",
+    "-i",
+    "<repo>/ab/runs/reaction/prod-gpu/warm/frames/%04d.png",
+    "-ss",
+    "10.0000000000",
+    "-i",
+    "~/Documentos/vp3d-pilot/pilot/evidence/u3/out/replay-1202b/cold-a/take.mp4",
+    "-map",
+    "0:v:0",
+    "-map",
+    "1:a:0",
+    "-t",
+    "1.5833333333",
+    "-map_metadata",
+    "-1",
+    "-map_chapters",
+    "-1",
+    "-bitexact",
+    "-metadata",
+    "encoder=",
+    "-metadata:s:v:0",
+    "encoder=",
+    "-filter_threads",
+    "2",
+    "-vf",
+    "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
+    "-c:v",
+    "libx264",
+    "-threads:v",
+    "4",
+    "-preset",
+    "fast",
+    "-crf",
+    "12",
+    "-colorspace",
+    "bt709",
+    "-color_primaries",
+    "bt709",
+    "-color_trc",
+    "bt709",
+    "-color_range",
+    "tv",
+    "-movflags",
+    "+faststart",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-ar",
+    "48000",
+    "<repo>/ab/runs/reaction/prod-gpu/warm/take.mp4"
+  ],
+  "encode_scope": {
+    "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-r014092b9436740328c3a42d0a3980ff0.scope",
+    "cpus": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "limits_bytes": {
+      "memory.high": 6442450944,
+      "memory.max": 8589934592,
+      "memory.swap.max": 0
+    },
+    "mem_available_bytes": 44993982464,
+    "memory_events_after": {
+      "high": 0,
+      "low": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "sock_throttled": 0
+    },
+    "memory_events_before": {
+      "high": 0,
+      "low": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "sock_throttled": 0
+    },
+    "peak_cgroup_bytes": 461160448
+  },
+  "engine": "CYCLES",
+  "files": {
+    "blender.log": "b337f077329950c06bc977727e678098cf27f7a55ff5452c3e7485150944d221",
+    "take.mp4": "934748947599aa21aee501d24b405f5adf37e6b4b3ee4652f84a0b64ca10f189"
+  },
+  "fps": 24,
+  "frame_digests": [
+    "519e1b3c78a03bbc498ea5ae9ddc40d57dbc81ab12aa04520b780e87ddbeb92d",
+    "5e8b4eab010d4c1834b0886dbcf486a72d90b7e0b1834f2e5db5bf9afac8d7ab",
+    "732749b24e13e963bffab08c0ffff9c2023e46383dd5df1c9258d5b16d057a08",
+    "3b3c37bfd0493f10ae4aaae1ba44f50d2438683d3cedbb249541137b550e832a",
+    "409f6c6fefec9d49437692b405cd02713d4b05c9c340831365c6b78d2b5f7ee2",
+    "a2707a44e4d7b7ef6de88b264ae924091231f2f97e7b6d53e77bfdf30f8e2480",
+    "2156f787523d3ba6889adc8a83b2d8f50034a680da7aa5609e9c9efac997456f",
+    "f6bcc699b1cf97324f17f8eb106de0d98dc38529799b1b0b86e50dd423569a64",
+    "701ab443c5220a06f760d8c209c511ff601dd999fcdfd97049093f9e447f908a",
+    "93cd8049e3ccc2396efe90bfab854e02198c938b654dafea143ade9bcb520114",
+    "78b6706044820fe46ade859aab063e3845ccca793e32d55107c18ea09121f296",
+    "d61b8df1a1089f880f561770d71b86c11a1c44c81443fd2be246ef4947f60404",
+    "432e4cb436e68bb8df65bbfafccff4a4ef62f829698478fcc83558e759a492bb",
+    "49f951ce675920e1a46f5e64e44f56abf06be321f5e365c2120913e8dba8dc30",
+    "757520da3bcc1adc9c307eb84c307300221e3c1865dae6e4022cff4aec11c98b",
+    "906116c7c21a916b99980cac009137542bf2c33da81d8fa72c0bc58e37ab5220",
+    "55f5807779f236e6c10641a80251156911842e1953e31512f0b21626521a8fcc",
+    "39928d125a2e161cd7faeff35ad9f1bc615f7e01d9d7a6fd772f9ed0ef91216f",
+    "2914e477be1c22dddbe15297b59bed01547f62bdcec889cf49e9770e351eaf4f",
+    "032d30ec32f675bb515602cf6e659ecbafd580f3e906210a09415ffa62b3da42",
+    "6944e9a44f41bd5cbfc4aa2f84f3828993e1b2dc9ddb6d674be1d4a175fb7995",
+    "5443530537fd0d56749078ff2c611eb16f48e0dd1b1a8164afe35b22351a6118",
+    "c672ee0b8364856e752363f390306d74ec6cba4c555a26297bffb0a8cc0779e8",
+    "19f8dbd102efaca2e1d490d2fa2af3fe4e774e1c2be99aa96de01368bf527a28",
+    "739917eb86a0ca4eae725f4fcb0735846ba09382dd653e9a51d011e26a6ba7de",
+    "5a37ac14c62931c90cd0f1720718fcf1d67cd4d8360a3cc4df082515146366e2",
+    "552970c8a8f58bbb1f3666a953b0698274b6b736e7c245f7daac958b145b2da1",
+    "c1f92245c302979ec65cd826a7303a7101da9c9d372d801cf701d5b275cea293",
+    "fa0b26a82efc2010898312888302d6d12543ebe5e0df5f55f77609de33fc479b",
+    "7cb34e93d637f890dad6a744854e15d934db546501e920c72fe2e94eec0645ab",
+    "6f496ed66164d216f086aa660ab087264886cb1d18484a562c55d615ee8fb73e",
+    "23576960ebf40a6e3423ed2394a7d3badf12ecd1be684877e44567a4e189bbe3",
+    "0f5f9fc27f051dff6966d65d2123301686c53739c397a1cfc81f90c133b9fa76",
+    "5dbc428fe3484a774b7d841a87eaf3704840d4156594ad4705febabcfcab0fe7",
+    "376214c9963f7feb97fd51a56bc83b6b3c7f00b7fa9a8b701fb1330ba998c6ce",
+    "19f971016486badd728d7b7a1846a1e6223e4cf4f3918328c6d1d994b09c934f",
+    "da9bac6333cb742d03d437d3b03dda66caf502a457c5092b6f1b8ecc0a23a8ed",
+    "fabaed981c5bfd4f1fd9a5539766d84d0e9153151c24ba8500de49cb8c36e361"
+  ],
+  "frames": [
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 241,
+      "render_s": 4.991058232262731,
+      "sha256": "e710a453df21350453d3c24a0f8359e164cb1e852694be2016a29e2295167380",
+      "write_s": 0.3532646610401571
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 242,
+      "render_s": 3.4420879227109253,
+      "sha256": "f5babb07d4c578c0c75d72b8925f489bb60018ffb4f6971e2bab18629e541d4a",
+      "write_s": 0.3368479162454605
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 243,
+      "render_s": 3.4008018602617085,
+      "sha256": "a93b73802e034cc042fc30db9470ec5764c4fa7f77bcd544f0b73ec32bcc93ef",
+      "write_s": 0.17408042401075363
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 244,
+      "render_s": 3.386672444175929,
+      "sha256": "cccfd0a3ca355a13ef582d3b7baab0356d3def30ada4c7d343e325e7f996adc5",
+      "write_s": 0.358840384054929
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 245,
+      "render_s": 3.3388997721485794,
+      "sha256": "e72919915917e2b9c060d85c3191bf5a7ba12027ff0d708dbeda54fc480490e4",
+      "write_s": 0.4207950751297176
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 246,
+      "render_s": 3.5973261753097177,
+      "sha256": "624ca9fe37ef5d150e877ca20df9cb04ffd79440fc27838ab50aeb5439b6b064",
+      "write_s": 0.5163690289482474
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 247,
+      "render_s": 3.852048859000206,
+      "sha256": "179c08ee3b0de0d918a89704fb7c441237521202f3b40cdd45aa0bad1b733cb0",
+      "write_s": 0.36502460623160005
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 248,
+      "render_s": 3.9238276770338416,
+      "sha256": "1cb052a76fa46bc88eba37d1740696a47482d7b18b13db73ed2c5e4f1ee33fbf",
+      "write_s": 0.5993897709995508
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 249,
+      "render_s": 3.838381852954626,
+      "sha256": "de8f4efadd9c5e7f4dfb35bb18dc20e6d2b762d5e5fdfd07d857e1a086db075d",
+      "write_s": 0.18980670301243663
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 250,
+      "render_s": 3.8682944159954786,
+      "sha256": "f7ef42795ad05147d9a5243f4c18b601a3aea3c2992be358d707d940e29dc460",
+      "write_s": 0.4530212376266718
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 251,
+      "render_s": 3.8462110590189695,
+      "sha256": "12a2d01ef769a9488ee91133099eb4df617c401a6454d64da1a182e010a7d548",
+      "write_s": 0.3891726899892092
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 252,
+      "render_s": 3.739996870048344,
+      "sha256": "4db0ae7678b6c44fe773bb3dd90de672fe3b774630038f1626454ea76f61abaf",
+      "write_s": 0.17177645582705736
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 253,
+      "render_s": 3.7807177919894457,
+      "sha256": "0cc3e8f2faf4f9f3a88f5753870a58a24c39d25835d328069d8b03d54079636a",
+      "write_s": 0.5462818192318082
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 254,
+      "render_s": 3.905089768115431,
+      "sha256": "7c9e0b1363319a65924928314aae0d0eb7d2d9dc1a46661dcd8749a107bd8427",
+      "write_s": 0.2599678738042712
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 255,
+      "render_s": 3.5442301970906556,
+      "sha256": "27500088e9bcce41d3e4f35e25e01d60c7f866fde3553ec62694c30c5d44f73d",
+      "write_s": 0.19958388479426503
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 256,
+      "render_s": 3.543013201095164,
+      "sha256": "41d8650f614d6ba84c7dcc1d6d0fb345aaf1e905e5822c89ed1dc8fcf868e7df",
+      "write_s": 0.3587366109713912
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 257,
+      "render_s": 3.6196984429843724,
+      "sha256": "56a4891d01838392cf6253a7900692bb9f99fa7706c477bc5a5ed261b5823db6",
+      "write_s": 0.32566411839798093
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 258,
+      "render_s": 3.921322595793754,
+      "sha256": "083da67186f6bc77ada173f986bc784674d4f075151e36590b7468644c22e203",
+      "write_s": 0.3165135201998055
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 259,
+      "render_s": 3.6865749857388437,
+      "sha256": "3252cf0a3c5b2dca5bb97a915efec64fc8b86538c00717b0ac8e9a6fa32c4223",
+      "write_s": 0.22812649328261614
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 260,
+      "render_s": 3.5765333459712565,
+      "sha256": "4151fb71419cb01fbe0206c25c3592b85aa9bc2e1b558a19f457dfb1c1401783",
+      "write_s": 0.2460416960529983
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 261,
+      "render_s": 3.6696066530421376,
+      "sha256": "3ec45f05dc8d92daa1368caab8e9f5a88da49118a39aecc163bf67b8aec3b833",
+      "write_s": 0.5013254680670798
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 262,
+      "render_s": 3.677508242893964,
+      "sha256": "c416777f1d2704e86ab268f62dbb786362cfd848350954a791225f7c03a717a4",
+      "write_s": 0.22172038536518812
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 263,
+      "render_s": 3.5339099229313433,
+      "sha256": "2039fed395e86b6527e8896be12fc948c0128f71196db7e421ae15a1090a6736",
+      "write_s": 0.21760930307209492
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 264,
+      "render_s": 3.7083402033895254,
+      "sha256": "8f6225503f435336ce2a402347da3c5de4d1a49fcde293ecf607d3b8a7bc1dca",
+      "write_s": 0.23777719400823116
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 265,
+      "render_s": 3.742901320103556,
+      "sha256": "30e2b8a9ec15784b4851e5ed2ed4a4599254c5d410097bffe9061a54a4bb8ee7",
+      "write_s": 0.2861048448830843
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 266,
+      "render_s": 3.6978939147666097,
+      "sha256": "fc051a7fd1979cefd3169dc46080f1335a7b55d8d9c153f3138047ad69e335fe",
+      "write_s": 0.18081735400483012
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 267,
+      "render_s": 3.6065161540172994,
+      "sha256": "e9677d22f9a5df1ead8c264d1641e0428b81d34385651b4a81d20f60e65962cd",
+      "write_s": 0.24069749983027577
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 268,
+      "render_s": 3.6492298119701445,
+      "sha256": "a0dd360e2df09a46804fdb2d5a89e1c93e56b133cc54ca437626493655b33049",
+      "write_s": 0.30799933010712266
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 269,
+      "render_s": 3.5946980617009103,
+      "sha256": "4596547f9cc9ff753596bf0f08b4c80fcd3cc478ce294ce523bace5ab4782bbf",
+      "write_s": 0.2561861202120781
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 270,
+      "render_s": 3.621855446137488,
+      "sha256": "663df35d2b71554dbe54ae239a9a33b3378c4167f2283978b9bd236d3f33b13f",
+      "write_s": 0.23947569401934743
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 271,
+      "render_s": 3.589292538817972,
+      "sha256": "00559da5d7de0ad3a6d486ddc1836c404683d6d1afe4f019b186a1dcd6a97c5c",
+      "write_s": 0.3763957913033664
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 272,
+      "render_s": 3.6597027950920165,
+      "sha256": "bb0c24e54de1b14f745afe8b7180078f53a45d516f64c1941cced1e11ef656a2",
+      "write_s": 0.27365058893337846
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 273,
+      "render_s": 3.69324245583266,
+      "sha256": "411200e3095f037d2b70e08a6006fd71fe7dd6023a00c237b75a944428e9eb0f",
+      "write_s": 0.1486643711104989
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 274,
+      "render_s": 3.579538988880813,
+      "sha256": "f08f857797e77504d46a953a19cc7dc0ce512d26a08e1591dac4a47f97144cd0",
+      "write_s": 0.16840936988592148
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 275,
+      "render_s": 3.5479750973172486,
+      "sha256": "64bd561917caf38222b702151f912e0e7c5c0976ac12942020b81211684a4c61",
+      "write_s": 0.1759264785796404
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 276,
+      "render_s": 3.793602537829429,
+      "sha256": "590a2fd32c30e2096b719609b0611c56d890c62ef3405a51a1079ba095e74d5e",
+      "write_s": 0.2204840430058539
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 277,
+      "render_s": 3.680326603818685,
+      "sha256": "f7c142ea65323151f3c0bfbf5d45bc5e9be2cfee45bbfe7f4e4cef84b50e466d",
+      "write_s": 0.26223818585276604
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 278,
+      "render_s": 3.6845330740325153,
+      "sha256": "0e91cef00127a5a29c3194a38db472db21d4a69ce040987cdc5ba3c0be3656db",
+      "write_s": 0.5042787487618625
+    }
+  ],
+  "iteration": "warm",
+  "native_cuda_log": {
+    "frame_device_handles": [
+      {
+        "frame": 241,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 242,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 243,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 244,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 245,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 246,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 247,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 248,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 249,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 250,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 251,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 252,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 253,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 254,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 255,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 256,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 257,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 258,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 259,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 260,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 261,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 262,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 263,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 264,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 265,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 266,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 267,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 268,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 269,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 270,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 271,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 272,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 273,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 274,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 275,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 276,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 277,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      },
+      {
+        "frame": 278,
+        "nodes": [
+          "/dev/nvidia-uvm",
+          "/dev/nvidia0",
+          "/dev/nvidiactl"
+        ]
+      }
+    ],
+    "native_lines": [
+      "I1205 15:47:54.911808 546178 path_trace.cpp:409] Rendered 1 samples in 0.0934482 seconds (0.0934482 seconds per sample), occupancy: 0.233372",
+      "I1205 15:47:58.376881 546178 path_trace.cpp:409] Rendered 47 samples in 3.46498 seconds (0.0737229 seconds per sample), occupancy: 0.61305",
+      "I1205 15:47:59.119966 546178 path_trace.cpp:409] Rendered 1 samples in 0.0779018 seconds (0.0779018 seconds per sample), occupancy: 0.237623",
+      "I1205 15:48:02.233606 546178 path_trace.cpp:409] Rendered 47 samples in 3.11353 seconds (0.0662453 seconds per sample), occupancy: 0.616181",
+      "I1205 15:48:02.929669 546178 path_trace.cpp:409] Rendered 1 samples in 0.077163 seconds (0.077163 seconds per sample), occupancy: 0.24196",
+      "I1205 15:48:05.996851 546178 path_trace.cpp:409] Rendered 47 samples in 3.06714 seconds (0.0652582 seconds per sample), occupancy: 0.611414",
+      "I1205 15:48:06.514585 546178 path_trace.cpp:409] Rendered 1 samples in 0.075618 seconds (0.075618 seconds per sample), occupancy: 0.255909",
+      "I1205 15:48:09.543228 546178 path_trace.cpp:409] Rendered 47 samples in 3.02853 seconds (0.0644368 seconds per sample), occupancy: 0.607675",
+      "I1205 15:48:10.285262 546178 path_trace.cpp:409] Rendered 1 samples in 0.0783639 seconds (0.0783639 seconds per sample), occupancy: 0.233442",
+      "I1205 15:48:13.272904 546178 path_trace.cpp:409] Rendered 47 samples in 2.98755 seconds (0.0635648 seconds per sample), occupancy: 0.607178",
+      "I1205 15:48:14.038996 546178 path_trace.cpp:409] Rendered 1 samples in 0.0923491 seconds (0.0923491 seconds per sample), occupancy: 0.246397",
+      "I1205 15:48:17.274232 546178 path_trace.cpp:409] Rendered 47 samples in 3.23512 seconds (0.0688323 seconds per sample), occupancy: 0.598341",
+      "I1205 15:48:18.193688 546178 path_trace.cpp:409] Rendered 1 samples in 0.083714 seconds (0.083714 seconds per sample), occupancy: 0.255844",
+      "I1205 15:48:21.575743 546178 path_trace.cpp:409] Rendered 47 samples in 3.38193 seconds (0.0719559 seconds per sample), occupancy: 0.612707",
+      "I1205 15:48:22.503008 546178 path_trace.cpp:409] Rendered 1 samples in 0.0844569 seconds (0.0844569 seconds per sample), occupancy: 0.252857",
+      "I1205 15:48:25.808085 546178 path_trace.cpp:409] Rendered 47 samples in 3.30494 seconds (0.0703179 seconds per sample), occupancy: 0.609257",
+      "I1205 15:48:27.002039 546178 path_trace.cpp:409] Rendered 1 samples in 0.086514 seconds (0.086514 seconds per sample), occupancy: 0.242174",
+      "I1205 15:48:30.352636 546178 path_trace.cpp:409] Rendered 47 samples in 3.3505 seconds (0.0712872 seconds per sample), occupancy: 0.602146",
+      "I1205 15:48:31.002821 546178 path_trace.cpp:409] Rendered 1 samples in 0.110485 seconds (0.110485 seconds per sample), occupancy: 0.233696",
+      "I1205 15:48:34.444344 546178 path_trace.cpp:409] Rendered 47 samples in 3.44139 seconds (0.0732211 seconds per sample), occupancy: 0.601741",
+      "I1205 15:48:35.293741 546178 path_trace.cpp:409] Rendered 1 samples in 0.080981 seconds (0.080981 seconds per sample), occupancy: 0.237859",
+      "I1205 15:48:38.735378 546178 path_trace.cpp:409] Rendered 47 samples in 3.44159 seconds (0.0732254 seconds per sample), occupancy: 0.601011",
+      "I1205 15:48:39.576081 546178 path_trace.cpp:409] Rendered 1 samples in 0.0978339 seconds (0.0978339 seconds per sample), occupancy: 0.251475",
+      "I1205 15:48:42.940994 546178 path_trace.cpp:409] Rendered 47 samples in 3.36479 seconds (0.0715914 seconds per sample), occupancy: 0.592358",
+      "I1205 15:48:43.455273 546178 path_trace.cpp:409] Rendered 1 samples in 0.0858109 seconds (0.0858109 seconds per sample), occupancy: 0.216644",
+      "I1205 15:48:46.778927 546178 path_trace.cpp:409] Rendered 47 samples in 3.32355 seconds (0.0707139 seconds per sample), occupancy: 0.604102",
+      "I1205 15:48:47.949230 546178 path_trace.cpp:409] Rendered 1 samples in 0.119076 seconds (0.119076 seconds per sample), occupancy: 0.231786",
+      "I1205 15:48:51.362380 546178 path_trace.cpp:409] Rendered 47 samples in 3.41304 seconds (0.0726178 seconds per sample), occupancy: 0.599209",
+      "I1205 15:48:52.037309 546178 path_trace.cpp:409] Rendered 1 samples in 0.081641 seconds (0.081641 seconds per sample), occupancy: 0.243095",
+      "I1205 15:48:55.207397 546178 path_trace.cpp:409] Rendered 47 samples in 3.16997 seconds (0.0674462 seconds per sample), occupancy: 0.578208",
+      "I1205 15:48:55.766070 546178 path_trace.cpp:409] Rendered 1 samples in 0.0840471 seconds (0.0840471 seconds per sample), occupancy: 0.240256",
+      "I1205 15:48:58.941380 546178 path_trace.cpp:409] Rendered 47 samples in 3.17519 seconds (0.0675572 seconds per sample), occupancy: 0.576503",
+      "I1205 15:48:59.761982 546178 path_trace.cpp:409] Rendered 1 samples in 0.0802121 seconds (0.0802121 seconds per sample), occupancy: 0.263467",
+      "I1205 15:49:02.994560 546178 path_trace.cpp:409] Rendered 47 samples in 3.23244 seconds (0.0687753 seconds per sample), occupancy: 0.575323",
+      "I1205 15:49:03.723826 546178 path_trace.cpp:409] Rendered 1 samples in 0.08268 seconds (0.08268 seconds per sample), occupancy: 0.253664",
+      "I1205 15:49:07.203387 546178 path_trace.cpp:409] Rendered 47 samples in 3.47939 seconds (0.0740296 seconds per sample), occupancy: 0.576188",
+      "I1205 15:49:07.932220 546178 path_trace.cpp:409] Rendered 1 samples in 0.082751 seconds (0.082751 seconds per sample), occupancy: 0.244721",
+      "I1205 15:49:11.193598 546178 path_trace.cpp:409] Rendered 47 samples in 3.26132 seconds (0.0693899 seconds per sample), occupancy: 0.576924",
+      "I1205 15:49:11.834700 546178 path_trace.cpp:409] Rendered 1 samples in 0.0799139 seconds (0.0799139 seconds per sample), occupancy: 0.258494",
+      "I1205 15:49:15.085693 546178 path_trace.cpp:409] Rendered 47 samples in 3.25085 seconds (0.069167 seconds per sample), occupancy: 0.576943",
+      "I1205 15:49:15.661984 546178 path_trace.cpp:409] Rendered 1 samples in 0.0806129 seconds (0.0806129 seconds per sample), occupancy: 0.232113",
+      "I1205 15:49:18.863303 546178 path_trace.cpp:409] Rendered 47 samples in 3.20123 seconds (0.0681112 seconds per sample), occupancy: 0.581159",
+      "I1205 15:49:19.945425 546178 path_trace.cpp:409] Rendered 1 samples in 0.11831 seconds (0.11831 seconds per sample), occupancy: 0.244428",
+      "I1205 15:49:23.217011 546178 path_trace.cpp:409] Rendered 47 samples in 3.27147 seconds (0.0696057 seconds per sample), occupancy: 0.577186",
+      "I1205 15:49:23.757910 546178 path_trace.cpp:409] Rendered 1 samples in 0.0839281 seconds (0.0839281 seconds per sample), occupancy: 0.238526",
+      "I1205 15:49:26.940820 546178 path_trace.cpp:409] Rendered 47 samples in 3.18286 seconds (0.0677205 seconds per sample), occupancy: 0.578631",
+      "I1205 15:49:27.534982 546178 path_trace.cpp:409] Rendered 1 samples in 0.0827291 seconds (0.0827291 seconds per sample), occupancy: 0.258017",
+      "I1205 15:49:30.856562 546178 path_trace.cpp:409] Rendered 47 samples in 3.32146 seconds (0.0706694 seconds per sample), occupancy: 0.591087",
+      "I1205 15:49:31.467653 546178 path_trace.cpp:409] Rendered 1 samples in 0.0786529 seconds (0.0786529 seconds per sample), occupancy: 0.243703",
+      "I1205 15:49:34.800390 546178 path_trace.cpp:409] Rendered 47 samples in 3.33259 seconds (0.0709061 seconds per sample), occupancy: 0.597371",
+      "I1205 15:49:35.536729 546178 path_trace.cpp:409] Rendered 1 samples in 0.0869329 seconds (0.0869329 seconds per sample), occupancy: 0.239047",
+      "I1205 15:49:38.847990 546178 path_trace.cpp:409] Rendered 47 samples in 3.31115 seconds (0.0704499 seconds per sample), occupancy: 0.596561",
+      "I1205 15:49:39.391332 546178 path_trace.cpp:409] Rendered 1 samples in 0.07722 seconds (0.07722 seconds per sample), occupancy: 0.24752",
+      "I1205 15:49:42.666850 546178 path_trace.cpp:409] Rendered 47 samples in 3.27541 seconds (0.0696896 seconds per sample), occupancy: 0.60359",
+      "I1205 15:49:43.275631 546178 path_trace.cpp:409] Rendered 1 samples in 0.0817571 seconds (0.0817571 seconds per sample), occupancy: 0.247416",
+      "I1205 15:49:46.502146 546178 path_trace.cpp:409] Rendered 47 samples in 3.22641 seconds (0.068647 seconds per sample), occupancy: 0.603526",
+      "I1205 15:49:47.242834 546178 path_trace.cpp:409] Rendered 1 samples in 0.0826311 seconds (0.0826311 seconds per sample), occupancy: 0.252143",
+      "I1205 15:49:50.495637 546178 path_trace.cpp:409] Rendered 47 samples in 3.25276 seconds (0.0692077 seconds per sample), occupancy: 0.605385",
+      "I1205 15:49:51.106096 546178 path_trace.cpp:409] Rendered 1 samples in 0.113497 seconds (0.113497 seconds per sample), occupancy: 0.247503",
+      "I1205 15:49:54.312877 546178 path_trace.cpp:409] Rendered 47 samples in 3.20667 seconds (0.0682271 seconds per sample), occupancy: 0.601752",
+      "I1205 15:49:54.977480 546178 path_trace.cpp:409] Rendered 1 samples in 0.083962 seconds (0.083962 seconds per sample), occupancy: 0.257307",
+      "I1205 15:49:58.183214 546178 path_trace.cpp:409] Rendered 47 samples in 3.20561 seconds (0.0682045 seconds per sample), occupancy: 0.601257",
+      "I1205 15:49:58.993028 546178 path_trace.cpp:409] Rendered 1 samples in 0.109625 seconds (0.109625 seconds per sample), occupancy: 0.225513",
+      "I1205 15:50:02.253180 546178 path_trace.cpp:409] Rendered 47 samples in 3.26005 seconds (0.0693628 seconds per sample), occupancy: 0.591464",
+      "I1205 15:50:02.910758 546178 path_trace.cpp:409] Rendered 1 samples in 0.106296 seconds (0.106296 seconds per sample), occupancy: 0.218184",
+      "I1205 15:50:06.261423 546178 path_trace.cpp:409] Rendered 47 samples in 3.35053 seconds (0.0712879 seconds per sample), occupancy: 0.591887",
+      "I1205 15:50:06.720274 546178 path_trace.cpp:409] Rendered 1 samples in 0.0836759 seconds (0.0836759 seconds per sample), occupancy: 0.242026",
+      "I1205 15:50:09.980137 546178 path_trace.cpp:409] Rendered 47 samples in 3.2598 seconds (0.0693575 seconds per sample), occupancy: 0.593589",
+      "I1205 15:50:10.497051 546178 path_trace.cpp:409] Rendered 1 samples in 0.082289 seconds (0.082289 seconds per sample), occupancy: 0.229521",
+      "I1205 15:50:13.727910 546178 path_trace.cpp:409] Rendered 47 samples in 3.23076 seconds (0.0687395 seconds per sample), occupancy: 0.594019",
+      "I1205 15:50:14.211414 546178 path_trace.cpp:409] Rendered 1 samples in 0.086251 seconds (0.086251 seconds per sample), occupancy: 0.233462",
+      "I1205 15:50:17.506647 546178 path_trace.cpp:409] Rendered 47 samples in 3.29518 seconds (0.0701103 seconds per sample), occupancy: 0.592394",
+      "I1205 15:50:18.248485 546178 path_trace.cpp:409] Rendered 1 samples in 0.099725 seconds (0.099725 seconds per sample), occupancy: 0.241908",
+      "I1205 15:50:21.540583 546178 path_trace.cpp:409] Rendered 47 samples in 3.292 seconds (0.0700425 seconds per sample), occupancy: 0.593012",
+      "I1205 15:50:22.208773 546178 path_trace.cpp:409] Rendered 1 samples in 0.0850098 seconds (0.0850098 seconds per sample), occupancy: 0.23748",
+      "I1205 15:50:25.486594 546178 path_trace.cpp:409] Rendered 47 samples in 3.27777 seconds (0.0697397 seconds per sample), occupancy: 0.590639"
+    ]
+  },
+  "profile": "prod-gpu",
+  "render_scope": {
+    "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-r41c0e7ca6dd549819257788a01d658d4.scope",
+    "cpus": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "cuda_preflight": {
+      "free_bytes": 38277152768,
+      "nodes": [
+        "/dev/nvidia0",
+        "/dev/nvidiactl",
+        "/dev/nvidia-uvm",
+        "/dev/nvidia-uvm-tools"
+      ],
+      "total_bytes": 130660978688
+    },
+    "limits_bytes": {
+      "memory.high": 6442450944,
+      "memory.max": 8589934592,
+      "memory.swap.max": 0
+    },
+    "mem_available_bytes": 42707116032,
+    "memory_events_after": {
+      "high": 0,
+      "low": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "sock_throttled": 0
+    },
+    "memory_events_before": {
+      "high": 0,
+      "low": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "sock_throttled": 0
+    },
+    "peak_cgroup_bytes": 1241120768
+  },
+  "resolution": [
+    1920,
+    1080
+  ],
+  "samples": 48,
+  "scene_name": "E2E-SET",
+  "scene_sha256": "1ebf7cd2ecdf48a2718f1ed2170b9d817802920e9617dbdae7222bb5015f8d68",
+  "schema": "vp3d.ab-arm/v1",
+  "shot_sha256": "653c08e8bf532d0b74fbedb9e59b7620133a1e5c9d72a176baf7b5227b5f937f",
+  "timing": {
+    "blender_wall_s": 156.41711813397706,
+    "decoded_seconds": 1.5833333333333333,
+    "denoise_s": 0.0,
+    "encode_s": 4.802900020964444,
+    "load_s": 0.18987869704142213,
+    "peak_rss_kib": 1201760,
+    "render_s": 140.5334612922743,
+    "wall_s": 161.48170937318355,
+    "wall_s_per_decoded_s": 101.98844802516857,
+    "writes_s": 11.629065740853548
+  }
+}

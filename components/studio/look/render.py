@@ -2,6 +2,7 @@
 """Reopen the original and studio GLBs and render matched CPU comparisons."""
 import argparse
 import json
+import os
 from pathlib import Path
 import sys
 
@@ -16,13 +17,18 @@ def oriented(obj, target):
     obj.rotation_euler = (Vector(target) - obj.location).to_track_quat("-Z", "Y").to_euler()
 
 
-def setup():
+def setup(profile="gate-det"):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
     scene.cycles.samples = 12
     scene.cycles.use_adaptive_sampling = False
     scene.cycles.use_denoising = False
+    if profile == "prod-gpu":
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "production/lib/viewpoint-studio"))
+        from viewpoint.episode_local import host
+
+        host.report_cuda(bpy, scene)
     scene.cycles.seed = 0
     scene.cycles.max_bounces = 3
     scene.cycles.transparent_max_bounces = 4
@@ -131,6 +137,8 @@ def main():
     parser.add_argument("--camera", type=Path, required=True)
     parser.add_argument("--size", type=int, default=432)
     parser.add_argument("--samples", type=int, default=12)
+    parser.add_argument("--profile", choices=("gate-det", "prod-gpu"),
+                        default=os.environ.get("VP_RENDER_PROFILE") or "gate-det")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
@@ -145,7 +153,7 @@ def main():
     (output / "topology.json").write_text(json.dumps(topology, indent=2) + "\n")
     subjects = {"original": source, "studio": candidate}
 
-    scene, camera, lamps = setup()
+    scene, camera, lamps = setup(args.profile)
     scene.cycles.samples = args.samples
     center, height, headings, elevation, units = describe_cameras(source, camera, json.loads(args.camera.read_text()))
     cameras = {}

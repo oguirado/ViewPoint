@@ -261,8 +261,12 @@ def render(scene, frame, path):
     scope.checkpoint()
     scene.frame_set(frame)
     scene.render.engine = "CYCLES"
-    scene.cycles.device = "CPU"
-    scene.cycles.use_denoising = False
+    if scope.render_profile() == "prod-gpu":
+        if scene.cycles.device != "GPU":
+            scope.configure_cycles(bpy, scene)
+    else:
+        scene.cycles.device = "CPU"
+        scene.cycles.use_denoising = False
     scene.render.filepath = str(path)
     bpy.ops.render.render(write_still=True)
 
@@ -418,6 +422,9 @@ def clay(job, output):
     parts = performance.setup(job["camera"])
     metadata = performance.bake(parts, performance.character(), job["mode"], output / "clay.blend")
     scene, readback = read_clay(output / "clay.blend", job["mode"])
+    if scope.render_profile() == "prod-gpu" and (job["movie"] or job["preview_frame"] is not None
+                                               or job["shadow_frame"] is not None):
+        metadata["device"] = scope.configure_cycles(bpy, scene)
     if job["movie"]:
         movie(scene, output)
     if job["preview_frame"] is not None:

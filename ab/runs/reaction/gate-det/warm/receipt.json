@@ -1,0 +1,602 @@
+{
+  "actions": [
+    "ArmatureAction",
+    "Key.002Action",
+    "Key.003Action",
+    "Key.004Action",
+    "Key.005Action",
+    "CINE E \u00b7 ReactionAction.002",
+    "CINE E \u00b7 ReactionAction.003"
+  ],
+  "argv": [
+    "/usr/bin/blender",
+    "-b",
+    "-t",
+    "16",
+    "--factory-startup",
+    "--disable-autoexec",
+    "-noaudio",
+    "--python-exit-code",
+    "2",
+    "--python",
+    "<repo>/components/studio/production/lib/viewpoint-studio/viewpoint/episode_local/episode_shot.py",
+    "--",
+    "--retained-shot",
+    "<repo>/ab/runs/reaction/gate-det/warm/job.json"
+  ],
+  "binary_sha256": {
+    "blender": "850b1e58316ac618f313dbfdc535a9bdc0bd98f74a96d00ddc6e79b3574ee385",
+    "ffmpeg": "bc5de14208ba62e7c9a2d210215b423bf3ffe5ada22dcd537f4220a1ed56bf79",
+    "ffprobe": "ce38ee1606222f679f2b71daf58aaa2dd978bcca10681b4fdaa5e25d1975b3a3"
+  },
+  "blender": "4.0.2",
+  "code_sha256": {
+    "ab/measure.py": "700bbf0b896c98e0101b66f23f5610b2dec317d97f8a40cb6ad89368b3944089",
+    "ab/render.py": "6f1a04b8cd1fff7f2cbfb77e4b829de626b9a03758a4d7c9c204f173dba450d4",
+    "components/blender-visual-qa/blender_visual_qa/drive/launch.py": "44a406f4ebce2d5eef2cab05f10de13c886c0427d06081b79da1da0afad88bdf",
+    "components/studio/production/lib/viewpoint-studio/viewpoint/episode_local/common.py": "6e5ecea1b14224e7cbbd5e39f11f1b0522548aa8fbf761b90921b7de167e56be",
+    "components/studio/production/lib/viewpoint-studio/viewpoint/episode_local/episode_shot.py": "fe9382a8b399415df11ccf55c558630ae7db4824b6c62c668d286541bdfd5a59",
+    "components/studio/production/lib/viewpoint-studio/viewpoint/episode_local/host.py": "a88661b56e47553e01553beef6f03f0988700545c1969ce89ef4a977b8f4c920"
+  },
+  "decoded": {
+    "audio_sha256": "b733056905cd94ce2b51bfa2decb6f584da8185cdb821940647d4083d6e62eac",
+    "count": 38,
+    "frames": 38,
+    "pts": [
+      0,
+      512,
+      1024,
+      1536,
+      2048,
+      2560,
+      3072,
+      3584,
+      4096,
+      4608,
+      5120,
+      5632,
+      6144,
+      6656,
+      7168,
+      7680,
+      8192,
+      8704,
+      9216,
+      9728,
+      10240,
+      10752,
+      11264,
+      11776,
+      12288,
+      12800,
+      13312,
+      13824,
+      14336,
+      14848,
+      15360,
+      15872,
+      16384,
+      16896,
+      17408,
+      17920,
+      18432,
+      18944
+    ],
+    "time_base": [
+      1,
+      12288
+    ]
+  },
+  "device": {
+    "backend": "llvmpipe",
+    "compute_device": "CPU",
+    "denoiser": "OFF",
+    "devices": [],
+    "omp_num_threads": "1",
+    "renderer": "llvmpipe (LLVM 20.1.2, 128 bits)",
+    "software_gl": true
+  },
+  "display": {
+    "curve_mapping": false,
+    "device": "sRGB",
+    "exposure": 0.0,
+    "gamma": 1.0,
+    "image_color_management": "FOLLOW_SCENE",
+    "look": "None",
+    "view": "AgX"
+  },
+  "encode_argv": [
+    "/usr/bin/ffmpeg",
+    "-hide_banner",
+    "-nostdin",
+    "-v",
+    "error",
+    "-xerror",
+    "-framerate",
+    "24",
+    "-start_number",
+    "241",
+    "-threads",
+    "2",
+    "-i",
+    "<repo>/ab/runs/reaction/gate-det/warm/frames/%04d.png",
+    "-ss",
+    "10.0000000000",
+    "-i",
+    "~/Documentos/vp3d-pilot/pilot/evidence/u3/out/replay-1202b/cold-a/take.mp4",
+    "-map",
+    "0:v:0",
+    "-map",
+    "1:a:0",
+    "-t",
+    "1.5833333333",
+    "-map_metadata",
+    "-1",
+    "-map_chapters",
+    "-1",
+    "-bitexact",
+    "-metadata",
+    "encoder=",
+    "-metadata:s:v:0",
+    "encoder=",
+    "-filter_threads",
+    "2",
+    "-vf",
+    "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
+    "-c:v",
+    "libx264",
+    "-threads:v",
+    "4",
+    "-preset",
+    "fast",
+    "-crf",
+    "12",
+    "-colorspace",
+    "bt709",
+    "-color_primaries",
+    "bt709",
+    "-color_trc",
+    "bt709",
+    "-color_range",
+    "tv",
+    "-movflags",
+    "+faststart",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-ar",
+    "48000",
+    "<repo>/ab/runs/reaction/gate-det/warm/take.mp4"
+  ],
+  "encode_scope": {
+    "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-r48d4eab51d1844ec91aada99f3741f1b.scope",
+    "cpus": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "limits_bytes": {
+      "memory.high": 6442450944,
+      "memory.max": 8589934592,
+      "memory.swap.max": 0
+    },
+    "mem_available_bytes": 25042411520,
+    "memory_events_after": {
+      "high": 0,
+      "low": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "sock_throttled": 0
+    },
+    "memory_events_before": {
+      "high": 0,
+      "low": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "sock_throttled": 0
+    },
+    "peak_cgroup_bytes": 411058176
+  },
+  "engine": "BLENDER_EEVEE",
+  "files": {
+    "blender.log": "2c3c2f33384b261befecda071a1fa1731834248383c11ea041b10eff72f95dcd",
+    "take.mp4": "2cbdd3e5263b56376a9d66bcbc32fc2041e7a72a91bf0c0c1a825c1e5e3c8a47"
+  },
+  "fps": 24,
+  "frame_digests": [
+    "c84369f34ffce871c353d84871b34d0f261f558ac34e83eb4879d4ad2fedba7c",
+    "f8fe5488bdf9cbc5a8e5a05759cad75bc9c919e5845c8165acf3e699e0af5dd1",
+    "ced67f87b1a42f65c32163008e278bb45ab84ea15521b2b0f9b4a93a31aa2593",
+    "e3eac96de3078ae6981bd1837f3994eea6c3f99321c7b4e3cf417348c94fb6a3",
+    "4b67a9fd8ac4fdb2768df63e47cf35b4a5ffe46fe0c3383935f7ebab0249e3f8",
+    "0201f32558d195288b769b2f7fa98d651b8a75244457d0e9dd0232da106ede3f",
+    "6eff7d19ad7df7dc7e8f696e7a854d2a4bbd950d22a5ba1fa783c7fa38f3effe",
+    "1268da3cc2721f604d9d917da556d0f317e21a6ed36529ab6681eaa9a82db5be",
+    "89406eb356cfd858fcf77c0886167fbe9f0ae46f6ae0d3c5f25086b9ecd30c26",
+    "708f643261db8928cb81cbfe9746d3737f49e44246319cab8de6eabc0e48d599",
+    "f734a55afca6d7b36be9cd678e24063e9b0f54a3232daa3bc42118f686adfff5",
+    "f12963e2832a22e12c90f55c3ffafcaa666b03cdd55cfc22fd0300d46f736d34",
+    "9a0067eccc1e6bd298f5a15d47e2aec9db7b3af85ffb183bd480529463f5bf49",
+    "a241b4457dab5c54399dbcc1a5a1c2bf18c8e8031b827608e26680b6d287a962",
+    "79df3db27349c77a1329dd59735b12dbf9dea81869efc0f911f2598d72b5a673",
+    "a3947779b53331374493d6ac7381c07a531572b6706c12174b94085be6a2bba4",
+    "b3709566f3ea04b8939326a1fd32d339ddbc2fd42204604a25ee8ca997467c96",
+    "39318c0a93fc5ca7286386fe90fbdfce2284c6c746f9d02eed5132bfabdc0aa1",
+    "57fc007ebb0fbd918d191206a878bfa60e004615af20a534e6b5b17240bc8c6b",
+    "8ddc45ff4ce924f818abfa60c7402e42a69d4d2089ec2a1302979e36e60d2348",
+    "684f3cbae45772bcf5cad74cdd2740f4dd2588f5a033deee622fcefa3b304701",
+    "163689919639a9d27941a6c2bbdcdfa1081657138c37fdb88e7d76f8901e924a",
+    "22f0aed176028f73e9bef1ba30f66170089adbbbeb66f73d2b0c2df095288af7",
+    "f63bae7018edd4c62f43eb0283ffd53358c8cb2bbc9d3e9fe913ff764b188872",
+    "3827e363e6018b8b99a75b3e3ab18e21747ddfe62b3ca83b14c82389232dfd4b",
+    "f175cad2b7701f834c155a13db3026f5a6fd89957be5ad8f9c333cffe02b43b4",
+    "6537bd2644757769a3f8f806f3d7c3c0c1662da75237983d84b9e8ea223759e8",
+    "76c919e08be07d405571d95cbd8f303b8306af456c4fab4394781657840d3b3f",
+    "5bac63a6567d903fec6be3c9e2fa43b67ed7c5563edfec89d1d22c5bdbfc8005",
+    "6415b6290124d0cad5b3aa4f8273e319813591628a846adbfd07529c71d8548e",
+    "a7bb837158aa0e17e95373fd57bc8014165d20c3f269b61745f2be84c9f316ca",
+    "96c0ef61c647e953ee5b5fc48c76903cf773d68144ff9daf1bb3acd6297a3f54",
+    "2911a74463ec721b8165099796e4d8420c72d8957443de7c29a1e9461406145c",
+    "d9f9840de62b96b3e74d640fae67183249877f03b74c9a9dace155061c00ea30",
+    "12162d6d79d0cc2079ae52bca30b4764c84d8ed0e78ee51c2da1f295e90d686b",
+    "7430f7e778e4e3aa8d1e25a5ce4f8101f62fde0cb055c0f0dc588c2d4c6d1fa7",
+    "53d8ca56d81f07fcfbfad72446486c42fcefce288481385d07fd630af910c0e6",
+    "1f8bb0db4d2db8e313de09a25ad40ed1a44bd63999522b542bb0bce3015c57ac"
+  ],
+  "frames": [
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 241,
+      "render_s": 51.60344746336341,
+      "sha256": "cf6515bc9ddc4451fcef12304230aa487f8082a6707d8b713161b9be3294ff13",
+      "write_s": 0.24985066382214427
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 242,
+      "render_s": 34.571180942002684,
+      "sha256": "80a904357207fefd1686646339f4a0cb227c3b8511ca7f2c32a4d08120efe607",
+      "write_s": 0.13505076384171844
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 243,
+      "render_s": 33.146682172082365,
+      "sha256": "3db7b7d65dbed4635bba96eadb0f96941e9f92d9c67c72ca8e5f74fc9780ec53",
+      "write_s": 0.12665351293981075
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 244,
+      "render_s": 34.9404735211283,
+      "sha256": "75145131719e17606323213b3b167563948f9f1e791300cb1f1c89b31bea7610",
+      "write_s": 0.13241753168404102
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 245,
+      "render_s": 40.72702521085739,
+      "sha256": "e7d25bf1b93da55574103a5b132d1272331dccd9281c360f8904a40307486083",
+      "write_s": 0.1745911301113665
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 246,
+      "render_s": 42.794573452789336,
+      "sha256": "fee98a0c43cbb8e24bef9c9d4c70c3374c3ae3955798bb8b3d1c1558b99b0e82",
+      "write_s": 0.1489061643369496
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 247,
+      "render_s": 44.584345954936,
+      "sha256": "65b24088c8524fb8ce917733df0a254af42d33b0f6b1a3ae4774b9797d155aa6",
+      "write_s": 0.13626281917095184
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 248,
+      "render_s": 38.413891412783414,
+      "sha256": "2265d7ae8b190ab4aa9ea2e0fb0380e65eba8529821820efe9f41e72d84526f0",
+      "write_s": 0.1281093410216272
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 249,
+      "render_s": 35.140575947705656,
+      "sha256": "a91bca437c3d09dcdc0d876b457d4adba1956690423484ff04aca32cd918087c",
+      "write_s": 0.12231383798643947
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 250,
+      "render_s": 33.06570564489812,
+      "sha256": "6a33d99f23e388df828188d5908eabd8d813a0f6ee15987ce8cf3c9f06d15d11",
+      "write_s": 0.12818155391141772
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 251,
+      "render_s": 32.44379755388945,
+      "sha256": "68566b0053f06f0e913dafe60c159e1712bf97a4faaab52ffb31fb23b8b977e1",
+      "write_s": 0.1256078681908548
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 252,
+      "render_s": 32.405000841245055,
+      "sha256": "60933acf734609728063f09a6c03ed79f1d916c61a9f1af1cece84228547946c",
+      "write_s": 0.12546854093670845
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 253,
+      "render_s": 33.72518941387534,
+      "sha256": "5806ed6a88a8ad296cf1f9b0d1ade3505cfedb7e534f773d6003244a9a1b5a0b",
+      "write_s": 0.1255341600626707
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 254,
+      "render_s": 30.391584021039307,
+      "sha256": "c8110e91761965e278374b0c2a5d63b284ccd00c5630a43c1701e8977e1a7a06",
+      "write_s": 0.12398110004141927
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 255,
+      "render_s": 28.688914658967406,
+      "sha256": "9074108702383348a4664fbe6b93315ab40b0a14f239beb8dd127d868ad894fc",
+      "write_s": 0.12876789970323443
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 256,
+      "render_s": 28.5116439149715,
+      "sha256": "be2f071946d827e5a1e8d806af0d872376944098ea18f8f395193e0490cc627c",
+      "write_s": 0.12481854483485222
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 257,
+      "render_s": 29.22537665674463,
+      "sha256": "cbe6694dc390c0f79040b1d740dbd6e1f6d200645ba49979cc205adcab833916",
+      "write_s": 0.1189097911119461
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 258,
+      "render_s": 36.03887309320271,
+      "sha256": "a1f7b0a15b9a3460b8dfcf9ab808f64dc25b8a1403c2f8192ed3481937e46b48",
+      "write_s": 0.12033686973154545
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 259,
+      "render_s": 30.501956935971975,
+      "sha256": "81c980f1cde33cc8e32aeda2aef7acffc36cdc4657cb11def446dc11feeab8bc",
+      "write_s": 0.12037216732278466
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 260,
+      "render_s": 31.66260651871562,
+      "sha256": "b623c42bdd7699cf10c4542c8f2fb88af9fa9c7b3974e73a376da5bd28436808",
+      "write_s": 0.1308916718699038
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 261,
+      "render_s": 30.829574038274586,
+      "sha256": "e853238f868039dda6a6100f53d37e779e68f17b9a72fc2f0bce0b070c003d20",
+      "write_s": 0.12738740677013993
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 262,
+      "render_s": 29.559108073823154,
+      "sha256": "871483857eafc0e7ea5cc1d8cc407a48efc262a8fffe44a22d82d9ef8d99f4a5",
+      "write_s": 0.12825012998655438
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 263,
+      "render_s": 29.88612664118409,
+      "sha256": "c665971696fe459b3620e7e299a22f701c76349f6498a9a6b701345b14dd110d",
+      "write_s": 0.1197862490080297
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 264,
+      "render_s": 27.69516969565302,
+      "sha256": "57ef26553b5decaf0b7b0c3c11b9410ef8f4b41930d30b6e59d0a04f96abda03",
+      "write_s": 0.12496759323403239
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 265,
+      "render_s": 28.00813117157668,
+      "sha256": "a90ab5366bbb9e97ae7defee092659b813d463781f118714eae1ba9c4296f3ff",
+      "write_s": 0.1286333012394607
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 266,
+      "render_s": 27.45605613803491,
+      "sha256": "40b162c27d0b97f24e73c989b193fddb2487c00c6744a4ddc191bdf0ffb98bfb",
+      "write_s": 0.11432917695492506
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 267,
+      "render_s": 27.674028896261007,
+      "sha256": "224fd15879c3ae94b4b1496d8e519ace1b0dc2fb2c73848a224925146a2e1fcd",
+      "write_s": 0.17848613811656833
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 268,
+      "render_s": 28.198284917045385,
+      "sha256": "091dfecf5f1f76aad2fb28b1a3d405861b6be808bdb14e21e428f44bf76a923e",
+      "write_s": 0.12199215916916728
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 269,
+      "render_s": 27.40559715218842,
+      "sha256": "3601458071b28620610ab38fa1586ca14de9797911dd19943a8112243913b158",
+      "write_s": 0.11592062190175056
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 270,
+      "render_s": 27.53008843306452,
+      "sha256": "66824d0952e040ad629f6ce11c0908c60ed28a72b7423251badf6d7250527e03",
+      "write_s": 0.12165072094649076
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 271,
+      "render_s": 26.868523941840976,
+      "sha256": "a41c1d9656c2c8f86a088762944b2e3f025532b598cd64cf74bcb5d1e7638f86",
+      "write_s": 0.13029810413718224
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 272,
+      "render_s": 28.45158236613497,
+      "sha256": "4eb45c61e24d13450c2cc8c50b009c60a76a0ce0c840e716fa2ea321cb80f31f",
+      "write_s": 0.11236095800995827
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 273,
+      "render_s": 27.292081823106855,
+      "sha256": "5db377d47379de9bd82e10f468c899605153d9ff641a696ff411127342786976",
+      "write_s": 0.11586853209882975
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 274,
+      "render_s": 33.54478324716911,
+      "sha256": "be6cea4bdcbb2b6844b1398805bd61117a0363bb9cfd4a5c3477d2c8e8109dbf",
+      "write_s": 0.23149012587964535
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 275,
+      "render_s": 51.578860121779144,
+      "sha256": "96ac80630a687364fe7e7eda31d1ed4073da8378aa0880bf59a7eca7c5ae3c19",
+      "write_s": 0.21946063823997974
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 276,
+      "render_s": 59.27998808771372,
+      "sha256": "d234f8e20883014e597a8b25ee4ebaf7aac89f348ddc7d6a1d0650e3f62a359f",
+      "write_s": 0.22643660800531507
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 277,
+      "render_s": 50.15471353009343,
+      "sha256": "f9493c9d896b433f56945b792c53bfb15adb978d117e455b0e0cd2ea9686f67c",
+      "write_s": 0.1376050179824233
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 278,
+      "render_s": 42.809537031222135,
+      "sha256": "e378cc0c877f6cf77c779c9cc10d062c79c79251bc14c4cfe9cdb984dce376c4",
+      "write_s": 0.1323430808261037
+    }
+  ],
+  "iteration": "warm",
+  "native_cuda_log": {},
+  "profile": "gate-det",
+  "render_scope": {
+    "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-r4b951b974fda424a8dcadbc1c6f0e8b0.scope",
+    "cpus": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "limits_bytes": {
+      "memory.high": 6442450944,
+      "memory.max": 8589934592,
+      "memory.swap.max": 0
+    },
+    "mem_available_bytes": 47150043136,
+    "memory_events_after": {
+      "high": 0,
+      "low": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "sock_throttled": 0
+    },
+    "memory_events_before": {
+      "high": 0,
+      "low": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "sock_throttled": 0
+    },
+    "peak_cgroup_bytes": 2332684288
+  },
+  "resolution": [
+    1920,
+    1080
+  ],
+  "samples": 24,
+  "scene_name": "E2E-SET",
+  "scene_sha256": "1ebf7cd2ecdf48a2718f1ed2170b9d817802920e9617dbdae7222bb5015f8d68",
+  "schema": "vp3d.ab-arm/v1",
+  "shot_sha256": "653c08e8bf532d0b74fbedb9e59b7620133a1e5c9d72a176baf7b5227b5f937f",
+  "timing": {
+    "blender_wall_s": 1314.214780131355,
+    "decoded_seconds": 1.5833333333333333,
+    "denoise_s": 0.0,
+    "encode_s": 2.8195526129566133,
+    "load_s": 0.07663510600104928,
+    "peak_rss_kib": 2218600,
+    "render_s": 1306.8050806373358,
+    "wall_s": 1317.2365881851874,
+    "wall_s_per_decoded_s": 831.938897801171,
+    "writes_s": 5.314292495138943
+  }
+}

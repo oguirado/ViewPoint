@@ -213,8 +213,29 @@ def sample(scene, armature, mesh, button, screen, shot, rest_y):
     return rows
 
 
+def production_profile():
+    profile = os.environ.get("VP_RENDER_PROFILE") or "gate-det"
+    need(profile in ("gate-det", "prod-gpu"), "invalid_render_profile", profile)
+    return profile == "prod-gpu"
+
+
+def configure_production(scene):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib/viewpoint-studio"))
+    from viewpoint.episode_local import common, host
+
+    try:
+        return host.report_cuda(bpy, scene)
+    except common.Refusal as exc:
+        raise Refused(exc.reason, str(exc)) from exc
+
+
 def expect_settings(scene, settings, end_frame):
-    need(scene.render.engine == "BLENDER_EEVEE" and scene.eevee.taa_render_samples == settings["samples"]
+    if production_profile():
+        engine_ok = (scene.render.engine == "CYCLES" and scene.cycles.device == "GPU"
+                     and scene.cycles.samples == settings["samples"])
+    else:
+        engine_ok = scene.render.engine == "BLENDER_EEVEE" and scene.eevee.taa_render_samples == settings["samples"]
+    need(engine_ok
          and [scene.render.resolution_x, scene.render.resolution_y] == settings["pixels"]
          and scene.render.resolution_percentage == 100 and scene.render.fps == settings["fps"]
          and scene.render.fps_base == 1.0 and (scene.frame_start, scene.frame_end) == (1, end_frame)
@@ -222,13 +243,19 @@ def expect_settings(scene, settings, end_frame):
          and not any(getattr(scene.render, key) for key in STAMPS if hasattr(scene.render, key)),
          "render_settings_binding",
          "the reopened scene does not carry the bound render settings")
-    need(os.environ.get("GALLIUM_DRIVER") == "llvmpipe" and os.environ.get("LIBGL_ALWAYS_SOFTWARE") == "1",
-         "software_gl_unverified", "the render must run on the CPU software renderer")
+    if not production_profile():
+        need(os.environ.get("GALLIUM_DRIVER") == "llvmpipe" and os.environ.get("LIBGL_ALWAYS_SOFTWARE") == "1",
+             "software_gl_unverified", "the render must run on the CPU software renderer")
 
 
 def render_settings(scene, settings, registration):
-    scene.render.engine = "BLENDER_EEVEE"
-    scene.eevee.taa_render_samples = settings["samples"]
+    device = None
+    if production_profile():
+        device = configure_production(scene)
+        scene.cycles.samples = settings["samples"]
+    else:
+        scene.render.engine = "BLENDER_EEVEE"
+        scene.eevee.taa_render_samples = settings["samples"]
     scene.render.resolution_x, scene.render.resolution_y = settings["pixels"]
     scene.render.resolution_percentage = 100
     scene.render.fps, scene.render.fps_base = settings["fps"], 1.0
@@ -242,6 +269,7 @@ def render_settings(scene, settings, registration):
             setattr(scene.render, key, False)
     scene.frame_start, scene.frame_end = 1, registration["end_frame"]
     expect_settings(scene, settings, registration["end_frame"])
+    return device
 
 
 def write_receipt(path, receipt):
@@ -279,7 +307,9 @@ def compose(settings, shot, receipt):
     button, screen = key_props(scene, stage, shot, registration)
     curve = button.animation_data.action.fcurves.find("location", index=1)
     receipt["cap_keys"] = sorted([key.co.x, key.co.y - button["rest_y"]] for key in curve.keyframe_points)
-    render_settings(scene, settings, registration)
+    device = render_settings(scene, settings, registration)
+    if device is not None:
+        receipt.update(engine=scene.render.engine, profile="prod-gpu", device=device)
     return scene, armature, mesh, button, screen, registration
 
 
@@ -337,6 +367,9 @@ def reopen(settings):
              "the saved scene belongs to another shot or binding")
         registration = json.loads(Path(shot["assets"]["set"]["path"]).read_bytes())
         expect_settings(scene, settings, registration["end_frame"])
+        if production_profile():
+            need(original.get("profile") == "prod-gpu", "reopened_scene_binding", "profile mismatch")
+            receipt.update(profile="prod-gpu", device=configure_production(scene))
         receipt["camera"] = bind_camera(scene, shot["camera"], original["camera"]["screen_center_m"])
         need(receipt["camera"] == original["camera"], "reopened_scene_binding", "the camera measures differently")
         armature, mesh = actor(scene, shot)

@@ -1,0 +1,50 @@
+{
+  "schema": "vp3d.ab-shot/v1",
+  "source": {
+    "pilot_relative_to_home": "Documentos/vp3d-pilot",
+    "worktree_pins": {
+      "components/studio/pilot/pilot/evidence/u3/receipt.json": "aaee7661eb54482590b709531848d384494b4768cc05615ab8bb262b8d08992f",
+      "components/studio/pilot/pilot/evidence/u3/takes.json": "733295a579ec8fcdac5987d2436761fff3b997c837aff5aba1f03ae6f4793873"
+    },
+    "root": "pilot/evidence/u3/out/replay-1202b",
+    "receipt_sha256": "47f40d9e09a51b65461c500299619b1fa9b62d5feacb6fa0a55b97e9e4680888",
+    "scene": "cold-a/baseline.blend",
+    "scene_sha256": "1ebf7cd2ecdf48a2718f1ed2170b9d817802920e9617dbdae7222bb5015f8d68",
+    "verified": "cold-a/baseline-verified.json",
+    "verified_sha256": "29f9bcf5cc4cd8f3248845f7948e1de3d5a608b96f30b7b2532b98c6d18a510e",
+    "curve_artifact_sha256": "9c6f64a261e487de8d5eb2161e4db75d1c6735a495440ad0d66bb1b77cbf4f74",
+    "audio_take": "cold-a/take.mp4",
+    "audio_take_sha256": "8a160f71a872c4e30aa3fb555cc47518d7bc4818594be942214f1a26ce13bf94"
+  },
+  "scene_name": "E2E-SET",
+  "actions": ["ArmatureAction", "Key.002Action", "Key.003Action", "Key.004Action", "Key.005Action", "CINE E · ReactionAction.002", "CINE E · ReactionAction.003"],
+  "camera_cuts": [[1, "CINE A · Notice"], [55, "CINE B · Approach"], [203, "CINE C · Contact"], [222, "CINE D · Ignition"], [240, "CINE E · Reaction"]],
+  "excerpt_frames": [241, 278],
+  "take_frames": [1, 288],
+  "resolution": [1920, 1080],
+  "fps": 24,
+  "threads": 16,
+  "display": {
+    "device": "sRGB",
+    "view": "AgX",
+    "look": "None",
+    "exposure": 0.0,
+    "gamma": 1.0,
+    "curve_mapping": false,
+    "image_color_management": "FOLLOW_SCENE"
+  },
+  "codec": {
+    "video": "libx264",
+    "decoded_video": "h264",
+    "preset": "fast",
+    "crf": 12,
+    "pix_fmt": "yuv420p",
+    "color": "bt709",
+    "range": "tv",
+    "audio": "aac",
+    "audio_bitrate": "192k",
+    "sample_rate": 48000
+  },
+  "reference": {"engine": "BLENDER_EEVEE", "samples": 24, "denoiser": "OFF"},
+  "candidate": {"engine": "CYCLES", "backend": "CUDA", "samples": 48, "denoiser": "OPENIMAGEDENOISE_IF_AVAILABLE"}
+}

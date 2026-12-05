@@ -1,0 +1,264 @@
+{
+  "argv": [
+    "/usr/bin/blender",
+    "-b",
+    "-t",
+    "16",
+    "--factory-startup",
+    "--disable-autoexec",
+    "-noaudio",
+    "--python-exit-code",
+    "2",
+    "--python",
+    "<repo>/components/studio/production/lib/viewpoint-studio/viewpoint/episode_local/episode_shot.py",
+    "--",
+    "--retained-shot",
+    "<repo>/ab/runs/cpu-smoke/gate-det/cold/job.json"
+  ],
+  "blender": "4.0.2",
+  "decoded": {
+    "audio_sha256": "50e676dca8ed90b8ae3e6f9b364cc0c0b68b7209cfe15f76974440aba2f5966e",
+    "count": 3,
+    "frames": 3,
+    "pts": [
+      0,
+      512,
+      1024
+    ],
+    "time_base": [
+      1,
+      12288
+    ]
+  },
+  "device": {
+    "backend": "llvmpipe",
+    "compute_device": "CPU",
+    "denoiser": "OFF",
+    "devices": [],
+    "omp_num_threads": "1",
+    "renderer": "llvmpipe (LLVM 20.1.2, 128 bits)",
+    "software_gl": true
+  },
+  "display": {
+    "curve_mapping": false,
+    "device": "sRGB",
+    "exposure": 0.0,
+    "gamma": 1.0,
+    "image_color_management": "FOLLOW_SCENE",
+    "look": "None",
+    "view": "AgX"
+  },
+  "encode_argv": [
+    "/usr/bin/ffmpeg",
+    "-hide_banner",
+    "-nostdin",
+    "-v",
+    "error",
+    "-xerror",
+    "-framerate",
+    "24",
+    "-start_number",
+    "241",
+    "-threads",
+    "2",
+    "-i",
+    "<repo>/ab/runs/cpu-smoke/gate-det/cold/frames/%04d.png",
+    "-ss",
+    "10.0000000000",
+    "-i",
+    "~/Documentos/vp3d-pilot/pilot/evidence/u3/out/replay-1202b/cold-a/take.mp4",
+    "-map",
+    "0:v:0",
+    "-map",
+    "1:a:0",
+    "-t",
+    "0.1250000000",
+    "-map_metadata",
+    "-1",
+    "-map_chapters",
+    "-1",
+    "-fflags",
+    "+bitexact",
+    "-flags:v",
+    "+bitexact",
+    "-flags:a",
+    "+bitexact",
+    "-metadata",
+    "encoder=",
+    "-filter_threads",
+    "2",
+    "-vf",
+    "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
+    "-c:v",
+    "libx264",
+    "-threads:v",
+    "4",
+    "-preset",
+    "fast",
+    "-crf",
+    "12",
+    "-colorspace",
+    "bt709",
+    "-color_primaries",
+    "bt709",
+    "-color_trc",
+    "bt709",
+    "-color_range",
+    "tv",
+    "-movflags",
+    "+faststart",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-ar",
+    "48000",
+    "<repo>/ab/runs/cpu-smoke/gate-det/cold/take.mp4"
+  ],
+  "encode_scope": {
+    "cpus": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "limits_bytes": {
+      "memory.high": 6442450944,
+      "memory.max": 8589934592,
+      "memory.swap.max": 0
+    },
+    "mem_available_bytes": 43167563776,
+    "memory_events_after": {
+      "high": 0,
+      "low": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "sock_throttled": 0
+    },
+    "memory_events_before": {
+      "high": 0,
+      "low": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "sock_throttled": 0
+    },
+    "peak_cgroup_bytes": 2355326976
+  },
+  "engine": "BLENDER_EEVEE",
+  "files": {
+    "blender.log": "fec843833f2996590c942c54f26aba66865f87c21315c72b8d363b008e4a638a",
+    "take.mp4": "0874454c03982b820d22e7b18019473b79d8443cbb2a98e80dee57c81b0fe048"
+  },
+  "fps": 24,
+  "frame_digests": [
+    "3217a56d6f60bac90e7d3b99bb2f985175ee1079b6fc28e3c2c5ac8272ed064f",
+    "f8b5caf32c2fdb829edbb01881c8110a8e830e2bb8207481ea7fe91c6647acc0",
+    "53c15f1a540d4c1aa0fe4e9362a125ebd39467c65ef7e7d1e307c8119c791f91"
+  ],
+  "frames": [
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 241,
+      "render_s": 69.52588510327041,
+      "sha256": "cf6515bc9ddc4451fcef12304230aa487f8082a6707d8b713161b9be3294ff13",
+      "write_s": 0.2551898639649153
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 242,
+      "render_s": 91.10453299432993,
+      "sha256": "80a904357207fefd1686646339f4a0cb227c3b8511ca7f2c32a4d08120efe607",
+      "write_s": 0.16116597270593047
+    },
+    {
+      "camera": "CINE E \u00b7 Reaction",
+      "frame": 243,
+      "render_s": 110.46752317110077,
+      "sha256": "3db7b7d65dbed4635bba96eadb0f96941e9f92d9c67c72ca8e5f74fc9780ec53",
+      "write_s": 0.20488115213811398
+    }
+  ],
+  "iteration": "cold",
+  "native_cuda_log": [],
+  "profile": "gate-det",
+  "render_scope": {
+    "cpus": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "limits_bytes": {
+      "memory.high": 6442450944,
+      "memory.max": 8589934592,
+      "memory.swap.max": 0
+    },
+    "mem_available_bytes": 46783184896,
+    "memory_events_after": {
+      "high": 0,
+      "low": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "sock_throttled": 0
+    },
+    "memory_events_before": {
+      "high": 0,
+      "low": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "sock_throttled": 0
+    },
+    "peak_cgroup_bytes": 2355326976
+  },
+  "resolution": [
+    1920,
+    1080
+  ],
+  "scene_sha256": "1ebf7cd2ecdf48a2718f1ed2170b9d817802920e9617dbdae7222bb5015f8d68",
+  "schema": "vp3d.ab-arm/v1",
+  "shot_sha256": "653c08e8bf532d0b74fbedb9e59b7620133a1e5c9d72a176baf7b5227b5f937f",
+  "timing": {
+    "blender_wall_s": 274.4115114971064,
+    "decoded_seconds": 0.125,
+    "denoise_s": 0.0,
+    "encode_s": 0.7354061179794371,
+    "load_s": 0.09010509215295315,
+    "peak_rss_kib": 2193992,
+    "render_s": 271.0979412687011,
+    "wall_s": 275.1606529378332,
+    "wall_s_per_decoded_s": 2201.2852235026658,
+    "writes_s": 0.6212369888089597
+  }
+}

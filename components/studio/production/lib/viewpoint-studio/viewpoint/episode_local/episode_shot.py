@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Blender-side episode adapter: bind the native scene, selected clip and camera, render and reopen."""
 import math
+import json
 import os
 import signal
 import sys
+import time
 from pathlib import Path
 
 import bpy
@@ -11,6 +13,7 @@ from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from viewpoint.episode_local import common as C
+from viewpoint.episode_local import host
 
 SCHEMA = "viewpoint.episode-shot/v1"
 TRANSFORM_TOLERANCE = 1e-5
@@ -104,6 +107,8 @@ def render_settings(scene, settings):
             setattr(render, name, False)
     render.filepath = "//"
     scene.frame_start, scene.frame_end = settings["source"]
+    if settings.get("profile") == "prod-gpu":
+        host.report_cuda(bpy, scene)
 
 
 def render_frame(scene, frame, target):
@@ -121,7 +126,8 @@ def run(settings, work):
     clip = C.load(C.pin(where, shot["clip"], "clip_substitution"))
     receipt = {"schema": SCHEMA, "status": "PASS", "mode": mode, "shot": shot["id"],
                "binding_sha256": settings["binding_sha256"], "blender": bpy.app.version_string,
-               "engine": "BLENDER_WORKBENCH", "input_pins": {name: shot[name] for name in ("scene", "clip", "camera")},
+               "engine": "CYCLES" if settings.get("profile") == "prod-gpu" else "BLENDER_WORKBENCH",
+               "input_pins": {name: shot[name] for name in ("scene", "clip", "camera")},
                "pixels": settings["pixels"], "fps": settings["fps"]}
     blend = work / "shot.blend"
     if mode == "render":
@@ -151,6 +157,8 @@ def run(settings, work):
                   and (scene.render.resolution_x, scene.render.resolution_y) == tuple(settings["pixels"])
                   and scene.render.fps == settings["fps"] and scene.render.fps_base == 1
                   and scene.render.engine == receipt["engine"], "saved_scene_binding_mismatch")
+        if settings.get("profile") == "prod-gpu":
+            host.report_cuda(bpy, scene)
         receipt["camera"] = bind_camera(scene, camera, activate=False)
         receipt["clip"] = read_clip(scene, clip)
         C.require(receipt["camera"] == original["camera"] and receipt["clip"] == original["clip"],
@@ -163,11 +171,142 @@ def run(settings, work):
     return receipt
 
 
+def display_settings(scene):
+    view = scene.view_settings
+    return {"device": scene.display_settings.display_device, "view": view.view_transform,
+            "look": view.look, "exposure": view.exposure, "gamma": view.gamma,
+            "curve_mapping": view.use_curve_mapping,
+            "image_color_management": scene.render.image_settings.color_management}
+
+
+def open_cuda_nodes():
+    """Read back NVIDIA character devices held by this rendering process."""
+    devices = set(host.cuda_devices())
+    opened = set()
+    for fd in Path("/proc/self/fd").iterdir():
+        try:
+            target = os.readlink(fd)
+        except FileNotFoundError:
+            continue
+        if target in devices:
+            opened.add(target)
+    return sorted(opened)
+
+
+def retained_shot(job):
+    """Render a retained, already baked Studio shot using the explicit A/B profile."""
+    C.require(bpy.app.background, "background_blender_required")
+    started = time.monotonic()
+    scene_path = Path(job["scene"])
+    C.require(C.sha_file(scene_path) == job["scene_sha256"], "HOLD_PAIR", "scene digest")
+    scene = open_scene(scene_path)
+    render = scene.render
+    load_s = time.monotonic() - started
+    C.require(scene.name == job["scene_name"]
+              and [render.resolution_x, render.resolution_y, render.resolution_percentage]
+              == [*job["resolution"], 100] and [render.fps, render.fps_base] == [job["fps"], 1]
+              and not render.use_border and not render.use_motion_blur
+              and [scene.frame_start, scene.frame_end] == job["take_frames"]
+              and all(name in bpy.data.actions for name in job["actions"]), "HOLD_PAIR", "scene readback")
+    C.require(display_settings(scene) == job["display"], "HOLD_COLOR", "scene display readback")
+    profile = host.render_profile(job["profile"])
+    offline_reference = job["reference"]
+    C.require(render.engine == offline_reference["engine"], "HOLD_GATE_DET_DRIFT", "source engine")
+    if profile == "prod-gpu":
+        device = host.report_cuda(bpy, scene)
+        scene.cycles.samples = job["candidate"]["samples"]
+        samples = scene.cycles.samples
+        scene.cycles.use_adaptive_sampling = False
+        scene.cycles.use_animated_seed = False
+    else:
+        C.require(os.environ.get("GALLIUM_DRIVER") == "llvmpipe"
+                  and os.environ.get("LIBGL_ALWAYS_SOFTWARE") == "1"
+                  and os.environ.get("OMP_NUM_THREADS") == "1"
+                  and os.environ.get("CUDA_VISIBLE_DEVICES") == ""
+                  and not host.cuda_devices() and not Path("/dev/dri").exists(),
+                  "HOLD_GATE_DET_DRIFT", "effective reference environment")
+        scene.eevee.taa_render_samples = offline_reference["samples"]
+        samples = scene.eevee.taa_render_samples
+        device = {"backend": "llvmpipe", "compute_device": "CPU", "devices": [], "denoiser": "OFF",
+                  "omp_num_threads": os.environ["OMP_NUM_THREADS"], "software_gl": True}
+    render.threads_mode, render.threads = "FIXED", job["threads"]
+    render.use_sequencer = False
+    render.image_settings.file_format = "PNG"
+    render.image_settings.color_mode = "RGB"
+    render.image_settings.color_depth = "8"
+    render.image_settings.compression = 12
+    pending = [scene.node_tree] if scene.node_tree is not None else []
+    seen = set()
+    while pending:
+        tree = pending.pop()
+        if tree in seen:
+            continue
+        seen.add(tree)
+        for node in tree.nodes:
+            if node.type == "OUTPUT_FILE":
+                node.mute = True
+            elif node.type == "GROUP" and node.node_tree is not None:
+                pending.append(node.node_tree)
+    for name in STAMPS:
+        if hasattr(render, name):
+            setattr(render, name, False)
+    folder = Path(job["output"])
+    results = []
+    for iteration in job["iterations"]:
+        phase = folder / iteration
+        phase.mkdir()
+        rows = []
+        began = time.monotonic()
+        for frame in job["frames"]:
+            scene.frame_set(frame)
+            expected_camera = next(name for first, name in reversed(job["camera_cuts"]) if first <= frame)
+            C.require(scene.camera and scene.camera.name == expected_camera, "HOLD_PAIR", f"camera at {frame}")
+            C.require(display_settings(scene) == job["display"], "HOLD_COLOR", f"display at {frame}")
+            target = phase / f"{frame:04d}.png"
+            print(f"VP_FRAME_BEGIN {iteration} {frame}", flush=True)
+            render.filepath = str(target)
+            start = time.monotonic()
+            status = bpy.ops.render.render()
+            rendered = time.monotonic()
+            C.require(status == {"FINISHED"}, "HOLD_DEVICE", f"render incomplete at {frame}")
+            bpy.data.images["Render Result"].save_render(str(target), scene=scene)
+            written = time.monotonic()
+            if profile == "prod-gpu":
+                nodes = open_cuda_nodes()
+                C.require("/dev/nvidiactl" in nodes and any(
+                          node.removeprefix("/dev/nvidia").isdigit() for node in nodes),
+                          "HOLD_DEVICE", f"no CUDA device handle after rendering frame {frame}")
+                print("VP_CUDA_FRAME " + json.dumps({"frame": frame, "nodes": nodes}), flush=True)
+            print(f"VP_FRAME_END {iteration} {frame}", flush=True)
+            if profile == "gate-det" and "renderer" not in device:
+                import gpu
+                device["renderer"] = gpu.platform.renderer_get()
+                C.require("llvmpipe" in device["renderer"].lower(), "HOLD_GATE_DET_DRIFT", "Mesa renderer")
+                print("VP_DEVICE " + json.dumps(device, sort_keys=True), flush=True)
+            rows.append({"frame": frame, "camera": scene.camera.name, "render_s": rendered - start,
+                         "write_s": written - rendered, "sha256": C.sha_file(target)})
+        results.append({"iteration": iteration, "elapsed_s": time.monotonic() - began, "frames": rows})
+    C.write(folder / "blender.json", {"profile": profile, "engine": render.engine, "device": device,
+            "display": display_settings(scene), "scene_sha256": job["scene_sha256"],
+            "shot_sha256": job["shot_sha256"], "load_s": load_s, "blender": bpy.app.version_string,
+            "resolution": job["resolution"], "fps": job["fps"], "iterations": results,
+            "scene_name": scene.name, "samples": samples,
+            "actions": [name for name in job["actions"] if name in bpy.data.actions]})
+
+
 def main():
-    settings = C.load(Path(sys.argv[sys.argv.index("--") + 1]))
+    args = sys.argv[sys.argv.index("--") + 1:]
+    if args[0] == "--retained-shot":
+        retained_shot(C.load(Path(args[1])))
+        return
+    settings = C.load(Path(args[0]))
     work = Path(settings["work"])
-    C.require(os.environ.get("GALLIUM_DRIVER") == "llvmpipe" and os.environ.get("LIBGL_ALWAYS_SOFTWARE") == "1"
-              and not Path("/dev/dri").exists(), "software_render_unverified")
+    profile = host.render_profile(settings.get("profile"))
+    if profile == "gate-det":
+        C.require(os.environ.get("GALLIUM_DRIVER") == "llvmpipe" and os.environ.get("LIBGL_ALWAYS_SOFTWARE") == "1"
+                  and not Path("/dev/dri").exists(), "software_render_unverified")
+    else:
+        settings["profile"] = profile
     try:
         result = run(settings, work)
     except C.Refusal as exc:

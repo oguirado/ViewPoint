@@ -30,7 +30,13 @@ def replay_identity(request, policy_sha, roots):
     return {"request_sha256": C.digest(C.encoded(request)), "policy_sha256": policy_sha,
             "runtime_sha256": C.digest(C.encoded(revisions)), "revisions": revisions,
             "memory_max_bytes": host.cap_bytes(),
+             **explicit_profile(),
             "roots_sha256": C.digest(C.encoded([str(root) for root in roots]))}
+
+
+def explicit_profile():
+    profile = host.render_profile()
+    return {"profile": profile} if profile == "prod-gpu" else {}
 
 
 def keys(obj, expected, reason):
@@ -177,13 +183,13 @@ def media(work, reads, commands):
 
 
 def shot_binding(shot, recipe):
-    return C.digest(C.encoded({"shot": shot, "pixels": recipe["pixels"], "fps": recipe["fps"]}))
+    return C.digest(C.encoded({"shot": shot, "pixels": recipe["pixels"], "fps": recipe["fps"], **explicit_profile()}))
 
 
 def settings_for(work, assets, shot, recipe, mode, interrupt=False):
     return {"work": str(work), "artifact_root": str(assets), "shot": shot, "source": shot["source"],
             "fps": recipe["fps"], "pixels": recipe["pixels"], "binding_sha256": shot_binding(shot, recipe),
-            "mode": mode, "interrupt": interrupt}
+            "mode": mode, "interrupt": interrupt, **explicit_profile()}
 
 
 def validate_shot_output(directory, shot, recipe):

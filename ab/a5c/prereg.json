@@ -1,0 +1,54 @@
+{
+  "schema": "vp3d.a5c-prereg/v1",
+  "unit": "OIDN_FRAMES_255_263_DIAGNOSIS",
+  "parent": "2fb69dcb73",
+  "windows": {"clean": [245, 253], "event": [255, 263]},
+  "cold_reference_samples": 256,
+  "retained": {
+    "ab/shot.json": "653c08e8bf532d0b74fbedb9e59b7620133a1e5c9d72a176baf7b5227b5f937f",
+    "ab/runs/reaction/prod-gpu/cold/receipt.json": "bc5413028dd3ef212285bac45d4374e708635419b484b6d87331c25a025885d5",
+    "ab/a5/runs/reaction/aa/prod-gpu/cold/receipt.json": "c49eb4f06f3deaee9e342274a01f8932cad7ea420848c85ee0b7927b21cbecf3",
+    "ab/a5b/runs/ref-03/prod-gpu/cold/receipt.json": "18c39899cc0246df45313e8dd5dcf67751524dc3127e65c0a9bf54ad803f5652",
+    "ab/a5b/runs/envelope.json": "75556c21e326a1ebb9b1d6b46b3c7604f6a93276623f146086b91a873ba1e315",
+    "ab/a5b/prereg.json": "4ac70389f21f2f40a4fe83e77a336c19de4886d35897e1138094a6456c2b89c2",
+    "ab/a5b/runs/ocio-repair/screen.json": "63f5081b11be2ab2f1f9349c896a7ec33bdb1168bea13305c9dfb0d7888ad48c",
+    "ab/a5b/runs/ocio-repair/control/receipt.json": "953fdb08b357b4f0a72c2b91cbb574a6440ab206b12093031f74e9475be4824a",
+    "ab/a5/runs/reaction/control48-cold/cold/receipt.json": "c4b63862d28136aa14224022e356e5f2b1238a71823ca65f962c20f2a3ac76ea",
+    "ab/a5/runs/reaction/cuda-4/warm/receipt.json": "f5ccfaf96e3099a760c212dd5547b03b4651e6b29407ba19e9edb9eb9055c049",
+    "ab/a5/runs/reaction/cuda-8/warm/receipt.json": "4ca96a666dc0b0fd98883395fb6c2ace569c51e77ea2c28c5af33f678f4ffd49",
+    "ab/a5/runs/reaction/cuda-16/warm/receipt.json": "6d9b48e29032c98ce5053197b20781c2462ba8d6f7b60ccdad1a97d6bf002746",
+    "ab/a5b/runs/ocio-repair/arm-4/receipt.json": "2cd7441e24a4933f261d7e9e1d8d1670648e401e1c3a52e86c75a3f8f9eb550c",
+    "ab/a5b/runs/ocio-repair/arm-8/receipt.json": "d9be470ebd762515984653ba5f80e3f615d088fe6b5c355a7cb7a41df0078795",
+    "ab/a5b/runs/ocio-repair/arm-16/receipt.json": "be0a7a18cf3fe639042bd62a38dc7e3b491644bcfebb7a2624f8195f79fa5ed6"
+  },
+  "method": {
+    "render": "Reuse pinned A5B native and denoised PNGs and A5 cold 48-sample raw passes. Render the event only at fixed 256 Cycles CUDA samples, unanimated seed, cold cache, denoise off, with A5 pass renderer. Pass through the A5B display path for denoised outputs.",
+    "metrics": "SSIM (FFmpeg RGB), RGB8 MAE, temporal RGB8 MAE (absolute residual of signed frame deltas within each window), and ranked top spatial and temporal tiles on the A5B 8 by 6 grid. Compare display PNGs to isolate the filter and reopen existing encoded full-clip metrics for the encode contrast, with no new full render. Preserve the A5B three-capture envelope and frozen screen. Use measurements for diagnosis only. Create non-blind diagnostic PNG crops of event and clean peaks in native delivery pixels.",
+    "guides": "Verify source socket and PFM provenance, signed normals, finite/ranged guide pixels, EXR/PFM sample orientation, edge alignment (native versus flipped and displaced) and differences against higher-sample guides. Pair guided and beauty-only OIDN at identical 16, 48 and 256-sample beauty. Exercise --clean_aux only when installed CLI declares it, with 256-sample guides and separately with noisy guides cleaned on CUDA where supported. Preserve CUDA log for each filter.",
+    "scene": "Compare evaluated camera transform/lens/focus/cuts, light and material data, active effects, relevant pose and antenna geometry against adjacent timing and top difference tiles. Correlation with moving image features must be distinguished from proof that they cause the error.",
+    "authority": "A5B R6a envelope uses three independent cold references. Metrics screen for defects and plumbing. REA and operator blind remain required for production adoption. No threshold edits or new blinds."
+  },
+  "hypotheses": {
+    "H1": {
+      "claim": "Noisy 48-sample reference is the primary source of the event disagreement.",
+      "confirm": "At the affected frames and tiles, the 48-sample residual against 256 is comparable to the OIDN residual against 48, and OIDN consistently moves closer to 256 than raw 48 does. Noise visibly recedes with samples and explains the event-local excess.",
+      "refute": "Raw 48 agrees much more closely with raw 256 than OIDN does at the event, and 48-sample OIDN retains the localized error. Record possible secondary grain."
+    },
+    "H2": {
+      "claim": "Auxiliary input corruption or misalignment is the primary cause.",
+      "confirm": "An invalid range/layout/orientation, or event-local guide instability, accompanies the residual and removing or correcting/precleaning the guides substantially removes the event residual against the native reference on the same beauty.",
+      "refute": "Guide provenance/orientation checks pass and event residual persists with no guides or qualified clean guides. Report guide sensitivity separately. If beauty-only and guided differ without a clear correctness witness, use INCONCLUSIVE."
+    },
+    "H3": {
+      "claim": "A window-specific evaluated scene event triggers the localized residual.",
+      "confirm": "An evaluated change (cut, focus, camera/geometry motion, material/light or effect) begins and ends with the excess and projects onto dominant residual tiles. Distinguish the localized trigger from the filter mechanism. A matched scene or filter intervention resolving the spatial feature can strengthen the explanation.",
+      "refute": "No examined candidate scene event aligns in both time and projected location, or the same event occurs in the clean window without the excess. Mark INCONCLUSIVE when data omit a plausible driver."
+    },
+    "H4": {
+      "claim": "External OIDN suppresses coherent signal at the event even with high-sample input, before movie encoding.",
+      "confirm": "Same-capture native bypass retains the high-sample spatial feature, while CUDA OIDN on high-sample beauty attenuates it or changes it in the same tiles, with substantial event residual in unencoded PNGs. Compare encoded A5B rows to quantify downstream amplification.",
+      "refute": "Native and filtered high-sample detail agree at affected tiles, or the excess appears only after encode. If adequate evidence of coherent detail is missing, mark INCONCLUSIVE."
+    }
+  },
+  "inconclusive": "Use INCONCLUSIVE when a comparator is unavailable, or the preregistered positive and negative interpretations cannot be discriminated."
+}

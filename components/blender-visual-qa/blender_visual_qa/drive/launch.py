@@ -233,6 +233,10 @@ def _last_stage(path):
 
 def profile_load(identifier):
     """Load and validate a declared render profile JSON."""
+    if identifier == "gate-det":
+        identifier = "cycles-cpu-det"
+    if identifier == "prod-gpu":
+        raise DriveError("E_PROFILE", "prod-gpu uses Studio retained-shot dispatch; DRIVE journals require gate-det")
     if not _PROFILE_ID_RE.fullmatch(identifier):
         raise DriveError("E_PROFILE", "id")
     path = PROFILE_DIR / f"{identifier}.json"
@@ -261,6 +265,43 @@ def profile_load(identifier):
     ) != ("Standard", "None", 0, 1000):
         raise DriveError("E_PROFILE", "view_transform")
     return prof
+
+
+def studio_media_scope():
+    """Read back the effective Studio scope before dispatching retained-shot media."""
+    gib = 1 << 30
+    expected = {"memory.high": 6 * gib, "memory.max": 8 * gib, "memory.swap.max": 0}
+    try:
+        relative, = [line[3:] for line in Path("/proc/self/cgroup").read_text().splitlines()
+                     if line.startswith("0::")]
+        group = Path("/sys/fs/cgroup") / relative.lstrip("/")
+        row, = [line.split() for line in Path("/proc/meminfo").read_text().splitlines()
+                if line.startswith("MemAvailable:")]
+        available = int(row[1]) * 1024
+        limits = {name: int((group / name).read_text()) for name in expected}
+        cpus = sorted(os.sched_getaffinity(0))
+        if group.suffix != ".scope" or limits != expected or cpus != list(range(16)):
+            raise ValueError("effective scope limits or affinity")
+        if row[2] != "kB" or available < 20 * gib:
+            raise DriveError("HOLD_ADMISSION", "host MemAvailable below the 20 GiB floor or unreadable")
+    except (OSError, ValueError, IndexError) as exc:
+        raise DriveError("HOLD_SCOPE_SETUP", str(exc)) from exc
+    return group, {"cgroup": relative, "limits_bytes": limits, "cpus": cpus,
+                   "mem_available_bytes": available}
+
+
+def studio_retained_shot_argv(worker, job, profile, threads):
+    """Use a CUDA-only Cycles override for the explicit Studio production path."""
+    if profile not in ("gate-det", "prod-gpu"):
+        raise DriveError("E_PROFILE", profile)
+    argv = [str(BLENDER), "-b", "-t", str(threads), "--factory-startup", "--disable-autoexec",
+            "-noaudio", "--python-exit-code", "2"]
+    if profile == "prod-gpu":
+        argv.append("--debug-cycles")
+    argv += ["--python", str(worker), "--", "--retained-shot", str(job)]
+    if profile == "prod-gpu":
+        argv += ["--cycles-device", "CUDA", "--cycles-print-stats"]
+    return argv
 
 
 def _artifact_bytes(run, *, running=False):

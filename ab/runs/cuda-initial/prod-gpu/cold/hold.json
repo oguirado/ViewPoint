@@ -1,0 +1,7 @@
+{
+  "detail": "blender rc=2   File \"<repo>/components/studio/production/lib/viewpoint-studio/viewpoint/episode_local/host.py\", line 67, in report_cuda     readback = select_cuda(bpy, scene, denoise=denoise)                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^   File \"<repo>/components/studio/production/lib/viewpoint-studio/viewpoint/episode_local/host.py\", line 42, in select_cuda     C.require(prefs.compute_device_type == \"CUDA\" and devices, \"HOLD_DEVICE\", \"No CUDA device\")   File \"<repo>/components/studio/production/lib/viewpoint-studio/viewpoint/episode_local/common.py\", line 22, in require     raise Refusal(reason, detail) viewpoint.episode_local.common.Refusal: No CUDA device  Error: script failed, file: '<repo>/components/studio/production/lib/viewpoint-studio/viewpoint/episode_local/episode_shot.py', exiting.  Blender quit",
+  "profile": "prod-gpu",
+  "scope_peak_bytes": 361021440,
+  "shot_sha256": "653c08e8bf532d0b74fbedb9e59b7620133a1e5c9d72a176baf7b5227b5f937f",
+  "status": "HOLD_DEVICE"
+}

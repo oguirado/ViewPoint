@@ -8,6 +8,7 @@ import numpy as np
 
 from evidence import demand
 import layout_geometry as geometry
+import scope
 
 CAMERAS = {
     "CAM_M": ((.0408, .3296, .8137), 50., 12., 5.9968, 40.),
@@ -94,6 +95,8 @@ def build_clay_set(camera):
     scene.render.engine = "CYCLES"
     scene.cycles.device, scene.cycles.samples, scene.cycles.seed = "CPU", 16, 24
     scene.cycles.use_denoising = False
+    if scope.render_profile() == "prod-gpu":
+        scope.configure_cycles(bpy, scene)
     scene.render.image_settings.file_format = "PNG"
     scene.view_settings.view_transform = "AgX"
     add_cameras(scene, camera)

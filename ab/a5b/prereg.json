@@ -1,0 +1,39 @@
+{
+  "arms_samples": [
+    4,
+    8,
+    16
+  ],
+  "control": "A5 cold 48-sample bypass versus retained A2 cold, all envelope metrics",
+  "derivation": {
+    "black": "Flag a nearly black tile only when the corresponding reference tile has appreciable signal.",
+    "decision": "No objective metric makes a visibility or preference determination.",
+    "firefly": "Flag a tile with at least 0.1% isolated very bright pixels, each far above its four neighbours and the reference.",
+    "nonfinite": "Reject a tile containing any nonfinite OIDN output before display conversion.",
+    "ssim": "Subtract 0.12 absolute SSIM to allow substantial smoothing before rejecting a gross structural defect.",
+    "temporal": "Allow five times the worst adjacent-frame residual MAE across the reference replays. Screen for severe instability."
+  },
+  "envelope_sha256": "75556c21e326a1ebb9b1d6b46b3c7604f6a93276623f146086b91a873ba1e315",
+  "frames": [
+    241,
+    278
+  ],
+  "quality_phase": "warm",
+  "schema": "vp3d.a5b-gross-screen/v1",
+  "shot_sha256": "653c08e8bf532d0b74fbedb9e59b7620133a1e5c9d72a176baf7b5227b5f937f",
+  "ssim_min": 0.865611,
+  "temporal_rgb8_mae_max": 10.735382908950617,
+  "tile_rules": {
+    "black_fraction": 0.99,
+    "black_reference_mean_rgb8": 16,
+    "black_rgb8": 2,
+    "firefly_fraction": 0.001,
+    "firefly_level_rgb8": 240,
+    "firefly_reference_jump_rgb8": 96,
+    "firefly_surround_jump_rgb8": 96,
+    "grid": [
+      8,
+      6
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "schema": "vp3d.a3-prereg/v1",
+  "shot_sha256": "653c08e8bf532d0b74fbedb9e59b7620133a1e5c9d72a176baf7b5227b5f937f",
+  "reference_receipt_sha256": "bc5413028dd3ef212285bac45d4374e708635419b484b6d87331c25a025885d5",
+  "primary_candidate": "cuda-24-adaptive",
+  "baseline": "cuda-48-fixed",
+  "arms": [
+    {"id": "cuda-24-adaptive", "engine": "CYCLES", "samples": 24, "adaptive_threshold": 0.03, "adaptive_min_samples": 8, "persistent": true, "denoiser": "OFF"},
+    {"id": "cuda-12-adaptive", "engine": "CYCLES", "samples": 12, "adaptive_threshold": 0.06, "adaptive_min_samples": 4, "persistent": true, "denoiser": "OFF"},
+    {"id": "cuda-48-fixed", "engine": "CYCLES", "samples": 48, "adaptive_threshold": null, "adaptive_min_samples": null, "persistent": true, "denoiser": "OFF"},
+    {"id": "cuda-12-oidn", "engine": "CYCLES", "samples": 12, "adaptive_threshold": 0.06, "adaptive_min_samples": 4, "persistent": true, "denoiser": "OPENIMAGEDENOISE_CPU"},
+    {"id": "eevee-gpu", "engine": "BLENDER_EEVEE", "samples": 24, "adaptive_threshold": null, "adaptive_min_samples": null, "persistent": false, "denoiser": "OFF"}
+  ],
+  "quality": {
+    "classification": "[TARGET]",
+    "ssim_min": 0.985,
+    "ssim_mean_min": 0.990,
+    "rgb8_mae_max": 2.5,
+    "rgb8_mae_mean_max": 2.0,
+    "temporal_rgb8_mae_max": 2.0,
+    "temporal_rgb8_mae_mean_max": 1.5
+  },
+  "method": "FFmpeg native decoded YUV SSIM All; mean absolute difference on decoded RGB8; temporal MAE of the difference of adjacent-frame RGB8 deltas. Evaluate both cold and warm clips against A2 cold prod-gpu. Require both phases to pass all targets. Cold means empty on-disk kernel cache per arm; warm means fresh Blender process reusing that arm's cache. Persistent scene data is reused within each Cycles phase.",
+  "selection": "Among complete non-baseline arms passing in both phases and faster warm than the same-sweep baseline, select lowest warm wall seconds per decoded second; break ties by cold cost then arm id. Deliver the chosen warm clip. If none qualify, hold."
+}

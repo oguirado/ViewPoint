@@ -1,0 +1,20 @@
+{
+  "criteria": {
+    "rgb8_mae_max": 0.0,
+    "rgb8_mae_mean": 0.0,
+    "ssim_mean": 1.0,
+    "ssim_min": 1.0,
+    "temporal_rgb8_mae_max": 0.0,
+    "temporal_rgb8_mae_mean": 0.0
+  },
+  "decision": "Require all inclusive criteria on both matched cold and matched warm comparisons. Lower bounds apply to SSIM and upper bounds to MAE. Stage the cold comparison only after both pass.",
+  "derivation": "Take the worse of the CPU cold/warm and GPU cold/warm A/A values independently for each metric: minimum of the two SSIM summaries, maximum of the two MAE summaries. Allow exactly the observed same-profile variation, with no safety margin. If both A/A pairs are exact, require exact decoded RGB identity.",
+  "evidence_label": "[TARGET]",
+  "floor_receipt": {
+    "path": "runs/reaction/aa-floor.json",
+    "sha256": "29fad5974fa5c2df51a71052596a5119986189c43268ff34445ab22ba02c3a45"
+  },
+  "metrics": "SSIM is FFmpeg's All score on decoded YUV. Spatial MAE is over decoded RGB8 samples. Temporal MAE is over the difference between adjacent-frame RGB8 deltas. The initial frame has no predecessor.",
+  "schema": "vp3d.a4-prereg/v1",
+  "shot_sha256": "653c08e8bf532d0b74fbedb9e59b7620133a1e5c9d72a176baf7b5227b5f937f"
+}
