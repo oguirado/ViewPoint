@@ -28,23 +28,34 @@ def render_profile():
     return profile
 
 
-def configure_cycles(bpy, scene):
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "production/lib/viewpoint-studio"))
-    from viewpoint.episode_local import common, host
+def studio_gpu():
+    studio_runtime = str(Path(__file__).resolve().parents[1] / "production/lib/viewpoint-studio")
+    if studio_runtime not in sys.path:
+        sys.path.insert(0, studio_runtime)
+    from viewpoint.episode_local import common, gpu, host
 
+    return common, gpu, host
+
+
+def configure_cycles(bpy, scene):
+    common, gpu, _ = studio_gpu()
     try:
-        return host.report_cuda(bpy, scene)
+        return gpu.configure_with_retry(bpy, scene)
     except common.Refusal as exc:
         raise Rejected(exc.reason, str(exc)) from exc
+
+
+def limits():
+    if render_profile() == "prod-gpu":
+        return {"memory.high": 14 * GIB, "memory.max": 16 * GIB, "memory.swap.max": 0}
+    return LIMITS
 
 
 def environment():
     result = os.environ | ENVIRONMENT
     if render_profile() == "prod-gpu":
-        for key in ("CUDA_VISIBLE_DEVICES", "NVIDIA_VISIBLE_DEVICES"):
-            result.pop(key)
-            if key in os.environ:
-                result[key] = os.environ[key]
+        _, _, host = studio_gpu()
+        result = host.profile_environment(result, "prod-gpu")
     for key in ("DISPLAY", "WAYLAND_DISPLAY"):
         result.pop(key, None)
     return result
@@ -74,7 +85,9 @@ def checkpoint(quiet_hours=None):
 
 
 def admission(quiet_hours=None):
-    checkpoint(quiet_hours)
+    memory = checkpoint(quiet_hours)
+    if render_profile() == "prod-gpu":
+        return {"available_bytes": memory, "requested_bytes": limits()["memory.max"]}
     scopes = {}
     for scope in sorted(CGROUP.rglob("*.scope")):
         if not (scope / "memory.max").is_file():
@@ -99,9 +112,9 @@ def _readback():
     row, = (line for line in Path("/proc/self/cgroup").read_text().splitlines()
             if line.startswith("0::"))
     group = CGROUP / row.removeprefix("0::").lstrip("/")
-    limits = ({key: (group / key).read_text().strip() for key in LIMITS}
+    observed = ({key: (group / key).read_text().strip() for key in limits()}
               if group.suffix == ".scope" else {})
-    return group, limits, tuple(sorted(os.sched_getaffinity(0)))
+    return group, observed, tuple(sorted(os.sched_getaffinity(0)))
 
 
 def effective(parent_nice):
@@ -109,15 +122,17 @@ def effective(parent_nice):
     demand(nice == parent_nice and not ({"DISPLAY", "WAYLAND_DISPLAY"} & os.environ.keys())
            and (render_profile() == "prod-gpu" or os.environ.get("CUDA_VISIBLE_DEVICES") == ""),
            "effective_scope_mismatch")
-    group, limits, cpus = _readback()
+    scope_limits = limits()
+    group, observed, cpus = _readback()
     demand(group.suffix == ".scope" and cpus == CPUS
-           and limits == {key: str(value) for key, value in LIMITS.items()},
+           and observed == {key: str(value) for key, value in scope_limits.items()},
            "effective_scope_mismatch")
-    return {"limits_bytes": {key: int(value) for key, value in limits.items()},
+    return {"limits_bytes": {key: int(value) for key, value in observed.items()},
             "cpus": list(cpus), "nice": nice}
 
 
 def command(argv):
+    selected = limits()
     return ["systemd-run", "--user", "--scope", "--quiet", "--collect",
-            "--expand-environment=no", "-p", "MemoryHigh=6G", "-p", "MemoryMax=8G",
+            "--expand-environment=no", "-p", f"MemoryHigh={selected['memory.high'] // GIB}G", "-p", f"MemoryMax={selected['memory.max'] // GIB}G",
             "-p", "MemorySwapMax=0", "--", "taskset", "-c", "0-15", *argv]

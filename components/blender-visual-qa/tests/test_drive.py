@@ -115,6 +115,28 @@ class PNGTests(unittest.TestCase):
 
 
 class LaunchTests(unittest.TestCase):
+    def test_production_receipt_rejects_changed_device_metadata(self):
+        with tempfile.TemporaryDirectory(dir=SCRATCH) as path:
+            run = Path(path)
+            (run / "render").mkdir()
+            receipt = run / "capture.receipt.json"
+            metadata = run / "render" / "drive.meta.json"
+            image = png.encode(1, 1, b"abc")
+            (run / "render" / "frame_000001.png").write_bytes(image)
+            journal.write(receipt, {
+                "profile_id": "prod-gpu", "blend_sha256": "blend", "journal_sha256": "journal",
+                "profile_sha256": "profile", "machine": "machine", "backend_fp": "backend",
+                "blender": {"version": "version", "build_hash": "build", "binary_sha256": "binary"},
+                "frames": [{"render_index": 1, "sha256": journal.sha(b"abc"), "seed": 1,
+                            "file_sha256": journal.sha(image)}],
+            })
+            journal.write(metadata, {"device": "CUDA"})
+            journal.write(run / "capture.prod-gpu.json", launch.production_binding(run))
+            self.assertEqual(launch.check(run, receipt)["rc"], 0)
+            journal.write(metadata, {"device": "CPU"})
+            with self.assertRaisesRegex(journal.DriveError, "production_capture_binding"):
+                launch.check(run, receipt)
+
     def test_declared_environment_and_normalised_digest(self):
         with mock.patch.dict(os.environ, {"EVIL":"leak", "DISPLAY":":999"}):
             a=launch.declared_env('/tmp/aa',1); b=launch.declared_env('/tmp/bb',1)

@@ -6,6 +6,8 @@ import os
 from pathlib import Path
 import sys
 
+sys.dont_write_bytecode = True
+
 import bpy
 from mathutils import Vector
 
@@ -17,18 +19,22 @@ def oriented(obj, target):
     obj.rotation_euler = (Vector(target) - obj.location).to_track_quat("-Z", "Y").to_euler()
 
 
-def setup(profile="gate-det"):
+def setup(profile="gate-det", samples=None):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
-    scene.cycles.samples = 12
+    scene.cycles.samples = 12 if samples is None else samples
     scene.cycles.use_adaptive_sampling = False
     scene.cycles.use_denoising = False
+    configuration = None
     if profile == "prod-gpu":
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "production/lib/viewpoint-studio"))
-        from viewpoint.episode_local import host
+        from viewpoint.episode_local import gpu
 
-        host.report_cuda(bpy, scene)
+        scene.render.use_sequencer = False
+        configuration = gpu.configure_with_retry(bpy, scene, sample_count=samples)
+    else:
+        scene.view_settings.view_transform = "Standard"
     scene.cycles.seed = 0
     scene.cycles.max_bounces = 3
     scene.cycles.transparent_max_bounces = 4
@@ -38,7 +44,6 @@ def setup(profile="gate-det"):
     scene.render.image_settings.color_mode = "RGBA"
     scene.render.image_settings.color_depth = "8"
     scene.render.resolution_percentage = 100
-    scene.view_settings.view_transform = "Standard"
     camera = bpy.data.objects.new("Comparison camera", bpy.data.cameras.new("Comparison camera"))
     scene.collection.objects.link(camera)
     scene.camera = camera
@@ -49,7 +54,7 @@ def setup(profile="gate-det"):
         lamp = bpy.data.objects.new(name, bpy.data.lights.new(name, "AREA"))
         scene.collection.objects.link(lamp)
         lamps.append(lamp)
-    return scene, camera, lamps
+    return scene, camera, lamps, configuration
 
 
 def lights(world, lamps, center, look, mode):
@@ -136,7 +141,7 @@ def main():
     parser.add_argument("--asset", type=Path, required=True)
     parser.add_argument("--camera", type=Path, required=True)
     parser.add_argument("--size", type=int, default=432)
-    parser.add_argument("--samples", type=int, default=12)
+    parser.add_argument("--samples", type=int)
     parser.add_argument("--profile", choices=("gate-det", "prod-gpu"),
                         default=os.environ.get("VP_RENDER_PROFILE") or "gate-det")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
@@ -153,27 +158,42 @@ def main():
     (output / "topology.json").write_text(json.dumps(topology, indent=2) + "\n")
     subjects = {"original": source, "studio": candidate}
 
-    scene, camera, lamps = setup(args.profile)
-    scene.cycles.samples = args.samples
+    scene, camera, lamps, configuration = setup(args.profile, args.samples)
+    renderer, device_rows = None, {}
     center, height, headings, elevation, units = describe_cameras(source, camera, json.loads(args.camera.read_text()))
     cameras = {}
-    for name, subject in subjects.items():
-        for obj in subjects.values():
-            obj.hide_render = obj != subject
-        for projection in ("ortho", "shot"):
-            for view, heading in headings.items():
-                cameras[f"{projection}_{view}"] = layout(camera, scene, center, height, heading, elevation,
-                                                          units["shot_distance_source_units"], projection, args.size)
-                modes = ["neutral"]
-                if projection == "ortho" and view != "three-quarter":
-                    modes += ["grazing", "environment"]
-                for mode in modes:
-                    lights(scene.world, lamps, center, heading, mode)
-                    label = f"{name}_{projection}_{view}_{mode}"
-                    checkpoint(label)
-                    scene.render.filepath = str(output / f"{label}.png")
-                    bpy.ops.render.render(write_still=True)
-    (output / "cameras.json").write_text(json.dumps({"scale": units, "views": cameras}, indent=2) + "\n")
+    try:
+        for name, subject in subjects.items():
+            for obj in subjects.values():
+                obj.hide_render = obj != subject
+            for projection in ("ortho", "shot"):
+                for view, heading in headings.items():
+                    cameras[f"{projection}_{view}"] = layout(camera, scene, center, height, heading, elevation,
+                                                              units["shot_distance_source_units"], projection, args.size)
+                    modes = ["neutral"]
+                    if projection == "ortho" and view != "three-quarter":
+                        modes += ["grazing", "environment"]
+                    for mode in modes:
+                        lights(scene.world, lamps, center, heading, mode)
+                        label = f"{name}_{projection}_{view}_{mode}"
+                        checkpoint(label)
+                        path = output / f"{label}.png"
+                        scene.render.filepath = str(path)
+                        if configuration is None:
+                            bpy.ops.render.render(write_still=True)
+                        else:
+                            if renderer is None:
+                                from viewpoint.episode_local import gpu
+
+                                renderer = gpu.Renderer(bpy, scene)
+                            device_rows[label] = renderer.render(scene.frame_current, path)
+    finally:
+        if renderer is not None:
+            renderer.close()
+    report = {"scale": units, "views": cameras}
+    if configuration is not None:
+        report["production_gpu"] = {"configuration": configuration, "frames": device_rows}
+    (output / "cameras.json").write_text(json.dumps(report, indent=2) + "\n")
 
 
 if __name__ == "__main__":

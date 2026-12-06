@@ -36,7 +36,11 @@ def replay_identity(request, policy_sha, roots):
 
 def explicit_profile():
     profile = host.render_profile()
-    return {"profile": profile} if profile == "prod-gpu" else {}
+    if profile == "prod-gpu":
+        from . import gpu
+
+        return {"profile": profile, "gpu": {"engine": gpu.engine(), "samples": gpu.samples()}}
+    return {}
 
 
 def keys(obj, expected, reason):
@@ -174,8 +178,8 @@ def command(name, argv, timeout=180):
     return {"name": name, "argv": [str(part) for part in argv], "timeout": timeout}
 
 
-def media(work, reads, commands):
-    receipt = host.scoped(work, reads, commands)
+def media(work, reads, commands, *, cache=None):
+    receipt = host.scoped(work, reads, commands, cache=cache)
     for entry in receipt["commands"]:
         if entry["rc"]:
             raise RuntimeError(f"{entry['name']} exited {entry['rc']}; see {work / (entry['name'] + '.log')}")
@@ -190,6 +194,13 @@ def settings_for(work, assets, shot, recipe, mode, interrupt=False):
     return {"work": str(work), "artifact_root": str(assets), "shot": shot, "source": shot["source"],
             "fps": recipe["fps"], "pixels": recipe["pixels"], "binding_sha256": shot_binding(shot, recipe),
             "mode": mode, "interrupt": interrupt, **explicit_profile()}
+
+
+def blender_job(settings, configuration):
+    argv = [*BLENDER, settings]
+    if configuration.get("gpu", {}).get("engine") == "cycles-oidn":
+        argv += ["--cycles-device", "CUDA"]
+    return argv
 
 
 def validate_shot_output(directory, shot, recipe):
@@ -217,8 +228,11 @@ def render_shot(job, assets, recipe, shot, inject):
                   for row in C.load(job / "events.json"))
     settings = work / "render-settings.json"
     inject = inject and not retried
-    C.write(settings, settings_for(work, assets, shot, recipe, "render", interrupt=inject))
-    scope = host.scoped(work, [ROOT.parents[1], assets], [command("blender-render", [*BLENDER, settings], 1800)])
+    configuration = settings_for(work, assets, shot, recipe, "render", interrupt=inject)
+    C.write(settings, configuration)
+    cache = job / "gpu-cache" if configuration.get("profile") == "prod-gpu" else None
+    scope = host.scoped(work, [ROOT.parents[1], assets],
+                        [command("blender-render", blender_job(settings, configuration), 1800)], cache=cache)
     rc = scope["commands"][-1]["rc"]
     if inject and rc in (-9, 137):
         witness = C.load(work / "interrupted.json")
@@ -294,10 +308,17 @@ def conform(job, recipe, renders, bound):
     sound_and_captions(work, recipe, index)
     fps = recipe["fps"]
     picture, master = work / "picture.mp4", work / "master.mp4"
+    encode = [*FFMPEG, "-framerate", fps, "-start_number", 0, "-i", frames / "%06d.png",
+              "-frames:v", index, "-an", "-map_metadata", "-1", "-c:v", "libx264", "-preset", "medium",
+              "-crf", 16, "-pix_fmt", "yuv420p", "-threads", 2, "-video_track_timescale", fps * 1000, picture]
+    production = host.render_profile() == "prod-gpu"
+    if production:
+        job_path = work / "conform-settings.json"
+        C.write(job_path, {"argv": [str(word) for word in encode], "output": str(work),
+                           "pixels": recipe["pixels"], "fps": fps})
+        encode = media_command("conform", job_path)
     media(work, [], [
-        command("conform", [*FFMPEG, "-framerate", fps, "-start_number", 0, "-i", frames / "%06d.png",
-            "-frames:v", index, "-an", "-map_metadata", "-1", "-c:v", "libx264", "-preset", "medium",
-            "-crf", 16, "-pix_fmt", "yuv420p", "-threads", 2, "-video_track_timescale", fps * 1000, picture]),
+        command("conform", encode),
         command("mux", [*FFMPEG, "-i", picture, "-i", work / "effects.wav", "-i", work / "captions.en.srt",
             "-map", "0:v", "-map", "1:a", "-map", "2:s", "-map_metadata", "-1", "-c:v", "copy",
             "-c:a", "aac", "-b:a", "128k", "-c:s", "mov_text", "-metadata:s:s:0", "language=eng",
@@ -307,7 +328,8 @@ def conform(job, recipe, renders, bound):
         "episode_id": recipe["episode_id"], "fps": fps, "pixels": recipe["pixels"],
         "total_edit_frames": index, "handles_not_cut": bound["render_frames"] - index,
         "picture_sha256": C.sha_file(picture), "movie_sha256": C.sha_file(master),
-        "shots": cuts, "cues": recipe["cues"]})
+        "shots": cuts, "cues": recipe["cues"],
+        **({"encode": C.load(work / "encoder.json")} if production else {})})
     shutil.rmtree(frames)
     names = ("timeline.json", "picture.mp4", "master.mp4", "effects.wav", "captions.en.srt")
     C.write(work / "outputs.json", inventory(work, names))
@@ -470,8 +492,15 @@ def restore(job, restore_root, request_id, tar, plan, bound):
             for name in ("shot.blend", "shot-receipt.json"):
                 shutil.copyfile(source / name, witness / name)
             settings = witness / "settings.json"
-            C.write(settings, settings_for(witness, stage / "inputs", shot, recipe, "reopen"))
-            media(witness, [ROOT.parents[1], stage / "inputs"], [command("blender-reopen", [*BLENDER, settings])])
+            reopen_settings = settings_for(witness, stage / "inputs", shot, recipe, "reopen")
+            read_roots = [ROOT.parents[1], stage / "inputs"]
+            if reopen_settings.get("profile") == "prod-gpu":
+                reopen_settings["reference_frames"] = str(source / "frames")
+                read_roots.append(source / "frames")
+            C.write(settings, reopen_settings)
+            cache = job / "gpu-cache" if reopen_settings.get("profile") == "prod-gpu" else None
+            media(witness, read_roots, [command("blender-reopen", blender_job(settings, reopen_settings),
+                                               600 if cache else 180)], cache=cache)
             proof = C.load(witness / "reopen-receipt.json")
             C.require(proof["status"] == "PASS", proof.get("reason", "native_reopen_failed"), proof.get("detail", ""))
             witnesses.append(proof)
@@ -549,3 +578,169 @@ def execute(state, archive_root, restore_root, assets, request, policy, policy_s
                    "interventions": 0, "scope": "local-private-archive"}
         C.write(final, receipt)
         return receipt
+
+
+def media_command(mode, job):
+    return ["/usr/bin/python3", "-B", "-c",
+            f"import sys, runpy; sys.path.insert(0, {str(ROOT.parents[1])!r}); "
+            "runpy.run_module('viewpoint.episode_local.media', run_name='__main__')", mode, job]
+
+
+def retained_frames(shot, frame_window):
+    first, last = shot["excerpt_frames"]
+    take_first, take_last = shot["take_frames"]
+    C.require(integer(first, take_first, take_last) and integer(last, first, take_last)
+              and shot["codec"]["video"] == "libx264", "HOLD_PAIR", "retained frame or codec contract")
+    if frame_window is not None:
+        start, end = frame_window
+        C.require(integer(start, first, last) and integer(end, start, last),
+                  "HOLD_PAIR", "requested frames must be within the retained excerpt")
+        first, last = start, end
+    return list(range(first, last + 1))
+
+
+def render_retained(shot_path, source_root, binding_root, work, profile, engine, samples, cache, witness_frames=None,
+                    *, frame_window=None):
+    """Render, encode and cold-reopen a pinned, baked Studio shot."""
+    import time
+
+    from . import gpu
+
+    shot_bytes = shot_path.read_bytes()
+    shot = C.decode(shot_bytes)
+    C.require(isinstance(shot, dict) and shot.get("schema") == "vp3d.ab-shot/v1",
+              "HOLD_PAIR", "retained-shot schema")
+    frames = retained_frames(shot, frame_window)
+    pins = shot["source"]
+    worktree_pins = [C.pin(binding_root, {"path": relative, "sha256": expected}, "HOLD_PAIR")
+                     for relative, expected in pins["worktree_pins"].items()]
+    anchors = {path.name: C.load(path) for path in worktree_pins}
+    C.require(anchors.get("receipt.json", {}).get("sha256") == pins["receipt_sha256"]
+              and anchors.get("takes.json", {}).get("baseline_spring", {}).get("sha256") == pins["audio_take_sha256"],
+              "HOLD_PAIR", "retained worktree source bindings")
+    base = source_root / C.relative(pins["root"])
+    inputs = {name: C.pin(base, {"path": "receipt.json" if name == "receipt" else pins[name],
+                                "sha256": pins[name + "_sha256"]}, "HOLD_PAIR")
+              for name in ("receipt", "scene", "verified", "audio_take")}
+    bake, source_receipt = C.load(inputs["verified"]), C.load(inputs["receipt"])
+    C.require(source_receipt["takes"]["baseline_spring"]["sha256"] == pins["audio_take_sha256"]
+              and any(str(row["path"]).endswith("/" + pins["verified"]) and row["sha256"] == pins["verified_sha256"]
+                      for row in source_receipt["evidence"])
+              and bake["blend_sha256"] == pins["scene_sha256"]
+              and bake["artifact_sha256"] == pins["curve_artifact_sha256"], "HOLD_PAIR", "retained shot lineage")
+    witness_frames = witness_frames or [frames[0]]
+    C.require(list(dict.fromkeys(witness_frames)) == witness_frames and set(witness_frames) <= set(frames),
+              "HOLD_REOPEN", "invalid witness frames")
+    gpu_cache = None
+    if profile == "prod-gpu":
+        production = {"engine": gpu.engine(engine), "samples": gpu.samples(samples)}
+        cache = (cache or work / "gpu-cache").resolve()
+        gpu_cache = {"path": str(cache), "initial_kernels": {
+            str(path.relative_to(cache)): C.sha_file(path) for path in sorted(cache.rglob("*.cubin"))}}
+    else:
+        C.require(engine is None and samples is None and cache is None, "HOLD_SCOPE", "gate-det GPU settings")
+        production = None
+    work.mkdir(parents=True)
+    job = {key: shot[key] for key in ("scene_name", "camera_cuts", "take_frames", "actions", "resolution",
+                                     "display", "fps", "reference", "candidate", "threads")}
+    job.update(scene=str(inputs["scene"]), scene_sha256=pins["scene_sha256"], shot_sha256=C.digest(shot_bytes),
+               frames=frames, output=str(work), profile=profile, iterations=["frames"], production=production)
+    job_file = work / "job.json"
+    C.write(job_file, job)
+    media_job = work / "media.json"
+    C.write(media_job, job | {"shot": shot, "audio": str(inputs["audio_take"])})
+    argv = [*BLENDER[:2], "-t", str(shot["threads"]), *BLENDER[2:], "--retained-shot", str(job_file)]
+    if profile == "prod-gpu" and production["engine"] == "cycles-oidn":
+        argv += ["--cycles-device", "CUDA"]
+    runtime = ROOT.parents[1]
+    started = time.monotonic()
+    scope = host.scoped(work, [runtime, base], [command("blender-render", argv, 14400),
+                        command("encode", media_command("encode", media_job))], profile=profile, cache=cache, retained=True)
+    for result in scope["commands"]:
+        C.require(result["rc"] == 0, "HOLD_DEVICE" if result["name"] == "blender-render" else "HOLD_ENCODE",
+                  str(work / (result["name"] + ".log")))
+    rendered_and_encoded = time.monotonic() - started
+    render = C.load(work / "blender.json")
+    rows = render["iterations"][0]["frames"]
+    C.require([row["frame"] for row in rows] == frames, "HOLD_REOPEN", "render roster")
+    for row in rows:
+        C.pin(work, {"path": f"frames/{row['frame']:04d}.png", "sha256": row["sha256"]}, "HOLD_REOPEN")
+    encode = C.load(work / "encode.json")
+    witness = work / "reopen"
+    witness.mkdir()
+    witness_job = witness / "job.json"
+    bindings = {str(row["frame"]): {"path": str(work / f"frames/{row['frame']:04d}.png"), "sha256": row["sha256"]}
+                for row in rows if row["frame"] in witness_frames}
+    C.write(witness_job, job | {"output": str(witness), "frames": witness_frames,
+                               "reopen_frames": bindings if production else None})
+    witness_argv = [str(witness_job) if word == str(job_file) else word for word in argv]
+    decode_job = witness / "media.json"
+    C.write(decode_job, C.load(media_job) | {"decode_output": str(witness)})
+    replay_scope = host.scoped(witness, [runtime, base, work], [command("blender-reopen", witness_argv),
+                               command("decode", media_command("decode", decode_job))], profile=profile, cache=cache, retained=True)
+    for result in replay_scope["commands"]:
+        C.require(result["rc"] == 0, "HOLD_REOPEN", str(witness / (result["name"] + ".log")))
+    reopened = C.load(witness / "blender.json")["iterations"][0]["frames"]
+    C.require([row["frame"] for row in reopened] == witness_frames, "HOLD_REOPEN", "reopen roster")
+    if profile == "gate-det":
+        for row in reopened:
+            C.require(row["sha256"] == bindings[str(row["frame"])]["sha256"], "HOLD_REOPEN", "gate-det SHA mismatch")
+    elapsed = time.monotonic() - started
+    footage = len(frames) / shot["fps"]
+    receipt = {"schema": "viewpoint.retained-shot/v1", "status": "PASS", "profile": profile,
+               "render": render, "encode": encode, "decoded": C.load(witness / "decode.json"),
+               "reopen": {"method": "decoded-pixel-ssim-mae" if production else "exact-sha256", "frames": reopened},
+               "scope": scope, "reopen_scope": replay_scope,
+               **({"gpu_cache": gpu_cache} if gpu_cache is not None else {}),
+               "timing": {"wall_s": elapsed, "render_encode_wall_s": rendered_and_encoded, "footage_s": footage,
+                          "wall_s_per_footage_s": elapsed / footage,
+                          "render_encode_wall_s_per_footage_s": rendered_and_encoded / footage}}
+    C.write(work / "receipt.json", receipt)
+    return work / "receipt.json"
+
+
+def retained_cli(argv=None, *, public=False):
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        prog="viewpoint-studio --episode" if public else None,
+        description="Render and reopen a pinned vp3d.ab-shot/v1 binding",
+    )
+    parser.add_argument("--shot", type=Path, required=True)
+    parser.add_argument("--source-root", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--binding-root", type=Path, default=Path.cwd())
+    parser.add_argument("--profile", default="gate-det", choices=("gate-det", "prod-gpu"))
+    parser.add_argument("--engine", choices=("cycles-oidn", "eevee-egl"))
+    parser.add_argument("--samples", type=int)
+    parser.add_argument("--cache", type=Path)
+    parser.add_argument("--witness-frame", type=int, action="append")
+    parser.add_argument("--frames", type=int, nargs=2, metavar=("FIRST", "LAST"),
+                        help="inclusive source frame range within the bound excerpt")
+    args = parser.parse_args(argv)
+    try:
+        work = args.out.resolve()
+        receipt = render_retained(
+            args.shot.resolve(strict=True), args.source_root.resolve(strict=True),
+            args.binding_root.resolve(strict=True), work, args.profile, args.engine, args.samples,
+            args.cache, args.witness_frame, frame_window=args.frames,
+        )
+        if public:
+            sys.stdout.buffer.write(C.encoded({"status": "PASS", "receipt": str(receipt),
+                                               "receipt_sha256": C.sha_file(receipt)}))
+        else:
+            print(receipt)
+    except (C.Refusal, OSError, ValueError, RuntimeError, KeyError, TypeError) as exc:
+        reason = exc.reason if isinstance(exc, C.Refusal) else "HOLD_RUNTIME"
+        if public:
+            sys.stdout.buffer.write(C.encoded({"reason": reason, "detail": str(exc),
+                                               "retry_when": "after correcting the retained shot inputs or runtime",
+                                               "next_command": ["viewpoint-studio", "--episode", *argv]}))
+        else:
+            print(f"{reason}: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(retained_cli())

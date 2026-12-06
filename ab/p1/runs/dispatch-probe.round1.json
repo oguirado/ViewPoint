@@ -1,0 +1,29 @@
+{
+  "mem_available_kib": 55301592,
+  "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-rcaf253e694cb45e0bbb873a248e26d54.scope",
+  "cpu_affinity": "0-15",
+  "memory_high_bytes": 15032385536,
+  "memory_max_bytes": 17179869184,
+  "swap_max_bytes": 0,
+  "default_rc": 1,
+  "episode_rc": 1,
+  "default_result": {
+    "detail": "installed payload file set does not match the release seal",
+    "next_command": [
+      "viewpoint-studio",
+      "--list-capabilities"
+    ],
+    "reason": "registry_stale",
+    "retry_when": "the complete pinned contract release is reinstalled"
+  },
+  "episode_result": {
+    "detail": "installed payload file set does not match the release seal",
+    "next_command": [
+      "viewpoint-studio",
+      "--episode",
+      "--list-capabilities"
+    ],
+    "reason": "registry_stale",
+    "retry_when": "after reinstalling the complete pinned release"
+  }
+}

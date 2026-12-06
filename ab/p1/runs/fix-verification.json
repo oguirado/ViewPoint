@@ -1,0 +1,186 @@
+{
+  "checker_sha256": "2fb40dde1029c57e1cb8cd6ba69dcf11dd0c7f83172c64463753de0624d1cf3a",
+  "prereg_sha256": "70c987dcd89a2a15d22a5173728a7669579077e737815adb5f5482ba1cc05c1a",
+  "commands": [
+    {
+      "argv": [
+        "ab/p1/check.sh",
+        "positive"
+      ],
+      "rc": 1,
+      "stdout": "HOLD_PRODUCT_DISPATCH",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "argv": [
+        "ab/p1/check.sh",
+        "negative",
+        "cpu-substitution"
+      ],
+      "rc": 1,
+      "stdout": "HOLD_DEVICE",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "argv": [
+        "ab/p1/check.sh",
+        "cpu-substitution"
+      ],
+      "rc": 1,
+      "stdout": "HOLD_DEVICE",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "argv": [
+        "ab/p1/check.sh",
+        "negative",
+        "broken-reopen"
+      ],
+      "rc": 1,
+      "stdout": "HOLD_PAIR",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "argv": [
+        "ab/p1/check.sh",
+        "broken-reopen"
+      ],
+      "rc": 1,
+      "stdout": "HOLD_PAIR",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "argv": [
+        "ab/p1/check.sh",
+        "negative",
+        "wrong-transform"
+      ],
+      "rc": 1,
+      "stdout": "HOLD_COLOR",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "argv": [
+        "ab/p1/check.sh",
+        "wrong-transform"
+      ],
+      "rc": 1,
+      "stdout": "HOLD_COLOR",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "argv": [
+        "ab/p1/check.sh",
+        "negative",
+        "size-leak"
+      ],
+      "rc": 1,
+      "stdout": "HOLD_LABEL_EXPOSED",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "argv": [
+        "ab/p1/check.sh",
+        "size-leak"
+      ],
+      "rc": 1,
+      "stdout": "HOLD_LABEL_EXPOSED",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "argv": [
+        "ab/p1/check.sh"
+      ],
+      "rc": 2,
+      "stdout": "",
+      "stderr": "Usage: check.sh positive | [negative] {cpu-substitution|broken-reopen|wrong-transform|size-leak}",
+      "passed": true
+    },
+    {
+      "argv": [
+        "ab/p1/check.sh",
+        "negative"
+      ],
+      "rc": 2,
+      "stdout": "",
+      "stderr": "Usage: check.sh positive | [negative] {cpu-substitution|broken-reopen|wrong-transform|size-leak}",
+      "passed": true
+    },
+    {
+      "argv": [
+        "ab/p1/check.sh",
+        "negative",
+        "positive"
+      ],
+      "rc": 2,
+      "stdout": "",
+      "stderr": "Usage: check.sh positive | [negative] {cpu-substitution|broken-reopen|wrong-transform|size-leak}",
+      "passed": true
+    },
+    {
+      "argv": [
+        "ab/p1/check.sh",
+        "bogus"
+      ],
+      "rc": 2,
+      "stdout": "",
+      "stderr": "Usage: check.sh positive | [negative] {cpu-substitution|broken-reopen|wrong-transform|size-leak}",
+      "passed": true
+    }
+  ],
+  "injected_controls": [
+    {
+      "control": "changed head",
+      "output": "HOLD_PAIR",
+      "expected": "HOLD_PAIR",
+      "passed": true
+    },
+    {
+      "control": "changed launcher_sha256",
+      "output": "HOLD_PAIR",
+      "expected": "HOLD_PAIR",
+      "passed": true
+    },
+    {
+      "control": "changed release_seal_sha256",
+      "output": "HOLD_PAIR",
+      "expected": "HOLD_PAIR",
+      "passed": true
+    },
+    {
+      "control": "changed payload_sha256",
+      "output": "HOLD_PAIR",
+      "expected": "HOLD_PAIR",
+      "passed": true
+    },
+    {
+      "control": "missing probe",
+      "output": "HOLD_PAIR",
+      "expected": "HOLD_PAIR",
+      "passed": true
+    },
+    {
+      "control": "admitted READY dispatch ignores archived hold",
+      "output": "PASS",
+      "expected": "PASS",
+      "passed": true
+    },
+    {
+      "control": "equal-bitrate control rejects",
+      "output": "INTERNAL_EQUAL_BITRATE_REJECTED",
+      "expected": "INTERNAL_EQUAL_BITRATE_REJECTED",
+      "rc": 2,
+      "expected_rc": 2,
+      "passed": true
+    }
+  ]
+}

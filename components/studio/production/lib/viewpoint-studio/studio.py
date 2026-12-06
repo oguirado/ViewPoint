@@ -9,7 +9,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parent
 LAUNCHER = ROOT.parent.parent / "bin/viewpoint-studio"
-RELEASE_SEAL_SHA256 = "c9c8e1d307c8c7126991e0acb77d3815e29e1f3172520fbdb01907a9391245d3"
+RELEASE_SEAL_SHA256 = "4dcb3883f0d3b8ee4b0a05e5811b827dbddc43d2513e2816c65a251236da47a7"
 MAX_JSON = 1024 * 1024
 
 

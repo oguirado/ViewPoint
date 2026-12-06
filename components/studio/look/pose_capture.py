@@ -1,11 +1,13 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Capture deterministic same-camera rest and posed witnesses in background Blender."""
 import argparse
-from contextlib import contextmanager
+from contextlib import ExitStack, closing, contextmanager
 import json
 import os
 from pathlib import Path
 import sys
+
+sys.dont_write_bytecode = True
 
 import bpy
 
@@ -29,10 +31,11 @@ def hide(scene_objects):
         bpy.context.view_layer.update()
 
 
-def production_image(scene, destination, actor_only=None):
+def production_image(scene, destination, renderer, actor_only=None):
     render = scene.render
     layer = bpy.context.view_layer
     saved = render.filepath, render.film_transparent, render.image_settings.color_mode, render.image_settings.file_format
+    compositing = render.use_compositing
     override = layer.material_override
     mask = None
     hidden = []
@@ -45,23 +48,28 @@ def production_image(scene, destination, actor_only=None):
             mask = bpy.data.materials.new("Studio silhouette override")
             layer.material_override = mask
             render.film_transparent = True
+            render.use_compositing = False
         render.filepath = str(destination)
         render.image_settings.file_format, render.image_settings.color_mode = "PNG", "RGBA"
-        bpy.ops.render.render(write_still=True, scene=scene.name)
+        return renderer.render(scene.frame_current, destination, raw=actor_only is not None)
     finally:
         layer.material_override = override
         if mask is not None:
             bpy.data.materials.remove(mask)
         for obj, old in hidden:
             obj.hide_render = old
+        render.use_compositing = compositing
         render.filepath, render.film_transparent, render.image_settings.color_mode, render.image_settings.file_format = saved
 
 
 def pair(scene, folder, name, actor, image=screenshot):
     files = {"image": folder / (name + ".png"), "mask": folder / (name + "-mask.png")}
-    image(scene, files["image"])
-    image(scene, files["mask"], actor)
-    return {key: {"path": path.name, "sha256": sha(path)} for key, path in files.items()}
+    readback = {"image": image(scene, files["image"]), "mask": image(scene, files["mask"], actor_only=actor)}
+    report = {key: {"path": path.name, "sha256": sha(path)} for key, path in files.items()}
+    for key, row in readback.items():
+        if isinstance(row, dict):
+            report[key]["production_gpu"] = row
+    return report
 
 
 def capture(scene, config, output, profile="gate-det"):
@@ -86,38 +94,44 @@ def capture(scene, config, output, profile="gate-det"):
     scene.cycles.use_animated_seed = False
     scene.cycles.use_denoising = False
     image = screenshot
-    if profile == "prod-gpu":
-        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "production/lib/viewpoint-studio"))
-        from viewpoint.episode_local import host
+    with ExitStack() as stack:
+        production = {}
+        if profile == "prod-gpu":
+            sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "production/lib/viewpoint-studio"))
+            from functools import partial
+            from viewpoint.episode_local import gpu
 
-        # Pose captures are registered masks. Denoising can change silhouette edges.
-        host.report_cuda(bpy, scene, denoise=False)
-        image = production_image
-    else:
-        scene.render.threads_mode = "FIXED"
-        scene.render.threads = 1
-    scene.render.image_settings.color_depth = "8"
-    if config.get("opaque_studio_material", False) is True:
-        studio_opaque(actors + reference)
+            # Registration witnesses evaluate the active camera and rig.
+            scene.render.use_sequencer = False
+            production["production_gpu"] = gpu.configure_with_retry(bpy, scene, "cycles-oidn")
+            renderer = stack.enter_context(closing(gpu.Renderer(bpy, scene)))
+            # Registration silhouettes use the raw alpha coverage from Cycles.
+            image = partial(production_image, renderer=renderer)
+        else:
+            scene.render.threads_mode = "FIXED"
+            scene.render.threads = 1
+        scene.render.image_settings.color_depth = "8"
+        if config.get("opaque_studio_material", False) is True:
+            studio_opaque(actors + reference)
 
-    scene.frame_set(rest_frame)
-    rig.data.pose_position = "REST"
-    with hide(reference):
-        candidate = pair(scene, output, "candidate-rest", actors, image)
-    with hide(actors):
-        original = pair(scene, output, "reference-rest", reference, image)
-    rig.data.pose_position = "POSE"
-    limbs, posed = {}, {}
-    with hide(reference):
-        for frame in sorted(config["frames"]):
-            scene.frame_set(frame)
-            bpy.context.view_layer.update()
-            limbs[str(frame)] = coverage(scene, actors, rig, arms)
-            if frame in config["shaded_frames"]:
-                posed[str(frame)] = pair(scene, output, f"posed-{frame}", actors, image)
+        scene.frame_set(rest_frame)
+        rig.data.pose_position = "REST"
+        with hide(reference):
+            candidate = pair(scene, output, "candidate-rest", actors, image)
+        with hide(actors):
+            original = pair(scene, output, "reference-rest", reference, image)
+        rig.data.pose_position = "POSE"
+        limbs, posed = {}, {}
+        with hide(reference):
+            for frame in sorted(config["frames"]):
+                scene.frame_set(frame)
+                bpy.context.view_layer.update()
+                limbs[str(frame)] = coverage(scene, actors, rig, arms)
+                if frame in config["shaded_frames"]:
+                    posed[str(frame)] = pair(scene, output, f"posed-{frame}", actors, image)
     return {key: config[key] for key in ("arms", "frames", "visibility_frames", "shaded_frames")} | {
         "rest": {"reference": original, "candidate": candidate}, "limbs": limbs, "posed": posed,
-    }
+    } | production
 
 
 def main():

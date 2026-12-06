@@ -1,0 +1,54 @@
+{
+  "schema": "vp3d.p1-prereg/v1",
+  "status": "HOLD_PRODUCT_DISPATCH",
+  "candidate_metrics_started": false,
+  "frozen_ns": null,
+  "accepted_s1_commit": "d735024240a1c3e32e6024953aa94f980eb6cab7",
+  "dispatch_surface": {
+    "head": "4d040c2fd6ae32814ff91637ed0376134024970b",
+    "launcher_sha256": "f8e1b3fe2e62af52994f413965a86708595e021702efc3ef9ff7bbeecfccd067",
+    "release_seal_sha256": "c9c8e1d307c8c7126991e0acb77d3815e29e1f3172520fbdb01907a9391245d3",
+    "payload_sha256": "9801f1e604b81f939e17dcfc785d3d7e76ef17b78be5049b5eddf2fccd719b48"
+  },
+  "dispatch_probe": {
+    "path": "dispatch-probe.json",
+    "sha256": "b5cb30003a6737f48113a4a153cefdc73b48f5a994ab5438b45b9e9bcce4dacb"
+  },
+  "dispatch_refusals": [
+    {
+      "path": "studio-default.json",
+      "sha256": "a80ad74a3daf55a8639980c55c4fdea12b164d4a255abda3f73ff12a3720ed10"
+    },
+    {
+      "path": "studio-release.json",
+      "sha256": "90efb2599f5842f522110ec9eb521b3bc9f7e4b7f03f76a2028ab2b0342f715f"
+    }
+  ],
+  "derivation": "Require an independently rendered, undenoised Cycles CUDA reference at 256 samples or above, covering the whole shot. At the same sample count, use five independent replays per short shot and compare all replay pairs on a shared contiguous roster. Take the smallest decoded per-frame SSIM over those pairs. The gross-defect floor is that minimum minus the A5D margin, bounded below by zero. Pin replay receipts and operands and freeze the derived limits before any candidate metric.",
+  "ssim_absolute_margin": 0.12,
+  "margin_source": "../a5d/prereg.json",
+  "tile_rules": {
+    "grid": [8, 6],
+    "black_rgb8": 2,
+    "black_fraction": 0.99,
+    "black_reference_mean_rgb8": 16,
+    "firefly_level_rgb8": 240,
+    "firefly_reference_jump_rgb8": 96,
+    "firefly_surround_jump_rgb8": 96,
+    "firefly_fraction": 0.001
+  },
+  "tile_source": "../a5d/prereg.json",
+  "screen_use": "Gross defects only. Require finite float inputs and filtered outputs wherever exposed, valid decoded RGB8, and no unexpected black or firefly tiles. REA quick supplies pixel evidence. The visual verdict remains PENDING_OPERATOR_BLIND.",
+  "shots": {
+    "reaction": {
+      "shot_sha256": "653c08e8bf532d0b74fbedb9e59b7620133a1e5c9d72a176baf7b5227b5f937f",
+      "observed_ssim_min": null,
+      "ssim_min": null
+    },
+    "fast": {
+      "shot_sha256": "ce4163423af9bf56f9a0c9e6959b83da5e4b88f0b50a8d98c11bd2ac8211caa2",
+      "observed_ssim_min": null,
+      "ssim_min": null
+    }
+  }
+}

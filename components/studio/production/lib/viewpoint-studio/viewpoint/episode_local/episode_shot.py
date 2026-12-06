@@ -8,12 +8,14 @@ import sys
 import time
 from pathlib import Path
 
+sys.dont_write_bytecode = True
+
 import bpy
 from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from viewpoint.episode_local import common as C
-from viewpoint.episode_local import host
+from viewpoint.episode_local import gpu, host, reopen
 
 SCHEMA = "viewpoint.episode-shot/v1"
 TRANSFORM_TOLERANCE = 1e-5
@@ -107,11 +109,11 @@ def render_settings(scene, settings):
             setattr(render, name, False)
     render.filepath = "//"
     scene.frame_start, scene.frame_end = settings["source"]
-    if settings.get("profile") == "prod-gpu":
-        host.report_cuda(bpy, scene)
 
 
-def render_frame(scene, frame, target):
+def render_frame(scene, frame, target, renderer=None):
+    if renderer is not None:
+        return renderer.render(frame, target) | {"file": target.name, "sha256": C.sha_file(target)}
     scene.frame_set(frame)
     scene.render.filepath = str(target)
     bpy.ops.render.render(write_still=True)
@@ -124,9 +126,11 @@ def run(settings, work):
     mode = settings["mode"]
     camera = C.load(C.pin(where, shot["camera"], "camera_substitution"))
     clip = C.load(C.pin(where, shot["clip"], "clip_substitution"))
+    production = settings.get("profile") == "prod-gpu"
+    options = settings.get("gpu", {})
     receipt = {"schema": SCHEMA, "status": "PASS", "mode": mode, "shot": shot["id"],
                "binding_sha256": settings["binding_sha256"], "blender": bpy.app.version_string,
-               "engine": "CYCLES" if settings.get("profile") == "prod-gpu" else "BLENDER_WORKBENCH",
+               "engine": "BLENDER_WORKBENCH",
                "input_pins": {name: shot[name] for name in ("scene", "clip", "camera")},
                "pixels": settings["pixels"], "fps": settings["fps"]}
     blend = work / "shot.blend"
@@ -136,6 +140,9 @@ def run(settings, work):
         apply_clip(scene, clip)
         receipt["clip"] = read_clip(scene, clip)
         render_settings(scene, settings)
+        if production:
+            receipt.update(device=gpu.configure_with_retry(bpy, scene, options.get("engine"), options.get("samples")),
+                           profile="prod-gpu", engine=scene.render.engine, gpu=options)
         scene["episode_binding_sha256"] = settings["binding_sha256"]
         scene.frame_set(scene.frame_start)
         bpy.ops.file.pack_all()
@@ -143,29 +150,45 @@ def run(settings, work):
         frames = work / "frames"
         frames.mkdir()
         receipt["frames"] = []
+        renderer = gpu.Renderer(bpy, scene) if production else None
         for frame in range(scene.frame_start, scene.frame_end + 1):
-            receipt["frames"].append(render_frame(scene, frame, frames / f"{frame:04d}.png"))
+            receipt["frames"].append(render_frame(scene, frame, frames / f"{frame:04d}.png", renderer))
             if settings["interrupt"]:
                 C.write(work / "interrupted.json", {"pid": os.getpid(), **receipt["frames"][-1]})
                 os.kill(os.getpid(), signal.SIGKILL)
+        if renderer:
+            renderer.close()
     else:
         original = C.load(work / "shot-receipt.json")
         C.require(C.sha_file(blend) == original["blend_sha256"], "saved_scene_changed")
         scene = open_scene(blend)
+        if production:
+            C.require(original.get("profile") == "prod-gpu" and original.get("gpu") == options,
+                      "HOLD_REOPEN", "production settings changed")
+            gpu.verify_backend(scene, gpu.engine(options.get("engine")), gpu.samples(options.get("samples")))
+            receipt.update(device=gpu.configure_with_retry(bpy, scene, options.get("engine"), options.get("samples")),
+                           profile="prod-gpu", engine=scene.render.engine, gpu=options)
         C.require(scene["episode_binding_sha256"] == settings["binding_sha256"]
                   and (scene.frame_start, scene.frame_end) == tuple(settings["source"])
                   and (scene.render.resolution_x, scene.render.resolution_y) == tuple(settings["pixels"])
                   and scene.render.fps == settings["fps"] and scene.render.fps_base == 1
                   and scene.render.engine == receipt["engine"], "saved_scene_binding_mismatch")
-        if settings.get("profile") == "prod-gpu":
-            host.report_cuda(bpy, scene)
         receipt["camera"] = bind_camera(scene, camera, activate=False)
         receipt["clip"] = read_clip(scene, clip)
         C.require(receipt["camera"] == original["camera"] and receipt["clip"] == original["clip"],
                   "saved_scene_binding_mismatch")
         first = original["frames"][0]
-        witness = render_frame(scene, first["frame"], work / "witness.png")
-        C.require(witness["sha256"] == first["sha256"], "reopen_render_diverged")
+        renderer = gpu.Renderer(bpy, scene) if production else None
+        try:
+            witness = render_frame(scene, first["frame"], work / "witness.png", renderer)
+        finally:
+            if renderer:
+                renderer.close()
+        if production:
+            reference = Path(settings.get("reference_frames", work / "frames")) / first["file"]
+            witness["comparison"] = reopen.compare(bpy, reference, first["sha256"], work / "witness.png")
+        else:
+            C.require(witness["sha256"] == first["sha256"], "reopen_render_diverged")
         receipt["witness"] = witness
     receipt["blend_sha256"] = C.sha_file(blend)
     return receipt
@@ -179,18 +202,7 @@ def display_settings(scene):
             "image_color_management": scene.render.image_settings.color_management}
 
 
-def open_cuda_nodes():
-    """Read back NVIDIA character devices held by this rendering process."""
-    devices = set(host.cuda_devices())
-    opened = set()
-    for fd in Path("/proc/self/fd").iterdir():
-        try:
-            target = os.readlink(fd)
-        except FileNotFoundError:
-            continue
-        if target in devices:
-            opened.add(target)
-    return sorted(opened)
+open_cuda_nodes = gpu.open_cuda_nodes  # A2–A5D worker compatibility
 
 
 def retained_shot(job):
@@ -212,7 +224,14 @@ def retained_shot(job):
     profile = host.render_profile(job["profile"])
     offline_reference = job["reference"]
     C.require(render.engine == offline_reference["engine"], "HOLD_GATE_DET_DRIFT", "source engine")
-    if profile == "prod-gpu":
+    production = job.get("production")
+    renderer = None
+    if profile == "prod-gpu" and production:
+        device = gpu.configure_with_retry(bpy, scene, production["engine"], production["samples"])
+        if render.engine == "BLENDER_EEVEE":
+            scene.eevee.taa_render_samples = offline_reference["samples"]
+        samples = device.get("samples", offline_reference["samples"])
+    elif profile == "prod-gpu":
         device = host.report_cuda(bpy, scene)
         scene.cycles.samples = job["candidate"]["samples"]
         samples = scene.cycles.samples
@@ -251,17 +270,37 @@ def retained_shot(job):
         if hasattr(render, name):
             setattr(render, name, False)
     folder = Path(job["output"])
+    if profile == "prod-gpu" and production:
+        renderer = gpu.Renderer(bpy, scene)
     results = []
+    def frame_camera(frame):
+        scene.frame_set(frame)
+        camera = next(name for first, name in reversed(job["camera_cuts"]) if first <= frame)
+        C.require(scene.camera and scene.camera.name == camera, "HOLD_PAIR", f"camera at {frame}")
+        C.require(display_settings(scene) == job["display"], "HOLD_COLOR", f"display at {frame}")
+        return camera
+
     for iteration in job["iterations"]:
         phase = folder / iteration
         phase.mkdir()
         rows = []
         began = time.monotonic()
+        if renderer:
+            # Bound intermediate EXRs and let Cycles keep its persistent data
+            # while consecutive frames are captured before display rendering.
+            frames = job["frames"]
+            for start in range(0, len(frames), 12):
+                targets = [(frame, phase / f"{frame:04d}.png") for frame in frames[start:start + 12]]
+                cameras = {frame: frame_camera(frame) for frame, _ in targets}
+                for row, (frame, target) in zip(renderer.render_batch(targets), targets, strict=True):
+                    if job.get("reopen_frames"):
+                        first = job["reopen_frames"][str(frame)]
+                        row["comparison"] = reopen.compare(bpy, Path(first["path"]), first["sha256"], target)
+                    rows.append(row | {"camera": cameras[frame], "sha256": C.sha_file(target)})
+            results.append({"iteration": iteration, "elapsed_s": time.monotonic() - began, "frames": rows})
+            continue
         for frame in job["frames"]:
-            scene.frame_set(frame)
-            expected_camera = next(name for first, name in reversed(job["camera_cuts"]) if first <= frame)
-            C.require(scene.camera and scene.camera.name == expected_camera, "HOLD_PAIR", f"camera at {frame}")
-            C.require(display_settings(scene) == job["display"], "HOLD_COLOR", f"display at {frame}")
+            camera = frame_camera(frame)
             target = phase / f"{frame:04d}.png"
             print(f"VP_FRAME_BEGIN {iteration} {frame}", flush=True)
             render.filepath = str(target)
@@ -279,13 +318,15 @@ def retained_shot(job):
                 print("VP_CUDA_FRAME " + json.dumps({"frame": frame, "nodes": nodes}), flush=True)
             print(f"VP_FRAME_END {iteration} {frame}", flush=True)
             if profile == "gate-det" and "renderer" not in device:
-                import gpu
-                device["renderer"] = gpu.platform.renderer_get()
+                import gpu as blender_gpu
+                device["renderer"] = blender_gpu.platform.renderer_get()
                 C.require("llvmpipe" in device["renderer"].lower(), "HOLD_GATE_DET_DRIFT", "Mesa renderer")
                 print("VP_DEVICE " + json.dumps(device, sort_keys=True), flush=True)
-            rows.append({"frame": frame, "camera": scene.camera.name, "render_s": rendered - start,
+            rows.append({"frame": frame, "camera": camera, "render_s": rendered - start,
                          "write_s": written - rendered, "sha256": C.sha_file(target)})
         results.append({"iteration": iteration, "elapsed_s": time.monotonic() - began, "frames": rows})
+    if renderer:
+        renderer.close()
     C.write(folder / "blender.json", {"profile": profile, "engine": render.engine, "device": device,
             "display": display_settings(scene), "scene_sha256": job["scene_sha256"],
             "shot_sha256": job["shot_sha256"], "load_s": load_s, "blender": bpy.app.version_string,

@@ -1,0 +1,55 @@
+{
+  "schema": "viewpoint.temporal-controls/v1",
+  "policy": {
+    "analysis_scale": 2,
+    "flow_scale": 2,
+    "roundtrip_px": 1.5,
+    "structure_error_rgb8": 20,
+    "tile_valid_fraction": 0.5,
+    "frame_valid_fraction": 0.35,
+    "contact_valid_fraction": 0.8,
+    "cut_delta_rgb8": 14,
+    "cut_dirty_ppm": 330000,
+    "flash_return_ppm": 80000,
+    "envelope_spread_weight": 0.5,
+    "envelope_padding_rgb8": 2
+  },
+  "calibration": [
+    {
+      "file": "a5d/runs/reference/01/cold/take.mp4",
+      "sha256": "08d9970b34a2ed966251fd6dec01b7f4ce1f0a4de962e20746625961be086800",
+      "source_first": 241, "count": 38,
+      "render_receipt_sha256": "24902f301bce7ea34f3c5a02dbacfd3d3532909863bb8a3d2e4e0f71a4289236"
+    },
+    {
+      "file": "a5d/runs/reference/02/cold/take.mp4",
+      "sha256": "760570c1c728284051b5dfce0984491768eb22d1d537c4d53ad02f4a5af14ded",
+      "source_first": 252, "count": 18,
+      "render_receipt_sha256": "d6ef0f5b691e083972e793317c3b330ec8234f9d2bee66ec002febaf5111f02d"
+    },
+    {
+      "file": "a5d/runs/reference/03/cold/take.mp4",
+      "sha256": "712d03cef652da46ab31bf96e351bb19943c3cc7c79dad2ad69078f1096b02bf",
+      "source_first": 252, "count": 18,
+      "render_receipt_sha256": "669c43e94259051c43a6cda78eb5624eab3f921334b1eddd993083c0d4136595"
+    }
+  ],
+  "clean": {
+    "file": "runs/reaction/gate-det/cold/take.mp4",
+    "sha256": "2cbdd3e5263b56376a9d66bcbc32fc2041e7a72a91bf0c0c1a825c1e5e3c8a47",
+    "source_first": 241, "count": 38,
+    "render_receipt_sha256": "f8a64b99b7bb0248b075e980e8dfbaec02e5c24a046b5a3a7e92d20af2043598"
+  },
+  "oidn": {
+    "file": "a5b/runs/ocio-repair/arm-4/take.mp4",
+    "sha256": "828497fb12f2e71180f5d1c98ce9b3e0d8262f51a04dca991b1cce543b58c357",
+    "source_first": 241, "count": 38,
+    "render_receipt_sha256": "2cd7441e24a4933f261d7e9e1d8d1670648e401e1c3a52e86c75a3f8f9eb550c"
+  },
+  "fixture": {
+    "fps": 24, "encoded_key_interval": 12,
+    "flicker": {"frame_indices": [17, 18], "encoded_gop": "g1", "tile": [30, 14], "lift_rgb8": 128},
+    "cut": {"frame_index": 20},
+    "occluded_contact": {"frame_index": 17, "rect_px": [960, 448, 1024, 512], "cutout_cell_px": 8}
+  }
+}

@@ -102,7 +102,9 @@ def invoke(words, values, directory, log, quiet):
     command = substitute(words, values)
     if Path(command[0]).name == "blender" and scope.render_profile() == "prod-gpu":
         demand("--" in command, "missing_blender_argument_separator")
-        command.extend(["--cycles-device", "CUDA"])
+        _, gpu, _ = scope.studio_gpu()
+        if gpu.engine() == "cycles-oidn":
+            command.extend(["--cycles-device", "CUDA"])
     env = scope.environment() | {"TMPDIR": str(directory)}
     with log.open("xb") as transcript:
         result = subprocess.run(command, cwd=directory, env=env, stdin=subprocess.DEVNULL,
@@ -112,12 +114,13 @@ def invoke(words, values, directory, log, quiet):
     return {"argv": words, "rc": result.returncode}
 
 
-def replay(root, stage, plan_sha, parents):
+def replay(root, stage, plan_sha, parents, invocation):
     row = checked_json(confined(root, "receipt.json").read_bytes())
     demand(row["schema"] == RECEIPT_SCHEMA and row["status"] == "PASS"
            and row["stage"] == stage["name"] and row["plan_sha256"] == plan_sha
            and row["parents"] == parents and row["outputs"].keys() == stage["outputs"].keys()
            and row["inputs"].keys() == set(stage["evidence"]), "stage_lineage_mismatch")
+    demand(row.get("invocation") == invocation, "stage_invocation_changed")
     for key, ref in row["outputs"].items():
         demand(ref["path"] == stage["outputs"][key], "stage_output_path_mismatch")
         read_pin(root, ref)
@@ -138,7 +141,7 @@ def replay(root, stage, plan_sha, parents):
     return row
 
 
-def run_stage(root, stage, plan_sha, parents, prior, supplied, quiet):
+def run_stage(root, stage, plan_sha, parents, prior, supplied, quiet, invocation):
     name = stage["name"]
     values = {"plan_sha256": plan_sha, "stage": name}
     values["parents"] = encode(parents).decode().strip()
@@ -190,6 +193,8 @@ def run_stage(root, stage, plan_sha, parents, prior, supplied, quiet):
         row = {"schema": RECEIPT_SCHEMA, "stage": name, "status": "PASS", "plan_sha256": plan_sha,
                "parents": parents, "input_manifest_sha256": manifest_sha, "inputs": sources,
                "outputs": outputs, "logs": logs, "commands": commands}
+        if invocation is not None:
+            row["invocation"] = invocation
         atomic(staging / "receipt.json", encode(row))
         staging.rename(root / name)
     return row
@@ -198,7 +203,12 @@ def run_stage(root, stage, plan_sha, parents, prior, supplied, quiet):
 def run(plan_file, root, supplied):
     raw = plan_file.read_bytes()
     plan = parse_plan(raw)
-    plan_sha = digest(b"prod-gpu\0" + raw) if scope.render_profile() == "prod-gpu" else digest(raw)
+    plan_sha = digest(raw)
+    invocation = None
+    profile = scope.render_profile()
+    if profile == "prod-gpu":
+        _, gpu, _ = scope.studio_gpu()
+        invocation = {"render_profile": profile, "engine": gpu.engine(), "samples": gpu.samples()}
     demand(set(supplied) <= {stage["name"] for stage in plan["stages"]}, "unknown_evidence_stage")
     root.mkdir(parents=True, exist_ok=True)
     with confined(root, ".lock").open("a") as lock:
@@ -216,16 +226,18 @@ def run(plan_file, root, supplied):
             parents = {parent: receipts[parent]["sha256"] for parent in stage["parents"]}
             directory = confined(root, name)
             if directory.exists():
-                row = replay(directory, stage, plan_sha, parents)
+                row = replay(directory, stage, plan_sha, parents, invocation)
                 if name in supplied:
                     _, manifest_sha = evidence_at(supplied[name], name, plan_sha, parents)
                     demand(row["input_manifest_sha256"] == manifest_sha, "resumed_evidence_changed:" + name)
             else:
-                row = run_stage(root, stage, plan_sha, parents, prior, supplied, plan.get("quiet_hours"))
+                row = run_stage(root, stage, plan_sha, parents, prior, supplied, plan.get("quiet_hours"), invocation)
             receipts[name] = pin(root, directory / "receipt.json")
             prior[name] = row
         result = {"schema": "viewpoint.motion-scene.run/v1", "status": "PASS", "plan_sha256": plan_sha,
                   "stages": receipts}
+        if invocation is not None:
+            result["invocation"] = invocation
         receipt = confined(root, "receipt.json")
         if receipt.exists():
             demand(checked_json(receipt.read_bytes()) == result, "run_receipt_changed")

@@ -10,6 +10,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
@@ -86,6 +87,27 @@ class MotionSceneTests(unittest.TestCase):
                                 text=True, capture_output=True, check=False, timeout=180)
         self.assertEqual(result.returncode, rc, (result.stdout[-3000:], result.stderr[-5000:]))
         return json.loads(result.stdout)
+
+    def test_run_binds_gpu_invocation_separately_from_plan_bytes(self):
+        plan = self.root / "plan.json"
+        root = self.root / "run"
+        plan.write_bytes(encode({"schema": runner.PLAN_SCHEMA, "stages": [{
+            "name": "layout", "parents": [], "evidence": [], "outputs": {"result": "result.txt"},
+            "argv": [sys.executable, "-c", "from pathlib import Path; Path('result.txt').write_text('ok')"],
+        }]}))
+        with patch.dict(os.environ, {"VP_RENDER_PROFILE": "prod-gpu", "VP_GPU_ENGINE": "cycles-oidn",
+                                    "VP_GPU_SAMPLES": "8"}):
+            receipt = runner.run(plan, root, {})
+            stage = json.loads((root / "layout" / "receipt.json").read_bytes())
+            self.assertEqual(receipt["plan_sha256"], file_sha(root / "plan.json"))
+            self.assertEqual(stage["plan_sha256"], receipt["plan_sha256"])
+            self.assertEqual(stage["invocation"], receipt["invocation"])
+            self.assertEqual(runner.run(plan, root, {}), receipt)
+            for change in ({"VP_GPU_ENGINE": "eevee-egl"}, {"VP_GPU_SAMPLES": "4"},
+                           {"VP_RENDER_PROFILE": "gate-det"}):
+                with self.subTest(change=change), patch.dict(os.environ, change):
+                    with self.assertRaisesRegex(Rejected, "stage_invocation_changed"):
+                        runner.run(plan, root, {})
 
     def test_layout_and_clay_cli_make_reopenable_artifacts(self):
         dest = self.root / "set"

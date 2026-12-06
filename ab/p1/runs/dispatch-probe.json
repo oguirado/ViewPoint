@@ -1,0 +1,36 @@
+{
+  "accepted_s1_commit": "d735024240a1c3e32e6024953aa94f980eb6cab7",
+  "surface": {
+    "head": "4d040c2fd6ae32814ff91637ed0376134024970b",
+    "launcher_sha256": "f8e1b3fe2e62af52994f413965a86708595e021702efc3ef9ff7bbeecfccd067",
+    "release_seal_sha256": "c9c8e1d307c8c7126991e0acb77d3815e29e1f3172520fbdb01907a9391245d3",
+    "payload_sha256": "9801f1e604b81f939e17dcfc785d3d7e76ef17b78be5049b5eddf2fccd719b48"
+  },
+  "mem_available_kib": 55315272,
+  "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-r4e097383f0b043b28c1fbb214c78c522.scope",
+  "cpu_affinity": "0-15",
+  "memory_high_bytes": 15032385536,
+  "memory_max_bytes": 17179869184,
+  "swap_max_bytes": 0,
+  "default_rc": 1,
+  "default_result": {
+    "detail": "installed payload file set does not match the release seal",
+    "next_command": [
+      "viewpoint-studio",
+      "--list-capabilities"
+    ],
+    "reason": "registry_stale",
+    "retry_when": "the complete pinned contract release is reinstalled"
+  },
+  "episode_rc": 1,
+  "episode_result": {
+    "detail": "installed payload file set does not match the release seal",
+    "next_command": [
+      "viewpoint-studio",
+      "--episode",
+      "--list-capabilities"
+    ],
+    "reason": "registry_stale",
+    "retry_when": "after reinstalling the complete pinned release"
+  }
+}

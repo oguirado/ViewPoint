@@ -6,6 +6,8 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+sys.dont_write_bytecode = True
+
 import bpy
 from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
@@ -257,16 +259,14 @@ def compose(job, output):
             {key: job[key]["sha256"] for key in ("animation", "registration", "motion_report")}}
 
 
-def render(scene, frame, path):
+def render(scene, frame, path, renderer=None):
     scope.checkpoint()
+    if renderer:
+        return renderer.render(frame, path)
     scene.frame_set(frame)
     scene.render.engine = "CYCLES"
-    if scope.render_profile() == "prod-gpu":
-        if scene.cycles.device != "GPU":
-            scope.configure_cycles(bpy, scene)
-    else:
-        scene.cycles.device = "CPU"
-        scene.cycles.use_denoising = False
+    scene.cycles.device = "CPU"
+    scene.cycles.use_denoising = False
     scene.render.filepath = str(path)
     bpy.ops.render.render(write_still=True)
 
@@ -317,35 +317,42 @@ def shadow_regions(scene, shape, boots, stand_feet):
     return regions
 
 
-def shadow(scene, frame, output):
+def shadow(scene, frame, output, renderer=None, device_rows=None):
     """Compare near-sole and near-stand floor pixels across matched renders."""
     scene.frame_set(frame)
-    scene.cycles.samples = 48
+    if renderer is None:
+        scene.cycles.samples = 48
     actor_objects = [obj for obj in scene.objects if obj.get("studio_actor")]
     demand(bool(actor_objects), "shadow_actor_missing")
     boots = [(scene.objects[name], performance.SOLE) for name in ("L | boot sole", "R | boot sole")]
     stand_objects = [obj for obj in scene.objects if obj.name.startswith("Stand ")]
     stand = [(obj, (.078, .083)) for obj in stand_objects if obj.name.startswith("Stand foot")]
     path = output / "shadow-full.png"
-    render(scene, frame, path)
+    row = render(scene, frame, path, renderer)
+    if device_rows is not None:
+        device_rows[path.name] = row
     full = pixels(path)
     boot_mask, stand_mask = shadow_regions(scene, full.shape[:2], boots, stand)
     for obj in actor_objects:
         obj.hide_render = True
     path = output / "shadow-without-actor.png"
-    render(scene, frame, path)
+    row = render(scene, frame, path, renderer)
+    if device_rows is not None:
+        device_rows[path.name] = row
     without_actor = pixels(path)
     for obj in stand_objects:
         obj.hide_render = True
     path = output / "shadow-bare-floor.png"
-    render(scene, frame, path)
+    row = render(scene, frame, path, renderer)
+    if device_rows is not None:
+        device_rows[path.name] = row
     bare = pixels(path)
     return {"frame": frame, "boots": layout.contact_shadow(full, without_actor, boot_mask),
             "stand": layout.contact_shadow(without_actor, bare, stand_mask),
             "region_outside_contact_m": [.005, .040]}
 
 
-def movie(scene, output):
+def movie(scene, output, renderer=None, device_rows=None):
     with TemporaryDirectory(prefix=".frames-", dir=output) as temporary:
         frames = Path(temporary)
         # Blender 4.0 derives the still suffix from ImageFormatSettings,
@@ -357,19 +364,30 @@ def movie(scene, output):
             settings.file_format = "PNG"
         try:
             for frame in range(scene.frame_start, scene.frame_end + 1):
-                render(scene, frame, frames / f"{frame:04d}.png")
+                row = render(scene, frame, frames / f"{frame:04d}.png", renderer)
+                if device_rows is not None:
+                    device_rows[f"movie/{frame}"] = row
         finally:
             if previous is not None:
                 settings.file_format, settings.color_mode, settings.color_depth = previous
         video = output / "clay.mp4"
         rate = scene.render.fps / scene.render.fps_base
+        env = scope.environment()
+        encoder = ["libx264", "-crf", "18"]
+        evidence = None
+        if renderer:
+            from viewpoint.episode_local.media import video_encoder
+
+            encoder, evidence = video_encoder("prod-gpu", "medium", 18,
+                                              (scene.render.resolution_x, scene.render.resolution_y), rate, env=env)
         subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-filter_threads", "1",
                         "-framerate", str(rate),
                         "-start_number", str(scene.frame_start), "-i", str(frames / "%04d.png"),
-                        "-an", "-c:v", "libx264", "-threads", "2", "-pix_fmt", "yuv420p",
-                        "-crf", "18", "-movflags", "+faststart", str(video)],
-                       check=True, env=scope.environment(), timeout=180)
+                        "-an", "-c:v", encoder[0], "-threads", "2", "-pix_fmt", "yuv420p",
+                        *encoder[1:], "-movflags", "+faststart", str(video)],
+                        check=True, env=env, timeout=180)
         demand(video.is_file() and video.stat().st_size > 0, "clay_movie_missing")
+        return evidence
 
 
 def evaluated_mesh(obj, depsgraph):
@@ -422,17 +440,30 @@ def clay(job, output):
     parts = performance.setup(job["camera"])
     metadata = performance.bake(parts, performance.character(), job["mode"], output / "clay.blend")
     scene, readback = read_clay(output / "clay.blend", job["mode"])
+    renderer = device_rows = None
     if scope.render_profile() == "prod-gpu" and (job["movie"] or job["preview_frame"] is not None
                                                or job["shadow_frame"] is not None):
+        _, gpu, _ = scope.studio_gpu()
         metadata["device"] = scope.configure_cycles(bpy, scene)
-    if job["movie"]:
-        movie(scene, output)
-    if job["preview_frame"] is not None:
-        render(scene, job["preview_frame"], output / "clay.png")
-    if job["shadow_frame"] is not None:
-        report = shadow(scene, job["shadow_frame"], output)
-        report["blend_sha256"] = file_sha(output / "clay.blend")
-        atomic(output / "shadow-report.json", encode(report))
+        scene.render.image_settings.file_format = "PNG"
+        renderer = gpu.Renderer(bpy, scene)
+        device_rows = metadata["production_gpu_frames"] = {}
+    try:
+        if job["movie"]:
+            encoder = movie(scene, output, renderer, device_rows)
+            if encoder:
+                metadata["encoder"] = encoder
+        if job["preview_frame"] is not None:
+            row = render(scene, job["preview_frame"], output / "clay.png", renderer)
+            if device_rows is not None:
+                device_rows["clay.png"] = row
+        if job["shadow_frame"] is not None:
+            report = shadow(scene, job["shadow_frame"], output, renderer, device_rows)
+            report["blend_sha256"] = file_sha(output / "clay.blend")
+            atomic(output / "shadow-report.json", encode(report))
+    finally:
+        if renderer:
+            renderer.close()
     metadata.update(readback, camera=job["camera"], preview_frame=job["preview_frame"],
                     shadow_frame=job["shadow_frame"], movie=job["movie"])
     return metadata

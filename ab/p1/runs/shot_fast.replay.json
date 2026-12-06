@@ -1,0 +1,107 @@
+{
+  "schema": "vp3d.ab-shot/v1",
+  "source": {
+    "pilot_relative_to_home": "Documentos/vp3d-pilot",
+    "worktree_pins": {
+      "components/studio/pilot/pilot/evidence/u3/receipt.json": "aaee7661eb54482590b709531848d384494b4768cc05615ab8bb262b8d08992f",
+      "components/studio/pilot/pilot/evidence/u3/takes.json": "733295a579ec8fcdac5987d2436761fff3b997c837aff5aba1f03ae6f4793873"
+    },
+    "root": "pilot/evidence/u3/out/replay-1202b",
+    "receipt_sha256": "47f40d9e09a51b65461c500299619b1fa9b62d5feacb6fa0a55b97e9e4680888",
+    "scene": "cold-a/baseline.blend",
+    "scene_sha256": "1ebf7cd2ecdf48a2718f1ed2170b9d817802920e9617dbdae7222bb5015f8d68",
+    "verified": "cold-a/baseline-verified.json",
+    "verified_sha256": "29f9bcf5cc4cd8f3248845f7948e1de3d5a608b96f30b7b2532b98c6d18a510e",
+    "curve_artifact_sha256": "9c6f64a261e487de8d5eb2161e4db75d1c6735a495440ad0d66bb1b77cbf4f74",
+    "audio_take": "cold-a/take.mp4",
+    "audio_take_sha256": "8a160f71a872c4e30aa3fb555cc47518d7bc4818594be942214f1a26ce13bf94"
+  },
+  "scene_name": "E2E-SET",
+  "actions": [
+    "ArmatureAction",
+    "Key.002Action",
+    "Key.003Action",
+    "Key.004Action",
+    "Key.005Action",
+    "CINE E \u00b7 ReactionAction.002",
+    "CINE E \u00b7 ReactionAction.003"
+  ],
+  "camera_cuts": [
+    [
+      1,
+      "CINE A \u00b7 Notice"
+    ],
+    [
+      55,
+      "CINE B \u00b7 Approach"
+    ],
+    [
+      203,
+      "CINE C \u00b7 Contact"
+    ],
+    [
+      222,
+      "CINE D \u00b7 Ignition"
+    ],
+    [
+      240,
+      "CINE E \u00b7 Reaction"
+    ]
+  ],
+  "excerpt_frames": [
+    171,
+    201
+  ],
+  "take_frames": [
+    1,
+    288
+  ],
+  "resolution": [
+    1920,
+    1080
+  ],
+  "fps": 24,
+  "threads": 16,
+  "display": {
+    "device": "sRGB",
+    "view": "AgX",
+    "look": "None",
+    "exposure": 0.0,
+    "gamma": 1.0,
+    "curve_mapping": false,
+    "image_color_management": "FOLLOW_SCENE"
+  },
+  "codec": {
+    "video": "libx264",
+    "decoded_video": "h264",
+    "preset": "fast",
+    "crf": 12,
+    "pix_fmt": "yuv420p",
+    "color": "bt709",
+    "range": "tv",
+    "audio": "aac",
+    "audio_bitrate": "192k",
+    "sample_rate": 48000
+  },
+  "reference": {
+    "engine": "BLENDER_EEVEE",
+    "samples": 24,
+    "denoiser": "OFF"
+  },
+  "candidate": {
+    "engine": "CYCLES",
+    "backend": "CUDA",
+    "samples": 48,
+    "denoiser": "OPENIMAGEDENOISE_IF_AVAILABLE"
+  },
+  "selection": {
+    "rule": "Search every 24\u201348 frame inclusive window outside Reaction, within a single camera cut. Rank by the larger of mean camera-only and mean subject-only per-transition RMS screen displacement of Armature joint heads. Compare only anchors on screen in all three projections, with at least three eligible anchors per transition. Break ties by earliest start, then earliest end.",
+    "camera": "CINE B \u00b7 Approach",
+    "windows_ranked": 3300,
+    "camera_mean_px_per_frame": 4.448586939439138,
+    "subject_mean_px_per_frame": 14.854581417339382,
+    "winning_score_px_per_frame": 14.854581417339382,
+    "armature_joint_count": 24,
+    "reaction_shot_sha256": "653c08e8bf532d0b74fbedb9e59b7620133a1e5c9d72a176baf7b5227b5f937f"
+  }
+}

@@ -18,6 +18,19 @@ import sys
 import time
 from pathlib import Path
 
+sys.dont_write_bytecode = True
+
+# Post-conform mode consumes the delivery movie and can run without Blender.
+if __name__ == "__main__":
+    temporal_args = sys.argv[1:]
+    if "--" in temporal_args and temporal_args[:1] != ["--temporal-screen"]:
+        temporal_args = temporal_args[temporal_args.index("--") + 1:]
+    if temporal_args[:1] == ["--temporal-screen"]:
+        from runpy import run_path
+
+        screen_final = run_path(str(Path(__file__).with_name("final_composite.py")))["main"]
+        raise SystemExit(screen_final(temporal_args[1:]))
+
 import bpy
 from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
@@ -219,20 +232,49 @@ def production_profile():
     return profile == "prod-gpu"
 
 
-def configure_production(scene):
+def production_modules():
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib/viewpoint-studio"))
-    from viewpoint.episode_local import common, host
+    from viewpoint.episode_local import common, gpu, reopen
 
+    return common, gpu, reopen
+
+
+def configure_production(scene):
+    common, gpu, _ = production_modules()
     try:
-        return host.report_cuda(bpy, scene)
+        return gpu.configure_with_retry(bpy, scene)
+    except common.Refusal as exc:
+        raise Refused(exc.reason, str(exc)) from exc
+
+
+def production_settings():
+    _, gpu, _ = production_modules()
+    return gpu.engine(), gpu.samples()
+
+
+def production_frame(scene, frame, target, renderer):
+    common, _, _ = production_modules()
+    try:
+        return renderer.render(frame, target)
+    except common.Refusal as exc:
+        raise Refused(exc.reason, str(exc)) from exc
+
+
+def production_renderer(scene):
+    common, gpu, _ = production_modules()
+    try:
+        return gpu.Renderer(bpy, scene)
     except common.Refusal as exc:
         raise Refused(exc.reason, str(exc)) from exc
 
 
 def expect_settings(scene, settings, end_frame):
     if production_profile():
-        engine_ok = (scene.render.engine == "CYCLES" and scene.cycles.device == "GPU"
-                     and scene.cycles.samples == settings["samples"])
+        engine, samples = production_settings()
+        engine_ok = ((scene.render.engine == "CYCLES" and scene.cycles.device == "GPU"
+                      and scene.cycles.samples == samples) if engine == "cycles-oidn"
+                     else (scene.render.engine == "BLENDER_EEVEE"
+                           and scene.eevee.taa_render_samples == settings["samples"]))
     else:
         engine_ok = scene.render.engine == "BLENDER_EEVEE" and scene.eevee.taa_render_samples == settings["samples"]
     need(engine_ok
@@ -252,7 +294,8 @@ def render_settings(scene, settings, registration):
     device = None
     if production_profile():
         device = configure_production(scene)
-        scene.cycles.samples = settings["samples"]
+        if scene.render.engine == "BLENDER_EEVEE":
+            scene.eevee.taa_render_samples = settings["samples"]
     else:
         scene.render.engine = "BLENDER_EEVEE"
         scene.eevee.taa_render_samples = settings["samples"]
@@ -309,7 +352,8 @@ def compose(settings, shot, receipt):
     receipt["cap_keys"] = sorted([key.co.x, key.co.y - button["rest_y"]] for key in curve.keyframe_points)
     device = render_settings(scene, settings, registration)
     if device is not None:
-        receipt.update(engine=scene.render.engine, profile="prod-gpu", device=device)
+        receipt.update(engine=scene.render.engine, profile="prod-gpu", device=device,
+                       samples=device.get("samples", settings["samples"]))
     return scene, armature, mesh, button, screen, registration
 
 
@@ -335,14 +379,21 @@ def render(settings):
         receipt["blend_sha256"] = sha_file(blend)
         frames.mkdir(parents=True, exist_ok=True)
         receipt["frames"] = []
+        renderer = production_renderer(scene) if production_profile() else None
         for row in receipt["rows"]:
             scene.frame_set(row["frame"])
             target = frames / f"{row['frame']:03d}.png"
             scene.render.filepath = str(target)
             started = time.monotonic()
-            bpy.ops.render.render(write_still=True)
+            if renderer:
+                evidence = production_frame(scene, row["frame"], target, renderer)
+            else:
+                bpy.ops.render.render(write_still=True)
+                evidence = {}
             receipt["frames"].append({"frame": row["frame"], "file": target.name, "sha256": sha_file(target),
-                                      "seconds": round(time.monotonic() - started, 3)})
+                                      "seconds": round(time.monotonic() - started, 3), **evidence})
+        if renderer:
+            renderer.close()
         receipt["status"] = "PASS"
     except Refused as exc:
         receipt["reason"], receipt["detail"] = exc.reason, exc.detail
@@ -389,11 +440,25 @@ def reopen(settings):
             target.parent.mkdir(parents=True, exist_ok=True)
             scene.frame_set(settings["reopen_frame"])
             scene.render.filepath = str(target)
-            bpy.ops.render.render(write_still=True)
-            receipt["reopen_frame"] = {"frame": settings["reopen_frame"], "sha256": sha_file(target)}
-            need(receipt["reopen_frame"]["sha256"] == next(frame["sha256"] for frame in original["frames"]
-                                                           if frame["frame"] == settings["reopen_frame"]),
-                 "reopen_render_diverged", f"frame {settings['reopen_frame']} did not reproduce")
+            frame = settings["reopen_frame"]
+            first = next(row for row in original["frames"] if row["frame"] == frame)
+            if production_profile():
+                common, _, comparison = production_modules()
+                renderer = production_renderer(scene)
+                try:
+                    row = production_frame(scene, frame, target, renderer)
+                    row["comparison"] = comparison.compare(bpy, Path(settings["frame_dir"]) / first["file"],
+                                                           first["sha256"], target)
+                except common.Refusal as exc:
+                    raise Refused(exc.reason, str(exc)) from exc
+                finally:
+                    renderer.close()
+                receipt["reopen_frame"] = row | {"sha256": sha_file(target)}
+            else:
+                bpy.ops.render.render(write_still=True)
+                receipt["reopen_frame"] = {"frame": frame, "sha256": sha_file(target)}
+                need(receipt["reopen_frame"]["sha256"] == first["sha256"],
+                     "reopen_render_diverged", f"frame {frame} did not reproduce")
         receipt["status"] = "PASS"
     except Refused as exc:
         receipt["reason"], receipt["detail"] = exc.reason, exc.detail

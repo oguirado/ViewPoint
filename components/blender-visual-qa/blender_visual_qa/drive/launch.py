@@ -231,12 +231,32 @@ def _last_stage(path):
     return None
 
 
+def studio_gpu_modules():
+    import sys
+
+    runtime = ROOT.parent / "studio/production/lib/viewpoint-studio"
+    if not runtime.is_dir():
+        raise DriveError("E_PROFILE", "Studio production runtime unavailable")
+    if str(runtime) not in sys.path:
+        sys.path.insert(0, str(runtime))
+    from viewpoint.episode_local import common, gpu, host
+    from viewpoint.episode_local.oidn import install_root
+
+    return runtime, common, gpu, host, install_root()
+
+
 def profile_load(identifier):
     """Load and validate a declared render profile JSON."""
     if identifier == "gate-det":
         identifier = "cycles-cpu-det"
     if identifier == "prod-gpu":
-        raise DriveError("E_PROFILE", "prod-gpu uses Studio retained-shot dispatch; DRIVE journals require gate-det")
+        _, common, gpu, _, _ = studio_gpu_modules()
+        try:
+            common.require(gpu.engine() == "cycles-oidn", "HOLD_DEVICE",
+                           "DRIVE prod-gpu requires Cycles CUDA with guided OIDN")
+            return dict(profile_load("cycles-cpu-det"), id=identifier, samples=gpu.samples())
+        except common.Refusal as exc:
+            raise DriveError("E_PROFILE", str(exc)) from exc
     if not _PROFILE_ID_RE.fullmatch(identifier):
         raise DriveError("E_PROFILE", "id")
     path = PROFILE_DIR / f"{identifier}.json"
@@ -267,10 +287,13 @@ def profile_load(identifier):
     return prof
 
 
-def studio_media_scope():
+def studio_media_scope(profile="gate-det"):
     """Read back the effective Studio scope before dispatching retained-shot media."""
     gib = 1 << 30
-    expected = {"memory.high": 6 * gib, "memory.max": 8 * gib, "memory.swap.max": 0}
+    if profile not in ("gate-det", "prod-gpu"):
+        raise DriveError("E_PROFILE", profile)
+    high, cap = (14, 16) if profile == "prod-gpu" else (6, 8)
+    expected = {"memory.high": high * gib, "memory.max": cap * gib, "memory.swap.max": 0}
     try:
         relative, = [line[3:] for line in Path("/proc/self/cgroup").read_text().splitlines()
                      if line.startswith("0::")]
@@ -348,6 +371,8 @@ def drive(args):
         integer(args.still, 0, 30, "still")
         j = dict(j, ops=[op for op in j["ops"] if op["op"] != "still"] + [{"op": "still", "count": args.still}])
     prof = profile_load(args.profile)
+    if prof["id"] == "prod-gpu":
+        studio_media_scope("prod-gpu")
     if args.mutant is not None:
         raise DriveError("E_INCOMPLETE", "mutator_unavailable", 3)
 
@@ -381,6 +406,13 @@ def _publish(staging, publishing, out, files):
             shutil.rmtree(publishing)
 
 
+def production_binding(run):
+    return {
+        "capture_receipt_sha256": file_sha(run / "capture.receipt.json"),
+        "drive_meta_sha256": file_sha(run / "render" / "drive.meta.json"),
+    }
+
+
 def _capture(args, src, out, publishing, staging, j, prof):
     source_sha = file_sha(src)
     source_stat = src.stat()
@@ -392,19 +424,52 @@ def _capture(args, src, out, publishing, staging, j, prof):
     write(staging / "profile.json", prof)
     readonly = (ROOT / "bpy_side", scratch.parent, staging / "journal.json", staging / "profile.json")
     env = containment.worker_environment(declared_env(staging, args.threads), staging)
+    production = prof["id"] == "prod-gpu"
+    configuration = {}
+    render_env = env
+    if production:
+        runtime, common, _, host, oidn = studio_gpu_modules()
+        _, scope = studio_media_scope("prod-gpu")
+        library = oidn / "lib"
+        if not library.is_dir():
+            raise DriveError("HOLD_DEVICE", "OIDN CUDA library unavailable", 5)
+        cache = staging / "xdg"
+        render_env = host.profile_environment(env, "prod-gpu") | {
+            "EGL_PLATFORM": "surfaceless", "CUDA_CACHE_PATH": str(cache),
+            "__GL_SHADER_DISK_CACHE_PATH": str(cache), "LD_LIBRARY_PATH": str(library),
+            "VP_OIDN_LIBRARY": str(library / "libOpenImageDenoise.so"),
+            "TMPDIR": "/tmp", "TMP": "/tmp", "TEMP": "/tmp",
+        }
     wall = {"s1": 0, "s2": 0, "s3": 0, "s4": 0}
 
-    def execute(argv, log_path, timeout, blender=True):
+    def execute(argv, log_path, timeout, blender=True, *, render_gpu=False):
+        child_env = render_env if render_gpu or not blender else env
+        contained = blender and not render_gpu
         if blender:
             _validate_render_argv(argv, staging)
-            argv = ["/usr/bin/taskset", "-c", "15-19"] + argv
+        if render_gpu:
+            studio_media_scope("prod-gpu")
+            prefix = host.sandbox(staging, [*map(str, readonly), str(runtime), str(library)], "prod-gpu",
+                                  config=configuration, graphics=True)
+            try:
+                host.check_kernel_config(configuration)
+                preflight = host.verify_cuda_preflight(prefix, child_env)
+                configuration["cuda_preflight"] = preflight
+                common.require(0 < preflight[-1].get("free_bytes", 0) <= preflight[-1].get("total_bytes", 0),
+                               "HOLD_DEVICE", f"CUDA preflight: {preflight[-1]}")
+            except common.Refusal as exc:
+                raise DriveError(exc.reason, str(exc), 5) from exc
+            argv = [*prefix, *argv]
+        elif contained:
+            if not production:
+                argv = ["/usr/bin/taskset", "-c", "15-19"] + argv
             argv = containment.command(argv, staging, readonly, log_path)
-        output = subprocess.PIPE if blender else open(log_path, "wb")
+        output = subprocess.PIPE if contained else open(log_path, "wb")
         with contextlib.ExitStack() as stack:
-            if not blender:
+            if not contained:
                 stack.enter_context(output)
-            stdin = subprocess.PIPE if blender else subprocess.DEVNULL
-            with _owned_process(argv, env=env, stdin=stdin, stdout=output,
+            stdin = subprocess.PIPE if contained else subprocess.DEVNULL
+            with _owned_process(argv, env=child_env, stdin=stdin, stdout=output,
                                 stderr=subprocess.STDOUT, close_fds=True) as proc:
                 deadline = time.monotonic() + timeout
                 while True:
@@ -412,7 +477,7 @@ def _capture(args, src, out, publishing, staging, j, prof):
                     if remaining <= 0:
                         raise DriveError("E_BUDGET", "timeout", 6)
                     try:
-                        if blender:
+                        if contained:
                             evidence, _ = proc.communicate(timeout=min(remaining, 0.25))
                             rc = proc.returncode
                         else:
@@ -420,7 +485,7 @@ def _capture(args, src, out, publishing, staging, j, prof):
                         break
                     except subprocess.TimeoutExpired:
                         _artifact_bytes(staging, running=True)
-        if blender:
+        if contained:
             admitted = containment.admission(evidence)
             _artifact_bytes(staging)
             with open(log_path, "ab") as log:
@@ -473,24 +538,36 @@ def _capture(args, src, out, publishing, staging, j, prof):
 
     t1 = time.monotonic_ns()
     frame_count = len(frame_list(j)) + next((op["count"] for op in j["ops"] if op["op"] == "still"), 0)
-    render_timeout = args.timeout_s or min(3600, 3 * frame_count * 2 + 60)
-    execute(
-        base_cmd + [
-            "--python",
-            str(ROOT / "bpy_side" / "drive_scene.py"),
-            "--",
-            "--journal",
-            str(staging / "journal.json"),
-            "--profile",
-            str(staging / "profile.json"),
-            "--out",
-            str(staging / "render"),
-            "--threads",
-            str(args.threads),
-        ],
-        staging / "logs" / "render.log",
-        render_timeout,
-    )
+    default_timeout = min(3600, 3 * frame_count * 2 + (600 if production else 60))
+    render_timeout = args.timeout_s or default_timeout
+    if production:
+        bootstrap = f"import sys; sys.path[:0] = [{str(runtime)!r}, {str(ROOT / 'bpy_side')!r}]"
+        worker = runtime / "viewpoint/episode_local/drive_gpu.py"
+        render_cmd = [*base_cmd, "--python-expr", bootstrap, "--python", str(worker)]
+    else:
+        render_cmd = [*base_cmd, "--python", str(ROOT / "bpy_side" / "drive_scene.py")]
+    render_cmd += ["--", "--journal", str(staging / "journal.json"), "--profile", str(staging / "profile.json"),
+                   "--out", str(staging / "render"), "--threads", str(args.threads)]
+    if production:
+        render_cmd += ["--cycles-device", "CUDA"]
+    try:
+        execute(render_cmd, staging / "logs" / "render.log", render_timeout, render_gpu=production)
+    finally:
+        if configuration.get("status") == "patched":
+            (staging / "cycles-gb10-config.h").unlink()
+    if production:
+        render_meta = staging / "render" / "drive.meta.json"
+        metadata = load(render_meta)
+        device_rows = metadata.get("device_readbacks", [])
+        expected = [("frame", frame) for frame in frame_list(j)]
+        expected += [("still", index) for index in range(1, frame_count - len(expected) + 1)]
+        if (metadata["backend"]["engine"] != prof["engine"]
+                or metadata["configuration"]["denoiser"] != "OIDN_CUDA_GUIDED"
+                or metadata["configuration"]["samples"] != prof["samples"]
+                or [(row["kind"], row["render_index"]) for row in device_rows] != expected
+                or any(row["device"]["backend"] != "CUDA" or row["oidn"]["backend"] != "CUDA"
+                       for row in device_rows)):
+            raise DriveError("HOLD_DEVICE", "incomplete DRIVE CUDA/OIDN roster", 5)
     wall["s3"] = (time.monotonic_ns() - t1) // 1000000
 
     write(
@@ -502,15 +579,32 @@ def _capture(args, src, out, publishing, staging, j, prof):
             "fault_receipt_sha256": None,
             "journal_sha256": sha(canonical(j)),
             "profile_sha256": sha(canonical(prof)),
-            "env_sha256": env_sha256(env, staging),
+            "env_sha256": env_sha256(render_env, staging),
             "argv_mask": 0,
             "blender_binary_sha256": file_sha(BLENDER),
             "threads": args.threads,
         },
     )
     t2 = time.monotonic_ns()
+    if production:
+        from viewpoint.episode_local.media import video_encoder
+
+        pixels = tuple((size + 1) // 2 * 2 for size in j["res"])
+        options, encode_evidence = video_encoder("prod-gpu", "veryfast", 18, pixels, "%d/%d" % tuple(j["fps"]),
+                                                  env=render_env)
+        write(render_meta, metadata | {"scope": scope, "kernel_config": configuration,
+                                       "env_sha256": env_sha256(render_env, staging),
+                                       "encode": encode_evidence})
+
+        def execute_video(argv, log_path, timeout, blender=False):
+            # DRIVE puts the entire libx264 option block ahead of the common
+            # pixel format, padding, thread and muxer options.
+            before, after = argv.index("-c:v") + 1, argv.index("-pix_fmt")
+            execute([*argv[:before], *options, *argv[after:]], log_path, timeout, blender=blender)
+    else:
+        execute_video = execute
     receipt = finish(staging, keep_raw=args.keep_raw)
-    mp4.encode(staging, j, frame_list(j), execute)
+    mp4.encode(staging, j, frame_list(j), execute_video)
     wall["s4"] = (time.monotonic_ns() - t2) // 1000000
     receipt["wall_ms"] = wall
     receipt["mp4_sha256"] = file_sha(staging / "clip.mp4")
@@ -518,6 +612,8 @@ def _capture(args, src, out, publishing, staging, j, prof):
     receipt["artifact_bytes"] = _artifact_bytes(staging)
     for _ in range(8):
         write(staging / "capture.receipt.json", receipt)
+        if production:
+            write(staging / "capture.prod-gpu.json", production_binding(staging))
         new_size = _artifact_bytes(staging)
         if new_size == receipt["artifact_bytes"]:
             break
@@ -531,6 +627,8 @@ def _capture(args, src, out, publishing, staging, j, prof):
              "capture.inputs.json", "capture.receipt.json", "clip.mp4", "render/scene.json",
              "render/drive.meta.json", "render/bounds.jsonl", "logs/inspect.log", "logs/render.log",
              "logs/ffmpeg.log", "logs/frames.concat.txt"}
+    if production:
+        files.add("capture.prod-gpu.json")
     images = [f"render/frame_{frame['render_index']:06d}.png" for frame in receipt["frames"]]
     images += [f"render/still/still_{frame['ri']:06d}.png" for frame in receipt["still"]]
     files.update(images)
@@ -538,8 +636,11 @@ def _capture(args, src, out, publishing, staging, j, prof):
         files.update(str(Path(name).parent / "raw" / Path(name).name) for name in images)
     if {str(path.relative_to(staging)) for path in staging.rglob("*") if path.is_file()} != files:
         raise DriveError("E_GATE", "capture_bundle_inventory", 5)
+    result = {"code": "OK", "rc": 0, "run": str(out), "frames_digest": receipt["frames_digest"]}
+    if production:
+        result["production_binding_sha256"] = file_sha(staging / "capture.prod-gpu.json")
     _publish(staging, publishing, out, sorted(files))
-    return {"code": "OK", "rc": 0, "run": str(out), "frames_digest": receipt["frames_digest"]}
+    return result
 
 
 def _dispatch(call):
@@ -685,7 +786,11 @@ def main(argv=None):
 # @anchor:bv.drive.launch.check
 def check(run, golden):
     """Compare a capture run receipt and PNG frames against a golden reference."""
-    actual = load(Path(run) / "capture.receipt.json")
+    run = Path(run)
+    actual = load(run / "capture.receipt.json")
+    if actual.get("profile_id") == "prod-gpu":
+        if load(run / "capture.prod-gpu.json") != production_binding(run):
+            raise DriveError("E_GATE", "production_capture_binding", 5)
     expected = load(golden)
     for field in ("blend_sha256", "journal_sha256", "profile_sha256", "machine", "backend_fp"):
         if field not in actual or field not in expected:
@@ -706,7 +811,7 @@ def check(run, golden):
     if not actual["frames"]:
         raise DriveError("E_SCHEMA", "empty frames")
     for row in actual["frames"]:
-        frame_bytes = (Path(run) / "render" / f"frame_{row['render_index']:06d}.png").read_bytes()
+        frame_bytes = (run / "render" / f"frame_{row['render_index']:06d}.png").read_bytes()
         _, _, rgb = png_decode(frame_bytes)
         if sha(rgb) != row["sha256"] or sha(frame_bytes) != row.get("file_sha256"):
             raise DriveError("E_DETERMINISM", f"first_div_ri:{row['render_index']}", 5)
