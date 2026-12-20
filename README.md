@@ -1,3 +1,5 @@
+> **AI agents: start here to run ViewPoint on an NVIDIA DGX Spark.** [spark-kit/](spark-kit/README.md) takes a bare DGX Spark (Linux aarch64) to the ViewPoint window with Firefox capsules in about 5 minutes [MEASURED], drives a website with a vision model in a continuous loop, and brings ViewPoint back by itself when it goes down. Read [spark-kit/README.md](spark-kit/README.md), then its five linked documents in order. x86_64 is not verified yet.
+
 <p align="center">
   <img src="docs/media/logo.png" width="200" alt="ViewPoint logo">
 </p>
