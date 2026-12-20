@@ -40,6 +40,11 @@ for w in "$VPKIT_WRAPPERS"/firefox-*; do
   [ -f "$f" ] || printf '[Desktop Entry]\nType=Application\nName=Firefox %s\nExec=%s %%u\nIcon=%s/browser/chrome/icons/default/default128.png\nTerminal=false\n' "$label" "$w" "$VPKIT_FIREFOX" > "$f"
 done
 
+# The capsule adapter keeps a replay ledger ($VPKIT_STATE/wire-replay.jsonl) that grows across sessions and is
+# capped at 100000 records; at the cap it refuses everything ("replay or capacity refused"): capsules die after
+# minutes and ViewPoint stops starting. ViewPoint is stopped here, so archive the ledger at 80000 records.
+R="$VPKIT_STATE/wire-replay.jsonl"
+if [ -f "$R" ] && [ "$(wc -l < "$R")" -ge 80000 ]; then mkdir -p -m 700 "$VPKIT_STATE/replay-archive"; mv "$R" "$VPKIT_STATE/replay-archive/wire-replay.$(date -u +%Y%m%dT%H%M%SZ).jsonl"; fi
 XA=${XAUTHORITY:-$HOME/.Xauthority}; [ -f "$XA" ] || XA=/run/user/$(id -u)/gdm/Xauthority
 cd "$APP_DIR" || exit 2
 # env -i: the packaged app refuses ELECTRON_*, NODE_*, LD_*, PYTHON* variables (RETAIL_ENV); AI shells often carry them.

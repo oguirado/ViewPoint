@@ -1,2 +1,3 @@
 - Add `spark-kit/`: scripts and documents that let an AI agent install and start the packaged ViewPoint rc.5 on an NVIDIA DGX Spark, create Firefox capsules with fixed profiles, run a vision-model website automation, and recover ViewPoint and its capsules with one command.
 - Add an "AI agents: start here" pointer to it at the top of `README.md`.
+- Archive the capsule adapter replay ledger before its 100000-record cap in `spark-kit/tools/start_viewpoint.sh`, and document `NET_OPEN_PREREQ` and the wall frame rate.

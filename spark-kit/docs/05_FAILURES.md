@@ -73,6 +73,20 @@ setsid nohup watch/session_guard.sh >/dev/null 2>&1 < /dev/null &
 ```
 A worker in the middle of a round starts a fresh round after the restart. Gemini keeps working server-side, so the earlier order is still delivered.
 
+## Capsules dying after minutes, then ViewPoint refusing to start: adapter replay ledger full (solved)
+
+**Symptoms:** the ViewPoint log shows `adapter: session closed`, then `METAVIEWER_ADAPTER_DEGRADED … ADAPTER_CRASHED`. The next start fails with `replay or capacity refused` and `METAVIEWER_BOOT_REFUSED`. Each session lasts less than the previous one.
+
+**Cause:** the capsule adapter keeps a replay ledger, `$VPKIT_STATE/wire-replay.jsonl`, that grows across sessions. It is capped at 100000 records. We measured about 234 records/min with two busy capsules, which fills it in about 7 hours.
+
+**Fix:** `tools/start_viewpoint.sh` archives the ledger to `$VPKIT_STATE/replay-archive/` once it has 80000 records. It only does this while ViewPoint is stopped, so every restart, including the session guard's, keeps it below the cap.
+
+## The wall at 60 fps
+`wallFps` in `~/.config/metaviewer/settings.json` can be 3, 30 or 60. At 3 the session archive grows about half as fast. A separate `XDG_CONFIG_HOME` for ViewPoint breaks its start (`CORE_SEAMS_ABSENT … HOST_ACQUIRE`), so change the value in the normal file.
+
+## `NET_OPEN_PREREQ: MetaViewer could not open the first capsule` at start
+Harmless for this kit. At start, ViewPoint tries to open a default browser capsule, which needs a browser identity that this setup does not use. Close the notice; Host-program capsules (`add-capsule`) work normally.
+
 ### Before the cause was found
 
 Seen three times in one day: 14:31, 15:17 and 17:44 local time. **Both capsules close about 2 s apart; ViewPoint itself stays up.** Sequence from the 1-second recorder and the logs:
