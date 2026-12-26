@@ -1,0 +1,59 @@
+{
+  "schema": "rp4.sn-view-u7.factory/v1",
+  "unit": "SN-VIEW-U7",
+  "status": "FACTORY_IN_PROGRESS",
+  "command": [
+    "./run.sh"
+  ],
+  "ending_phase": "render",
+  "phase_rc": 3,
+  "rc": 3,
+  "provisional_incumbent": "SN-VIEW-U6",
+  "operator_preference": "AUSENTE",
+  "incumbent_scene_sha256": "d11576cfdf1898577ee9602bdb9555bc1e425276bf97ade63ca1493b780f9738",
+  "incumbent_take_sha256": "50854e6725becd1367d03c762c0f8a4f9afb3869ccffb7fbfa75538e147f8e88",
+  "incumbent_receipt_sha256": "a842c49d2168ada6ce4e83c54d1326f4c75d0ab04fba0383770fc5461012ee28",
+  "stages": {
+    "build": {
+      "path": "evidence/build-seal.json",
+      "sha256": "d321c538ad116580c9e63b5f76a2a496c0cc29727b3133a78cd6759ba967f17a"
+    },
+    "measure": {
+      "path": "evidence/measure-seal.json",
+      "sha256": "5602df5871a2f8c169a6dcf3c4679720f2d2eecec7e1eb23f49ab3a1f82523d4"
+    }
+  },
+  "gates": {
+    "positive": {
+      "command": [
+        "./check.sh",
+        "positive"
+      ],
+      "rc": 0,
+      "path": "evidence/check-positive.json",
+      "sha256": "c58c8464526558e796c4e570dd849a352eeb4ce7262bdd4e215493058a9f3764"
+    },
+    "negative": {
+      "command": [
+        "./check.sh",
+        "negative"
+      ],
+      "rc": 1,
+      "path": "evidence/check-negative.json",
+      "sha256": "1fcba4d31453b8c633c0a00276e3696a3e94978d4a5cf5c4af9ca6418f98a41c"
+    },
+    "invalid": {
+      "command": [
+        "./check.sh",
+        "invalid"
+      ],
+      "rc": 2,
+      "path": "evidence/check-invalid.json",
+      "sha256": "fe4199e2691a9028b7ff25daece287c012bdd63fb5c565fdd303986ac09acea2"
+    }
+  },
+  "candidate_artifacts": {
+    "take.blend": "c15ab0a3d4335610392bd0c676132f8e8da2be0c58e07d76fc37e89f1e5cd64f"
+  },
+  "input_pins_sha256": "de79fcb1b48f0e36aae3be452c6ae56eee236eb1a0b9bd569531b81c93a3b440"
+}

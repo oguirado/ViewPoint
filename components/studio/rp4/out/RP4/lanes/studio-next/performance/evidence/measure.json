@@ -1,0 +1,127 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-count_frames",
+        "-show_streams",
+        "-show_frames",
+        "-show_entries",
+        "stream=codec_name,width,height,avg_frame_rate,time_base,start_pts,duration_ts,nb_read_frames:frame=best_effort_timestamp",
+        "-of",
+        "json",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/take.mp4"
+      ],
+      "rc": 0
+    },
+    {
+      "argv": [
+        "/usr/bin/ffmpeg",
+        "-v",
+        "error",
+        "-xerror",
+        "-nostdin",
+        "-threads",
+        "4",
+        "-i",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/take.mp4",
+        "-map",
+        "0:v:0",
+        "-f",
+        "null",
+        "-"
+      ],
+      "rc": 0
+    },
+    {
+      "argv": [
+        "/usr/bin/ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-count_frames",
+        "-show_streams",
+        "-show_frames",
+        "-show_entries",
+        "stream=codec_name,width,height,avg_frame_rate,time_base,start_pts,duration_ts,nb_read_frames:frame=best_effort_timestamp",
+        "-of",
+        "json",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/miss-control.mp4"
+      ],
+      "rc": 0
+    },
+    {
+      "argv": [
+        "/usr/bin/ffmpeg",
+        "-v",
+        "error",
+        "-xerror",
+        "-nostdin",
+        "-threads",
+        "4",
+        "-i",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/miss-control.mp4",
+        "-map",
+        "0:v:0",
+        "-f",
+        "null",
+        "-"
+      ],
+      "rc": 0
+    },
+    {
+      "argv": [
+        "/usr/bin/ffmpeg",
+        "-v",
+        "error",
+        "-xerror",
+        "-nostdin",
+        "-threads",
+        "4",
+        "-i",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/take.mp4",
+        "-an",
+        "-vf",
+        "crop=24:20:426:140",
+        "-pix_fmt",
+        "gray",
+        "-threads",
+        "1",
+        "-f",
+        "rawvideo",
+        "pipe:1"
+      ],
+      "rc": 0
+    },
+    {
+      "argv": [
+        "/usr/bin/ffmpeg",
+        "-v",
+        "error",
+        "-xerror",
+        "-nostdin",
+        "-threads",
+        "4",
+        "-i",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/miss-control.mp4",
+        "-an",
+        "-vf",
+        "crop=24:20:426:140",
+        "-pix_fmt",
+        "gray",
+        "-threads",
+        "1",
+        "-f",
+        "rawvideo",
+        "pipe:1"
+      ],
+      "rc": 0
+    }
+  ],
+  "measurement_tag": "[MEASURED]"
+}

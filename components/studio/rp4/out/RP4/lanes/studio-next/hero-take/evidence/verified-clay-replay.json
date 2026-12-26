@@ -1,0 +1,705 @@
+{
+  "annotation_status": "AUSENTE",
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/bwrap",
+        "--ro-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--unshare-net",
+        "--chdir",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "--",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/check.sh",
+        "positive"
+      ],
+      "rc": 0,
+      "response": {
+        "commands": [
+          {
+            "argv": [
+              "/usr/bin/ffprobe",
+              "-v",
+              "error",
+              "-select_streams",
+              "v:0",
+              "-count_frames",
+              "-show_streams",
+              "-show_frames",
+              "-show_entries",
+              "stream=codec_name,width,height,avg_frame_rate,time_base,start_pts,duration_ts,nb_read_frames:frame=best_effort_timestamp",
+              "-of",
+              "json",
+              "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/matched-miss.mp4"
+            ],
+            "rc": 0
+          },
+          {
+            "argv": [
+              "/usr/bin/ffmpeg",
+              "-v",
+              "error",
+              "-xerror",
+              "-nostdin",
+              "-threads",
+              "4",
+              "-i",
+              "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/matched-miss.mp4",
+              "-map",
+              "0:v:0",
+              "-f",
+              "null",
+              "-"
+            ],
+            "rc": 0
+          },
+          {
+            "argv": [
+              "/usr/bin/ffprobe",
+              "-v",
+              "error",
+              "-select_streams",
+              "v:0",
+              "-count_frames",
+              "-show_streams",
+              "-show_frames",
+              "-show_entries",
+              "stream=codec_name,width,height,avg_frame_rate,time_base,start_pts,duration_ts,nb_read_frames:frame=best_effort_timestamp",
+              "-of",
+              "json",
+              "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/take.mp4"
+            ],
+            "rc": 0
+          },
+          {
+            "argv": [
+              "/usr/bin/ffmpeg",
+              "-v",
+              "error",
+              "-xerror",
+              "-nostdin",
+              "-threads",
+              "4",
+              "-i",
+              "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/take.mp4",
+              "-map",
+              "0:v:0",
+              "-f",
+              "null",
+              "-"
+            ],
+            "rc": 0
+          },
+          {
+            "argv": [
+              "/usr/bin/python3",
+              "-IB",
+              "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/panel_adapter.py",
+              "verify",
+              "--pack",
+              "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/review/packs/6d3df5a51db4af44",
+              "--movie",
+              "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/matched-miss.mp4",
+              "--sha256",
+              "734cbbb010bca6465dc56fb31dfd7bc9744b2ac0d46865521ea0d9ace2e46c56"
+            ],
+            "rc": 0
+          },
+          {
+            "argv": [
+              "/usr/bin/python3",
+              "-IB",
+              "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/panel_adapter.py",
+              "verify",
+              "--pack",
+              "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/review/packs/1668a1fc288bae8a",
+              "--movie",
+              "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/take.mp4",
+              "--sha256",
+              "8f1512395a98ab60d9d9bf7c9dd93a06d9a0019cc4fa301ab55ec7955e2495af"
+            ],
+            "rc": 0
+          },
+          {
+            "argv": [
+              "/usr/bin/ffprobe",
+              "-v",
+              "error",
+              "-select_streams",
+              "v:0",
+              "-count_frames",
+              "-show_streams",
+              "-show_frames",
+              "-show_entries",
+              "stream=codec_name,width,height,avg_frame_rate,time_base,start_pts,duration_ts,nb_read_frames:frame=best_effort_timestamp",
+              "-of",
+              "json",
+              "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/take.mp4"
+            ],
+            "rc": 0
+          },
+          {
+            "argv": [
+              "/usr/bin/ffmpeg",
+              "-v",
+              "error",
+              "-xerror",
+              "-nostdin",
+              "-threads",
+              "4",
+              "-i",
+              "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/take.mp4",
+              "-map",
+              "0:v:0",
+              "-f",
+              "null",
+              "-"
+            ],
+            "rc": 0
+          },
+          {
+            "argv": [
+              "/usr/bin/ffprobe",
+              "-v",
+              "error",
+              "-select_streams",
+              "v:0",
+              "-count_frames",
+              "-show_streams",
+              "-show_frames",
+              "-show_entries",
+              "stream=codec_name,width,height,avg_frame_rate,time_base,start_pts,duration_ts,nb_read_frames:frame=best_effort_timestamp",
+              "-of",
+              "json",
+              "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/miss-control.mp4"
+            ],
+            "rc": 0
+          },
+          {
+            "argv": [
+              "/usr/bin/ffmpeg",
+              "-v",
+              "error",
+              "-xerror",
+              "-nostdin",
+              "-threads",
+              "4",
+              "-i",
+              "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/miss-control.mp4",
+              "-map",
+              "0:v:0",
+              "-f",
+              "null",
+              "-"
+            ],
+            "rc": 0
+          },
+          {
+            "argv": [
+              "/usr/bin/ffmpeg",
+              "-v",
+              "error",
+              "-xerror",
+              "-nostdin",
+              "-threads",
+              "4",
+              "-i",
+              "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/take.mp4",
+              "-an",
+              "-vf",
+              "crop=24:20:380:144",
+              "-pix_fmt",
+              "gray",
+              "-threads",
+              "1",
+              "-f",
+              "rawvideo",
+              "pipe:1"
+            ],
+            "rc": 0
+          },
+          {
+            "argv": [
+              "/usr/bin/ffmpeg",
+              "-v",
+              "error",
+              "-xerror",
+              "-nostdin",
+              "-threads",
+              "4",
+              "-i",
+              "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/miss-control.mp4",
+              "-an",
+              "-vf",
+              "crop=24:20:380:144",
+              "-pix_fmt",
+              "gray",
+              "-threads",
+              "1",
+              "-f",
+              "rawvideo",
+              "pipe:1"
+            ],
+            "rc": 0
+          }
+        ],
+        "control_panel": {
+          "catalog_sha256": "c52ff837b413286efbfcd9e5ce294f2efa350391e5947a41b3a791ef262f8335",
+          "consecutive_ranges": [
+            [
+              0,
+              287
+            ]
+          ],
+          "contact_window": "full_declared_intervals",
+          "manifest_sha256": "ca6dcfbb65780520a24fcc801c95f53710aa0db0967b0e875e31ea7ade96b4c2",
+          "movie_sha256": "734cbbb010bca6465dc56fb31dfd7bc9744b2ac0d46865521ea0d9ace2e46c56",
+          "pack": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/review/packs/6d3df5a51db4af44",
+          "pixels_checked": true,
+          "sample_count": 288,
+          "sampling_rule": "rp4.sampling.v2-full-contact",
+          "status": "VERIFIED"
+        },
+        "metrics": {
+          "camera": "CAM_M",
+          "miss_control": {
+            "avg_frame_rate": "24/1",
+            "codec_name": "h264",
+            "decoded_frames": 48,
+            "duration_s": 2.0,
+            "duration_ts": 48000,
+            "first_pts": 0,
+            "height": 360,
+            "last_pts": 47000,
+            "nb_read_frames": "48",
+            "scene_frames_inclusive": [
+              175,
+              222
+            ],
+            "start_pts": 0,
+            "time_base": "1/24000",
+            "width": 640
+          },
+          "movie": {
+            "avg_frame_rate": "24/1",
+            "codec_name": "h264",
+            "decoded_frames": 288,
+            "duration_s": 12.0,
+            "duration_ts": 288000,
+            "first_pts": 0,
+            "height": 360,
+            "last_pts": 287000,
+            "nb_read_frames": "288",
+            "start_pts": 0,
+            "time_base": "1/24000",
+            "width": 640
+          },
+          "niceness": {
+            "blender_after_frame_probe": 0,
+            "blender_entry_probe": 0,
+            "final_after_render": 10,
+            "miss_after_render": 10,
+            "parent": 0,
+            "scope_child": 0
+          },
+          "renderer": "llvmpipe (LLVM 20.1.2, 128 bits)",
+          "screen": {
+            "at_transition_mean_8bit": 193.43125,
+            "before_transition_mean_8bit": 47.41875,
+            "first_lit_scene_frame": 195,
+            "max_miss_mean_8bit": 47.41667,
+            "off_mean_8bit": 47.41875,
+            "roi_top_left_xywh": [
+              380,
+              144,
+              24,
+              20
+            ]
+          }
+        },
+        "movie_sha256": "8f1512395a98ab60d9d9bf7c9dd93a06d9a0019cc4fa301ab55ec7955e2495af",
+        "pack_manifest_sha256": "84bb9e2b98ebf2b74d6dfe68b3cd319c25b1d9a23aecbfca3c34bfd8fea4a017",
+        "panel_status": "READY_FOR_DEPTH_0",
+        "status": "PASS",
+        "unit": "SN-C-PERF",
+        "visual_verdict": "AUSENTE"
+      },
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/usr/bin/bwrap",
+        "--ro-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--unshare-net",
+        "--chdir",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance",
+        "--",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/check.sh",
+        "negative"
+      ],
+      "rc": 1,
+      "response": {
+        "commands": [
+          {
+            "argv": [
+              "/usr/bin/python3",
+              "-IB",
+              "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/panel_adapter.py",
+              "verify",
+              "--pack",
+              "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/review/packs/1668a1fc288bae8a",
+              "--movie",
+              "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/take.mp4",
+              "--sha256",
+              "0f1512395a98ab60d9d9bf7c9dd93a06d9a0019cc4fa301ab55ec7955e2495af"
+            ],
+            "rc": 1
+          },
+          {
+            "argv": [
+              "/usr/bin/ffmpeg",
+              "-v",
+              "error",
+              "-xerror",
+              "-nostdin",
+              "-threads",
+              "4",
+              "-i",
+              "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/miss-control.mp4",
+              "-an",
+              "-vf",
+              "crop=24:20:380:144",
+              "-pix_fmt",
+              "gray",
+              "-threads",
+              "1",
+              "-f",
+              "rawvideo",
+              "pipe:1"
+            ],
+            "rc": 0
+          }
+        ],
+        "next_command": [
+          "./check.sh",
+          "positive"
+        ],
+        "observed": [
+          "stance_error_over_1cm",
+          "support_area_below_minimum",
+          "false_crt_or_contact_on_miss",
+          "master_hides_entire_cap",
+          "independent_stance_error_over_1cm",
+          "stance_annotation_movie_mismatch",
+          "movie_hash_mismatch",
+          "screen_unlit_at_contact"
+        ],
+        "reason": "negative_controls_observed",
+        "retry_when": "use the pinned contacting take",
+        "status": "REFUSED"
+      },
+      "stderr": ""
+    }
+  ],
+  "frame_count_per_movie": 288,
+  "inputs": [
+    {
+      "bytes": 11257,
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/hero-take/CURRENT_PINS.json",
+      "sha256": "2ae9fe89317d83521e49085ac20e22be285129b3a461e5dcb0aefb9e1d4a3300"
+    },
+    {
+      "bytes": 251,
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/check.sh",
+      "sha256": "a204d010a519d5626d38f96edf8ab549dea7c107b29c970645179c23d564f8a8"
+    },
+    {
+      "bytes": 4749,
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/technical.json",
+      "sha256": "6a1ff90350f3d8a7b70be8820a692a5f80c2f4457190b5e41c50936538e04800"
+    },
+    {
+      "bytes": 44356,
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/review/receipt.json",
+      "sha256": "4ba7bbca2c1aa180b7835ffd519bc9a05c662566abe00cf7036a4383baed2124"
+    },
+    {
+      "bytes": 311497,
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/take.mp4",
+      "sha256": "8f1512395a98ab60d9d9bf7c9dd93a06d9a0019cc4fa301ab55ec7955e2495af"
+    },
+    {
+      "bytes": 550689,
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/take.blend",
+      "sha256": "67eb2dc0fd0ba9bfd55430af85b82f47a0b0519c8ddb3cbe2611d49634eea82a"
+    },
+    {
+      "bytes": 153421,
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/evidence/scene_final.json",
+      "sha256": "c63cf3c166d76d7eec8b9564366eb295fe9ee49c63ccadb86630c0ea916bd89a"
+    },
+    {
+      "bytes": 308548,
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/matched-miss.mp4",
+      "sha256": "734cbbb010bca6465dc56fb31dfd7bc9744b2ac0d46865521ea0d9ace2e46c56"
+    },
+    {
+      "bytes": 549505,
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/miss.blend",
+      "sha256": "c8ee090816012189a743d61ad06460ba209083e0b63e74fe1f5c20d03f993a88"
+    },
+    {
+      "bytes": 153097,
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/evidence/scene_miss.json",
+      "sha256": "6c0acf93dab8571885a0a45aed749fea79023b3935c028d1750c832b6b83d3cc"
+    }
+  ],
+  "measurement_tag": "[MEASURED]",
+  "production": "WITHHELD",
+  "roles": {
+    "hit": {
+      "feet": {
+        "L": {
+          "intervals": [
+            {
+              "first_index": 0,
+              "label": "stance",
+              "last_index": 3
+            },
+            {
+              "first_index": 4,
+              "label": "swing",
+              "last_index": 20
+            },
+            {
+              "first_index": 21,
+              "label": "stance",
+              "last_index": 43
+            },
+            {
+              "first_index": 44,
+              "label": "swing",
+              "last_index": 60
+            },
+            {
+              "first_index": 61,
+              "label": "stance",
+              "last_index": 83
+            },
+            {
+              "first_index": 84,
+              "label": "swing",
+              "last_index": 100
+            },
+            {
+              "first_index": 101,
+              "label": "stance",
+              "last_index": 123
+            },
+            {
+              "first_index": 124,
+              "label": "swing",
+              "last_index": 139
+            },
+            {
+              "first_index": 140,
+              "label": "stance",
+              "last_index": 287
+            }
+          ],
+          "max_floor_error_m": 0.0,
+          "max_slide_m": 0.0,
+          "min_support_area_m2": 0.02288555,
+          "stance_frames": 221
+        },
+        "R": {
+          "intervals": [
+            {
+              "first_index": 0,
+              "label": "stance",
+              "last_index": 23
+            },
+            {
+              "first_index": 24,
+              "label": "swing",
+              "last_index": 40
+            },
+            {
+              "first_index": 41,
+              "label": "stance",
+              "last_index": 63
+            },
+            {
+              "first_index": 64,
+              "label": "swing",
+              "last_index": 80
+            },
+            {
+              "first_index": 81,
+              "label": "stance",
+              "last_index": 103
+            },
+            {
+              "first_index": 104,
+              "label": "swing",
+              "last_index": 120
+            },
+            {
+              "first_index": 121,
+              "label": "stance",
+              "last_index": 287
+            }
+          ],
+          "max_floor_error_m": 0.0,
+          "max_slide_m": 0.0,
+          "min_support_area_m2": 0.02288556,
+          "stance_frames": 237
+        }
+      },
+      "first_powered_scene_frame": 195,
+      "movie": {
+        "bytes": 311497,
+        "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/take.mp4",
+        "sha256": "8f1512395a98ab60d9d9bf7c9dd93a06d9a0019cc4fa301ab55ec7955e2495af"
+      },
+      "pack_id": "1668a1fc288bae8a",
+      "readback": {
+        "bytes": 153421,
+        "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/evidence/scene_final.json",
+        "sha256": "c63cf3c166d76d7eec8b9564366eb295fe9ee49c63ccadb86630c0ea916bd89a"
+      },
+      "scene": {
+        "bytes": 550689,
+        "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/take.blend",
+        "sha256": "67eb2dc0fd0ba9bfd55430af85b82f47a0b0519c8ddb3cbe2611d49634eea82a"
+      }
+    },
+    "miss": {
+      "feet": {
+        "L": {
+          "intervals": [
+            {
+              "first_index": 0,
+              "label": "stance",
+              "last_index": 3
+            },
+            {
+              "first_index": 4,
+              "label": "swing",
+              "last_index": 20
+            },
+            {
+              "first_index": 21,
+              "label": "stance",
+              "last_index": 43
+            },
+            {
+              "first_index": 44,
+              "label": "swing",
+              "last_index": 60
+            },
+            {
+              "first_index": 61,
+              "label": "stance",
+              "last_index": 83
+            },
+            {
+              "first_index": 84,
+              "label": "swing",
+              "last_index": 100
+            },
+            {
+              "first_index": 101,
+              "label": "stance",
+              "last_index": 123
+            },
+            {
+              "first_index": 124,
+              "label": "swing",
+              "last_index": 139
+            },
+            {
+              "first_index": 140,
+              "label": "stance",
+              "last_index": 287
+            }
+          ],
+          "max_floor_error_m": 0.0,
+          "max_slide_m": 0.0,
+          "min_support_area_m2": 0.02288555,
+          "stance_frames": 221
+        },
+        "R": {
+          "intervals": [
+            {
+              "first_index": 0,
+              "label": "stance",
+              "last_index": 23
+            },
+            {
+              "first_index": 24,
+              "label": "swing",
+              "last_index": 40
+            },
+            {
+              "first_index": 41,
+              "label": "stance",
+              "last_index": 63
+            },
+            {
+              "first_index": 64,
+              "label": "swing",
+              "last_index": 80
+            },
+            {
+              "first_index": 81,
+              "label": "stance",
+              "last_index": 103
+            },
+            {
+              "first_index": 104,
+              "label": "swing",
+              "last_index": 120
+            },
+            {
+              "first_index": 121,
+              "label": "stance",
+              "last_index": 287
+            }
+          ],
+          "max_floor_error_m": 0.0,
+          "max_slide_m": 0.0,
+          "min_support_area_m2": 0.02288556,
+          "stance_frames": 237
+        }
+      },
+      "first_powered_scene_frame": null,
+      "movie": {
+        "bytes": 308548,
+        "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/matched-miss.mp4",
+        "sha256": "734cbbb010bca6465dc56fb31dfd7bc9744b2ac0d46865521ea0d9ace2e46c56"
+      },
+      "pack_id": "6d3df5a51db4af44",
+      "readback": {
+        "bytes": 153097,
+        "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/evidence/scene_miss.json",
+        "sha256": "6c0acf93dab8571885a0a45aed749fea79023b3935c028d1750c832b6b83d3cc"
+      },
+      "scene": {
+        "bytes": 549505,
+        "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/miss.blend",
+        "sha256": "c8ee090816012189a743d61ad06460ba209083e0b63e74fe1f5c20d03f993a88"
+      }
+    }
+  },
+  "schema": "rp4.hero.clay-replay.v1",
+  "stance_source": "Support-area intervals derived from sealed evaluated sole geometry.",
+  "status": "PASS_CLAY_PAIR"
+}

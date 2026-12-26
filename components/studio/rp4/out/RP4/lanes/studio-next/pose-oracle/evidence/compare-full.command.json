@@ -1,0 +1,29 @@
+{
+ "argv": [
+  "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/oracle",
+  "compare",
+  "--candidate",
+  "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/evidence/candidate-0f006d54458bfa87.blend",
+  "--candidate-map",
+  "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/fixtures/joints.candidate.json",
+  "--incumbent",
+  "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/incumbent/frozen/takes/run-mck55gvf/rig/template-rig.glb",
+  "--incumbent-map",
+  "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/fixtures/joints.incumbent.json",
+  "--contract",
+  "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/fixtures/contract.json",
+  "--cameras",
+  "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/fixtures/cameras.sampled.json",
+  "--poses",
+  "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/fixtures/sweep-full/sweep.json",
+  "--reference",
+  "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/fixtures/registration.incumbent.json",
+  "--jobs",
+  "4",
+  "--out",
+  "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/evidence/compare-full.json"
+ ],
+ "rc": -2,
+ "stderr": "Traceback (most recent call last):\n  File \"/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/oracle\", line 701, in <module>\n    main()\n  File \"/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/oracle\", line 697, in main\n    handlers[args.command](args)\n  File \"/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/oracle\", line 62, in wrapped\n    return fn(*args)\n           ^^^^^^^^^\n  File \"/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/oracle\", line 554, in cmd_compare\n    reports[label] = measure(opts)\n                     ^^^^^^^^^^^^^\n  File \"/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/oracle\", line 436, in measure\n    records, reports = run_shards(tmp, specs)\n                       ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/oracle\", line 352, in run_shards\n    rc = job[\"proc\"].wait(timeout=3600)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 1264, in wait\n    return self._wait(timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 2047, in _wait\n    time.sleep(delay)\nKeyboardInterrupt\n",
+ "stdout": ""
+}
