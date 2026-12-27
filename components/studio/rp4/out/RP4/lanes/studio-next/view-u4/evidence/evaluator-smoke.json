@@ -1,0 +1,58 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "-"
+  ],
+  "rc": 0,
+  "source": "synthetic evaluator controls, no render or production gate",
+  "positive": {
+    "notice_approach": {
+      "verdict": "continuous",
+      "missing": [],
+      "predicates": [
+        "ordinary"
+      ]
+    },
+    "approach_contact": {
+      "verdict": "continuous",
+      "missing": [],
+      "predicates": [
+        "ordinary"
+      ]
+    }
+  },
+  "contrasts": {
+    "missing_target": {
+      "verdict": "unresolved",
+      "missing": [
+        "in: target missing or mixed"
+      ],
+      "predicates": []
+    },
+    "degenerate_axis": {
+      "verdict": "unresolved",
+      "missing": [
+        "in: missing, unstable or degenerate action axis"
+      ],
+      "predicates": []
+    }
+  },
+  "reverse": {
+    "verdict": "rejected",
+    "missing": [],
+    "predicates": [
+      "axis_crossing",
+      "direction_reversal"
+    ]
+  },
+  "declared_reset": {
+    "verdict": "rejected",
+    "missing": [],
+    "predicates": [
+      "axis_crossing",
+      "direction_reversal"
+    ]
+  },
+  "fact_and_rule_order_independent": true
+}

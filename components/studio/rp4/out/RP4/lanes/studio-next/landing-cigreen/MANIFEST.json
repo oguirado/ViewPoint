@@ -1,0 +1,1451 @@
+{
+  "unit": "LAND-CIGREEN",
+  "lane": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-cigreen",
+  "worktree": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline-r2",
+  "branch": "feat/studio-pipeline-r2",
+  "status": "locally_verified_uncommitted",
+  "input_pins": {
+    "shared_pack": [
+      {
+        "path": "ctx.md",
+        "sha256": "a791ccc0d28bb625a7f33b70178381f82f189a43a95a435345a26251391a9bfd",
+        "bytes": 3448,
+        "provenance": "[CITED]"
+      },
+      {
+        "path": "wave/oneshot-inputs/task.md",
+        "sha256": "03f685169e62a21fa1f92d2e96fa7bf1deda03fb994679eaedeafd62e4d48474",
+        "bytes": 3465,
+        "provenance": "[CITED]"
+      }
+    ],
+    "head": "4ebcabab490c345a1ad725fc34ce86164c4635a9",
+    "origin/main": "4ebcabab490c345a1ad725fc34ce86164c4635a9",
+    "origin/feat/studio-pipeline": "c47bfff7b1757e5ac5139d1df452f8fc85e30504",
+    "worktree_before_edits": {
+      ".github/workflows/ci.yml": "da24136dacdc06a3510b7e3ea4f6e1734ca84fd2894c84af2114c89ddec1d946",
+      "OWNERSHIP.json": "3394769452a246462338e57b0a9a715498ce23a9bc5c80868fe45241b6fa33e9",
+      "components/studio/motion_scene/blender_worker.py": "473d0aaac40f52843f8666f7a22fadd3478f98872392ebf60d602c8593159263",
+      "components/studio/motion_scene/tests/test_motion_scene.py": "9e06a42e639644174185a985c9425f24d010dba4bfa1faab6e67cb734c4c336a",
+      "provenance": "[MEASURED]"
+    }
+  },
+  "changes": [
+    "OWNERSHIP.json",
+    "changes/unreleased/studio-pipeline.md",
+    "components/studio/motion_scene/blender_worker.py",
+    "components/studio/motion_scene/tests/test_motion_scene.py"
+  ],
+  "file_inventory_excludes": [
+    "MANIFEST.json (self-reference)"
+  ],
+  "files": [
+    {
+      "root": "worktree",
+      "path": ".github/workflows/ci.yml",
+      "sha256": "da24136dacdc06a3510b7e3ea4f6e1734ca84fd2894c84af2114c89ddec1d946"
+    },
+    {
+      "root": "worktree",
+      "path": "OWNERSHIP.json",
+      "sha256": "368d7acaa80fddd723b6ac1ec55db0f946ead8178adc34b014c8453eb5127f5e"
+    },
+    {
+      "root": "worktree",
+      "path": "changes/unreleased/studio-pipeline.md",
+      "sha256": "11f3e5834bd8ce4aa494c8e1f949c851959091dbe1104a784509806b70de487c"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/look/USAGE.md",
+      "sha256": "482db8c97cb90461663cdb8bc264c2c29b671445566ed449ad360d872f7e854c"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/look/antenna.py",
+      "sha256": "af701caf9cdafe310c5ae5981fda357382165577c69dcdc17d00b1f728de8469"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/look/bake.py",
+      "sha256": "2abfbf1492e0f0d64b0a70d4464c8016cb9e0d794d1922d1e7cdb877e40149db"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/look/blockfix.py",
+      "sha256": "7c202a6fbc497326b8444f758472552fa797d5cfa87ead2bac64d372ed3babd8"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/look/inspect_glb.py",
+      "sha256": "a41c47d4261846c4ba933b6358583b2da13fe6643debbf59e74cce3fc832f79a"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/look/look.py",
+      "sha256": "2bf048d995113901df4af11359d9b5ee1085f2e09753204ece128e0c9dedc128"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/look/measure.py",
+      "sha256": "5e8f7417e1780de6aed07faec1ed792fa021b8f31d85c6f1306e5eb83a09c506"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/look/mesh.py",
+      "sha256": "15e9b27cd42e850825436908216b9d1a6421e140aeb5d6ad1bd1afaea5e67c84"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/look/pose_capture.py",
+      "sha256": "311b9140ece51906d08c3cbdc8404170993029b5cb8e7bc657389890684854f9"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/look/render.py",
+      "sha256": "a1390c0eb1f09e365680ab53d684316afe8c3865ccf4b81fbd55147b988c7b9e"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/look/render_quality.py",
+      "sha256": "135e8bb2a8459ab31aa7ce2d877d19ee12d5d9efa678daa323d7c1da1ad4bf16"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/look/tests/fixture_blender.py",
+      "sha256": "671c080c61924a09e34cfdc29ac3f38f9fcbdc17ba628afb51aa9be6691db05a"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/look/tests/test_look.py",
+      "sha256": "e756cf00e32c259b97c9be5a22632aa813a24dff44cfdfc6e42d089f5e8aa17c"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/look/vision_review.py",
+      "sha256": "3c383fa0b28366ba89a71b6ee7b007cb15ce7eb167b9939e20636c3315d98a6d"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/motion_scene/USAGE.md",
+      "sha256": "9fbf7ad59f7003aefe62485e76ffc73125a60a92c6c8f0b89a1783c47b3bc3b0"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/motion_scene/animation_polish.py",
+      "sha256": "7ad79e06968562b2f71de97b35af5406686e2d8be313acb9ed4094a3f867c7f5"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/motion_scene/blender_worker.py",
+      "sha256": "ef998134ac38648617e172d90f5c9493d26dddcf952203705af067b67e6f7727"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/motion_scene/bvh.py",
+      "sha256": "f0b110744a992a26e24eaf57bedb5b6e12a363f7015ba6653e1a9b31dca2647e"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/motion_scene/clip_pose.py",
+      "sha256": "37874b0e7e14661b2b40abf55a5755033613512785c9b8db0537d37afd4244ee"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/motion_scene/contact.py",
+      "sha256": "db1f814532575d915f835958d18d52ac2417b87f837a0a82f513c8bf4cc1fc4d"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/motion_scene/evidence.py",
+      "sha256": "93a35eeb50ab587c7e4aa4a6214b6af3287a7b548dd03c82929f9f729c82ff77"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/motion_scene/keyed_motion.py",
+      "sha256": "87eb72fd7e0a529bac95cf142b4a966949a80be58414db31a1401f55924b9795"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/motion_scene/layout.py",
+      "sha256": "1a4a51b6b41f4de2c5dd90a0e99cc8d84de6169bc7373d8ee4aabf8ea0f1a7f8"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/motion_scene/layout_geometry.py",
+      "sha256": "055baca52b30521cea8162fda13105ca4b4d136147d28768e3cf3c7ae26c1beb"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/motion_scene/motion_scene.py",
+      "sha256": "006e825fedb3bfecf624223bef283066b376b39b19dfc411701844e93ddc31b6"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/motion_scene/performance.py",
+      "sha256": "512539eb58c42d0620d8319e3c67e3b11808ca213390202243d1b887236ed7e0"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/motion_scene/rest_adapter.py",
+      "sha256": "8176ccc05f1b43ec32b6f84b1d967eb602a24d6466cecd1f5b5747d4cc15d43d"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/motion_scene/rest_projection.py",
+      "sha256": "7bb0394023559df3fa06718af69b42a9aaf2c0c63a3cb28c2cfeb92c0428c593"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/motion_scene/retarget.py",
+      "sha256": "846875dfc92139fae86e2c617b3216452079732cc386650ef18d33dba4c50321"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/motion_scene/rigid_press.py",
+      "sha256": "84ea4b14c203572768fa29b9e3a04ddac8c56b58ec7750274bc5994faf8c7cbf"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/motion_scene/run_morning.sh",
+      "sha256": "e54b6376d7244a02cbb3630708fc96f65abc5d8563b6a218af6739a9e30846a4"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/motion_scene/runner.py",
+      "sha256": "3630dab628d00aa58e52d71dfb3d777bb6ccfd80f0260ecf25dd2f783291aa9d"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/motion_scene/scope.py",
+      "sha256": "7761527e69e5cdbb70e618c6924a5370c5abc68c0be69c12f8389e394970b158"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/motion_scene/studio_set.py",
+      "sha256": "a9ffb0435dcb83e42c7068ca53a21480afd19b34962d4972bc6872d4e429323c"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/motion_scene/tests/fixture_scope.py",
+      "sha256": "4e080199f9b26bc8a9f46eabecd99797068dc4b2bf88e8247771d9376d68a554"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/motion_scene/tests/fixture_stage.py",
+      "sha256": "aefac66611d94f05ba64b1d4cbecab8a8c0246c32ffe364927aec7594bd7dcef"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/motion_scene/tests/test_motion_scene.py",
+      "sha256": "0aa142535e366e22ac6caf887710f5865811d19bd5cb6bc7f9cd97c9b852caf6"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/LICENSE",
+      "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/NOTICE",
+      "sha256": "bd26821eaea959e133a4ee6aabc302c4de710e37533a4602c16ace0f945d1434"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/USAGE.md",
+      "sha256": "4215ff7e2f15ecaf510908deedb6817550e52bb4b2af630f2e744729c3d921f2"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/adapter/episode.py",
+      "sha256": "5c20fa18586492723c8346a024f696e00ec8f0ee7b0629eddfca07f46e1d1176"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/adapter/episode_bind.py",
+      "sha256": "76aed3a94039eaf5bff8da0a80eeb581bc7ff412aa1ded6d2686e85f19e273f4"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/adapter/episode_shot.py",
+      "sha256": "ab7002d6165fe12cfb38478d32333cf08e41839b533f20ac616f7240b279663c"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/bin/viewpoint-studio",
+      "sha256": "f8e1b3fe2e62af52994f413965a86708595e021702efc3ef9ff7bbeecfccd067"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/build_registry.py",
+      "sha256": "4581dc75f8a0c60e6b2f5de8dc0d5c873b08ebf0c86d97e064d2e6e654469dea"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/editorial/blocking.py",
+      "sha256": "90f69182df240be437ae763e316cb1a5e9d7df574f70f8213d99e8ca41c1da74"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/editorial/board.py",
+      "sha256": "ff22a86887fbe1c56290f98e90b178565b4a8e455de4f224c29b7b254019f428"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/editorial/common.py",
+      "sha256": "42ffe265cafa92cb75e19812e32dc6cf53dc10085dece3e395f44a5a6b027efc"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/editorial/conform.py",
+      "sha256": "7c58ad48cf9a00fa85b63c6e586aff4fb5656048d7910a4d7a5e40f28c6f2792"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/editorial/editorial.py",
+      "sha256": "cb7ff643c61ba0c1718984f936de0c33fce68c290c1b59f8916bf81ba51bb119"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/editorial/panel.py",
+      "sha256": "83cc76691432631cd24e3e54a4edf91a719c01411ef111cf85fddee946eab638"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/editorial/schemas.json",
+      "sha256": "da3e97fd06634d48a427c2a0857d25b3b8be993dfea3ea7f919dca6203b655ca"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/editorial/sound.py",
+      "sha256": "289b0753c4bb037184164a18052e1a5db9b5e713f1b02dd6b383a368e4cd3a44"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/editorial/verification.py",
+      "sha256": "481b18ae4f508ae84818b1da2cd43a16c6642a93a377e80723d3c58da84a3386"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/install.sh",
+      "sha256": "962fcc61ff5d1dac60cded96e4cc2b38032bf46ef530092b5ea6b4da4a7c8fdb"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/asset_factory/__init__.py",
+      "sha256": "fa72924364897af7c1eb295990e64e7a1400cc30ec5a673a9ccd06bc9ee9330d"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/asset_factory/contracts.py",
+      "sha256": "06f051d4176ef99932e059b582f40df01ff35aa75bb572ee6cd46769c6ccccad"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/asset_factory/core.py",
+      "sha256": "b47b7063b1e6bbf4cbe433fbc94c7129a981e0688e743db00600ef8d6290ee95"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/asset_factory/math_acceptance.py",
+      "sha256": "655573b925f04fbed7040940f2aa85661b529d1ae4ada98bc1a806991cb0593d"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/asset_factory/studio_slots.py",
+      "sha256": "87f98281cb1f03797cdde2042a8ccd5a09a1e85e7aa70ba5e2b178f3ee591b0d"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/episode_cli.py",
+      "sha256": "a5b331919460c3928ad92230942ab4f59540b2b2b1b9dba6cce3a25f51e7ab14"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/mcp-manifest.json",
+      "sha256": "30e27ef4c35107a643679ef801cbff6b207712b5a92d62abd15390b6fd8d69fa"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/mcp_stdio.py",
+      "sha256": "abd98a93e2e5a1bebb362523b0c2a6d2e3fa5e60a80dbeb92ba365b894727f4a"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/providers.py",
+      "sha256": "2f0c96783c8402ed0cb0aef71b7694b6ad63e78336867327deecae0a651565ff"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/registry.json",
+      "sha256": "9d422bd7d9bbc1dbbd3efeab2074aec89babd1e777beca830009816fef7eb3b1"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/registry.py",
+      "sha256": "f359a3f89fbeedcfacea8b244e1d778f49600cb12f5472a149d822883f18674d"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/release-seal.json",
+      "sha256": "c9c8e1d307c8c7126991e0acb77d3815e29e1f3172520fbdb01907a9391245d3"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/slots/cad_code.schema.json",
+      "sha256": "af6b0219ef196f64f5bc9ebd13b804439331750cde66ca1a88ecf18b1be4caa0"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/slots/captions.schema.json",
+      "sha256": "e6504655f6774f4bcdf4f9bc443d56aede16056562d87ae915efc9261ceaa1fe"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/slots/collision.schema.json",
+      "sha256": "5826b89095fb57735ee066ccb7b23391fd5c3b8ec22b0463ae03c4f0c0970c33"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/slots/conform.schema.json",
+      "sha256": "e644b89dbf134120be757e1ebdef4c4ae46bba383b66d2a95a77056121319915"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/slots/denoise.schema.json",
+      "sha256": "dab95dc29add24e2f48758e58d8b033723943008d16ea9291db125e0162e6c33"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/slots/episode.schema.json",
+      "sha256": "9446a0b671b4ef6ed36e3732c7464908bef3abddb8f4ee6d01f713ea3c9b9cb3"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/slots/generate.schema.json",
+      "sha256": "469b92f660a32c3df9ddc022e2060929bde181b6ae5e8e2f6f3dca7475a7d933"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/slots/layout.schema.json",
+      "sha256": "c3d8978f528ac8d1c96da01134b51c1e63dc1a207b992e48ce1a502b987844ca"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/slots/library.schema.json",
+      "sha256": "95aa53bff7ffa58b286f6b9a7e54cd1a65d143e2fc3c340ffc177992b48938be"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/slots/motion.schema.json",
+      "sha256": "a5074928e5de23f30f638db27133a89235e1801317552bf7e14e6d3da86d5541"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/slots/parts.schema.json",
+      "sha256": "540c9666f47e53cc5ce07493b4bcd97aabccaea4a0872662d5906b26d379e7c0"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/slots/physics.schema.json",
+      "sha256": "4995e257cca39bbd9eb1534404e117f36b17209de0808d9e2da32a2923ad1b07"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/slots/procedural.schema.json",
+      "sha256": "71ae379d804f6743e1dd297953d03e0c5eb315e98862d51ab41fcff9695a14a7"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/slots/provider.schema.json",
+      "sha256": "25d21a6b9671d8d68248a9f1250518b4b91e599ef62c444b9191628b983f40d3"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/slots/refine.schema.json",
+      "sha256": "aa4e7ccc0a313330b2f28c00bd62b6f9ccd362f3d40cfae0996e42795aebce78"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/slots/render.schema.json",
+      "sha256": "92890e3db519c25fe9382dda804cad170569ae7916c43a5e2eebcb229de730a0"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/slots/rig.schema.json",
+      "sha256": "165346729baef1148489117b398c2a0e01a3c6cc3e6e3b53daac98d94fefa928"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/slots/scene_compose.schema.json",
+      "sha256": "f0d1679ba7bf0103e89d8a675230c5b566e0202c114e95ffee77dbad33159032"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/slots/sound.schema.json",
+      "sha256": "5227ff8338648762b406b30686a3f14203952ff5ec1156500c6a80dec65e7ed1"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/slots/texture.schema.json",
+      "sha256": "539b3913784b2b45094407013fa8deb192d018a567b17a479c0d752391d0aa21"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/slots/topology.schema.json",
+      "sha256": "63d5e8c155124f5cec0b03b5ceaab930e287973ae50006fec2c6a3a58ce54974"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/slots/uv_texture.schema.json",
+      "sha256": "21e309211db09aa03f60f7b5e16759d3db5553c0f07bbec9c8554cae2732df6f"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/studio.py",
+      "sha256": "67df3b86ce5f0b32ab533c74a547c8b3ff0ff4cc8ea9d595b91854f616f84008"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/tools/__init__.py",
+      "sha256": "32264f2822090d4e02e760561e7d330db367e1d01453c6f3819cc8bc0e81c2f6"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/tools/registry/__init__.py",
+      "sha256": "5387a9e241027d51e325b6da1a28b83fe50b9486cab737de8c8734073eb0a00d"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/tools/registry/_disk.py",
+      "sha256": "8e225709df5446ae3f05d4324625d59c0eb3314fcf4837cd7988c130cd9bd92f"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/tools/registry/_records.py",
+      "sha256": "7739d776705781cf7e7031a17c4d6f7a7795b06428870ee2aaa76be62c167dc9"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/tools/registry/store.py",
+      "sha256": "710deb9175fc47d50d3f93478a7c09c67be1e41e4071bb7923c7d5b790d68f8f"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/viewpoint/__init__.py",
+      "sha256": "ffc0e756999128d146174aa4320229371546a17e647fb382b38aceae63dcf479"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/viewpoint/capabilities.json",
+      "sha256": "14411a0674f765f8eeca3d81dab392a3e16f3f3cad9a5c3561edc0a91674d93e"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/viewpoint/episode_local/common.py",
+      "sha256": "6e5ecea1b14224e7cbbd5e39f11f1b0522548aa8fbf761b90921b7de167e56be"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/viewpoint/episode_local/entry.py",
+      "sha256": "693f929750488935f2cbd3c0c761f6a9e14652d5d6a1fae24d1864e8606c8ecc"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/viewpoint/episode_local/episode.py",
+      "sha256": "d2fb5f9fedf42e351f06e88404ab6a1c1302cb6316978f2abe1e5414cf5fcd6e"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/viewpoint/episode_local/episode_shot.py",
+      "sha256": "c720344b595ebdb81924f5158598d1faff6ed1f85f1b1e142e62e4528fab49f5"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/viewpoint/episode_local/host.py",
+      "sha256": "1917335d4895fc378a6c8e0e87138f46e40c2c9aa2d7bfbfa7b75c7f3d9e5595"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/lib/viewpoint-studio/viewpoint/handlers.py",
+      "sha256": "c414380a45d7c5d84346de9a8447ea52870a96ec8b8646480fd29188f2dc1db6"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/library/assemble.schema.json",
+      "sha256": "3a11946f9f4309008ae3e052a04de6d3591cc4890800b9c17a8a2fbedff3e75f"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/library/asset_db.py",
+      "sha256": "1c30a17506f617f923f987dc5849533c3fb4647b1acc36a0346fb35d53e738e0"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/library/asset_formats.py",
+      "sha256": "ce0420579a5ebb45d727699f0dfb5e89ca6f218a1a84dc3d71fc6028cc47f7a5"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/library/asset_sources.py",
+      "sha256": "1a929b98b571597ab8d28cba9722fafcde15a30e5cf994612a55e81eba0bc72a"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/library/blender_cold_build.py",
+      "sha256": "d5e0cd58e0c6194b736d2ec8703e6553b5319e5b70e96361b77b0f3c39fcad21"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/library/collection.py",
+      "sha256": "fe1e76e9a0527675e6e0268ce12e23aa667b0fb669df9f0c7022389c7507de6f"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/library/library.py",
+      "sha256": "69f76705e3408c496f43dd6a0b0e39f1564c154ef38b2df3b3026d1891ff1118"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/library/metadata.py",
+      "sha256": "385e3f552d5c71dde72f6818fdbe36ea6e2664c546794072e073925b65e3c16a"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/library/reuse_proof.py",
+      "sha256": "b1ebd499cf8cb4819fd22128597f1a716ec794b1a1cf2414ac2b765aa2432a61"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/review/protocol/BLIND_SOURCE.md",
+      "sha256": "ffc56c841e451d6e6453268676c70b082434e30167594516f2756c28d4725afd"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/review/protocol/DISCLOSED_TERMS.json",
+      "sha256": "80496d68f1f569c3bc727f00fd50d668af2a69a16cf6c23d9a2b4554ffef4cd7"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/review/protocol/PROTOCOL.json",
+      "sha256": "66c9b9f3fecbc4cc4c971954d89899355690f604541d4a11d4bf9ea29ddbfb51"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/review/protocol/RUBRIC.md",
+      "sha256": "40ae5e2a38a4efa493768a706ff5942d244e101eea3329889dabef12680493d2"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/review/rp_review.py",
+      "sha256": "6599d0ae22d44ee1e3c8438f0ebf74e82d5188911dad5247a080567357d69828"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/review/rpr_action.py",
+      "sha256": "ab4d7c3836419d91d48efaa7724a7d6a54533b53a4007227be34747b110b6d1f"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/review/rpr_common.py",
+      "sha256": "288b47c0321bd04e4ffdf78c1574c7fb141927ae21842bd529661b7fddf3694a"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/review/rpr_host.py",
+      "sha256": "b65441e956ba6291bcbdefd53e0d33ae14847f1448e922264c68c609a4237ce8"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/review/rpr_panel.py",
+      "sha256": "c4b78b72739c26aa7ccec19fa312b622aee215575fa290441e7e6a1eb783c6ff"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/review/rpr_receipts.py",
+      "sha256": "7b9dfaee1a89f336e0ca584e878c25719a977adea29dd7229e741c4c22406a02"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/review/rpr_runner.py",
+      "sha256": "633ae0a855cca92494b0a975afad66d6cc5c584ba3f11cac0ff5fbc9a8e4d208"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/series/series.py",
+      "sha256": "232d6cb8cc820bcca4dd246d1c62b89b0bb5bedd459d9bf0696f7e25500eae4d"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/series/series_contract.py",
+      "sha256": "d30c45dc98ec0aac432fd4700a937fb51a219787266036e658ef506728ee9f5f"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/series/series_rights.py",
+      "sha256": "82d671a4cd805110f8a212650d8d81e3b918b5e045097bb3df9352fb8af69c82"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/short/assemble.py",
+      "sha256": "66808a928214ec53457796530def252ec1116cf67dc83fa95a79280314430d57"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/short/edit.schema.json",
+      "sha256": "7cc4e2e1b850f992eb4d5566feb485a01e7bb0fafdf7a69622584c6d787f7208"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/tests/fixtures/editorial/blocking-plan.json",
+      "sha256": "b1f14018bd0d32fdb112caa1793fc7a80a6eb13f3d633518171d6c89ca46db39"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/tests/fixtures/editorial/brief.json",
+      "sha256": "a4798a40631a93b8bc5b367c42ce3d2ac022463f6577868f5798eb9a325aa5cf"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/tests/fixtures/editorial/cameras.json",
+      "sha256": "2e55b6e5249e6277983be65e698c239dd72e06ed91b4fb8c65bfd392ef591351"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/tests/fixtures/editorial/clay-proxies.json",
+      "sha256": "0c46ec9e5f2918d4d87ce2f0c24c9b62cc9ccbbce24bf6fa06355d8f7ae97a40"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/tests/fixtures/editorial/cue-sheet.json",
+      "sha256": "69c9a7c6e61d384ea11cba5f4b61f9450656aeb0224dd3da445dc1aa0b857324"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/tests/fixtures/editorial/lighting.json",
+      "sha256": "c74287a0777f88213fcc06d3f6e2736e4b323affaa410379bbe7d7d69f9d3c83"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/tests/fixtures/editorial/request.json",
+      "sha256": "8e128475425ffcc16e372b49b27fa89e4fa62c9e554dbd6acc25200fe60a60ad"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/tests/fixtures/editorial/upstream.json",
+      "sha256": "2e5e76e997157a980ce8b8d67556d750492c342086794c964bef84a7f22be693"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/tests/fixtures/episode/create_scene.py",
+      "sha256": "1c2e34a3062312c8b72908536c82395100dd04dd4b72956aa16e07392521379e"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/tests/fixtures/episode/make.py",
+      "sha256": "e925d582d8e13dd4559f5f8b87c5ea678f277447974704687dfa1b7ad383a87d"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/tests/fixtures/series/fixture.py",
+      "sha256": "327a04d6f027015abcf5c40dbe66b5eca0ccf183aca30f56e9a551f36c760684"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/tests/run_gate.py",
+      "sha256": "3d8bbe43b397d3d852b91540cde2fa0138cc7ec1bb5aed6bd4905e2c3969fb40"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/production/tests/test_production.py",
+      "sha256": "9c3806f5ce51edf32b5b24753b131cfa3c6df5d36b734497a5ce3a1beba15419"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/rig/USAGE.md",
+      "sha256": "7d3f456041329b7bed3798237cd9e1760d10e69686bb9ab849c358e02a168f04"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/rig/auto_weights.py",
+      "sha256": "899460c660341430f8f14ff6e17b82d19159a40003832e2147b3b8c31094f38d"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/rig/bindfix.py",
+      "sha256": "73447d91100932e87cb98bef79d752e64af1d22e6b36c1daa7a85d326036b078"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/rig/blender_template.py",
+      "sha256": "254c307f1998f2629e3686ab8b1fd937e3d05915d40e0c120718057e9781fc7d"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/rig/cli.py",
+      "sha256": "f0778463ae1995061b9dd8a08df559620872938c454cb21c70bf14159ea3e877"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/rig/diagnostics.py",
+      "sha256": "17fa42bcde8e67b21aefb03753a9c4a12197df8041a058a2280f0f72867ddce9"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/rig/glb_readback.py",
+      "sha256": "b504158036d05bf036e8f9c8db2ee19d7cbfe92c692a7a518d23ebe92e3b01b8"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/rig/glb_utils.py",
+      "sha256": "a1f2d27f7947411dac1e931c25fb438ee8ed0441ed013b1f244841fcc5ff4a8a"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/rig/pose/blender/blender_extract.py",
+      "sha256": "625ff9d82cdc3da3f66045199026ba9642988b28b116e96b1bb98c11f60611e0"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/rig/pose/blender/blender_inspect.py",
+      "sha256": "2bc3e2c88e2c06647a803cb698ba892f35101b78a36ce723352e12e6de75c632"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/rig/pose/blender/blender_measure.py",
+      "sha256": "3b90dd1b7bf0d25afa120071c72d2b008669ead648a9e954dc1842ff5a654ea7"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/rig/pose/blender/rigkit.py",
+      "sha256": "436c7db9e7fbdedd2f01d7d9a350e9b643a70df927572895dc0618f0b9d9e505"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/rig/pose/blender/scene_binding.py",
+      "sha256": "22211c03eb52f2db6e1b77927a8d55060c47d41ccae53d1295ed709f00967c7f"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/rig/pose/oracle",
+      "sha256": "b8db5f671498227db7e92a62012b3b1e5a251d29e45568f33aabb3236cfdfee1"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/rig/pose/pose_oracle/__init__.py",
+      "sha256": "cee9d00b1f21c1b0a877a7d71c6ac7cdba57cdc38f08b9f61304a6efdcafe8e9"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/rig/pose/pose_oracle/cameras.py",
+      "sha256": "e115fb2c85773201349a852077defbda55e34711d19b09d968d3844101131537"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/rig/pose/pose_oracle/common.py",
+      "sha256": "8846dccbaecf1adeb0a2c07a3d590a7e7ecc882bc40b92e4944ef597927adc78"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/rig/pose/pose_oracle/glb.py",
+      "sha256": "a215e393884b7da15c551c47f691a7cc8266c08a9fa18c0dbb6606a9c3cc2e7b"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/rig/pose/pose_oracle/historical.py",
+      "sha256": "0847ec3486fc6c73224097614022a28d125b5eed72feebc8501c40238990d5e5"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/rig/pose/pose_oracle/sweep.py",
+      "sha256": "97be76376dace0a3eacff48035eb06561875889e042412163a6f7fd62c4104db"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/rig/pose/pose_oracle/synth.py",
+      "sha256": "000491c7b80adae78c159acdda3b3451109785483c0a569b552ba831ff9fb8ef"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/rig/pose_metrics.py",
+      "sha256": "8da93ddc2bad2c5877f39199f6c54befa4befcd064b5899ba5e093ab711fca7e"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/rig/pre_rig.py",
+      "sha256": "1a690e27e4a176abf7f657eb462de5c208918dc88dafc8d1dda8746240150dfe"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/rig/rig_common.py",
+      "sha256": "47903a8700a53d3078616f330465ca16c4df7b9a79665941e187e0c472e4c610"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/rig/rigid_distance.py",
+      "sha256": "b7c2de9836fead236e97e44d7b45b66b9ba1d4c3c4d2111811c7cb2d056116b3"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/rig/rigid_skin.py",
+      "sha256": "c7ae198b2ac9c1a59bf4afdda10b8622a39ff0bd73f3965e05b4fec651dbf4f4"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/rig/subdivide.py",
+      "sha256": "83b5c0e924f8556d7db4084930358f1d4cd4237eddb05b9848e8f739158fffde"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/rig/surface_bvh.py",
+      "sha256": "07d3eabca4bca6a8b78a09d53c156bba32be53cbb40cd6ab24d87e3812cf9f40"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/rig/template_rig.py",
+      "sha256": "1ff9579c3bea6e5b8f85dfd3d47d20d825f26d046d51cfc0c5c41d28790625b3"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/rig/tests/oracle_controls.py",
+      "sha256": "96c50d056b430aaf0fe760e7b447a58c1df6e258b99f43c048c852cde7add96c"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/rig/tests/test_rig.py",
+      "sha256": "f44a607c64b53f603897b8bcdea1822ff35458d5a34d14762deb407aa8b5cd79"
+    },
+    {
+      "root": "worktree",
+      "path": "components/studio/rig/transfer.py",
+      "sha256": "b0d7b8a1e7091402ddebf7a00ae5cd55f8fb5153c715855cd80e376449042c6d"
+    },
+    {
+      "root": "lane",
+      "path": "RESULT.md",
+      "sha256": "dadd856b8ab2b516d354544e394dff504367997acbef99ee6a38a3f0dc28b78f"
+    },
+    {
+      "root": "lane",
+      "path": "check.sh",
+      "sha256": "4dc0d7fcfd056de23b0cc4b6d49b915c2d8daf6330c9ddaf4845ea69aaa9c464"
+    },
+    {
+      "root": "lane",
+      "path": "evidence/admission-refusal.json",
+      "sha256": "a2bd7f7cad82cf046bf4b5d6ae255b9310fc88e40e1ba8d90d469d3eda10796c"
+    },
+    {
+      "root": "lane",
+      "path": "evidence/baseline-admission.json",
+      "sha256": "fe795f8838c5d9670a035a9a0fed8efd83f2517bbd4bb5ebce5fba264c9b40a7"
+    },
+    {
+      "root": "lane",
+      "path": "evidence/baseline-encoder.log",
+      "sha256": "e5e762791e09d8a5106fc9b8a58d0a53dace5b4debd033ee5106f209ee01b704"
+    },
+    {
+      "root": "lane",
+      "path": "evidence/check-error.log",
+      "sha256": "ced9cee354be1461a07b5fb289dca4904461d796f6e5f823f6af25f1514fad92"
+    },
+    {
+      "root": "lane",
+      "path": "evidence/check-negative.log",
+      "sha256": "e91fa26c297d837e53314002574dacc50701cf456c2bb63ae6133d5635507a9d"
+    },
+    {
+      "root": "lane",
+      "path": "evidence/check-positive.log",
+      "sha256": "c6a61ae55a9b9f3129d4442f41218b5e0d815a439eaf82901ad35ec09a082da5"
+    },
+    {
+      "root": "lane",
+      "path": "evidence/check-scoped.log",
+      "sha256": "6ad78552e87afbbb6878f001cadc1c6be8a3da6446e5f00674c395384b9331cd"
+    },
+    {
+      "root": "lane",
+      "path": "evidence/contracts.log",
+      "sha256": "2bc94151ec24dbcad683d9b6e81cd642fd89fb2f2f3f7d51e9e16612bb22ce8f"
+    },
+    {
+      "root": "lane",
+      "path": "evidence/encoder-before-bmp.log",
+      "sha256": "e7b4fe63c69fa07019d8c7991798b88adcfaea92a649512ca8021d9f7fd75174"
+    },
+    {
+      "root": "lane",
+      "path": "evidence/encoder-before-vanilla.log",
+      "sha256": "f9ac97f916444b7fc53a609992529bd769c4eb5b13a182070f55eedaaff7dd01"
+    },
+    {
+      "root": "lane",
+      "path": "evidence/encoder-format-admission.json",
+      "sha256": "b63194e06234fe1610bab1623e024db6bcecc66ab268173229a29d5dd71f1b72"
+    },
+    {
+      "root": "lane",
+      "path": "evidence/encoder-parity.log",
+      "sha256": "f3ff0301cfd9dcc0cd9726e9ce792d0d401206267ddd79f4c2dde64d29f124d3"
+    },
+    {
+      "root": "lane",
+      "path": "evidence/gate-status.json",
+      "sha256": "467c0fa21dff8b47f874f5b8680bfa8ea2f0e569ac7208db33e32a8f820eda8e"
+    },
+    {
+      "root": "lane",
+      "path": "evidence/laws-owned.log",
+      "sha256": "b70b12959b67d0c27cf1983ade928bd1f297c832d4997480b178e243ceba8f41"
+    },
+    {
+      "root": "lane",
+      "path": "evidence/laws-version.log",
+      "sha256": "b70b12959b67d0c27cf1983ade928bd1f297c832d4997480b178e243ceba8f41"
+    },
+    {
+      "root": "lane",
+      "path": "evidence/ownership-tests.log",
+      "sha256": "24759018e26ca4869a717d1cfca1705830d88f6e5a7f92214b9e6d23bea30216"
+    }
+  ],
+  "commands": [
+    {
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline-r2",
+      "argv": [
+        "blender",
+        "--version"
+      ],
+      "rc": 0,
+      "provenance": "[MEASURED]"
+    },
+    {
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline-r2",
+      "argv": [
+        "python3",
+        "-B",
+        "route/route_query.py",
+        "check"
+      ],
+      "rc": 0,
+      "provenance": "[MEASURED]"
+    },
+    {
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline-r2",
+      "argv": [
+        "python3",
+        "-B",
+        "tools/check_laws.py",
+        "--owned"
+      ],
+      "rc": 0,
+      "provenance": "[MEASURED]",
+      "receipt": "evidence/laws-owned.log"
+    },
+    {
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline-r2",
+      "argv": [
+        "python3",
+        "-B",
+        "tools/check_laws.py",
+        "--version"
+      ],
+      "rc": 0,
+      "provenance": "[MEASURED]",
+      "receipt": "evidence/laws-version.log"
+    },
+    {
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline-r2",
+      "argv": [
+        "python3",
+        "-B",
+        "tools/check_contracts.py"
+      ],
+      "rc": 0,
+      "provenance": "[MEASURED]",
+      "receipt": "evidence/contracts.log"
+    },
+    {
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline-r2",
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_monorepo_ownership.py"
+      ],
+      "rc": 0,
+      "provenance": "[MEASURED]",
+      "receipt": "evidence/ownership-tests.log"
+    },
+    {
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline-r2",
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "rc": 0,
+      "provenance": "[MEASURED]"
+    },
+    {
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline-r2/components/studio/motion_scene",
+      "argv": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "--quiet",
+        "--collect",
+        "--expand-environment=no",
+        "-p",
+        "MemoryHigh=6G",
+        "-p",
+        "MemoryMax=8G",
+        "-p",
+        "MemorySwapMax=0",
+        "--",
+        "taskset",
+        "-c",
+        "0-15",
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-k",
+        "test_clay_movie_encoder_preserves_small_fixture_clock"
+      ],
+      "rc": 0,
+      "provenance": "[MEASURED]",
+      "receipt": "evidence/baseline-encoder.log"
+    },
+    {
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline-r2/components/studio/motion_scene",
+      "rc": 0,
+      "provenance": "[MEASURED]",
+      "receipt": "evidence/encoder-before-vanilla.log",
+      "argv_prefix": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "--quiet",
+        "--collect",
+        "--expand-environment=no",
+        "-p",
+        "MemoryHigh=6G",
+        "-p",
+        "MemoryMax=8G",
+        "-p",
+        "MemorySwapMax=0",
+        "--",
+        "taskset",
+        "-c",
+        "0-15",
+        "blender",
+        "-b",
+        "--factory-startup",
+        "--disable-autoexec",
+        "-noaudio",
+        "-t",
+        "4",
+        "--python-exit-code",
+        "2",
+        "--python-expr"
+      ],
+      "inline_fixture": "default PNG scene with original movie()"
+    },
+    {
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline-r2/components/studio/motion_scene",
+      "rc": 2,
+      "provenance": "[MEASURED]",
+      "receipt": "evidence/encoder-before-bmp.log",
+      "argv_prefix": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "--quiet",
+        "--collect",
+        "--expand-environment=no",
+        "-p",
+        "MemoryHigh=6G",
+        "-p",
+        "MemoryMax=8G",
+        "-p",
+        "MemorySwapMax=0",
+        "--",
+        "taskset",
+        "-c",
+        "0-15",
+        "blender",
+        "-b",
+        "--factory-startup",
+        "--disable-autoexec",
+        "-noaudio",
+        "-t",
+        "4",
+        "--python-exit-code",
+        "2",
+        "--python-expr"
+      ],
+      "inline_fixture": "BMP scene with original movie()"
+    },
+    {
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline-r2/components/studio/motion_scene",
+      "rc": 0,
+      "provenance": "[MEASURED]",
+      "receipt": "evidence/encoder-parity.log",
+      "argv_prefix": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "--quiet",
+        "--collect",
+        "--expand-environment=no",
+        "-p",
+        "MemoryHigh=6G",
+        "-p",
+        "MemoryMax=8G",
+        "-p",
+        "MemorySwapMax=0",
+        "--",
+        "taskset",
+        "-c",
+        "0-15",
+        "blender",
+        "-b",
+        "--factory-startup",
+        "--disable-autoexec",
+        "-noaudio",
+        "-t",
+        "4",
+        "--python-exit-code",
+        "2",
+        "--python-expr"
+      ],
+      "inline_fixture": "default PNG scenes with baseline and hardened movie()"
+    },
+    {
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-cigreen",
+      "argv": [
+        "bash",
+        "-n",
+        "check.sh"
+      ],
+      "rc": 0,
+      "provenance": "[MEASURED]"
+    },
+    {
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-cigreen",
+      "argv": [
+        "./check.sh",
+        "--negative"
+      ],
+      "rc": 1,
+      "provenance": "[MEASURED]",
+      "receipt": "evidence/check-negative.log"
+    },
+    {
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-cigreen",
+      "argv": [
+        "./check.sh",
+        "--positive"
+      ],
+      "rc": 0,
+      "provenance": "[MEASURED]",
+      "receipt": "evidence/check-positive.log"
+    },
+    {
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-cigreen",
+      "argv": [
+        "./check.sh",
+        "--scoped"
+      ],
+      "rc": 0,
+      "provenance": "[MEASURED]",
+      "receipt": "evidence/check-scoped.log"
+    },
+    {
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-cigreen",
+      "argv": [
+        "./check.sh",
+        "--invalid"
+      ],
+      "rc": 2,
+      "provenance": "[MEASURED]",
+      "receipt": "evidence/check-error.log"
+    }
+  ],
+  "verification": {
+    "provenance": "[MEASURED]",
+    "host": {
+      "blender": "4.0.2",
+      "blender_package": "4.0.2+dfsg-1ubuntu8",
+      "architecture": "arm64",
+      "blender_path": "/usr/bin/blender"
+    },
+    "router": {
+      "coverage_percent": 100,
+      "files": 3969,
+      "positive_rc": 0,
+      "mutated_rc": 1,
+      "diagnostic": "Router error: undeclared component path: components/studio/look/USAGE.md"
+    },
+    "fragment_bullets": 5,
+    "hosted_selection_local": {
+      "motion_scene": {
+        "tests_passed": 9,
+        "elapsed_seconds": 6.5
+      },
+      "look": {
+        "tests_passed": 6,
+        "elapsed_seconds": 2.222
+      },
+      "rig": {
+        "tests_passed": 15,
+        "elapsed_seconds": 1.847
+      },
+      "production": {
+        "tests_passed": 18,
+        "elapsed_seconds": 10.768
+      }
+    },
+    "full_scoped_suites": {
+      "look": {
+        "tests_passed": 7,
+        "elapsed_seconds": 28.819
+      },
+      "rig": {
+        "tests_passed": 17,
+        "elapsed_seconds": 7.143
+      },
+      "motion_scene": {
+        "tests_passed": 9,
+        "elapsed_seconds": 6.839
+      },
+      "production": {
+        "tests_passed": 19,
+        "elapsed_seconds": 23.028
+      }
+    },
+    "logged_host_only": [
+      "test_look.BlenderTests.test_build_resume_and_vision_disposition",
+      "test_rig.RigTest.test_oracle_compares_explicit_native_scene_inputs",
+      "test_rig.RigTest.test_oracle_synth_reopens_fixture_and_measures_neutral_bind",
+      "test_production.ProductionTests.test_episode_background_render_archive_restore_and_resume"
+    ],
+    "admission": {
+      "router": {
+        "available_bytes": 62512984064,
+        "live_8g_scopes_bytes": {
+          "system.slice/docker-75ccfe32a40d042e7f627b3e8de1f5d9c6dd4a5c6b6f5228f1ac58311ee8b060.scope": 441470976,
+          "user.slice/user-1000.slice/user@1000.service/app.slice/medicion-dag204v-4152123.scope": 134848512,
+          "user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/metaviewer-arm64-8af940e3c4893d662f97874c.scope": 596987904,
+          "user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/run-r1b2b8ffb616a443b8f4214bfeb27ebab.scope": 180539392
+        },
+        "projected_headroom_bytes": 37781639168,
+        "requested_bytes": 8589934592,
+        "reserve_bytes": 16141410304
+      },
+      "studio_suites": {
+        "available_bytes": 61696143360,
+        "live_8g_scopes_bytes": {
+          "system.slice/docker-75ccfe32a40d042e7f627b3e8de1f5d9c6dd4a5c6b6f5228f1ac58311ee8b060.scope": 441470976,
+          "user.slice/user-1000.slice/user@1000.service/app.slice/medicion-dag204v-4152123.scope": 135282688,
+          "user.slice/user-1000.slice/user@1000.service/app.slice/run-r130d7e4e827b49f19411f80205fad120.scope": 23621632,
+          "user.slice/user-1000.slice/user@1000.service/app.slice/run-rb076778e48ca453fa4d24d89f3a045a5.scope": 70279168,
+          "user.slice/user-1000.slice/user@1000.service/app.slice/run-rc6eb111081ee49e3bd77699cba59d29a.scope": 1305051136,
+          "user.slice/user-1000.slice/user@1000.service/app.slice/run-rcb9f4275306846deb1bb421591d70296.scope": 1333215232,
+          "user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/metaviewer-arm64-8af940e3c4893d662f97874c.scope": 596729856,
+          "user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/run-r1b2b8ffb616a443b8f4214bfeb27ebab.scope": 181182464
+        },
+        "projected_headroom_bytes": 22422937600,
+        "requested_bytes": 8589934592,
+        "reserve_bytes": 30683271168
+      },
+      "encoder_parity": {
+        "available_bytes": 63069716480,
+        "live_8g_scopes_bytes": {
+          "system.slice/docker-75ccfe32a40d042e7f627b3e8de1f5d9c6dd4a5c6b6f5228f1ac58311ee8b060.scope": 441470976,
+          "user.slice/user-1000.slice/user@1000.service/app.slice/run-r6121164adfe24935964e56fb1378b3a5.scope": 64458752,
+          "user.slice/user-1000.slice/user@1000.service/app.slice/run-r8fa5efca101e4cdca269444aa4a91304.scope": 33583104,
+          "user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/metaviewer-arm64-8af940e3c4893d662f97874c.scope": 596799488,
+          "user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/run-r7e0291a818cc4c43bc677eff92863b9e.scope": 377085952,
+          "user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/run-rf1b5e45b39e14d76abef4a2adecac353.scope": 23658496
+        },
+        "projected_headroom_bytes": 30125334528,
+        "requested_bytes": 8589934592,
+        "reserve_bytes": 24354447360
+      },
+      "earlier_refusal": "evidence/admission-refusal.json"
+    },
+    "effective_suite_scope": {
+      "cpus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "limits_bytes": {
+        "memory.high": 6442450944,
+        "memory.max": 8589934592,
+        "memory.swap.max": 0
+      },
+      "nice": 0
+    },
+    "default_scene_before_after": [
+      {
+        "module": "baseline",
+        "sha256": "776a3d63a43119e88d0e5bd52729010a4786f089c7902bcef73d9d906ef93a43",
+        "stream": [
+          {
+            "codec_name": "h264",
+            "nb_read_frames": "3",
+            "r_frame_rate": "24/1"
+          }
+        ]
+      },
+      {
+        "module": "blender_worker",
+        "sha256": "776a3d63a43119e88d0e5bd52729010a4786f089c7902bcef73d9d906ef93a43",
+        "stream": [
+          {
+            "codec_name": "h264",
+            "nb_read_frames": "3",
+            "r_frame_rate": "24/1"
+          }
+        ]
+      }
+    ],
+    "clock_fixture": "test_motion_scene.MotionSceneTests.test_clay_movie_encoder_preserves_small_fixture_clock",
+    "stubs": []
+  },
+  "pending": {
+    "hosted_rerun": "AUSENTE",
+    "underlying_original_hosted_exception": "AUSENTE",
+    "tests.test_hygiene": "Awaiting orchestrator's committed router refresh",
+    "generated_router_paths": [
+      "catalogue/nodes.jsonl",
+      "catalogue/routes.tsv"
+    ]
+  }
+}

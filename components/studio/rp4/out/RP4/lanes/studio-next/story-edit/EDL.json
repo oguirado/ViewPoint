@@ -1,0 +1,17 @@
+{
+  "schema": "rp4.story-edl/v1",
+  "unit": "SN-C-STORY",
+  "episode_id": "gemdroid-tv-story-clay",
+  "fps": 24,
+  "resolution": [640, 360],
+  "edit_ranges": "zero-based half-open; assembly source ranges are one-based inclusive",
+  "shots": [
+    {"id": "establish", "edit": [0, 120], "source": [1, 120], "handles": [0, 0], "transition_in": "start", "camera": "wide", "scene_clock_start": 0, "in": {"crt": "off", "play": "up"}, "out": {"crt": "off", "play": "up"}, "beat": "GemDroid notices the dark CRT and turns to face it."},
+    {"id": "approach-press", "edit": [120, 408], "source": [1, 288], "handles": [0, 0], "transition_in": "cut", "camera": "master", "scene_clock_start": 120, "in": {"crt": "off", "play": "up"}, "out": {"crt": "on", "play": "up"}, "beat": "In one continuous full-body camera, GemDroid walks right, loads the lead boot, presses PLAY and looks up."},
+    {"id": "discovery", "edit": [408, 528], "source": [1, 120], "handles": [0, 0], "transition_in": "cut", "camera": "crt", "scene_clock_start": 408, "in": {"crt": "on", "play": "up"}, "out": {"crt": "on", "play": "up"}, "beat": "Eyeline cut to a lit CRT. Its image matches the head tilt and raised fork."},
+    {"id": "reaction-end", "edit": [528, 720], "source": [1, 192], "handles": [0, 0], "transition_in": "cut", "camera": "reaction", "scene_clock_start": 528, "in": {"crt": "on", "play": "up"}, "out": {"crt": "on", "play": "up"}, "beat": "Same side of the axis. GemDroid tests the reflection with a second small wave, recognizes itself and settles."}
+  ],
+  "marks": {"footfalls": [151, 168, 185, 202, 219, 236, 253, 270], "stance_inclusive": [[135, 151], [151, 168], [168, 185], [185, 202], [202, 219], [219, 236], [236, 253], [253, 270], [270, 287]], "loaded_stop": 270, "reach_start": 294, "first_touch": 322, "cap_bottom": 328, "crt_on": 328, "release_start": 349, "cap_up": 355, "hand_clear": 368, "recognition_hold": 657},
+  "controls": {"early_activation": 300},
+  "delivery_status": "fixture_only"
+}

@@ -1,0 +1,265 @@
+{
+  "commands": [
+    {
+      "command": "python3 -B editorial.py discover",
+      "rc": 0
+    },
+    {
+      "command": "python3 -B editorial.py execute --request fixture/request.json --out delivery",
+      "rc": 0,
+      "receipt": "delivery/receipt.json"
+    },
+    {
+      "command": "python3 -B check.py inspect --bundle delivery",
+      "rc": 0,
+      "receipt": "evidence/check-positive.json"
+    },
+    {
+      "command": "python3 -B panel.py prepare --bundle delivery --out review",
+      "rc": 0,
+      "receipt": "review/job.json"
+    },
+    {
+      "command": "python3 -B board.py --out BOARDS",
+      "rc": 0
+    },
+    {
+      "command": "python3 -B blocking.py --out BLOCKING",
+      "rc": 0
+    },
+    {
+      "command": "python3 -B sound.py --out SOUND",
+      "rc": 0
+    },
+    {
+      "command": "python3 -B conform.py --timeline delivery/timeline.json --out CONFORM",
+      "rc": 0
+    },
+    {
+      "command": "./check.sh positive",
+      "rc": 0,
+      "receipt": "evidence/check-positive.json"
+    },
+    {
+      "command": "./check.sh negative",
+      "rc": 1,
+      "receipt": "evidence/check-negative.json"
+    },
+    {
+      "command": "./check.sh invalid",
+      "rc": 2
+    }
+  ],
+  "files": {
+    "LICENSE": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
+    "RESULT.md": "553fa39a051747542a2ae54ff96ceb7068a97f817b134c608bbc6553961db521",
+    "USAGE.md": "47dc1766b4992ebe6f53c38046cc9984878bfa6572910ec03fac2c5c9b314147",
+    "blocking.py": "90f69182df240be437ae763e316cb1a5e9d7df574f70f8213d99e8ca41c1da74",
+    "board.py": "ff22a86887fbe1c56290f98e90b178565b4a8e455de4f224c29b7b254019f428",
+    "check.py": "d2fffe137a82874d41d0148fab48502fc9d448b190f554069689c52506a50c9a",
+    "check.sh": "6f545602bb68a95c3c406fadbeb806e84eb4ec5aff78821e10ddf6b2deb810e7",
+    "common.py": "5621568882afc9ca4a96c1f615eeb64cb41bb7e1d96bee2288d0f6f61cf5b594",
+    "conform.py": "7c58ad48cf9a00fa85b63c6e586aff4fb5656048d7910a4d7a5e40f28c6f2792",
+    "delivery/blocking.json": "fc08b13856c638da4634dff909aae374249937def9c9253e735fc7cc36b14b7a",
+    "delivery/boards.json": "bcfef00b025f726ba568f26fb9012ad258d7473e2ff1b186029408ff426ddd89",
+    "delivery/boards/approach.png": "259f8e37c585795499b3fd832c1e58894dbeb8704086650876733584eecd40c9",
+    "delivery/boards/reply.png": "f672810ab4b20bc6f409b941d1676e64fa4b10bad740beace37f878f4149271c",
+    "delivery/captions.en.srt": "807c107ba664d6b122da1977a521716355eaf6b527b9b265f83f81b18d501636",
+    "delivery/master.mp4": "4485c4020513295e2b4b02d32a7f9ad32e5e7203fd4b031c5d154dd9b63f4ad4",
+    "delivery/mix.wav": "4539402db23f4282b1598c428d48b857d9cec6af6385280c59de3fcb793b0618",
+    "delivery/receipt.json": "64e74d6e5012affc5e3afef7697c25dbb141fb34766caa14c4c2637057291980",
+    "delivery/shots/approach.mkv": "f199cbb388112eee9a7b97c8d9b21e7f225cf6cd42671b5dd7e7ab2b7cb275b1",
+    "delivery/shots/reply.mkv": "e9b379d40238938fa5f4a4bb698474f9fccd31e7710ac74bbf7f32d7f64597aa",
+    "delivery/sound.json": "bdf58ba76bc7205121994de5ad9f58a268d8e11899733aaa3b162fd68f39fcac",
+    "delivery/stems/room.wav": "42a1abc2ac049f2ac461d3b94bb22ccfe81cfc16c051241a4961b723f2272289",
+    "delivery/stems/signal.wav": "36a5cf91141bd9b6f6416b5c6e0847d6c63e58d37cda2703f13b6108e1a43f9d",
+    "delivery/stems/steps.wav": "679288d0acba8140be25e0cb5b5cede28fc1613b7b40f12667950a5082343cff",
+    "delivery/stems/switch.wav": "20c7baa5559237187617ea46d331bd0aa7348ff544283f0c1b6d80fae821f2a6",
+    "delivery/timeline.json": "48599d2deaa331e29ad9fbdb9c62637ba9a7ba9c6b1dd8ddc420f79996696a4b",
+    "editorial.py": "cb7ff643c61ba0c1718984f936de0c33fce68c290c1b59f8916bf81ba51bb119",
+    "evidence/check-negative.json": "9561a9f49c4c7adaddf6471f08f70fdee9d0652c1dcbd14addfd9eb3988096df",
+    "evidence/check-positive.json": "cf0357ffdd241bbc865826f0cc33e146f23aea2e4d8a45643aace8ab9226369d",
+    "fixture/blocking-plan.json": "b1f14018bd0d32fdb112caa1793fc7a80a6eb13f3d633518171d6c89ca46db39",
+    "fixture/brief.json": "a4798a40631a93b8bc5b367c42ce3d2ac022463f6577868f5798eb9a325aa5cf",
+    "fixture/cameras.json": "2e55b6e5249e6277983be65e698c239dd72e06ed91b4fb8c65bfd392ef591351",
+    "fixture/clay-proxies.json": "0c46ec9e5f2918d4d87ce2f0c24c9b62cc9ccbbce24bf6fa06355d8f7ae97a40",
+    "fixture/cue-sheet.json": "69c9a7c6e61d384ea11cba5f4b61f9450656aeb0224dd3da445dc1aa0b857324",
+    "fixture/lighting.json": "c74287a0777f88213fcc06d3f6e2736e4b323affaa410379bbe7d7d69f9d3c83",
+    "fixture/request.json": "8e128475425ffcc16e372b49b27fa89e4fa62c9e554dbd6acc25200fe60a60ad",
+    "fixture/upstream.json": "2e5e76e997157a980ce8b8d67556d750492c342086794c964bef84a7f22be693",
+    "panel.py": "83cc76691432631cd24e3e54a4edf91a719c01411ef111cf85fddee946eab638",
+    "review/cut.mp4": "4485c4020513295e2b4b02d32a7f9ad32e5e7203fd4b031c5d154dd9b63f4ad4",
+    "review/job.json": "b78e824a9a30e1cc8637d03b4dc61bcdf17a431ce95f87bf9cc6bf2c68383537",
+    "schemas.json": "da3e97fd06634d48a427c2a0857d25b3b8be993dfea3ea7f919dca6203b655ca",
+    "sound.py": "289b0753c4bb037184164a18052e1a5db9b5e713f1b02dd6b383a368e4cd3a44",
+    "verification.py": "481b18ae4f508ae84818b1da2cd43a16c6642a93a377e80723d3c58da84a3386"
+  },
+  "input_pins": {
+    "accepted_lanes": {
+      "studio-next/episode-adapter": {
+        "inputs": [
+          {
+            "path": "../episode-adapter/out/timeline.json",
+            "sha256": "18ed5fb473e9ee2371452830335978a0e4162df1306d3609b4f4823a35f2804b"
+          },
+          {
+            "path": "../episode-adapter/review/receipt.json",
+            "sha256": "c4f1fa5c9df2641b5178f06ba6f7e435a76b87ec212132480db904622b36762e"
+          }
+        ],
+        "outcome": "done",
+        "review": {
+          "path": "../../REV-studio-next/episode-adapter/review.json",
+          "sha256": "e111574cf22a587607eed2516d839234e62b2840e7624d5521a6b2451376df87"
+        },
+        "unit": "SN-C-EPISODE",
+        "verdict": "ACCEPT"
+      },
+      "studio-next/layout": {
+        "inputs": [
+          {
+            "path": "../layout/CAMERAS.json",
+            "sha256": "47e714469aa415edaae86a67e28e46207ce6829edaee6666da17e587840bda9c"
+          },
+          {
+            "path": "../layout/verification.json",
+            "sha256": "ad8704c2a77cb94c63e88ffdef0df246221c7f2028a26cf116fe5ef5a0d615dd"
+          }
+        ],
+        "outcome": "done",
+        "review": {
+          "path": "../../REV-studio-next/layout/review.json",
+          "sha256": "fce7b646fc56de239fd70beb8403fa1b93148d68f83fc090103d2f373cc8bff0"
+        },
+        "unit": "SN-C-LAYOUT",
+        "verdict": "ACCEPT"
+      },
+      "studio-next/performance": {
+        "inputs": [
+          {
+            "path": "../performance/proxy_dimensions.json",
+            "sha256": "5c791dc004bb3b3901b641d10dede7bbcfa6d778d99e3211117a47ddfb38164a"
+          },
+          {
+            "path": "../performance/action-contract.json",
+            "sha256": "043192f880e7b59c2ceb62460a4964d22b4737cad3df8f2c15f38ca6260bf560"
+          },
+          {
+            "path": "../performance/CLAY_REPLAY_PINS.json",
+            "sha256": "e8749539352fae7035f903fdf8a669527c6a0cbcd2c745dbc9f801ac7647bc73"
+          },
+          {
+            "path": "../performance/layout-replay/review/receipt.json",
+            "sha256": "4ba7bbca2c1aa180b7835ffd519bc9a05c662566abe00cf7036a4383baed2124"
+          }
+        ],
+        "outcome": "done",
+        "review": {
+          "path": "../../REV-studio-next/performance/review.json",
+          "sha256": "34137bd7b9963ab44b62cea83cb32a3264ffaf0e88d03ac904c1069b40184767"
+        },
+        "unit": "SN-C-PERF",
+        "verdict": "ACCEPT"
+      },
+      "studio-next/story-edit": {
+        "inputs": [
+          {
+            "path": "../story-edit/inputs/proxy-assets.json",
+            "sha256": "98a952f98273143392a8db82cbdb0243c3db157f8d9123c5514fce2e1e0837c0"
+          },
+          {
+            "path": "../story-edit/inputs/cues.json",
+            "sha256": "e3b07bfabdd243b2a7a122298ac74207798ff10319daacca95a8d1cac3009338"
+          },
+          {
+            "path": "../story-edit/EDL.json",
+            "sha256": "aac159c00014d2a1c24e17583527689f7a3984f9ac010a6d1c132328807019ea"
+          }
+        ],
+        "outcome": "done",
+        "review": {
+          "path": "../../REV-studio-next/story-edit/review.json",
+          "sha256": "6998c835c14427c46f50c629253179c72b4c3c23e02c5312f042be11d7e39ea9"
+        },
+        "unit": "SN-C-STORY",
+        "verdict": "ACCEPT"
+      },
+      "studio-next/unattended-production": {
+        "inputs": [
+          {
+            "path": "../unattended-production/fixture/create_scene.py",
+            "sha256": "1c2e34a3062312c8b72908536c82395100dd04dd4b72956aa16e07392521379e"
+          },
+          {
+            "path": "../unattended-production/USAGE.md",
+            "sha256": "852d9999a12abe96780d7359459907d39ce99d1f86fdfc4d97a01fb2194d3a39"
+          }
+        ],
+        "outcome": "done",
+        "review": {
+          "path": "../../REV-studio-next/unattended-production/review.json",
+          "sha256": "501d8a886599d648c8e6a7fb41b8b2337c47190607dc9a50072ec8179d524783"
+        },
+        "unit": "PS-B-UNATTENDED",
+        "verdict": "ACCEPT"
+      }
+    },
+    "package": [
+      {
+        "origin": "supplied context package",
+        "path": "ctx.md",
+        "sha256": "e4d0f71597fe64fc8b03ccb59c71939c515bdb6c4101427b99bbb3862f73e11f"
+      },
+      {
+        "origin": "supplied context package",
+        "path": "wave/oneshot-inputs/task.md",
+        "sha256": "a939787965dc7228b6fb5acec6c321bafa64e9cfe324a5a9c6810d724d766f5b"
+      }
+    ],
+    "project": {
+      "blocking-plan.json": "b1f14018bd0d32fdb112caa1793fc7a80a6eb13f3d633518171d6c89ca46db39",
+      "brief.json": "a4798a40631a93b8bc5b367c42ce3d2ac022463f6577868f5798eb9a325aa5cf",
+      "cameras.json": "2e55b6e5249e6277983be65e698c239dd72e06ed91b4fb8c65bfd392ef591351",
+      "clay-proxies.json": "0c46ec9e5f2918d4d87ce2f0c24c9b62cc9ccbbce24bf6fa06355d8f7ae97a40",
+      "cue-sheet.json": "69c9a7c6e61d384ea11cba5f4b61f9450656aeb0224dd3da445dc1aa0b857324",
+      "lighting.json": "c74287a0777f88213fcc06d3f6e2736e4b323affaa410379bbe7d7d69f9d3c83",
+      "upstream.json": "2e5e76e997157a980ce8b8d67556d750492c342086794c964bef84a7f22be693"
+    },
+    "unit_row": "AUSENTE",
+    "workspace": {
+      "context": {
+        "path": "../../../../../CONTEXT_RP4.md",
+        "sha256": "dfae562d924abefedf1f0d9f86c0c756eadf9849d6958dcd92cff205f7abe8b9"
+      },
+      "license_archive": {
+        "path": "../unattended-production/local-episode.tar.gz",
+        "sha256": "c53ed9750cf9086997c392e42a5c5659f7a3c9f06b4042a16f464112f907182b"
+      },
+      "plan": {
+        "path": "../../../RP4_PLAN.md",
+        "sha256": "d58841f31102789e863b225a7d6c5ac8cf141e5bff61f648868b00e2abd4eb9a"
+      },
+      "strategy": {
+        "path": "../ctx-1127c/STRATEGY_PRODUCT_STUDIO.md",
+        "sha256": "560ef72a3512ef4c497ac7f4141f066c24c0701ea0d391b909c874834f043312"
+      },
+      "units": {
+        "path": "../../../RP4_UNITS.jsonl",
+        "sha256": "ca53d0b7afd82318e10a6c8a38a5d08892b236b37497a23a1290687988716724"
+      }
+    }
+  },
+  "locale": {
+    "LANG": "C.UTF-8",
+    "LC_ALL": "C.UTF-8",
+    "TZ": "UTC"
+  },
+  "runtime": {
+    "backend": "CPU clay",
+    "external_effects": []
+  },
+  "schema": "rp4.editorial-manifest/v1",
+  "status": "PASS_EDITORIAL_FIXTURE",
+  "unit": "PS-D-EDITORIAL",
+  "write_surface": "studio-next/editorial-departments"
+}

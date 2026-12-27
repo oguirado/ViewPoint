@@ -1,0 +1,97 @@
+{
+  "schema": "rp4.sn-view-u12.visibility-hold/v1",
+  "unit": "SN-VIEW-U12",
+  "status": "HOLD_INSUFFICIENT_SCREEN_AREA",
+  "rc": 1,
+  "candidate_pass": false,
+  "ending_phase": "visibility",
+  "incumbent": "SN-VIEW-U11",
+  "incumbent_factory_receipt_sha256": "f2de1f4dac9096ffbff791c752fba3dbf149fb704f7b771738c18f14e77dec08",
+  "incumbent_wonder_review_sha256": "8f216b4311f4accdc4e0db991911f552e31282f6632211d06d52d0d7d83d4ca1",
+  "incumbent_scene_sha256": "06a8a3d7a9d64e13d6921d0cb960540beb8322d56dda87abcb392133ae8c8434",
+  "incumbent_take_sha256": "f96dcf604f005fe08f10fa89862937cd9df88da88144d5802ffcac93899b8858",
+  "visibility_sha256": "1c22c3341aa0f6c5fa657f4949f779d6add42ef7116cb5db9ded778171ae3e4b",
+  "diagnostic_incumbent_contact_sheet_sha256": "cb55b6186a8915818a1e50d5363257f2adfbf032f21119fd8f4c8c0f702e7dd8",
+  "measurements": {
+    "pre_cut_frames": [
+      222,
+      239
+    ],
+    "pre_cut_seconds": 0.75,
+    "pre_cut_all_triangle_landmarks_visible": true,
+    "pre_cut_triangle_width_range_px": [
+      531,
+      581
+    ],
+    "pre_cut_triangle_height_range_px": [
+      356,
+      386
+    ],
+    "reaction_frames": [
+      240,
+      288
+    ],
+    "reaction_seconds": 2.0416666666666665,
+    "reaction_screen_edge_only_frames": 49,
+    "reaction_approximate_rim_width_range_px": [
+      21,
+      21
+    ],
+    "reaction_rim_sample_area_range_px2": [
+      17675,
+      17675
+    ],
+    "reaction_visible_flat_glass_samples": 0,
+    "reaction_visible_triangle_samples": 0,
+    "reaction_signed_distance_range_m": [
+      -0.13527768850326538,
+      -0.13527768850326538
+    ],
+    "reaction_triangle_landmark_first_hits": [
+      "CRT front trim",
+      "CRT glass gasket"
+    ]
+  },
+  "candidate_artifacts": {},
+  "candidate_artifacts_absent": [
+    "take.blend",
+    "take.mp4",
+    "contact-sheet.png",
+    "REVIEW_blind.mp4",
+    "KEY_operator.json",
+    "evidence/factory-receipt.json"
+  ],
+  "candidate_negative_controls": {
+    "equal_brightness_uniform": "AUSENTE",
+    "intact_symbol_before_contact": "AUSENTE"
+  },
+  "gates": {
+    "positive": {
+      "command": [
+        "./check.sh",
+        "positive"
+      ],
+      "rc": 0,
+      "file": "evidence/check-positive.json",
+      "sha256": "70d138175b343e6cbeb319b4aea6dd99f80662f6ddba03a218b06d1bd62cbc45"
+    },
+    "negative": {
+      "command": [
+        "./check.sh",
+        "negative"
+      ],
+      "rc": 1,
+      "file": "evidence/check-negative.json",
+      "sha256": "0fbdc59efa2b1e9b151981c7a3858816b5d6d387acabe76b049824dad511310e"
+    },
+    "invalid": {
+      "command": [
+        "./check.sh",
+        "invalid"
+      ],
+      "rc": 2,
+      "file": "evidence/check-invalid.json",
+      "sha256": "71b89f3b84776b6dbf382c0890d16178b1012e81fa8112cd3bad8a1966161df7"
+    }
+  }
+}

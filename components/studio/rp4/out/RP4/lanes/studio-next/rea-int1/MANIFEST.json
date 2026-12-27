@@ -1,0 +1,348 @@
+{
+  "bindings": {
+    "accepted_export": {
+      "branch": "rf/night-1125",
+      "commit": "bb02af691e",
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea",
+      "pin": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/PIN.txt",
+      "receipt": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/REA_PIN_NOTE.md"
+    },
+    "accepted_units": {
+      "RV_CALIBRATED_INPUT_BINDING_BRB": "04a25abf8f",
+      "RV_DECLARED_CONTACT_DISPLACEMENT_BRB": "fa3440815b",
+      "RV_FACE_CENTRED_BRA": "59d570d295",
+      "RV_FACTS_VIEW_BRA": "4958f2c5c8",
+      "RV_FINAL_PIXEL_OWNERSHIP_BRC": "376b8ad716",
+      "RV_GAZE_ON_TARGET_BRA": "c97ee260b4",
+      "RV_MEDIA_SCHEMAS_BRA": "bb02af691e",
+      "RV_NUMBERED_MEDIA_AND_SCHEMAS_BRB": "d4b287b1e3",
+      "RV_PLATE_FREE_BRA": "8c409cff23",
+      "RV_RECORDED_CALIBRATION_WITNESS_BRC": "b559d72445"
+    },
+    "answers": "/home/OPERATOR/Música/ORQUESTADOR_WAVEMIND_PROYECTOS/shared/viewpoint/VISION_SDK_ANSWERS_3D.md",
+    "branch_tip_under_review": {
+      "commit": "b89db75b98",
+      "unit": "RV_REVIEW_CLI"
+    },
+    "canonical_unit_row": {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/RP4_UNITS.jsonl",
+      "status": "AUSENTE — no inventar"
+    },
+    "feedback_schema": {
+      "line": 1,
+      "path": "/home/OPERATOR/Música/ORQUESTADOR_WAVEMIND_PROYECTOS/shared/viewpoint/FEEDBACK_REA_REVIEW.jsonl"
+    },
+    "lanes": {
+      "face": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/face",
+      "view-u1": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1",
+      "view-u1b": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1b",
+      "view-u2": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2",
+      "view-u5": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u5"
+    },
+    "package_sources": {
+      "ctx.md": {
+        "sha256": "3f9a5a7b12bc91a323f388bcdc1b14cbce18a8ee8ad938930c4ad4df42a4b426",
+        "status": "CITED"
+      },
+      "wave/oneshot-inputs/task.md": {
+        "sha256": "79eb1c6d973f7b576f12d50a35d7075988e012f1e4bcea4a4c00ea117d3c5a35",
+        "status": "CITED"
+      }
+    },
+    "read_only_upstream_repository": "/home/OPERATOR/Documentos/publish/viewpoint-assembled",
+    "review_contract": "/home/OPERATOR/Música/ORQUESTADOR_WAVEMIND_PROYECTOS/shared/viewpoint/REA_REVIEW_CONTRACT.md",
+    "under_review_at_export": [
+      "RV_CONTACT_MASK_DISTANCE_BRC",
+      "RV_EYE_RAY_PIXEL_DISAGREEMENT_BRB",
+      "RV_FORWARD_RAY_INTERVAL_BRC"
+    ]
+  },
+  "commands": [
+    {
+      "argv": [
+        "python3",
+        "-W",
+        "error",
+        "-m",
+        "py_compile",
+        "rea_adapter.py"
+      ],
+      "env_override": {
+        "PYTHONPYCACHEPREFIX": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/.compile"
+      },
+      "rc": 0
+    },
+    {
+      "argv": [
+        "bash",
+        "-n",
+        "check.sh"
+      ],
+      "rc": 0
+    },
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "-"
+      ],
+      "rc": 0,
+      "stdin": "Scan symtable scopes against module bindings and Python builtins",
+      "undefined_names": 0
+    },
+    {
+      "argv": [
+        "npy",
+        "find",
+        "SN-REA-INT1",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/RP4_UNITS.jsonl",
+        "--k",
+        "3"
+      ],
+      "complete": true,
+      "rc": 0,
+      "unit_row_found": false
+    },
+    {
+      "argv": [
+        "/usr/bin/time",
+        "-f",
+        "elapsed=%e rc=%x",
+        "./check.sh",
+        "positive",
+        "--record"
+      ],
+      "elapsed_s": 27.59,
+      "rc": 1,
+      "status": "DISAGREEMENT"
+    },
+    {
+      "argv": [
+        "./check.sh",
+        "positive"
+      ],
+      "rc": 1,
+      "status": "DISAGREEMENT"
+    },
+    {
+      "argv": [
+        "./check.sh",
+        "negative"
+      ],
+      "rc": 1,
+      "status": "EXPECTED_MISMATCH_REJECTED"
+    },
+    {
+      "argv": [
+        "./check.sh",
+        "invalid"
+      ],
+      "rc": 2,
+      "status": "INVALID_USAGE"
+    },
+    {
+      "case": "face-positive",
+      "rc": 0,
+      "shell": "First FEEDBACK_ROWS.jsonl repro command, resolved exactly as logged"
+    }
+  ],
+  "environment": {
+    "LANG": "C.UTF-8",
+    "LC_ALL": "C.UTF-8",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "TZ": "UTC"
+  },
+  "files": {
+    "AGREEMENT.json": {
+      "bytes": 87980,
+      "sha256": "93d886eb9231f625b2d17362341fe387684b01a20156d404ea851f65cc2479c8"
+    },
+    "CALIBRATION_PERTURBATION.json": {
+      "bytes": 29150,
+      "sha256": "f3ff7b3ec769307409958a72e14e8b1ac004465985cf98197da893bb597de463"
+    },
+    "FEEDBACK_ROWS.jsonl": {
+      "bytes": 11995,
+      "sha256": "a337f7a36e2fc3664328bf5033b96e18250b4952fb2828a4d0f9f56e06e4131c"
+    },
+    "RESULT.md": {
+      "bytes": 2645,
+      "sha256": "ff1cb67c8db80a108411542ea450b5ef48fce501f2bf9f957e0eb3221f1104d6"
+    },
+    "check.sh": {
+      "bytes": 159,
+      "sha256": "59c31638632ae24a992255c38f2ab6c984d72d6195c33b5a3c3c74fd95230a96"
+    },
+    "rea_adapter.py": {
+      "bytes": 37753,
+      "sha256": "bf718cd79af7998082682cf08d7ed3d0255aa087b369c326b4f217b793d3ad59"
+    }
+  },
+  "input_pins": {
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/RP4_UNITS.jsonl": "ca53d0b7afd82318e10a6c8a38a5d08892b236b37497a23a1290687988716724",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/face/MANIFEST.json": "2db0055c8ceae6f8954afae67d356ce999b12618f44f6ea47d6f817d3a60398e",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/face/evidence/delivery-frames.jsonl": "e8f8d953549bddbd787eabafd110d9c1e3c2e07a6391b50b06b1a4dac57ce77e",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/face/take.mp4": "73b80e1807a92c11f7faca70c9734f9c4732c19085c35a558f022bcc01974d37",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/REA_PIN_NOTE.md": "1feb44e8c3820a041a03a228906651cee6be82d023b578ce7276b8440f57404c",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/PIN.txt": "701b87053bec5d0b9a484a91fab9da3ea35d1cacd6c3eeb91e80b7d277cfc57d",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/calibration/binding.py": "e066159279894a3cc7a36b97a43109e3d21393b83231412a3fc7bee294e1eefa",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/contact_reads/detector.py": "de12795f8a7b022c4df65528c62e2c3bf45ce44ef3db93c9b1a3565d4917bebd",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/contributors/plate_free.py": "d722ef26313484b2c627e4ff3e4230d68706fa260c426c3681bccf4d1516b1bd",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/face_centred/__init__.py": "aa4329cf7f85b62b8d80d52729144a63cdc6c57c0b6c5587b7e84894f8dc7942",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/face_centred/detector.py": "2021d7a5d6f58917b3a83a4b60d2ba233919e9468503fc5de3fab3f84fec0d6d",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/gaze_on_target/detector.py": "e9023492a3e46e7d2e78e7d56d38e20ffffa2f28b47c1a41d37a21daf9302061",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/inputs/adapter.py": "46eda60e76570ce10fd1e312e701528d25f7c4824ce728a156a12aa01d658966",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/inputs/recorded_view.py": "8defbc95269b5a951578733f574725263c60e433a9db789ebf94ae7030d17e28",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/media/questions.schema.json": "6151ee7f86df7ebc8ab00fab8f22eadac5025c6d55c0763bc926025acebca4f5",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/media/result.schema.json": "a08a60b09a6d5c5b94ae32f4ee122c0640f39edc8c479321c5f1692f0e10b6c8",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/media/sample.py": "cf961dec8ed7289b6d640940d56e7cf16b12fef41ca3114bff1c33bdff1a4841",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/media/validate.py": "6bb627f7be76cc45173c91b9896ecae326414f56141e1571ae9bcf78a311a0e2",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/plate_free/__init__.py": "96e2b4f9815b365ec57fb91a51f4c6133ccbc03fcc6315640c0baede97551970",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/plate_free/detector.py": "f01d736e9728913b924399d5d9f3e6c448b5eac5d7a20c46098e20c56e361558",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/pose_residuals/geometry.py": "5bd7e808b89f3e64784e3a6e2cfb99ee4c0164e2e92b39a7024a9a24b969dffc",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/recorded_gate/binding.py": "33bf8cb779b4a0a6f319a80700be5ec3acf98ec181dbe5a472d0466989a09dd0",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/source/__init__.py": "9636ce5cfe7180eb5a971ff5af1f2a4288651e05e534ff15ce67f768250d2de1",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/source/ingest.py": "37d469187f8f9a93328d8a3d619a6aeecfb1e70c7b53aedab8ef4dad0f8d68c2",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/source/media.py": "6c567099b2563cb299516fe9de3188f7e4818ec8017fb3c038eb570eea4bb0dd",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/source/proc.py": "2066e78af2a1108f2f7e2ab6ff1f206e3a9035a66261fd5da3e4f7ddb12c3cb0",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/source/queue.py": "4944cf5565f2b76cd38292e25ea7498fc5b7c1e57b18337adaccb554118c1ced",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/source/records.py": "69a936033ee80925a9f684789570da15d1a452108ad63a1c3299856c9bbee7d0",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/source/timeline.py": "9c63eea361dea1367dae9ce55ea5d87dda0400c810d9f36e8148ac72b335211a",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/video_rea/__init__.py": "c77f70f4a7d9f95c904debede23d62e8ecb667714b6860ea6fdf1e6396a1b311",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/video_rea/expose/__init__.py": "c7e00cb31aeb7097d3eacaa2f370991c22928c0bf0ffa2e8b78c9f9ccd8f7387",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/video_rea/expose/catalog.py": "e957fa22e84fe4a9ba5c2e8bec84af886ccedf762620d69aa2bda2bef87c055f",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/video_rea/expose/lane.py": "15bed3d30e1acc08780199c2431dfe07d97834df94af803c11f05169e1c772f9",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/video_rea/expose/preview.py": "91ea951a7528369f4cf137b18012d75185f24714b6423c88f7f90ff1c0b371a2",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/video_rea/expose/wire.py": "c0f8b44f0ea2948d76bd26d8cf7e084e529c5ee523f81e9c9bad2e47ca8f2d60",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/MANIFEST.json": "0155eb7b97f85428eff5e9a2c19e43e2d6cd12784f8deedb8c9fa24e413ee884",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/evidence/check-negative.json": "1b9606d61c5df765ccb08a0b506604102e8eb38fa99b75696e1eb063965b8212",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/evidence/check-positive.json": "64bd3b1e708784d1a20bc787b52c1497eaa25843d847fdb1aa3e0bff6b38675a",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/evidence/coverage/dome-aov-0029.png": "f37aaf06aa111adb23547d614930d680f204dc5eb9fc3e6d918ea83c4b5b15f9",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/evidence/coverage/eye-left-0029.png": "68f56887efb952467fc18070adbc13b4f0a11e9abf89281c21b5f79d554e6491",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/evidence/coverage/eye-right-0029.png": "a3f51c1feeb1aaf9b952068b9e80a8e84aa54e3b2b7f705eb362ea437fe3c06c",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/evidence/coverage/head-0029.png": "c4ef9677e90015717b5fa0ca08a624bb72d65b5d69ba131e0830964dcd56dfae",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/evidence/coverage/visor-0029.png": "2115dee910cbb3b5b62b5952ec012fd562a144f8cd1bf1c6e764f1da9b9c4651",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/evidence/gate-negative-scene.json": "78b4ad92cdb535d0ef7d6f3e756cf4ea4f5916a905887156fd223160f7a0e373",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/evidence/gate-positive-scene.json": "4c7f6ca8e9a8800afed2e3f3d184eb689d0502f50e72e8783290736ab9e67e88",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/evidence/render-frames.jsonl": "39ef6993ee56da994ef0db01fef454632a47c92000290ccea8d55bbc43c9abf9",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0029.json": "3d4ae7de36d2c71daf7c63a12df0c3b6dcadcfb2f0dde9f8a2939f29178452c1",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0174.json": "c3e7ccd5fa332599fb9b874e54d540b80e85b068f598afda27c40643f2665028",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0175.json": "19a78d3614df110465fd8a24d6a7d7dd5dd7442472635ebf9e42e75468c1f60a",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0176.json": "43ef8848a2eeb7b6f8f4c9e66907f0473c7ff22105e2bca6ed9a3869f6d2b475",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0177.json": "9e764cb42fa6fb83e5310d1f4155e2a5c8cf4b9cc427d7d1107e0c0531b4a78f",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0178.json": "4833fe1438f43c1485abaa8116bb50d89d11bb53a0873b2658298081f44148c8",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0179.json": "338b3033d6182592cab52562da33be7d19085136f0adb071ceecc8e403d7f417",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0180.json": "8110646c425ec37ff285d5780ae3466ab07e3f1ffd5dd20b1c1593fbc8e8c0de",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0181.json": "7cdd6efdba75160727168cf3cdef6e9214af462a57f498e653d8aa677f3c1171",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0182.json": "847fd989ede86630aa6aca7c76b17bb9d33636a266e48440e648413d20e20a25",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0183.json": "b377eb4c5406f4becdcde5d6db6aa606a599339f5268afb41de8c6fee07091a3",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0184.json": "9c012abfc6c93debc2c728f9659c0f632d64b167873f2cbc76b777df5aa4ff93",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0185.json": "ba4a7985e1889f619e4a3266fbf20fbce258ca65df80a35a77a68ac35d380554",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0186.json": "f5c97d1b9461afeb2cc39b7bae18b8c135d7442c9ee9edf93a57c474aca05335",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0187.json": "0a98de28343fc62ca5699cee7b1cbcca6175dc361e6bb23e91cb5ae4650e0ff2",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0188.json": "47fa8e62ca83feb4ce245e93eaf1bcb94c0cd8093496ec30897dcf2d83e696a8",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0189.json": "4e6a9e91d71910f2936aab8f5fbee7ed19b324c5e07ec1a8839b0d36f8f9f099",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0190.json": "de7f10adbe778b42d029774875c3cc2c3026293cc98115d6dcc9dbc29bbfccdf",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0191.json": "639553dfc5b71d10d80d9f51c0a560caeff88cf8e3490fae58a92cd190110301",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0192.json": "1f4fae200cc8842905a3a7e0c500a9193f5da6cf9fb5ffe89dfc744570aedce1",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0193.json": "332c87b71aa9247faddd78adc8c96a320472c45a7ea43e49eb7cc4e426eb46cd",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0214.json": "246fb7854b1f73dec224124e68943f407341c94d9c96e47282a48b3196cd2300",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0215.json": "21bf2d31cf5839d5cbad44481660b2d87f135fc37b53e802b8fb8e9506f44c58",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0220.json": "39cab60b0317647d605c50888f5e2791248f8e701b260861ce0dc52784822922",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/take.mp4": "d1ae6515c088f0b41e0778917e3b1d1563e72bfa7d08647179df2fb78fc198f8",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1b/MANIFEST.json": "4c4edc3a44e1f3f56667c5326952eb1fe77ad6cb498ab91cc7351e75f3b163ef",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1b/evidence/coverage/eye-left-0127.png": "4e0497d843f90f9698d66fa3dbd4dd0a53190d74babbf8ad3dd6d6ea7f9fcc20",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1b/evidence/coverage/eye-right-0127.png": "48ffc0742cd99686a632e3e98b39c35f94ec40a3ef397339d471757804142dfe",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1b/evidence/coverage/visor-0127.png": "25ea072c90a98c38db6cf3743cb5636c14b77f52e61aa3285055bb4225bc4f70",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1b/evidence/gate-negative-scene.json": "2733ed40cf96ee1da50b8d1f22911675e0062eb95a01d897f1ef30b53f3d6bcc",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1b/evidence/gate-positive-scene.json": "750fd770cffa77236da9b335a4f13226769954b546e3b30ce95df3059ad37fca",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1b/evidence/media.json": "15cc440985d839adb414324dc64c3cbef583385e4fe214cfd66993e44c63bea2",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1b/evidence/render-frames.jsonl": "07e38592eaf4f3c48b777f695f263c5bd8ad09e1235986d351e3e74ed67cc0da",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1b/facts/0127.json": "338d812d3669549e8074e309c62cf5320bcea9f57d6754477187733f1923a255",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1b/rest-frame.json": "1fc4e4e66c6b7d56fcf54140735855344918a2eeb350ababaa00d1bb652a66bb",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1b/take.mp4": "85fc7ee9290c4e4f13bffb0e2e764c8d3ec927628107e932038d6da8eb4fe6f2",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/MANIFEST.json": "e4b03da45d5f5a1b86cc9561d1733fa173793d09e0f2d7014a578e40703831f1",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/VIEW.md": "abe13ea270b71bcd03efb98835a05e981970f121798cf7b60bb6fb93b771a2cc",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/VIEWS_study.mp4": "16e32883d75338b12127eee7e03099657026893db3b0dadd851c740be6adfb4b",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/assemble.py": "9c3ecb896c360214ec85b7aee12a109d65d38c37e862f7030e0656f70a1bac6e",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/calibrate.py": "204ce0810b8a9f2bb1879ec21fc02479aa44f219a3f62f6e91988728ebf109e7",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/calibration/positive/calibration-source.json": "d62718faf2d8fff4050d85003a3dfce1ce8310b712912d25bbe4365815f0ae70",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/calibration/positive/fixture-02.png": "d120bab20d69827442e8e9ec5aec28de4c30e0b26e63482f4ded54b7af023e72",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/check-negative.json": "e6c8fd6d87b68ea35323e1f80948d3a67c46e22e7d3bd8c2490f4e3643b66935",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/check-positive.json": "af24ae598a37d1589532edda6a56a12d2445e15a32fefa78f8430c6d251da6ab",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0174.json": "a6fb8b00fd0b0564880f25ce4919f46d4532558bc7c20b7e05b226a0a552301a",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0175.json": "325d8a193d8386e8b09cff9f36ad74ceb3f7bee9c797195c6464a57225980c8b",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0176.json": "bd54db1179dfff3dfbf9e56acb3f9d18edcec826034449af111aacf5fe808260",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0177.json": "ee9ef59d640b0cb624ddddcaadadb4146ebce1839c4e5af1738daca283cccbc1",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0178.json": "e6b49e37cf748dc1fb612c929dc56ce06fb9b6ce716dc724ef9b181e809b6cab",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0179.json": "34bf6fa1ec974791992b1f550ac19198f72a66dd55626beb85c6efa1172e97a3",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0180.json": "c2135b259b9f6b647dff7367c9c07ad9c9ff214108f60812e7a1f13a6423b6d7",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0181.json": "1114030ec577354072e716ca154da3ac878e0e1492133fb50628ff8caf700823",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0182.json": "0352f1a7c1a04354fb2486b0d1fbeada385825a72c7f67a1673294dcbbed16a7",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0183.json": "69e5106efc5033deb28ae1aee6641440ce9da707e2abe78931c8ab2261e24d15",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0184.json": "81611bb24f1771a9f48f784b1c782a0272db7fd5de439ed70f083aac7faf64a3",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0185.json": "e1939c8563f7a1c88342e22a515779644b3e1fc8d5c6a43b1d82ee8bd964952b",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0186.json": "bb744c1e8db89298d06dfd964bf260fa3e41fd4a9cf255959500889546f82084",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0187.json": "5e990bea2e944fdad46a932b0ff4cb5bdce388a02d1b8205a5538b34f0654bcd",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0188.json": "64f6ee2875fda2cac0ef037088004f6b62b8f1feb152a7d0bb60dad90e0e0524",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0189.json": "dcb8de52a967808530081ce4bfc741913440d0b5c511b68b7f0f3fb0404f8170",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0190.json": "87332ac5ba70a10b96f0f2f833f74f1e3f1b29feb2d266c9c096256eb20a0b5f",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0191.json": "cef7ddb4a16817ec84169c73487a0ccd18e62663bfb8f400502a5bfcca903bf1",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0192.json": "ab8e9dafcfe2f3e69cf3d0fe9d068a67d2862a4cd741e85c3d22276462f21ba2",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0193.json": "4b112fc9bc79153b2a409f5ba6e60b7e514375506c617b00a770a0e0c9090227",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0174.png": "9728003b27d416579b9288de8ed5a709428c8e3aac37f1813433076cf0a01f09",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0175.png": "f6f8dfc1668b853d65383ce5202b2027bda5c41713231210ef4be4d3d74b2b80",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0176.png": "e4e05da234cd411dfb8de7bde3716c0f52f725e05f81ea1e5554474e41f584c9",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0177.png": "04cef9a84ec18f28142ac9c2326084473740ad61e56c93fdd47a5ff7d518c760",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0178.png": "cf5ae11e75e3db6919ae922561e34ba15bd2c73febe480e5b908a7797bb12e85",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0179.png": "b9c60d5edfe274195cd6d22baaa19d8187731f5a24f5d2441284c70ed7154042",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0180.png": "b4716aa82a89554d08930af569fd1e21066d86cfd8423753290a4e6ec0bea4c8",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0181.png": "b686a321fc460a4239db97454a9d59d3352d4eac1dd4f5cc1307d099343f8bf1",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0182.png": "1739b6858efe0459c51e7a12f2f019da298291bcaf4eca6e98c3d123d2683132",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0183.png": "0b57155c2bf9976aed61f3ccde0d23e10e413af76af603bf0b76b0cc0165b8d1",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0184.png": "61fd589f6543f29e555c4f3489c0d6dc30f9fd4277edebd174493a159d013256",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0185.png": "fefe5cbfe12bfe99fd0c30dcec17c8d72902fba05128041bf3ee8767e0e7dea4",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0186.png": "b588e15dcb5e6b3b0a8893709ca5aad7c16689b29744eab0753c2baaf8a58860",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0187.png": "d78dcda477448547d7a3db1328a65fa8a778ea21622c05a3d7f291e508533aff",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0188.png": "9eedda30881d3d5a16cc6991e6d15a54f2373206425cd6dbd9ce08219dd879e4",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0189.png": "5dd4249d1a3fe22ae7d77a7b65784b33089128a648a3ff50c24a4b10eac79921",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0190.png": "93648108d8c0ca265befb035e5f02769acbb3186d0e571f3c94d6bdd41f29e31",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0191.png": "05ab20591cb0116632da2bac2e4d2cf9650687ad37ae63ef92424fa5a0ed6988",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0192.png": "8a2b7151a713bba1a7e5d84be7af3ea96816a97fbd8ea1f30ef506bf6fd7414d",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0193.png": "4bee13c724530c99a7331c7a8b6e860f3f6506f56cb45e2c3b72f47a2771a303",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/snapshots.jsonl": "20c1da423d3436a837fc9abb3392ae94b6ff42e70aba906adbb489757a3e488e",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/view.py": "5d3bd9664eafd35f28aef802c3d3fb85623fb49aa809b263fe4908e529000a40",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u5/MANIFEST.json": "ba34d609705c3c446a617da8fbf58cd0c7d8cde1e167dee67cc2bb986ffe2c4a",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u5/evidence/check-negative.json": "75c2cdbd0b68ba3cdee33e93e1409ce4239791c5c1be157407396a0c8435ad86",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u5/evidence/check-positive.json": "faa7e3313ade876494b290e42ba2f2408a717ec7645758acb45a0b96a669ef2f",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u5/evidence/negative-scene.json": "809e21bd943b11a3f3bd94c4c8cacfc9f6aae3f33b0773ac0704df36c22d3df3",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u5/evidence/polish.json": "8a57bd384a3bde9180b29babec14d3f0eae89bc452b21caa7b84122c07bdff9c",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u5/evidence/probe.json": "a88a0d61daf531a24a2e4eec6c360f5806fe1ad24576782d4a72c6d66baf8b02",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u5/take.mp4": "0e54d4972cb636b987f6450966bb79882fe657d99ccaa96e822f3b32b8eec13a",
+    "/home/OPERATOR/Música/ORQUESTADOR_WAVEMIND_PROYECTOS/shared/viewpoint/FEEDBACK_REA_REVIEW.jsonl": "f4bd4396131048153a15b31b56bd630d170b302481682f3d721d43bde5d536fe",
+    "/home/OPERATOR/Música/ORQUESTADOR_WAVEMIND_PROYECTOS/shared/viewpoint/REA_REVIEW_CONTRACT.md": "6d91e52595e6de8de639f891b5340b9a5c53a26aa49b6c73d10852a9edb6df0b",
+    "/home/OPERATOR/Música/ORQUESTADOR_WAVEMIND_PROYECTOS/shared/viewpoint/VISION_SDK_ANSWERS_3D.md": "513fc99f5fec53e53ca8c7109a5ebca9ba336868f53ecb51c636fe87811ecaea"
+  },
+  "schema": "rp4.sn-rea-int1.manifest/v1",
+  "scope": {
+    "blender": "unused",
+    "contact_control_rgb": "AUSENTE — no inventar",
+    "final_ownership_export": "AUSENTE — no inventar",
+    "gpu": "unused",
+    "head_mount_control_rgb": "AUSENTE — no inventar",
+    "heavy_scope_admission": "AUSENTE — no heavy run",
+    "qualified_live_calibration": "AUSENTE — no inventar"
+  },
+  "status": "DISAGREEMENT",
+  "unit": "SN-REA-INT1",
+  "verification": {
+    "case_count": 14,
+    "feedback_rows": 15,
+    "matches": 4,
+    "schema_rejections": 0,
+    "slowest_case_s": 12.437274983618408,
+    "slowest_oracle_call_s": 0.798977468162775,
+    "status": "MEASURED"
+  },
+  "write_surface": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1"
+}

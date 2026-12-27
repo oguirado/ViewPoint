@@ -1,0 +1,53 @@
+{
+  "local_time": "14:42",
+  "mem_available_bytes": 56583589888,
+  "live_8g_scopes": [
+    {
+      "scope": "metaviewer-arm64-8af940e3c4893d662f97874c.scope",
+      "current_bytes": 591450112,
+      "held_bytes": 7998484480
+    },
+    {
+      "scope": "run-r09c671f1597544c9bc472d374d79c2dd.scope",
+      "current_bytes": 3493888,
+      "held_bytes": 0
+    },
+    {
+      "scope": "run-r5a5666ea59d44793b8962b402eee11ce.scope",
+      "current_bytes": 37515264,
+      "held_bytes": 0
+    },
+    {
+      "scope": "run-r8a43093a99004b6bbb89ba8525542f7e.scope",
+      "current_bytes": 3854336,
+      "held_bytes": 0
+    }
+  ],
+  "outstanding_reservations_bytes": 7998484480,
+  "new_scope_cap_bytes": 8589934592,
+  "projected_headroom_bytes": 39995170816,
+  "projected_headroom_gib": 37.248,
+  "command": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "--quiet",
+    "-p",
+    "MemoryHigh=6G",
+    "-p",
+    "MemoryMax=8G",
+    "-p",
+    "MemorySwapMax=0",
+    "nice",
+    "-n",
+    "15",
+    "taskset",
+    "-c",
+    "0-15",
+    "python3",
+    "-B",
+    "generate.py"
+  ],
+  "rc": 0,
+  "systemd_rc": 0
+}
