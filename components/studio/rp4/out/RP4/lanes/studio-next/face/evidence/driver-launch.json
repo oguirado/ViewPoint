@@ -1,0 +1,13 @@
+{
+  "command": [
+    "systemd-run", "--user", "--collect", "--unit=rp4-sn-v-face-driver", "--service-type=exec",
+    "--property=WorkingDirectory=/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/face",
+    "--property=StandardOutput=append:/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/face/evidence/driver.log",
+    "--property=StandardError=append:/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/face/evidence/driver.log",
+    "/usr/bin/bash",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/face/run_remaining.sh"
+  ],
+  "rc": 0,
+  "systemd_unit": "rp4-sn-v-face-driver.service",
+  "invocation_id": "8662d66d7eff413484676cd06f038ba3"
+}

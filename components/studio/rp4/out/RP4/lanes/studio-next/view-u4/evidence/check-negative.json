@@ -1,0 +1,45 @@
+{
+  "verdict": "EXPECTED_REJECTIONS_OBSERVED",
+  "reverse_angle": {
+    "verdict": "rejected",
+    "missing": [],
+    "predicates": [
+      "axis_crossing",
+      "direction_reversal"
+    ]
+  },
+  "unwitnessed_reset": {
+    "verdict": "rejected",
+    "missing": [],
+    "predicates": [
+      "axis_crossing",
+      "direction_reversal"
+    ]
+  },
+  "reverse_framing": {
+    "passing_frames": 19,
+    "minimum_hand_visible_samples": 3,
+    "minimum_cap_visible_samples": 14,
+    "minimum_near_clearance_m": 0.12
+  },
+  "reverse_wrist_travel_px": -112.34514271552189,
+  "missing_target": {
+    "verdict": "unresolved",
+    "missing": [
+      "in: target missing or mixed"
+    ],
+    "predicates": []
+  },
+  "degenerate_axis": {
+    "verdict": "unresolved",
+    "missing": [
+      "in: missing, unstable or degenerate action axis"
+    ],
+    "predicates": []
+  },
+  "command": [
+    "./check.sh",
+    "negative"
+  ],
+  "rc": 1
+}

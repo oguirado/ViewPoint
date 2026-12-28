@@ -1,0 +1,56 @@
+[
+  {
+    "command": [
+      "python3",
+      "scope.py",
+      "noise-final",
+      "take.blend",
+      "--python",
+      "render_cine.py",
+      "--",
+      "noise-control"
+    ],
+    "rc": 0
+  },
+  {
+    "command": [
+      "python3",
+      "scope.py",
+      "package"
+    ],
+    "rc": 0
+  },
+  {
+    "command": [
+      "./check.sh",
+      "positive"
+    ],
+    "rc": 0,
+    "receipt": "evidence/check-positive.json"
+  },
+  {
+    "command": [
+      "./check.sh",
+      "negative"
+    ],
+    "rc": 1,
+    "receipt": "evidence/check-negative.json"
+  },
+  {
+    "command": [
+      "./check.sh",
+      "invalid"
+    ],
+    "rc": 2,
+    "receipt": "evidence/check-invalid.json"
+  },
+  {
+    "command": [
+      "python3",
+      "pins.py",
+      "verify"
+    ],
+    "rc": 0,
+    "stdout": "{\"verified\": 23, \"unchanged\": true}\n"
+  }
+]

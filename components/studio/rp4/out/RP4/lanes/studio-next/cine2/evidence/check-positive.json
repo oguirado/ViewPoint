@@ -1,0 +1,134 @@
+{
+  "rc": 0,
+  "verdict": "PASS",
+  "timeline": {
+    "pass": true,
+    "baseline": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "fps": "24/1",
+      "frames": 288,
+      "every_decoded_timestamp_exact": true
+    },
+    "candidate": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "fps": "24/1",
+      "frames": 288,
+      "every_decoded_timestamp_exact": true
+    },
+    "baseline_cuts": {
+      "cut_frames": [
+        55,
+        203,
+        222,
+        240
+      ],
+      "cut_deltas": [
+        46.66155242919922,
+        45.7578239440918,
+        54.70655059814453,
+        48.84261703491211
+      ],
+      "peak_other_delta": 17.709699630737305
+    },
+    "candidate_cuts": {
+      "cut_frames": [
+        55,
+        203,
+        222,
+        240
+      ],
+      "cut_deltas": [
+        46.179237365722656,
+        46.6024055480957,
+        52.700069427490234,
+        51.7327766418457
+      ],
+      "peak_other_delta": 18.000370025634766
+    }
+  },
+  "gap": {
+    "pass": true,
+    "frames": {
+      "240": {
+        "before_pixels": 42404,
+        "after_pixels": 7375,
+        "reduction": 0.8260777285161778,
+        "pass": true
+      },
+      "251": {
+        "before_pixels": 29769,
+        "after_pixels": 76,
+        "reduction": 0.9974470086331418,
+        "pass": true
+      },
+      "270": {
+        "before_pixels": 32351,
+        "after_pixels": 2602,
+        "reduction": 0.9195697196377237,
+        "pass": true
+      },
+      "288": {
+        "before_pixels": 48354,
+        "after_pixels": 1457,
+        "reduction": 0.969868056417256,
+        "pass": true
+      }
+    },
+    "max_pixels_per_frame": 8000,
+    "minimum_fraction_removed": 0.8
+  },
+  "edge": {
+    "pass": true,
+    "frames": {
+      "214": {
+        "before": 1.1353663206100464,
+        "after": 0.6712115406990051,
+        "reduction": 0.4088149978428506,
+        "pass": true
+      },
+      "219": {
+        "before": 1.644679307937622,
+        "after": 0.9366771578788757,
+        "reduction": 0.4304803657720724,
+        "pass": true
+      }
+    },
+    "minimum_reduction": 0.19999999999999996
+  },
+  "wall_noise": {
+    "pass": true,
+    "baseline_rms": 0.3525952100753784,
+    "tested_rms": 0.25951018929481506,
+    "reduction": 0.26399967475639696,
+    "maximum_ratio": 0.95
+  },
+  "render": {
+    "pass": true,
+    "renders": 288,
+    "samples": [
+      24
+    ],
+    "motion_identity": {
+      "signature_equal": true,
+      "frames": 288,
+      "cut_frames": [
+        55,
+        203,
+        222,
+        240
+      ]
+    },
+    "renderer": "llvmpipe (LLVM 20.1.2, 128 bits)"
+  },
+  "blind": {
+    "pass": true,
+    "frames": 576,
+    "max_frame_mean_absolute_rgb_delta_outside_title": 0.22845394736842106
+  }
+}

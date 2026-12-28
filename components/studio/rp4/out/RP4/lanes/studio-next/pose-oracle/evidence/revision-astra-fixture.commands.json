@@ -1,0 +1,55 @@
+[
+ {
+  "admission": {
+   "available_bytes": 53823094784,
+   "live_8g_scopes_bytes": {
+    "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/medicion-dag178r-23564.scope": 153075712,
+    "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/medicion-dag179v-304706.scope": 130252800,
+    "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/medicion-dag182m-857434.scope": 150097920,
+    "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/medicion-lv16-1223988.scope": 212553728,
+    "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-r5acf0cc924c34eb4ab107e4fd3fcea1f.scope": 32751616,
+    "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-reb056b29e6384da591ab10093aa73ab9.scope": 301514752,
+    "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/metaviewer-arm64-8af940e3c4893d662f97874c.scope": 600477696
+   },
+   "measurement_tag": "[MEASURED]",
+   "new_scope_bytes": 8589934592,
+   "outstanding_bytes": 16956608512,
+   "projected_headroom_bytes": 28276551680
+  },
+  "argv": [
+   "/usr/bin/systemd-run",
+   "--user",
+   "--scope",
+   "--quiet",
+   "--collect",
+   "--expand-environment=no",
+   "-p",
+   "MemoryHigh=6G",
+   "-p",
+   "MemoryMax=8G",
+   "-p",
+   "MemorySwapMax=0",
+   "--",
+   "/usr/bin/taskset",
+   "-c",
+   "0-15",
+   "/usr/bin/blender",
+   "-b",
+   "--factory-startup",
+   "--disable-autoexec",
+   "-noaudio",
+   "-t",
+   "8",
+   "--python-exit-code",
+   "2",
+   "--python",
+   "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/blender/control_geometry.py",
+   "--",
+   "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/controls/current",
+   "--readback-only"
+  ],
+  "rc": 0,
+  "stderr": "",
+  "stdout": "Blender 4.0.2\nInfo: Total files 0 | Changed 0 | Failed 0\nInfo: Saved \"native_readback_locked.blend\"\n"
+ }
+]

@@ -1,0 +1,13 @@
+# SN-VIEW-U1B · GemDroid face axis
+
+**PASS_TECHNICAL.** Rest shoulders `bone_6` and `bone_10` define the sagittal normal. Toes `bone_16` and `bone_20` sign forward, approximately world −Y. Up is world +Z. Visor error fell from 71.979° to 0.000017° [MEASURED] against <3° [TARGET]. The lenses sit 7.360 mm above the dome midpoint with 0.000042 mm mirror error [MEASURED] against ≤1 mm [TARGET]. At neutral head yaw, the rendered visor lands 0.000087 px [MEASURED] from the dome silhouette centre against ≤4 px [TARGET]. [Rest frame](rest-frame.json) · [Front calibration](front-calibration.png)
+
+Across all rendered frames, visor clearance is bounded below by 68.34 mm on the right and 265.78 mm on the left [MEASURED] against >50 mm [TARGET]. Eyes, head and torso start at frames 145, 150 and 156 [MEASURED]. Worst hold aim error to PLAY is 0.000100° [MEASURED]. Peak added ocular, head and torso rotations are 42.80°, 34.50° and 7.50° [MEASURED] within 46°, 35° and 10° [TARGET]. Head-to-torso yaw at frame 181 is −36.31° [MEASURED]. Camera samples, cuts, Reaction, contact at frame 215 and ignition at frame 219 passed replay [MEASURED]. [Frame facts](facts/) · [Scene gate](evidence/gate-positive-scene.json)
+
+The locked Approach camera shows both eyes at frame 127, a sliver of the nearer eye at 200, and neither eye at 201–202 [MEASURED]. At those last frames, all sampled rays to each lens hit the opaque dome, visor or visor jewel first. Profile views also hide the far eye in the selected Reaction frames 240 and 259 [MEASURED]. [Notice](before-after-notice.png) · [Approach](before-after-approach.png) · [Reaction](before-after-reaction.png) · [Contact sheet](contact-sheet.png)
+
+The 1920 × 1080 take has 288 frames at 24 fps and 564 identical AAC packets [MEASURED] copied from Sound. The blind review repeats 576,000 locked PCM samples per channel [MEASURED] in each segment. Object Cryptomatte and the independent dome shader verify the delivery. Positive returned 0 [MEASURED]. Negative returned 1 [MEASURED] after rejecting the original visor, a 30° rotation, and a 12 mm eye asymmetry [MEASURED]. [Take](take.mp4) · [Blind review](REVIEW_blind.mp4) · [Positive receipt](evidence/check-positive.json) · [Negative receipt](evidence/check-negative.json) · [Media verification](evidence/media.json)
+
+The CPU render resumed from 239 verified frames and totaled 151.7 min of completed frame render time [MEASURED]. The initial process exit receipt, a matching `RP4_UNITS.jsonl` row, and operator preference are **AUSENTE**. The pinned task supplies the assignment. [Resume receipt](evidence/render-resume.json) · [Manifest](MANIFEST.json)
+
+The supplied SN-VIEW-U1B corpus scopes this report.

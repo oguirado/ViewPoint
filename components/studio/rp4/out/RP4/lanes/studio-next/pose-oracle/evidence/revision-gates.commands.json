@@ -1,0 +1,61 @@
+[
+ {
+  "argv": [
+   "./oracle",
+   "measure",
+   "--rig",
+   "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/evidence/astra-reviewed/synth_seated_closed.glb",
+   "--map",
+   "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/controls/current/joints.synth.json",
+   "--contract",
+   "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/fixtures/contract.json",
+   "--cameras",
+   "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/controls/current/cameras.synth.json",
+   "--poses",
+   "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/controls/current/sweep-synth/hinge-s+45-w-45.pose.json",
+   "--reference",
+   "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/controls/registration.synth.json",
+   "--expect-sha256",
+   "d167dcbd0723fc56c883a03f56665685810e8c5c8a795695aef3e18c954f5722",
+   "--jobs",
+   "1",
+   "--dump-views",
+   "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/evidence/astra-reviewed/seam-diagnostic",
+   "--out",
+   "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/evidence/astra-reviewed/seam-diagnostic.json"
+  ],
+  "expected_rc": [
+   1
+  ],
+  "rc": 1,
+  "seconds": 6.95,
+  "stderr": "",
+  "stdout": "{\"expectations\": {\"by_basis\": {\"generated\": {\"checked\": 1, \"met\": 0, \"unverified\": 0}}, \"checked\": 1, \"met\": 0, \"unmet\": 1}, \"out\": \"/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/evidence/astra-reviewed/seam-diagnostic.json\", \"passed\": 0, \"poses\": 1, \"rejected_classes\": [\"seam_see_through\"], \"seconds\": 6.837, \"verdict\": \"REJECT\", \"worst\": {\"fk_independent\": {\"pose\": \"hinge-s+45-w-45\", \"value\": 2.5270585581326082e-08}, \"floor_penetration\": {\"part\": \"hips\", \"pose\": \"hinge-s+45-w-45\", \"value\": 9.332370537068054e-17}, \"interpenetration\": {\"pair\": \"left_shoulder|left_wrist\", \"pose\": \"hinge-s+45-w-45\", \"value\": 3.581546518124901e-12}, \"joint_gap_visible\": {\"absolute_m\": 0.0, \"joint\": \"left_shoulder\", \"pose\": \"hinge-s+45-w-45\", \"seam\": \"hips>left_shoulder\", \"value\": 0.0}, \"rigidity\": {\"pose\": \"hinge-s+45-w-45\", \"value\": 3.720958144370497e-08}, \"seam_see_through\": {\"joint\": \"left_wrist\", \"pose\": \"hinge-s+45-w-45\", \"value\": 3, \"view\": \"body@180f+74\"}, \"socket_exposed\": {\"mm2\": 0.0, \"part\": null, \"pose\": \"hinge-s+45-w-45\", \"value\": 0, \"view\": null}, \"sole_contact_insufficient\": {\"area_m2\": 0.01919999914169313, \"pose\": \"hinge-s+45-w-45\", \"side\": \"base\", \"value\": 1.0000000000000002}, \"sole_not_touching\": {\"pose\": \"hinge-s+45-w-45\", \"side\": \"base\", \"value\": -9.332370537068054e-17}}}\n"
+ },
+ {
+  "argv": [
+   "./check.sh",
+   "positive"
+  ],
+  "expected_rc": [
+   0
+  ],
+  "rc": 2,
+  "seconds": 11.392,
+  "stderr": "",
+  "stdout": "{\"reason\": \"positive_control_rejected:seated_closed:interpenetration\", \"retry_when\": \"correct the reported precondition and rerun\", \"next_command\": [\"./check.sh\", \"positive\"]}\n"
+ },
+ {
+  "argv": [
+   "./check.sh",
+   "negative"
+  ],
+  "expected_rc": [
+   1
+  ],
+  "rc": 1,
+  "seconds": 30.606,
+  "stderr": "",
+  "stdout": "{\"mode\": \"negative\", \"status\": \"REJECTED_AS_EXPECTED\", \"rc\": 1, \"commands\": 8, \"receipt\": \"/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/evidence/gate/negative/run-d8lqxnew/receipt.json\"}\n"
+ }
+]
