@@ -1,0 +1,13 @@
+# SN-VIEW-U1 · GemDroid rig and gaze
+
+**PASS_TECHNICAL.** All 288 frames [MEASURED] were rendered from the same evaluated Blender scene. The full-resolution take decodes at 1920 × 1080 and 24 fps [MEASURED]. Its 564 locked AAC packets [MEASURED] match Sound byte for byte. The 576-frame blind review [MEASURED] repeats the same locked PCM samples for each clip. Operator preference and a formal vision-pool receipt are **AUSENTE**. [Take](take.mp4) · [Blind review](REVIEW_blind.mp4) · [Contact sheet](contact-sheet.png)
+
+The eye cue starts at 145 [MEASURED]. The head follows at 150 [MEASURED] and the torso at 156 [MEASURED], with lags of 5 and 6 frames [MEASURED]. Both eyes enter the <1° aim window at frame 166 [MEASURED]. The hold covers frames 174–193 [TARGET]. Worst aim residuals are 0.000080° right and 0.000063° left [MEASURED], against <1° [TARGET]. Peak ocular rotation is 45.75° [MEASURED] with a 46° limit [TARGET]. The head and torso offsets peak at 16.86° and 7.50° [MEASURED], within 35° and 10° [TARGET]. [Frame facts](facts/0174.json) · [Scene gate](evidence/gate-positive-scene.json)
+
+The cuts remain at 55, 203, 222 and 240 [MEASURED]. Contact occurs at 215 with a 0.700 mm tip-to-cap contact offset [MEASURED]. Ignition begins at 219 [MEASURED]. The cameras and Reaction match Face within a 3.6e-07 maximum sampled delta [MEASURED]. Independent root, head and ocular perturbations predict mesh landmark positions within 0.000308 mm [MEASURED]. [Notice comparison](before-after-notice.png) · [Approach comparison](before-after-approach.png)
+
+Object Cryptomatte and an independent dome shader pass trace the visible geometry. Eye masks show coverage on 249 right and 251 left frames [MEASURED], including natural far-eye occlusion as GemDroid turns toward PLAY. Decoded head-region RGB differs from render RGB by at most 2.568 codes in mean per-frame error [MEASURED]. CPU Eevee used 24 samples [MEASURED] and took 120.4 min [MEASURED] against about 90 min [TARGET], with 29.25 GiB projected launch headroom [MEASURED]. CPU render time exceeded the approximate budget. [Media proof](evidence/media.json) · [Render receipt](evidence/render-frames.jsonl)
+
+Positive returned 0 [MEASURED]. Negative returned 1 [MEASURED] after rejecting the original head plate, bone-tracked image card, wrong ocular driver and shifted timing on their named checks. Invalid invocation returned 2 [MEASURED]. Contract stubs are **AUSENTE**. [Positive](evidence/check-positive.json) · [Negative](evidence/check-negative.json) · [Manifest](MANIFEST.json)
+
+The supplied SN-VIEW-U1 corpus scopes this report.

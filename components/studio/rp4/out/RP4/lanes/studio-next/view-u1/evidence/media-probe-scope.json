@@ -1,0 +1,49 @@
+{
+  "label": "media-probe",
+  "command": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "--quiet",
+    "-p",
+    "MemoryHigh=6G",
+    "-p",
+    "MemoryMax=8G",
+    "-p",
+    "MemorySwapMax=0",
+    "nice",
+    "-n",
+    "15",
+    "taskset",
+    "-c",
+    "0-15",
+    "python3",
+    ".runtime/media-probe.py"
+  ],
+  "mem_available_bytes": 47271448576,
+  "projected_headroom_bytes": 23590416384,
+  "reservations": [
+    {
+      "unit": "metaviewer-arm64-8af940e3c4893d662f97874c.scope",
+      "current_bytes": 589299712,
+      "reserved_bytes": 8000634880
+    },
+    {
+      "unit": "run-re158dded8efd4ac4896a3af1597d006c.scope",
+      "current_bytes": 1499471872,
+      "reserved_bytes": 7090462720
+    }
+  ],
+  "environment": {
+    "LC_ALL": "C.UTF-8",
+    "LANG": "C.UTF-8",
+    "TZ": "UTC",
+    "DISPLAY": "",
+    "CUDA_VISIBLE_DEVICES": "",
+    "GALLIUM_DRIVER": "llvmpipe",
+    "__EGL_VENDOR_LIBRARY_FILENAMES": "/usr/share/glvnd/egl_vendor.d/50_mesa.json",
+    "EGL_PLATFORM": "surfaceless"
+  },
+  "rc": 1,
+  "wall_seconds": 25.946
+}

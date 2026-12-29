@@ -1,0 +1,49 @@
+{
+  "label": "packaging",
+  "command": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "--quiet",
+    "-p",
+    "MemoryHigh=6G",
+    "-p",
+    "MemoryMax=8G",
+    "-p",
+    "MemorySwapMax=0",
+    "nice",
+    "-n",
+    "15",
+    "taskset",
+    "-c",
+    "0-15",
+    "bash",
+    ".runtime/package-production.sh"
+  ],
+  "mem_available_bytes": 49381875712,
+  "projected_headroom_bytes": 26464329728,
+  "reservations": [
+    {
+      "unit": "metaviewer-arm64-8af940e3c4893d662f97874c.scope",
+      "current_bytes": 573972480,
+      "reserved_bytes": 8015962112
+    },
+    {
+      "unit": "run-rb2ea02195b0c48da8788b6b1c6b48899.scope",
+      "current_bytes": 2278285312,
+      "reserved_bytes": 6311649280
+    }
+  ],
+  "environment": {
+    "LC_ALL": "C.UTF-8",
+    "LANG": "C.UTF-8",
+    "TZ": "UTC",
+    "DISPLAY": "",
+    "CUDA_VISIBLE_DEVICES": "",
+    "GALLIUM_DRIVER": "llvmpipe",
+    "__EGL_VENDOR_LIBRARY_FILENAMES": "/usr/share/glvnd/egl_vendor.d/50_mesa.json",
+    "EGL_PLATFORM": "surfaceless"
+  },
+  "rc": 0,
+  "wall_seconds": 34.621
+}

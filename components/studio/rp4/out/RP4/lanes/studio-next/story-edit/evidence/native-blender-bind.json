@@ -1,0 +1,106 @@
+{
+  "adapter_sha256": "81663a2ce00d283760de9de9c538d7f7a4945b249d7cb172c7b69311db1e9ee2",
+  "assembly_sha256": "b03b6581defe453a567568e48e4f1899eb58f4a45cab5a54022305daa28e8468",
+  "detail": "establish",
+  "entry_point": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/episode-adapter/episode_bind.py:bind",
+  "intent": {
+    "episode_id": "gemdroid-tv-story-clay",
+    "schema": "viewpoint.edit-intent/v1",
+    "shots": [
+      {
+        "handle_head": 0,
+        "handle_tail": 0,
+        "id": "establish",
+        "prop_state": {
+          "in": {
+            "crt": "off",
+            "play": "up"
+          },
+          "out": {
+            "crt": "off",
+            "play": "up"
+          }
+        },
+        "transition_in": "start"
+      },
+      {
+        "handle_head": 0,
+        "handle_tail": 0,
+        "id": "approach-press",
+        "prop_state": {
+          "in": {
+            "crt": "off",
+            "play": "up"
+          },
+          "out": {
+            "crt": "on",
+            "play": "up"
+          }
+        },
+        "transition_in": "cut"
+      },
+      {
+        "handle_head": 0,
+        "handle_tail": 0,
+        "id": "discovery",
+        "prop_state": {
+          "in": {
+            "crt": "on",
+            "play": "up"
+          },
+          "out": {
+            "crt": "on",
+            "play": "up"
+          }
+        },
+        "transition_in": "cut"
+      },
+      {
+        "handle_head": 0,
+        "handle_tail": 0,
+        "id": "reaction-end",
+        "prop_state": {
+          "in": {
+            "crt": "on",
+            "play": "up"
+          },
+          "out": {
+            "crt": "on",
+            "play": "up"
+          }
+        },
+        "transition_in": "cut"
+      }
+    ]
+  },
+  "intent_sha256": "0521c9a16dff61623076316259dea76529228f85ae38e54bccff29f6b65c794c",
+  "native_adapter_baseline": {
+    "changed_fields_from_cold_render_binding": [
+      "captions"
+    ],
+    "edit_frames": 72,
+    "historical_cold_render_status": "PASS",
+    "historical_technical_status": "PASS",
+    "pins": {
+      "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/episode-adapter/evidence/scope_render.json": "f0dcbe97b99d9cfef06c364d893a72f474efc53dd8c68fc6872a32cd47d1d443",
+      "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/episode-adapter/fixture/assemble-resolved.json": "8fbdba94155e9acc8fecbc1de3b576a74a851474bf30ea48932101fbd55748f5",
+      "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/episode-adapter/fixture/edit.json": "010094cea3f6bb1f64f57e8d3d150b8fc51b2e9878d2e47edad84170164d3bd7",
+      "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/episode-adapter/fixture/episode-bound.json": "f87a7c1a8156fa984b252afc9a3d6b6cb53227abc84232b75ccb6c383a58ac2b",
+      "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/episode-adapter/out/episode.mp4": "b1fab11a0f20be32b9d1ea755540df87d6d3033394503e14ef22bb1da14ed98c",
+      "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/episode-adapter/out/technical.json": "dffd36297e4326e45a9927fa54d877f94471c4a69a99c7c30c9deb25e93a078c"
+    },
+    "provenance": "existing SN-C-EPISODE fixture",
+    "shots": [
+      "approach",
+      "press-and-wake"
+    ],
+    "status": "BOUND_BASELINE_REPLAY"
+  },
+  "next_command": [
+    "./build.sh"
+  ],
+  "reason": "set_registration_invalid",
+  "retry_when": "with the admitted Wave D take, production SET registrations and certified GLB inputs",
+  "status": "REFUSED",
+  "upstream": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/episode-adapter/episode_bind.py"
+}

@@ -1,0 +1,23 @@
+{
+  "status": "RESUMED",
+  "previous_attempt": {
+    "command": [
+      "python3",
+      "scope.py",
+      "render-delivery",
+      "take.blend",
+      "--python",
+      "render_take.py"
+    ],
+    "complete_frame_receipts": 239,
+    "scope_receipt_rc": "AUSENTE",
+    "log": "evidence/render-delivery-interrupted.log",
+    "log_sha256": "463fb2969c71e686fda9860fced51ea8594ace4ba9028c19eb18f48bf2efa475"
+  },
+  "supervisor_command": [
+    "python3",
+    "finish.py"
+  ],
+  "precondition": "No earlier unit Blender process or finish supervisor remained active.",
+  "recovery": "The resumable renderer verifies the scene pin and image digests before reusing each receipt."
+}

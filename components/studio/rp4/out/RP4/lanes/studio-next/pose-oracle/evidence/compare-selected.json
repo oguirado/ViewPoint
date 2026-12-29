@@ -1,0 +1,756 @@
+{
+ "admission": {
+  "available_bytes": 53571436544,
+  "live_8g_scopes_bytes": {
+   "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/medicion-dag178r-23564.scope": 152768512,
+   "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/medicion-dag179v-304706.scope": 130686976,
+   "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/medicion-dag182m-857434.scope": 150573056,
+   "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/medicion-lv16-1223988.scope": 164712448,
+   "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-r646c1584c6034f3cb3f26db529dac15b.scope": 0,
+   "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/metaviewer-arm64-8af940e3c4893d662f97874c.scope": 600522752
+  },
+  "measurement_tag": "[MEASURED]",
+  "new_scope_bytes": 8589934592,
+  "outstanding_bytes": 8588152832,
+  "projected_headroom_bytes": 36393349120
+ },
+ "candidate": {
+  "classes": [
+   "floor_penetration",
+   "interpenetration",
+   "joint_gap_visible",
+   "joint_stop_exceeded",
+   "seam_see_through",
+   "socket_exposed",
+   "sole_contact_insufficient"
+  ],
+  "exterior_closure": {
+   "mesh_count": 88,
+   "nonmanifold_edges": 0,
+   "status": "PASS"
+  },
+  "file_sha256": "628e02ae96667d5a631b2c9daea187bd01d94ed187b12921f0ec5cc1e074f3e1",
+  "historical_observations": [
+   {
+    "expected_anatomy": [],
+    "expected_classes": [],
+    "failure_index_sha256": "cb998341027083386e9759a300976a068f9d3d07c3bcbcb3ed3790e0bc61fc60",
+    "matches": [],
+    "movie_frame": 96,
+    "observation": "weak_support",
+    "pose_id": "hist-run-mck55gvf-097",
+    "set_frame": 97,
+    "status": "UNVERIFIED"
+   },
+   {
+    "expected_anatomy": [
+     "left_ankle",
+     "right_ankle"
+    ],
+    "expected_classes": [
+     "joint_gap_visible",
+     "seam_see_through"
+    ],
+    "failure_index_sha256": "cb998341027083386e9759a300976a068f9d3d07c3bcbcb3ed3790e0bc61fc60",
+    "matches": [],
+    "movie_frame": 144,
+    "observation": "ankle_gap",
+    "pose_id": "hist-run-mck55gvf-145",
+    "set_frame": 145,
+    "status": "NOT_CORROBORATED"
+   },
+   {
+    "expected_anatomy": [],
+    "expected_classes": [],
+    "failure_index_sha256": "cb998341027083386e9759a300976a068f9d3d07c3bcbcb3ed3790e0bc61fc60",
+    "matches": [],
+    "movie_frame": 170,
+    "observation": "press_obscured",
+    "pose_id": "hist-run-mck55gvf-171",
+    "set_frame": 171,
+    "status": "UNVERIFIED"
+   },
+   {
+    "expected_anatomy": [
+     "left_ankle",
+     "right_ankle"
+    ],
+    "expected_classes": [
+     "joint_gap_visible",
+     "seam_see_through"
+    ],
+    "failure_index_sha256": "cb998341027083386e9759a300976a068f9d3d07c3bcbcb3ed3790e0bc61fc60",
+    "matches": [],
+    "movie_frame": 180,
+    "observation": "ankle_gap",
+    "pose_id": "hist-run-mck55gvf-181",
+    "set_frame": 181,
+    "status": "NOT_CORROBORATED"
+   }
+  ],
+  "poses_passed": 0,
+  "triangle_budget": {
+   "limit": 32000,
+   "status": "PASS"
+  },
+  "triangles": 31262,
+  "verdict": "REJECT",
+  "worst": {
+   "fk_independent": {
+    "pose": "hist-run-mck55gvf-181",
+    "value": 5.075592103694855e-07
+   },
+   "floor_penetration": {
+    "part": "bone_16",
+    "pose": "random-05",
+    "value": 0.03597290467560219
+   },
+   "interpenetration": {
+    "pair": "bone_1|bone_5",
+    "pose": "random-00",
+    "value": 0.09597276310012669
+   },
+   "joint_gap_visible": {
+    "absolute_m": 0.1339437664913993,
+    "joint": "head",
+    "pose": "hist-run-mck55gvf-171",
+    "seam": "bone_1>bone_5",
+    "value": 0.13361739482045998
+   },
+   "rigidity": {
+    "pose": "hist-run-mck55gvf-153",
+    "value": 2.6493539542523093e-07
+   },
+   "seam_see_through": {
+    "joint": "right_wrist",
+    "pose": "pair-right_arm-lohihi",
+    "value": 12,
+    "view": "right_arm@256f+73"
+   },
+   "socket_exposed": {
+    "mm2": 1883.4733885650664,
+    "part": "bone_1",
+    "pose": "pair-right_arm-lohihi",
+    "value": 909,
+    "view": "right_arm@74f+12"
+   },
+   "sole_contact_insufficient": {
+    "area_m2": 0.0008119280333082261,
+    "pose": "random-05",
+    "side": "right",
+    "value": 0.019716555536553545
+   },
+   "sole_not_touching": {
+    "pose": "hist-run-mck55gvf-049",
+    "side": "right",
+    "value": 8.088024265378452e-06
+   }
+  }
+ },
+ "command": "compare",
+ "comparator": "candidate_rejected",
+ "incumbent": {
+  "classes": [
+   "interpenetration",
+   "joint_gap_visible",
+   "seam_see_through",
+   "socket_exposed",
+   "sole_contact_insufficient",
+   "triangle_budget_exceeded"
+  ],
+  "exterior_closure": {
+   "reason": "No registered GLB shell topology across exported vertex splits.",
+   "status": "AUSENTE"
+  },
+  "file_sha256": "5fb831cab782c9e83e801074e3eed4ec54dcc66e98cad461f93fdfe7b06fb76f",
+  "historical_observations": [
+   {
+    "expected_anatomy": [],
+    "expected_classes": [],
+    "failure_index_sha256": "cb998341027083386e9759a300976a068f9d3d07c3bcbcb3ed3790e0bc61fc60",
+    "matches": [],
+    "movie_frame": 96,
+    "observation": "weak_support",
+    "pose_id": "hist-run-mck55gvf-097",
+    "set_frame": 97,
+    "status": "UNVERIFIED"
+   },
+   {
+    "expected_anatomy": [
+     "left_ankle",
+     "right_ankle"
+    ],
+    "expected_classes": [
+     "joint_gap_visible",
+     "seam_see_through"
+    ],
+    "failure_index_sha256": "cb998341027083386e9759a300976a068f9d3d07c3bcbcb3ed3790e0bc61fc60",
+    "matches": [
+     {
+      "anatomy": "left_ankle",
+      "class": "seam_see_through",
+      "value": 3,
+      "view": "torso@79f-2",
+      "where": "left_ankle"
+     }
+    ],
+    "movie_frame": 144,
+    "observation": "ankle_gap",
+    "pose_id": "hist-run-mck55gvf-145",
+    "set_frame": 145,
+    "status": "CORROBORATED"
+   },
+   {
+    "expected_anatomy": [],
+    "expected_classes": [],
+    "failure_index_sha256": "cb998341027083386e9759a300976a068f9d3d07c3bcbcb3ed3790e0bc61fc60",
+    "matches": [],
+    "movie_frame": 170,
+    "observation": "press_obscured",
+    "pose_id": "hist-run-mck55gvf-171",
+    "set_frame": 171,
+    "status": "UNVERIFIED"
+   },
+   {
+    "expected_anatomy": [
+     "left_ankle",
+     "right_ankle"
+    ],
+    "expected_classes": [
+     "joint_gap_visible",
+     "seam_see_through"
+    ],
+    "failure_index_sha256": "cb998341027083386e9759a300976a068f9d3d07c3bcbcb3ed3790e0bc61fc60",
+    "matches": [
+     {
+      "anatomy": "right_ankle",
+      "class": "seam_see_through",
+      "value": 3,
+      "view": "left_arm@46f+7",
+      "where": "right_ankle"
+     }
+    ],
+    "movie_frame": 180,
+    "observation": "ankle_gap",
+    "pose_id": "hist-run-mck55gvf-181",
+    "set_frame": 181,
+    "status": "CORROBORATED"
+   }
+  ],
+  "poses_passed": 0,
+  "triangle_budget": {
+   "limit": 32000,
+   "status": "REJECT"
+  },
+  "triangles": 36122,
+  "verdict": "REJECT",
+  "worst": {
+   "fk_independent": {
+    "pose": "hist-run-mck55gvf-181",
+    "value": 5.598318064076286e-07
+   },
+   "floor_penetration": {
+    "part": "bone_20",
+    "pose": "single-right_ankle-pitch-min",
+    "value": 3.023098919824778e-07
+   },
+   "interpenetration": {
+    "pair": "bone_1|bone_15",
+    "pose": "pair-torso-lohilo",
+    "value": 0.018529025948376177
+   },
+   "joint_gap_visible": {
+    "absolute_m": 0.1298518923113425,
+    "joint": "right_knee",
+    "pose": "hist-run-mck55gvf-153",
+    "seam": "bone_14>bone_15",
+    "value": 0.1298518923113425
+   },
+   "rigidity": {
+    "pose": "hist-run-mck55gvf-165",
+    "value": 3.967356811200188e-07
+   },
+   "seam_see_through": {
+    "joint": "right_shoulder",
+    "pose": "random-00",
+    "value": 18,
+    "view": "right_arm@186f-27"
+   },
+   "socket_exposed": {
+    "mm2": 65630.95375555113,
+    "part": "bone_5",
+    "pose": "random-05",
+    "value": 20588,
+    "view": "right_arm@74f+12"
+   },
+   "sole_contact_insufficient": {
+    "area_m2": 0.0,
+    "pose": "random-00",
+    "side": "right",
+    "value": 0.0
+   },
+   "sole_not_touching": {
+    "pose": "hist-run-mck55gvf-097",
+    "side": "left",
+    "value": 0.00034995140274235757
+   }
+  }
+ },
+ "inputs": {
+  "camera_frames_sha256": "6a378742d0125753c61107db02d830013fde745503d9376651a0cc368a57fcf0",
+  "cameras_sha256": "1ad54060eaf1f746c7e293412244f25288e7a0720794c6663be5b3dd8147c2cf",
+  "contract_sha256": "0a345a4e555a314921e9c398a87ce1b25037c5198a2c7e2967d6582e87b1dca5",
+  "poses": 20,
+  "poses_digest": "5a424ed9e99aa0e8b91cf0e9b6fa37fadc121088c2e1f9506f053dd0a330aac0",
+  "reference_sha256": "44c7a5585cc7717768d11e3b5b09f4a7d82fb2a52b024a3e2ba7b19e0649057a"
+ },
+ "matched": true,
+ "matched_motion": true,
+ "measurement_sha256": {
+  "candidate": "116b040a23dceda19a7fa8354a2c25b57af768bda4d026c6cce5dee613ad6b94",
+  "incumbent": "f1073bbb18ccbb39d95e8f61cabbc37f6061e412cddcbfb0b90266ff7876ab34"
+ },
+ "poses": [
+  {
+   "candidate": "REJECT",
+   "candidate_classes": [
+    "interpenetration",
+    "joint_stop_exceeded",
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "incumbent": "REJECT",
+   "incumbent_classes": [
+    "seam_see_through"
+   ],
+   "pose_id": "neutral"
+  },
+  {
+   "candidate": "REJECT",
+   "candidate_classes": [
+    "interpenetration",
+    "joint_stop_exceeded",
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "incumbent": "REJECT",
+   "incumbent_classes": [
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "pose_id": "single-left_wrist-flex-max"
+  },
+  {
+   "candidate": "REJECT",
+   "candidate_classes": [
+    "interpenetration",
+    "joint_stop_exceeded",
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "incumbent": "REJECT",
+   "incumbent_classes": [
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "pose_id": "single-right_wrist-flex-min"
+  },
+  {
+   "candidate": "REJECT",
+   "candidate_classes": [
+    "interpenetration",
+    "joint_gap_visible",
+    "joint_stop_exceeded",
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "incumbent": "REJECT",
+   "incumbent_classes": [
+    "interpenetration",
+    "joint_gap_visible",
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "pose_id": "single-left_ankle-pitch-max"
+  },
+  {
+   "candidate": "REJECT",
+   "candidate_classes": [
+    "interpenetration",
+    "joint_gap_visible",
+    "joint_stop_exceeded",
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "incumbent": "REJECT",
+   "incumbent_classes": [
+    "interpenetration",
+    "joint_gap_visible",
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "pose_id": "single-right_ankle-pitch-min"
+  },
+  {
+   "candidate": "REJECT",
+   "candidate_classes": [
+    "interpenetration",
+    "joint_stop_exceeded",
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "incumbent": "REJECT",
+   "incumbent_classes": [
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "pose_id": "pair-left_arm-hilohi"
+  },
+  {
+   "candidate": "REJECT",
+   "candidate_classes": [
+    "interpenetration",
+    "joint_stop_exceeded",
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "incumbent": "REJECT",
+   "incumbent_classes": [
+    "interpenetration",
+    "joint_gap_visible",
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "pose_id": "pair-right_arm-lohihi"
+  },
+  {
+   "candidate": "REJECT",
+   "candidate_classes": [
+    "interpenetration",
+    "joint_gap_visible",
+    "joint_stop_exceeded",
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "incumbent": "REJECT",
+   "incumbent_classes": [
+    "interpenetration",
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "pose_id": "pair-left_leg-hilolo"
+  },
+  {
+   "candidate": "REJECT",
+   "candidate_classes": [
+    "interpenetration",
+    "joint_stop_exceeded",
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "incumbent": "REJECT",
+   "incumbent_classes": [
+    "interpenetration",
+    "joint_gap_visible",
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "pose_id": "pair-right_leg-lohilo"
+  },
+  {
+   "candidate": "REJECT",
+   "candidate_classes": [
+    "interpenetration",
+    "joint_stop_exceeded",
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "incumbent": "REJECT",
+   "incumbent_classes": [
+    "interpenetration",
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "pose_id": "pair-torso-lohilo"
+  },
+  {
+   "candidate": "REJECT",
+   "candidate_classes": [
+    "floor_penetration",
+    "interpenetration",
+    "joint_gap_visible",
+    "joint_stop_exceeded",
+    "seam_see_through",
+    "socket_exposed",
+    "sole_contact_insufficient"
+   ],
+   "incumbent": "REJECT",
+   "incumbent_classes": [
+    "interpenetration",
+    "joint_gap_visible",
+    "seam_see_through",
+    "socket_exposed",
+    "sole_contact_insufficient"
+   ],
+   "pose_id": "random-00"
+  },
+  {
+   "candidate": "REJECT",
+   "candidate_classes": [
+    "floor_penetration",
+    "interpenetration",
+    "joint_gap_visible",
+    "joint_stop_exceeded",
+    "seam_see_through",
+    "socket_exposed",
+    "sole_contact_insufficient"
+   ],
+   "incumbent": "REJECT",
+   "incumbent_classes": [
+    "interpenetration",
+    "joint_gap_visible",
+    "seam_see_through",
+    "socket_exposed",
+    "sole_contact_insufficient"
+   ],
+   "pose_id": "random-05"
+  },
+  {
+   "candidate": "REJECT",
+   "candidate_classes": [
+    "interpenetration",
+    "joint_gap_visible",
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "incumbent": "REJECT",
+   "incumbent_classes": [
+    "interpenetration",
+    "joint_gap_visible",
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "pose_id": "hist-run-mck55gvf-049"
+  },
+  {
+   "candidate": "REJECT",
+   "candidate_classes": [
+    "interpenetration",
+    "joint_gap_visible",
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "incumbent": "REJECT",
+   "incumbent_classes": [
+    "interpenetration",
+    "joint_gap_visible",
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "pose_id": "hist-run-mck55gvf-097"
+  },
+  {
+   "candidate": "REJECT",
+   "candidate_classes": [
+    "interpenetration",
+    "joint_gap_visible",
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "incumbent": "REJECT",
+   "incumbent_classes": [
+    "interpenetration",
+    "joint_gap_visible",
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "pose_id": "hist-run-mck55gvf-145"
+  },
+  {
+   "candidate": "REJECT",
+   "candidate_classes": [
+    "interpenetration",
+    "joint_gap_visible",
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "incumbent": "REJECT",
+   "incumbent_classes": [
+    "interpenetration",
+    "joint_gap_visible",
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "pose_id": "hist-run-mck55gvf-153"
+  },
+  {
+   "candidate": "REJECT",
+   "candidate_classes": [
+    "interpenetration",
+    "joint_gap_visible",
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "incumbent": "REJECT",
+   "incumbent_classes": [
+    "interpenetration",
+    "joint_gap_visible",
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "pose_id": "hist-run-mck55gvf-165"
+  },
+  {
+   "candidate": "REJECT",
+   "candidate_classes": [
+    "interpenetration",
+    "joint_gap_visible",
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "incumbent": "REJECT",
+   "incumbent_classes": [
+    "interpenetration",
+    "joint_gap_visible",
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "pose_id": "hist-run-mck55gvf-171"
+  },
+  {
+   "candidate": "REJECT",
+   "candidate_classes": [
+    "interpenetration",
+    "joint_gap_visible",
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "incumbent": "REJECT",
+   "incumbent_classes": [
+    "interpenetration",
+    "joint_gap_visible",
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "pose_id": "hist-run-mck55gvf-181"
+  },
+  {
+   "candidate": "REJECT",
+   "candidate_classes": [
+    "interpenetration",
+    "joint_gap_visible",
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "incumbent": "REJECT",
+   "incumbent_classes": [
+    "interpenetration",
+    "joint_gap_visible",
+    "seam_see_through",
+    "socket_exposed"
+   ],
+   "pose_id": "hist-run-mck55gvf-185"
+  }
+ ],
+ "production_promotion": "WITHHELD",
+ "rows": [
+  {
+   "candidate": "PASS",
+   "class": "asset_substituted",
+   "incumbent": "PASS"
+  },
+  {
+   "candidate": "AUSENTE",
+   "class": "stale_inverse_bind",
+   "incumbent": "PASS"
+  },
+  {
+   "candidate": "PASS",
+   "class": "part_deformed",
+   "incumbent": "PASS"
+  },
+  {
+   "candidate": "PASS",
+   "class": "pose_not_reproduced",
+   "incumbent": "PASS"
+  },
+  {
+   "candidate": "REJECT",
+   "class": "joint_gap_visible",
+   "incumbent": "REJECT"
+  },
+  {
+   "candidate": "REJECT",
+   "class": "seam_see_through",
+   "incumbent": "REJECT"
+  },
+  {
+   "candidate": "REJECT",
+   "class": "socket_exposed",
+   "incumbent": "REJECT"
+  },
+  {
+   "candidate": "REJECT",
+   "class": "interpenetration",
+   "incumbent": "REJECT"
+  },
+  {
+   "candidate": "PASS",
+   "class": "sole_not_touching",
+   "incumbent": "PASS"
+  },
+  {
+   "candidate": "REJECT",
+   "class": "sole_contact_insufficient",
+   "incumbent": "REJECT"
+  },
+  {
+   "candidate": "REJECT",
+   "class": "floor_penetration",
+   "incumbent": "PASS"
+  },
+  {
+   "candidate": "PASS",
+   "class": "rest_seam_open",
+   "incumbent": "PASS"
+  },
+  {
+   "candidate": "PASS",
+   "class": "pivot_shifted",
+   "incumbent": "PASS"
+  },
+  {
+   "candidate": "PASS",
+   "class": "fork_tip_damaged",
+   "incumbent": "PASS"
+  },
+  {
+   "candidate": "PASS",
+   "class": "triangle_budget_exceeded",
+   "incumbent": "REJECT"
+  },
+  {
+   "candidate": "PASS",
+   "class": "exterior_not_closed",
+   "incumbent": "AUSENTE"
+  },
+  {
+   "candidate": "PASS",
+   "class": "bearing_clearance_out_of_range",
+   "incumbent": "AUSENTE"
+  },
+  {
+   "candidate": "PASS",
+   "class": "bearing_surface_unverified",
+   "incumbent": "AUSENTE"
+  },
+  {
+   "candidate": "REJECT",
+   "class": "joint_stop_exceeded",
+   "incumbent": "AUSENTE"
+  }
+ ],
+ "schema": "rp4.pose-oracle.compare.v1",
+ "seconds": 53.319,
+ "unit": "SN-C-ORACLE"
+}

@@ -1,0 +1,51 @@
+{
+  "candidate_sha256": "37f5a06ca2c29f62813be368ae39279027a5376b1c8db5707e43c823e7a9756d",
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/bwrap",
+        "--ro-bind",
+        "/",
+        "/",
+        "--dev",
+        "/dev",
+        "--unshare-net",
+        "--ro-bind",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/joint-prototype/evidence/.missing-pair-_lur1sh5/RENDERS.json",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/joint-prototype/evidence/renders/RENDERS.json",
+        "--ro-bind",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/joint-prototype/evidence/.missing-pair-_lur1sh5/matched-render.pipeline.json",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/joint-prototype/evidence/matched-render.pipeline.json",
+        "--ro-bind",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/joint-prototype/evidence/.missing-pair-_lur1sh5/MANIFEST.json",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/joint-prototype/MANIFEST.json",
+        "--chdir",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/joint-prototype",
+        "--",
+        "./check.sh",
+        "positive"
+      ],
+      "omitted_max_swing_frame": 108.75,
+      "rc": 2,
+      "rejection": {
+        "next_command": [
+          "./check.sh",
+          "positive"
+        ],
+        "reason": "render matrix incomplete: missing=[('sweep', 108.75, 'L.shoulder', 1)]",
+        "retry_when": "geometry and sealed evidence are available"
+      },
+      "retained_minimum_clearance_frame": 30.25
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-IB",
+        "verify_revision.py",
+        "render"
+      ],
+      "rc": 0
+    }
+  ],
+  "measurement_tag": "[MEASURED]"
+}

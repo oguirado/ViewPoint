@@ -1,0 +1,99 @@
+{
+  "candidate_sha256": "37f5a06ca2c29f62813be368ae39279027a5376b1c8db5707e43c823e7a9756d",
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/bash",
+        "panel/RUN_AT_DEPTH0.sh",
+        "--check-only"
+      ],
+      "environment": {
+        "NEWTON_PROFUNDIDAD": "1"
+      },
+      "rc": 5,
+      "rejection": {
+        "next_command": [
+          "bash",
+          "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/joint-prototype/panel/RUN_AT_DEPTH0.sh"
+        ],
+        "reason": "recursion_obrero_vetada",
+        "retry_when": "from a depth-0 orchestrator"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/bash",
+        "panel/RUN_AT_DEPTH0.sh",
+        "--inside",
+        "--check-only",
+        "15"
+      ],
+      "environment": {
+        "NEWTON_DEPTH": "0",
+        "NEWTON_PROFUNDIDAD": "0",
+        "SWARM_DEPTH": "0"
+      },
+      "rc": 2,
+      "rejection": {
+        "next_command": [
+          "bash",
+          "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/joint-prototype/panel/RUN_AT_DEPTH0.sh"
+        ],
+        "reason": "containment_mismatch",
+        "retry_when": "in a 6G/8G zero-swap user scope with CPUs 0-15"
+      },
+      "scope": {
+        "cpu_affinity": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "entry_niceness": 15,
+        "memory.high": 48318382080,
+        "memory.max": 53687091200,
+        "memory.swap.max": 0,
+        "niceness": 0,
+        "scope": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/app-gnome-openfermat-1794863542.scope",
+        "status": "SCOPE_MISMATCH"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-IB",
+        "verify_revision.py",
+        "panel"
+      ],
+      "rc": 0
+    }
+  ],
+  "fixture": {
+    "cases": {
+      "bound_scripted_playback": "DIAGNOSTICS_RELEASED",
+      "diagnostic_only_action_quote": "HOLD",
+      "diagnostics_before_playback": "HOLD",
+      "early_exit": "HOLD",
+      "image_only": "HOLD",
+      "missing_playback": "HOLD",
+      "wrong_movie": "HOLD",
+      "wrong_rate": "HOLD"
+    },
+    "evidence_kind": "scripted contract test",
+    "observer_dispatched": false,
+    "status": "PASS"
+  },
+  "measurement_tag": "[MEASURED]"
+}

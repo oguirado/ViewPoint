@@ -1,0 +1,20 @@
+**Evidence pins.** Paths below are relative to `out/RP4/lanes/`.
+
+| Evidence | Identity and receipt |
+|---|---|
+| Working proxy | STOP hit `58447d99f3bea0d2`, dark miss `9dcfecd3103db61c`, `HOLD` / `reserve_required`. `studio-next/performance/stop/panel-stage/receipt.json` and `studio-next/performance/stop/panel-stage/attempts/retry-fa245ca07eb52014/run/score.json`. |
+| Camera experiment | `SN-C-LAYOUT-CAM`, `HOLD`. Hit `b93f35e85bd2b37f` and miss `c6bedbe8c571585a` are `REGISTERED`, `VERIFIED`, `REPLAY_IDENTICAL`. `studio-next/layout/RESULT.md` and `studio-next/layout/stop-camera/evidence/check-positive.json`. |
+| Motion experiments | TURN hit `ccbf3d5a487e9cc5`, miss `b0603d21f7783dc1`. RECOIL hit `78e7cc2e`, miss `84372446`. Both achieved `TECHNICAL_PASS`. RECOIL’s blind verdict was `HOLD`. `studio-next/performance/RESULT.md`, `studio-next/performance/MANIFEST.json` and `studio-next/performance/PANEL_HANDOFF.md`. |
+| Protected movies | Scored incumbent `studio-next/incumbent/frozen/takes/run-i58fatf1/render/take.mp4`, historical Astra `REJECT`, **6/10 [CITED]**, recorded in `studio-next/incumbent/frozen/sources/w_movie_judge2/oneshot.json`. Separate hero `studio-next/hero-take/take.mp4`, `PASS_TEMPLATE_HERO`, production `WITHHELD`. Its artistic score is **AUSENTE**. |
+
+**Resolution is a plausible contributor. The evidence favors staging as the main constraint.** At **640 × 360 [MEASURED]**, STOP’s pelvis sank **11.08 px [MEASURED]**. Astra saw the dip, and both primaries recognized the causal press. TURN exposed **93/101 px [MEASURED]** of separate soles and eliminated stop yaw. Carbon still saw a planted lead foot followed by a lean toward the tabletop. RECOIL is the clearest counterexample to an amplitude threshold. Carbon saw the larger movement clearly enough to call it a squat. Carbon’s **3/10 [CITED]** texture score was for RECOIL’s clay surfaces. Finer sampling preserves that material choice. At equal displayed image size, higher resolution gives the cap edge more samples while its apparent travel stays the same.
+
+**A resolution-only comparison is legitimate under `STRATEGY_QUALITY_1128.md`.** A native **1280 × 720 [TARGET]** clay replay is a proxy experiment. A **1920 × 1080 [TARGET]** clay diagnostic would consume full-resolution render capacity reserved for the selected integrated candidate. Separate authorization for that spend is **AUSENTE**.
+
+Use identical STOP hit and dark-miss scenes, `CAM_M`, materials, lights, sampling settings, framing and clocks. Bind the scene, movie digests and ordered frames. Verify that the viewing path delivers the extra detail at equal displayed size and normal speed. Counterbalance anonymous versions and seal unaided accounts before scoring. Confirmation requires **2 deciding viewers [TARGET]** to describe the planted legs arresting forward motion on the higher-resolution hit, distinguish the dark miss and prefer the clearer stop without an axis loss. Clearer cap travel alone supports a narrower finding. Repeated descriptions of a pivot or lean on a verified sharper image would retire resolution as the working explanation. A split remains `HOLD`.
+
+**If resolution fails, the strongest remaining explanation is the timing of the final footfall.** Viewers see the foot arrive, then assign the torso movement to turning or reaching. The next performance unit would change only the timing of the final plant relative to forward deceleration, keeping the reach fixed. Its blind test is whether viewers describe the foot catching the advancing body.
+
+**Keep STOP as the working candidate and defer the operator adoption A/B.** The operator’s “very good” judgment protects a valued reference. A STOP–incumbent preference could guide taste, but the clay/full-look difference prevents attributing that preference to motion. Independent stance, a strict paired win and a qualified promotion decision are **AUSENTE**.
+
+**Recommended next action — Run the blinded, resolution-only STOP hit/miss comparison at 1280 × 720 [TARGET] against the sealed proxy.**

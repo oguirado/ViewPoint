@@ -1,0 +1,54 @@
+{
+  "schema": "rp4.sn-view-u12r.factory/v1",
+  "unit": "SN-VIEW-U12R",
+  "status": "PASS_TECHNICAL",
+  "rc": 0,
+  "phase_rc": 0,
+  "ending_phase": "media",
+  "comparison": "X/Y 15",
+  "incumbent": "SN-VIEW-U11",
+  "incumbent_status": "PASS_TECHNICAL",
+  "incumbent_receipt_sha256": "f2de1f4dac9096ffbff791c752fba3dbf149fb704f7b771738c18f14e77dec08",
+  "incumbent_wonder_receipt_sha256": "8f216b4311f4accdc4e0db991911f552e31282f6632211d06d52d0d7d83d4ca1",
+  "orchestrator_path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/tools/unit_chain2.sh",
+  "command": [
+    "./run.sh"
+  ],
+  "candidate_artifacts": {
+    "take.blend": "150d85cbb982c10154e83ee1d3c68b29e5561db03e10a6af3a2e3bb90780da1a",
+    "take.mp4": "d87340f5f257a524546c9c5ade55a34e814616283b80ca13590858f2b7180c39",
+    "contact-sheet.png": "464244f16094857f150e7cf8acd2d31aa4706551f0396748561c70a882f03c23",
+    "REVIEW_blind.mp4": "045f4100dfea57a665dc50cbf3908e905f5458727b89ba367ceaf5c2a7798459",
+    "KEY_operator.json": "ac769ff7c632b1715ea53e4da3e85ba98a0b5dbbf23a36a66171376b71003656",
+    "PORT.md": "bc46743c69c21d73d8430100b42c108dcb5821d4b05fa0319800c9d328f96834"
+  },
+  "gates": {
+    "positive": {
+      "rc": 0,
+      "sha256": "c592efb355842c8d3c022ab773372bf4b46aa8d7f4140413ef1f96f11a52ee78",
+      "path": "evidence/check-positive.json"
+    },
+    "negative": {
+      "rc": 1,
+      "sha256": "f3f18e51f87ebfb46c68005488530037c22528d8ebe3ea491cf5d45ef02979e5",
+      "path": "evidence/check-negative.json"
+    },
+    "invalid": {
+      "rc": 2,
+      "sha256": "4cc26e0e76d95e83b215a061a78fcc58dfff7377673205e0dfe35ef9e4b3d75a",
+      "path": "evidence/check-invalid.json"
+    }
+  },
+  "review_release": {
+    "mode": "visible_difference",
+    "expected_visible_beat": "PLAY triangle on front CRT glass",
+    "exact_blind_sha256": "045f4100dfea57a665dc50cbf3908e905f5458727b89ba367ceaf5c2a7798459",
+    "key_withheld": true,
+    "valid_receipt": "AUSENTE — no inventar",
+    "rea_executable": null,
+    "status": "HOLD_REA_UNAVAILABLE",
+    "operator_preference": "AUSENTE — no inventar"
+  },
+  "inherited_replay_sha256": "10f2cd20f2296801626313a6c9ffc5d9dfe203da873f76ad2cdf2891c72fd7ac",
+  "media_evidence_sha256": "7bedc96b9b34ccd026e512ce7c937c060ab83e0d2cf2243d3c63b6532e319959"
+}
