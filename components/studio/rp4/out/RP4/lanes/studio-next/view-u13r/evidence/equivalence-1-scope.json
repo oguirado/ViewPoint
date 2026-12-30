@@ -1,0 +1,57 @@
+{
+  "label": "equivalence-1",
+  "command": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "--quiet",
+    "-p",
+    "MemoryHigh=6G",
+    "-p",
+    "MemoryMax=8G",
+    "-p",
+    "MemorySwapMax=0",
+    "nice",
+    "-n",
+    "15",
+    "taskset",
+    "-c",
+    "0-15",
+    "blender",
+    "-b",
+    "--disable-autoexec",
+    "-t",
+    "16",
+    "--python-exit-code",
+    "9",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u13r/.runtime/take.blend",
+    "--python",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u13r/render_equivalence.py"
+  ],
+  "mem_available_bytes": 45501030400,
+  "projected_headroom_bytes": 22236499968,
+  "reservations": [
+    {
+      "unit": "metaviewer-arm64-8af940e3c4893d662f97874c.scope",
+      "current_bytes": 578600960,
+      "reserved_bytes": 8011333632
+    },
+    {
+      "unit": "run-re6f38b6de47949dc8928323c4168e560.scope",
+      "current_bytes": 1926672384,
+      "reserved_bytes": 6663262208
+    }
+  ],
+  "environment": {
+    "LC_ALL": "C.UTF-8",
+    "LANG": "C.UTF-8",
+    "TZ": "UTC",
+    "DISPLAY": "",
+    "CUDA_VISIBLE_DEVICES": "",
+    "GALLIUM_DRIVER": "llvmpipe",
+    "__EGL_VENDOR_LIBRARY_FILENAMES": "/usr/share/glvnd/egl_vendor.d/50_mesa.json",
+    "EGL_PLATFORM": "surfaceless"
+  },
+  "rc": 0,
+  "wall_seconds": 2.353
+}

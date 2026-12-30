@@ -1,0 +1,204 @@
+{
+  "candidate_sha256": "37f5a06ca2c29f62813be368ae39279027a5376b1c8db5707e43c823e7a9756d",
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/bash",
+        "panel/RUN_AT_DEPTH0.sh",
+        "--check-only"
+      ],
+      "entry_niceness": 0,
+      "environment": {
+        "NEWTON_DEPTH": "0",
+        "NEWTON_PROFUNDIDAD": "0",
+        "SWARM_DEPTH": "0"
+      },
+      "rc": 0,
+      "stdout": [
+        {
+          "live_8g_scopes_bytes": {
+            "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/medicion-dag178r-23564.scope": 153034752,
+            "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/medicion-dag183m-1460883.scope": 144388096,
+            "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-r08e6a76a31784bc6b03d7b15e1fd8902.scope": 8368128,
+            "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/metaviewer-arm64-8af940e3c4893d662f97874c.scope": 601149440
+          },
+          "measurement_tag": "[MEASURED]",
+          "mem_available_bytes": 56199475200,
+          "projected_headroom_bytes": 39314964480,
+          "status": "ADMIT"
+        },
+        {
+          "cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "entry_niceness": 0,
+          "memory.high": 6442450944,
+          "memory.max": 8589934592,
+          "memory.swap.max": 0,
+          "niceness": 0,
+          "scope": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-rc361d8a0685b485899d3e36274ee1846.scope",
+          "status": "CONTAINED"
+        },
+        {
+          "body_mount_pose_samples": 1149,
+          "body_mounts": 4,
+          "candidate_sha256": "37f5a06ca2c29f62813be368ae39279027a5376b1c8db5707e43c823e7a9756d",
+          "decoded_pngs": 216,
+          "joint_pose_samples": 1149,
+          "maximum_excursion_poses": 12,
+          "measurement_tag": "[MEASURED]",
+          "minimum_clearance_poses": 12,
+          "paired_set_frames": 12,
+          "paired_sweep_frames": 16,
+          "status": "PASS",
+          "sweep_angles": 6
+        },
+        {
+          "available_bytes": 56178544640,
+          "minimum_bytes": 21474836480,
+          "status": "ADMIT"
+        },
+        {
+          "catalog_sha256": "65e62e1e71575f7ccac12de4327609b3d30cdd68750f2394be7ef487fa3aa1ca",
+          "consecutive_ranges": [
+            [
+              0,
+              287
+            ]
+          ],
+          "contact_window": "full_declared_intervals",
+          "manifest_sha256": "d4efe173c64e18741c4e8b65cd6bf30c030cef99a24aa19b59f6698b7052c4db",
+          "movie_sha256": "33c3e38744d2a34862668d7f74249f541c64127c76a98f687efc35e2ed1dc3e0",
+          "pack": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/joint-prototype/panel/packs/7b068dd436a9ac87",
+          "pixels_checked": true,
+          "sample_count": 288,
+          "sampling_rule": "rp4.sampling.v2-full-contact",
+          "status": "VERIFIED"
+        },
+        {
+          "available_bytes": 56188571648,
+          "minimum_bytes": 21474836480,
+          "status": "ADMIT"
+        },
+        {
+          "catalog_sha256": "f611f769d8181f8d8c833a4400fc8dcabdba13146c593f6c1f7088887d0a2381",
+          "consecutive_ranges": [
+            [
+              0,
+              287
+            ]
+          ],
+          "contact_window": "full_declared_intervals",
+          "manifest_sha256": "26c6b599c29247d7f3b1c7806d28a36580636ab33f06a94ecf9c0473200ad8ba",
+          "movie_sha256": "0f4f9ed5bb96d90acab88b038cfc2d632ad06174468f1b2fa8dc6a694d349b83",
+          "pack": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/joint-prototype/panel/packs/bfc5d4a2843a2de0",
+          "pixels_checked": true,
+          "sample_count": 288,
+          "sampling_rule": "rp4.sampling.v2-full-contact",
+          "status": "VERIFIED"
+        }
+      ]
+    },
+    {
+      "admission": {
+        "live_8g_scopes_bytes": {
+          "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/medicion-dag178r-23564.scope": 153989120,
+          "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/medicion-dag183m-1460883.scope": 145133568,
+          "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-r3194b2a8be0042cfb4568ca62bf188c9.scope": 33333248,
+          "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/metaviewer-arm64-8af940e3c4893d662f97874c.scope": 600879104
+        },
+        "measurement_tag": "[MEASURED]",
+        "mem_available_bytes": 56185438208,
+        "projected_headroom_bytes": 39273992192
+      },
+      "argv": [
+        "/usr/bin/systemd-run",
+        "--user",
+        "--scope",
+        "--quiet",
+        "--collect",
+        "-p",
+        "MemoryHigh=6G",
+        "-p",
+        "MemoryMax=8G",
+        "-p",
+        "MemorySwapMax=0",
+        "--",
+        "/usr/bin/taskset",
+        "-c",
+        "0-15",
+        "/usr/bin/bash",
+        "panel/RUN_AT_DEPTH0.sh",
+        "--inside",
+        "--check-only",
+        "1"
+      ],
+      "environment": {
+        "NEWTON_DEPTH": "0",
+        "NEWTON_PROFUNDIDAD": "0",
+        "SWARM_DEPTH": "0"
+      },
+      "rc": 2,
+      "rejection": {
+        "next_command": [
+          "bash",
+          "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/joint-prototype/panel/RUN_AT_DEPTH0.sh"
+        ],
+        "reason": "containment_mismatch",
+        "retry_when": "in a 6G/8G zero-swap user scope with CPUs 0-15"
+      },
+      "scope": {
+        "cpu_affinity": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "entry_niceness": 1,
+        "memory.high": 6442450944,
+        "memory.max": 8589934592,
+        "memory.swap.max": 0,
+        "niceness": 0,
+        "scope": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-r7b8fb9c5b74344b98379f806732c5dd9.scope",
+        "status": "SCOPE_MISMATCH"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-IB",
+        "verify_revision.py",
+        "panel-scope"
+      ],
+      "rc": 0
+    }
+  ],
+  "measurement_tag": "[MEASURED]"
+}

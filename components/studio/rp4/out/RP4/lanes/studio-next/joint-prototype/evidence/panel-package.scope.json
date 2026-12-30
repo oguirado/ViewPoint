@@ -1,0 +1,80 @@
+{
+  "admission": {
+    "live_8g_scopes_bytes": {
+      "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/medicion-dag176c-2362231.scope": 132009984,
+      "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/medicion-lv15c-secondary-matched-8-3472285.scope": 819003392,
+      "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-r3bc09e9e6d1d4f3e9835a1b7df5be578.scope": 130433024,
+      "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-r4b00e1f4b33248e79785d1c432846374.scope": 37724160,
+      "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-r9d13a7cf065c4373a5b696c1e141fff1.scope": 1061015552,
+      "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/metaviewer-arm64-8af940e3c4893d662f97874c.scope": 593375232
+    },
+    "measurement_tag": "[MEASURED]",
+    "mem_available_bytes": 62443053056,
+    "projected_headroom_bytes": 30556708864
+  },
+  "argv": [
+    "/usr/bin/systemd-run",
+    "--user",
+    "--scope",
+    "--quiet",
+    "--collect",
+    "--expand-environment=no",
+    "-p",
+    "MemoryHigh=6G",
+    "-p",
+    "MemoryMax=8G",
+    "-p",
+    "MemorySwapMax=0",
+    "--",
+    "/usr/bin/taskset",
+    "-c",
+    "0-15",
+    "/usr/bin/python3",
+    "-IB",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/joint-prototype/scoped.py",
+    "--inside",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/joint-prototype/evidence/.runtime-u4bm5z9f",
+    "0",
+    "/usr/bin/python3",
+    "-IB",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/joint-prototype/panel_package.py"
+  ],
+  "child_argv": [
+    "/usr/bin/python3",
+    "-IB",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/joint-prototype/panel_package.py"
+  ],
+  "environment": {
+    "BLENDER_USER_CONFIG": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/joint-prototype/evidence/.runtime-u4bm5z9f",
+    "CUDA_VISIBLE_DEVICES": "",
+    "GALLIUM_DRIVER": "llvmpipe",
+    "HOME": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/joint-prototype",
+    "LANG": "C.UTF-8",
+    "LC_ALL": "C.UTF-8",
+    "LIBGL_ALWAYS_SOFTWARE": "1",
+    "LP_NUM_THREADS": "4",
+    "MESA_SHADER_CACHE_DISABLE": "true",
+    "NVIDIA_VISIBLE_DEVICES": "none",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "PATH": "/usr/bin:/bin",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "TMPDIR": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/joint-prototype/evidence/.runtime-u4bm5z9f",
+    "TZ": "UTC",
+    "XDG_CACHE_HOME": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/joint-prototype/evidence/.runtime-u4bm5z9f",
+    "XDG_CONFIG_HOME": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/joint-prototype/evidence/.runtime-u4bm5z9f",
+    "__EGL_VENDOR_LIBRARY_FILENAMES": "/usr/share/glvnd/egl_vendor.d/50_mesa.json"
+  },
+  "gpu_devices": "hidden by bwrap /dev",
+  "inherited_nice": 0,
+  "launch_command": [
+    "/usr/bin/python3",
+    "scoped.py",
+    "panel-package",
+    "GemDroid-template.blend",
+    "panel_package.py"
+  ],
+  "network": "unshared by bwrap",
+  "rc": 0,
+  "wall_seconds": 11.144958660006523
+}

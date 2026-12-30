@@ -1,0 +1,26 @@
+{
+ "admission": {
+  "available_bytes": 50679508992,
+  "live_8g_scopes_bytes": {
+   "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/evea-integ-components.scope": 278163456,
+   "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/medicion-dag178r-23564.scope": 130269184,
+   "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/medicion-dag179v-304706.scope": 129695744,
+   "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/medicion-dag182m-857434.scope": 586854400,
+   "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-r14368a6d48694927a1a5bbacddb36f4f.scope": 291897344,
+   "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-ra70118c7edc546748134962938000ee6.scope": 24838144,
+   "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/sn-c-reuse-594043.scope": 892764160,
+   "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/metaviewer-arm64-8af940e3c4893d662f97874c.scope": 600104960
+  },
+  "measurement_tag": "[MEASURED]",
+  "new_scope_bytes": 8589934592,
+  "outstanding_bytes": 40584691712,
+  "projected_headroom_bytes": 1504882688
+ },
+ "next_command": [
+  "./compare.sh",
+  "selected"
+ ],
+ "reason": "ram_admission_hold",
+ "retry_when": "MemAvailable minus outstanding 8G scopes minus 8G >= 20 GiB",
+ "status": "QUEUED"
+}

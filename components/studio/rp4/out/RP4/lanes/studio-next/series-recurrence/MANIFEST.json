@@ -1,0 +1,263 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "./check.sh",
+        "positive"
+      ],
+      "rc": 0,
+      "receipt": "evidence/check-positive.json",
+      "source": "MEASURED"
+    },
+    {
+      "argv": [
+        "./check.sh",
+        "negative"
+      ],
+      "rc": 1,
+      "receipt": "evidence/check-negative.json",
+      "source": "MEASURED"
+    },
+    {
+      "argv": [
+        "./check.sh",
+        "invalid"
+      ],
+      "rc": 2,
+      "receipt": "evidence/check-invalid.json",
+      "source": "MEASURED"
+    },
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "series.py",
+        "rights",
+        "--inventory",
+        "../library-curation/curation.sqlite3",
+        "--policy",
+        "evidence/library-policy.json",
+        "--policy-sha256",
+        "d02cf3553c58f00e1449dc4475f6d33c6363c567ce27b31e60d205dbbb432627",
+        "--destination",
+        "local"
+      ],
+      "rc": 0,
+      "receipt": "evidence/library-rights.json",
+      "source": "MEASURED"
+    },
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "series.py",
+        "export",
+        "--project",
+        "<generated>/source/project.json",
+        "--output",
+        "evidence",
+        "--fixture",
+        "--destination",
+        "fixture-local",
+        "--policy",
+        "<generated>/policy.json",
+        "--policy-sha256",
+        "<generated-policy-pin>",
+        "--evidence",
+        "<generated>/evidence"
+      ],
+      "rc": 0,
+      "receipt": "evidence/60c1cf4842f739893b08d09668e48a688470d87f8e923af88a706acef376ef5a.zip",
+      "source": "MEASURED"
+    },
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "series.py",
+        "import",
+        "--archive",
+        "<isolated-copy-of-retained-zip>",
+        "--snapshot-sha256",
+        "60c1cf4842f739893b08d09668e48a688470d87f8e923af88a706acef376ef5a",
+        "--into",
+        "restore",
+        "--fixture",
+        "--destination",
+        "fixture-local",
+        "--policy",
+        "<generated>/policy.json",
+        "--policy-sha256",
+        "<generated-policy-pin>",
+        "--evidence",
+        "<generated>/evidence"
+      ],
+      "rc": 0,
+      "receipt": "evidence/retained-fixture-restore.json",
+      "source": "MEASURED"
+    },
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "series.py",
+        "check",
+        "--project",
+        "restore/project.json"
+      ],
+      "rc": 0,
+      "receipt": "evidence/retained-fixture-restore.json",
+      "source": "MEASURED"
+    },
+    {
+      "argv": [
+        "bash",
+        "-n",
+        "check.sh"
+      ],
+      "rc": 0,
+      "source": "MEASURED"
+    }
+  ],
+  "environment": {
+    "LANG": "C.UTF-8",
+    "LC_ALL": "C.UTF-8",
+    "TZ": "UTC"
+  },
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
+    },
+    {
+      "path": "RESULT.md",
+      "sha256": "f974206eeffdb1aec013d6679fa3d31211bdbaa5e60f67cb2d921aa7910455d3"
+    },
+    {
+      "path": "USAGE.md",
+      "sha256": "069769eeffa5c286312577d1ae621ee351e633c2f84c2f4c7e745fff49f7962f"
+    },
+    {
+      "path": "check.sh",
+      "sha256": "ade67a12dd954a8146972e1ba82745bc14afa1c348b2b6387914ddda943326ad"
+    },
+    {
+      "path": "evidence/60c1cf4842f739893b08d09668e48a688470d87f8e923af88a706acef376ef5a.zip",
+      "sha256": "8eee38b2e61765bee37439399e8fe4846508e6135624f39d1da6ed7b9137a051"
+    },
+    {
+      "path": "evidence/check-invalid.json",
+      "sha256": "fd05ebb3ef323292bda6880b54d969bb537e3548481c54d1ac3fd935fe75fefc"
+    },
+    {
+      "path": "evidence/check-negative.json",
+      "sha256": "a1988c312d473b3410f6b1d8ef441fffdba6c6599a165659fc592a05b4a93af4"
+    },
+    {
+      "path": "evidence/check-positive.json",
+      "sha256": "851446380f6bed8ad0114931f944620d4260f369ac08f5087fcf8e0dd7e19185"
+    },
+    {
+      "path": "evidence/library-policy.json",
+      "sha256": "d02cf3553c58f00e1449dc4475f6d33c6363c567ce27b31e60d205dbbb432627"
+    },
+    {
+      "path": "evidence/library-rights.json",
+      "sha256": "51ad3a519973ff8aaddaaba66d9f6e0c0428919a537f621012cde0422084f6d8"
+    },
+    {
+      "path": "evidence/retained-fixture-restore.json",
+      "sha256": "80817ea85f23b9183c8193278ae25e2e1fb66e1d0c12c5c1675ef8a95941c077"
+    },
+    {
+      "path": "fixture.py",
+      "sha256": "638529fbd24c75a72f1afac650ff1bfa659ccf00e96bcb0e411d1d5d92e3a0fc"
+    },
+    {
+      "path": "gate.py",
+      "sha256": "c5bc65a038cdbbe8617aa20a77bdd41b903cd54a9107dfe180b9061689375f74"
+    },
+    {
+      "path": "series.py",
+      "sha256": "232d6cb8cc820bcca4dd246d1c62b89b0bb5bedd459d9bf0696f7e25500eae4d"
+    },
+    {
+      "path": "series_contract.py",
+      "sha256": "d30c45dc98ec0aac432fd4700a937fb51a219787266036e658ef506728ee9f5f"
+    },
+    {
+      "path": "series_rights.py",
+      "sha256": "82d671a4cd805110f8a212650d8d81e3b918b5e045097bb3df9352fb8af69c82"
+    }
+  ],
+  "input_pins": [
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/ctx-1127c/STRATEGY_PRODUCT_STUDIO.md",
+      "purpose": "wave E",
+      "sha256": "560ef72a3512ef4c497ac7f4141f066c24c0701ea0d391b909c874834f043312",
+      "source": "MEASURED"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/library-curation/RESULT.md",
+      "purpose": "upstream rights status",
+      "sha256": "9182a8b91f597cbdb6d5eb5d58567ae3c0609b84c3e97791b2333c6995bbcd0a",
+      "source": "MEASURED"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/library-curation/curation.sqlite3",
+      "purpose": "read-only curation and FTS5 inventory",
+      "sha256": "46d49d17ceda74128519b159459eee3469ab84f53b452f1b3895a7a8382b2010",
+      "source": "MEASURED"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/RP4_PLAN.md",
+      "purpose": "PS-E-SERIES AUSENTE",
+      "sha256": "d58841f31102789e863b225a7d6c5ac8cf141e5bff61f648868b00e2abd4eb9a",
+      "source": "MEASURED"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/RP4_UNITS.jsonl",
+      "purpose": "PS-E-SERIES AUSENTE",
+      "sha256": "ca53d0b7afd82318e10a6c8a38a5d08892b236b37497a23a1290687988716724",
+      "source": "MEASURED"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/RP4_LANE_RULES.md",
+      "purpose": "lane rules reference",
+      "sha256": "44270d1aaf2703397bb4a73fd22b30d5b22e08b394cbdb92adce836819a62052",
+      "source": "MEASURED"
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/phaseF/work/product/components/asset-factory/LICENSE",
+      "purpose": "licence text",
+      "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
+      "source": "MEASURED"
+    },
+    {
+      "path": "ctx.md",
+      "purpose": "inline source 1, worker and lane constraints",
+      "sha256": "5b3b8daee8e08bd45686bd53f3b7233a87c269baa0eb68a4e67aa2eb5d149bc0",
+      "source": "CITED"
+    },
+    {
+      "path": "wave/oneshot-inputs/task.md",
+      "purpose": "inline source 2, operative PS-E-SERIES unit contract",
+      "sha256": "b74aea2f48a1a78082ee1f50625e8d9983d0472420b4c22d7a14040b5cd39aac",
+      "source": "CITED"
+    }
+  ],
+  "production_eligibility": "HOLD",
+  "routing_receipts": [
+    {
+      "closure": "vacio",
+      "key": "n1:7a5496af1f26cdc2"
+    },
+    {
+      "closure": "vacio",
+      "key": "n1:abfda4b9041819c3"
+    }
+  ],
+  "status": "PASS_FIXTURE",
+  "unit": "PS-E-SERIES",
+  "write_surface": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/series-recurrence"
+}

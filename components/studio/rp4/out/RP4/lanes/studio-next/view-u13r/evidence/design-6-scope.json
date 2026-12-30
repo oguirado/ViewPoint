@@ -1,0 +1,62 @@
+{
+  "label": "design-6",
+  "command": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "--quiet",
+    "-p",
+    "MemoryHigh=6G",
+    "-p",
+    "MemoryMax=8G",
+    "-p",
+    "MemorySwapMax=0",
+    "nice",
+    "-n",
+    "15",
+    "taskset",
+    "-c",
+    "0-15",
+    "blender",
+    "-b",
+    "--disable-autoexec",
+    "-t",
+    "16",
+    "--python-exit-code",
+    "9",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u12r/take.blend",
+    "--python",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u13r/geometry.py",
+    "--",
+    ".runtime/corrected",
+    ".072",
+    ".125",
+    "-.020"
+  ],
+  "mem_available_bytes": 47001137152,
+  "projected_headroom_bytes": 23763382272,
+  "reservations": [
+    {
+      "unit": "metaviewer-arm64-8af940e3c4893d662f97874c.scope",
+      "current_bytes": 578969600,
+      "reserved_bytes": 8010964992
+    },
+    {
+      "unit": "run-re6f38b6de47949dc8928323c4168e560.scope",
+      "current_bytes": 1953079296,
+      "reserved_bytes": 6636855296
+    }
+  ],
+  "environment": {
+    "LC_ALL": "C.UTF-8",
+    "LANG": "C.UTF-8",
+    "TZ": "UTC",
+    "DISPLAY": "",
+    "CUDA_VISIBLE_DEVICES": "",
+    "GALLIUM_DRIVER": "llvmpipe",
+    "__EGL_VENDOR_LIBRARY_FILENAMES": "/usr/share/glvnd/egl_vendor.d/50_mesa.json",
+    "EGL_PLATFORM": "surfaceless"
+  },
+  "rc": 0,
+  "wall_seconds": 8.957
+}

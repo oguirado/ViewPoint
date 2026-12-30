@@ -1,0 +1,80 @@
+[
+ {
+  "argv": [
+   "python3",
+   "ast.parse",
+   "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/oracle",
+   "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/gate.py",
+   "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/compare.py",
+   "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/seal.py",
+   "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/prepare.py",
+   "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/pose_oracle/sweep.py",
+   "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/pose_oracle/cameras.py",
+   "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/pose_oracle/__init__.py",
+   "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/pose_oracle/common.py",
+   "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/pose_oracle/glb.py",
+   "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/pose_oracle/synth.py",
+   "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/pose_oracle/historical.py",
+   "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/blender/blender_measure.py",
+   "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/blender/blender_inspect.py",
+   "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/blender/control_geometry.py",
+   "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/blender/scene_binding.py",
+   "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/blender/blender_extract.py",
+   "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/blender/rigkit.py",
+   "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/panel/launch.py",
+   "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/panel/prepare.py"
+  ],
+  "rc": 0
+ },
+ {
+  "argv": [
+   "bash",
+   "-n",
+   "check.sh"
+  ],
+  "rc": 0
+ },
+ {
+  "argv": [
+   "bash",
+   "-n",
+   "compare.sh"
+  ],
+  "rc": 0
+ },
+ {
+  "argv": [
+   "bash",
+   "-n",
+   "panel/RUN_AT_DEPTH0.sh"
+  ],
+  "rc": 0
+ },
+ {
+  "argv": [
+   "synth.write_rig",
+   "seated_closed"
+  ],
+  "rc": 0,
+  "sha256": "1b39ff6261be2f0dcac921cd91f96aa5b3e56f8438673483bd0a76e7d9bf1f86"
+ },
+ {
+  "argv": [
+   "sha256",
+   "evidence/candidate-628e02ae96667d5a.blend"
+  ],
+  "rc": 0,
+  "sha256": "628e02ae96667d5a631b2c9daea187bd01d94ed187b12921f0ec5cc1e074f3e1"
+ },
+ {
+  "argv": [
+   "bash",
+   "panel/RUN_AT_DEPTH0.sh",
+   "--check-only"
+  ],
+  "context": "stale registration negative contrast",
+  "rc": 2,
+  "stderr": "",
+  "stdout": "{\"reason\": \"panel_candidate_pin_mismatch\", \"retry_when\": \"when matched movies and measurements pin the same candidate\", \"next_command\": [\"bash\", \"/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/pose-oracle/panel/RUN_AT_DEPTH0.sh\"]}\n"
+ }
+]

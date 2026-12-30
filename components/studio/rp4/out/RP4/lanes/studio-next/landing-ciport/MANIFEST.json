@@ -1,0 +1,1450 @@
+{
+  "unit": "LAND-CIPORT",
+  "evidence_tag": "[MEASURED]",
+  "inputs": {
+    "package": [
+      {
+        "name": "ctx.md",
+        "source": "SOURCE 1",
+        "tag": "[CITED]",
+        "bytes": 3447,
+        "sha256": "d213adce0e33c1e922101815441dcb77ea1a4cb0fda697ab8a6b3a677992c420"
+      },
+      {
+        "name": "wave/oneshot-inputs/task.md",
+        "source": "SOURCE 2",
+        "tag": "[CITED]",
+        "bytes": 2120,
+        "sha256": "5749e610bbea4bfec7a009159748cb9f059918a8d62d7b58c0f27c5aece8a833"
+      }
+    ],
+    "worktree": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline",
+    "branch": "feat/studio-pipeline",
+    "base_commit": "a6468fa4a4809f250f3c79d364c9e2ef83c915f3",
+    "base_files": [
+      {
+        "path": ".github/workflows/ci.yml",
+        "sha256": "067129d5d1145b72e8f7e5abc9347ad6bf2144f4cd195d02901e47c5d9c36bb7"
+      },
+      {
+        "path": "components/studio/motion_scene/USAGE.md",
+        "sha256": "bd990d54320d66cfe137ed97c3fa50055ff32f3a9f0d2bab9caf6e89f7645133"
+      },
+      {
+        "path": "components/studio/motion_scene/motion_scene.py",
+        "sha256": "042a8b660ebd01b01980130750b2ba64ad7a3275a856d3dde46c54cc03cc005a"
+      },
+      {
+        "path": "components/studio/motion_scene/scope.py",
+        "sha256": "b44f00dbde1d2ba137cfcae40301ea39ce899244696f669218407cc7462d9ee3"
+      },
+      {
+        "path": "components/studio/motion_scene/tests/fixture_scope.py",
+        "status": "AUSENTE — no inventar",
+        "sha256": null
+      },
+      {
+        "path": "components/studio/motion_scene/tests/test_motion_scene.py",
+        "sha256": "ad81e08d09a427226d9a7d24c53c20f8827fd5fc7d7e0d3e6228919d092e482f"
+      }
+    ]
+  },
+  "write_surface": [
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport",
+    "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/motion_scene",
+    "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/.github/workflows"
+  ],
+  "determinism": {
+    "LC_ALL": "C.UTF-8",
+    "LANG": "C.UTF-8",
+    "TZ": "UTC",
+    "PYTHONHASHSEED": "0"
+  },
+  "matrix": {
+    "inside": {
+      "scope": {
+        "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-r180e90364b084d15b522bb94da087519.scope",
+        "limits_bytes": {
+          "memory.high": 6442450944,
+          "memory.max": 8589934592,
+          "memory.swap.max": 0
+        },
+        "cpus": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "nice": 15
+      },
+      "components": {
+        "look": {
+          "run": 7,
+          "passed": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 35.621,
+          "rc": 0,
+          "log": "evidence/inside-look.log"
+        },
+        "rig": {
+          "run": 17,
+          "passed": 17,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 16.806,
+          "rc": 0,
+          "log": "evidence/inside-rig.log"
+        },
+        "motion_scene": {
+          "run": 9,
+          "passed": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 13.593,
+          "rc": 0,
+          "log": "evidence/inside-motion_scene.log"
+        },
+        "production": {
+          "run": 19,
+          "passed": 19,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 29.289,
+          "rc": 0,
+          "log": "evidence/inside-production.log"
+        }
+      }
+    },
+    "outside": {
+      "scope": {
+        "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/run-r5489d84014424e08958baf971a0b89ab.scope",
+        "limits_bytes": {
+          "memory.high": 6442450944,
+          "memory.max": 17179869184,
+          "memory.swap.max": 0
+        },
+        "cpus": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "nice": 15
+      },
+      "components": {
+        "look": {
+          "run": 7,
+          "passed": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 35.093,
+          "rc": 0,
+          "log": "evidence/outside-look.log"
+        },
+        "rig": {
+          "run": 17,
+          "passed": 16,
+          "failures": 0,
+          "errors": 1,
+          "skipped": 0,
+          "seconds": 7.172,
+          "rc": 1,
+          "log": "evidence/outside-rig.log",
+          "reported_test": "test_oracle_compares_explicit_native_scene_inputs",
+          "reason": "effective_scope_mismatch"
+        },
+        "motion_scene": {
+          "run": 9,
+          "passed": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 9.385,
+          "rc": 0,
+          "log": "evidence/outside-motion_scene.log"
+        },
+        "production": {
+          "run": 19,
+          "passed": 19,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 32.897,
+          "rc": 0,
+          "log": "evidence/outside-production.log"
+        }
+      }
+    }
+  },
+  "gates": {
+    "positive": {
+      "rc": 0,
+      "log": "evidence/check-positive.log"
+    },
+    "negative": {
+      "rc": 1,
+      "log": "evidence/check-negative.log"
+    },
+    "matrix": {
+      "rc": 0,
+      "log": "evidence/check-matrix.log"
+    }
+  },
+  "negative_refusal": {
+    "next_command": [
+      "motion_scene.py",
+      "layout",
+      "--output",
+      "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/tmp/refusal.5inKaeMp/refused"
+    ],
+    "reason": "effective_scope_mismatch",
+    "retry_when": "the inputs have been corrected"
+  },
+  "production_layout": {
+    "artifacts": [
+      {
+        "path": "SET.json",
+        "sha256": "aadca72ce89a8f108b32905895a61ce563c144b8f6bb0c35239d3d52dd632b82"
+      },
+      {
+        "path": "set.blend",
+        "sha256": "bdb5e147bb963867f089537ea31d4977122cefad3bf0825201b7ebb2e2f8154d"
+      }
+    ],
+    "details": {
+      "camera": "wide",
+      "fps": 24,
+      "frames": 288
+    },
+    "operation": "layout",
+    "schema": "viewpoint.motion-scene.artifacts/v1",
+    "status": "PASS"
+  },
+  "hosted_ci": {
+    "workflow": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/.github/workflows/ci.yml",
+    "job": "studio",
+    "local_replay_rc": 0,
+    "components": {
+      "motion_scene": {
+        "run": 9,
+        "passed": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 11.628
+      },
+      "look": {
+        "run": 6,
+        "passed": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 2.291
+      },
+      "rig": {
+        "run": 15,
+        "passed": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 1.846
+      },
+      "production": {
+        "run": 18,
+        "passed": 18,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 11.392
+      }
+    },
+    "host_prerequisites": [
+      "test_look.BlenderTests.test_build_resume_and_vision_disposition",
+      "test_rig.RigTest.test_oracle_compares_explicit_native_scene_inputs",
+      "test_rig.RigTest.test_oracle_synth_reopens_fixture_and_measures_neutral_bind",
+      "test_production.ProductionTests.test_episode_background_render_archive_restore_and_resume"
+    ],
+    "github_execution": "AUSENTE — no inventar"
+  },
+  "admission": {
+    "inside": {
+      "available_bytes": 61454159872,
+      "live_8g_scopes_bytes": {
+        "/sys/fs/cgroup/system.slice/docker-75ccfe32a40d042e7f627b3e8de1f5d9c6dd4a5c6b6f5228f1ac58311ee8b060.scope": 433778688,
+        "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-r64f01631863e40b88b7c16d30d541dec.scope": 21479424,
+        "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-rab8ceddc87d940759676d909d5cc7b95.scope": 221511680,
+        "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-rfb3359ac4261455fa1c2b614ad805362.scope": 42442752,
+        "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/metaviewer-arm64-8af940e3c4893d662f97874c.scope": 594833408
+      },
+      "reserve_bytes": 16436690944,
+      "requested_bytes": 8589934592,
+      "headroom_bytes": 36427534336
+    },
+    "outside": {
+      "available_bytes": 60877389824,
+      "live_8g_scopes_bytes": {},
+      "reserve_bytes": 0,
+      "requested_bytes": 17179869184,
+      "headroom_bytes": 43697520640
+    },
+    "outside-rig-child": {
+      "available_bytes": 60885102592,
+      "live_8g_scopes_bytes": {
+        "/sys/fs/cgroup/system.slice/docker-75ccfe32a40d042e7f627b3e8de1f5d9c6dd4a5c6b6f5228f1ac58311ee8b060.scope": 433778688,
+        "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-r09f44a9561c347ad9f520711d03b5cf6.scope": 205500416,
+        "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-r2c512710de4f44cab190263f125ff893.scope": 36790272,
+        "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-r6ed51e846dd2473ba98917eb2bcbd297.scope": 17035264,
+        "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-rc5a699c5965049f9ba6e6ccf0a9f1888.scope": 929968128,
+        "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-re7749d207675453e974b66db698f6e37.scope": 133574656,
+        "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/metaviewer-arm64-8af940e3c4893d662f97874c.scope": 594743296
+      },
+      "reserve_bytes": 24204214272,
+      "requested_bytes": 8589934592,
+      "headroom_bytes": 28090953728
+    },
+    "positive": {
+      "available_bytes": 60954955776,
+      "live_8g_scopes_bytes": {},
+      "reserve_bytes": 0,
+      "requested_bytes": 17179869184,
+      "headroom_bytes": 43775086592
+    },
+    "negative": {
+      "available_bytes": 60044541952,
+      "live_8g_scopes_bytes": {},
+      "reserve_bytes": 0,
+      "requested_bytes": 17179869184,
+      "headroom_bytes": 42864672768
+    }
+  },
+  "commands": [
+    {
+      "id": "ci-aggregator-policy",
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline",
+      "rc": 0,
+      "argv": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "--quiet",
+        "--collect",
+        "--expand-environment=no",
+        "-p",
+        "MemoryHigh=6G",
+        "-p",
+        "MemoryMax=16G",
+        "-p",
+        "MemorySwapMax=0",
+        "--",
+        "nice",
+        "-n",
+        "15",
+        "taskset",
+        "-c",
+        "0-15",
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/ci",
+        "-p",
+        "test_ci_counts.py",
+        "-k",
+        "broken_ff_setting_or_missing_required_gate"
+      ],
+      "log": "evidence/ci-aggregator-policy.log"
+    },
+    {
+      "id": "ci-secret-free",
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline",
+      "rc": 0,
+      "argv": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "--quiet",
+        "--collect",
+        "--expand-environment=no",
+        "-p",
+        "MemoryHigh=6G",
+        "-p",
+        "MemoryMax=16G",
+        "-p",
+        "MemorySwapMax=0",
+        "--",
+        "nice",
+        "-n",
+        "15",
+        "taskset",
+        "-c",
+        "0-15",
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        ".github/workflows",
+        "-p",
+        "test_secret_free.py"
+      ],
+      "log": "evidence/ci-secret-free.log"
+    },
+    {
+      "id": "hosted-studio",
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio",
+      "rc": 0,
+      "argv": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "--quiet",
+        "--collect",
+        "--expand-environment=no",
+        "-p",
+        "MemoryHigh=6G",
+        "-p",
+        "MemoryMax=16G",
+        "-p",
+        "MemorySwapMax=0",
+        "--",
+        "nice",
+        "-n",
+        "15",
+        "taskset",
+        "-c",
+        "0-15",
+        "env",
+        "TMPDIR=/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/tmp",
+        "XDG_CACHE_HOME=/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/tmp",
+        "XDG_RUNTIME_DIR=/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/tmp/ci-runtime",
+        "DBUS_SESSION_BUS_ADDRESS=unix:path=/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/tmp/ci-runtime/absent-bus",
+        "/usr/bin/taskset",
+        "-c",
+        "0-3",
+        "bash",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/hosted-studio.sh"
+      ],
+      "log": "evidence/hosted-studio.log"
+    },
+    {
+      "id": "inside-admission",
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport",
+      "argv": [
+        "python3",
+        "-B",
+        "-",
+        "8"
+      ],
+      "rc": 0,
+      "log": "evidence/inside-admission.log"
+    },
+    {
+      "id": "inside-launch",
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport",
+      "argv": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "--quiet",
+        "--collect",
+        "--expand-environment=no",
+        "-p",
+        "MemoryHigh=6G",
+        "-p",
+        "MemoryMax=8G",
+        "-p",
+        "MemorySwapMax=0",
+        "--",
+        "nice",
+        "-n",
+        "5",
+        "taskset",
+        "-c",
+        "0-15",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/check.sh",
+        "_suites",
+        "inside",
+        "8"
+      ],
+      "rc": 0,
+      "log": "evidence/inside-launch.log"
+    },
+    {
+      "id": "inside-look",
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/look",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests"
+      ],
+      "rc": 0,
+      "log": "evidence/inside-look.log"
+    },
+    {
+      "id": "inside-motion_scene",
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/motion_scene",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests"
+      ],
+      "rc": 0,
+      "log": "evidence/inside-motion_scene.log"
+    },
+    {
+      "id": "inside-production-cli",
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport",
+      "argv": [
+        "python3",
+        "-B",
+        "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/motion_scene/motion_scene.py",
+        "layout",
+        "--output",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/tmp/smoke.lL13RAM3/set"
+      ],
+      "rc": 0,
+      "log": "evidence/inside-production-cli.log"
+    },
+    {
+      "id": "inside-production",
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/production",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests"
+      ],
+      "rc": 0,
+      "log": "evidence/inside-production.log"
+    },
+    {
+      "id": "inside-rig",
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests"
+      ],
+      "rc": 0,
+      "log": "evidence/inside-rig.log"
+    },
+    {
+      "id": "inside-scope",
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport",
+      "argv": [
+        "python3",
+        "-B",
+        "-",
+        "8"
+      ],
+      "rc": 0,
+      "log": "evidence/inside-scope.log"
+    },
+    {
+      "id": "negative-admission",
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport",
+      "argv": [
+        "python3",
+        "-B",
+        "-",
+        "16"
+      ],
+      "rc": 0,
+      "log": "evidence/negative-admission.log"
+    },
+    {
+      "id": "negative-launch",
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport",
+      "argv": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "--quiet",
+        "--collect",
+        "--expand-environment=no",
+        "-p",
+        "MemoryHigh=6G",
+        "-p",
+        "MemoryMax=16G",
+        "-p",
+        "MemorySwapMax=0",
+        "--",
+        "nice",
+        "-n",
+        "5",
+        "taskset",
+        "-c",
+        "0-15",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/check.sh",
+        "_refusal"
+      ],
+      "rc": 1,
+      "log": "evidence/negative-launch.log"
+    },
+    {
+      "id": "negative-production-cli",
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport",
+      "argv": [
+        "python3",
+        "-B",
+        "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/motion_scene/motion_scene.py",
+        "layout",
+        "--output",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/tmp/refusal.5inKaeMp/refused"
+      ],
+      "rc": 1,
+      "log": "evidence/negative-production-cli.log"
+    },
+    {
+      "id": "negative-scope",
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport",
+      "argv": [
+        "python3",
+        "-B",
+        "-",
+        "16"
+      ],
+      "rc": 0,
+      "log": "evidence/negative-scope.log"
+    },
+    {
+      "id": "outside-admission",
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport",
+      "argv": [
+        "python3",
+        "-B",
+        "-",
+        "16"
+      ],
+      "rc": 0,
+      "log": "evidence/outside-admission.log"
+    },
+    {
+      "id": "outside-launch",
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport",
+      "argv": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "--quiet",
+        "--collect",
+        "--expand-environment=no",
+        "-p",
+        "MemoryHigh=6G",
+        "-p",
+        "MemoryMax=16G",
+        "-p",
+        "MemorySwapMax=0",
+        "--",
+        "nice",
+        "-n",
+        "5",
+        "taskset",
+        "-c",
+        "0-15",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/check.sh",
+        "_suites",
+        "outside",
+        "16"
+      ],
+      "rc": 0,
+      "log": "evidence/outside-launch.log"
+    },
+    {
+      "id": "outside-look",
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/look",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests"
+      ],
+      "rc": 0,
+      "log": "evidence/outside-look.log"
+    },
+    {
+      "id": "outside-motion_scene",
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/motion_scene",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests"
+      ],
+      "rc": 0,
+      "log": "evidence/outside-motion_scene.log"
+    },
+    {
+      "id": "outside-production",
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/production",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests"
+      ],
+      "rc": 0,
+      "log": "evidence/outside-production.log"
+    },
+    {
+      "id": "outside-rig-child-admission",
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport",
+      "argv": [
+        "python3",
+        "-B",
+        "-",
+        "8"
+      ],
+      "rc": 0,
+      "log": "evidence/outside-rig-child-admission.log"
+    },
+    {
+      "id": "outside-rig-first",
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests"
+      ],
+      "rc": 1,
+      "log": "evidence/outside-rig-first.log"
+    },
+    {
+      "id": "outside-rig",
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/rig",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests"
+      ],
+      "rc": 1,
+      "log": "evidence/outside-rig.log"
+    },
+    {
+      "id": "outside-scope",
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport",
+      "argv": [
+        "python3",
+        "-B",
+        "-",
+        "16"
+      ],
+      "rc": 0,
+      "log": "evidence/outside-scope.log"
+    },
+    {
+      "id": "positive-admission",
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport",
+      "argv": [
+        "python3",
+        "-B",
+        "-",
+        "16"
+      ],
+      "rc": 0,
+      "log": "evidence/positive-admission.log"
+    },
+    {
+      "id": "positive-launch",
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport",
+      "argv": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "--quiet",
+        "--collect",
+        "--expand-environment=no",
+        "-p",
+        "MemoryHigh=6G",
+        "-p",
+        "MemoryMax=16G",
+        "-p",
+        "MemorySwapMax=0",
+        "--",
+        "nice",
+        "-n",
+        "5",
+        "taskset",
+        "-c",
+        "0-15",
+        "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/check.sh",
+        "_motion"
+      ],
+      "rc": 0,
+      "log": "evidence/positive-launch.log"
+    },
+    {
+      "id": "positive-motion_scene",
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/motion_scene",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests"
+      ],
+      "rc": 0,
+      "log": "evidence/positive-motion_scene.log"
+    },
+    {
+      "id": "positive-scope",
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport",
+      "argv": [
+        "python3",
+        "-B",
+        "-",
+        "16"
+      ],
+      "rc": 0,
+      "log": "evidence/positive-scope.log"
+    },
+    {
+      "id": "check-matrix-first",
+      "argv": [
+        "./check.sh",
+        "positive"
+      ],
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport",
+      "rc": 2,
+      "log": "evidence/check-matrix-first.log"
+    },
+    {
+      "id": "check-matrix-second",
+      "argv": [
+        "./check.sh",
+        "positive"
+      ],
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport",
+      "rc": 2,
+      "log": "evidence/check-matrix-second.log"
+    },
+    {
+      "id": "check-positive",
+      "argv": [
+        "./check.sh",
+        "positive"
+      ],
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport",
+      "rc": 0,
+      "log": "evidence/check-positive.log"
+    },
+    {
+      "id": "check-negative",
+      "argv": [
+        "./check.sh",
+        "negative"
+      ],
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport",
+      "rc": 1,
+      "log": "evidence/check-negative.log"
+    },
+    {
+      "id": "check-matrix",
+      "argv": [
+        "./check.sh",
+        "matrix"
+      ],
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport",
+      "rc": 0,
+      "log": "evidence/check-matrix.log"
+    },
+    {
+      "id": "workflow-static-0",
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "id": "workflow-static-1",
+      "argv": [
+        "python3",
+        "-B",
+        ".github/workflows/workflow_pins.py",
+        "."
+      ],
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline",
+      "rc": 0,
+      "stdout": "[]\n",
+      "stderr": ""
+    },
+    {
+      "id": "workflow-static-2",
+      "argv": [
+        "bash",
+        "-n"
+      ],
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "id": "workflow-static-3",
+      "argv": [
+        "bash",
+        "-n"
+      ],
+      "cwd": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "id": "baseline-layout",
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport",
+      "argv": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "--quiet",
+        "--collect",
+        "--expand-environment=no",
+        "-p",
+        "MemoryHigh=6G",
+        "-p",
+        "MemoryMax=16G",
+        "-p",
+        "MemorySwapMax=0",
+        "--",
+        "nice",
+        "-n",
+        "15",
+        "taskset",
+        "-c",
+        "0-15",
+        "bash",
+        "-c",
+        "cd /home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/motion_scene && export MOTION_SCENE_SCOPED_NICE=\"$(python3 -B -c \"import os; print(os.nice(0))\")\" && exec python3 -B -m unittest discover -s tests -k layout_and_clay"
+      ],
+      "rc": 1,
+      "log": "evidence/baseline-layout.log",
+      "revision": "a6468fa4a4809f250f3c79d364c9e2ef83c915f3"
+    },
+    {
+      "id": "baseline-resume",
+      "cwd": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport",
+      "argv": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "--quiet",
+        "--collect",
+        "--expand-environment=no",
+        "-p",
+        "MemoryHigh=6G",
+        "-p",
+        "MemoryMax=16G",
+        "-p",
+        "MemorySwapMax=0",
+        "--",
+        "nice",
+        "-n",
+        "15",
+        "taskset",
+        "-c",
+        "0-15",
+        "bash",
+        "-c",
+        "cd /home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/motion_scene && export MOTION_SCENE_SCOPED_NICE=\"$(python3 -B -c \"import os; print(os.nice(0))\")\" && exec python3 -B -m unittest discover -s tests -k missing_evidence"
+      ],
+      "rc": 1,
+      "log": "evidence/baseline-resume.log",
+      "revision": "a6468fa4a4809f250f3c79d364c9e2ef83c915f3"
+    }
+  ],
+  "files": [
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/check.sh",
+      "sha256": "39c97801b78d0d27f579c558967dc29d996aa6f464ed2d190cd13dcf66d6954a",
+      "bytes": 7841
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/RESULT.md",
+      "sha256": "0449f06d4fdb63a8bca41a222a4fe65083a74b5081866d2058cb3111e7ec3534",
+      "bytes": 2206
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/baseline-admission.json",
+      "sha256": "1a62e843891d8dc9b8238a2b808632dda6fb0aa7cbd42535d673193b63ce620b",
+      "bytes": 75
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/baseline-layout.log",
+      "sha256": "c35511efbef6bd1e06211bf9f747bfbf87a367a06c79d50e220a5306fd1b582d",
+      "bytes": 1349
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/baseline-layout.rc",
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "bytes": 2
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/baseline-resume.log",
+      "sha256": "6a4ddc3ae972da4270d55b5b9e327c4c552ef8ff3db85f3f648f41cfd370a6e0",
+      "bytes": 849
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/baseline-resume.rc",
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "bytes": 2
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/check-matrix-first.log",
+      "sha256": "db1484fcbe8a03e56e0d29db5fab0b6fa46bfaa902d4e393c9c091865d5efcba",
+      "bytes": 116
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/check-matrix-first.rc",
+      "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+      "bytes": 2
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/check-matrix-second.log",
+      "sha256": "db1484fcbe8a03e56e0d29db5fab0b6fa46bfaa902d4e393c9c091865d5efcba",
+      "bytes": 116
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/check-matrix-second.rc",
+      "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+      "bytes": 2
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/check-matrix.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/check-matrix.rc",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/check-negative.log",
+      "sha256": "2ad3de3a2ed6eb769ba0635331050be16383b4eabb5acd19daabb06a0c592fd6",
+      "bytes": 298
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/check-negative.rc",
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "bytes": 2
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/check-positive.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/check-positive.rc",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/ci-aggregator-policy.command.json",
+      "sha256": "3f28aeff690a6c11e791bc7d0ab3543d0b69dcffdb7d000c583b75c2527e6af5",
+      "bytes": 433
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/ci-aggregator-policy.log",
+      "sha256": "46df4f0edcf4a6f9a32504da3478dd3a1a7db82b7890d0c616cbb1a0a9b16b2a",
+      "bytes": 98
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/ci-policy-admission.json",
+      "sha256": "a520353a5d584f96f05ffbe64e76827bb27229262824fb8527d8c229fea53e0f",
+      "bytes": 75
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/ci-secret-free.command.json",
+      "sha256": "db15bc8bb21ff3c83dd63d0d7edfddba6e052892c3dad17566dbdd78df8c0bf5",
+      "bytes": 392
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/ci-secret-free.log",
+      "sha256": "90f45a012a5cf55cef586412a210dd853397435f39ece7c8a15795a87fc5958c",
+      "bytes": 104
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/hosted-admission.json",
+      "sha256": "f45153593fc21adb4238f07b85f2e0b9fcdbf6e81e471559156cc6fbaaf5a53f",
+      "bytes": 75
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/hosted-studio.command.json",
+      "sha256": "b29fb454de2b9887d3248c745f288b665e56d09b61ddef72f03c10126c818c1b",
+      "bytes": 978
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/hosted-studio.log",
+      "sha256": "cfd22b51f14db3cd15cc83dc7bfd739428d26010112e2e90ddc1b64e3c6bfbb0",
+      "bytes": 858
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/hosted-studio.sh",
+      "sha256": "184b8c051932ed2a656cb1d630031839f31e3d9b4153b37b42cc4ee12950f9a1",
+      "bytes": 1509
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/inside-admission.command.json",
+      "sha256": "fd8eaf6a9bad537169b40c59a3f6d08f296e873fbde5f36c502aa85b044ea2f4",
+      "bytes": 149
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/inside-admission.log",
+      "sha256": "8ae7120f3b9bd67e8894326d8e3f40ea35876a0bb01d7817ea77dceaec07856b",
+      "bytes": 804
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/inside-launch.command.json",
+      "sha256": "68a51b1e39dde53c713187f4a471d847c50164aa56dd4a30b9f291d95b4d69ae",
+      "bytes": 459
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/inside-launch.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/inside-look.command.json",
+      "sha256": "26ec0a8045b304592cff192c1a9d56e71029b05d73a0431074c818d9bef499d1",
+      "bytes": 165
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/inside-look.log",
+      "sha256": "55378f23f94fade2380cf13ce9b8153b9dd5e57d9efee0634333b68399440ddb",
+      "bytes": 106
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/inside-motion_scene.command.json",
+      "sha256": "07be7c9c16778aca9ce6f2b6a18e33128211f1da3cc0f8af635bf09d747baec9",
+      "bytes": 173
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/inside-motion_scene.log",
+      "sha256": "b4f5f2dee9839dbd408270d382c6909d926875175fd1091ffb2be8fa603fb528",
+      "bytes": 108
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/inside-production-cli.command.json",
+      "sha256": "bd63db807c52e48399142e0fc414da23979608306b6f1562d1148de087e7eb44",
+      "bytes": 379
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/inside-production-cli.log",
+      "sha256": "ac43f8dddc68bb9eca35a590a9c548bc6e40359a76e00e1d12c5548977b2f1d6",
+      "bytes": 440
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/inside-production.command.json",
+      "sha256": "9a96d752e7c86e1319717da0f68785c858841584e816539b4e1679d30972f31e",
+      "bytes": 171
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/inside-production.log",
+      "sha256": "10913f25dcfa14a4e58767a6f4bb5534245a090b920b49bdd9b343b2f343fec0",
+      "bytes": 119
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/inside-rig.command.json",
+      "sha256": "b886bbd637319c45be87527beb513912cf569ed99371fda70a206ab82829878c",
+      "bytes": 164
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/inside-rig.log",
+      "sha256": "ecfb9f3223e54373e0173d2bc5d1c4cf424a4fd6f5c2ab1b03bc70c1bbde5720",
+      "bytes": 117
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/inside-scope.command.json",
+      "sha256": "fd8eaf6a9bad537169b40c59a3f6d08f296e873fbde5f36c502aa85b044ea2f4",
+      "bytes": 149
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/inside-scope.log",
+      "sha256": "3a17b9049bb276151aa2292027aac04990c523eea3b5bc6214b3bb8419b793f2",
+      "bytes": 283
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/negative-admission.command.json",
+      "sha256": "ceb4b54fc26aa6ff6dda10a8c942244a0f60c8b0cce70c713f4449607c8273b4",
+      "bytes": 150
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/negative-admission.log",
+      "sha256": "4692c6a380acc71f98ac25e0326e7062b189ba1dafa6a83191588df8ab84f526",
+      "bytes": 144
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/negative-launch.command.json",
+      "sha256": "a83e6a25485071e81b868ba3c8329d45ae5b7af1270a2c50fc5ced71f82b061b",
+      "bytes": 446
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/negative-launch.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/negative-production-cli.command.json",
+      "sha256": "8e72bef487d6734ca5cd625621b1525675301f830cab5c7420b97bf0b789f6bd",
+      "bytes": 385
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/negative-production-cli.log",
+      "sha256": "2ad3de3a2ed6eb769ba0635331050be16383b4eabb5acd19daabb06a0c592fd6",
+      "bytes": 298
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/negative-scope.command.json",
+      "sha256": "ceb4b54fc26aa6ff6dda10a8c942244a0f60c8b0cce70c713f4449607c8273b4",
+      "bytes": 150
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/negative-scope.log",
+      "sha256": "2e06d455c5cc363c1d09edc8bd46be706852c969ea0704148ed4b199ff1151c8",
+      "bytes": 284
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/outside-admission.command.json",
+      "sha256": "ceb4b54fc26aa6ff6dda10a8c942244a0f60c8b0cce70c713f4449607c8273b4",
+      "bytes": 150
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/outside-admission.log",
+      "sha256": "279548a7dfc1d5dfee7a71af986ae20d7ed60221f1f2a62ff34c5402d0b01276",
+      "bytes": 144
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/outside-launch.command.json",
+      "sha256": "9c132f32cf741aeb6f3aad751cd082d4c31ce216432f486a74205d72a2f2e76a",
+      "bytes": 462
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/outside-launch.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/outside-look.command.json",
+      "sha256": "26ec0a8045b304592cff192c1a9d56e71029b05d73a0431074c818d9bef499d1",
+      "bytes": 165
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/outside-look.log",
+      "sha256": "d2a7cb6b1d5fa44e327cc2ee6bf8fa95392151911c43ffc248bfff2541b6b673",
+      "bytes": 106
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/outside-motion_scene.command.json",
+      "sha256": "07be7c9c16778aca9ce6f2b6a18e33128211f1da3cc0f8af635bf09d747baec9",
+      "bytes": 173
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/outside-motion_scene.log",
+      "sha256": "1afe27c0e0cbbcf266108fe2837830498e5bdb30e1243befa3f3f4c2cab2b370",
+      "bytes": 107
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/outside-production.command.json",
+      "sha256": "9a96d752e7c86e1319717da0f68785c858841584e816539b4e1679d30972f31e",
+      "bytes": 171
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/outside-production.log",
+      "sha256": "0dc2ed1950256fc16288be6d66760f1898a30edc767b33130743fe384f5596f4",
+      "bytes": 119
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/outside-rig-child-admission.command.json",
+      "sha256": "fd8eaf6a9bad537169b40c59a3f6d08f296e873fbde5f36c502aa85b044ea2f4",
+      "bytes": 149
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/outside-rig-child-admission.log",
+      "sha256": "2e42e6a0d9843873157136d271f5e01c4854af84f1a33211ce282abac3b5007e",
+      "bytes": 1060
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/outside-rig-first.command.json",
+      "sha256": "592931c26fcf63947f083dd8b460ead0d9dddcc78afe7f7cbbe717af49913210",
+      "bytes": 164
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/outside-rig-first.log",
+      "sha256": "b3da432e1ee048a56772ae363e243093e01e9b49dd650d9d60122707ee022831",
+      "bytes": 2532
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/outside-rig.command.json",
+      "sha256": "592931c26fcf63947f083dd8b460ead0d9dddcc78afe7f7cbbe717af49913210",
+      "bytes": 164
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/outside-rig.log",
+      "sha256": "0bd1dc5729b632b5b5951c2b5d0afc36907a9de3ae7216cbe227d2bc06e663b0",
+      "bytes": 1502
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/outside-scope.command.json",
+      "sha256": "ceb4b54fc26aa6ff6dda10a8c942244a0f60c8b0cce70c713f4449607c8273b4",
+      "bytes": 150
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/outside-scope.log",
+      "sha256": "057897ab86fe52dae9264d95d2bdc5bfd31d5ea1ddd190f69f4686644cebd4eb",
+      "bytes": 284
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/positive-admission.command.json",
+      "sha256": "ceb4b54fc26aa6ff6dda10a8c942244a0f60c8b0cce70c713f4449607c8273b4",
+      "bytes": 150
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/positive-admission.log",
+      "sha256": "229b6ccc1f71cc8657e9ea8d38da6954bec899b805c66b01e64e7da47e2c6d0f",
+      "bytes": 144
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/positive-launch.command.json",
+      "sha256": "183ed0bff3c9a5fd8b78d0a82ebc905e32290e5ac3260e5b06a9d617f34abf52",
+      "bytes": 445
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/positive-launch.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/positive-motion_scene.command.json",
+      "sha256": "07be7c9c16778aca9ce6f2b6a18e33128211f1da3cc0f8af635bf09d747baec9",
+      "bytes": 173
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/positive-motion_scene.log",
+      "sha256": "e5eed25acdf6c7298827aaa38d437d1c7c2f9da1e26693842d48d13e7e586607",
+      "bytes": 107
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/positive-scope.command.json",
+      "sha256": "ceb4b54fc26aa6ff6dda10a8c942244a0f60c8b0cce70c713f4449607c8273b4",
+      "bytes": 150
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/positive-scope.log",
+      "sha256": "c0f6927c766ade6e35c2569046bf743b23958283b957f9bc9e1e13e621d25fe7",
+      "bytes": 284
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/recheck-admission-hold.log",
+      "sha256": "45b72c9f4b5dcd8c1a051f2db5a0626b520871f151818eff5977d70098d2bc9c",
+      "bytes": 1610
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/landing-ciport/evidence/static-validation.json",
+      "sha256": "6d83e1f2bc9fada420af04551b80f003180e29a3a12c999e0949c7cdfc2d54d5",
+      "bytes": 751
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/.github/workflows/ci.yml",
+      "sha256": "da24136dacdc06a3510b7e3ea4f6e1734ca84fd2894c84af2114c89ddec1d946",
+      "bytes": 195750
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/motion_scene/USAGE.md",
+      "sha256": "9fbf7ad59f7003aefe62485e76ffc73125a60a92c6c8f0b89a1783c47b3bc3b0",
+      "bytes": 6730
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/motion_scene/motion_scene.py",
+      "sha256": "006e825fedb3bfecf624223bef283066b376b39b19dfc411701844e93ddc31b6",
+      "bytes": 14313
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/motion_scene/scope.py",
+      "sha256": "7761527e69e5cdbb70e618c6924a5370c5abc68c0be69c12f8389e394970b158",
+      "bytes": 4036
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/motion_scene/tests/fixture_scope.py",
+      "sha256": "4e080199f9b26bc8a9f46eabecd99797068dc4b2bf88e8247771d9376d68a554",
+      "bytes": 979
+    },
+    {
+      "path": "/home/OPERATOR/Documentos/publish/wt-studio-pipeline/components/studio/motion_scene/tests/test_motion_scene.py",
+      "sha256": "9e06a42e639644174185a985c9425f24d010dba4bfa1faab6e67cb734c4c336a",
+      "bytes": 14715
+    }
+  ]
+}

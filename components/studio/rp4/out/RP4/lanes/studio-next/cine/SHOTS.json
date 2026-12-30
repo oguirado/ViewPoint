@@ -1,0 +1,296 @@
+{
+  "schema": "rp4.sn-v-cine.shots/v1",
+  "unit": "SN-V-CINE",
+  "frame_count": 288,
+  "fps": 24,
+  "resolution": [
+    1920,
+    1080
+  ],
+  "frame_ranges": "one-based inclusive",
+  "engine": "BLENDER_EEVEE",
+  "samples": 12,
+  "denoise_mix": 0.25,
+  "cut_frames": [
+    55,
+    203,
+    222,
+    240
+  ],
+  "screen_axis": "All cameras on the room/front side of the walk and CRT axis",
+  "stop_lead_in_frames": 24,
+  "hand_contact_frame": 215,
+  "screen_on_frame": 219,
+  "shots": [
+    {
+      "id": "notice",
+      "frames": [
+        1,
+        54
+      ],
+      "camera": "CINE A \u00b7 Notice",
+      "focal_mm": 32,
+      "f_stop": 6.3,
+      "representative": 36,
+      "move": "Low, slow slide alongside the approach axis",
+      "purpose": "Place GemDroid and the unlit CRT in the same frame. A tilt motivates the approach."
+    },
+    {
+      "id": "approach",
+      "frames": [
+        55,
+        202
+      ],
+      "camera": "CINE B \u00b7 Approach",
+      "focal_mm": 43,
+      "f_stop": 5.6,
+      "representative": 127,
+      "move": "Parallel track with a short drift into the planted stance",
+      "purpose": "Follow the walk through the brake and anticipation. Cut into the rising hand."
+    },
+    {
+      "id": "contact",
+      "frames": [
+        203,
+        221
+      ],
+      "camera": "CINE C \u00b7 Contact",
+      "focal_mm": 63,
+      "f_stop": 5.6,
+      "representative": 219,
+      "move": "Short inward slide, settled over the press",
+      "purpose": "See the hand contact and the amber PLAY cap travel into its dark bezel."
+    },
+    {
+      "id": "ignition",
+      "frames": [
+        222,
+        239
+      ],
+      "camera": "CINE D \u00b7 Ignition",
+      "focal_mm": 52,
+      "f_stop": 4.5,
+      "representative": 232,
+      "move": "Slow creep toward the tube glass",
+      "purpose": "Follow the hand action to the CRT as its first scan grows into a warm signal."
+    },
+    {
+      "id": "reaction",
+      "frames": [
+        240,
+        288
+      ],
+      "camera": "CINE E \u00b7 Reaction",
+      "focal_mm": 75,
+      "f_stop": 4.8,
+      "representative": 251,
+      "move": "Gentle closing push with a tracked eye-line",
+      "purpose": "Let the CRT spill roll across the visor and antennas as the head lifts and settles."
+    }
+  ],
+  "regions": {
+    "210": {
+      "cap_px": [
+        828.14,
+        207.4,
+        1578.59,
+        1133.11
+      ]
+    },
+    "214": {
+      "cap_px": [
+        827.93,
+        206.91,
+        1579.7,
+        1134.16
+      ]
+    },
+    "215": {
+      "cap_px": [
+        827.93,
+        206.91,
+        1579.7,
+        1134.16
+      ]
+    },
+    "217": {
+      "cap_px": [
+        880.21,
+        202.85,
+        1626.49,
+        1114.27
+      ]
+    },
+    "219": {
+      "cap_px": [
+        903.07,
+        201.07,
+        1646.89,
+        1105.59
+      ]
+    },
+    "221": {
+      "cap_px": [
+        903.07,
+        201.07,
+        1646.89,
+        1105.59
+      ]
+    },
+    "240": {
+      "face_px": [
+        1179.14,
+        476.83,
+        1260.09,
+        629.5
+      ]
+    },
+    "245": {
+      "face_px": [
+        1135.09,
+        482.26,
+        1232.51,
+        636.8
+      ]
+    },
+    "251": {
+      "face_px": [
+        1036.62,
+        484.09,
+        1164.47,
+        636.18
+      ]
+    },
+    "260": {
+      "face_px": [
+        951.96,
+        490.9,
+        1084.37,
+        662.86
+      ]
+    },
+    "270": {
+      "face_px": [
+        951.97,
+        487.08,
+        1097.54,
+        650.52
+      ]
+    },
+    "285": {
+      "face_px": [
+        939.69,
+        458.36,
+        1112.27,
+        622.12
+      ]
+    }
+  },
+  "press_witness": {
+    "214": {
+      "source_frame": 190,
+      "wrist": [
+        0.1869470775127411,
+        0.004201263189315796,
+        0.9187814593315125
+      ],
+      "tip": [
+        0.23118513822555542,
+        0.07769995927810669,
+        0.928994357585907
+      ],
+      "cap_plane_y": 0.09999997317790985,
+      "wrist_ik_residual_m": 1.1175870895385742e-08
+    },
+    "215": {
+      "source_frame": 191,
+      "wrist": [
+        0.17994707822799683,
+        0.027201294898986816,
+        0.9267813563346863
+      ],
+      "tip": [
+        0.22418513894081116,
+        0.10069999098777771,
+        0.9369942545890808
+      ],
+      "cap_plane_y": 0.09999997317790985,
+      "wrist_ik_residual_m": 1.862645149230957e-08
+    },
+    "216": {
+      "source_frame": 192,
+      "wrist": [
+        0.17994707822799683,
+        0.041319340467453,
+        0.9267813563346863
+      ],
+      "tip": [
+        0.22418513894081116,
+        0.1148180365562439,
+        0.9369942545890808
+      ],
+      "cap_plane_y": 0.11411802619695663,
+      "wrist_ik_residual_m": 1.4901161193847656e-08
+    },
+    "218": {
+      "source_frame": 194,
+      "wrist": [
+        0.17994706332683563,
+        0.061990588903427124,
+        0.9267813563346863
+      ],
+      "tip": [
+        0.22418510913848877,
+        0.13548928499221802,
+        0.9369942545890808
+      ],
+      "cap_plane_y": 0.13478931933641433,
+      "wrist_ik_residual_m": 3.332000937312528e-08
+    },
+    "219": {
+      "source_frame": 195,
+      "wrist": [
+        0.17994707822799683,
+        0.06520125269889832,
+        0.9267813563346863
+      ],
+      "tip": [
+        0.22418513894081116,
+        0.1386999487876892,
+        0.9369942545890808
+      ],
+      "cap_plane_y": 0.13799996823072433,
+      "wrist_ik_residual_m": 1.4901161193847656e-08
+    },
+    "222": {
+      "source_frame": 198,
+      "wrist": [
+        0.1799471080303192,
+        0.0652012825012207,
+        0.9267813563346863
+      ],
+      "tip": [
+        0.22418516874313354,
+        0.1386999785900116,
+        0.9369942545890808
+      ],
+      "cap_plane_y": 0.13799996823072433,
+      "wrist_ik_residual_m": 3.332000937312528e-08
+    },
+    "228": {
+      "source_frame": 204,
+      "wrist": [
+        0.17994707822799683,
+        0.02720123529434204,
+        0.9267813563346863
+      ],
+      "tip": [
+        0.22418513894081116,
+        0.10069993138313293,
+        0.9369942545890808
+      ],
+      "cap_plane_y": 0.09999997317790985,
+      "wrist_ik_residual_m": 4.0978193283081055e-08
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "label": "build-1",
+  "command": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "--quiet",
+    "-p",
+    "MemoryHigh=6G",
+    "-p",
+    "MemoryMax=8G",
+    "-p",
+    "MemorySwapMax=0",
+    "nice",
+    "-n",
+    "15",
+    "taskset",
+    "-c",
+    "0-15",
+    "blender",
+    "-b",
+    "--disable-autoexec",
+    "-t",
+    "16",
+    "--python-exit-code",
+    "9",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u5/take.blend",
+    "--python",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u6/stride.py"
+  ],
+  "mem_available_bytes": 35917422592,
+  "projected_headroom_bytes": -21412253696,
+  "reservations": [
+    {
+      "unit": "metaviewer-arm64-8af940e3c4893d662f97874c.scope",
+      "current_bytes": 575983616,
+      "reserved_bytes": 8013950976
+    },
+    {
+      "unit": "run-r1e5868868016497abc8c0edb715aa1e9.scope",
+      "current_bytes": 298848256,
+      "reserved_bytes": 8291086336
+    },
+    {
+      "unit": "run-r237f54ec562947e8a4b80ff488b35c24.scope",
+      "current_bytes": 358121472,
+      "reserved_bytes": 8231813120
+    },
+    {
+      "unit": "run-r9564de799c6943a8b6b74e914d91dedb.scope",
+      "current_bytes": 859791360,
+      "reserved_bytes": 7730143232
+    },
+    {
+      "unit": "run-r996a2907bfb84c4ebe21249738fcbaf1.scope",
+      "current_bytes": 285773824,
+      "reserved_bytes": 8304160768
+    },
+    {
+      "unit": "run-re5d76cb5dfe94bde80b51dbf85fba45c.scope",
+      "current_bytes": 421347328,
+      "reserved_bytes": 8168587264
+    }
+  ],
+  "environment": {
+    "LC_ALL": "C.UTF-8",
+    "LANG": "C.UTF-8",
+    "TZ": "UTC",
+    "DISPLAY": "",
+    "CUDA_VISIBLE_DEVICES": "",
+    "GALLIUM_DRIVER": "llvmpipe",
+    "__EGL_VENDOR_LIBRARY_FILENAMES": "/usr/share/glvnd/egl_vendor.d/50_mesa.json",
+    "EGL_PLATFORM": "surfaceless"
+  },
+  "rc": 2,
+  "refusal": {
+    "reason": "RAM admission",
+    "retry_when": "projected headroom >= 20 GiB",
+    "next_command": [
+      "python3",
+      "scope.py",
+      "build-1",
+      "../view-u5/take.blend",
+      "--python",
+      "stride.py"
+    ]
+  }
+}

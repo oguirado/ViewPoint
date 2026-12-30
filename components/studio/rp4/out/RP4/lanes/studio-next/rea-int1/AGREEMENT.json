@@ -1,0 +1,2035 @@
+{
+  "accepted_units": {
+    "RV_CALIBRATED_INPUT_BINDING_BRB": "04a25abf8f",
+    "RV_DECLARED_CONTACT_DISPLACEMENT_BRB": "fa3440815b",
+    "RV_FACE_CENTRED_BRA": "59d570d295",
+    "RV_FACTS_VIEW_BRA": "4958f2c5c8",
+    "RV_FINAL_PIXEL_OWNERSHIP_BRC": "376b8ad716",
+    "RV_GAZE_ON_TARGET_BRA": "c97ee260b4",
+    "RV_MEDIA_SCHEMAS_BRA": "bb02af691e",
+    "RV_NUMBERED_MEDIA_AND_SCHEMAS_BRB": "d4b287b1e3",
+    "RV_PLATE_FREE_BRA": "8c409cff23",
+    "RV_RECORDED_CALIBRATION_WITNESS_BRC": "b559d72445"
+  },
+  "cases": [
+    {
+      "case": "face-positive",
+      "expected": "pass",
+      "kind": "face_centred",
+      "lane": "view-u1b",
+      "matches_native_and_target": false,
+      "notes": "Uses REA's pinned coverage, studio facts and recorded U2 shot.",
+      "our_evidence": {
+        "front_calibration_offset_px": 8.723076469482578e-05,
+        "neutral_visor_deg": 1.676324213734218e-05,
+        "receipt": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1b/evidence/gate-positive-scene.json"
+      },
+      "our_verdict": "pass",
+      "rea_result": {
+        "inputs": {
+          "facts_sha256": "55fb68a8bcf619c6c20ff108dea7edee1f4584b78a9e43ab76b39bf48d772db7",
+          "frames": [
+            127,
+            127,
+            1
+          ],
+          "media_sha256": "3f79acbb1dd515da17d03dc386ca60eef9c3c5d378cf4cd9bef3acb228bae6e3",
+          "questions_sha256": "190a30d5f7a7f3d49cb85476a4efc68a2be60f3ee8013cf737772fca0a740d24"
+        },
+        "level": "quick",
+        "receipt": {
+          "journal": "AGREEMENT.json",
+          "sha256_of_this_file_without_receipt": "aafff45e2e6bf2400d360bf920f5de61c5cd89ed04ec2219b04ba2ffd4b3dfc5"
+        },
+        "refusals": [],
+        "results": [
+          {
+            "confidence": 0.94106,
+            "evidence": [
+              {
+                "bbox": [
+                  0,
+                  0,
+                  1920,
+                  1080
+                ],
+                "frame": 127,
+                "image": "",
+                "metric": "visor_sagittal_mm",
+                "threshold": 5.0,
+                "value": 1.0658816396221171e-05
+              },
+              {
+                "bbox": [
+                  0,
+                  0,
+                  1920,
+                  1080
+                ],
+                "frame": 127,
+                "image": "",
+                "metric": "eye_midpoint_sagittal_mm",
+                "threshold": 5.0,
+                "value": 2.2140123436737812e-05
+              },
+              {
+                "bbox": [
+                  0,
+                  0,
+                  1920,
+                  1080
+                ],
+                "frame": 127,
+                "image": "",
+                "metric": "visor_forward_deg",
+                "threshold": 3.0,
+                "value": 1.364400664825422e-05
+              },
+              {
+                "bbox": [
+                  812,
+                  337,
+                  998,
+                  488
+                ],
+                "frame": 127,
+                "image": "",
+                "metric": "visor_reprojection_px",
+                "threshold": 4.0,
+                "value": 67.86602071028639
+              },
+              {
+                "bbox": [
+                  974,
+                  380,
+                  1005,
+                  425
+                ],
+                "frame": 127,
+                "image": "",
+                "metric": "eye_right_reprojection_px",
+                "threshold": 4.0,
+                "value": 2.5499926890479445
+              },
+              {
+                "bbox": [
+                  955,
+                  382,
+                  994,
+                  430
+                ],
+                "frame": 127,
+                "image": "",
+                "metric": "eye_left_reprojection_px",
+                "threshold": 4.0,
+                "value": 5.4394047954025755
+              }
+            ],
+            "facts_crosscheck": [
+              {
+                "error_px": 67.86602071028639,
+                "fact": "visor_landmark_m",
+                "observed_px": [
+                  912.6257058679106,
+                  405.7041492757181
+                ],
+                "projected_px": [
+                  980.4050500582949,
+                  409.13303658364094
+                ],
+                "tolerance_px": 4.0
+              },
+              {
+                "error_px": 2.5499926890479445,
+                "fact": "eye_right_lens_landmark_m",
+                "observed_px": [
+                  990.6639722863741,
+                  403.2459584295612
+                ],
+                "projected_px": [
+                  993.0149261122251,
+                  402.2582951150078
+                ],
+                "tolerance_px": 4.0
+              },
+              {
+                "error_px": 5.4394047954025755,
+                "fact": "eye_left_lens_landmark_m",
+                "observed_px": [
+                  974.26,
+                  405.95073170731706
+                ],
+                "projected_px": [
+                  979.6949657643754,
+                  405.7310235638275
+                ],
+                "tolerance_px": 4.0
+              }
+            ],
+            "id": "face-positive",
+            "reason": "frame 127: visor_reprojection_px 67.86602071028639 px exceeds 4.0 px, eye_left_reprojection_px 5.4394047954025755 px exceeds 4.0 px",
+            "verdict": "fail"
+          }
+        ],
+        "schema": "rea.review.result.v0",
+        "tools": [
+          {
+            "name": "video-rea",
+            "version": "bb02af691e"
+          }
+        ],
+        "verdict": "fail"
+      },
+      "rea_verdict": "fail",
+      "rea_wall_s": 0.05806593596935272,
+      "rea_wall_status": "MEASURED",
+      "schema_error": null,
+      "total_wall_s": 2.0796251888386905
+    },
+    {
+      "case": "face-negative",
+      "expected": "fail",
+      "kind": "face_centred",
+      "lane": "view-u1",
+      "matches_native_and_target": false,
+      "notes": "Uses REA's pinned coverage, studio facts and recorded U2 shot.",
+      "our_evidence": {
+        "check": "face_axis.visor_forward",
+        "detail": "neutral visor direction is 71.979180 deg from the body forward axis",
+        "fixture": "view_u1_original",
+        "receipt": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1b/evidence/gate-negative-scene.json",
+        "status": "REJECT"
+      },
+      "our_verdict": "fail",
+      "rea_result": {
+        "inputs": {
+          "facts_sha256": "ab26fa440d73dfb1ad87d0cfcea78c02d4d34fed987245a3103000aeaa933000",
+          "frames": [
+            181,
+            181,
+            1
+          ],
+          "media_sha256": "d684f6547ac6eeb3b0f9b7d6bdf26c98096fb03c0814ba6d252f621a8062fbbb",
+          "questions_sha256": "a514da59c4999ce177abdc1c642bd6a211ebcc354ab5631106e678ab581205d7"
+        },
+        "level": "quick",
+        "receipt": {
+          "journal": "AGREEMENT.json",
+          "sha256_of_this_file_without_receipt": "b2adc42c99b6ac5e72efc72c4040eefcafeef603f344c02fd59810d427294ca4"
+        },
+        "refusals": [],
+        "results": [
+          {
+            "confidence": 0.0,
+            "evidence": [
+              {
+                "bbox": [
+                  0,
+                  0,
+                  1920,
+                  1080
+                ],
+                "frame": 181,
+                "image": "",
+                "metric": "rest_frame",
+                "threshold": 1.0,
+                "value": 0.0
+              }
+            ],
+            "facts_crosscheck": [],
+            "id": "face-negative",
+            "reason": "frame 181: the rest frame is AUSENTE, so no neutral head basis binds the pose (rest_frame 0.0 against 1.0) in inspected ROI [0, 0, 1920, 1080]",
+            "verdict": "unknown"
+          }
+        ],
+        "schema": "rea.review.result.v0",
+        "tools": [
+          {
+            "name": "video-rea",
+            "version": "bb02af691e"
+          }
+        ],
+        "verdict": "incomplete"
+      },
+      "rea_verdict": "unknown",
+      "rea_wall_s": 9.87369567155838e-05,
+      "rea_wall_status": "MEASURED",
+      "schema_error": null,
+      "total_wall_s": 2.281412704847753
+    },
+    {
+      "case": "gaze-positive",
+      "expected": "pass",
+      "kind": "gaze_on_target",
+      "lane": "view-u2",
+      "matches_native_and_target": false,
+      "notes": {
+        "conversion": "Study ordinals to source ordinals, PLAY matte and decoded reticle to RGB tags.",
+        "negative_media": null,
+        "negative_scope": null,
+        "observed_centroids": [
+          {
+            "centroid_separation_px": 46.49257361742235,
+            "frame": 174,
+            "reticle_centroid_px": [
+              256.87254901960785,
+              242.58823529411765
+            ],
+            "reticle_pixels": 102,
+            "target_centroid_px": [
+              211.04739648958304,
+              234.7387259354763
+            ],
+            "target_pixels": 34127
+          },
+          {
+            "centroid_separation_px": 47.49831337455752,
+            "frame": 175,
+            "reticle_centroid_px": [
+              256.87254901960785,
+              242.58823529411765
+            ],
+            "reticle_pixels": 102,
+            "target_centroid_px": [
+              209.9231036882394,
+              235.38827998144282
+            ],
+            "target_pixels": 34488
+          },
+          {
+            "centroid_separation_px": 47.87069508887713,
+            "frame": 176,
+            "reticle_centroid_px": [
+              256.87254901960785,
+              242.58823529411765
+            ],
+            "reticle_pixels": 102,
+            "target_centroid_px": [
+              209.47268439480308,
+              235.8907520472236
+            ],
+            "target_pixels": 34559
+          },
+          {
+            "centroid_separation_px": 47.79340197274207,
+            "frame": 177,
+            "reticle_centroid_px": [
+              256.87254901960785,
+              242.58823529411765
+            ],
+            "reticle_pixels": 102,
+            "target_centroid_px": [
+              209.49912864155218,
+              236.26618548316827
+            ],
+            "target_pixels": 34429
+          },
+          {
+            "centroid_separation_px": 47.537115559643,
+            "frame": 178,
+            "reticle_centroid_px": [
+              256.87254901960785,
+              242.58823529411765
+            ],
+            "reticle_pixels": 102,
+            "target_centroid_px": [
+              209.70688345458265,
+              236.65718584743038
+            ],
+            "target_pixels": 34227
+          },
+          {
+            "centroid_separation_px": 47.27414315087023,
+            "frame": 179,
+            "reticle_centroid_px": [
+              256.87254901960785,
+              242.58823529411765
+            ],
+            "reticle_pixels": 102,
+            "target_centroid_px": [
+              209.9359652992207,
+              236.94893398029703
+            ],
+            "target_pixels": 34005
+          },
+          {
+            "centroid_separation_px": 46.91099986337832,
+            "frame": 180,
+            "reticle_centroid_px": [
+              256.87254901960785,
+              242.58823529411765
+            ],
+            "reticle_pixels": 102,
+            "target_centroid_px": [
+              210.2745951567375,
+              237.17781904620412
+            ],
+            "target_pixels": 33655
+          },
+          {
+            "centroid_separation_px": 46.4928324706612,
+            "frame": 181,
+            "reticle_centroid_px": [
+              256.87254901960785,
+              242.58823529411765
+            ],
+            "reticle_pixels": 102,
+            "target_centroid_px": [
+              210.6586167562213,
+              237.50336205085102
+            ],
+            "target_pixels": 33313
+          },
+          {
+            "centroid_separation_px": 46.19922043388518,
+            "frame": 182,
+            "reticle_centroid_px": [
+              256.87254901960785,
+              242.58823529411765
+            ],
+            "reticle_pixels": 102,
+            "target_centroid_px": [
+              210.90369599951765,
+              237.98035935003466
+            ],
+            "target_pixels": 33171
+          },
+          {
+            "centroid_separation_px": 45.95984159411648,
+            "frame": 183,
+            "reticle_centroid_px": [
+              256.87254901960785,
+              242.58823529411765
+            ],
+            "reticle_pixels": 102,
+            "target_centroid_px": [
+              211.07092006033182,
+              238.77800904977374
+            ],
+            "target_pixels": 33150
+          },
+          {
+            "centroid_separation_px": 48.30456608195865,
+            "frame": 184,
+            "reticle_centroid_px": [
+              259.27669902912623,
+              243.59708737864077
+            ],
+            "reticle_pixels": 103,
+            "target_centroid_px": [
+              211.1346096141151,
+              239.63851047230392
+            ],
+            "target_pixels": 33326
+          },
+          {
+            "centroid_separation_px": 68.84399127960677,
+            "frame": 185,
+            "reticle_centroid_px": [
+              278.25221238938053,
+              255.92477876106196
+            ],
+            "reticle_pixels": 113,
+            "target_centroid_px": [
+              211.15692257315513,
+              240.5066978239514
+            ],
+            "target_pixels": 33593
+          },
+          {
+            "centroid_separation_px": 71.55270337225986,
+            "frame": 186,
+            "reticle_centroid_px": [
+              282.5762711864407,
+              246.70338983050848
+            ],
+            "reticle_pixels": 118,
+            "target_centroid_px": [
+              211.22134539220903,
+              241.38700715256843
+            ],
+            "target_pixels": 33834
+          },
+          {
+            "centroid_separation_px": 47.97766097388548,
+            "frame": 187,
+            "reticle_centroid_px": [
+              258.9018691588785,
+              247.96728971962617
+            ],
+            "reticle_pixels": 107,
+            "target_centroid_px": [
+              211.28055163490944,
+              242.1306751352623
+            ],
+            "target_pixels": 34008
+          },
+          {
+            "centroid_separation_px": 45.253559566534534,
+            "frame": 188,
+            "reticle_centroid_px": [
+              256.59615384615387,
+              242.59615384615384
+            ],
+            "reticle_pixels": 104,
+            "target_centroid_px": [
+              211.34285211680543,
+              242.7489152105078
+            ],
+            "target_pixels": 34108
+          },
+          {
+            "centroid_separation_px": 45.20386265899597,
+            "frame": 189,
+            "reticle_centroid_px": [
+              256.59615384615387,
+              242.59615384615384
+            ],
+            "reticle_pixels": 104,
+            "target_centroid_px": [
+              211.39864430549875,
+              243.35399988312977
+            ],
+            "target_pixels": 34226
+          },
+          {
+            "centroid_separation_px": 45.270465132078854,
+            "frame": 190,
+            "reticle_centroid_px": [
+              256.59615384615387,
+              242.59615384615384
+            ],
+            "reticle_pixels": 104,
+            "target_centroid_px": [
+              211.34854391528233,
+              244.03448927937626
+            ],
+            "target_pixels": 34373
+          },
+          {
+            "centroid_separation_px": 45.37153968142319,
+            "frame": 191,
+            "reticle_centroid_px": [
+              256.59615384615387,
+              242.59615384615384
+            ],
+            "reticle_pixels": 104,
+            "target_centroid_px": [
+              211.27461244794077,
+              244.7255900046275
+            ],
+            "target_pixels": 34576
+          },
+          {
+            "centroid_separation_px": 45.43937129255066,
+            "frame": 192,
+            "reticle_centroid_px": [
+              256.59615384615387,
+              242.59615384615384
+            ],
+            "reticle_pixels": 104,
+            "target_centroid_px": [
+              211.24063119202825,
+              245.35532550325934
+            ],
+            "target_pixels": 34823
+          },
+          {
+            "centroid_separation_px": 45.42185899787946,
+            "frame": 193,
+            "reticle_centroid_px": [
+              256.59615384615387,
+              242.59615384615384
+            ],
+            "reticle_pixels": 104,
+            "target_centroid_px": [
+              211.29573404527252,
+              245.9153767502627
+            ],
+            "target_pixels": 35209
+          }
+        ],
+        "source_movie_sha256": "16e32883d75338b12127eee7e03099657026893db3b0dadd851c740be6adfb4b"
+      },
+      "our_evidence": {
+        "hold_count": 20,
+        "max_target_offset_px": 0.000561234293378324,
+        "minimum_cap_margin_px": 23.92703330178249,
+        "receipt": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/check-positive.json"
+      },
+      "our_verdict": "pass",
+      "rea_result": {
+        "inputs": {
+          "facts_sha256": null,
+          "frames": [
+            174,
+            193,
+            1
+          ],
+          "media_sha256": "b7d261dbfb0a2dd7e365e9470fce7b335c4ece74658e425a4c6a9a18edbbd74a",
+          "questions_sha256": "24da0bd15d8eef4b092ba398432d74b69b58ec70d08397ec6143d2014324d962"
+        },
+        "level": "quick",
+        "receipt": {
+          "journal": "AGREEMENT.json",
+          "sha256_of_this_file_without_receipt": "db5f7f541aeded87c2a63a8c79c692315de7f75a5ad37d4da01a5ed813ca0c22"
+        },
+        "refusals": [],
+        "results": [
+          {
+            "confidence": 0.0,
+            "evidence": [
+              {
+                "bbox": [
+                  245,
+                  231,
+                  266,
+                  253
+                ],
+                "frame": 174,
+                "image": "",
+                "metric": "roi_px",
+                "threshold": 1.0,
+                "value": 462.0
+              },
+              {
+                "bbox": [
+                  245,
+                  232,
+                  266,
+                  253
+                ],
+                "frame": 175,
+                "image": "",
+                "metric": "roi_px",
+                "threshold": 1.0,
+                "value": 441.0
+              },
+              {
+                "bbox": [
+                  245,
+                  232,
+                  267,
+                  253
+                ],
+                "frame": 176,
+                "image": "",
+                "metric": "roi_px",
+                "threshold": 1.0,
+                "value": 462.0
+              },
+              {
+                "bbox": [
+                  245,
+                  232,
+                  267,
+                  253
+                ],
+                "frame": 177,
+                "image": "",
+                "metric": "roi_px",
+                "threshold": 1.0,
+                "value": 462.0
+              },
+              {
+                "bbox": [
+                  245,
+                  232,
+                  266,
+                  253
+                ],
+                "frame": 178,
+                "image": "",
+                "metric": "roi_px",
+                "threshold": 1.0,
+                "value": 441.0
+              },
+              {
+                "bbox": [
+                  245,
+                  232,
+                  267,
+                  253
+                ],
+                "frame": 179,
+                "image": "",
+                "metric": "roi_px",
+                "threshold": 1.0,
+                "value": 462.0
+              },
+              {
+                "bbox": [
+                  245,
+                  232,
+                  267,
+                  253
+                ],
+                "frame": 180,
+                "image": "",
+                "metric": "roi_px",
+                "threshold": 1.0,
+                "value": 462.0
+              },
+              {
+                "bbox": [
+                  245,
+                  232,
+                  266,
+                  253
+                ],
+                "frame": 181,
+                "image": "",
+                "metric": "roi_px",
+                "threshold": 1.0,
+                "value": 441.0
+              },
+              {
+                "bbox": [
+                  246,
+                  232,
+                  267,
+                  253
+                ],
+                "frame": 182,
+                "image": "",
+                "metric": "roi_px",
+                "threshold": 1.0,
+                "value": 441.0
+              },
+              {
+                "bbox": [
+                  245,
+                  231,
+                  266,
+                  252
+                ],
+                "frame": 183,
+                "image": "",
+                "metric": "roi_px",
+                "threshold": 1.0,
+                "value": 441.0
+              },
+              {
+                "bbox": [
+                  245,
+                  232,
+                  266,
+                  253
+                ],
+                "frame": 184,
+                "image": "",
+                "metric": "roi_px",
+                "threshold": 1.0,
+                "value": 441.0
+              },
+              {
+                "bbox": [
+                  245,
+                  232,
+                  267,
+                  253
+                ],
+                "frame": 185,
+                "image": "",
+                "metric": "roi_px",
+                "threshold": 1.0,
+                "value": 462.0
+              },
+              {
+                "bbox": [
+                  245,
+                  232,
+                  266,
+                  253
+                ],
+                "frame": 186,
+                "image": "",
+                "metric": "roi_px",
+                "threshold": 1.0,
+                "value": 441.0
+              },
+              {
+                "bbox": [
+                  245,
+                  232,
+                  266,
+                  253
+                ],
+                "frame": 187,
+                "image": "",
+                "metric": "roi_px",
+                "threshold": 1.0,
+                "value": 441.0
+              },
+              {
+                "bbox": [
+                  245,
+                  232,
+                  266,
+                  253
+                ],
+                "frame": 188,
+                "image": "",
+                "metric": "roi_px",
+                "threshold": 1.0,
+                "value": 441.0
+              },
+              {
+                "bbox": [
+                  245,
+                  232,
+                  266,
+                  253
+                ],
+                "frame": 189,
+                "image": "",
+                "metric": "roi_px",
+                "threshold": 1.0,
+                "value": 441.0
+              },
+              {
+                "bbox": [
+                  245,
+                  231,
+                  266,
+                  253
+                ],
+                "frame": 190,
+                "image": "",
+                "metric": "roi_px",
+                "threshold": 1.0,
+                "value": 462.0
+              },
+              {
+                "bbox": [
+                  245,
+                  232,
+                  266,
+                  253
+                ],
+                "frame": 191,
+                "image": "",
+                "metric": "roi_px",
+                "threshold": 1.0,
+                "value": 441.0
+              },
+              {
+                "bbox": [
+                  245,
+                  232,
+                  266,
+                  253
+                ],
+                "frame": 192,
+                "image": "",
+                "metric": "roi_px",
+                "threshold": 1.0,
+                "value": 441.0
+              },
+              {
+                "bbox": [
+                  245,
+                  232,
+                  266,
+                  253
+                ],
+                "frame": 193,
+                "image": "",
+                "metric": "roi_px",
+                "threshold": 1.0,
+                "value": 441.0
+              }
+            ],
+            "facts_crosscheck": [],
+            "id": "gaze-positive",
+            "reason": "no frame decided whether the Right axial ray stands on PLAY Button: marks AUSENTE: reticle_rgb (0, 255, 255) tags no single component of at least 4 px",
+            "verdict": "unknown"
+          }
+        ],
+        "schema": "rea.review.result.v0",
+        "tools": [
+          {
+            "name": "video-rea",
+            "version": "bb02af691e"
+          }
+        ],
+        "verdict": "incomplete"
+      },
+      "rea_verdict": "unknown",
+      "rea_wall_s": 0.798977468162775,
+      "rea_wall_status": "MEASURED",
+      "schema_error": null,
+      "total_wall_s": 5.494888426735997
+    },
+    {
+      "case": "gaze-negative",
+      "expected": "fail",
+      "kind": "gaze_on_target",
+      "lane": "view-u2",
+      "matches_native_and_target": false,
+      "notes": {
+        "conversion": "Study ordinals to source ordinals, PLAY matte and decoded reticle to RGB tags.",
+        "negative_media": "AUSENTE — no inventar",
+        "negative_scope": "Changed eye facts against the frozen mount. Uses the baseline RGB only to probe mount admission.",
+        "observed_centroids": [
+          {
+            "centroid_separation_px": 46.49257361742235,
+            "frame": 174,
+            "reticle_centroid_px": [
+              256.87254901960785,
+              242.58823529411765
+            ],
+            "reticle_pixels": 102,
+            "target_centroid_px": [
+              211.04739648958304,
+              234.7387259354763
+            ],
+            "target_pixels": 34127
+          }
+        ],
+        "source_movie_sha256": "16e32883d75338b12127eee7e03099657026893db3b0dadd851c740be6adfb4b"
+      },
+      "our_evidence": {
+        "accepted": false,
+        "forward_vector_error": 0.18971464089209647,
+        "frame": 174,
+        "head_matrix_delta": 0.0,
+        "intended_bone": "VIEW | Right ocular",
+        "mount": "U2 | Right eye POV",
+        "ocular_motion_deg": 10.886201385976443,
+        "origin_error_m": 0.0013280553263072831,
+        "receipt": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/check-negative.json",
+        "tested_parent": "bone_5"
+      },
+      "our_verdict": "fail",
+      "rea_result": {
+        "inputs": {
+          "facts_sha256": null,
+          "frames": [
+            174,
+            174,
+            1
+          ],
+          "media_sha256": "b7d261dbfb0a2dd7e365e9470fce7b335c4ece74658e425a4c6a9a18edbbd74a",
+          "questions_sha256": "068e097bf77cb13ba2c98d94ae2a6e50e4cda00ccd101e16bbf1fe49975cd81e"
+        },
+        "level": "quick",
+        "receipt": {
+          "journal": "AGREEMENT.json",
+          "sha256_of_this_file_without_receipt": "4b9d48157825cf768c4287de760118fbac637b0e4fdcbba4d406e3d02c4a6161"
+        },
+        "refusals": [],
+        "results": [
+          {
+            "confidence": 0.0,
+            "evidence": [
+              {
+                "bbox": [
+                  0,
+                  0,
+                  512,
+                  484
+                ],
+                "frame": 174,
+                "image": "",
+                "metric": "roi_px",
+                "threshold": 1.0,
+                "value": 247808.0
+              }
+            ],
+            "facts_crosscheck": [],
+            "id": "gaze-negative",
+            "reason": "no frame decided whether the Right axial ray stands on PLAY Button: calibration inconsistent: view(174, 'eye_right') disagrees with the eye facts of frame 174 beyond 1.0 deg and 0.001 m",
+            "verdict": "unknown"
+          }
+        ],
+        "schema": "rea.review.result.v0",
+        "tools": [
+          {
+            "name": "video-rea",
+            "version": "bb02af691e"
+          }
+        ],
+        "verdict": "incomplete"
+      },
+      "rea_verdict": "unknown",
+      "rea_wall_s": 0.00021619396284222603,
+      "rea_wall_status": "MEASURED",
+      "schema_error": null,
+      "total_wall_s": 0.057942808140069246
+    },
+    {
+      "case": "plate-positive",
+      "expected": "pass",
+      "kind": "plate_free",
+      "lane": "view-u1",
+      "matches_native_and_target": false,
+      "notes": {
+        "allowed_ids": "Placeholder only to probe the missing-pass guard. No real evaluated ID map is exported.",
+        "final_contributor_index_or_weights": "AUSENTE — no inventar",
+        "final_visible_character": "AUSENTE — no inventar"
+      },
+      "our_evidence": {
+        "receipt": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/evidence/check-positive.json",
+        "saved_render_nonzero_px": {
+          "dome-aov": 45863,
+          "eye-left": 1027,
+          "eye-right": 668,
+          "head": 71627,
+          "visor": 19810
+        },
+        "scene_provenance": {
+          "coverage_groups": [
+            "head",
+            "visor",
+            "eye-right",
+            "eye-left",
+            "dome-aov"
+          ],
+          "visible_actor_meshes": 27
+        }
+      },
+      "our_verdict": "pass",
+      "rea_result": {
+        "inputs": {
+          "facts_sha256": "e00aeed7bc567ea3bfdec9cd086b09fad009318376d49df70c7c8e50686890bb",
+          "frames": [
+            29,
+            29,
+            1
+          ],
+          "media_sha256": "6667ae3ac6987b420c99956e9a94000d2ed7718ce1b43c44a6ccf3f512d654bc",
+          "questions_sha256": "f77df364c3ed74912f72e35c3093a6b9f6dfbcf8b3a90d76ff877bca02bd778c"
+        },
+        "level": "quick",
+        "receipt": {
+          "journal": "AGREEMENT.json",
+          "sha256_of_this_file_without_receipt": "808ee341375f81b924244cf991e2973c45026cc70beb0967d9bf3a58ea85e110"
+        },
+        "refusals": [],
+        "results": [
+          {
+            "confidence": 0.0,
+            "evidence": [
+              {
+                "bbox": [
+                  0,
+                  0,
+                  1920,
+                  1080
+                ],
+                "frame": 29,
+                "image": "",
+                "metric": "inspected_px",
+                "threshold": 0,
+                "value": 2073600
+              }
+            ],
+            "facts_crosscheck": [],
+            "id": "plate-positive",
+            "reason": "frame 29: visible-character pass is absent for this frame",
+            "verdict": "unknown"
+          }
+        ],
+        "schema": "rea.review.result.v0",
+        "tools": [
+          {
+            "name": "video-rea",
+            "version": "bb02af691e"
+          }
+        ],
+        "verdict": "incomplete"
+      },
+      "rea_verdict": "unknown",
+      "rea_wall_s": 0.0012128781527280807,
+      "rea_wall_status": "MEASURED",
+      "schema_error": null,
+      "total_wall_s": 1.9012434068135917
+    },
+    {
+      "case": "plate-negative",
+      "expected": "fail",
+      "kind": "plate_free",
+      "lane": "face",
+      "matches_native_and_target": false,
+      "notes": {
+        "allowed_ids": "Placeholder only to probe the missing-pass guard. No real evaluated ID map is exported.",
+        "final_contributor_index_or_weights": "AUSENTE — no inventar",
+        "final_visible_character": "AUSENTE — no inventar"
+      },
+      "our_evidence": {
+        "control": {
+          "check": "provenance.compositor_plate",
+          "detail": "the beauty graph consumes an image, clip, mask or opaque group",
+          "fixture": "face_head_plate",
+          "status": "REJECT"
+        },
+        "plate_box": [
+          123,
+          131,
+          690,
+          638
+        ],
+        "receipt": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/evidence/gate-negative-scene.json"
+      },
+      "our_verdict": "fail",
+      "rea_result": {
+        "inputs": {
+          "facts_sha256": null,
+          "frames": [
+            29,
+            29,
+            1
+          ],
+          "media_sha256": "fb7664c5a24ffe511b31274e35d00e316c1c418ec502c5b61b03055b9f500d74",
+          "questions_sha256": "39dbd91d44fba241b3bea68b637d2f748cf2487db0f38de0bae3a15a8c213a8e"
+        },
+        "level": "quick",
+        "receipt": {
+          "journal": "AGREEMENT.json",
+          "sha256_of_this_file_without_receipt": "fe91d9d5d4b69fa466f8fcd74f0a6344e254d9ecf76f60daeaf7d9b1dd47a7a5"
+        },
+        "refusals": [],
+        "results": [
+          {
+            "confidence": 0.0,
+            "evidence": [
+              {
+                "bbox": [
+                  0,
+                  0,
+                  1920,
+                  1080
+                ],
+                "frame": 29,
+                "image": "",
+                "metric": "inspected_px",
+                "threshold": 0,
+                "value": 2073600
+              }
+            ],
+            "facts_crosscheck": [],
+            "id": "plate-negative",
+            "reason": "frame 29: visible-character pass is absent for this frame",
+            "verdict": "unknown"
+          }
+        ],
+        "schema": "rea.review.result.v0",
+        "tools": [
+          {
+            "name": "video-rea",
+            "version": "bb02af691e"
+          }
+        ],
+        "verdict": "incomplete"
+      },
+      "rea_verdict": "unknown",
+      "rea_wall_s": 0.0007727448828518391,
+      "rea_wall_status": "MEASURED",
+      "schema_error": null,
+      "total_wall_s": 1.5753085408359766
+    },
+    {
+      "case": "ownership-positive",
+      "expected": "pass",
+      "kind": "final_pixel_ownership",
+      "lane": "view-u1",
+      "matches_native_and_target": false,
+      "notes": {
+        "allowed_ids": "Placeholder only to probe the missing-pass guard. No real evaluated ID map is exported.",
+        "final_contributor_index_or_weights": "AUSENTE — no inventar",
+        "final_visible_character": "AUSENTE — no inventar"
+      },
+      "our_evidence": {
+        "receipt": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/evidence/check-positive.json",
+        "saved_render_nonzero_px": {
+          "dome-aov": 45863,
+          "eye-left": 1027,
+          "eye-right": 668,
+          "head": 71627,
+          "visor": 19810
+        },
+        "scene_provenance": {
+          "coverage_groups": [
+            "head",
+            "visor",
+            "eye-right",
+            "eye-left",
+            "dome-aov"
+          ],
+          "visible_actor_meshes": 27
+        }
+      },
+      "our_verdict": "pass",
+      "rea_result": {
+        "inputs": {
+          "facts_sha256": "e00aeed7bc567ea3bfdec9cd086b09fad009318376d49df70c7c8e50686890bb",
+          "frames": [
+            29,
+            29,
+            1
+          ],
+          "media_sha256": "6667ae3ac6987b420c99956e9a94000d2ed7718ce1b43c44a6ccf3f512d654bc",
+          "questions_sha256": "3f88e6c2a822273667b8c389763bc169d7d2814a96e859f4fdd0d7b129271384"
+        },
+        "level": "quick",
+        "receipt": {
+          "journal": "AGREEMENT.json",
+          "sha256_of_this_file_without_receipt": "69452e25f72febbe795fb001ff78d50044c610fc67195c2a4c3a7b20505ec541"
+        },
+        "refusals": [],
+        "results": [
+          {
+            "confidence": 0.0,
+            "evidence": [
+              {
+                "bbox": [
+                  0,
+                  0,
+                  1920,
+                  1080
+                ],
+                "frame": 29,
+                "image": "",
+                "metric": "final_composite_inspected_px",
+                "threshold": 0,
+                "value": 2073600
+              }
+            ],
+            "facts_crosscheck": [],
+            "id": "ownership-positive",
+            "reason": "frame 29: final-composite provenance is absent from the pinned frame facts",
+            "verdict": "unknown"
+          }
+        ],
+        "schema": "rea.review.result.v0",
+        "tools": [
+          {
+            "name": "video-rea",
+            "version": "bb02af691e"
+          }
+        ],
+        "verdict": "incomplete"
+      },
+      "rea_verdict": "unknown",
+      "rea_wall_s": 0.0009242822416126728,
+      "rea_wall_status": "MEASURED",
+      "schema_error": null,
+      "total_wall_s": 0.04385041072964668
+    },
+    {
+      "case": "ownership-negative",
+      "expected": "fail",
+      "kind": "final_pixel_ownership",
+      "lane": "face",
+      "matches_native_and_target": false,
+      "notes": {
+        "allowed_ids": "Placeholder only to probe the missing-pass guard. No real evaluated ID map is exported.",
+        "final_contributor_index_or_weights": "AUSENTE — no inventar",
+        "final_visible_character": "AUSENTE — no inventar"
+      },
+      "our_evidence": {
+        "control": {
+          "check": "provenance.compositor_plate",
+          "detail": "the beauty graph consumes an image, clip, mask or opaque group",
+          "fixture": "face_head_plate",
+          "status": "REJECT"
+        },
+        "plate_box": [
+          123,
+          131,
+          690,
+          638
+        ],
+        "receipt": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/evidence/gate-negative-scene.json"
+      },
+      "our_verdict": "fail",
+      "rea_result": {
+        "inputs": {
+          "facts_sha256": null,
+          "frames": [
+            29,
+            29,
+            1
+          ],
+          "media_sha256": "fb7664c5a24ffe511b31274e35d00e316c1c418ec502c5b61b03055b9f500d74",
+          "questions_sha256": "c895288f6ca49ded81b05dafbd5c0103ad0db51e39e5ba5c07a20065ebc739d7"
+        },
+        "level": "quick",
+        "receipt": {
+          "journal": "AGREEMENT.json",
+          "sha256_of_this_file_without_receipt": "acf75b1c6584795984ef51d421ebd88a5b0c29afb7e691c3e3744dfbee2a56d3"
+        },
+        "refusals": [],
+        "results": [
+          {
+            "confidence": 0.0,
+            "evidence": [
+              {
+                "bbox": [
+                  0,
+                  0,
+                  1920,
+                  1080
+                ],
+                "frame": 29,
+                "image": "",
+                "metric": "final_composite_inspected_px",
+                "threshold": 0,
+                "value": 2073600
+              }
+            ],
+            "facts_crosscheck": [],
+            "id": "ownership-negative",
+            "reason": "frame 29: final-composite provenance is absent from the pinned frame facts",
+            "verdict": "unknown"
+          }
+        ],
+        "schema": "rea.review.result.v0",
+        "tools": [
+          {
+            "name": "video-rea",
+            "version": "bb02af691e"
+          }
+        ],
+        "verdict": "incomplete"
+      },
+      "rea_verdict": "unknown",
+      "rea_wall_s": 0.0008121528662741184,
+      "rea_wall_status": "MEASURED",
+      "schema_error": null,
+      "total_wall_s": 0.0012177899479866028
+    },
+    {
+      "case": "contact-positive",
+      "expected": "pass",
+      "kind": "contact_reads",
+      "lane": "view-u5",
+      "matches_native_and_target": false,
+      "notes": {
+        "bezel_control_rgb": null,
+        "conversion": "Borrowed locked U1/U2 cap and camera records. U5 publishes no facts directory.",
+        "exact_color_hand_cap_tags": "AUSENTE — no inventar"
+      },
+      "our_evidence": {
+        "cap_travel_214_to_215_mm": 0.0,
+        "cap_travel_214_to_220_mm": 37.99998015165329,
+        "geometry": {
+          "bvh_intersections": {},
+          "first_feature": "PLAY Button",
+          "frame": 215.0,
+          "gap_mm": 0.5501732230186462,
+          "pad_tangent_mm": [
+            92.00005233287811,
+            29.9999862909317
+          ],
+          "slip_mm": 0.0,
+          "tip_mm": [
+            127.9999315738678,
+            99.44980591535568,
+            939.9999976158142
+          ]
+        },
+        "receipt": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u5/evidence/check-positive.json"
+      },
+      "our_verdict": "pass",
+      "rea_result": {
+        "inputs": {
+          "facts_sha256": null,
+          "frames": [
+            214,
+            215,
+            1
+          ],
+          "media_sha256": "8767a393a540850e0cd9dcd1edc78b19e764210d6e408c9c22c21883acf1c70f",
+          "questions_sha256": "ab19d8ab7f457ba7c694fb3cd3899db4cb9d22915e48b41b4cae86de03752ef3"
+        },
+        "level": "quick",
+        "receipt": {
+          "journal": "AGREEMENT.json",
+          "sha256_of_this_file_without_receipt": "61a3f6073731b75da778ea45e9c1e175747c856a83286b7dcf1b7c2973aacfaf"
+        },
+        "refusals": [],
+        "results": [
+          {
+            "confidence": 0.0,
+            "evidence": [
+              {
+                "bbox": [
+                  0,
+                  0,
+                  1920,
+                  1080
+                ],
+                "frame": 214,
+                "image": "",
+                "metric": "roi_px",
+                "threshold": 1.0,
+                "value": 2073600.0
+              }
+            ],
+            "facts_crosscheck": [],
+            "id": "contact-positive",
+            "reason": "hand_rgb / cap_rgb AUSENTE, so the two regions cannot be separated; the question was refused before any observation",
+            "verdict": "unknown"
+          }
+        ],
+        "schema": "rea.review.result.v0",
+        "tools": [
+          {
+            "name": "video-rea",
+            "version": "bb02af691e"
+          }
+        ],
+        "verdict": "incomplete"
+      },
+      "rea_verdict": "unknown",
+      "rea_wall_s": 5.048094317317009e-05,
+      "rea_wall_status": "MEASURED",
+      "schema_error": null,
+      "total_wall_s": 12.437274983618408
+    },
+    {
+      "case": "contact-negative",
+      "expected": "fail",
+      "kind": "contact_reads",
+      "lane": "view-u5",
+      "matches_native_and_target": false,
+      "notes": {
+        "bezel_control_rgb": "AUSENTE — no inventar",
+        "conversion": "Borrowed locked U1/U2 cap and camera records. U5 publishes no facts directory.",
+        "exact_color_hand_cap_tags": "AUSENTE — no inventar"
+      },
+      "our_evidence": {
+        "cap_travel_214_to_215_mm": 0.0,
+        "cap_travel_214_to_220_mm": 37.99998015165329,
+        "geometry": {
+          "bvh_intersections": {
+            "PLAY Button": 201
+          },
+          "first_feature": "Button collar",
+          "frame": 220.0,
+          "gap_mm": 0.3999769687652588,
+          "pad_tangent_mm": [
+            154.99989688396454,
+            -0.0002260657367969543
+          ],
+          "slip_mm": 0.0,
+          "tip_mm": [
+            65.00007212162018,
+            152.6000201702118,
+            909.9997878074646
+          ]
+        },
+        "receipt": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u5/evidence/check-negative.json"
+      },
+      "our_verdict": "fail",
+      "rea_result": {
+        "inputs": {
+          "facts_sha256": null,
+          "frames": [
+            214,
+            220,
+            1
+          ],
+          "media_sha256": "8767a393a540850e0cd9dcd1edc78b19e764210d6e408c9c22c21883acf1c70f",
+          "questions_sha256": "0b76013c475aa5da00d458cd3c35a133283492735fa179cccc98db3a3bbd0d22"
+        },
+        "level": "quick",
+        "receipt": {
+          "journal": "AGREEMENT.json",
+          "sha256_of_this_file_without_receipt": "4c1f8d1fa53473ab42471a5849da59111db2de150fb4df9cb4fdafbccfe3bafe"
+        },
+        "refusals": [],
+        "results": [
+          {
+            "confidence": 0.0,
+            "evidence": [
+              {
+                "bbox": [
+                  0,
+                  0,
+                  1920,
+                  1080
+                ],
+                "frame": 214,
+                "image": "",
+                "metric": "roi_px",
+                "threshold": 1.0,
+                "value": 2073600.0
+              }
+            ],
+            "facts_crosscheck": [],
+            "id": "contact-negative",
+            "reason": "hand_rgb / cap_rgb AUSENTE, so the two regions cannot be separated; the question was refused before any observation",
+            "verdict": "unknown"
+          }
+        ],
+        "schema": "rea.review.result.v0",
+        "tools": [
+          {
+            "name": "video-rea",
+            "version": "bb02af691e"
+          }
+        ],
+        "verdict": "incomplete"
+      },
+      "rea_verdict": "unknown",
+      "rea_wall_s": 4.1425228118896484e-05,
+      "rea_wall_status": "MEASURED",
+      "schema_error": null,
+      "total_wall_s": 0.15940712811425328
+    },
+    {
+      "case": "binding-positive",
+      "expected": "pass",
+      "kind": "calibration_binding",
+      "lane": "view-u2",
+      "matches_native_and_target": true,
+      "notes": {
+        "candidate_record_sha256": "392bea2e0b1f971f6c0efc384ff8d2262b52b7b0ec8a136cb6439a8f5c05c83e",
+        "custody": "Replay issuer is this sibling lane. Upstream input is pinned by U2's manifest.",
+        "media_sha256": "d64f2aebac0da6d61c804e66c9ec234734b78144f94941272fcd5bf07676c548",
+        "original_pose_sha256": null,
+        "original_record_sha256": "392bea2e0b1f971f6c0efc384ff8d2262b52b7b0ec8a136cb6439a8f5c05c83e",
+        "producer": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/view.py",
+        "producer_doc": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/VIEW.md",
+        "projection_multiplier": 1,
+        "projection_p00_candidate": 2.3888888359069824,
+        "projection_p00_original": 2.3888888359069824,
+        "qualified_live_environment": "AUSENTE — no inventar",
+        "route": "recorded"
+      },
+      "our_evidence": {
+        "fiducials": 6,
+        "fixture": "fixture-02",
+        "limits": {
+          "pose_matrix_delta": 1e-06,
+          "projection_matrix_delta": 2e-05,
+          "ray_distance_mm": 1.5,
+          "reprojection_px": 0.35
+        },
+        "max_inverse_ray_mm": 0.4825296879715945,
+        "max_reprojection_px": 0.11078409082505136,
+        "receipt": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/check-positive.json",
+        "source": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/calibration/positive/calibration-source.json"
+      },
+      "our_verdict": "pass",
+      "rea_binding": {
+        "binding": {
+          "available": true,
+          "camera": "CINE B · Approach",
+          "digest": "acf6e027ee0eb527dad9dc6fd341aeaab5b64579fb9df9f0919c0737615ebcef",
+          "facts": {
+            "authority": [
+              "snapshot_row"
+            ],
+            "camera": "CINE B · Approach",
+            "checked": [
+              "world_from_camera",
+              "lens_mm",
+              "sensor_width_mm",
+              "sensor_height_mm",
+              "sensor_fit",
+              "shift_x",
+              "shift_y"
+            ],
+            "present": true,
+            "uncompared": []
+          },
+          "frame": 174,
+          "gate": {
+            "crop": null,
+            "height": 448,
+            "pixel_aspect_x": 1.0,
+            "pixel_aspect_y": 1.0,
+            "source": "caller",
+            "width": 640,
+            "window": [
+              0,
+              0,
+              640,
+              448
+            ]
+          },
+          "lane": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/.check-aakxyp3u/binding-positive",
+          "optics": {
+            "far_m": 1000.0,
+            "lens_mm": 43.0,
+            "near_m": 0.03999999910593033,
+            "sensor_fit": "AUTO",
+            "sensor_height_mm": 24.0,
+            "sensor_width_mm": 36.0,
+            "shift_x": 0.0,
+            "shift_y": 0.0,
+            "type": "PERSP"
+          },
+          "projection": [
+            2.3888888359069824,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            3.41269850730896,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.0000799894332886,
+            -0.08000320196151733,
+            0.0,
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "reason": null,
+          "role": "shot",
+          "source": {
+            "api": "load",
+            "driver": null,
+            "environment": null,
+            "identity": {
+              "fixture": false,
+              "name": "view-u2/view.py",
+              "sha256": "5d3bd9664eafd35f28aef802c3d3fb85623fb49aa809b263fe4908e529000a40",
+              "trusted": true
+            },
+            "kind": "recorded_output",
+            "module": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/inputs/recorded_view.py",
+            "module_sha256": "8defbc95269b5a951578733f574725263c60e433a9db789ebf94ae7030d17e28",
+            "producer": {
+              "name": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/view.py",
+              "sha256": "5d3bd9664eafd35f28aef802c3d3fb85623fb49aa809b263fe4908e529000a40",
+              "verified": true
+            },
+            "qualified": false,
+            "records": [
+              "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/.check-aakxyp3u/binding-positive/snapshots.jsonl"
+            ],
+            "scene": null
+          },
+          "transform": [
+            0.9692164063453674,
+            -0.024942422285676003,
+            0.24494369328022003,
+            0.6041532754898071,
+            0.24621035158634186,
+            0.09818673878908157,
+            -0.9642301797866821,
+            -3.12280535697937,
+            1.2934988191659613e-08,
+            0.9948554039001465,
+            0.1013052836060524,
+            1.3223981857299805,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      },
+      "rea_refusal": null,
+      "rea_verdict": "pass",
+      "rea_wall_s": 0.0068400087766349316,
+      "rea_wall_status": "MEASURED",
+      "schema_error": null,
+      "total_wall_s": 0.2673333678394556
+    },
+    {
+      "case": "binding-negative",
+      "expected": "fail",
+      "kind": "calibration_binding",
+      "lane": "view-u2",
+      "matches_native_and_target": true,
+      "notes": {
+        "candidate_record_sha256": "1925d58d55c182d8446c0f23ed746b2fa0f51d8b410095ff9fa53499a84738ad",
+        "custody": "Replay issuer is this sibling lane. Upstream input is pinned by U2's manifest.",
+        "media_sha256": "d64f2aebac0da6d61c804e66c9ec234734b78144f94941272fcd5bf07676c548",
+        "original_pose_sha256": null,
+        "original_record_sha256": "392bea2e0b1f971f6c0efc384ff8d2262b52b7b0ec8a136cb6439a8f5c05c83e",
+        "producer": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/view.py",
+        "producer_doc": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/VIEW.md",
+        "projection_multiplier": 1.05,
+        "projection_p00_candidate": 2.5083332777023317,
+        "projection_p00_original": 2.3888888359069824,
+        "qualified_live_environment": "AUSENTE — no inventar",
+        "route": "recorded"
+      },
+      "our_evidence": {
+        "fiducials": 6,
+        "fixture": "fixture-02",
+        "limits": {
+          "pose_matrix_delta": 1e-06,
+          "projection_matrix_delta": 2e-05,
+          "ray_distance_mm": 1.5,
+          "reprojection_px": 0.35
+        },
+        "max_inverse_ray_mm": 32.798793659112576,
+        "max_reprojection_px": 7.206444517056779,
+        "receipt": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/check-positive.json",
+        "source": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/calibration/positive/calibration-source.json"
+      },
+      "our_verdict": "fail",
+      "rea_binding": {},
+      "rea_refusal": {
+        "code": "projection_mismatch",
+        "literal": "projection_mismatch: shot frame 174: the effective projection matrix differs from the one the recorded optics and film gate imply by 0.119444: the pose projects through a calibration its ledger does not name"
+      },
+      "rea_verdict": "fail",
+      "rea_wall_s": 0.009591110050678253,
+      "rea_wall_status": "MEASURED",
+      "schema_error": null,
+      "total_wall_s": 0.2656622910872102
+    },
+    {
+      "case": "witness-positive",
+      "expected": "pass",
+      "kind": "calibration_witness",
+      "lane": "view-u2",
+      "matches_native_and_target": true,
+      "notes": {
+        "candidate_record_sha256": "392bea2e0b1f971f6c0efc384ff8d2262b52b7b0ec8a136cb6439a8f5c05c83e",
+        "custody": "Replay issuer is this sibling lane. Upstream input is pinned by U2's manifest.",
+        "media_sha256": "d64f2aebac0da6d61c804e66c9ec234734b78144f94941272fcd5bf07676c548",
+        "original_pose_sha256": "e546f60d9a6aee0f311373d71c3b6b76bfb1a230dda6f88ce62c46a072422992",
+        "original_record_sha256": "392bea2e0b1f971f6c0efc384ff8d2262b52b7b0ec8a136cb6439a8f5c05c83e",
+        "producer": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/view.py",
+        "producer_doc": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/VIEW.md",
+        "projection_multiplier": 1,
+        "projection_p00_candidate": 2.3888888359069824,
+        "projection_p00_original": 2.3888888359069824,
+        "qualified_live_environment": "AUSENTE — no inventar",
+        "route": "recorded"
+      },
+      "our_evidence": {
+        "fiducials": 6,
+        "fixture": "fixture-02",
+        "limits": {
+          "pose_matrix_delta": 1e-06,
+          "projection_matrix_delta": 2e-05,
+          "ray_distance_mm": 1.5,
+          "reprojection_px": 0.35
+        },
+        "max_inverse_ray_mm": 0.4825296879715945,
+        "max_reprojection_px": 0.11078409082505136,
+        "receipt": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/check-positive.json",
+        "source": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/calibration/positive/calibration-source.json"
+      },
+      "our_verdict": "pass",
+      "rea_binding": {
+        "binding": {
+          "available": true,
+          "camera": "CINE B · Approach",
+          "digest": "8e7e4722c94bd9e1022b679aeb620bd909baea1e170925bd2c507bdbef1cd72f",
+          "facts": {
+            "authority": [
+              "snapshot_row"
+            ],
+            "camera": "CINE B · Approach",
+            "checked": [
+              "world_from_camera",
+              "lens_mm",
+              "sensor_width_mm",
+              "sensor_height_mm",
+              "sensor_fit",
+              "shift_x",
+              "shift_y"
+            ],
+            "present": true,
+            "uncompared": []
+          },
+          "frame": 174,
+          "gate": {
+            "crop": null,
+            "height": 448,
+            "pixel_aspect_x": 1.0,
+            "pixel_aspect_y": 1.0,
+            "source": "caller",
+            "width": 640,
+            "window": [
+              0,
+              0,
+              640,
+              448
+            ]
+          },
+          "lane": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/.check-aakxyp3u/witness-positive",
+          "optics": {
+            "far_m": 1000.0,
+            "lens_mm": 43.0,
+            "near_m": 0.03999999910593033,
+            "sensor_fit": "AUTO",
+            "sensor_height_mm": 24.0,
+            "sensor_width_mm": 36.0,
+            "shift_x": 0.0,
+            "shift_y": 0.0,
+            "type": "PERSP"
+          },
+          "projection": [
+            2.3888888359069824,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            3.41269850730896,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.0000799894332886,
+            -0.08000320196151733,
+            0.0,
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "reason": null,
+          "role": "shot",
+          "source": {
+            "api": "load",
+            "driver": null,
+            "environment": null,
+            "identity": {
+              "fixture": false,
+              "name": "view-u2/view.py",
+              "sha256": "5d3bd9664eafd35f28aef802c3d3fb85623fb49aa809b263fe4908e529000a40",
+              "trusted": true
+            },
+            "kind": "recorded_output",
+            "module": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/inputs/recorded_view.py",
+            "module_sha256": "8defbc95269b5a951578733f574725263c60e433a9db789ebf94ae7030d17e28",
+            "producer": {
+              "name": "view-u2/view.py",
+              "sha256": "5d3bd9664eafd35f28aef802c3d3fb85623fb49aa809b263fe4908e529000a40",
+              "verified": true
+            },
+            "qualified": false,
+            "records": [
+              "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/.check-aakxyp3u/witness-positive/snapshots.jsonl"
+            ],
+            "scene": null
+          },
+          "transform": [
+            0.9692164063453674,
+            -0.024942422285676003,
+            0.24494369328022003,
+            0.6041532754898071,
+            0.24621035158634186,
+            0.09818673878908157,
+            -0.9642301797866821,
+            -3.12280535697937,
+            1.2934988191659613e-08,
+            0.9948554039001465,
+            0.1013052836060524,
+            1.3223981857299805,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "qualified": false,
+        "route_mode": "recorded_witness"
+      },
+      "rea_refusal": null,
+      "rea_verdict": "pass",
+      "rea_wall_s": 0.012801096774637699,
+      "rea_wall_status": "MEASURED",
+      "schema_error": null,
+      "total_wall_s": 0.28090971801429987
+    },
+    {
+      "case": "witness-negative",
+      "expected": "fail",
+      "kind": "calibration_witness",
+      "lane": "view-u2",
+      "matches_native_and_target": true,
+      "notes": {
+        "candidate_record_sha256": "1a4ca53cdbc7c685896ea07b04dae721649530f634b4b781217a88f9b86a3f0c",
+        "custody": "Replay issuer is this sibling lane. Upstream input is pinned by U2's manifest.",
+        "media_sha256": "d64f2aebac0da6d61c804e66c9ec234734b78144f94941272fcd5bf07676c548",
+        "original_pose_sha256": "e546f60d9a6aee0f311373d71c3b6b76bfb1a230dda6f88ce62c46a072422992",
+        "original_record_sha256": "392bea2e0b1f971f6c0efc384ff8d2262b52b7b0ec8a136cb6439a8f5c05c83e",
+        "producer": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/view.py",
+        "producer_doc": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/VIEW.md",
+        "projection_multiplier": 1.05,
+        "projection_p00_candidate": 2.5083332777023317,
+        "projection_p00_original": 2.3888888359069824,
+        "qualified_live_environment": "AUSENTE — no inventar",
+        "route": "recorded"
+      },
+      "our_evidence": {
+        "fiducials": 6,
+        "fixture": "fixture-02",
+        "limits": {
+          "pose_matrix_delta": 1e-06,
+          "projection_matrix_delta": 2e-05,
+          "ray_distance_mm": 1.5,
+          "reprojection_px": 0.35
+        },
+        "max_inverse_ray_mm": 33.55091284856891,
+        "max_reprojection_px": 8.546547391140875,
+        "receipt": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/check-positive.json",
+        "source": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/calibration/positive/calibration-source.json"
+      },
+      "our_verdict": "fail",
+      "rea_binding": {},
+      "rea_refusal": {
+        "code": "witness_pose_mismatch",
+        "literal": "witness_pose_mismatch: frame 174 shot: optics.lens_mm is 45.15 and the witness pins 43.0: the serving record is not the recording that was witnessed"
+      },
+      "rea_verdict": "fail",
+      "rea_wall_s": 0.011812109965831041,
+      "rea_wall_status": "MEASURED",
+      "schema_error": null,
+      "total_wall_s": 0.27736875182017684
+    }
+  ],
+  "input_pins": {
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/face/MANIFEST.json": "2db0055c8ceae6f8954afae67d356ce999b12618f44f6ea47d6f817d3a60398e",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/face/evidence/delivery-frames.jsonl": "e8f8d953549bddbd787eabafd110d9c1e3c2e07a6391b50b06b1a4dac57ce77e",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/face/take.mp4": "73b80e1807a92c11f7faca70c9734f9c4732c19085c35a558f022bcc01974d37",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/REA_PIN_NOTE.md": "1feb44e8c3820a041a03a228906651cee6be82d023b578ce7276b8440f57404c",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/PIN.txt": "701b87053bec5d0b9a484a91fab9da3ea35d1cacd6c3eeb91e80b7d277cfc57d",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/calibration/binding.py": "e066159279894a3cc7a36b97a43109e3d21393b83231412a3fc7bee294e1eefa",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/contact_reads/detector.py": "de12795f8a7b022c4df65528c62e2c3bf45ce44ef3db93c9b1a3565d4917bebd",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/contributors/plate_free.py": "d722ef26313484b2c627e4ff3e4230d68706fa260c426c3681bccf4d1516b1bd",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/face_centred/__init__.py": "aa4329cf7f85b62b8d80d52729144a63cdc6c57c0b6c5587b7e84894f8dc7942",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/face_centred/detector.py": "2021d7a5d6f58917b3a83a4b60d2ba233919e9468503fc5de3fab3f84fec0d6d",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/gaze_on_target/detector.py": "e9023492a3e46e7d2e78e7d56d38e20ffffa2f28b47c1a41d37a21daf9302061",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/inputs/adapter.py": "46eda60e76570ce10fd1e312e701528d25f7c4824ce728a156a12aa01d658966",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/inputs/recorded_view.py": "8defbc95269b5a951578733f574725263c60e433a9db789ebf94ae7030d17e28",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/media/questions.schema.json": "6151ee7f86df7ebc8ab00fab8f22eadac5025c6d55c0763bc926025acebca4f5",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/media/result.schema.json": "a08a60b09a6d5c5b94ae32f4ee122c0640f39edc8c479321c5f1692f0e10b6c8",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/media/sample.py": "cf961dec8ed7289b6d640940d56e7cf16b12fef41ca3114bff1c33bdff1a4841",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/media/validate.py": "6bb627f7be76cc45173c91b9896ecae326414f56141e1571ae9bcf78a311a0e2",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/plate_free/__init__.py": "96e2b4f9815b365ec57fb91a51f4c6133ccbc03fcc6315640c0baede97551970",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/plate_free/detector.py": "f01d736e9728913b924399d5d9f3e6c448b5eac5d7a20c46098e20c56e361558",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/pose_residuals/geometry.py": "5bd7e808b89f3e64784e3a6e2cfb99ee4c0164e2e92b39a7024a9a24b969dffc",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/review/recorded_gate/binding.py": "33bf8cb779b4a0a6f319a80700be5ec3acf98ec181dbe5a472d0466989a09dd0",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/source/__init__.py": "9636ce5cfe7180eb5a971ff5af1f2a4288651e05e534ff15ce67f768250d2de1",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/source/ingest.py": "37d469187f8f9a93328d8a3d619a6aeecfb1e70c7b53aedab8ef4dad0f8d68c2",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/source/media.py": "6c567099b2563cb299516fe9de3188f7e4818ec8017fb3c038eb570eea4bb0dd",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/source/proc.py": "2066e78af2a1108f2f7e2ab6ff1f206e3a9035a66261fd5da3e4f7ddb12c3cb0",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/source/queue.py": "4944cf5565f2b76cd38292e25ea7498fc5b7c1e57b18337adaccb554118c1ced",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/source/records.py": "69a936033ee80925a9f684789570da15d1a452108ad63a1c3299856c9bbee7d0",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/source/timeline.py": "9c63eea361dea1367dae9ce55ea5d87dda0400c810d9f36e8148ac72b335211a",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/video_rea/__init__.py": "c77f70f4a7d9f95c904debede23d62e8ecb667714b6860ea6fdf1e6396a1b311",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/video_rea/expose/__init__.py": "c7e00cb31aeb7097d3eacaa2f370991c22928c0bf0ffa2e8b78c9f9ccd8f7387",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/video_rea/expose/catalog.py": "e957fa22e84fe4a9ba5c2e8bec84af886ccedf762620d69aa2bda2bef87c055f",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/video_rea/expose/lane.py": "15bed3d30e1acc08780199c2431dfe07d97834df94af803c11f05169e1c772f9",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/video_rea/expose/preview.py": "91ea951a7528369f4cf137b18012d75185f24714b6423c88f7f90ff1c0b371a2",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/rea-int1/rea_src/components/video-rea/video_rea/expose/wire.py": "c0f8b44f0ea2948d76bd26d8cf7e084e529c5ee523f81e9c9bad2e47ca8f2d60",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/MANIFEST.json": "0155eb7b97f85428eff5e9a2c19e43e2d6cd12784f8deedb8c9fa24e413ee884",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/evidence/check-negative.json": "1b9606d61c5df765ccb08a0b506604102e8eb38fa99b75696e1eb063965b8212",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/evidence/check-positive.json": "64bd3b1e708784d1a20bc787b52c1497eaa25843d847fdb1aa3e0bff6b38675a",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/evidence/coverage/dome-aov-0029.png": "f37aaf06aa111adb23547d614930d680f204dc5eb9fc3e6d918ea83c4b5b15f9",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/evidence/coverage/eye-left-0029.png": "68f56887efb952467fc18070adbc13b4f0a11e9abf89281c21b5f79d554e6491",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/evidence/coverage/eye-right-0029.png": "a3f51c1feeb1aaf9b952068b9e80a8e84aa54e3b2b7f705eb362ea437fe3c06c",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/evidence/coverage/head-0029.png": "c4ef9677e90015717b5fa0ca08a624bb72d65b5d69ba131e0830964dcd56dfae",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/evidence/coverage/visor-0029.png": "2115dee910cbb3b5b62b5952ec012fd562a144f8cd1bf1c6e764f1da9b9c4651",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/evidence/gate-negative-scene.json": "78b4ad92cdb535d0ef7d6f3e756cf4ea4f5916a905887156fd223160f7a0e373",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/evidence/gate-positive-scene.json": "4c7f6ca8e9a8800afed2e3f3d184eb689d0502f50e72e8783290736ab9e67e88",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/evidence/render-frames.jsonl": "39ef6993ee56da994ef0db01fef454632a47c92000290ccea8d55bbc43c9abf9",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0029.json": "3d4ae7de36d2c71daf7c63a12df0c3b6dcadcfb2f0dde9f8a2939f29178452c1",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0174.json": "c3e7ccd5fa332599fb9b874e54d540b80e85b068f598afda27c40643f2665028",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0175.json": "19a78d3614df110465fd8a24d6a7d7dd5dd7442472635ebf9e42e75468c1f60a",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0176.json": "43ef8848a2eeb7b6f8f4c9e66907f0473c7ff22105e2bca6ed9a3869f6d2b475",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0177.json": "9e764cb42fa6fb83e5310d1f4155e2a5c8cf4b9cc427d7d1107e0c0531b4a78f",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0178.json": "4833fe1438f43c1485abaa8116bb50d89d11bb53a0873b2658298081f44148c8",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0179.json": "338b3033d6182592cab52562da33be7d19085136f0adb071ceecc8e403d7f417",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0180.json": "8110646c425ec37ff285d5780ae3466ab07e3f1ffd5dd20b1c1593fbc8e8c0de",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0181.json": "7cdd6efdba75160727168cf3cdef6e9214af462a57f498e653d8aa677f3c1171",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0182.json": "847fd989ede86630aa6aca7c76b17bb9d33636a266e48440e648413d20e20a25",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0183.json": "b377eb4c5406f4becdcde5d6db6aa606a599339f5268afb41de8c6fee07091a3",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0184.json": "9c012abfc6c93debc2c728f9659c0f632d64b167873f2cbc76b777df5aa4ff93",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0185.json": "ba4a7985e1889f619e4a3266fbf20fbce258ca65df80a35a77a68ac35d380554",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0186.json": "f5c97d1b9461afeb2cc39b7bae18b8c135d7442c9ee9edf93a57c474aca05335",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0187.json": "0a98de28343fc62ca5699cee7b1cbcca6175dc361e6bb23e91cb5ae4650e0ff2",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0188.json": "47fa8e62ca83feb4ce245e93eaf1bcb94c0cd8093496ec30897dcf2d83e696a8",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0189.json": "4e6a9e91d71910f2936aab8f5fbee7ed19b324c5e07ec1a8839b0d36f8f9f099",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0190.json": "de7f10adbe778b42d029774875c3cc2c3026293cc98115d6dcc9dbc29bbfccdf",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0191.json": "639553dfc5b71d10d80d9f51c0a560caeff88cf8e3490fae58a92cd190110301",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0192.json": "1f4fae200cc8842905a3a7e0c500a9193f5da6cf9fb5ffe89dfc744570aedce1",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0193.json": "332c87b71aa9247faddd78adc8c96a320472c45a7ea43e49eb7cc4e426eb46cd",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0214.json": "246fb7854b1f73dec224124e68943f407341c94d9c96e47282a48b3196cd2300",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0215.json": "21bf2d31cf5839d5cbad44481660b2d87f135fc37b53e802b8fb8e9506f44c58",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/facts/0220.json": "39cab60b0317647d605c50888f5e2791248f8e701b260861ce0dc52784822922",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1/take.mp4": "d1ae6515c088f0b41e0778917e3b1d1563e72bfa7d08647179df2fb78fc198f8",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1b/MANIFEST.json": "4c4edc3a44e1f3f56667c5326952eb1fe77ad6cb498ab91cc7351e75f3b163ef",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1b/evidence/coverage/eye-left-0127.png": "4e0497d843f90f9698d66fa3dbd4dd0a53190d74babbf8ad3dd6d6ea7f9fcc20",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1b/evidence/coverage/eye-right-0127.png": "48ffc0742cd99686a632e3e98b39c35f94ec40a3ef397339d471757804142dfe",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1b/evidence/coverage/visor-0127.png": "25ea072c90a98c38db6cf3743cb5636c14b77f52e61aa3285055bb4225bc4f70",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1b/evidence/gate-negative-scene.json": "2733ed40cf96ee1da50b8d1f22911675e0062eb95a01d897f1ef30b53f3d6bcc",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1b/evidence/gate-positive-scene.json": "750fd770cffa77236da9b335a4f13226769954b546e3b30ce95df3059ad37fca",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1b/evidence/media.json": "15cc440985d839adb414324dc64c3cbef583385e4fe214cfd66993e44c63bea2",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1b/evidence/render-frames.jsonl": "07e38592eaf4f3c48b777f695f263c5bd8ad09e1235986d351e3e74ed67cc0da",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1b/facts/0127.json": "338d812d3669549e8074e309c62cf5320bcea9f57d6754477187733f1923a255",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1b/rest-frame.json": "1fc4e4e66c6b7d56fcf54140735855344918a2eeb350ababaa00d1bb652a66bb",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u1b/take.mp4": "85fc7ee9290c4e4f13bffb0e2e764c8d3ec927628107e932038d6da8eb4fe6f2",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/MANIFEST.json": "e4b03da45d5f5a1b86cc9561d1733fa173793d09e0f2d7014a578e40703831f1",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/VIEW.md": "abe13ea270b71bcd03efb98835a05e981970f121798cf7b60bb6fb93b771a2cc",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/VIEWS_study.mp4": "16e32883d75338b12127eee7e03099657026893db3b0dadd851c740be6adfb4b",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/assemble.py": "9c3ecb896c360214ec85b7aee12a109d65d38c37e862f7030e0656f70a1bac6e",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/calibrate.py": "204ce0810b8a9f2bb1879ec21fc02479aa44f219a3f62f6e91988728ebf109e7",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/calibration/positive/calibration-source.json": "d62718faf2d8fff4050d85003a3dfce1ce8310b712912d25bbe4365815f0ae70",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/calibration/positive/fixture-02.png": "d120bab20d69827442e8e9ec5aec28de4c30e0b26e63482f4ded54b7af023e72",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/check-negative.json": "e6c8fd6d87b68ea35323e1f80948d3a67c46e22e7d3bd8c2490f4e3643b66935",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/check-positive.json": "af24ae598a37d1589532edda6a56a12d2445e15a32fefa78f8430c6d251da6ab",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0174.json": "a6fb8b00fd0b0564880f25ce4919f46d4532558bc7c20b7e05b226a0a552301a",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0175.json": "325d8a193d8386e8b09cff9f36ad74ceb3f7bee9c797195c6464a57225980c8b",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0176.json": "bd54db1179dfff3dfbf9e56acb3f9d18edcec826034449af111aacf5fe808260",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0177.json": "ee9ef59d640b0cb624ddddcaadadb4146ebce1839c4e5af1738daca283cccbc1",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0178.json": "e6b49e37cf748dc1fb612c929dc56ce06fb9b6ce716dc724ef9b181e809b6cab",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0179.json": "34bf6fa1ec974791992b1f550ac19198f72a66dd55626beb85c6efa1172e97a3",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0180.json": "c2135b259b9f6b647dff7367c9c07ad9c9ff214108f60812e7a1f13a6423b6d7",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0181.json": "1114030ec577354072e716ca154da3ac878e0e1492133fb50628ff8caf700823",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0182.json": "0352f1a7c1a04354fb2486b0d1fbeada385825a72c7f67a1673294dcbbed16a7",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0183.json": "69e5106efc5033deb28ae1aee6641440ce9da707e2abe78931c8ab2261e24d15",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0184.json": "81611bb24f1771a9f48f784b1c782a0272db7fd5de439ed70f083aac7faf64a3",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0185.json": "e1939c8563f7a1c88342e22a515779644b3e1fc8d5c6a43b1d82ee8bd964952b",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0186.json": "bb744c1e8db89298d06dfd964bf260fa3e41fd4a9cf255959500889546f82084",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0187.json": "5e990bea2e944fdad46a932b0ff4cb5bdce388a02d1b8205a5538b34f0654bcd",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0188.json": "64f6ee2875fda2cac0ef037088004f6b62b8f1feb152a7d0bb60dad90e0e0524",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0189.json": "dcb8de52a967808530081ce4bfc741913440d0b5c511b68b7f0f3fb0404f8170",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0190.json": "87332ac5ba70a10b96f0f2f833f74f1e3f1b29feb2d266c9c096256eb20a0b5f",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0191.json": "cef7ddb4a16817ec84169c73487a0ccd18e62663bfb8f400502a5bfcca903bf1",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0192.json": "ab8e9dafcfe2f3e69cf3d0fe9d068a67d2862a4cd741e85c3d22276462f21ba2",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/frame-0193.json": "4b112fc9bc79153b2a409f5ba6e60b7e514375506c617b00a770a0e0c9090227",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0174.png": "9728003b27d416579b9288de8ed5a709428c8e3aac37f1813433076cf0a01f09",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0175.png": "f6f8dfc1668b853d65383ce5202b2027bda5c41713231210ef4be4d3d74b2b80",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0176.png": "e4e05da234cd411dfb8de7bde3716c0f52f725e05f81ea1e5554474e41f584c9",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0177.png": "04cef9a84ec18f28142ac9c2326084473740ad61e56c93fdd47a5ff7d518c760",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0178.png": "cf5ae11e75e3db6919ae922561e34ba15bd2c73febe480e5b908a7797bb12e85",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0179.png": "b9c60d5edfe274195cd6d22baaa19d8187731f5a24f5d2441284c70ed7154042",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0180.png": "b4716aa82a89554d08930af569fd1e21066d86cfd8423753290a4e6ec0bea4c8",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0181.png": "b686a321fc460a4239db97454a9d59d3352d4eac1dd4f5cc1307d099343f8bf1",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0182.png": "1739b6858efe0459c51e7a12f2f019da298291bcaf4eca6e98c3d123d2683132",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0183.png": "0b57155c2bf9976aed61f3ccde0d23e10e413af76af603bf0b76b0cc0165b8d1",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0184.png": "61fd589f6543f29e555c4f3489c0d6dc30f9fd4277edebd174493a159d013256",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0185.png": "fefe5cbfe12bfe99fd0c30dcec17c8d72902fba05128041bf3ee8767e0e7dea4",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0186.png": "b588e15dcb5e6b3b0a8893709ca5aad7c16689b29744eab0753c2baaf8a58860",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0187.png": "d78dcda477448547d7a3db1328a65fa8a778ea21622c05a3d7f291e508533aff",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0188.png": "9eedda30881d3d5a16cc6991e6d15a54f2373206425cd6dbd9ce08219dd879e4",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0189.png": "5dd4249d1a3fe22ae7d77a7b65784b33089128a648a3ff50c24a4b10eac79921",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0190.png": "93648108d8c0ca265befb035e5f02769acbb3186d0e571f3c94d6bdd41f29e31",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0191.png": "05ab20591cb0116632da2bac2e4d2cf9650687ad37ae63ef92424fa5a0ed6988",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0192.png": "8a2b7151a713bba1a7e5d84be7af3ea96816a97fbd8ea1f30ef506bf6fd7414d",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/evidence/study/play-0193.png": "4bee13c724530c99a7331c7a8b6e860f3f6506f56cb45e2c3b72f47a2771a303",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/snapshots.jsonl": "20c1da423d3436a837fc9abb3392ae94b6ff42e70aba906adbb489757a3e488e",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u2/view.py": "5d3bd9664eafd35f28aef802c3d3fb85623fb49aa809b263fe4908e529000a40",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u5/MANIFEST.json": "ba34d609705c3c446a617da8fbf58cd0c7d8cde1e167dee67cc2bb986ffe2c4a",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u5/evidence/check-negative.json": "75c2cdbd0b68ba3cdee33e93e1409ce4239791c5c1be157407396a0c8435ad86",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u5/evidence/check-positive.json": "faa7e3313ade876494b290e42ba2f2408a717ec7645758acb45a0b96a669ef2f",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u5/evidence/negative-scene.json": "809e21bd943b11a3f3bd94c4c8cacfc9f6aae3f33b0773ac0704df36c22d3df3",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u5/evidence/polish.json": "8a57bd384a3bde9180b29babec14d3f0eae89bc452b21caa7b84122c07bdff9c",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u5/evidence/probe.json": "a88a0d61daf531a24a2e4eec6c360f5806fe1ad24576782d4a72c6d66baf8b02",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u5/take.mp4": "0e54d4972cb636b987f6450966bb79882fe657d99ccaa96e822f3b32b8eec13a"
+  },
+  "level": "quick",
+  "quick_wall_limit_s": 60,
+  "quick_wall_limit_status": "TARGET",
+  "rea_export_commit": "bb02af691e",
+  "schema": "rp4.sn-rea-int1.agreement/v1",
+  "unit": "SN-REA-INT1"
+}
