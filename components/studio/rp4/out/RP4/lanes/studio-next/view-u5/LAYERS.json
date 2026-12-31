@@ -1,0 +1,430 @@
+{
+  "schema": "rp4.sn-view-u5.layers/v1",
+  "unit": "SN-VIEW-U5",
+  "tags": {
+    "order": "TARGET",
+    "policy": "TARGET",
+    "replay_evidence": "MEASURED"
+  },
+  "authoring": [
+    "./run.sh"
+  ],
+  "replay": [
+    "python3",
+    "-B",
+    "scope.py",
+    "manual-replay",
+    "take.blend",
+    "--python",
+    "replay.py",
+    "--",
+    "positive"
+  ],
+  "protected_events": {
+    "contact": 215,
+    "crt_ignition": 219,
+    "last_planted_frame": 228
+  },
+  "time_domain": {
+    "basis": "one-based frame number",
+    "fps": 24,
+    "subframe_step": 0.125,
+    "limits": "sampled evaluated triangles and poses"
+  },
+  "tolerances": {
+    "plant_gap_max_mm": 1.35,
+    "slip_max_mm": 2,
+    "joint_rotation_delta_max_deg": [
+      44,
+      48,
+      58
+    ],
+    "joint_local_translation_delta_max_mm": 2.5
+  },
+  "stages": [
+    {
+      "order": 1,
+      "name": "blocking",
+      "channels": [
+        "Armature bone_7–bone_9 locations and quaternions",
+        "sparse full-pose keys with a frame-keyed press follow"
+      ],
+      "checkpoint": {
+        "path": "layers/blocking.blend",
+        "sha256": "3097c15d15372d208352fb85ddb7f9da48da893d2a865063fbb0005be96c554f"
+      },
+      "evidence": "evidence/blocking.json",
+      "evidence_sha256": "0c581cc76166ebd704af8fa743554316f2a1986b4e34d147fb07591fbf6b3cbe",
+      "replay_evidence": {
+        "stage": "blocking",
+        "checkpoint": {
+          "path": "layers/blocking.blend",
+          "sha256": "3097c15d15372d208352fb85ddb7f9da48da893d2a865063fbb0005be96c554f"
+        },
+        "failures": [],
+        "sample_count": 217,
+        "fractional_samples": 189,
+        "gap_mm_range": [
+          0.4417821764945984,
+          0.5503296852111816
+        ],
+        "slip_mm_max": 0.21011852516093185,
+        "triangle_overlap_pairs": 0,
+        "joint_max_rotation_delta_deg": {
+          "bone_7": 9.610437589362801,
+          "bone_8": 28.494681000897476,
+          "bone_9": 24.40257196553699
+        },
+        "joint_max_local_translation_delta_mm": 0.0002715376338979888,
+        "ignition": 219,
+        "plant_integer_frames": [
+          215.0,
+          216.0,
+          217.0,
+          218.0,
+          219.0,
+          220.0,
+          221.0,
+          222.0,
+          223.0,
+          224.0,
+          225.0,
+          226.0,
+          227.0,
+          228.0
+        ],
+        "locked_max_delta": 0.0,
+        "markers": [
+          [
+            1,
+            "CINE A · Notice"
+          ],
+          [
+            55,
+            "CINE B · Approach"
+          ],
+          [
+            203,
+            "CINE C · Contact"
+          ],
+          [
+            222,
+            "CINE D · Ignition"
+          ],
+          [
+            240,
+            "CINE E · Reaction"
+          ]
+        ]
+      }
+    },
+    {
+      "order": 2,
+      "name": "spline",
+      "channels": [
+        "Armature bone_7–bone_9 locations and quaternions",
+        "shape-preserving timing and quarter-frame arm samples"
+      ],
+      "checkpoint": {
+        "path": "layers/spline.blend",
+        "sha256": "e5d45d67657ae69ffabc1d6fe3d8449bc2fd0850f035ff2bba346457f42fd92b"
+      },
+      "evidence": "evidence/spline.json",
+      "evidence_sha256": "8bcfe7f8b1cbf71e866b6ed7a4e8462d47a815cc72ee270fa5e79d180bd90f3e",
+      "replay_evidence": {
+        "stage": "spline",
+        "checkpoint": {
+          "path": "layers/spline.blend",
+          "sha256": "e5d45d67657ae69ffabc1d6fe3d8449bc2fd0850f035ff2bba346457f42fd92b"
+        },
+        "failures": [],
+        "sample_count": 217,
+        "fractional_samples": 189,
+        "gap_mm_range": [
+          0.542663037776947,
+          0.550389289855957
+        ],
+        "slip_mm_max": 0.013473690567458235,
+        "triangle_overlap_pairs": 0,
+        "joint_max_rotation_delta_deg": {
+          "bone_7": 9.675204361668733,
+          "bone_8": 28.494681000897476,
+          "bone_9": 24.40257196553699
+        },
+        "joint_max_local_translation_delta_mm": 0.00030800739837578517,
+        "ignition": 219,
+        "plant_integer_frames": [
+          215.0,
+          216.0,
+          217.0,
+          218.0,
+          219.0,
+          220.0,
+          221.0,
+          222.0,
+          223.0,
+          224.0,
+          225.0,
+          226.0,
+          227.0,
+          228.0
+        ],
+        "locked_max_delta": 0.0,
+        "markers": [
+          [
+            1,
+            "CINE A · Notice"
+          ],
+          [
+            55,
+            "CINE B · Approach"
+          ],
+          [
+            203,
+            "CINE C · Contact"
+          ],
+          [
+            222,
+            "CINE D · Ignition"
+          ],
+          [
+            240,
+            "CINE E · Reaction"
+          ]
+        ]
+      }
+    },
+    {
+      "order": 3,
+      "name": "overlap",
+      "channels": [
+        "Right/Left antenna machined stem and rounded star shape-key channels",
+        "head-relative wind-up, delayed rebound and damped settle"
+      ],
+      "checkpoint": {
+        "path": "layers/overlap.blend",
+        "sha256": "972d3f5f0db5f1044a2eef861a2001868e1953d45f73de7fccdd45a2b6984397"
+      },
+      "evidence": "evidence/overlap.json",
+      "evidence_sha256": "95134e71ea95ba483a9dea68982e7f5c733f27f7c03678c18ec6a30142d4eeaf",
+      "replay_evidence": {
+        "stage": "overlap",
+        "checkpoint": {
+          "path": "layers/overlap.blend",
+          "sha256": "972d3f5f0db5f1044a2eef861a2001868e1953d45f73de7fccdd45a2b6984397"
+        },
+        "failures": [],
+        "sample_count": 217,
+        "fractional_samples": 189,
+        "gap_mm_range": [
+          0.542663037776947,
+          0.550389289855957
+        ],
+        "slip_mm_max": 0.013473690567458235,
+        "triangle_overlap_pairs": 0,
+        "joint_max_rotation_delta_deg": {
+          "bone_7": 9.675204361668733,
+          "bone_8": 28.494681000897476,
+          "bone_9": 24.40257196553699
+        },
+        "joint_max_local_translation_delta_mm": 0.00030800739837578517,
+        "ignition": 219,
+        "plant_integer_frames": [
+          215.0,
+          216.0,
+          217.0,
+          218.0,
+          219.0,
+          220.0,
+          221.0,
+          222.0,
+          223.0,
+          224.0,
+          225.0,
+          226.0,
+          227.0,
+          228.0
+        ],
+        "locked_max_delta": 0.0,
+        "markers": [
+          [
+            1,
+            "CINE A · Notice"
+          ],
+          [
+            55,
+            "CINE B · Approach"
+          ],
+          [
+            203,
+            "CINE C · Contact"
+          ],
+          [
+            222,
+            "CINE D · Ignition"
+          ],
+          [
+            240,
+            "CINE E · Reaction"
+          ]
+        ],
+        "antenna": {
+          "Right": {
+            "peak": {
+              "frame": 255,
+              "tip_delta_mm": [
+                -29.914259910583496,
+                -1.2375414371490479,
+                90.22346138954163
+              ],
+              "base_delta_mm": 0.00020023218766416145,
+              "tip_travel_mm": 95.06138977865375,
+              "shift_px": 107.51249272635019,
+              "in_frame": true
+            },
+            "rebound_mm": -54.32039948647843,
+            "rebound_frame": 261,
+            "settled_mm": 0.00021283115233608634,
+            "root_max_mm": 0.0006169715080784061,
+            "later_max_mm": 10.66972751536259
+          },
+          "Left": {
+            "peak": {
+              "frame": 257,
+              "tip_delta_mm": [
+                -17.705082893371582,
+                14.519095420837402,
+                82.23292231559753
+              ],
+              "base_delta_mm": 6.757064591056502e-05,
+              "tip_travel_mm": 85.36116030635863,
+              "shift_px": 83.07042303194338,
+              "in_frame": true
+            },
+            "rebound_mm": -44.620335399681856,
+            "rebound_frame": 263,
+            "settled_mm": 0.0003805635210610072,
+            "root_max_mm": 0.00044543319621276914,
+            "later_max_mm": 12.825834217738787
+          }
+        }
+      }
+    },
+    {
+      "order": 4,
+      "name": "polish",
+      "channels": [
+        "Armature bone_7–bone_9 locations and quaternions",
+        "wrist roll during approach and release, off-centre cap anchor"
+      ],
+      "checkpoint": {
+        "path": "take.blend",
+        "sha256": "075c346a343f56f204d7c2bc5b58ff3d460d2a39d158789bf86c86a4c7b30e0f"
+      },
+      "evidence": "evidence/polish.json",
+      "evidence_sha256": "8a57bd384a3bde9180b29babec14d3f0eae89bc452b21caa7b84122c07bdff9c",
+      "replay_evidence": {
+        "stage": "polish",
+        "checkpoint": {
+          "path": "take.blend",
+          "sha256": "075c346a343f56f204d7c2bc5b58ff3d460d2a39d158789bf86c86a4c7b30e0f"
+        },
+        "failures": [],
+        "sample_count": 217,
+        "fractional_samples": 189,
+        "gap_mm_range": [
+          0.542663037776947,
+          0.550389289855957
+        ],
+        "slip_mm_max": 0.013473690567458235,
+        "triangle_overlap_pairs": 0,
+        "joint_max_rotation_delta_deg": {
+          "bone_7": 12.16707655965289,
+          "bone_8": 28.494681000897476,
+          "bone_9": 24.40257196553699
+        },
+        "joint_max_local_translation_delta_mm": 0.00030800739837578517,
+        "ignition": 219,
+        "plant_integer_frames": [
+          215.0,
+          216.0,
+          217.0,
+          218.0,
+          219.0,
+          220.0,
+          221.0,
+          222.0,
+          223.0,
+          224.0,
+          225.0,
+          226.0,
+          227.0,
+          228.0
+        ],
+        "locked_max_delta": 0.0,
+        "markers": [
+          [
+            1,
+            "CINE A · Notice"
+          ],
+          [
+            55,
+            "CINE B · Approach"
+          ],
+          [
+            203,
+            "CINE C · Contact"
+          ],
+          [
+            222,
+            "CINE D · Ignition"
+          ],
+          [
+            240,
+            "CINE E · Reaction"
+          ]
+        ],
+        "antenna": {
+          "Right": {
+            "peak": {
+              "frame": 255,
+              "tip_delta_mm": [
+                -29.914259910583496,
+                -1.2375414371490479,
+                90.22346138954163
+              ],
+              "base_delta_mm": 0.00020023218766416145,
+              "tip_travel_mm": 95.06138977865375,
+              "shift_px": 107.51249272635019,
+              "in_frame": true
+            },
+            "rebound_mm": -54.32039948647843,
+            "rebound_frame": 261,
+            "settled_mm": 0.00021283115233608634,
+            "root_max_mm": 0.0006169715080784061,
+            "later_max_mm": 10.66972751536259
+          },
+          "Left": {
+            "peak": {
+              "frame": 257,
+              "tip_delta_mm": [
+                -17.705082893371582,
+                14.519095420837402,
+                82.23292231559753
+              ],
+              "base_delta_mm": 6.757064591056502e-05,
+              "tip_travel_mm": 85.36116030635863,
+              "shift_px": 83.07042303194338,
+              "in_frame": true
+            },
+            "rebound_mm": -44.620335399681856,
+            "rebound_frame": 263,
+            "settled_mm": 0.0003805635210610072,
+            "root_max_mm": 0.00044543319621276914,
+            "later_max_mm": 12.825834217738787
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,2086 @@
+{
+ "archived": {
+  "astra_review_attempts": {
+   "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/REV-studio-next/layout/check_rc.txt": "bfe5f775f201cfae44e820bdb00691fef117d77d7ae5e02c8e02a06610f591e2",
+   "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/REV-studio-next/layout/review.json": "854747bfd9d1b1245bf94e0cddb2d608d51e027361e487e35fd1f29ef4e1f2f5"
+  },
+  "gate_rcs": {
+   "negative": 1,
+   "positive": 0
+  },
+  "negative_gate": "PASS",
+  "receipt_pins": {
+   "evidence/corrected/check-negative.json": "130240645bf1a81a838ad96e98fc59d113e8340c7b5b4febe892135cb26f88fb",
+   "evidence/corrected/check-positive.json": "3feeb0135df184a7f32ea586defbf5e76e971a6ce41cf3211d76ecdf183875bd",
+   "evidence/corrected/manifest-damage.json": "bdb5aeae66cfed17ee9ecefd3f95ad44e9e9e9a65749df786100ac7f3b4372f4",
+   "evidence/corrected/rc_log.jsonl": "890eb88eba062fd2554ac98df01c04b6e39c69e32ac2ad2932bcf9cb72e4778e"
+  },
+  "render_verdict": "PASS",
+  "scene_and_cameras_preserved": true
+ },
+ "astra_rereview": {
+  "check_rc": {
+   "bytes": 72,
+   "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/REV-studio-next/layout/check_rc.txt",
+   "sha256": "bfe5f775f201cfae44e820bdb00691fef117d77d7ae5e02c8e02a06610f591e2"
+  },
+  "modes": {
+   "negative": {
+    "rc": 3,
+    "receipt": {
+     "bytes": 2675,
+     "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/REV-studio-next/layout/check_negative.out",
+     "sha256": "2b91ef7e06b7cae89b0ca51cebb44dc7d9663b9cf52fcb2ae8408b42bf2ca19f"
+    },
+    "refusal": {
+     "next_command": [
+      "./check.sh",
+      "negative"
+     ],
+     "ram_admission": {
+      "available_bytes": 52278525952,
+      "measurement_tag": "[MEASURED]",
+      "new_scope_bytes": 8589934592,
+      "outstanding_bytes": 32205713408,
+      "projected_headroom_bytes": 11482877952,
+      "scopes": {
+       "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/evea-base-components.scope": {
+        "current_bytes": 378802176,
+        "populated": true,
+        "reserved_bytes": 8211132416
+       },
+       "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/evea-base-rest.scope": {
+        "current_bytes": 122961920,
+        "populated": true,
+        "reserved_bytes": 0
+       },
+       "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/evea-base-small.scope": {
+        "current_bytes": 168673280,
+        "populated": true,
+        "reserved_bytes": 0
+       },
+       "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/evea-head-rest.scope": {
+        "current_bytes": 104701952,
+        "populated": true,
+        "reserved_bytes": 0
+       },
+       "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/evea-head-small.scope": {
+        "current_bytes": 158281728,
+        "populated": true,
+        "reserved_bytes": 0
+       },
+       "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/evea-integ-components.scope": {
+        "current_bytes": 305516544,
+        "populated": true,
+        "reserved_bytes": 8284418048
+       },
+       "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/medicion-dag178r-23564.scope": {
+        "current_bytes": 129437696,
+        "populated": true,
+        "reserved_bytes": 0
+       },
+       "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/medicion-dag179v-304706.scope": {
+        "current_bytes": 130048000,
+        "populated": true,
+        "reserved_bytes": 0
+       },
+       "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-r5f60930bdcd74153b5e4904bb0c04968.scope": {
+        "current_bytes": 36466688,
+        "populated": true,
+        "reserved_bytes": 0
+       },
+       "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-r8c10b176190b4b48a6f1c180a668a7f6.scope": {
+        "current_bytes": 26312704,
+        "populated": true,
+        "reserved_bytes": 0
+       },
+       "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-ra70118c7edc546748134962938000ee6.scope": {
+        "current_bytes": 21864448,
+        "populated": true,
+        "reserved_bytes": 0
+       },
+       "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/sn-c-reuse-594043.scope": {
+        "current_bytes": 879120384,
+        "populated": true,
+        "reserved_bytes": 7710814208
+       },
+       "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/metaviewer-arm64-8af940e3c4893d662f97874c.scope": {
+        "current_bytes": 590585856,
+        "populated": true,
+        "reserved_bytes": 7999348736
+       }
+      },
+      "toro_window": false
+     },
+     "reason": "ram_admission_hold",
+     "retry_when": "projected RAM headroom is at least 20 GiB"
+    }
+   },
+   "positive": {
+    "rc": 3,
+    "receipt": {
+     "bytes": 2489,
+     "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/REV-studio-next/layout/check_positive.out",
+     "sha256": "0c41a9d02f8b6f2b559b312a13bff08368da69b636140a134c2b32f7289a78dc"
+    },
+    "refusal": {
+     "next_command": [
+      "./check.sh",
+      "positive"
+     ],
+     "ram_admission": {
+      "available_bytes": 52257370112,
+      "measurement_tag": "[MEASURED]",
+      "new_scope_bytes": 8589934592,
+      "outstanding_bytes": 32194375680,
+      "projected_headroom_bytes": 11473059840,
+      "scopes": {
+       "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/evea-base-components.scope": {
+        "current_bytes": 378802176,
+        "populated": true,
+        "reserved_bytes": 8211132416
+       },
+       "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/evea-base-rest.scope": {
+        "current_bytes": 124432384,
+        "populated": true,
+        "reserved_bytes": 0
+       },
+       "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/evea-base-small.scope": {
+        "current_bytes": 156909568,
+        "populated": true,
+        "reserved_bytes": 0
+       },
+       "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/evea-head-rest.scope": {
+        "current_bytes": 104792064,
+        "populated": true,
+        "reserved_bytes": 0
+       },
+       "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/evea-head-small.scope": {
+        "current_bytes": 167149568,
+        "populated": true,
+        "reserved_bytes": 0
+       },
+       "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/evea-integ-components.scope": {
+        "current_bytes": 305516544,
+        "populated": true,
+        "reserved_bytes": 8284418048
+       },
+       "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/medicion-dag178r-23564.scope": {
+        "current_bytes": 129679360,
+        "populated": true,
+        "reserved_bytes": 0
+       },
+       "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/medicion-dag179v-304706.scope": {
+        "current_bytes": 129536000,
+        "populated": true,
+        "reserved_bytes": 0
+       },
+       "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-r15787002774046fdb5ccb5272dc79829.scope": {
+        "current_bytes": 25968640,
+        "populated": true,
+        "reserved_bytes": 0
+       },
+       "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-ra70118c7edc546748134962938000ee6.scope": {
+        "current_bytes": 21864448,
+        "populated": true,
+        "reserved_bytes": 0
+       },
+       "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/sn-c-reuse-594043.scope": {
+        "current_bytes": 890195968,
+        "populated": true,
+        "reserved_bytes": 7699738624
+       },
+       "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/metaviewer-arm64-8af940e3c4893d662f97874c.scope": {
+        "current_bytes": 590848000,
+        "populated": true,
+        "reserved_bytes": 7999086592
+       }
+      },
+      "toro_window": false
+     },
+     "reason": "ram_admission_hold",
+     "retry_when": "projected RAM headroom is at least 20 GiB"
+    }
+   }
+  },
+  "review": {
+   "bytes": 3997,
+   "path": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/REV-studio-next/layout/review.json",
+   "sha256": "d43b9ce1a7190c56209782bf9711d81c96ad48469dda047b6e70df6421313474"
+  }
+ },
+ "camera_results": {
+  "CAM_A1": {
+   "axial_clearance_at_contact_mm": -0.0,
+   "azimuth_off_tv_normal_deg": 46.18,
+   "camera_scan": {
+    "first_changed_frame": null,
+    "first_frame": 1,
+    "last_frame": 288,
+    "lens": 40.0,
+    "location": [
+     4.697712,
+     -3.300172,
+     2.259961
+    ],
+    "name": "CAM_A1",
+    "projection_max_delta": 0.0,
+    "rotation_euler_xyz": [
+     1.32645011,
+     5e-08,
+     0.9075712
+    ],
+    "rotation_quaternion": [
+     0.7082594,
+     0.55335289,
+     0.26988828,
+     0.34544116
+    ],
+    "samples": 288,
+    "world_max_delta": 0.0
+   },
+   "cap_face_gap_at_contact_mm": 0.0,
+   "cap_outline_bg": {
+    "anticipation": 0.2915,
+    "impact": 0.0,
+    "release": 0.2915
+   },
+   "cap_visible": {
+    "anticipation": 1.0,
+    "impact": 0.6239,
+    "release": 1.0
+   },
+   "failed": [],
+   "gap_anticipation_px": 68.30812543175226,
+   "gap_monotone_frames": 11,
+   "gap_px": {
+    "150": 68.30812543175226,
+    "151": 68.30812543175226,
+    "152": 67.35725647619564,
+    "153": 65.73431371817918,
+    "154": 62.93647591023825,
+    "155": 58.9406481131655,
+    "156": 53.600373133029585,
+    "157": 46.32493928760188,
+    "158": 36.22154055254967,
+    "159": 22.80350850198276,
+    "160": 6.324555320336759,
+    "161": 0.0,
+    "162": 0.0,
+    "163": 0.0
+   },
+   "hand_outline_bg": {
+    "anticipation": 0.3036,
+    "release": 0.3844
+   },
+   "hand_visible": {
+    "anticipation": 0.992,
+    "impact": 1.0,
+    "release": 0.9992
+   },
+   "min_margin": 0.012,
+   "overlap_window_frames": 2,
+   "pass": true,
+   "precontact_clearance_mm": 71.388,
+   "release_clearance_mm": 270.853,
+   "release_gap_px": 55.362442142665635,
+   "renders": 80,
+   "robot_bbox": {
+    "anticipation": [
+     302.8,
+     75.6,
+     836.9,
+     863.0
+    ],
+    "impact": [
+     284.9,
+     81.5,
+     962.8,
+     863.0
+    ],
+    "release": [
+     285.8,
+     80.5,
+     851.5,
+     863.0
+    ]
+   },
+   "screen_visible": {
+    "anticipation": 1.0,
+    "impact": 1.0,
+    "release": 1.0
+   },
+   "screen_width_factor": 0.6924,
+   "seconds": 10.9,
+   "stroke_projection_factor": 0.8065,
+   "stroke_px": 11.331,
+   "stroke_travel_mm": 38.0,
+   "stroke_visible_mm": 30.65,
+   "stroke_witness": {
+    "frames": {
+     "bottomed": 169,
+     "rest": 163
+    },
+    "pixel_xy": {
+     "bottomed": [
+      942.4616432189941,
+      469.1312313079834
+     ],
+     "rest": [
+      931.2778472900391,
+      470.95208644866943
+     ]
+    },
+    "source": "evaluated_PLAY_cap_front_face",
+    "world_m": {
+     "bottomed": [
+      0.21999999903715572,
+      0.1379999965429306,
+      1.0499999559842623
+     ],
+     "rest": [
+      0.21999999903715572,
+      0.10000000149011612,
+      1.0499999559842623
+     ]
+    }
+   },
+   "tv_bbox": {
+    "anticipation": [
+     884.7,
+     282.2,
+     1635.1,
+     1004.4
+    ],
+    "impact": [
+     884.7,
+     282.2,
+     1635.1,
+     1004.4
+    ],
+    "release": [
+     884.7,
+     282.2,
+     1635.1,
+     1004.4
+    ]
+   },
+   "view_angle_off_cap_axis_deg": 53.76,
+   "visible_px": {
+    "anticipation": {
+     "cap": 9194,
+     "hand": 7648,
+     "screen": 37841
+    },
+    "impact": {
+     "cap": 4848,
+     "hand": 6817,
+     "screen": 37841
+    },
+    "release": {
+     "cap": 9194,
+     "hand": 7565,
+     "screen": 37841
+    }
+   }
+  },
+  "CAM_A2": {
+   "axial_clearance_at_contact_mm": -0.0,
+   "azimuth_off_tv_normal_deg": 36.92,
+   "camera_scan": {
+    "first_changed_frame": null,
+    "first_frame": 1,
+    "last_frame": 288,
+    "lens": 40.0,
+    "location": [
+     4.021895,
+     -3.797476,
+     2.439892
+    ],
+    "name": "CAM_A2",
+    "projection_max_delta": 0.0,
+    "rotation_euler_xyz": [
+     1.29154384,
+     2e-08,
+     0.76794499
+    ],
+    "rotation_quaternion": [
+     0.74048191,
+     0.55799323,
+     0.22544393,
+     0.29917416
+    ],
+    "samples": 288,
+    "world_max_delta": 0.0
+   },
+   "cap_face_gap_at_contact_mm": 0.0,
+   "cap_outline_bg": {
+    "anticipation": 0.1365,
+    "impact": 0.0,
+    "release": 0.1365
+   },
+   "cap_visible": {
+    "anticipation": 1.0,
+    "impact": 0.6174,
+    "release": 1.0
+   },
+   "failed": [],
+   "gap_anticipation_px": 52.81098370604357,
+   "gap_monotone_frames": 10,
+   "gap_px": {
+    "150": 52.81098370604357,
+    "151": 52.630789467763066,
+    "152": 51.86520991955976,
+    "153": 50.0,
+    "154": 47.12748667179272,
+    "155": 43.174066289845804,
+    "156": 37.36308338453881,
+    "157": 29.427877939124322,
+    "158": 18.681541692269406,
+    "159": 5.830951894845301,
+    "160": 0.0,
+    "161": 0.0,
+    "162": 0.0,
+    "163": 0.0
+   },
+   "hand_outline_bg": {
+    "anticipation": 0.4064,
+    "release": 0.378
+   },
+   "hand_visible": {
+    "anticipation": 0.9904,
+    "impact": 0.9996,
+    "release": 0.9847
+   },
+   "min_margin": 0.2309,
+   "overlap_window_frames": 3,
+   "pass": true,
+   "precontact_clearance_mm": 71.388,
+   "release_clearance_mm": 270.853,
+   "release_gap_px": 41.97618372363071,
+   "renders": 80,
+   "robot_bbox": {
+    "anticipation": [
+     275.1,
+     75.6,
+     867.2,
+     902.6
+    ],
+    "impact": [
+     262.7,
+     83.7,
+     985.0,
+     902.6
+    ],
+    "release": [
+     263.3,
+     82.1,
+     878.9,
+     902.6
+    ]
+   },
+   "screen_visible": {
+    "anticipation": 1.0,
+    "impact": 1.0,
+    "release": 1.0
+   },
+   "screen_width_factor": 0.7995,
+   "seconds": 10.6,
+   "stroke_projection_factor": 0.7204,
+   "stroke_px": 10.349,
+   "stroke_travel_mm": 38.0,
+   "stroke_visible_mm": 27.37,
+   "stroke_witness": {
+    "frames": {
+     "bottomed": 169,
+     "rest": 163
+    },
+    "pixel_xy": {
+     "bottomed": [
+      959.6057510375977,
+      474.8912000656128
+     ],
+     "rest": [
+      949.5780372619629,
+      477.44828939437866
+     ]
+    },
+    "source": "evaluated_PLAY_cap_front_face",
+    "world_m": {
+     "bottomed": [
+      0.21999999903715572,
+      0.1379999965429306,
+      1.0499999559842623
+     ],
+     "rest": [
+      0.21999999903715572,
+      0.10000000149011612,
+      1.0499999559842623
+     ]
+    }
+   },
+   "tv_bbox": {
+    "anticipation": [
+     893.2,
+     269.6,
+     1657.4,
+     1004.4
+    ],
+    "impact": [
+     893.2,
+     269.6,
+     1657.4,
+     1004.4
+    ],
+    "release": [
+     893.2,
+     269.6,
+     1657.4,
+     1004.4
+    ]
+   },
+   "view_angle_off_cap_axis_deg": 46.09,
+   "visible_px": {
+    "anticipation": {
+     "cap": 10766,
+     "hand": 8252,
+     "screen": 44254
+    },
+    "impact": {
+     "cap": 5812,
+     "hand": 7118,
+     "screen": 44254
+    },
+    "release": {
+     "cap": 10766,
+     "hand": 8023,
+     "screen": 44254
+    }
+   }
+  },
+  "CAM_M": {
+   "axial_clearance_at_contact_mm": -0.0,
+   "azimuth_off_tv_normal_deg": 43.81,
+   "camera_scan": {
+    "first_changed_frame": null,
+    "first_frame": 1,
+    "last_frame": 288,
+    "lens": 40.0,
+    "location": [
+     4.534229,
+     -3.440835,
+     2.060505
+    ],
+    "name": "CAM_M",
+    "projection_max_delta": 0.0,
+    "rotation_euler_xyz": [
+     1.36135685,
+     1e-08,
+     0.87266481
+    ],
+    "rotation_quaternion": [
+     0.70433336,
+     0.57035804,
+     0.26596236,
+     0.32843614
+    ],
+    "samples": 288,
+    "world_max_delta": 0.0
+   },
+   "cap_face_gap_at_contact_mm": 0.0,
+   "cap_outline_bg": {
+    "anticipation": 0.2652,
+    "impact": 0.0,
+    "release": 0.2652
+   },
+   "cap_visible": {
+    "anticipation": 1.0,
+    "impact": 0.615,
+    "release": 1.0
+   },
+   "failed": [],
+   "gap_anticipation_px": 63.60031446463138,
+   "gap_monotone_frames": 11,
+   "gap_px": {
+    "150": 63.60031446463138,
+    "151": 63.324560795950255,
+    "152": 62.5859409132754,
+    "153": 60.728905802755904,
+    "154": 57.97413216254298,
+    "155": 54.120236510939236,
+    "156": 49.03060268852505,
+    "157": 41.7612260356422,
+    "158": 31.400636936215164,
+    "159": 18.0,
+    "160": 2.0,
+    "161": 0.0,
+    "162": 0.0,
+    "163": 0.0
+   },
+   "hand_outline_bg": {
+    "anticipation": 0.3292,
+    "release": 0.4436
+   },
+   "hand_visible": {
+    "anticipation": 0.9914,
+    "impact": 1.0,
+    "release": 0.9991
+   },
+   "min_margin": 0.0973,
+   "overlap_window_frames": 2,
+   "pass": true,
+   "precontact_clearance_mm": 71.388,
+   "release_clearance_mm": 270.853,
+   "release_gap_px": 51.24451190127583,
+   "renders": 80,
+   "robot_bbox": {
+    "anticipation": [
+     289.3,
+     75.6,
+     844.6,
+     880.5
+    ],
+    "impact": [
+     272.1,
+     79.7,
+     969.9,
+     880.5
+    ],
+    "release": [
+     273.0,
+     78.5,
+     858.6,
+     880.5
+    ]
+   },
+   "screen_visible": {
+    "anticipation": 1.0,
+    "impact": 1.0,
+    "release": 1.0
+   },
+   "screen_width_factor": 0.7216,
+   "seconds": 10.6,
+   "stroke_projection_factor": 0.7812,
+   "stroke_px": 11.125,
+   "stroke_travel_mm": 38.0,
+   "stroke_visible_mm": 29.69,
+   "stroke_witness": {
+    "frames": {
+     "bottomed": 169,
+     "rest": 163
+    },
+    "pixel_xy": {
+     "bottomed": [
+      948.1637763977051,
+      473.6763525009155
+     ],
+     "rest": [
+      937.159538269043,
+      475.30795097351074
+     ]
+    },
+    "source": "evaluated_PLAY_cap_front_face",
+    "world_m": {
+     "bottomed": [
+      0.21999999903715572,
+      0.1379999965429306,
+      1.0499999559842623
+     ],
+     "rest": [
+      0.21999999903715572,
+      0.10000000149011612,
+      1.0499999559842623
+     ]
+    }
+   },
+   "tv_bbox": {
+    "anticipation": [
+     887.8,
+     292.3,
+     1647.9,
+     1004.4
+    ],
+    "impact": [
+     887.8,
+     292.3,
+     1647.9,
+     1004.4
+    ],
+    "release": [
+     887.8,
+     292.3,
+     1647.9,
+     1004.4
+    ]
+   },
+   "view_angle_off_cap_axis_deg": 51.37,
+   "visible_px": {
+    "anticipation": {
+     "cap": 9819,
+     "hand": 7869,
+     "screen": 40659
+    },
+    "impact": {
+     "cap": 5163,
+     "hand": 6920,
+     "screen": 40659
+    },
+    "release": {
+     "cap": 9819,
+     "hand": 7794,
+     "screen": 40659
+    }
+   }
+  }
+ },
+ "commands": [
+  {
+   "argv": [
+    "./check.sh",
+    "positive"
+   ],
+   "mode": "positive",
+   "rc": 3,
+   "report_sha256": "e70d319ebdc8b088c9af4725fa566ea8577019385f8c81526d4212fa007e9ea0",
+   "utc": "2026-11-27T20:30:30Z"
+  },
+  {
+   "argv": [
+    "./check.sh",
+    "negative"
+   ],
+   "mode": "negative",
+   "rc": 3,
+   "report_sha256": "1c599abb94d42ad7384157cc118876d455633ea55b69d333c6d62c1df6c79555",
+   "utc": "2026-11-27T20:30:31Z"
+  },
+  {
+   "argv": [
+    "./check.sh",
+    "invalid"
+   ],
+   "mode": "invalid",
+   "rc": 2,
+   "report_sha256": "AUSENTE",
+   "utc": "2026-11-27T20:30:50Z"
+  },
+  {
+   "argv": [
+    "./check.sh",
+    "positive"
+   ],
+   "mode": "positive",
+   "rc": 0,
+   "report_sha256": "fbb81cb0960443239b82e208b8e08676e3a55eac05906478805f5e4733719ca1",
+   "utc": "2026-11-27T20:36:19Z"
+  },
+  {
+   "argv": [
+    "./check.sh",
+    "negative"
+   ],
+   "mode": "negative",
+   "rc": 1,
+   "report_sha256": "c7a9285a34c850519146e634212e4d334d97957da627d8598c8bb6bf73b60357",
+   "utc": "2026-11-27T20:40:15Z"
+  },
+  {
+   "argv": [
+    "/usr/bin/blender",
+    "-b",
+    "--factory-startup",
+    "--disable-autoexec",
+    "-noaudio",
+    "-t",
+    "16",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/layout_pkg.blend",
+    "--python-exit-code",
+    "4",
+    "--python",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/measure.py",
+    "--",
+    "info"
+   ],
+   "label": "info",
+   "rc": 0
+  },
+  {
+   "argv": [
+    "/usr/bin/blender",
+    "-b",
+    "--factory-startup",
+    "--disable-autoexec",
+    "-noaudio",
+    "-t",
+    "16",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/layout_pkg.blend",
+    "--python-exit-code",
+    "4",
+    "--python",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/measure.py",
+    "--",
+    "masks",
+    "--out",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/.gate-3zqkg6pu/masks_1",
+    "--cams",
+    "CAM_M,CAM_A1,CAM_A2"
+   ],
+   "label": "masks_1",
+   "rc": 0
+  },
+  {
+   "argv": [
+    "/usr/bin/blender",
+    "-b",
+    "--factory-startup",
+    "--disable-autoexec",
+    "-noaudio",
+    "-t",
+    "16",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/layout_pkg.blend",
+    "--python-exit-code",
+    "4",
+    "--python",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/measure.py",
+    "--",
+    "shadow",
+    "--out",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/.gate-3zqkg6pu/shadows",
+    "--cam",
+    "CAM_M",
+    "--frames",
+    "121,169,193",
+    "--pct",
+    "50"
+   ],
+   "label": "fresh_contact_shadows",
+   "rc": 0
+  },
+  {
+   "argv": [
+    "/usr/bin/blender",
+    "-b",
+    "--factory-startup",
+    "--disable-autoexec",
+    "-noaudio",
+    "-t",
+    "16",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/layout_pkg.blend",
+    "--python-exit-code",
+    "4",
+    "--python",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/damage.py",
+    "--",
+    "retimed",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/.gate-3zqkg6pu/retimed.blend",
+    "7"
+   ],
+   "label": "retimed_fixture",
+   "rc": 0
+  },
+  {
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/tools/replay_motion.py",
+    "--inside",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/.gate-3zqkg6pu/retimed.blend",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/.gate-3zqkg6pu/retimed_replay"
+   ],
+   "label": "retimed_consumer",
+   "rc": 0
+  },
+  {
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/tools/analyze_dir.py",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/.gate-3zqkg6pu/retimed_replay/masks",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/.gate-3zqkg6pu/unshifted_motion.json",
+    "--cams",
+    "CAM_M"
+   ],
+   "label": "retimed_stale_motion_contrast",
+   "rc": 2
+  },
+  {
+   "argv": [
+    "/usr/bin/blender",
+    "-b",
+    "--factory-startup",
+    "--disable-autoexec",
+    "-noaudio",
+    "-t",
+    "16",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/layout_pkg.blend",
+    "--python-exit-code",
+    "4",
+    "--python",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/damage.py",
+    "--",
+    "keyed_camera",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/.gate-ixcpb5k0/keyed_camera.blend"
+   ],
+   "label": "keyed_camera",
+   "rc": 0
+  },
+  {
+   "argv": [
+    "/usr/bin/blender",
+    "-b",
+    "--factory-startup",
+    "--disable-autoexec",
+    "-noaudio",
+    "-t",
+    "16",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/.gate-ixcpb5k0/keyed_camera.blend",
+    "--python-exit-code",
+    "4",
+    "--python",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/measure.py",
+    "--",
+    "camera-scan",
+    "--cams",
+    "CAM_M,CAM_A1,CAM_A2"
+   ],
+   "label": "keyed_camera_scan",
+   "rc": 0
+  },
+  {
+   "argv": [
+    "/usr/bin/blender",
+    "-b",
+    "--factory-startup",
+    "--disable-autoexec",
+    "-noaudio",
+    "-t",
+    "16",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/layout_pkg.blend",
+    "--python-exit-code",
+    "4",
+    "--python",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/damage.py",
+    "--",
+    "parented_camera",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/.gate-ixcpb5k0/parented_camera.blend"
+   ],
+   "label": "parented_camera",
+   "rc": 0
+  },
+  {
+   "argv": [
+    "/usr/bin/blender",
+    "-b",
+    "--factory-startup",
+    "--disable-autoexec",
+    "-noaudio",
+    "-t",
+    "16",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/.gate-ixcpb5k0/parented_camera.blend",
+    "--python-exit-code",
+    "4",
+    "--python",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/measure.py",
+    "--",
+    "camera-scan",
+    "--cams",
+    "CAM_M,CAM_A1,CAM_A2"
+   ],
+   "label": "parented_camera_scan",
+   "rc": 0
+  },
+  {
+   "argv": [
+    "/usr/bin/blender",
+    "-b",
+    "--factory-startup",
+    "--disable-autoexec",
+    "-noaudio",
+    "-t",
+    "16",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/layout_pkg.blend",
+    "--python-exit-code",
+    "4",
+    "--python",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/damage.py",
+    "--",
+    "early_contact",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/.gate-ixcpb5k0/early_contact.blend",
+    "157",
+    "163"
+   ],
+   "label": "early_contact",
+   "rc": 0
+  },
+  {
+   "argv": [
+    "/usr/bin/blender",
+    "-b",
+    "--factory-startup",
+    "--disable-autoexec",
+    "-noaudio",
+    "-t",
+    "16",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/.gate-ixcpb5k0/early_contact.blend",
+    "--python-exit-code",
+    "4",
+    "--python",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/measure.py",
+    "--",
+    "masks",
+    "--out",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/.gate-ixcpb5k0/masks_5",
+    "--cams",
+    "CAM_M"
+   ],
+   "label": "masks_5",
+   "rc": 0
+  },
+  {
+   "argv": [
+    "/usr/bin/blender",
+    "-b",
+    "--factory-startup",
+    "--disable-autoexec",
+    "-noaudio",
+    "-t",
+    "16",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/layout_pkg.blend",
+    "--python-exit-code",
+    "4",
+    "--python",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/damage.py",
+    "--",
+    "stationary_cap",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/.gate-ixcpb5k0/stationary_cap.blend"
+   ],
+   "label": "stationary_cap",
+   "rc": 0
+  },
+  {
+   "argv": [
+    "/usr/bin/blender",
+    "-b",
+    "--factory-startup",
+    "--disable-autoexec",
+    "-noaudio",
+    "-t",
+    "16",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/.gate-ixcpb5k0/stationary_cap.blend",
+    "--python-exit-code",
+    "4",
+    "--python",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/measure.py",
+    "--",
+    "masks",
+    "--out",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/.gate-ixcpb5k0/masks_7",
+    "--cams",
+    "CAM_M,CAM_A1,CAM_A2"
+   ],
+   "label": "masks_7",
+   "rc": 0
+  },
+  {
+   "argv": [
+    "/usr/bin/blender",
+    "-b",
+    "--factory-startup",
+    "--disable-autoexec",
+    "-noaudio",
+    "-t",
+    "16",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/layout_pkg.blend",
+    "--python-exit-code",
+    "4",
+    "--python",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/damage.py",
+    "--",
+    "lateral_miss",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/.gate-ixcpb5k0/lateral_miss.blend"
+   ],
+   "label": "lateral_miss",
+   "rc": 0
+  },
+  {
+   "argv": [
+    "/usr/bin/blender",
+    "-b",
+    "--factory-startup",
+    "--disable-autoexec",
+    "-noaudio",
+    "-t",
+    "16",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/.gate-ixcpb5k0/lateral_miss.blend",
+    "--python-exit-code",
+    "4",
+    "--python",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/measure.py",
+    "--",
+    "masks",
+    "--out",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/.gate-ixcpb5k0/masks_9",
+    "--cams",
+    "CAM_M"
+   ],
+   "label": "masks_9",
+   "rc": 0
+  },
+  {
+   "argv": [
+    "/usr/bin/blender",
+    "-b",
+    "--factory-startup",
+    "--disable-autoexec",
+    "-noaudio",
+    "-t",
+    "16",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/layout_pkg.blend",
+    "--python-exit-code",
+    "4",
+    "--python",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/measure.py",
+    "--",
+    "contact-probe"
+   ],
+   "label": "contact_baseline",
+   "rc": 0
+  },
+  {
+   "argv": [
+    "/usr/bin/python3",
+    "-IB",
+    "tools/check_review_fixtures.py"
+   ],
+   "rc": 0
+  },
+  {
+   "argv": [
+    "bash",
+    "panel/RUN_AT_DEPTH0.sh",
+    "--check-only"
+   ],
+   "rc": 0
+  },
+  {
+   "argv": [
+    "/usr/bin/python3",
+    "-IB",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/panel_adapter.py",
+    "verify",
+    "--pack",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/panel/run/original/packs/7196150e69d4bf9c",
+    "--movie",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/panel/staged/59bd512853a701fc.mp4",
+    "--sha256",
+    "374b9655d3d354afc671e2bfe37d7bd0c8a5010a9fc137082ead96f004505837",
+    "--no-pixels"
+   ],
+   "rc": 0
+  },
+  {
+   "argv": [
+    "/usr/bin/python3",
+    "-IB",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/panel_adapter.py",
+    "verify",
+    "--pack",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/panel/run/matched/packs/1668a1fc288bae8a",
+    "--movie",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/panel/matched/hit.mp4",
+    "--sha256",
+    "8f1512395a98ab60d9d9bf7c9dd93a06d9a0019cc4fa301ab55ec7955e2495af",
+    "--no-pixels"
+   ],
+   "rc": 0
+  },
+  {
+   "argv": [
+    "/usr/bin/python3",
+    "-IB",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/panel_adapter.py",
+    "verify",
+    "--pack",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/panel/run/matched/packs/6d3df5a51db4af44",
+    "--movie",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/layout/panel/matched/control.mp4",
+    "--sha256",
+    "734cbbb010bca6465dc56fb31dfd7bc9744b2ac0d46865521ea0d9ace2e46c56",
+    "--no-pixels"
+   ],
+   "rc": 0
+  },
+  {
+   "argv": [
+    "./check.sh",
+    "positive"
+   ],
+   "rc": 2,
+   "response": {
+    "next_command": [
+     "./check.sh",
+     "positive"
+    ],
+    "reason": "harness:input_sha256_mismatch:layout_pkg.blend",
+    "retry_when": "correct the reported precondition and rerun"
+   }
+  },
+  {
+   "argv": [
+    "./check.sh",
+    "negative"
+   ],
+   "rc": 2,
+   "response": {
+    "next_command": [
+     "./check.sh",
+     "negative"
+    ],
+    "reason": "harness:input_sha256_mismatch:layout_pkg.blend",
+    "retry_when": "correct the reported precondition and rerun"
+   }
+  },
+  {
+   "argv": [
+    "/usr/bin/ffprobe",
+    "-v",
+    "error",
+    "-select_streams",
+    "v:0",
+    "-count_frames",
+    "-show_streams",
+    "-show_frames",
+    "-show_entries",
+    "stream=width,height,avg_frame_rate,time_base,start_pts,duration_ts,nb_read_frames:frame=best_effort_timestamp",
+    "-of",
+    "json",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/take.mp4"
+   ],
+   "rc": 0
+  },
+  {
+   "argv": [
+    "/usr/bin/ffprobe",
+    "-v",
+    "error",
+    "-select_streams",
+    "v:0",
+    "-count_frames",
+    "-show_streams",
+    "-show_frames",
+    "-show_entries",
+    "stream=width,height,avg_frame_rate,time_base,start_pts,duration_ts,nb_read_frames:frame=best_effort_timestamp",
+    "-of",
+    "json",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/matched-miss.mp4"
+   ],
+   "rc": 0
+  },
+  {
+   "argv": [
+    "/usr/bin/ffmpeg",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-nostdin",
+    "-i",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/matched-miss.mp4",
+    "-vf",
+    "crop=24:20:380:144,format=gray",
+    "-f",
+    "rawvideo",
+    "-threads",
+    "1",
+    "-"
+   ],
+   "rc": 0
+  },
+  {
+   "argv": [
+    "/usr/bin/ffmpeg",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-nostdin",
+    "-y",
+    "-framerate",
+    "24",
+    "-start_number",
+    "1",
+    "-i",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/.runtime/frames_final/%03d.png",
+    "-frames:v",
+    "288",
+    "-map_metadata",
+    "-1",
+    "-an",
+    "-c:v",
+    "libx264",
+    "-preset",
+    "medium",
+    "-crf",
+    "16",
+    "-pix_fmt",
+    "yuv420p",
+    "-threads",
+    "4",
+    "-video_track_timescale",
+    "24000",
+    "-movflags",
+    "+faststart",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/.runtime/final-encode-recheck.pending.mp4"
+   ],
+   "rc": 0
+  },
+  {
+   "argv": [
+    "/usr/bin/ffmpeg",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-nostdin",
+    "-y",
+    "-framerate",
+    "24",
+    "-start_number",
+    "175",
+    "-i",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/.runtime/frames_miss/%03d.png",
+    "-frames:v",
+    "48",
+    "-map_metadata",
+    "-1",
+    "-an",
+    "-c:v",
+    "libx264",
+    "-preset",
+    "medium",
+    "-crf",
+    "16",
+    "-pix_fmt",
+    "yuv420p",
+    "-threads",
+    "4",
+    "-video_track_timescale",
+    "24000",
+    "-movflags",
+    "+faststart",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/.runtime/miss-encode-recheck.pending.mp4"
+   ],
+   "rc": 0
+  },
+  {
+   "argv": [
+    "/usr/bin/ffmpeg",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-nostdin",
+    "-y",
+    "-framerate",
+    "24",
+    "-start_number",
+    "1",
+    "-i",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/.runtime/frames_miss_combined/%03d.png",
+    "-frames:v",
+    "288",
+    "-map_metadata",
+    "-1",
+    "-an",
+    "-c:v",
+    "libx264",
+    "-preset",
+    "medium",
+    "-crf",
+    "16",
+    "-pix_fmt",
+    "yuv420p",
+    "-threads",
+    "4",
+    "-video_track_timescale",
+    "24000",
+    "-movflags",
+    "+faststart",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/performance/layout-replay/matched-miss.pending.mp4"
+   ],
+   "rc": 0
+  }
+ ],
+ "contact_shadows": {
+  "acceptance": {
+   "sole_ring_5_40mm_darkening_min": 0.25,
+   "stand_feet_ring_5_40mm_darkening_min": 0.1,
+   "tag": "[TARGET]"
+  },
+  "frames": {
+   "121": {
+    "pass": true,
+    "sole_ring_darkening": 0.4477,
+    "stand_feet_ring_darkening": 0.1946
+   },
+   "169": {
+    "pass": true,
+    "sole_ring_darkening": 0.4167,
+    "stand_feet_ring_darkening": 0.1946
+   },
+   "193": {
+    "pass": true,
+    "sole_ring_darkening": 0.3859,
+    "stand_feet_ring_darkening": 0.1946
+   }
+  },
+  "pass": true,
+  "render_receipt_path": "evidence/mask-retry-sealed/shadows/607c89f8beeade0a13665e4f451ca9f955b269eca306b05556e554e07a5c0455/shadow_log.json",
+  "render_receipt_sha256": "607c89f8beeade0a13665e4f451ca9f955b269eca306b05556e554e07a5c0455"
+ },
+ "gate_rcs": {
+  "negative": 1,
+  "positive": 0
+ },
+ "measurement_tag": "[MEASURED]",
+ "negative_contrasts": [
+  {
+   "damage": "one_flipped_byte",
+   "detail": "input_sha256_mismatch:layout_pkg.blend",
+   "rejected_by": "manifest_sha256"
+  },
+  {
+   "damage": "keyed_camera",
+   "detail": {
+    "animated_data": true,
+    "animated_object": false,
+    "first_changed_frame": 2,
+    "first_frame": 1,
+    "fit": "HORIZONTAL",
+    "forward": [
+     -0.749305,
+     0.628741,
+     -0.207912
+    ],
+    "last_frame": 288,
+    "lens": 40.0,
+    "location": [
+     4.534229,
+     -3.440835,
+     2.060505
+    ],
+    "name": "CAM_M",
+    "pos": [
+     4.534229278564453,
+     -3.4408349990844727,
+     2.060504913330078
+    ],
+    "projection_at_start": [
+     [
+      2.222222328186035,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      3.9506170749664307,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      -1.0020020008087158,
+      -0.12012012302875519
+     ],
+     [
+      0.0,
+      0.0,
+      -1.0,
+      0.0
+     ]
+    ],
+    "projection_max_delta": 0.8888895511627197,
+    "rot": [
+     [
+      0.642787516117096,
+      -0.1592695713043213,
+      0.7493046522140503
+     ],
+     [
+      0.766044557094574,
+      0.1336430013179779,
+      -0.6287410855293274
+     ],
+     [
+      -1.3521120223458638e-08,
+      0.9781476259231567,
+      0.2079116255044937
+     ]
+    ],
+    "rotation_euler_xyz": [
+     1.36135685,
+     1e-08,
+     0.87266481
+    ],
+    "rotation_quaternion": [
+     0.70433336,
+     0.57035804,
+     0.26596236,
+     0.32843614
+    ],
+    "samples": 288,
+    "sensor": 36.0,
+    "world_at_start": [
+     [
+      0.642787516117096,
+      -0.1592695713043213,
+      0.7493046522140503,
+      4.534229278564453
+     ],
+     [
+      0.766044557094574,
+      0.1336430013179779,
+      -0.6287410855293274,
+      -3.4408349990844727
+     ],
+     [
+      -1.3521120223458638e-08,
+      0.9781476259231567,
+      0.2079116255044937,
+      2.060504913330078
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "world_max_delta": 0.0
+   },
+   "rejected_by": "camera_fixed"
+  },
+  {
+   "damage": "parented_camera",
+   "detail": {
+    "animated_data": false,
+    "animated_object": false,
+    "first_changed_frame": 2,
+    "first_frame": 1,
+    "fit": "HORIZONTAL",
+    "forward": [
+     -0.749305,
+     0.628741,
+     -0.207911
+    ],
+    "last_frame": 288,
+    "lens": 40.0,
+    "location": [
+     4.534229,
+     -3.440835,
+     2.060505
+    ],
+    "name": "CAM_M",
+    "pos": [
+     4.534229278564453,
+     -3.4408349990844727,
+     2.060504913330078
+    ],
+    "projection_at_start": [
+     [
+      2.222222328186035,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      3.9506170749664307,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      -1.0020020008087158,
+      -0.12012012302875519
+     ],
+     [
+      0.0,
+      0.0,
+      -1.0,
+      0.0
+     ]
+    ],
+    "projection_max_delta": 0.0,
+    "rot": [
+     [
+      0.6427874565124512,
+      -0.1592695116996765,
+      0.7493047118186951
+     ],
+     [
+      0.7660446166992188,
+      0.13364282250404358,
+      -0.6287410855293274
+     ],
+     [
+      4.9351143616149784e-08,
+      0.9781476855278015,
+      0.20791146159172058
+     ]
+    ],
+    "rotation_euler_xyz": [
+     1.36135709,
+     -5e-08,
+     0.87266481
+    ],
+    "rotation_quaternion": [
+     0.70433331,
+     0.5703581,
+     0.26596239,
+     0.32843617
+    ],
+    "samples": 288,
+    "sensor": 36.0,
+    "world_at_start": [
+     [
+      0.6427874565124512,
+      -0.1592695116996765,
+      0.7493047118186951,
+      4.534229278564453
+     ],
+     [
+      0.7660446166992188,
+      0.13364282250404358,
+      -0.6287410855293274,
+      -3.4408349990844727
+     ],
+     [
+      4.9351143616149784e-08,
+      0.9781476855278015,
+      0.20791146159172058,
+      2.060504913330078
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "world_max_delta": 0.25
+   },
+   "rejected_by": "camera_fixed"
+  },
+  {
+   "damage": "SN_PROXY_holds_contact_pose_frames_157..162",
+   "detail": {
+    "CAM_M": {
+     "overlap_window_frames": 6,
+     "precontact_clearance_mm": -0.0
+    }
+   },
+   "rejected_by": {
+    "CAM_M": [
+     "overlap_window_frames",
+     "precontact_clearance_mm"
+    ]
+   }
+  },
+  {
+   "damage": "PLAY_cap_frozen_at_rest",
+   "detail": {
+    "CAM_A1": {
+     "stroke_px": 0.0,
+     "stroke_travel_mm": 0.0,
+     "stroke_visible_mm": 0.0
+    },
+    "CAM_A2": {
+     "stroke_px": 0.0,
+     "stroke_travel_mm": 0.0,
+     "stroke_visible_mm": 0.0
+    },
+    "CAM_M": {
+     "stroke_px": 0.0,
+     "stroke_travel_mm": 0.0,
+     "stroke_visible_mm": 0.0
+    }
+   },
+   "rejected_by": {
+    "CAM_A1": [
+     "stroke_travel_mm",
+     "stroke_visible_mm",
+     "stroke_px",
+     "stroke_projection_factor"
+    ],
+    "CAM_A2": [
+     "stroke_travel_mm",
+     "stroke_visible_mm",
+     "stroke_px",
+     "stroke_projection_factor"
+    ],
+    "CAM_M": [
+     "stroke_travel_mm",
+     "stroke_visible_mm",
+     "stroke_px",
+     "stroke_projection_factor"
+    ]
+   }
+  },
+  {
+   "damage": "glove_reaches_cap_depth_beside_face",
+   "detail": {
+    "CAM_M": {
+     "contact_touch_mm": null
+    }
+   },
+   "matched_axial_clearance_mm": -0.0,
+   "rejected_by": {
+    "CAM_M": [
+     "gap_anticipation_px",
+     "gap_monotone_frames",
+     "overlap_window_frames",
+     "contact_touch_mm",
+     "release_gap_px"
+    ]
+   }
+  }
+ ],
+ "pending": {
+  "blind_observers": "AUSENTE",
+  "full_length_blind_control": "INPUTS_STAGED",
+  "independent_stance": "AUSENTE",
+  "negative_gate": "PASS",
+  "qualified_assembly": "AUSENTE"
+ },
+ "ram_admission": {
+  "negative": {
+   "available_bytes": 52377362432,
+   "measurement_tag": "[MEASURED]",
+   "new_scope_bytes": 8589934592,
+   "outstanding_bytes": 15992655872,
+   "projected_headroom_bytes": 27794771968,
+   "scopes": {
+    "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/medicion-dag178r-23564.scope": {
+     "current_bytes": 129851392,
+     "populated": true,
+     "reserved_bytes": 0
+    },
+    "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/medicion-dag179v-304706.scope": {
+     "current_bytes": 129236992,
+     "populated": true,
+     "reserved_bytes": 0
+    },
+    "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/medicion-dag182m-857434.scope": {
+     "current_bytes": 586502144,
+     "populated": true,
+     "reserved_bytes": 8003432448
+    },
+    "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-r29e92f8b4c7c45099c827c7f50a51d4a.scope": {
+     "current_bytes": 32530432,
+     "populated": true,
+     "reserved_bytes": 0
+    },
+    "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-ra70118c7edc546748134962938000ee6.scope": {
+     "current_bytes": 98217984,
+     "populated": true,
+     "reserved_bytes": 0
+    },
+    "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/sn-c-reuse-1051195.scope": {
+     "current_bytes": 85749760,
+     "populated": true,
+     "reserved_bytes": 0
+    },
+    "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/metaviewer-arm64-8af940e3c4893d662f97874c.scope": {
+     "current_bytes": 600711168,
+     "populated": true,
+     "reserved_bytes": 7989223424
+    }
+   },
+   "toro_window": false
+  },
+  "positive": {
+   "available_bytes": 51819069440,
+   "measurement_tag": "[MEASURED]",
+   "new_scope_bytes": 8589934592,
+   "outstanding_bytes": 15994028032,
+   "projected_headroom_bytes": 27235106816,
+   "scopes": {
+    "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/medicion-dag178r-23564.scope": {
+     "current_bytes": 128774144,
+     "populated": true,
+     "reserved_bytes": 0
+    },
+    "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/medicion-dag179v-304706.scope": {
+     "current_bytes": 128434176,
+     "populated": true,
+     "reserved_bytes": 0
+    },
+    "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/medicion-dag182m-857434.scope": {
+     "current_bytes": 585400320,
+     "populated": true,
+     "reserved_bytes": 8004534272
+    },
+    "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-r01fc82410c644471a8dd39ae8f4dfdac.scope": {
+     "current_bytes": 253456384,
+     "populated": true,
+     "reserved_bytes": 0
+    },
+    "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-r2fb9aaca4a3a437497d7bcddff632fc9.scope": {
+     "current_bytes": 29589504,
+     "populated": true,
+     "reserved_bytes": 0
+    },
+    "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-ra70118c7edc546748134962938000ee6.scope": {
+     "current_bytes": 20193280,
+     "populated": true,
+     "reserved_bytes": 0
+    },
+    "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-rb787e9ebdb244afcbab1bbbbf864a576.scope": {
+     "current_bytes": 36409344,
+     "populated": true,
+     "reserved_bytes": 0
+    },
+    "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/newton.slice/newton-ia.slice/metaviewer-arm64-8af940e3c4893d662f97874c.scope": {
+     "current_bytes": 600440832,
+     "populated": true,
+     "reserved_bytes": 7989493760
+    }
+   },
+   "toro_window": false
+  }
+ },
+ "receipts": {
+  "fixtures": {
+   "path": "evidence/mask-retry-sealed/fixtures.json",
+   "sha256": "b77ce49755e0c4f930dbcfdfd234c2ab075a0d8ff567ed598502affec7da8870"
+  },
+  "manifest-damage": {
+   "path": "evidence/mask-retry-sealed/manifest-damage.json",
+   "sha256": "4d162105fe4f4d347de060b6699314cf4762ac41697410c59a6ec3d7ae5de796"
+  },
+  "negative": {
+   "path": "evidence/mask-retry-sealed/check-negative.json",
+   "sha256": "c7a9285a34c850519146e634212e4d334d97957da627d8598c8bb6bf73b60357"
+  },
+  "negative_stderr": {
+   "path": "evidence/mask-retry-sealed/check-negative.stderr",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "negative_stdout": {
+   "path": "evidence/mask-retry-sealed/check-negative.stdout",
+   "sha256": "fc4e7bb06267597983b4b0b3008995a2f4eb6203c847e0c7c4c2c7f886b3c45a"
+  },
+  "panel-check": {
+   "path": "evidence/mask-retry-sealed/panel-check.json",
+   "sha256": "60938e9ce3d2fd5559dc24ddb8322238247d0bcf9cea937a8016c350db0b07f0"
+  },
+  "positive": {
+   "path": "evidence/mask-retry-sealed/check-positive.json",
+   "sha256": "fbb81cb0960443239b82e208b8e08676e3a55eac05906478805f5e4733719ca1"
+  },
+  "positive_stderr": {
+   "path": "evidence/mask-retry-sealed/check-positive.stderr",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "positive_stdout": {
+   "path": "evidence/mask-retry-sealed/check-positive.stdout",
+   "sha256": "8d9938b805bb9e7e6f4a3dc7bbf2e9743cfdc9be48f24ea3a713e518003575fd"
+  },
+  "rc_log": {
+   "path": "evidence/mask-retry-sealed/rc_log.jsonl",
+   "sha256": "74904410bd647c0af096ed0fb26e39b7c3e3481d66988576451a1e0c42243500"
+  }
+ },
+ "render_verdict": "PASS",
+ "retimed_consumer": {
+  "all_pass": true,
+  "beat_frames": {
+   "anticipation": 157,
+   "impact": 176,
+   "release": 187
+  },
+  "cameras": {
+   "CAM_M": {
+    "axial_clearance_at_contact_mm": -0.0,
+    "azimuth_off_tv_normal_deg": 43.81,
+    "camera_scan": {
+     "first_changed_frame": null,
+     "first_frame": 1,
+     "last_frame": 288,
+     "lens": 40.0,
+     "location": [
+      4.534229,
+      -3.440835,
+      2.060505
+     ],
+     "name": "CAM_M",
+     "projection_max_delta": 0.0,
+     "rotation_euler_xyz": [
+      1.36135685,
+      1e-08,
+      0.87266481
+     ],
+     "rotation_quaternion": [
+      0.70433336,
+      0.57035804,
+      0.26596236,
+      0.32843614
+     ],
+     "samples": 288,
+     "world_max_delta": 0.0
+    },
+    "cap_face_gap_at_contact_mm": 0.0,
+    "cap_outline_bg": {
+     "anticipation": 0.2652,
+     "impact": 0.0,
+     "release": 0.2652
+    },
+    "cap_visible": {
+     "anticipation": 1.0,
+     "impact": 0.615,
+     "release": 1.0
+    },
+    "failed": [],
+    "gap_anticipation_px": 63.60031446463138,
+    "gap_monotone_frames": 11,
+    "gap_px": {
+     "157": 63.60031446463138,
+     "158": 63.324560795950255,
+     "159": 62.5859409132754,
+     "160": 60.728905802755904,
+     "161": 57.97413216254298,
+     "162": 54.120236510939236,
+     "163": 49.03060268852505,
+     "164": 41.7612260356422,
+     "165": 31.400636936215164,
+     "166": 18.0,
+     "167": 2.0,
+     "168": 0.0,
+     "169": 0.0,
+     "170": 0.0
+    },
+    "hand_outline_bg": {
+     "anticipation": 0.3292,
+     "release": 0.4436
+    },
+    "hand_visible": {
+     "anticipation": 0.9914,
+     "impact": 1.0,
+     "release": 0.9991
+    },
+    "min_margin": 0.0973,
+    "overlap_window_frames": 2,
+    "pass": true,
+    "precontact_clearance_mm": 71.388,
+    "release_clearance_mm": 270.853,
+    "release_gap_px": 51.24451190127583,
+    "renders": 80,
+    "robot_bbox": {
+     "anticipation": [
+      289.3,
+      75.6,
+      844.6,
+      880.5
+     ],
+     "impact": [
+      272.1,
+      79.7,
+      969.9,
+      880.5
+     ],
+     "release": [
+      273.0,
+      78.5,
+      858.6,
+      880.5
+     ]
+    },
+    "screen_visible": {
+     "anticipation": 1.0,
+     "impact": 1.0,
+     "release": 1.0
+    },
+    "screen_width_factor": 0.7216,
+    "seconds": 18.0,
+    "stroke_projection_factor": 0.7812,
+    "stroke_px": 11.125,
+    "stroke_travel_mm": 38.0,
+    "stroke_visible_mm": 29.69,
+    "stroke_witness": {
+     "frames": {
+      "bottomed": 176,
+      "rest": 170
+     },
+     "pixel_xy": {
+      "bottomed": [
+       948.1637763977051,
+       473.6763525009155
+      ],
+      "rest": [
+       937.159538269043,
+       475.30795097351074
+      ]
+     },
+     "source": "evaluated_PLAY_cap_front_face",
+     "world_m": {
+      "bottomed": [
+       0.21999999903715572,
+       0.1379999965429306,
+       1.0499999559842623
+      ],
+      "rest": [
+       0.21999999903715572,
+       0.10000000149011612,
+       1.0499999559842623
+      ]
+     }
+    },
+    "tv_bbox": {
+     "anticipation": [
+      887.8,
+      292.3,
+      1647.9,
+      1004.4
+     ],
+     "impact": [
+      887.8,
+      292.3,
+      1647.9,
+      1004.4
+     ],
+     "release": [
+      887.8,
+      292.3,
+      1647.9,
+      1004.4
+     ]
+    },
+    "view_angle_off_cap_axis_deg": 51.37,
+    "visible_px": {
+     "anticipation": {
+      "cap": 9819,
+      "hand": 7869,
+      "screen": 40659
+     },
+     "impact": {
+      "cap": 5163,
+      "hand": 6920,
+      "screen": 40659
+     },
+     "release": {
+      "cap": 9819,
+      "hand": 7794,
+      "screen": 40659
+     }
+    }
+   }
+  },
+  "gates_sha256": "a75e078004debe5637f0252d21db4ad6960f991a6cd53faaf7f380e01f72ae4e",
+  "motion_sha256": "d12cf68862db92cbd45c180574ad77b63b4dcd8e8cb8328a3398f83ff0630463"
+ },
+ "retimed_stale_motion_contrast": "mask_motion_binding_mismatch",
+ "status": "HOLD",
+ "unit": "SN-C-LAYOUT"
+}

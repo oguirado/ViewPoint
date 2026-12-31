@@ -1,0 +1,64 @@
+{
+  "label": "focus-positive",
+  "command": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "--quiet",
+    "-p",
+    "MemoryHigh=6G",
+    "-p",
+    "MemoryMax=8G",
+    "-p",
+    "MemorySwapMax=0",
+    "nice",
+    "-n",
+    "15",
+    "taskset",
+    "-c",
+    "0-15",
+    "blender",
+    "-b",
+    "--disable-autoexec",
+    "-t",
+    "16",
+    "--python-exit-code",
+    "9",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u3/take.blend",
+    "--python",
+    "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u3/focus_render.py",
+    "--",
+    "positive",
+    "evidence/focus-positive"
+  ],
+  "mem_available_bytes": 43182403584,
+  "projected_headroom_bytes": 11856785408,
+  "reservations": [
+    {
+      "unit": "metaviewer-arm64-8af940e3c4893d662f97874c.scope",
+      "current_bytes": 571736064,
+      "reserved_bytes": 8018198528
+    },
+    {
+      "unit": "run-r1f1e9ffaaef24d79b7690326a4e0b8fc.scope",
+      "current_bytes": 1470947328,
+      "reserved_bytes": 7118987264
+    },
+    {
+      "unit": "run-rf4072f90c1b8488ea99197db526e3b0e.scope",
+      "current_bytes": 991436800,
+      "reserved_bytes": 7598497792
+    }
+  ],
+  "environment": {
+    "LC_ALL": "C.UTF-8",
+    "LANG": "C.UTF-8",
+    "TZ": "UTC",
+    "DISPLAY": "",
+    "CUDA_VISIBLE_DEVICES": "",
+    "GALLIUM_DRIVER": "llvmpipe",
+    "__EGL_VENDOR_LIBRARY_FILENAMES": "/usr/share/glvnd/egl_vendor.d/50_mesa.json",
+    "EGL_PLATFORM": "surfaceless"
+  },
+  "rc": 2
+}

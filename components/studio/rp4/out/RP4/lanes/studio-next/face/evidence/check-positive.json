@@ -1,0 +1,34 @@
+{
+  "mode": "positive",
+  "tolerances": {
+    "outside_plate_luma_mean": 0.8,
+    "outside_plate_worst_frame_mean": 1.6,
+    "outside_plate_luma_over_6_fraction": 0.012,
+    "visible_reaction_fraction": 0.9,
+    "visible_approach_fraction": 0.9,
+    "notice_angle_degrees": 12,
+    "min_hop_m": 0.06,
+    "min_tip_offset_m": 0.025,
+    "min_antenna_rebound_m": 0.012,
+    "antenna_lag_frames": [
+      2,
+      8
+    ]
+  },
+  "checks": {
+    "eyes_in_reaction": true,
+    "eyes_in_approach": true,
+    "eyes_respond_to_ignition": true,
+    "notice_tilt": true,
+    "press_camera_and_stage": true,
+    "room_side_and_warm_crt": true,
+    "bounce": true,
+    "antenna_lag": true,
+    "decode": true,
+    "precut_luma_match": true,
+    "render_settings": true,
+    "decoded_cuts": true,
+    "blind_review": true
+  },
+  "rc": 0
+}

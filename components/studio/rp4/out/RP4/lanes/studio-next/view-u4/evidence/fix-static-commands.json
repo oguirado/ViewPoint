@@ -1,0 +1,54 @@
+{
+  "commands": [
+    {
+      "command": [
+        "python3",
+        "-m",
+        "pyflakes",
+        "--version"
+      ],
+      "rc": 1
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "py_compile",
+        "cut_rules.py",
+        "scene.py",
+        "gate.py",
+        "media.py",
+        "publish.py"
+      ],
+      "environment": {
+        "PYTHONPYCACHEPREFIX": "/home/OPERATOR/Documentos/construct-rescate/build/rp4/out/RP4/lanes/studio-next/view-u4/.runtime/pycache",
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "rc": 0
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "evidence/fix-name-audit.py"
+      ],
+      "rc": 0
+    },
+    {
+      "command": [
+        "bash",
+        "-n",
+        "run.sh"
+      ],
+      "rc": 0
+    },
+    {
+      "command": [
+        "bash",
+        "-n",
+        "check.sh"
+      ],
+      "rc": 0
+    }
+  ]
+}

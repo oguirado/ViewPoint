@@ -1,0 +1,22 @@
+{
+  "mode": "invalid",
+  "tolerances": {
+    "outside_plate_luma_mean": 0.8,
+    "outside_plate_worst_frame_mean": 1.6,
+    "outside_plate_luma_over_6_fraction": 0.012,
+    "visible_reaction_fraction": 0.9,
+    "visible_approach_fraction": 0.9,
+    "notice_angle_degrees": 12,
+    "min_hop_m": 0.06,
+    "min_tip_offset_m": 0.025,
+    "min_antenna_rebound_m": 0.012,
+    "antenna_lag_frames": [
+      2,
+      8
+    ]
+  },
+  "rc": 2,
+  "reason": "mode must be positive or negative",
+  "retry_when": "a valid gate mode is selected",
+  "next_command": "./check.sh positive"
+}
